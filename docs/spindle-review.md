@@ -1,0 +1,29 @@
+# P7 / Spindle and manual cooling review
+
+**Design evidence only.** Both pumps are manual. No automatic cooling request, flow confirmation or speed sensor is assigned. Keep P7.3 open for supervised observation after P6 and separate approval.
+
+## Command versus evidence
+
+1. Record the programmed S value and direction or the manual request. Record P04 requested and applied override separately. Do not apply the multiplier again to an already adjusted value.
+2. At [GUI a536b67](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/a536b67), the mock derives commanded RPM from its request and applied override. LiveBackend copies the controller spindle speed field into spindle_rpm_cmd. Check controller conventions and override scaling independently in SIM. Neither path supplies independent shaft speed.
+3. [Register](hardware/io-register.md) S01 reserves PWM0. S02 reserves direction and O00 converter enable. The proposed [E05 paths](hardware/schematics/connections.md) lead through SPINX1A to the drive reference and command interface. Verify the actual firmware, polarity, drive configuration, reference range and direction independently before interpreting any observed output.
+4. I14 is a proposed VFD fault indication. Absence of a fault does not establish speed, standstill, cooling or even an enabled drive. Record actual speed only with independent measurement and traceable units. Keep an unavailable measurement blank.
+
+## Expected state review
+
+| Event | Software and operator review | Evidence still required |
+| --- | --- | --- |
+| Startup or reconnect | No automatic start or replay. Treat stale commands as unknown. | Observe initial control state and independent drive status |
+| Start requested | Require approved setup, confirmed manual spindle cooling and a deliberate qualified command. | Compare request, override, controller command, PWM, analog reference and independent speed |
+| Program pause or step wait | Do not infer spindle stop. Retain manual cooling responsibility. | Record actual spindle command and response through pause and resume |
+| Stop or abort | Record command removal separately from actual coast and standstill. | Independent observation and approved cooling procedure |
+| Spindle cooling lost or uncertain | Treat as an operator intervention requiring the approved stop procedure. No automatic detection is credited. | Resolve cause and verify cooling before any restart decision |
+| Machining coolant request | A program prompt conveys intent only. Operator controls the separate pump. | Verify both pump outputs remain unassigned and no displayed running indication is inferred |
+| VFD trip or broken status link | Suspend operation and escalate. Do not infer a cleared fault from a reconnect. | Verify fault mapping, independent response and reset behavior |
+| Restart | Require a new reviewed decision after fault resolution and setup verification. | Demonstrate no spontaneous restart across reset, reconnect or power return |
+
+## Evidence record
+
+For each event record revision, mode, timestamp, requested RPM, applied override, commanded RPM and direction, S01/S02/O00 observations, analog reference with units, I14 state, independently measured RPM and method, both manual cooling observations, discrepancies and reviewer. Mark unavailable values explicitly. Do not fill physical fields from SIM.
+
+The [Run display change](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/compare/a536b67...5591cc8) labels commanded RPM and hides stale or disconnected readings. Ten offscreen tests passed. The status ribbon has a separate display path. Check both in SIM, including link loss and recovery.

@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P7 command evidence and restored GUI results
+
+- **Changes** - [Spindle state review](../docs/spindle-review.md) keeps both pumps manual. Claude, please review [both commits together](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/compare/a536b67...5591cc8) on codex/p71-spindle-command (b2850f4 and 5591cc8). Run now labels command RPM and suppresses stale values. The second commit restores the original bullet encoding.
+- **Verified** - Ten Run tests passed with both commits. Separately, clean unpatched a536b67 passed 244 backend and GUI tests plus 194 logic tests in the restored Windows environment. Main passed 36 tests with one platform skip.
+- **Open questions** - Check stale status ribbon RPM in Claude's P4.8 work. No physical spindle speed or cooling feedback claimed.
+- **Next step** - Check outstanding adoption and the rest of P8 offline workflow coverage.
+
 ### 2026-12-15 - P4 scale and P6.1 axis inventory
 
 - **Changes** - Added [axis worksheet and calculation notes](../docs/hardware/axis-review.md). The offline checker compares required frequency with drive, board and pulse timing ceilings without writing configuration.

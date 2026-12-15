@@ -277,7 +277,7 @@ Each phase depends on the previous accepted phase unless listed otherwise. Offli
 
 **Requires** P6 and approved spindle test procedure. **Deliverable** command/voltage/RPM table and interlock report.
 
-- [ ] **P7.1** Document the command chain from requested RPM through PWM and analog reference to actual spindle response. Record whether speed is measured or inferred.
+- [ ] **P7.1** Document the [command chain](docs/spindle-review.md) from requested RPM through PWM and analog reference to actual spindle response. Record whether speed is measured or inferred.
 - [ ] **P7.2** Create a state table for spindle start, stop, program pause, cooling loss, VFD trip and restart. Confirm tool coolant remains a separate function.
 - [ ] **P7.3** Verify the complete spindle and coolant sequence through the custom controls against HAL status and observed machine response.
 
