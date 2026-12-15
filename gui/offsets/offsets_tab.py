@@ -25,7 +25,7 @@ from gui.colors import COLORS, FONTS
 from gui.components.widgets import Chip, LengthEntry, Section, big_button, caption, value_label
 from gui.unit_state import UnitState
 from machine.interface import (
-    WCS_NAMES, CommandResult, MachineBackend, MachineSnapshot, OffsetTable,
+    WCS_NAMES, CommandResult, MachineBackend, MachineSnapshot, OffsetTable, mdi_block_reason,
 )
 
 
@@ -202,6 +202,10 @@ class OffsetsTab(QWidget):
         self.table.blockSignals(False)
 
     def update_snapshot(self, s: MachineSnapshot) -> None:
+        block = mdi_block_reason(s)
+        for button in (*self.set_buttons, self.btn_set_all, self.btn_activate, self.btn_clear_g92):
+            button.setEnabled(not block)
+            button.setToolTip(block)
         t = s.offsets
         if t != self._table:
             first = self._table is None
