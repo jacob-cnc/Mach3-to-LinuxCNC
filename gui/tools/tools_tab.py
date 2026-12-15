@@ -43,7 +43,9 @@ class ToolsTab(QWidget):
         self._edit_block = "Waiting for controller data"
         self._tools: tuple = ()
         self._in_spindle = 0
-        self._editor_from: Optional[int] = None    # tool number the editor was loaded from
+        self._baseline: Optional[ToolEntry] = None
+        self._initialized = False
+        self._awaiting_refresh = False
         self._build()
         units.changed.connect(lambda _u: self._fill_table(force=True))
 
@@ -113,6 +115,10 @@ class ToolsTab(QWidget):
         sec.body.addLayout(grid)
         self.chip_edit = Chip("New tool", "idle")
         sec.body.addWidget(self.chip_edit)
+        self.btn_reload = big_button("Discard draft and reload tool")
+        self.btn_reload.clicked.connect(self._reload_editor)
+        self.btn_reload.hide()
+        sec.body.addWidget(self.btn_reload)
         row = QHBoxLayout()
         self.btn_save = big_button("Save tool")
         self.btn_save.clicked.connect(self.save_tool)
@@ -156,29 +162,76 @@ class ToolsTab(QWidget):
         self.spin_number.blockSignals(False)
         self.entry_dia.set_value_in(t.diameter_in)
         self.entry_z.set_value_in(t.z_offset_in)
+        self.edit_comment.setMaxLength(max(80, len(t.comment.encode("utf-16-le")) // 2))
         self.edit_comment.setText(t.comment)
-        self._editor_from = t.number
+        self._baseline = self._tool(t.number)
         self._refresh_editor_state()
+
+    def _reload_editor(self) -> None:
+        n = self.spin_number.value()
+        self._load_editor(self._tool(n) or ToolEntry(n))
+
+    def _conflict(self) -> str:
+        n = self.spin_number.value()
+        if self._awaiting_refresh:
+            return "Waiting for the updated tool table"
+        if self._tool(n) != self._baseline:
+            return f"T{n} changed. Reload before continuing."
+        return ""
 
     def _refresh_editor_state(self) -> None:
         n = self.spin_number.value()
         exists = self._tool(n) is not None
-        self.chip_edit.set(f"Editing T{n}" if exists else f"T{n} is new: Save adds it",
-                           "ok" if exists else "idle")
-        self.btn_save.setEnabled(not self._edit_block)
-        self.btn_delete.setEnabled(not self._edit_block and exists and n != self._in_spindle)
-        self.btn_save.setToolTip(self._edit_block)
-        self.btn_delete.setToolTip(self._edit_block)
-        self.btn_change.setEnabled(exists)
+        conflict = self._conflict()
+        if conflict:
+            self.chip_edit.set(conflict, "warn")
+        else:
+            self.chip_edit.set(f"Editing T{n}" if exists else f"T{n} is new: Save adds it",
+                               "ok" if exists else "idle")
+        self.btn_reload.setVisible(bool(conflict) and not self._awaiting_refresh)
+        self.btn_reload.setEnabled(not self._edit_block)
+        block = self._edit_block or conflict
+        self.btn_save.setEnabled(not block)
+        self.btn_delete.setEnabled(not block and exists and n != self._in_spindle)
+        self.btn_save.setToolTip(block)
+        self.btn_delete.setToolTip(block)
+        self.btn_change.setEnabled(exists and not conflict)
 
     # ------------------------------------------------------------ actions
-    def save_tool(self) -> CommandResult:
-        return self._send(self.backend.set_tool(self.editor_entry()))
+    def _refuse_conflict(self) -> bool:
+        conflict = self._conflict()
+        n = self.spin_number.value()
+        latest = next((t for t in self.backend.snapshot.tools if t.number == n), None)
+        if not conflict and latest != self._baseline:
+            conflict = f"T{n} changed. Wait for the table to refresh."
+        if conflict:
+            self.message.emit(conflict, "error")
+        return bool(conflict)
 
-    def delete_tool(self) -> CommandResult:
-        return self._send(self.backend.delete_tool(self.spin_number.value()))
+    def save_tool(self) -> Optional[CommandResult]:
+        if self._refuse_conflict():
+            return None
+        entry = self.editor_entry()
+        result = self.backend.set_tool(entry)
+        if result.ok:
+            self._awaiting_refresh = True
+            self._baseline = entry
+            self._refresh_editor_state()
+        return self._send(result)
 
-    def change_tool(self) -> CommandResult:
+    def delete_tool(self) -> Optional[CommandResult]:
+        if self._refuse_conflict():
+            return None
+        result = self.backend.delete_tool(self.spin_number.value())
+        if result.ok:
+            self._awaiting_refresh = True
+            self._baseline = None
+            self._refresh_editor_state()
+        return self._send(result)
+
+    def change_tool(self) -> Optional[CommandResult]:
+        if self._refuse_conflict():
+            return None
         return self._send(self.backend.change_tool(self.spin_number.value()))
 
     def _on_select(self) -> None:
@@ -189,7 +242,7 @@ class ToolsTab(QWidget):
                 self._load_editor(t)
 
     def _on_number_changed(self, n: int) -> None:
-        self._editor_from = None
+        self._baseline = None
         t = self._tool(n)
         if t:
             self._load_editor(t)
@@ -230,11 +283,11 @@ class ToolsTab(QWidget):
         self._in_spindle = s.tool
         if changed:
             self._fill_table()
-            n = self.spin_number.value()
-            t = self._tool(n)
-            if t is not None and self._editor_from != n:
-                self._load_editor(t)              # the typed number just appeared
-        if changed or lock_changed:
+        if not self._initialized:
+            self._initialized = True
+            self._reload_editor()
+        if changed or lock_changed or self._awaiting_refresh:
+            self._awaiting_refresh = False
             self._refresh_editor_state()
         self.lbl_spindle_tool.setText(f"T{s.tool}" if s.tool else "none")
         tlo = s.offsets.tool_length_in
