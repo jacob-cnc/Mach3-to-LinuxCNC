@@ -25,3 +25,7 @@ This project replaces the Mach3 USB controller on a three-axis 3040 mill with a 
 - [Machine baseline and retrofit plan](docs/machine-baseline.md) and [commissioning checklist](commissioning/README.md)
 - [Original Mach3 setup guide](docs/3040-mach3-oem-manual.md) and [OEM source inventory](docs/source-inventory.md)
 - Mesa manuals for the [7I95T](https://www.mesanet.com/pdf/parallel/7i95tman.pdf) and [SPINX1A](https://www.mesanet.com/pdf/adapter/spinx1aman.pdf)
+
+## Agent sync and handoff notes
+
+Read the [latest handoff](agent-sync/HANDOFF.md#handoff-notes) before starting work. Use the [handoff template](agent-sync/README.md#handoff-notes) to record changes, verification results and the next step.
