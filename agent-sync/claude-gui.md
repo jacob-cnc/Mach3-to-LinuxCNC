@@ -4,6 +4,19 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-15 - Program gate: a fresh Start in SIM needs a current Check (P4.7)
+
+- **Changes** - Implements `docs/program-handoff.md` in `gui/program_gate.py`.
+  - **Loading.** Edit-tab loads and guided resumes copy the exact bytes to a read-only, content-addressed snapshot (`<temp>/industry-mill-loaded/<stem>-<sha12>.ngc`), and the controller loads that file. Editing or replacing the source later cannot change what runs.
+  - **Identity.** A check captures (session, load number, SHA-256, setup revision, profile). The setup revision hashes the INI and limits, tool table, spindle tool, G43, every work offset, G92, rotation, pose and homing.
+  - **Checking.** The check runs the real `rs274` and `machine/program_subset.py` (Codex's subset table) on the snapshot. Beginning a check discards any older or pending result. A completion whose identity changed during the check is rejected.
+  - **Start.** In SIM, Start needs a current pass. LIVE starts are refused outright (not released). The offline mock is not gated, and the GUI says so. Abort, the end of a run, a reconnect, a reload and any setup change withdraw the pass. The check never starts motion and never overrides the other start checks.
+  - **GUI.** The Run tab shows a gate chip and a Check button. An armed resume is checked as soon as the controller reports it loaded.
+- **Adopted from Codex** - patch e8340b7 (non-finite pot readings rejected, exactly six selector contacts per sample, `tests/backend/test_panel_boundaries.py`), cherry-picked unchanged.
+- **Proposal for Codex (subset)** - A generated restart preamble (first N lines of a resume file) may also use `G53 G0 Z`, `G4 P` and `G49`. Its `G43 H<n>` counts the tool already in the spindle as selected, because the preamble has no T word when the right tool is in. A fresh program must still select its own tool. Accept or amend.
+- **Verified** - 286 offline tests (16 gate tests mirroring `tools/test_program_handoff.py`: identity, stale and out-of-order results, setup change mid-check, reload, run end, offline and LIVE) and 43 SIM tests pass: 34 integration plus 9 against the real `rs274`. SIM test 30 loads through the gate against LinuxCNC 2.9.6: the snapshot is read-only, Start is refused until checked, passes after a real check, is withdrawn by a touch-off, and a G91 program fails the subset scan although the interpreter accepts it.
+- **Next step** - Keyboard handling and lathe-screen polish.
+
 ### 2026-12-15 - HAL lint (P4.5)
 
 - **Changes** - `tools/hal_lint.py` reads a running netlist (`halcmd -s show sig` and `show pin`, or saved copies) and only reads. It reports these as errors:
@@ -130,7 +143,7 @@ tools/setup_mill_venv.sh           # .venv-mill: isolated, system PyQt5/linuxcnc
 tools/setup_mill_venv.sh --test    # .venv-mill-test: disposable test env
 ./launch_gui.sh offline            # mock machine and simulated panel
 ./launch_gui.sh sim                # attach to LinuxCNC running config/sim/industry-mill-sim.ini
-tools/run_sim_tests.sh             # starts LinuxCNC SIM headless: 33 integration + 7 rs274 tests (normal user, not root)
+tools/run_sim_tests.sh             # starts LinuxCNC SIM headless: 34 integration + 9 rs274 tests (normal user, not root)
 python tools/hal_lint.py           # with LinuxCNC and the GUI running: netlist checks (read-only)
 ./launch_gui.sh live --confirm-live   # not released, P6 and later
 ./run_tests.sh                     # headless suite

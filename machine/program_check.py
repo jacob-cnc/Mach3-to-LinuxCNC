@@ -76,10 +76,11 @@ class ProgramCheck:
     tools: list = field(default_factory=list)
     moves: int = 0
     notes: list = field(default_factory=list)
+    complete: bool = True        # False when part of the path was not analysed
 
     @property
     def passed(self) -> bool:
-        return self.available and self.ok and not self.limit_problems
+        return self.available and self.ok and self.complete and not self.limit_problems
 
     def summary(self) -> str:
         if not self.available:
@@ -91,6 +92,8 @@ class ProgramCheck:
             axis, line, text = self.limit_problems[0]
             more = len(self.limit_problems) - 1
             return f"Beyond travel: {text} (line {line})" + (f", and {more} more" if more else "")
+        if not self.complete:
+            return "Incomplete: " + "; ".join(self.notes)
         return f"Interpreter OK: {self.moves} moves, all inside the soft limits"
 
 
@@ -186,6 +189,7 @@ def parse_canon(output: str, limits: tuple = (), commanded: Optional[dict] = Non
             plane = "XZ" if "XZ" in args else "YZ" if "YZ" in args else "XY"
         elif call == "SET_XY_ROTATION" and v and abs(v[0]) > 1e-9:
             res.notes.append(f"line {last_line}: XY rotation {v[0]:g} deg is not checked")
+            res.complete = False
         elif call == "CHANGE_TOOL" and v:
             res.tools.append(int(v[0]))
         elif call in MOVES and len(v) >= 3:
@@ -199,6 +203,7 @@ def parse_canon(output: str, limits: tuple = (), commanded: Optional[dict] = Non
                 end = [sec, ax, f] if plane == "XZ" else [ax, f, sec]
                 pts = [end]
                 note = f"{plane} arcs are checked at their end points only"
+                res.complete = False
                 if note not in res.notes:
                     res.notes.append(note)
             elif call == "ARC_FEED":
@@ -282,10 +287,13 @@ def _write_var(src: str, dst: str, overrides: dict) -> None:
 
 
 def check_program(text: str, ini: IniFiles, tool: int = 0, tlo_active: bool = False,
-                  rs274: Optional[str] = None, params: Optional[dict] = None) -> ProgramCheck:
+                  rs274: Optional[str] = None, params: Optional[dict] = None,
+                  pose_in: Optional[tuple] = None) -> ProgramCheck:
     """Run the controller's interpreter on ``text``. Never touches the
     controller's own files. ``params`` overrides parameter-file values in the
-    temporary copy (see live_params)."""
+    temporary copy (see live_params). ``pose_in`` is the machine position the
+    program will start from: the check copy first moves there with G53 (before
+    any tool length applies), so every axis is known from the first line."""
     exe = rs274 or find_rs274()
     if not exe:
         return ProgramCheck(False, error="Interpreter check needs LinuxCNC (SIM or LIVE)")
@@ -295,6 +303,9 @@ def check_program(text: str, ini: IniFiles, tool: int = 0, tlo_active: bool = Fa
         return ProgramCheck(False, error="Interpreter check: machine units are not inch")
     preamble = (f"T{tool} M6", f"G43 H{tool}") if tool > 0 and tlo_active else \
         ((f"T{tool} M6",) if tool > 0 else ())
+    if pose_in is not None:
+        preamble = ("G20 G53 G0 " + " ".join(f"{a}{v:.6f}" for a, v in zip("XYZ", pose_in)),) \
+            + preamble
     with tempfile.TemporaryDirectory(prefix="mill-check-") as tmp:
         tbl = os.path.join(tmp, "tool.tbl")
         var = os.path.join(tmp, "check.var")
@@ -316,7 +327,8 @@ def check_program(text: str, ini: IniFiles, tool: int = 0, tlo_active: bool = Fa
                                       "(endless loop?)")
         except OSError as e:
             return ProgramCheck(False, error=f"Interpreter check could not start: {e}")
-    res = parse_canon(out.stdout + out.stderr, ini.limits, axis_words(text))
+    res = parse_canon(out.stdout + out.stderr, ini.limits,
+                      None if pose_in is not None else axis_words(text))
     if res.ok and out.returncode != 0 and not res.error:
         res.ok = False
         res.error = f"interpreter exit status {out.returncode}"

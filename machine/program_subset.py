@@ -1,0 +1,209 @@
+"""Initial SIM program subset (docs/program-handoff.md, Codex, P4.7 proposal).
+
+A program must pass BOTH the LinuxCNC interpreter (machine/program_check.py)
+and this subset scan before a fresh Start in SIM. The scan is deliberately
+narrow and literal: anything outside the table is reported, with the first
+failing source line and the reason.
+
+Accepted (summary of the table):
+  setup     explicit G20/G21, G17, G90, G94 and G54 before the first motion;
+            G40, G49, G80 cancellations
+  geometry  literal X/Y/Z G0/G1, positive F before the first feed move;
+            G2/G3 in G17 with I/J (G91.1 arc centres), known start
+  tools     T and M6; G43 with H equal to the selected tool, tool in table
+  program   comments, N numbers, literal values, M3 with positive S, M5,
+            M2/M30; M7/M8/M9 (manual prompts only)
+Everything else is excluded: unit changes after motion, coordinate writes,
+other work systems, incremental motion, radius arcs, helices, multi-turn
+arcs, G18/G19, cycles, probing, rotary axes, expressions, parameters,
+control flow, external files, remaps, unknown words and I/O.
+
+Guided restart files (machine/resume.py) are scanned with ``restart=True``:
+the generated preamble (lines before the first source line) may also use
+G53 G0 Z, G4 P and G49. That allowance is Claude's proposal for the separate
+restart decision the contract asks for, recorded in the handoff.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from typing import Optional
+
+_WORD = re.compile(r"([A-Za-z])\s*([-+]?(?:\d+\.?\d*|\.\d+))")
+_PAREN = re.compile(r"\([^)]*\)")
+
+SETUP_REQUIRED = ("G20|G21", "G17", "G90", "G94", "G54")
+ALLOWED_G = {0, 1, 2, 3, 17, 20, 21, 40, 43, 49, 54, 80, 90, 91.1, 94}
+ALLOWED_M = {2, 3, 5, 6, 7, 8, 9, 30}
+RESTART_EXTRA_G = {4, 53}
+
+
+@dataclass
+class SubsetResult:
+    ok: bool
+    line: Optional[int] = None
+    reason: str = ""
+    problems: list = field(default_factory=list)   # (line, reason), all of them
+
+    def summary(self) -> str:
+        if self.ok:
+            return "Inside the accepted SIM subset"
+        return f"Outside the accepted subset, line {self.line}: {self.reason}" if self.line \
+            else f"Outside the accepted subset: {self.reason}"
+
+
+def _code(raw: str) -> str:
+    return _PAREN.sub(" ", raw).split(";", 1)[0].strip()
+
+
+def scan(text: str, tools: Optional[set] = None, restart_preamble_lines: int = 0,
+         spindle_tool: Optional[int] = None) -> SubsetResult:
+    """``tools``: tool numbers in the controller table (None = not checked).
+    ``restart_preamble_lines``: the first N lines are a generated restart
+    preamble and may use G53 G0 Z, G4 P and G49 (see module docstring).
+    ``spindle_tool``: the tool in the spindle. Only a restart file uses it: its
+    preamble re-applies G43 for the tool already in the spindle (no T word),
+    so that tool counts as selected. A fresh program must select its tool."""
+    problems: list = []
+
+    def bad(n, why):
+        problems.append((n, why))
+
+    seen_setup: set = set()
+    units: Optional[str] = None
+    moved = False
+    feed = 0.0
+    rpm = 0.0
+    tool_sel: Optional[int] = None
+    if restart_preamble_lines and spindle_tool:
+        tool_sel = spindle_tool
+    known = [False, False, False]
+    plane = "G17"
+    modal = None                 # last motion mode G0/G1/G2/G3
+    any_code = False
+    for n, raw in enumerate(text.splitlines(), 1):
+        stripped = raw.strip()
+        if stripped.startswith("%"):
+            continue
+        if "(" in raw and ")" not in raw[raw.index("("):]:
+            bad(n, "unclosed comment")
+            continue
+        code = _code(raw)
+        if not code:
+            continue
+        any_code = True
+        pre = n <= restart_preamble_lines
+        if re.search(r"[#\[\]<>]", code):
+            bad(n, "parameters or expressions")
+            continue
+        if re.match(r"(?i)^(N\s*\d+\s*)?O", code):
+            bad(n, "O-word control flow or subroutine")
+            continue
+        consumed = "".join(m.group(0) for m in _WORD.finditer(code))
+        if re.sub(r"\s", "", consumed).upper() != re.sub(r"\s", "", code).upper():
+            bad(n, "unrecognized text")
+            continue
+        words = [(w.upper(), float(v)) for w, v in _WORD.findall(code)]
+        letters = [w for w, _ in words]
+        gs = [round(v, 1) for w, v in words if w == "G"]
+        ms = [int(v) for w, v in words if w == "M"]
+        axes = {w for w in letters if w in "XYZ"}
+        line_bad = False
+        for g in gs:
+            gi = int(g) if g == int(g) else g
+            allowed = ALLOWED_G | (RESTART_EXTRA_G if pre else set())
+            if gi not in allowed:
+                bad(n, f"G{g:g} is outside the subset")
+                line_bad = True
+        for m in ms:
+            if m not in ALLOWED_M:
+                bad(n, f"M{m} is outside the subset")
+                line_bad = True
+        for w, v in words:
+            if w in "ABCUVW":
+                bad(n, f"rotary or extra axis word {w}")
+                line_bad = True
+            elif w in "RKLQ":
+                bad(n, f"{w} word (radius arcs, helices, cycles and loops are excluded)")
+                line_bad = True
+            elif w == "P" and not (pre and 4 in gs):
+                bad(n, "P word (multi-turn arcs and dwell are excluded)")
+                line_bad = True
+            elif w == "D":
+                bad(n, "D word (cutter compensation is excluded)")
+                line_bad = True
+            elif w == "E":
+                bad(n, "E word")
+                line_bad = True
+        if line_bad:
+            continue
+        # Modal bookkeeping in line order.
+        for g in gs:
+            if g in (20, 21):
+                u = f"G{int(g)}"
+                if moved and units and u != units:
+                    bad(n, "unit change after motion")
+                units = u
+                seen_setup.add("G20|G21")
+            elif g in (17, 90, 94, 54):
+                seen_setup.add(f"G{int(g)}")
+            if g in (17, 18, 19):
+                plane = f"G{int(g)}"
+        for w, v in words:
+            if w == "F":
+                if v <= 0:
+                    bad(n, "feed must be positive")
+                feed = v
+            elif w == "S":
+                rpm = v
+            elif w == "T":
+                tool_sel = int(v)
+                if tools is not None and tool_sel not in tools and tool_sel != 0:
+                    bad(n, f"T{tool_sel} is not in the tool table")
+        if 3 in ms and rpm <= 0:
+            bad(n, "M3 needs a positive S first")
+        if 6 in ms and tool_sel is None:
+            bad(n, "M6 without a selected tool")
+        if 43 in gs:
+            h = [int(v) for w, v in words if w == "H"]
+            if not h:
+                bad(n, "G43 needs an explicit H")
+            elif tool_sel is None or h[0] != tool_sel:
+                bad(n, f"G43 H{h[0]} does not match the selected tool")
+            elif tools is not None and h[0] not in tools:
+                bad(n, f"H{h[0]} is not in the tool table")
+        elif "H" in letters:
+            bad(n, "H word without G43")
+        motion = [g for g in gs if g in (0, 1, 2, 3)]
+        if motion:
+            modal = motion[-1]
+        moving = bool(axes) and modal is not None
+        if axes and modal is None and not (pre and 53 in gs):
+            bad(n, "axis words before any G0/G1/G2/G3")
+        if (motion or axes) and not (pre and 53 in gs):
+            if not moved:
+                missing = [r for r in SETUP_REQUIRED if r not in seen_setup]
+                if missing:
+                    bad(n, "before the first move the program must set "
+                           + ", ".join(m.replace("|", " or ") for m in missing))
+            moved = True
+        if (moving or motion) and modal in (1, 2, 3) and feed <= 0:
+            bad(n, "feed move without a positive F")
+        if (moving or motion) and modal in (2, 3):
+            if plane != "G17":
+                bad(n, "arcs only in G17")
+            if "I" not in letters and "J" not in letters:
+                bad(n, "arc needs I/J (radius format is excluded)")
+            if "Z" in axes:
+                bad(n, "helical arc (Z on G2/G3) is excluded")
+            if not (known[0] and known[1]):
+                bad(n, "arc start is not known")
+        for a in axes:
+            known["XYZ".index(a)] = True
+    if not any_code:
+        return SubsetResult(False, None, "blank or comment-only program")
+    if not problems:
+        return SubsetResult(True)
+    line, reason = problems[0]
+    return SubsetResult(False, line, reason, problems)

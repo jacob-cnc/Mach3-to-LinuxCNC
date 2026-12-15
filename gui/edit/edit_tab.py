@@ -36,6 +36,7 @@ from gui.unit_state import UnitState
 from machine.cycle import ProgramState
 from machine.gcode_sim import detect_initial_units, path_polyline, read_program
 from machine.interface import CommandResult, MachineBackend, MachineSnapshot
+from gui.program_gate import Outcome, ProgramGate
 from machine.program_check import ProgramCheck, check_program, find_rs274, live_params
 
 PLANES = {"XY": (0, 1), "XZ": (0, 2), "YZ": (1, 2)}
@@ -153,9 +154,11 @@ class EditTab(QWidget):
     message = pyqtSignal(str, str)
 
     def __init__(self, backend: MachineBackend, units: UnitState,
-                 parent: Optional[QWidget] = None) -> None:
+                 parent: Optional[QWidget] = None, gate: Optional[ProgramGate] = None) -> None:
         super().__init__(parent)
         self.backend = backend
+        self.gate = gate or ProgramGate(backend)
+        self.gate.on_result = self._on_gate_result
         self.units = units
         self.path: Optional[str] = None
         self._saved_text = ""
@@ -348,7 +351,25 @@ class EditTab(QWidget):
         self._show_check(text, self.checker(text, ini, tool, tlo, params=params))
         return self.last_check
 
+    def editor_is_loaded(self) -> bool:
+        L = self.gate.loaded
+        return (L is not None and L.restart_preamble_lines == 0 and self.text() == L.text
+                and self.gate.identity(self._snap) is not None)
+
     def start_check(self) -> None:
+        """Check the loaded program (authorizes Start in SIM) when the editor
+        shows exactly the loaded bytes; otherwise check the editor text for
+        information only."""
+        if self.gate.enforced and self.editor_is_loaded():
+            why = self.gate.begin_check(self._snap)
+            if why:
+                self.chip_check.set(f"Check: {why}", "warn")
+                self.message.emit(f"Check: {why}", "error")
+                return
+            self._check_text = self.text()
+            self.chip_check.set("Checking the loaded program with LinuxCNC...", "info")
+            self.buttons["check"].setEnabled(False)
+            return
         why = self.check_available()
         if why:
             self.chip_check.set(why, "idle")
@@ -377,12 +398,35 @@ class EditTab(QWidget):
         self._show_check(self._check_text, res)
         self._refresh()
 
+    def _on_gate_result(self, outcome: Outcome) -> None:
+        loaded = self.gate.loaded
+        if loaded is not None and loaded.restart_preamble_lines:
+            return                                  # a restart file: Run tab shows it
+        res = outcome.check
+        line = None
+        if res is not None and not res.ok:
+            line = res.error_line
+        elif res is not None and res.limit_problems:
+            line = res.limit_problems[0][1]
+        elif outcome.subset is not None and not outcome.subset.ok:
+            line = outcome.subset.line
+        self.last_check = res
+        self.chip_check.set("Loaded program: " + outcome.summary(),
+                            "ok" if outcome.passed else "error")
+        self.chip_check.setToolTip(outcome.summary())
+        if line and self.text() == (loaded.text if loaded else None):
+            self.goto_line(line)
+        self.message.emit(outcome.summary(), "ok" if outcome.passed else "error")
+        self._refresh()
+
     def _show_check(self, text: str, res: ProgramCheck) -> None:
         self.last_check = res
         self._check_text = text
         kind = "ok" if res.passed else ("error" if res.available else "idle")
         note = f"  ({'; '.join(res.notes)})" if res.notes else ""
-        self.chip_check.set(res.summary() + note, kind)
+        info = "" if not self.gate.enforced else \
+            "Editor text (not the loaded program, does not allow Start): "
+        self.chip_check.set(info + res.summary() + note, kind)
         self.chip_check.setToolTip(res.summary() + note)
         line = res.error_line if not res.ok else (
             res.limit_problems[0][1] if res.limit_problems else None)
@@ -411,11 +455,22 @@ class EditTab(QWidget):
         if not self.path or self.text() != self._saved_text:
             self.message.emit("Save the file before loading it into the controller", "error")
             return None
-        r = self.backend.load_program(self.path)
+        try:
+            with open(self.path, "rb") as f:
+                data = f.read()
+        except OSError as e:
+            self.message.emit(f"Could not read {self.path}: {e}", "error")
+            return None
+        if data.decode("utf-8", errors="replace") != self._saved_text:
+            self.message.emit("The file on disk differs from the editor: reload or save first",
+                              "error")
+            return None
+        r = self.gate.load(data, self.path)
         if r.ok:
-            self._loaded_path = self.path
+            self._loaded_path = self.gate.loaded.path
             self._loaded_text = self._saved_text
-            self.message.emit(f"Loaded {os.path.basename(self.path)} ({r.request_id})", "ok")
+            self.message.emit(f"Loaded {os.path.basename(self.path)} as snapshot "
+                              f"{self.gate.loaded.digest[:8]} ({r.request_id})", "ok")
         else:
             self.message.emit(f"load_program: {r.status.value} - {r.reason}", "error")
         self._refresh()
@@ -464,7 +519,8 @@ class EditTab(QWidget):
             self.chip_loaded.set("Loaded in controller", "ok")
         self.buttons["load"].setEnabled(not self._program_active)
         why = self.check_available()
-        self.buttons["check"].setEnabled(not why and self._check_future is None)
+        self.buttons["check"].setEnabled(not why and self._check_future is None
+                                         and not self.gate.checking)
         if why:
             self.buttons["check"].setToolTip(why)
         if self._check_future is None:

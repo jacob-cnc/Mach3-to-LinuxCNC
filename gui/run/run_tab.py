@@ -18,7 +18,6 @@ right, controls underneath. Mill differences, by design:
 from __future__ import annotations
 
 import os
-import tempfile
 from typing import Callable, Optional
 
 from PyQt5.QtCore import pyqtSignal
@@ -74,11 +73,15 @@ def format_elapsed(seconds: float) -> str:
 class RunTab(QWidget):
     message = pyqtSignal(str, str)
 
-    def __init__(self, backend: MachineBackend, units: UnitState,
+    def __init__(self, backend: MachineBackend, units: UnitState, gate=None,
                  parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
         self.backend = backend
         self.units = units
+        if gate is None:
+            from gui.program_gate import ProgramGate
+            gate = ProgramGate(backend)
+        self.gate = gate
         self._file: str = ""
         self._line_count = 0
         self._line: Optional[int] = None
@@ -87,10 +90,11 @@ class RunTab(QWidget):
         self._state: Optional[ProgramState] = None
         self._snap: Optional[MachineSnapshot] = None
         self._source_text = ""
-        # Armed resume: (plan, resume file path, source path). The operator
+        # Armed resume: (plan, resume file path, source path, source name). The operator
         # confirms through ``confirm`` (a dialog; tests replace it).
         self.resume: Optional[tuple] = None
         self._resume_ran = False
+        self._check_when_loaded = False
         self.confirm: Callable[[ResumePlan], bool] = self._confirm_dialog
         self._build()
         units.changed.connect(lambda _u: self._refresh_units())
@@ -129,6 +133,16 @@ class RunTab(QWidget):
         sec.body.addWidget(self.lbl_file)
         self.chip_state = Chip("Not ready", "idle")
         sec.body.addWidget(self.chip_state)
+        gate_row = QHBoxLayout()
+        self.chip_gate = Chip("", "idle")
+        self.chip_gate.setToolTip("SIM: a fresh Start needs a passing interpreter Check of the "
+                                  "exact program bytes loaded, under the current setup")
+        gate_row.addWidget(self.chip_gate, 1)
+        self.btn_check = big_button("Check")
+        self.btn_check.setToolTip("Check the loaded program with the LinuxCNC interpreter")
+        self.btn_check.clicked.connect(self.check_loaded)
+        gate_row.addWidget(self.btn_check)
+        sec.body.addLayout(gate_row)
         grid = QGridLayout()
         grid.setHorizontalSpacing(16)
         self.lbl_line = value_label("-")
@@ -206,7 +220,7 @@ class RunTab(QWidget):
             self._line_count = 0
             self.lbl_units.setText("-")
             return
-        self.lbl_file.setText(os.path.basename(path))
+        self.lbl_file.setText(self._source_name())
         self.lbl_file.setToolTip(path)
         try:
             text = read_text_file(path)
@@ -280,30 +294,43 @@ class RunTab(QWidget):
         if not self.confirm(plan):
             self.chip_resume.set("Resume not armed", "idle")
             return None
-        folder = os.path.join(tempfile.gettempdir(), "industry-mill-resume")
-        os.makedirs(folder, exist_ok=True)
-        stem = os.path.splitext(os.path.basename(self._file))[0]
-        path = os.path.join(folder, f"{stem}-resume-L{plan.line}.ngc")
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(plan.text)
-        os.chmod(path, 0o644)
-        source = self._file
-        r = self._send(self.backend.load_program(path))
+        stem = os.path.splitext(self._source_name())[0]
+        source_path, source_name = self._file, self._source_name()
+        r = self._send(self.gate.load(plan.text.encode("utf-8"),
+                                      f"{stem}-resume-L{plan.line}.ngc",
+                                      restart_preamble_lines=len(plan.preamble)))
         if not r.ok:
             return None
-        self.resume = (plan, path, source)
+        self.resume = (plan, self.gate.loaded.path, source_path, source_name)
         self._resume_ran = False
         self.chip_resume.set(f"Resume armed at line {plan.line}: press Start on the panel",
                              "warn")
+        # Check as soon as the controller reports the resume file loaded.
+        self._check_when_loaded = self.gate.enforced
         return plan
 
     def cancel_resume(self) -> None:
         if self.resume is None:
             return
-        source = self.resume[2]
+        _plan, _path, _source, name = self.resume
         self.resume = None
         self.chip_resume.set("Resume cancelled", "idle")
-        self._send(self.backend.load_program(source))
+        self._send(self.gate.load(self._source_text.encode("utf-8"), name))
+
+    def _source_name(self) -> str:
+        if self.resume is not None and self._file == self.resume[2]:
+            return self.resume[3]
+        L = self.gate.loaded
+        if L is not None and L.path == self._file:
+            return L.name
+        return os.path.basename(self._file)
+
+    def check_loaded(self) -> str:
+        """Check the program the controller holds (through the gate)."""
+        why = self.gate.begin_check(self._snap) if self._snap is not None else "no data"
+        if why:
+            self.message.emit(f"Check: {why}", "error")
+        return why
 
     def resume_editor_status(self, s: MachineSnapshot) -> Optional[EditorStatus]:
         """Start-gate status for an armed resume file, else None."""
@@ -387,6 +414,14 @@ class RunTab(QWidget):
         idle = s.connected and state is ProgramState.IDLE
         self.btn_run_from.setEnabled(idle and bool(self._file) and self.resume is None)
         self.btn_cancel_resume.setEnabled(self.resume is not None and not active)
+        if self._check_when_loaded and resumed and not self.gate.check_block_reason(s):
+            self._check_when_loaded = False
+            self.check_loaded()
+        text, kind = self.gate.status(s)
+        self.chip_gate.set(text, kind)
+        self.btn_check.setVisible(self.gate.enforced)
+        self.btn_check.setEnabled(not self.gate.checking
+                                  and not self.gate.check_block_reason(s))
         self.preview.set_tool(tuple(a.work_in for a in s.axes) if s.connected and s.axes
                               else None)
         self._state = state

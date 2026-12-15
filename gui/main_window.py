@@ -25,6 +25,7 @@ from PyQt5.QtWidgets import (
 
 from gui.fonts import load_bundled_fonts
 from gui.run.run_tab import RunTab
+from gui.program_gate import ProgramGate
 from gui.help.help_tab import HelpTab
 from gui.components.tool_change_banner import ToolChangeBanner
 from gui.tools.tools_tab import ToolsTab
@@ -85,8 +86,10 @@ class MainWindow(QMainWindow):
             sim_panel = SimPanel(backend)
         self.sim_panel = sim_panel
         self.manual = ManualTab(backend, self.units, sim_panel)
-        self.edit = EditTab(backend, self.units)
-        self.run = RunTab(backend, self.units)
+        # P4.7: loads go through snapshots; a fresh Start in SIM needs a pass.
+        self.gate = ProgramGate(backend)
+        self.edit = EditTab(backend, self.units, gate=self.gate)
+        self.run = RunTab(backend, self.units, gate=self.gate)
         self.tools = ToolsTab(backend, self.units)
         self.offsets = OffsetsTab(backend, self.units)
         self.help = HelpTab()
@@ -173,6 +176,7 @@ class MainWindow(QMainWindow):
             logger.exception("backend poll failed")
             self.show_message("Backend poll failed: commands locked", "error")
             return
+        self.gate.poll(s)
         self.ribbon.update_snapshot(s)
         self.manual.update_snapshot(s)
         self.edit.update_snapshot(s)
@@ -194,7 +198,8 @@ class MainWindow(QMainWindow):
         if req <= self._last_request_seen:
             return
         self._last_request_seen = req
-        why = validate_start(s, self.run.resume_editor_status(s) or self.edit.editor_status())
+        why = (validate_start(s, self.run.resume_editor_status(s) or self.edit.editor_status())
+               or self.gate.start_block_reason(s))
         if why:
             self.manual.set_start_gate_text(f"Start refused: {why}", "error")
             self.show_message(f"Cycle Start refused: {why}", "error")

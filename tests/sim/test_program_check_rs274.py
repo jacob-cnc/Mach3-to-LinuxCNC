@@ -89,3 +89,19 @@ def test_live_offsets_override_a_stale_parameter_file(tmp_path):
     r = check_program(text(TC_DEMO), ini, params=live)
     assert r.passed, r.summary()
     assert "5223\t-0.500000" in (tmp_path / "sim.var").read_text()   # file untouched
+
+
+def test_real_start_pose_counts_from_the_first_line(tmp_path):
+    """With the pose known, a first Z-only move keeps the real X/Y."""
+    ini = sim_copy(tmp_path, (2.0, 2.0, -2.5))
+    r = check_program(text(TC_DEMO), ini, pose_in=(8.0, 6.0, -0.5))
+    assert r.passed, r.summary()
+    assert r.extents.hi[0] == pytest.approx(8.0) and r.extents.hi[1] == pytest.approx(6.0)
+    assert r.extents.hi[2] == pytest.approx(-0.5)                 # the start itself
+
+
+def test_g18_arc_is_incomplete_not_a_pass(tmp_path):
+    ini = sim_copy(tmp_path, (2.0, 2.0, -2.5))
+    r = check_program("G20 G90 G17\nG0 X1 Y1 Z0\nG18 G2 X2 Z0 I0.5 K0 F10\nM2\n", ini,
+                      pose_in=(0.0, 0.0, 0.0))
+    assert r.ok and not r.complete and not r.passed and r.summary().startswith("Incomplete")

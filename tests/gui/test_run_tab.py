@@ -1,5 +1,6 @@
 """Run tab: follows the controller's loaded program and executing line."""
 
+import os
 import pytest
 
 from gui.run.run_tab import PREVIEW_MAX_LINES, format_elapsed
@@ -100,7 +101,7 @@ def test_unreadable_loaded_file_is_reported(win, clock, tmp_path):
     make_ready(win, clock)
     assert win.edit.open_file(str(p))
     assert win.edit.load_to_controller().ok
-    p.unlink()
+    os.unlink(win.gate.loaded.path)                          # the staged snapshot
     win.run._file = ""                                       # force a re-read
     step(win, clock, 0.05)
     assert "Cannot read" in win.run.preview.chip.text()

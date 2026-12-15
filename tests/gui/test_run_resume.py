@@ -97,7 +97,8 @@ def test_refusal_is_shown_and_nothing_is_loaded(win, clock):
     assert win.run.request_resume() is None
     assert "Cannot resume" in win.run.chip_resume.text()
     assert win.run.resume is None
-    assert win.backend.snapshot.program_file.endswith("demo_pocket_outline.ngc")
+    assert win.backend.snapshot.program_file == win.gate.loaded.path
+    assert win.gate.loaded.name == "demo_pocket_outline.ngc"
 
 
 def test_declined_confirmation_arms_nothing(win, clock, prog):
@@ -106,7 +107,8 @@ def test_declined_confirmation_arms_nothing(win, clock, prog):
     win.run.spin_line.setValue(11)
     assert win.run.request_resume() is None
     assert win.run.resume is None
-    assert win.backend.snapshot.program_file == prog
+    assert win.gate.loaded.name == "part.ngc"
+    assert win.backend.snapshot.program_file == win.gate.loaded.path
 
 
 def test_armed_resume_shows_source_and_cancel_reloads(win, clock, prog):
@@ -118,7 +120,10 @@ def test_armed_resume_shows_source_and_cancel_reloads(win, clock, prog):
     assert plan is not None and plan.line == 11
     step(win, clock, 0.05)
     s = win.backend.snapshot
-    assert s.program_file.endswith("part-resume-L11.ngc")
+    assert s.program_file == win.gate.loaded.path
+    assert win.gate.loaded.name == "part-resume-L11.ngc"
+    assert win.gate.loaded.restart_preamble_lines == len(plan.preamble)
+    assert run.lbl_file.text() == "part.ngc"
     assert run.listing.toPlainText() == PROGRAM.rstrip("\n") or \
         run.listing.toPlainText() == PROGRAM
     assert "armed" in run.chip_resume.text()
@@ -128,7 +133,8 @@ def test_armed_resume_shows_source_and_cancel_reloads(win, clock, prog):
     assert run.btn_cancel_resume.isEnabled()
     run.cancel_resume()
     step(win, clock, 0.05)
-    assert win.backend.snapshot.program_file == prog
+    assert win.gate.loaded.name == "part.ngc"
+    assert win.backend.snapshot.program_file == win.gate.loaded.path
     assert run.resume is None
 
 

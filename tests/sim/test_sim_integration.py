@@ -735,3 +735,60 @@ def test_29_hal_lint_is_clean_with_the_gui_attached(backend):
                         hal_lint.parse_pins(halcmd("-s", "show", "pin")))
     assert rep.errors == [], rep.text()
     assert rep.warnings == [], rep.text()
+
+
+def _gate_settle(gate, b, seconds=25.0):
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        s = b.poll()
+        gate.poll(s)
+        if not gate.checking:
+            return s
+        time.sleep(0.05)
+    raise AssertionError("check did not finish")
+
+
+def test_30_start_needs_a_current_interpreter_check_of_the_loaded_bytes(
+        backend, tmp_path_factory, monkeypatch):
+    """P4.7: the controller loads a read-only snapshot of the exact bytes; a
+    fresh Start in SIM needs a passing check (real rs274 + subset scan) of
+    that snapshot under the current setup. A touch-off, a reload, a failing
+    program or a run ending all withdraw it."""
+    from gui.program_gate import ProgramGate
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path_factory.mktemp("gate")))
+    ensure_on_and_homed(backend)
+    poll_for(backend, 10, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
+    mdi_wait(backend, "G10 L2 P1 X2 Y2 Z-1")
+    mdi_wait(backend, "G54")
+    gate = ProgramGate(backend)
+    gate.poll(backend.poll())
+    good = b"G20 G17 G90 G94\nG54\nG0 X1 Y1\nG1 X2 F20\nM2\n"
+    ok(gate.load(good, "gate-good.ngc"))
+    s = poll_for(backend, 3, lambda s: s.program_file == gate.loaded.path)
+    gate.poll(s)
+    assert open(gate.loaded.path, "rb").read() == good
+    assert not os.access(gate.loaded.path, os.W_OK)
+    assert "press Check" in gate.start_block_reason(s)
+    assert gate.begin_check(s) == ""
+    s = _gate_settle(gate, backend)
+    assert gate.start_block_reason(s) == "", gate.outcome.summary()
+    # a touch-off changes the setup: the pass no longer applies
+    ok(backend.touch_off(0, 0.0))
+    s = poll_for(backend, 3, lambda s: abs(s.offsets.wcs[0][0] - 2.0) > 1e-6)
+    gate.poll(s)
+    assert "changed since the Check" in gate.start_block_reason(s)
+    # a program outside the subset fails even if the interpreter accepts it
+    ok(gate.load(good.replace(b"G0 X1 Y1", b"G0 X1 Y1\nG91 G0 X0.1\nG90"),
+                 "gate-g91.ngc"))
+    s = poll_for(backend, 3, lambda s: s.program_file == gate.loaded.path)
+    gate.poll(s)
+    assert gate.begin_check(s) == ""
+    s = _gate_settle(gate, backend)
+    assert gate.outcome.check.passed and not gate.outcome.subset.ok
+    assert gate.start_block_reason(s).startswith("Check failed")
+    # LIVE is never released by a check
+    backend.mode = OperatingMode.LIVE
+    try:
+        assert "not released" in gate.start_block_reason(s)
+    finally:
+        backend.mode = OperatingMode.SIM
