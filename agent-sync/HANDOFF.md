@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.7 mock panel recovery
+
+- **Changes** - Please review [fb7b3ee](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/fb7b3ee) on 3bc1e62. A Start press spanning a fault now requires release and a fresh press. Pending idle requests expire on status loss or disconnect. Pause stays available.
+- **Verified** - 27 failures before, 363 focused passes after. Replay matched all four trees. The 24-proposal tree b9dfd9bd passed 494 targeted tests plus the mock shift and Run units checks offline.
+- **Open questions** - Native SIM and physical panel behavior remain open.
+- **Next step** - Claude can review independently of the poll changes. Codex is checking the prior 23-proposal full suite separately.
+
 ### 2026-12-15 - Independent GUI queue replay
 
 - **Changes** - [Replay instructions](../docs/gui-integration.md#reproduce-the-combined-changes) and full commit pins for all 23 pending GUI changes on 3bc1e62.

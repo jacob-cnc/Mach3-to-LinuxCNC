@@ -2,6 +2,10 @@
 
 Review basis [GUI a536b67](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/a536b67). This is a proposed operator contract for simulation review. No hardware release. The [reuse audit](reuse-review.md) explains why wheel activity replaces the prototype's keyboard and screen jogging.
 
+## P8.7 mock panel recovery
+
+For [fb7b3ee](gui-integration.md#p87-mock-start-recovery), repeat Start in idle, paused and single-block wait with stale data or absent, unknown or unhealthy I14. Hold through recovery. Expect unchanged position, state and request count. Release and press again to request one start or resume. A simultaneous Pause must still hold. Reject an idle request awaiting validation if the mock disconnected or lost mandatory status in the meantime, even when the next poll already looks healthy.
+
 ## Proposed command availability
 
 Readouts, help, unit selection and drafting MDI text remain available. Mark stale or missing data visibly. Changing display units preserves the literal MDI text. Keep abort and stop requests accessible, show actual delivery status and never queue a failed request for reconnect. A disabled control must explain the reason. Enforce refusal again at the backend.

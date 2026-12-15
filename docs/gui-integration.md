@@ -4,17 +4,17 @@
 
 ### Reproduce the combined changes
 
-From a trusted full clone of main, fetch the review branches and run the replay from the repository root. The [queue](../agent-sync/gui-review.txt) pins the GUI base, every individual commit and three expected Git trees.
+From a trusted full clone of main, fetch the review branches and run the replay from the repository root. The [queue](../agent-sync/gui-review.txt) pins the GUI base, every individual commit and four expected Git trees.
 
 ~~~sh
 git fetch origin
 python -B tools/replay_gui.py
 ~~~
 
-The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after 14, 19 and 23 proposals and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
+The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after 14, 19, 23 and 24 proposals and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
 
 ~~~sh
-git -c core.autocrlf=false archive -o ../gui-review-23.zip fb69f90fb76e0e9a70cce923202bda4e1729c82a
+git -c core.autocrlf=false archive -o ../gui-review-24.zip b9dfd9bd5c582ab838b1bcf88600df2787447e2f
 ~~~
 
 This trial reconstructs the specified historical base. It cannot establish adoption on a newer GUI revision. A missing commit requires fetching the corresponding review branch and history. Investigate a mismatch before relying on the archive. Never merge the combined trial into main or use it as an approved controller package.
@@ -49,6 +49,11 @@ Separate P10 restore check on Windows used Git ZIPs with `core.autocrlf=false`. 
 | Unsaved editor drafts | [c3c5be2](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c3c5be2) after 30a5271 |
 | Unexpected poll failure | [06c2ea4](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/06c2ea4) after dde53f0 |
 | Command log observer failure | [0a1f219](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/0a1f219) independent on 3bc1e62 |
+| Mock Start recovery | [fb7b3ee](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/fb7b3ee) independent on 3bc1e62 |
+
+### P8.7 mock Start recovery
+
+Before the change, 27 of 28 regression cases failed. The mock could accept Start through unavailable status or honor a request from before a fault. The patch passed 363 focused offline tests. The 24-proposal tree passed 494 targeted offline tests covering logic, backend, Run, counter recovery and failed polls. Both main checks for a mock shift and full-window Run units passed on this tree. These suites overlap. Live panel behavior still requires separate evidence.
 
 ### Incomplete diagnostic log
 
