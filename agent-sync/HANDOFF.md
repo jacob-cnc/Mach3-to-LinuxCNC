@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4 scale and P6.1 axis inventory
+
+- **Changes** - Added [axis worksheet and calculation notes](../docs/hardware/axis-review.md). The offline checker compares required frequency with drive, board and pulse timing ceilings without writing configuration.
+- **Verified** - Seven axis tests including equivalent inch and metric inputs, non-unity ratio, missing evidence, exact ceiling and overrun. The synthetic plan example yields 20320 pulses/in and 40000 Hz. Main passed 36 tests with one POSIX-only skip.
+- **Open questions** - All three actual axes report incomplete. No physical signs, parameters or limits inferred. Joint order is from SIM only.
+- **Next step** - Review P7 evidence boundaries and finish clean GUI regression collection.
+
 ### 2026-12-15 - P10.2 isolated Windows recovery rehearsal
 
 - **Changes** - Added [recovery and escalation guide](../docs/offline-recovery.md), Windows mock wheel hashes and extracted tree verification. No target runtime change.

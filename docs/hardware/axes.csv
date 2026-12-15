@@ -1,0 +1,4 @@
+axis,joint,positive_direction,full_steps_rev,microsteps,motor_rev_per_screw_rev,lead,lead_unit,max_feed,feed_unit,usable_stroke_in,driver_hz,board_hz,steplen_ns,stepspace_ns,evidence_id
+X,0,,,,,,,,,,,,,,
+Y,1,,,,,,,,,,,,,,
+Z,2,,,,,,,,,,,,,,

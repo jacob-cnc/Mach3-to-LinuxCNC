@@ -264,7 +264,7 @@ Each phase depends on the previous accepted phase unless listed otherwise. Offli
 
 **Requires** P5. **Deliverable** signed per-axis calibration and travel records.
 
-- [ ] **P6.1** Create an axis sheet for X, Y and Z covering physical direction, joint number, scale, maximum feed and measured usable stroke.
+- [ ] **P6.1** Complete the [axis sheet](docs/hardware/axis-review.md) for X, Y and Z covering physical direction, joint number, scale, maximum feed and measured usable stroke.
 - [ ] **P6.2** Verify machine coordinates, work offsets and jog increments in each display mode. Record clearance for tools and fixtures.
 - [ ] **P6.3** Qualify coordinated XY and XYZ moves in free space after individual axes pass. Compare endpoints and following errors.
 - [ ] **P6.4** Verify all three wheels in both modes at each knob position. Switch IN/MM mid-jog in simulation and confirm identical motion traces. Check stop response and no deferred movement before live acceptance.
