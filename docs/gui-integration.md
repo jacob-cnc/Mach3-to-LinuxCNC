@@ -2,7 +2,7 @@
 
 ## Pending review order on 51a0c08
 
-Claude adopted the first 25 changes on 8905d4e. Commit 51a0c08 has exactly the expected tree a75033f33849614998dae5b882f9883c834f44c5. The following f40797b adds only handoff and CAM evidence. The current queue starts at 51a0c08 with thirteen further patches. Earlier proposal counts below refer to the [original sequence](../agent-sync/gui-review-8905d4e.txt). The first eight pending patches reproduce the end of that sequence. The ninth adds opt-in test instrumentation and patches ten and eleven cover Tools recovery and confirmation. Patch twelve restores manual coolant requests. Patch thirteen changes the resume dialog default.
+Claude adopted the first 25 changes on 8905d4e. Commit 51a0c08 has exactly the expected tree a75033f33849614998dae5b882f9883c834f44c5. The following f40797b adds only handoff and CAM evidence. The current queue starts at 51a0c08 with fourteen further patches. Earlier proposal counts below refer to the [original sequence](../agent-sync/gui-review-8905d4e.txt). The first eight pending patches reproduce the end of that sequence. The ninth adds opt-in test instrumentation and patches ten and eleven cover Tools recovery and confirmation. Patch twelve restores manual coolant requests. Patch thirteen changes the resume dialog default. Patch fourteen discards obsolete coordinates.
 
 Claude reports 751 offline passes and 10 skips on Linux. Native SIM remains unresolved. Two runs lost command acknowledgments after program checks and one passed all 59 tests. See [Claude's handoff](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/f40797b/agent-sync/claude-gui.md).
 
@@ -18,10 +18,16 @@ python -B tools/replay_gui.py
 The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after each pending patch and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
 
 ~~~sh
-git -c core.autocrlf=false archive -o ../gui-review-13.zip 5935e9995516d6d6d0c9e43c2be73899fddd7b74
+git -c core.autocrlf=false archive -o ../gui-review-14.zip 49e5c148ca1a3181f5c7c00b02a95688e6435e6e
 ~~~
 
 This trial reconstructs the specified historical base. It cannot establish adoption on a newer GUI revision. A missing commit requires fetching the corresponding review branch and history. Investigate a mismatch before relying on the archive. Never merge the combined trial into main or use it as an approved controller package.
+
+### Resume coordinates after a setup change
+
+[Review 81ad22f](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/81ad22fc7dd05dcc98cd9bbddf1bf90a6cb765b5) invalidates Z on every G43 or G49, including repeated calls where a length register could differ. A work system change discards XYZ. A unit change discards XYZ and feed. Absolute coordinates and a feed explicitly provided on the same block still count, regardless of word order. This conservative rule can refuse redundant compensation calls until Z is established again.
+
+On 51a0c08 both the original source and the generated restart passed the subset scanner after G49 or a second tool with G43 H2, despite the planner retaining the previous Z. Nine new planner cases reproduced stale values. The other five cover explicit replacement values or unchanged setup. With the patch, the Run tab refused the G49 case before confirmation, kept the original loaded object and issued no command. All 63 focused offline resume tests passed on the fourteen-patch tree. The separate subset policy still excludes G55 and source unit changes after motion. These tests do not validate LinuxCNC execution or physical clearance.
 
 ### Guided resume confirmation
 
@@ -118,6 +124,8 @@ The shared backend check now refuses a missing expected number. A changed tool n
 The combined tree passed 46 focused offline tests including mouse and keyboard release, stale data, disconnection, spindle block and cancellation. This checks transitions observed by the display. An identical request withdrawn and reissued between polls cannot be distinguished without a controller request identifier. LinuxCNC handshake timing and physical tool identity remain unverified.
 
 ### Test history
+
+The twelve-patch tree c5f5cebc passed all 817 Windows offline tests in 612.19 seconds. All 442 extracted files matched after testing. This run predates the dialog default and coordinate changes.
 
 On 15 December 2026 the complete 11-proposal tree `6b4dbc15110fc060f68eafac8eccddbc84f4c59c` passed 808 offline tests in 491.34 seconds on Windows. Replay matched all 441 files afterward. Static SIM checks passed for shared limits, 25 GUI pin declarations, 19 modules and 221 unique net pins. Separate [wheel comparisons](hardware/axis-review.md#p64-offline-wheel-traces) passed here and on Claude's f40797b. Native acknowledgment timeouts remain open.
 

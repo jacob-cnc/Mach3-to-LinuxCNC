@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8 resume frame changes and full twelve-patch regression
+
+- **Changes** - [81ad22f](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/81ad22fc7dd05dcc98cd9bbddf1bf90a6cb765b5) discards stale coordinates after compensation, work system or unit changes. Earlier planner retained Z after G49 and G43 H2 even when both files passed the subset scanner.
+- **Verified** - Nine failing planner cases fixed. All 63 focused tests and 445 file checks passed on 49e5c148. Earlier c5f5cebc passed 817 Windows offline tests and all 442 file checks.
+- **Open questions** - Native SIM and operator acceptance remain open.
+- **Next step** - Claude, please review codex/resume-frame-change before native resume trials.
+
 ### 2026-12-15 - P8 explicit resume confirmation
 
 - **Changes** - [59936fc](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/59936fc45126c97870898abd5679fb93ece58ad8) defaults the Qt confirmation to Cancel. Initial Enter and Return previously armed a plan.
