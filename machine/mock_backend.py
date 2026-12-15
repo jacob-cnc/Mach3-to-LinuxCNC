@@ -24,7 +24,7 @@ from machine.interface import (
     MachineSnapshot, OperatingMode, OverrideChannel, PanelState, PowerState,
     ProbeInput, StatusInput, manual_block_reason, motion_block_reason,
     link_block_reason, OffsetTable, ToolEntry, WCS_NAMES, table_edit_block_reason,
-    tool_entry_problem,
+    tool_change_confirm_block_reason, tool_entry_problem,
 )
 from machine.jog import WHEEL_STOP_TIMEOUT_S, JogController, JogMode
 from machine.panel_decode import (
@@ -128,6 +128,7 @@ class MockBackend(MachineBackend):
         self._tool = 0
         # Same placeholder as config/sim/tool.tbl.
         self._tools = {1: ToolEntry(1, 1.0, 0.25, "sim end mill placeholder")}
+        self._tc_request: Optional[int] = None     # M6 waiting for the operator
         self._units = "G20"
         # program
         self._program_path = ""
@@ -421,6 +422,7 @@ class MockBackend(MachineBackend):
             spindle_dir=self._spindle_dir if running_spindle else 0,
             tool=self._tool,
             tools=tuple(self._tools[n] for n in sorted(self._tools)),
+            tool_change_request=self._tc_request,
             offsets=OffsetTable(
                 wcs=tuple(tuple(w) for w in self._wcs),
                 wcs_live=tuple(True for _ in WCS_NAMES),
@@ -583,6 +585,9 @@ class MockBackend(MachineBackend):
     def abort(self) -> CommandResult:
         def act():
             self._halt_all()
+            if self._tc_request is not None:
+                self._msg(f"Tool change to T{self._tc_request} cancelled")
+                self._tc_request = None
         return self._run("abort", "", "", act)
 
     def set_single_block(self, on: bool) -> CommandResult:
@@ -618,14 +623,27 @@ class MockBackend(MachineBackend):
         return self._run("delete_tool", f"T{number}", table_edit_block_reason(self._live()), act)
 
     def change_tool(self, number: int) -> CommandResult:
+        """M6 T<n> G43: like LinuxCNC, wait for the operator to confirm."""
         def act():
             if number not in self._tools:
                 return f"T{number} not in the table"
-            self._tool = number
-            self._tlo = self._tools[number].z_offset_in
-            self._recompute_offset()
+            if self._tc_request is not None:
+                return f"tool change to T{self._tc_request} already waiting"
+            self._spindle_dir = 0                     # M6 stops the spindle
+            self._tc_request = number
+            self._msg(f"Tool change: insert T{number}, then confirm")
         return self._run("change_tool", f"M6 T{number} G43",
                          manual_block_reason(self._live()), act)
+
+    def confirm_tool_change(self) -> CommandResult:
+        def act():
+            n = self._tc_request
+            self._tc_request = None
+            self._tool = n
+            self._tlo = self._tools[n].z_offset_in if n in self._tools else 0.0
+            self._recompute_offset()
+        return self._run("confirm_tool_change", f"T{self._tc_request}",
+                         tool_change_confirm_block_reason(self._live()), act)
 
     def select_wcs(self, name: str) -> CommandResult:
         def act():

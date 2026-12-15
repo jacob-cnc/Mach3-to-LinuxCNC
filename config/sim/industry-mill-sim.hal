@@ -12,7 +12,13 @@ net z-pos-cmd joint.2.motor-pos-cmd => joint.2.motor-pos-fb
 
 # Tool change: immediate acknowledgement in simulation.
 net tool-prep-loop iocontrol.0.tool-prepare iocontrol.0.tool-prepared
-net tool-change-loop iocontrol.0.tool-change iocontrol.0.tool-changed
+# Manual tool change (interface request R14, proposed): iocontrol asks, the
+# mill GUI shows the tool and the operator confirms. The GUI pins
+# mill-gui.tool-change-request / tool-change-number / tool-changed bind to
+# these signals by name. With no GUI attached, a change never completes.
+net tool-change-request iocontrol.0.tool-change
+net tool-change-number iocontrol.0.tool-prep-number
+net tool-changed => iocontrol.0.tool-changed
 
 # I09 estop-ok (register name) gates LinuxCNC's enable. Simulated healthy;
 # tests open it with:  halcmd sets estop-ok 0

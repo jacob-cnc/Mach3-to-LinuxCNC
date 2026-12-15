@@ -66,6 +66,9 @@ def main():
               ToolEntry(5, 2.2, 0.118, "3 mm drill")):
         b.set_tool(t)
     b.change_tool(2)
+    win.tools.spin_number.setValue(2)
+    shot(win, "tool-change-prompt.png", "Tools")
+    b.confirm_tool_change()
     b.set_work_offset("G55", {0: 6.0, 1: 3.0, 2: -2.5})
     settle(win, 0.2)
     win.tools.spin_number.setValue(2)

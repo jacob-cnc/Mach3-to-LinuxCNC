@@ -43,7 +43,11 @@ def test_tool_change_applies_length_and_spindle_tool_cannot_be_deleted(mock, clo
     ready(mock, clock)
     z0 = mock.poll().axes[2].work_in
     assert mock.change_tool(1).ok
+    assert mock.poll().tool_change_request == 1
+    assert mock.poll().tool == 0                       # not until the operator confirms
+    assert mock.confirm_tool_change().ok
     s = mock.poll()
+    assert s.tool_change_request is None
     assert s.tool == 1 and s.offsets.tool_length_in == 1.0
     assert s.axes[2].work_in == pytest.approx(z0 - 1.0)
     r = mock.delete_tool(1)
@@ -100,7 +104,7 @@ def test_touch_off_writes_the_active_system_only(mock, clock):
 
 def test_touch_off_with_tool_length_keeps_reading(mock, clock):
     ready(mock, clock)
-    assert mock.change_tool(1).ok
+    assert mock.change_tool(1).ok and mock.confirm_tool_change().ok
     assert mock.touch_off(2, 0.25).ok
     assert mock.poll().axes[2].work_in == pytest.approx(0.25)
 
@@ -110,3 +114,27 @@ def test_clear_g92(mock, clock):
     assert mock.clear_g92().ok
     assert mock.poll().offsets.g92 == (0.0, 0.0, 0.0)
     assert len(WCS_NAMES) == 9
+
+
+def test_tool_change_waits_blocks_motion_and_can_be_cancelled(mock, clock):
+    ready(mock, clock)
+    assert mock.spindle(1, 12000).ok
+    assert mock.change_tool(1).ok
+    s = mock.poll()
+    assert s.spindle_dir == 0                          # M6 stopped the spindle
+    r = mock.mdi("G0 X1")
+    assert r.status is CommandStatus.REJECTED and "tool change" in r.reason
+    assert mock.change_tool(1).status is CommandStatus.REJECTED   # one at a time
+    assert mock.abort().ok
+    s = mock.poll()
+    assert s.tool_change_request is None and s.tool == 0
+    assert mock.confirm_tool_change().status is CommandStatus.REJECTED
+
+
+def test_confirm_refused_while_spindle_commanded(mock, clock):
+    ready(mock, clock)
+    assert mock.change_tool(1).ok
+    mock._spindle_dir = 1                              # e.g. restarted by hand
+    run(mock, clock, 0.05)
+    r = mock.confirm_tool_change()
+    assert r.status is CommandStatus.REJECTED and "spindle" in r.reason

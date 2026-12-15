@@ -60,6 +60,13 @@ def test_change_tool_shows_spindle_and_length(win, clock):
     t.spin_number.setValue(1)
     assert t.change_tool().ok
     step(win, clock, 0.05)
+    banner = win.tool_change
+    assert banner.isVisibleTo(win)
+    assert "insert T1" in banner.lbl.text() and "sim end mill" in banner.lbl.text()
+    assert banner.btn_confirm.isEnabled()
+    assert banner.confirm().ok
+    step(win, clock, 0.05)
+    assert not banner.isVisibleTo(win)
     assert t.lbl_spindle_tool.text() == "T1"
     assert t.lbl_tlo.text() == "+1.0000"
     assert "matches" in t.chip_tlo.text()
@@ -106,3 +113,33 @@ def test_offsets_shown_in_mm(win, clock):
     win.ribbon.btn_mm.click()
     step(win, clock, 0.05)
     assert win.offsets.table.item(0, 3).text() == "-25.400"
+
+
+def test_tool_change_banner_cancel_and_spindle_block(win, clock):
+    make_ready(win, clock)
+    b = win.backend
+    assert b.change_tool(1).ok
+    b._spindle_dir = 1
+    step(win, clock, 0.05)
+    banner = win.tool_change
+    assert not banner.btn_confirm.isEnabled()
+    assert "spindle" in banner.lbl_block.text()
+    assert banner.cancel().ok
+    step(win, clock, 0.05)
+    assert not banner.isVisibleTo(win)
+    assert b.snapshot.tool == 0
+
+
+def test_window_still_fits_with_tool_change_banner(win, clock):
+    from PyQt5.QtWidgets import QApplication
+    make_ready(win, clock)
+    assert win.backend.change_tool(1).ok
+    step(win, clock, 0.05)
+    win.resize(1920, 1080)
+    win.show()
+    for i in range(win.tabs.count()):
+        win.tabs.setCurrentIndex(i)
+        QApplication.processEvents()
+    assert win.tool_change.isVisible()
+    assert (win.width(), win.height()) == (1920, 1080)
+    assert win.centralWidget().minimumSizeHint().height() <= 1080

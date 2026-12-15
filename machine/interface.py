@@ -211,6 +211,7 @@ class MachineSnapshot:
     spindle_dir: int = 0                # -1 rev, 0 stop, 1 fwd
     tool: int = 0
     tools: tuple = ()                   # ToolEntry, sorted by number
+    tool_change_request: Optional[int] = None   # tool LinuxCNC waits for (M6), else None
     offsets: OffsetTable = field(default_factory=OffsetTable)
     statuses: dict = field(default_factory=dict)      # ID -> StatusInput
     probes: dict = field(default_factory=dict)        # "I12"/"I13" -> ProbeInput
@@ -258,6 +259,18 @@ def motion_block_reason(s: MachineSnapshot) -> str:
             or (s.fault_reason if s.program_state is ProgramState.FAULTED else ""))
 
 
+def tool_change_confirm_block_reason(s: MachineSnapshot) -> str:
+    """Why a tool change may not be confirmed now ('' = permitted)."""
+    r = link_block_reason(s) or status_block_reason(s)
+    if r:
+        return r
+    if s.tool_change_request is None:
+        return "no tool change requested"
+    if s.spindle_dir != 0:
+        return "spindle is commanded on: stop it before changing the tool"
+    return ""
+
+
 def table_edit_block_reason(s: MachineSnapshot) -> str:
     """Why the tool table may not be edited now ('' = permitted)."""
     r = link_block_reason(s)
@@ -277,6 +290,8 @@ def manual_block_reason(s: MachineSnapshot) -> str:
     if s.program_state in (ProgramState.RUNNING, ProgramState.PAUSED,
                            ProgramState.STEP_WAIT):
         return "program active"
+    if s.tool_change_request is not None:
+        return f"tool change to T{s.tool_change_request} waiting for the operator"
     return ""
 
 
@@ -374,6 +389,9 @@ class MachineBackend(ABC):
     @abstractmethod
     def change_tool(self, number: int) -> CommandResult:
         """Manual tool change: M6 T<n> then G43 (length compensation on)."""
+    @abstractmethod
+    def confirm_tool_change(self) -> CommandResult:
+        """Operator confirms the requested tool is in the spindle."""
     @abstractmethod
     def select_wcs(self, name: str) -> CommandResult: ...
     @abstractmethod

@@ -36,6 +36,7 @@ from machine.interface import (
     OperatingMode, OverrideChannel, PanelState, PowerState, ProbeInput,
     StatusInput, link_block_reason, manual_block_reason,
     OffsetTable, ToolEntry, WCS_NAMES, table_edit_block_reason, tool_entry_problem,
+    tool_change_confirm_block_reason,
 )
 from machine.linuxcnc_files import (
     IniFiles, format_tool_table, parse_tool_table, parse_var_file, read_ini,
@@ -71,6 +72,9 @@ GUI_PINS = (
     ("feed-override", "FLOAT", "IN"), ("spindle-override", "FLOAT", "IN"),
     ("jog-enable", "BIT", "IN"), ("mill-start-request", "S32", "IN"),
     ("mill-jog-vel-mode", "BIT", "OUT"), ("mill-single-block", "BIT", "OUT"),
+    # Manual tool change handshake (interface request R14, proposed).
+    ("tool-change-request", "BIT", "IN"), ("tool-change-number", "S32", "IN"),
+    ("tool-changed", "BIT", "OUT"),
 )
 
 
@@ -258,6 +262,22 @@ class LiveBackend(MachineBackend):
                            rotation_deg=float(getattr(st, "rotation_xy", 0.0)),
                            source_note=note)
 
+    def _tool_change_handshake(self) -> Optional[int]:
+        """Requested tool while iocontrol waits, else None.
+
+        iocontrol raises tool-change and waits for tool-changed; once it
+        drops the request the GUI drops tool-changed (four-phase handshake).
+        Without the pins bound no change can complete, which is the safe side.
+        """
+        if not {"tool-change-request", "tool-changed"} <= self._bound:
+            return None
+        requested = bool(self._get("tool-change-request", False))
+        if not requested and self._comp["tool-changed"]:
+            self._comp["tool-changed"] = False
+        if requested and not self._comp["tool-changed"]:
+            return int(self._get("tool-change-number", 0))
+        return None
+
     def _build(self, now: float) -> MachineSnapshot:
         lc, st = self._lc, self._stat
         if st.task_state == lc.STATE_ESTOP:
@@ -294,6 +314,7 @@ class LiveBackend(MachineBackend):
         if single and pstate is ProgramState.PAUSED:
             pstate = ProgramState.STEP_WAIT
         offsets = self._offsets(st)
+        tc_request = self._tool_change_handshake()
         units = "G21" if "G21" in " ".join(f"G{g/10:g}" for g in st.gcodes if g > 0) else "G20"
         msgs = []
         while self._err is not None:
@@ -308,6 +329,8 @@ class LiveBackend(MachineBackend):
             program_units=units, program_file=st.file, program_line=st.motion_line,
             current_feed_in_min=st.current_vel * 60.0,
             spindle_rpm_cmd=st.spindle[0]["speed"] if st.spindle else 0.0,
+            spindle_dir=int(st.spindle[0].get("direction", 0)) if st.spindle else 0,
+            tool_change_request=tc_request,
             tool=st.tool_in_spindle, statuses=statuses,
             single_block=single,
             panel=panel,
@@ -520,6 +543,12 @@ class LiveBackend(MachineBackend):
             return self._finish("change_tool", f"T{number}", CommandStatus.REJECTED,
                                 f"T{number} not in the table")
         return self._mdi_as("change_tool", f"M6 T{number} G43", manual_block_reason(self._snap))
+
+    def confirm_tool_change(self) -> CommandResult:
+        def act():
+            self._comp["tool-changed"] = True
+        return self._run("confirm_tool_change", f"T{self._snap.tool_change_request}",
+                         tool_change_confirm_block_reason(self._snap), act)
 
     def select_wcs(self, name: str) -> CommandResult:
         if name not in WCS_NAMES:

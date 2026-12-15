@@ -141,7 +141,8 @@ def ok(result) -> None:
 def test_01_binds_every_gui_pin_without_disturbing_signals(backend):
     s = backend.poll()
     assert s.connected
-    assert len(backend._bound) == 19
+    from machine.live_backend import GUI_PINS
+    assert backend._bound == {name for name, _t, _d in GUI_PINS}
     # Attaching must not reset signals that only the sim (or panel) writes.
     assert gets("estop-ok-valid") == "TRUE"
     assert s.statuses["I09"].healthy is True
@@ -308,8 +309,14 @@ def test_13_tool_table_add_edit_delete_through_the_file(backend):
 def test_14_tool_change_applies_length(backend):
     ensure_on_and_homed(backend)
     ok(backend.change_tool(1))
+    s = poll_for(backend, 5, lambda s: s.tool_change_request == 1)
+    assert s.tool_change_request == 1                  # iocontrol waits for the operator
+    poll_for(backend, 0.5)
+    assert backend.poll().tool != 1                    # nothing completes by itself
+    ok(backend.confirm_tool_change())
     s = poll_for(backend, 5, lambda s: s.tool == 1 and gets("mode-is-manual") == "TRUE")
-    assert s.tool == 1
+    assert s.tool == 1 and s.tool_change_request is None
+    assert gets("tool-changed") == "FALSE"             # handshake released
     assert s.offsets.tool_length_in == pytest.approx(1.1)
     assert backend.delete_tool(1).status is CommandStatus.REJECTED
 

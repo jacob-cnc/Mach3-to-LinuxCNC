@@ -42,6 +42,7 @@ class ToolsTab(QWidget):
         self.units = units
         self._tools: tuple = ()
         self._in_spindle = 0
+        self._editor_from: Optional[int] = None    # tool number the editor was loaded from
         self._build()
         units.changed.connect(lambda _u: self._fill_table(force=True))
 
@@ -155,6 +156,7 @@ class ToolsTab(QWidget):
         self.entry_dia.set_value_in(t.diameter_in)
         self.entry_z.set_value_in(t.z_offset_in)
         self.edit_comment.setText(t.comment)
+        self._editor_from = t.number
         self._refresh_editor_state()
 
     def _refresh_editor_state(self) -> None:
@@ -183,6 +185,7 @@ class ToolsTab(QWidget):
                 self._load_editor(t)
 
     def _on_number_changed(self, n: int) -> None:
+        self._editor_from = None
         t = self._tool(n)
         if t:
             self._load_editor(t)
@@ -220,6 +223,10 @@ class ToolsTab(QWidget):
         self._in_spindle = s.tool
         if changed:
             self._fill_table()
+            n = self.spin_number.value()
+            t = self._tool(n)
+            if t is not None and self._editor_from != n:
+                self._load_editor(t)              # the typed number just appeared
             self._refresh_editor_state()
         self.lbl_spindle_tool.setText(f"T{s.tool}" if s.tool else "none")
         tlo = s.offsets.tool_length_in

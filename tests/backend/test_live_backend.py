@@ -141,3 +141,35 @@ def test_close_removes_component_and_locks(tmp_path):
     assert not b.poll().connected
     assert b.mdi("G0 X1").status is CommandStatus.REJECTED
     b.close()                                   # idempotent
+
+
+class FakeComp(dict):
+    def exit(self):
+        pass
+
+
+def test_tool_change_handshake_is_four_phase(tmp_path):
+    mod, st, _ = fake_linuxcnc(write_ini(tmp_path, "sim"))
+    b = LiveBackend(OperatingMode.SIM, linuxcnc_module=mod)
+    comp = FakeComp({"tool-change-request": False, "tool-change-number": 0,
+                     "tool-changed": False, "estop-ok": True, "estop-ok-valid": True,
+                     "vfd-fault": False, "vfd-fault-valid": True})
+    b._comp = comp
+    b._bound = set(comp)
+    assert b.poll().tool_change_request is None
+    comp["tool-change-request"], comp["tool-change-number"] = True, 3
+    s = b.poll()
+    assert s.tool_change_request == 3
+    assert b.confirm_tool_change().ok
+    assert comp["tool-changed"] is True
+    assert b.poll().tool_change_request is None        # confirmed, iocontrol not yet done
+    comp["tool-change-request"] = False                 # iocontrol completes
+    b.poll()
+    assert comp["tool-changed"] is False                # GUI drops its acknowledge
+
+
+def test_tool_change_needs_bound_pins(tmp_path):
+    mod, _, _ = fake_linuxcnc(write_ini(tmp_path, "sim"))
+    b = LiveBackend(OperatingMode.SIM, linuxcnc_module=mod)
+    assert b.poll().tool_change_request is None
+    assert b.confirm_tool_change().status is CommandStatus.REJECTED

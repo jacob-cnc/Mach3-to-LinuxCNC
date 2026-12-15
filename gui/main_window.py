@@ -25,6 +25,7 @@ from PyQt5.QtWidgets import (
 
 from gui.fonts import load_bundled_fonts
 from gui.run.run_tab import RunTab
+from gui.components.tool_change_banner import ToolChangeBanner
 from gui.tools.tools_tab import ToolsTab
 from gui.offsets.offsets_tab import OffsetsTab
 from gui.colors import COLORS, STYLESHEET
@@ -66,6 +67,8 @@ class MainWindow(QMainWindow):
         lay.setSpacing(0)
         self.ribbon = StatusRibbon(backend.mode, self.units)
         lay.addWidget(self.ribbon)
+        self.tool_change = ToolChangeBanner(backend, self.units)
+        lay.addWidget(self.tool_change)
         self.tabs = QTabWidget()
         self.tabs.setDocumentMode(True)
         # Messages sit in the empty right side of the tab row, as on the lathe,
@@ -101,6 +104,7 @@ class MainWindow(QMainWindow):
         self.run.message.connect(self.show_message)
         self.tools.message.connect(self.show_message)
         self.offsets.message.connect(self.show_message)
+        self.tool_change.message.connect(self.show_message)
         backend.add_log_listener(self.diagnostics.add_command)
 
         self.timer = QTimer(self)
@@ -173,6 +177,7 @@ class MainWindow(QMainWindow):
         self.run.update_snapshot(s)
         self.tools.update_snapshot(s)
         self.offsets.update_snapshot(s)
+        self.tool_change.update_snapshot(s)
         self.diagnostics.update_snapshot(s)
         for m in s.messages:
             self.show_message(m)
