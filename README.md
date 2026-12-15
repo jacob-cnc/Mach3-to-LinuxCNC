@@ -22,6 +22,8 @@ The [integration roadmap](PROJECT_PLAN.md#integration-roadmap) connects the [cod
 
 The [Industry CAM reuse contract](PROJECT_PLAN.md#industry-cam-reuse-contract) proposes a familiar PyQt5 interface and file naming scheme. The mill will have its own XYZ motion map. AXIS is the proposed commissioning display and fallback.
 
+[Programming software selection](PROJECT_PLAN.md#programming-and-g-code-editing) remains open. Evaluate existing open-source CAM tools. Keep G-code editing in the control GUI and require it in any separate programming environment.
+
 ## Project references
 
 - [Machine baseline and retrofit plan](docs/machine-baseline.md) and [commissioning checklist](commissioning/README.md)

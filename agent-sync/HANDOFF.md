@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-14 - Open-source CAM evaluation
+
+- **Scope** - Reuse existing programming software. Retain control-side G-code editing and require programming-side editing if separate.
+- **Evidence** - Industry CAM contains reusable editor components in gui/edit_tab.py. Mill compatibility still needs testing.
+- **Open** - No CAM candidate or integration model is selected. PureCutCNC is one research lead among several.
+- **Next step** - Use the [comparison criteria](../PROJECT_PLAN.md#programming-and-g-code-editing) in P4.6–P4.7. Keep P0 recovery work first.
+
 ### 2026-12-14 - Integration roadmap and inch-first controls
 
 - **Changes** - Expanded [P0–P10](../PROJECT_PLAN.md#execution-rules) with software boundaries, Mesa reservations, cabinet sheets E00–E07 and full operator workflow tests.

@@ -49,7 +49,7 @@ Reference [Industry CAM Engine at ff97050](https://github.com/jacob-cnc/Industry
 | gui/manual/, gui/commissioning/, Tools, Run, Edit, Help | Adapt DRO, offsets, tool length, preview, HAL monitor and plots. Start diagnostics read-only. Keep familiar navigation and error reporting. | Compare XYZ, work/machine coordinates, active tool and faults with AXIS. Check Y travel, Z clearance and G17 preview. |
 | Regression corpus, session notes and risk register | Retain repeatable fixtures, dated decisions and risk ownership. Use this repository's agent-sync notes for continuity. | Link each test result to the exact mill revision and operating mode. |
 
-**Rebuild for this machine.** Exclude 7I96S/7I85S pin names, lathe IP and paths, X/Z joint order, compound slide and MPG routing, vernier loops, encoder/PID gains, radius/diameter transforms, turning cycles and lathe tooling. Defer conversational milling CAM until the controller accepts independently validated mill programs. Reuse editor and rendering infrastructure only after removing turning assumptions.
+**Rebuild for this machine.** Exclude 7I96S/7I85S pin names, lathe IP and paths, X/Z joint order, compound slide and MPG routing, vernier loops, encoder/PID gains, radius/diameter transforms, turning cycles and lathe tooling. Use existing open-source programming software. Building a conversational milling engine from scratch is out of scope. Reuse editor and rendering infrastructure only after removing turning assumptions.
 
 ## Integration roadmap
 
@@ -73,9 +73,27 @@ Start with the [existing mill prototype](https://github.com/jacob-cnc/Mach3-to-L
 | Real-time HAL | Keep common mill logic separate from board pin bindings. Document load order, thread order and signal ownership. Keep timing, limits and scale in one authoritative configuration. No GUI dependency for motion inhibition. |
 | machine/ | Prefer the prototype's package name for the donor hal/ backend pattern. Keep interface.py, factory.py, mock_backend.py and live_backend.py. Use one interface for state, command requests, acknowledgement, timeout and faults. Avoid two parallel backend packages. |
 | gui/ | Reuse the shell, unit display, Manual tab and components after review. Add Run, Tools, Edit, Setup and diagnostics in testable increments. Read state through machine/ and keep physical pin names out of widgets. |
-| Program handling | Separate file import, modal interpretation, preview and job validation from execution. Keep DXF cleanup and future CAM generators optional. A geometry preview cannot authorize machine movement. |
+| Program handling | Separate file import, modal interpretation, preview and job validation from execution. Keep CAM dependencies outside the machine runtime. A geometry preview cannot authorize machine movement. |
 | tests/ and commissioning/ | Separate pure logic, mock GUI, LinuxCNC simulation and attended machine tests. Automated builds run without physical outputs. Save test evidence against hardware and software revisions. |
 | docs/ and agent-sync/ | Store decision records, interface definitions, drawing sources, exported PDFs and sanitized test results. Use handoffs for work status and links to authoritative records. |
+
+### Programming and G-code editing
+
+**Requirements.** Retain a G-code editor in the control GUI regardless of the CAM choice. If programming is separate, require a G-code editor in the programming environment too. A read-only preview or postprocessor template editor does not satisfy this requirement.
+
+**Open decision.** Evaluate standalone CAM with a file handoff first because it lets the controller run independently of CAM updates. Compare that workflow against integrating an existing open-source programming component. No application or integration model has been selected. Keep motion authority exclusively in LinuxCNC and the control interface.
+
+| Research candidate | Question to test |
+| --- | --- |
+| FreeCAD CAM | How well does the CAD-to-toolpath workflow handle revisions, postprocessing and editing exported code? |
+| PureCutCNC | Can the reference part be programmed, posted and edited efficiently in the intended shop environment? |
+| PyCAM | Does its workflow cover the required milling operations, file formats and target platform? |
+
+These are research leads, without a ranking. Check maintenance, license, offline operation, installation effort, LinuxCNC output, tool numbering, inch/metric handling, workflow speed and editor availability. Record native editing separately from an integrated companion editor. If a companion is needed, demonstrate it in the programming workflow and obtain owner acceptance before selection.
+
+**Editor reuse.** Evaluate Industry CAM's gui/edit_tab.py for syntax highlighting, line numbers, find/replace and current-line indication. Add mill-specific checks for open, edit, undo, Save As, reload and preview. Keep display units independent of literal G-code. An edit must invalidate the previous preview and approval. Never replace the running program automatically.
+
+**File handoff.** Keep the CAM source, posted output and operator edits as separate revisions. Identify the job, units, stock origin, tool list and postprocessor version. Review differences after regeneration so local fixes cannot disappear silently. Load a reviewed copy explicitly, then verify the actual edited file in LinuxCNC simulation before machine acceptance.
 
 ### Inch and metric behavior
 
@@ -180,6 +198,8 @@ Each phase depends on the previous accepted phase unless listed otherwise. Offli
 - [ ] **P4.3** Separate simulator and live hardware bindings. Specify exactly which INI, HAL, tool data and launcher each mode loads.
 - [ ] **P4.4** Implement the [unit contract](#inch-and-metric-behavior) in future fixtures first. Test display conversions independently of interpreter mode.
 - [ ] **P4.5** Define automated checks for duplicate pins, missing signals, conflicting profiles, stale data and GUI attempts to command an unavailable machine.
+- [ ] **P4.6** Compare at least three open-source options using the same pocket, drilled pattern and contour. Record limitations, editor support and sample output. Recommend standalone or integrated programming in a decision record.
+- [ ] **P4.7** Define the accepted LinuxCNC program subset and file handoff. Test G20/G21, arcs, tool changes, origin, clearance and unsupported commands in simulation.
 
 - [ ] Define XYZ joint order, units, homing order, limits, tool changes, offsets, supported G-code and start/reset states. Calculate pulses per inch from motor steps per revolution × microsteps × motor revolutions per screw revolution ÷ screw lead in inches. Convert metric leads to inches once. Compare required pulse rate at maximum feed with driver and board limits.
 - [ ] Test startup, shutdown, invalid inputs, homing transitions, feed hold, abort, stale data and restart in simulation. Use simple line, XY arc, multi-depth pocket and tool-length fixtures with known extents.
@@ -230,6 +250,7 @@ Each phase depends on the previous accepted phase unless listed otherwise. Offli
 - [ ] **P8.3** Qualify file loading, modal state, coordinate overlays, preview extents, current line, overrides and program completion.
 - [ ] **P8.4** Run the same inch and metric fixture through both displays. Check that toggles preserve offsets, jog intent and machine state.
 - [ ] **P8.5** Validate persistent settings, readable fault messages, event logs and recovery after display failure.
+- [ ] **P8.6** Demonstrate editing in the control GUI and, if separate, in the programming environment. Verify explicit reload, changed-file warnings and protection of the active job.
 
 - [ ] Port the shell and backend contract first, then read-only status, diagnostics and preview. Add operator commands individually after interlock tests. Choose the physical jog controls before enabling manual movement.
 - [ ] Exercise mock, simulator and live modes separately. Test focus loss, stale status, disconnect, duplicate input, unit switching, tool offsets, pause/resume and abort. Compare the same fixture in AXIS and the custom display.
@@ -242,6 +263,7 @@ Each phase depends on the previous accepted phase unless listed otherwise. Offli
 - [ ] **P9.1** Rehearse a complete shift from cold start through setup, inspection and shutdown. Include a controlled interruption and documented recovery.
 - [ ] **P9.2** Compare preview, commanded path, indicated motion and part measurements. Separate geometry, tooling, workholding and control errors.
 - [ ] **P9.3** Repeat the reference job after a restart and compare against the same acceptance limits.
+- [ ] **P9.4** Run the reference job from CAM source through export, an operator edit, regenerated output, revision comparison and final simulation. Confirm the reviewed revision matches the job selected for execution.
 
 - [ ] Before testing, specify allowable error in inches with a metric equivalent, homing spread, backlash, squareness, spindle speed error, duty cycle and test duration. Base targets on intended parts, baseline performance and instrument uncertainty.
 - [ ] Proposed minimum sample: five home cycles and five approaches from each direction at near, middle and far travel per axis. Record raw readings, maximum absolute error, spread and reversal error. Compare cold and warm results.
@@ -269,6 +291,7 @@ Each phase depends on the previous accepted phase unless listed otherwise. Offli
 | P2 | Does the target host meet deadlines and does 7i95t_1pwmd match the board readback and routed outputs? | Integrator records stress results and actual pin report. |
 | P3 | Which stop behavior, cooling supervision and restart conditions are required? | Owner and electrical reviewer sign the fault matrix. |
 | P4 | Can the GUI modules be redistributed, and which Python/Qt versions work on the target? | Maintainer records provenance and an offline compatibility test. |
+| P4 | Which existing CAM workflow meets the [programming and editor requirements](#programming-and-g-code-editing)? | Owner reviews the comparison before adoption. |
 | P8 | Which pendant, jog controls, tool-change workflow and display resolution will be used? | Operator approves a mock workflow before live commands. |
 
-**Expansion after release.** Track remaining step generators, encoder channels, field I/O, connector conflicts, supply headroom and enclosure space. Consider a rotary axis, MPG, tool setter, spindle feedback or conversational milling separately. Each addition needs a resource review, defined fault behavior and regression tests before activation.
+**Expansion after release.** Track remaining step generators, encoder channels, field I/O, connector conflicts, supply headroom and enclosure space. Consider a rotary axis, MPG, tool setter, or spindle feedback separately. Each addition needs a resource review, defined fault behavior and regression tests before activation.
