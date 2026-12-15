@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P10 independent GUI source recovery
+
+- **Verified** - A new full GitHub clone at c8d26f9 rebuilt all four checkpoints. All 426 names and file digests on b9dfd9bd agreed with the running test directory and original archive. Main tests passed 63 with one skip.
+- **Changes** - [Recovery procedure](../docs/release-inventory.md#twenty-four-proposal-source-recovery) adds `--verify-copy` to the replay tool. Tested missing, extra, CRLF-altered and linked entries.
+- **Open questions** - Source recovery only. Runtime, SIM and private machine recovery remain separate.
+- **Next step** - Recheck the same test directory after the full suite exits.
+
 ### 2026-12-15 - P4.6 and P9.4 standalone report verification
 
 - **Changes** - [Replay instructions](../docs/cam/freecad/reconciled/README.md#standalone-replay) now preserve stdout and check all 28 exact name and digest pairs. Repeated, missing and blocked rows fail. Comment-only and line-ending variants must match original move counts and printed extents.

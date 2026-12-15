@@ -1,10 +1,13 @@
 """Rebuild a reviewed GUI tree in a private Git index without changing branches."""
 import argparse
+import hashlib
+import io
 import os
 from pathlib import Path
 import re
 import subprocess
 import tempfile
+import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,7 +31,38 @@ def parse(text):
     return rows
 
 
-def replay(root, text):
+def verify_copy(folder, archive):
+    """Compare regular file names and bytes, independent of archive timestamps."""
+    expected = {}
+    with zipfile.ZipFile(io.BytesIO(archive)) as source:
+        for item in source.infolist():
+            if item.is_dir():
+                continue
+            if item.filename in expected or (item.external_attr >> 16) & 0o170000 == 0o120000:
+                raise ValueError(f"Duplicate or linked entry {item.filename}")
+            expected[item.filename] = hashlib.sha256(source.read(item)).digest()
+
+    def visit(path):
+        if path.is_symlink() or getattr(path.lstat(), "st_file_attributes", 0) & 0x400:
+            raise ValueError(f"Linked path {path}")
+        if path.is_dir():
+            for child in path.iterdir():
+                visit(child)
+            return
+        name = path.relative_to(folder).as_posix()
+        if not path.is_file() or name not in expected:
+            raise ValueError(f"Unexpected file {name}")
+        if hashlib.sha256(path.read_bytes()).digest() != expected.pop(name):
+            raise ValueError(f"Changed file {name}")
+
+    count = len(expected)
+    visit(folder)
+    if expected:
+        raise ValueError(f"Missing file {min(expected)}")
+    print(f"Matched {count} extracted file names and SHA-256 digests")
+
+
+def replay(root, text, verify=None):
     rows = parse(text)
     with tempfile.TemporaryDirectory() as tmp:
         env = dict(os.environ, GIT_INDEX_FILE=str(Path(tmp) / "index"))
@@ -62,14 +96,17 @@ def replay(root, text):
                 raise ValueError(f"Proposal {oid} could not be replayed: {exc}") from exc
             count += 1
         git("diff", "--cached", "--check", base, "--")
+        if verify is not None:
+            verify_copy(verify, git("archive", "--format=zip", tree))
         return tree
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--queue", type=Path, default=ROOT / "agent-sync/gui-review.txt")
+    parser.add_argument("--verify-copy", type=Path, help="compare a separate extracted GUI directory")
     args = parser.parse_args()
     try:
-        replay(ROOT, args.queue.read_text(encoding="ascii"))
+        replay(ROOT, args.queue.read_text(encoding="ascii"), args.verify_copy)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))

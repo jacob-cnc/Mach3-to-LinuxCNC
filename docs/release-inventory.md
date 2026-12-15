@@ -32,6 +32,12 @@ Both the initial extraction and an independent restore using the helper matched 
 
 The initial extraction also passed all 692 GUI logic, backend and widget tests in 462.14 seconds using the existing isolated Windows mock environment, extended temporary paths and pytest cache disabled. All 867 source files matched again after pytest. The separate fresh environment above ran the targeted checks. The [full-window unit comparison](software-interface.md#p84-running-and-paused-display-units) passed on both the clean GUI base and combined review.
 
+## Twenty-four-proposal source recovery
+
+An independent full GitHub clone at main c8d26f9 reproduced the [review queue](gui-integration.md#reproduce-the-combined-changes) through tree `b9dfd9bd5c582ab838b1bcf88600df2787447e2f`. The clone stayed clean. Its archive matched all 426 relative file names and SHA-256 digests in the original archive and the extracted Windows test directory during the offline run.
+
+From main, use `python -B tools/replay_gui.py --verify-copy PATH_TO_EXTRACTED_GUI` before and after the tests. Use the matching historical queue if more reviews have since been added. Keep virtual environments and logs outside the extraction. Use Python `-B` and pytest `-p no:cacheprovider` to avoid new cache files. Missing files, extra files, linked paths and changed bytes require investigation. The check does not compare empty directories, executable permissions or the installed runtime. It cannot verify recovery of machine data.
+
 ## Evidence index
 
 | Item | Evidence to retain | Acceptance boundary |

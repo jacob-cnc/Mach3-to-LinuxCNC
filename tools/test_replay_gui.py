@@ -5,12 +5,25 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch as patch_env
 
-from replay_gui import parse, replay
+from replay_gui import parse, replay, verify_copy
 
 
 class ReplayTest(unittest.TestCase):
+    def test_linked_archive_entry_is_not_a_regular_copy(self):
+        archive = io.BytesIO()
+        with zipfile.ZipFile(archive, "w") as z:
+            link = zipfile.ZipInfo("link")
+            link.create_system = 3
+            link.external_attr = 0o120777 << 16
+            z.writestr(link, b"target")
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "link").write_bytes(b"target")
+            with self.assertRaisesRegex(ValueError, "linked entry"):
+                verify_copy(Path(tmp), archive.getvalue())
+
     def test_queue_format(self):
         base, patch, tree = "base " + "a"*40, "patch " + "b"*40, "tree " + "c"*40
         for rows in ([], [patch, tree], [base, tree], [base, patch],
@@ -45,8 +58,20 @@ class ReplayTest(unittest.TestCase):
             path.write_bytes(b"local draft\n")
             old_index = os.environ.get("GIT_INDEX_FILE")
             queue = f"base {base}\npatch {patch}\ntree {tree}\n"
+            extracted = root / "extracted"
+            extracted.mkdir()
+            copy = extracted / "file"
             with contextlib.redirect_stdout(io.StringIO()):
-                self.assertEqual(replay(root, queue), tree)
+                with self.assertRaisesRegex(ValueError, "Missing file"):
+                    replay(root, queue, extracted)
+                copy.write_bytes(b"next\r\n")
+                with self.assertRaisesRegex(ValueError, "Changed file"):
+                    replay(root, queue, extracted)
+                copy.write_bytes(b"next\n")
+                self.assertEqual(replay(root, queue, extracted), tree)
+                (extracted / "untracked").write_bytes(b"")
+                with self.assertRaisesRegex(ValueError, "Unexpected file"):
+                    replay(root, queue, extracted)
             with self.assertRaisesRegex(ValueError, "expected"):
                 replay(root, queue.replace(tree, "0"*40))
             with self.assertRaisesRegex(ValueError, "could not be replayed"):
