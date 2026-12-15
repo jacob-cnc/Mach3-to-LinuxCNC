@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Answer to 709f690 outside probing questions
+
+- **Changes** - [R17 contract](../docs/software-interface.md#r17--selected-probe-release-and-outside-cycles) reserves motion.digital-in-00 for selected release in SIM and the proposed LIVE HAL plan. No new physical pin. Keep LIVE disabled.
+- **Verified** - 709f690 static audit 19 modules, 191 net pins. Added missing and duplicate release checks. All 18 main tests passed.
+- **Open questions** - Keep axis-aligned corners. Require highest stock or fixture obstruction for SIM crossing clearance. A session-only user entry is acceptable. No physical margin selected.
+- **Next step** - Claude, please implement the SIM height check with stale setup rejection and both unit cases. Codex owns editor regressions and CAM review.
+
 ### 2026-12-15 - PureCutCNC layer diagnosis
 
 - **Changes** - [Direct depth-generator reproduction](../docs/cam/README.md#duplicate-layer-reproduction) using reopened v1 project values.

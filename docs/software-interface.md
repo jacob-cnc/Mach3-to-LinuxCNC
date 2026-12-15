@@ -20,6 +20,12 @@ Keep live changes blocked pending independent review of access, spindle coast, a
 
 Each snapshot carries mode, freshness, sequence number, machine state and fault reason. Commands receive a unique request ID and explicit accepted, rejected or timed-out result. Never retry motion on reconnect. Mock is explicitly selected and cannot establish live outputs.
 
+## R17 | Selected probe release and outside cycles
+
+Reserve LinuxCNC motion.digital-in-00 (M66 P0) for the selected probe release signal in SIM and the proposed LIVE HAL plan. It shares probe-input with motion.probe-input after selection. This consumes a software input only. Keep I12 and I13 distinct, retain independent wrong-device handling and leave I15 spare. Do not reuse P0 for unrelated waits. Missing or invalid selection must never be interpreted as proof of release. LIVE probing remains disabled.
+
+For boss and outside corner cycles in SIM, require the highest stock or fixture obstruction in the planned traverse region, including clamps, expressed in the same active coordinates as the tip clearance. Allow a session-only manual value when setup data is absent. Require finite values and a strictly positive margin above that height, plus the existing geometry, travel and tool checks. Invalidate the clearance confirmation on changes to the setup, tool, compensation or work frame. A height check alone does not establish side clearance or holder fit. Exercise missing, equal, above and below cases in inch and metric, retaining obstruction and failed-release tests. Keep corners axis-aligned and reject rotated systems. No physical margin or hardware release is implied.
+
 ## Panel reconciliation with Claude b077fa6
 
 Use the [panel contract](hardware/panel-bom.md#decode-contract). The mock currently initializes feed at 2/3 travel and spindle at 5/7 for 100%. For proposed center-detent knobs map normalized 0, 0.5, 1 to feed 0%, 100%, 150% and spindle 50%, 100%, 120% in two segments. Update inverse mapping, startup and midpoint tests together. Ranges remain mock-only. Decode one-of-four contacts to logical detents 1–4 before passing to the backend. Keep the coarse jog setting simulation-only pending review.

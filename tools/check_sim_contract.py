@@ -7,7 +7,7 @@ import sys
 MODULES = set("""trivkins motmod select8 logic or2 mux_generic conv_s32_u32 mux2 and2
 debounce edge not updown scale conv_float_s32 sample_hold flipflop comp wcomp""".split())
 PINS = {"debounce.0.0.in": "cycle-start", "debounce.0.1.in": "cycle-pause",
-        "motion.probe-input": "probe-input"}
+        "motion.probe-input": "probe-input", "motion.digital-in-00": "probe-input"}
 
 
 # R17 signal assignments reviewed against the SIM panel in d688771.

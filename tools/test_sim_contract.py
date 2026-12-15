@@ -26,7 +26,7 @@ net probe-work => probe-work-sel.in1 probe-wrong-b.in1
 net probe-tool => probe-tool-sel.in1 probe-wrong-a.in1
 net probe-work-selected probe-work-sel.out => probe-any.in0
 net probe-tool-selected probe-tool-sel.out => probe-any.in1
-net probe-input probe-any.out => motion.probe-input
+net probe-input probe-any.out => motion.probe-input motion.digital-in-00
 net probe-sel-ok-1 probe-sel-ok-a.out => probe-sel-ok-b.in0
 net probe-sel-valid probe-sel-ok-b.out => probe-sel-invalid.in
 net probe-wrong-work probe-wrong-a.out => probe-wrong.in0
@@ -46,7 +46,7 @@ class SimContract(unittest.TestCase):
                      "extra/panel.hal": PANEL, "stop.hal": "# manual coolant only"}
             for path, data in files.items():
                 (root / path).write_text(data)
-            self.assertEqual(audit(root), (3, 37))
+            self.assertEqual(audit(root), (3, 38))
             for path, data, reason in [
                 ("industry-mill-sim.ini", INI.replace("= sim", "= sim\nPROFILE = live"), "PROFILE"),
                 ("industry-mill-sim.ini", INI.replace("inch", "mm"), "LINEAR_UNITS"),
@@ -59,6 +59,8 @@ class SimContract(unittest.TestCase):
                 ("extra/panel.hal", PANEL.replace("probe-work =>", "probe-tool =>"), "misassigned"),
                 ("extra/panel.hal", PANEL.replace("halui.abort", "unused"), "misassigned"),
                 ("extra/panel.hal", PANEL.replace("probe-wrong-b.in1", "unused"), "misassigned"),
+                ("extra/panel.hal", PANEL.replace("motion.digital-in-00", "motion.digital-in-01"), "misassigned"),
+                ("extra/panel.hal", PANEL + "net other motion.digital-in-00", "duplicate"),
                 ("stop.hal", "net flood iocontrol.0.coolant-flood", "manual coolant"),
                 ("stop.hal", "source other.hal", "command"),
             ]:
