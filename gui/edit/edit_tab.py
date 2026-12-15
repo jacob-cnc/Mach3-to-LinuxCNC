@@ -176,6 +176,7 @@ class EditTab(QWidget):
         self._saved_text = ""
         self._saved_bytes = None
         self._loaded_path = ""
+        self._loaded_revision = None
         self._loaded_text: Optional[str] = None
         self._preview_text: Optional[str] = None
         self._program_active = False
@@ -332,6 +333,11 @@ class EditTab(QWidget):
         except OSError as e:
             self.message.emit(f"Could not save {path}: {e}", "error")
             return False
+        if self.path != path or self._saved_bytes != data:
+            # Save As can change the source without a Qt textChanged event.
+            self.gate.invalidate()
+            self._check_text = None
+            self.chip_check.setToolTip("")
         self.path = path
         self._saved_bytes = data
         self._saved_text = self.text()
@@ -394,10 +400,16 @@ class EditTab(QWidget):
         self._show_check(text, self.checker(text, ini, tool, tlo, params=params))
         return self.last_check
 
+    def _matches_load(self) -> bool:
+        loaded = self.gate.loaded
+        return (loaded is not None and bool(self.path)
+                and self._loaded_revision == (loaded.load, os.path.abspath(self.path), self._saved_bytes)
+                and self.text() == self._loaded_text)
+
     def editor_is_loaded(self) -> bool:
         L = self.gate.loaded
         # Qt displays LF. Keep the exact staged bytes for hashing and checks.
-        return (L is not None and L.restart_preamble_lines == 0
+        return (self._matches_load() and L.restart_preamble_lines == 0
                 and self.text() == L.text.replace("\r\n", "\n")
                 and self.gate.identity(self._snap) is not None)
 
@@ -515,6 +527,7 @@ class EditTab(QWidget):
         if r.ok:
             self._loaded_path = self.gate.loaded.path
             self._loaded_text = self._saved_text
+            self._loaded_revision = (self.gate.loaded.load, os.path.abspath(self.path), data)
             self.message.emit(f"Loaded {os.path.basename(self.path)} as snapshot "
                               f"{self.gate.loaded.digest[:8]} ({r.request_id})", "ok")
         else:
@@ -523,7 +536,7 @@ class EditTab(QWidget):
         return r
 
     def editor_status(self) -> EditorStatus:
-        loaded_dirty = (self._loaded_text is None or self.text() != self._loaded_text)
+        loaded_dirty = not self._matches_load()
         return EditorStatus(
             loaded_path=self._loaded_path,
             dirty=bool(self._loaded_path) and loaded_dirty,
@@ -564,8 +577,8 @@ class EditTab(QWidget):
                             "idle" if u else "warn")
         if not self._loaded_path:
             self.chip_loaded.set("Not loaded in controller", "idle")
-        elif self.text() != (self._loaded_text or ""):
-            self.chip_loaded.set("Edited since load: reload required", "warn")
+        elif not self._matches_load():
+            self.chip_loaded.set("Different source or edit: explicit load required", "warn")
         else:
             self.chip_loaded.set("Loaded in controller", "ok")
         self.buttons["load"].setEnabled(not self._program_active)
