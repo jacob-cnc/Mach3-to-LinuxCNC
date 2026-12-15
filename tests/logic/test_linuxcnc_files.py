@@ -1,5 +1,7 @@
 """LinuxCNC tool table and parameter file formats (no LinuxCNC needed)."""
 
+import os
+
 from machine.interface import ToolEntry
 from machine.linuxcnc_files import (
     format_tool_table, parse_tool_table, parse_var_file, read_ini, wcs_from_params,
@@ -58,5 +60,6 @@ def test_atomic_write_replaces_content(tmp_path):
     p.chmod(0o664)
     write_atomically(str(p), "new\n")
     assert p.read_text() == "new\n"
-    assert p.stat().st_mode & 0o777 == 0o664
+    if os.name == "posix":                      # Windows has no POSIX permission bits
+        assert p.stat().st_mode & 0o777 == 0o664
     assert [x.name for x in tmp_path.iterdir()] == ["tool.tbl"]
