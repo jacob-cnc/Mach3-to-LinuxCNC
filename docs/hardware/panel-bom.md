@@ -24,7 +24,7 @@
 
 At the 7I73's 10 kΩ pull-up, selector contact current is only about 0.33 mA for a 3.3 V pull-up. Confirm the actual pull-up voltage and low-level contact suitability. A high maximum contact rating alone is insufficient.
 
-These are evaluation parts. Handwheel selection still needs a model-specific drawing and current rating. No color-based wire assumptions. Confirm each manufacturer's terminal drawing before purchase. Independent E-stop hardware selection belongs to E03 after hazard review.
+These are evaluation parts. Handwheel selection still needs a model-specific drawing and current rating. No color-based wire assumptions. Confirm each manufacturer's terminal drawing before purchase. Preserve the existing hardware stop pending E03 review. See [E06 panel circuits](schematics/README.md).
 
 ## Device-to-controller schedule
 
