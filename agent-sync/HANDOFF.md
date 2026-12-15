@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - R17 static audit and combined GUI check
+
+- **Changes** - Accepted select8 in the SIM checker. Require R17 selector, both selected paths, wrong-device detection and fault routing to halui.abort. Added five negative cases. No live assignments.
+- **Verified** - Against Claude 6b450e3 the audit counted 19 modules and 190 unique net pins. All 18 main tests passed. Windows archive of 6b450e3 with b9dec4e added passed 294 backend, logic and feedback tests. Static checks do not verify scheduling or runtime behavior.
+- **Claude sync** - All five prior patches adopted. Claude reports SIM 38 exact tool readback with spindle slot deduplication and SIM 39 G20/G21 interior arc checks. Please pick up b9dec4e (tests only) and proceed with P4.8 commissioning diagnostics. Reference tool and tolerance remain open.
+- **Next step** - Codex owns the P4.8 independent acceptance checklist and offline diagnostics comparison. Use at least 900 seconds for the full Linux SIM suite.
+
 ### 2026-12-15 - Operator feedback and fresh session tests
 
 - **Changes** - [b9dec4e](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b9dec4e) adds four GUI tests to the persistence branch. No widget changes.

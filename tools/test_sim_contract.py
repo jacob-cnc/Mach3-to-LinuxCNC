@@ -14,10 +14,26 @@ SHUTDOWN = stop.hal
 """
 BASE = """loadrt trivkins
 loadrt motmod
-net probe-input => motion.probe-input
+loadrt select8 names=probe-sel
 """
 PANEL = """net cycle-start => debounce.0.0.in
 net cycle-pause => debounce.0.1.in
+net probe-select => probe-sel.sel
+net probe-sel-none probe-sel.out0 => probe-sel-ok-a.in0
+net probe-sel-work probe-sel.out1 => probe-work-sel.in0 probe-sel-ok-a.in1 probe-wrong-a.in0
+net probe-sel-tool probe-sel.out2 => probe-tool-sel.in0 probe-sel-ok-b.in1 probe-wrong-b.in0
+net probe-work => probe-work-sel.in1 probe-wrong-b.in1
+net probe-tool => probe-tool-sel.in1 probe-wrong-a.in1
+net probe-work-selected probe-work-sel.out => probe-any.in0
+net probe-tool-selected probe-tool-sel.out => probe-any.in1
+net probe-input probe-any.out => motion.probe-input
+net probe-sel-ok-1 probe-sel-ok-a.out => probe-sel-ok-b.in0
+net probe-sel-valid probe-sel-ok-b.out => probe-sel-invalid.in
+net probe-wrong-work probe-wrong-a.out => probe-wrong.in0
+net probe-wrong-tool probe-wrong-b.out => probe-wrong.in1
+net probe-wrong-device probe-wrong.out => probe-fault-or.in0
+net probe-sel-bad probe-sel-invalid.out => probe-fault-or.in1
+net probe-fault probe-fault-or.out => halui.abort
 """
 
 
@@ -30,7 +46,7 @@ class SimContract(unittest.TestCase):
                      "extra/panel.hal": PANEL, "stop.hal": "# manual coolant only"}
             for path, data in files.items():
                 (root / path).write_text(data)
-            self.assertEqual(audit(root), (2, 3))
+            self.assertEqual(audit(root), (3, 37))
             for path, data, reason in [
                 ("industry-mill-sim.ini", INI.replace("= sim", "= sim\nPROFILE = live"), "PROFILE"),
                 ("industry-mill-sim.ini", INI.replace("inch", "mm"), "LINEAR_UNITS"),
@@ -38,6 +54,11 @@ class SimContract(unittest.TestCase):
                 ("extra/panel.hal", PANEL + "loadrt hm2_eth", "module"),
                 ("extra/panel.hal", PANEL.replace("cycle-start", "cycle-pause"), "misassigned"),
                 ("extra/panel.hal", PANEL + "net other motion.probe-input", "duplicate"),
+                ("base.hal", BASE.replace("loadrt select8 names=probe-sel", ""), "selector"),
+                ("extra/panel.hal", PANEL.replace("probe-sel.out1", "probe-sel.out4"), "misassigned"),
+                ("extra/panel.hal", PANEL.replace("probe-work =>", "probe-tool =>"), "misassigned"),
+                ("extra/panel.hal", PANEL.replace("halui.abort", "unused"), "misassigned"),
+                ("extra/panel.hal", PANEL.replace("probe-wrong-b.in1", "unused"), "misassigned"),
                 ("stop.hal", "net flood iocontrol.0.coolant-flood", "manual coolant"),
                 ("stop.hal", "source other.hal", "command"),
             ]:
