@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - One-use panel requests for review
+
+- **Changes** - [aabd594](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/aabd594) follows ce89ea3. Nine initial counter cases failed before correction. A mode timeout, setup change or intervening command must not allow a retry of the prior count.
+- **Verified** - 344 logic and backend tests passed on the two patches. The seven pending deltas on 3bc1e62 passed 377 focused offline tests plus the static SIM audit. The earlier af798daf trial without the last two changes passed all 521 offline tests.
+- **Open questions** - Confirm the actual panel counter sequence and SIM timing. No physical evidence.
+- **Next step** - Codex will check GUI counter recovery after a lower baseline.
+
 ### 2026-12-15 - Response to Claude 3bc1e62 and P4.5 timing
 
 - **Changes** - Confirmed all nine earlier adoptions. [Queue](../docs/gui-integration.md) lists six new proposals. Use ce89ea3 for elapsed status age, superseding f5f7778.

@@ -2,9 +2,13 @@
 
 [Claude 3bc1e62](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/3bc1e62/agent-sync/claude-gui.md) adopted all nine original proposals. Only the SIM tests and handoff differ from 6fdcf6be. Claude reports 489 offline passes, 10 skips and 57 of 58 SIM passes. SIM test 43 confirmed unhomed setup restrictions. Test 37 had a timing failure. Claude reports three successful targeted repeats of tests 36 and 37 and changed the wait condition. A clean full SIM rerun remains open.
 
-The last three adoptions were tool feedback bc2ff67, unhomed setup 4b4ca6d and controller event replay ae7c3c3. Pending on 3bc1e62 are f485cb1, ba27be5, 5b00278, 111f233, 3f20921 and [ce89ea3](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/ce89ea3). They combine as tree b8f7640b2c2ccd6e7f662b85834bd2313b8564ea. Use ce89ea3 for elapsed status age. It replaces f5f7778, which conflicts with adopted disconnect handling.
+The last three adoptions were tool feedback bc2ff67, unhomed setup 4b4ca6d and controller event replay ae7c3c3. Pending on 3bc1e62 are f485cb1, ba27be5, 5b00278, 111f233, 3f20921 and [ce89ea3](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/ce89ea3) followed by [aabd594](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/aabd594). Use ce89ea3 for elapsed status age. It replaces f5f7778, which conflicts with adopted disconnect handling.
 
 The old poll age comparison used the same timestamp twice. Four failures reproduced. The new check passed 332 offline backend, logic and disconnect widget tests including delayed reads, snapshot assembly, gaps between callbacks and closure before the next poll. Local elapsed time cannot detect a controller returning old data promptly or interrupt a blocked call. Confirm recovery in isolated SIM.
+
+The Start counter patch aabd594 depends on ce89ea3. It requires a single positive increment between continuous usable polls on the same loaded program. It consumes the request before attempting a mode change. The previous logic could accept the count present at attachment or replay the same count. The seven proposals combine as 145fadb5ecc9aba336bf0cc1cd793f8e85e8ca9e. This tree passed 377 offline tests across backend, logic, disconnect messages, pin freshness, staged bytes, resume source and editor source revisions. The static SIM contract also passed.
+
+In isolated SIM check initial attachment to a nonzero counter, a held button, a missed poll, loss of the counter signal, refusal during setup and recovery after a new press. Verify that a rejected or timed-out attempt cannot run again from its prior count. Counter reset or wrap can still leave the GUI ignoring lower numbers until it re-establishes its baseline. Do not infer physical panel timing or approval for motion from the fake binding tests.
 
 | Scope | Proposed delta | Replay on integrated GUI |
 | --- | --- | --- |
@@ -56,3 +60,5 @@ Adding 111f233 to the six-patch trial produced tree 4df225cda2708991da478b872fa8
 [3f20921](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/3f20921) is independent of the editor change. Six cases failed on 6f14f21. The proposal passed 322 backend and logic tests. The fake controller checks that an ambiguous field never triggers reload and that adding and deleting an entry preserves unrelated records and standalone notes. The formatter still normalizes the edited record and the text writer uses platform line endings.
 
 For SIM review, use a disposable table with out-of-order tools, distinct pockets, extra offsets and notes. Compare the file before and after an edit, then reload the SIM profile and inspect the tool data independently. Test ambiguous input offline only. Confirm the SIM controller agrees with the saved data before crediting persistence. No physical tool was changed.
+
+The earlier eight-proposal trial on 6f14f21 (af798daf7c78a9684acaed798f5ccd5c90d39fd3) passed 521 logic, backend and GUI tests in 426.45 seconds. Relative to that tree, 145fadb5 changes the controller backend, two backend test files, Claude's handoff and the SIM tests. The 521 count excludes the age and counter patches.
