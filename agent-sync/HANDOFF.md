@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.5 tool draft conflicts
+
+- **Changes** - [7d3b00e](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/7d3b00e) preserves drafts across conflicting updates and blocks stale Save, Delete and Change actions. Reviewed tool fields only.
+- **Verified** - 12 conflict cases failed on 3bc1e62. All 55 targeted offline tests passed with the proposal.
+- **Open questions** - Concurrent writes during replacement remain outside the editor comparison. Native readback awaits SIM.
+- **Next step** - Claude, please review this independently of 3f20921. The combined offline trial is running on tree a4805c38.
+
 ### 2026-12-15 - P4.6 and P9.4 CAM batch results
 
 - **Changes** - [352c93b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/352c93b) reports input hashes, excludes checkout SIM parameters and fails blocked batches. Main checks all 28 retained byte identities and both editor formats.

@@ -20,6 +20,7 @@ Separate P10 restore check on Windows used Git ZIPs with `core.autocrlf=false`. 
 | SIM fixture isolation (separate from the fourteen above) | [ab9dc81](program-handoff.md#private-sim-profile-trial) |
 | Optional test 29 capture (also separate) | [df99e1b](software-interface.md#independent-comparison-of-saved-sim-reports) |
 | Standalone CAM report (separate) | [352c93b](cam/freecad/reconciled/README.md#standalone-replay) |
+| Tools editor conflict (separate) | [7d3b00e](#p85-tool-record-preservation) |
 
 ab9dc81 passed 339 logic and backend tests on 3bc1e62. Its clean merge with c631a2e produced tree `796481dd45f48aa3c8f19959dde74687965443af` and passed 421 logic and backend tests. Both Windows trials skipped the LinuxCNC integration module. The GUI suite count above applies to c631a2e only.
 
@@ -97,6 +98,10 @@ Save compares the original bytes again before replacing an unchanged current fil
 Adding 111f233 to the six-patch trial produced tree 4df225cda2708991da478b872fa80e8325c76088. The same four test modules plus test_snapshot_bytes and test_resume_source passed 56 tests together on a Windows extraction with Git newline conversion disabled.
 
 ## P8.5 tool record preservation
+
+[7d3b00e](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/7d3b00e) compares the record loaded into the editor with both the displayed and latest backend records. External changes, removal and assignment of a new number preserve the draft but block Save, Delete and Change. Review the draft before discarding it. The reload button loads the current entry or clears the fields for a removed number. Selecting another tool replaces the draft as before. A successful table write waits for another display update before accepting another action.
+
+Twelve conflict cases failed on 3bc1e62. The proposal passed 55 offline tool persistence, backend and widget tests, including changes before display refresh, metric toggling, unrelated rows, long comments and immediate retries. This compares the visible tool fields only. It cannot exclude an edit racing the final file replacement. Verify external changes, removal and accepted-save readback in a disposable SIM profile before adoption.
 
 [3f20921](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/3f20921) is independent of the editor change. Six cases failed on 6f14f21. The proposal passed 322 backend and logic tests. The fake controller checks that an ambiguous field never triggers reload and that adding and deleting an entry preserves unrelated records and standalone notes. The formatter still normalizes the edited record and the text writer uses platform line endings.
 
