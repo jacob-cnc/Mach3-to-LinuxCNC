@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
-<project version="0.100.0" title="3040 | Control cabinet | D - REVIEW ONLY">
-  <diagram version="0.100.0" order="1" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E01 Incoming power  /  survey boundaries" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="D" date="null">
+<project version="0.100.0" title="3040 | Control cabinet | E - REVIEW ONLY">
+  <diagram version="0.100.0" order="1" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E01 Incoming power  /  survey boundaries" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="E" date="null">
     <elements>
       <element type="embed://import/out_Incoming_supply.elmt" uuid="{8573908c-1e6c-5aea-b06b-f6fe3f24c52f}" orientation="0" x="60" y="120" z="10">
         <terminals>
@@ -114,7 +114,7 @@
     <conductors />
     <inputs>
       <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E01 Incoming power  /  survey boundaries&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;D   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;E   /   NOT FOR WIRING&lt;/p&gt;" />
       <input x="350" y="105" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;AC1    HOLD    /    Identify source and protection&lt;/p&gt;" />
       <input x="350" y="175" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;AC2    HOLD    /    Branch protection and stop review&lt;/p&gt;" />
       <input x="350" y="245" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;AC3    HOLD    /    Input rating and isolation&lt;/p&gt;" />
@@ -128,7 +128,7 @@
       <input x="52" y="786" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;AC7   Aquarium-style cutting coolant pump. Confirm AC or DC and starting current.&lt;/p&gt;" />
     </inputs>
   </diagram>
-  <diagram version="0.100.0" order="2" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E02 DC distribution and reference domains" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="D" date="null">
+  <diagram version="0.100.0" order="2" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E02 DC distribution and reference domains" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="E" date="null">
     <elements>
       <element type="embed://import/out_PS1_5_V_pos.elmt" uuid="{7399464e-b3df-57a7-a13e-702197082087}" orientation="0" x="60" y="120" z="10">
         <terminals>
@@ -250,7 +250,7 @@
     </conductors>
     <inputs>
       <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E02 DC distribution and reference domains&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;D   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;E   /   NOT FOR WIRING&lt;/p&gt;" />
       <input x="320" y="91" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;F1  /  logic branch&lt;/p&gt;" />
       <input x="320" y="161" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;0L  /  logic return&lt;/p&gt;" />
       <input x="320" y="231" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;F2  /  converter branch&lt;/p&gt;" />
@@ -265,7 +265,7 @@
       <input x="52" y="812" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;ANMBEST-style distribution only. Verify bus ratings, conductor sizes, branch protection and voltage drop.&lt;/p&gt;" />
     </inputs>
   </diagram>
-  <diagram version="0.100.0" order="3" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E03 Existing stop circuit and status contacts" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="D" date="null">
+  <diagram version="0.100.0" order="3" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E03 Existing stop circuit and status contacts" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="E" date="null">
     <elements>
       <element type="embed://import/out_Existing_hardware_stop.elmt" uuid="{11ee1a5c-d1ee-52b5-a661-24f7c167743d}" orientation="0" x="60" y="120" z="10">
         <terminals>
@@ -388,7 +388,7 @@
     </conductors>
     <inputs>
       <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E03 Existing stop circuit and status contacts&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;D   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;E   /   NOT FOR WIRING&lt;/p&gt;" />
       <input x="350" y="105" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;ST1    HOLD    /    Trace actual interruption&lt;/p&gt;" />
       <input x="350" y="185" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;ST2    HOLD    /    Trace actual interruption&lt;/p&gt;" />
       <input x="350" y="265" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;ST3    HOLD    /    Check restart prevention&lt;/p&gt;" />
@@ -403,7 +403,7 @@
       <input x="52" y="838" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Require qualified review and documented test results before motion. I16 and I17 must use compatible field domains.&lt;/p&gt;" />
     </inputs>
   </diagram>
-  <diagram version="0.100.0" order="4" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E04 Axis drives  /  common-positive candidate" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="D" date="null">
+  <diagram version="0.100.0" order="4" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E04 Axis drives  /  common-positive candidate" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="E" date="null">
     <elements>
       <element type="embed://import/out_A1_TB3_2_STEP0_neg.elmt" uuid="{9f8a60fc-d818-5cd4-8830-6e4c7edc5d61}" orientation="0" x="60" y="120" z="10">
         <terminals>
@@ -563,7 +563,7 @@
     </conductors>
     <inputs>
       <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E04 Axis drives  /  common-positive candidate&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;D   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;E   /   NOT FOR WIRING&lt;/p&gt;" />
       <input x="320" y="91" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;X   /   step&lt;/p&gt;" />
       <input x="320" y="141" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;X   /   direction&lt;/p&gt;" />
       <input x="320" y="191" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;X   /   protected +5 V&lt;/p&gt;" />
@@ -582,7 +582,7 @@
       <input x="52" y="838" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Do not infer enable behavior. Resolve Z drop risk before any disable test. Aggregate fault I16 is on E03.&lt;/p&gt;" />
     </inputs>
   </diagram>
-  <diagram version="0.100.0" order="5" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E05A Spindle  /  PWM and isolated speed reference" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="D" date="null">
+  <diagram version="0.100.0" order="5" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E05A Spindle  /  PWM and isolated speed reference" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="E" date="null">
     <elements>
       <element type="embed://import/out_A1_TB4_9_PWM0_pos.elmt" uuid="{96410027-dd5a-5e3f-9278-01470c8e8e2a}" orientation="0" x="60" y="120" z="10">
         <terminals>
@@ -693,7 +693,7 @@
     </conductors>
     <inputs>
       <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E05A Spindle  /  PWM and isolated speed reference&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;D   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;E   /   NOT FOR WIRING&lt;/p&gt;" />
       <input x="320" y="91" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Active high&lt;/p&gt;" />
       <input x="320" y="171" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;High = CW at converter&lt;/p&gt;" />
       <input x="320" y="251" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Logic reference  /  review return path&lt;/p&gt;" />
@@ -708,7 +708,7 @@
       <input x="52" y="838" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Forward-only proposal. Do not infer actual rotation from DIR. No reverse command or run authorization on this sheet.&lt;/p&gt;" />
     </inputs>
   </diagram>
-  <diagram version="0.100.0" order="6" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E05B Spindle  /  run boundary and cooling" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="D" date="null">
+  <diagram version="0.100.0" order="6" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E05B Spindle  /  run boundary and cooling" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="E" date="null">
     <elements>
       <element type="embed://import/out_A2_TB2_5_6_ENA_neg.elmt" uuid="{11d1155d-5be6-5d89-93ab-a86c80b9eeae}" orientation="0" x="60" y="120" z="10">
         <terminals>
@@ -824,7 +824,7 @@
     </conductors>
     <inputs>
       <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E05B Spindle  /  run boundary and cooling&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;D   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;E   /   NOT FOR WIRING&lt;/p&gt;" />
       <input x="350" y="105" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;R01    HOLD    /    Isolated sensing stage&lt;/p&gt;" />
       <input x="350" y="175" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;R02    HOLD    /    Verify X1 mode and COM&lt;/p&gt;" />
       <input x="350" y="245" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;R03    HOLD    /    Unallocated&lt;/p&gt;" />
@@ -839,7 +839,7 @@
       <input x="52" y="812" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;AC6   Spindle cooling is manually switched. I15 and O04 remain spare.&lt;/p&gt;" />
     </inputs>
   </diagram>
-  <diagram version="0.100.0" order="7" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06A Travel limits and optional homes" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="D" date="null">
+  <diagram version="0.100.0" order="7" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06A Travel limits and optional homes" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="E" date="null">
     <elements>
       <element type="embed://import/out_24F_pos.elmt" uuid="{e9e16598-ed09-5eda-818b-b3cd689105c3}" orientation="0" x="60" y="120" z="10">
         <terminals>
@@ -1066,7 +1066,7 @@
     </conductors>
     <inputs>
       <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E06A Travel limits and optional homes&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;D   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;E   /   NOT FOR WIRING&lt;/p&gt;" />
       <input x="510" y="86" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;X minimum NC&lt;/p&gt;" />
       <input x="510" y="136" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;X maximum NC&lt;/p&gt;" />
       <input x="320" y="191" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Pair return&lt;/p&gt;" />
@@ -1084,7 +1084,7 @@
       <input x="52" y="812" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;These are control inputs. Mechanical overtravel and independent safety provisions require separate review.&lt;/p&gt;" />
     </inputs>
   </diagram>
-  <diagram version="0.100.0" order="8" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06B Cycle controls and measurement inputs" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="D" date="null">
+  <diagram version="0.100.0" order="8" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06B Cycle controls and measurement inputs" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="E" date="null">
     <elements>
       <element type="embed://import/out_24F_pos.elmt" uuid="{9a0b28a1-e53d-5d7d-b0f4-89ed385cc773}" orientation="0" x="60" y="120" z="10">
         <terminals>
@@ -1227,7 +1227,7 @@
     </conductors>
     <inputs>
       <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E06B Cycle controls and measurement inputs&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;D   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;E   /   NOT FOR WIRING&lt;/p&gt;" />
       <input x="510" y="86" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Z home (optional) NC&lt;/p&gt;" />
       <input x="510" y="156" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;SB1   C-NO   Cycle Start NO&lt;/p&gt;" />
       <input x="350" y="245" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;SB1L    HOLD    /    Ring current and indication TBD&lt;/p&gt;" />
@@ -1241,7 +1241,7 @@
       <input x="52" y="786" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Listing only   green common, yellow NO, white NC unused. Both 12-24 V LED rings remain isolated.&lt;/p&gt;" />
     </inputs>
   </diagram>
-  <diagram version="0.100.0" order="9" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06C Smart Serial  /  panel cable C1" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="D" date="null">
+  <diagram version="0.100.0" order="9" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06C Smart Serial  /  panel cable C1" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="E" date="null">
     <elements>
       <element type="embed://import/out_A1_TB4_17_TX0_neg.elmt" uuid="{586572e2-7547-5e47-afa2-edb1ad43f86d}" orientation="0" x="60" y="120" z="10">
         <terminals>
@@ -1350,7 +1350,7 @@
     </conductors>
     <inputs>
       <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E06C Smart Serial  /  panel cable C1&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;D   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;E   /   NOT FOR WIRING&lt;/p&gt;" />
       <input x="320" y="91" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Pair 1   /   Controller to panel&lt;/p&gt;" />
       <input x="320" y="171" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Pair 1   /   Controller to panel&lt;/p&gt;" />
       <input x="320" y="251" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Pair 2   /   Panel to controller&lt;/p&gt;" />
@@ -1364,7 +1364,7 @@
       <input x="52" y="812" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Verify channel 0 enumeration, analog mode 1, no keypad or LCD, and concurrent PWM. Inhibit jog on link loss and rebase counts.&lt;/p&gt;" />
     </inputs>
   </diagram>
-  <diagram version="0.100.0" order="10" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06D Three independent MPG handwheels" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="D" date="null">
+  <diagram version="0.100.0" order="10" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06D Three independent MPG handwheels" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="E" date="null">
     <elements>
       <element type="embed://import/wheel_AB.elmt" uuid="{8711d798-86af-52f8-9cbe-c3690c62670c}" orientation="0" x="60" y="120" z="10">
         <terminals>
@@ -1479,27 +1479,27 @@
     </conductors>
     <inputs>
       <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E06D Three independent MPG handwheels&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;D   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;E   /   NOT FOR WIRING&lt;/p&gt;" />
       <input x="57" y="206" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#183750&quot;&gt;HW1   /   X wheel   &lt;/p&gt;" />
-      <input x="320" y="91" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;X wheel   /   A&lt;/p&gt;" />
-      <input x="320" y="141" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;X wheel   /   B&lt;/p&gt;" />
+      <input x="320" y="91" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT2.14 / C3 / X wheel   /   A&lt;/p&gt;" />
+      <input x="320" y="141" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT2.15 / C3 / X wheel   /   B&lt;/p&gt;" />
       <input x="350" y="205" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;P00.3    HOLD    /    X wheel   /   V+&lt;/p&gt;" />
       <input x="320" y="241" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;X wheel   /   0 V&lt;/p&gt;" />
       <input x="57" y="406" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#183750&quot;&gt;HW2   /   Y wheel   &lt;/p&gt;" />
-      <input x="320" y="291" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Y wheel   /   A&lt;/p&gt;" />
-      <input x="320" y="341" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Y wheel   /   B&lt;/p&gt;" />
+      <input x="320" y="291" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT2.16 / C3 / Y wheel   /   A&lt;/p&gt;" />
+      <input x="320" y="341" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT2.17 / C3 / Y wheel   /   B&lt;/p&gt;" />
       <input x="350" y="405" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;P01.3    HOLD    /    Y wheel   /   V+&lt;/p&gt;" />
       <input x="320" y="441" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Y wheel   /   0 V&lt;/p&gt;" />
       <input x="57" y="606" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#183750&quot;&gt;HW3   /   Z wheel   &lt;/p&gt;" />
-      <input x="320" y="491" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Z wheel   /   A&lt;/p&gt;" />
-      <input x="320" y="541" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Z wheel   /   B&lt;/p&gt;" />
+      <input x="320" y="491" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT2.18 / C3 / Z wheel   /   A&lt;/p&gt;" />
+      <input x="320" y="541" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT2.19 / C3 / Z wheel   /   B&lt;/p&gt;" />
       <input x="350" y="605" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;P02.3    HOLD    /    Z wheel   /   V+&lt;/p&gt;" />
       <input x="320" y="641" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Z wheel   /   0 V&lt;/p&gt;" />
       <input x="52" y="760" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;HW1 / HW2 / HW3   60 mm, 5 V, 100 PPR candidates. Verify A/B levels, current and detents.&lt;/p&gt;" />
       <input x="52" y="786" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Leave complementary outputs isolated. X5 is separate from the 7I73 header supply.&lt;/p&gt;" />
     </inputs>
   </diagram>
-  <diagram version="0.100.0" order="11" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06E Rapid and jog selectors  /  six positions" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="D" date="null">
+  <diagram version="0.100.0" order="11" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06E Rapid and jog selectors  /  six positions" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="E" date="null">
     <elements>
       <element type="embed://import/selector_1P6T.elmt" uuid="{355eb135-5028-5a62-a7f1-5e6a0628d3f9}" orientation="0" x="60" y="120" z="10">
         <terminals>
@@ -1624,28 +1624,28 @@
     </conductors>
     <inputs>
       <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E06E Rapid and jog selectors  /  six positions&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;D   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;E   /   NOT FOR WIRING&lt;/p&gt;" />
       <input x="68" y="273" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#183750&quot;&gt;SW1   /   Rapid   &lt;/p&gt;" />
-      <input x="320" y="91" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Rapid   /   Common&lt;/p&gt;" />
-      <input x="320" y="131" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Rapid   /   5%&lt;/p&gt;" />
-      <input x="320" y="171" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Rapid   /   25%&lt;/p&gt;" />
-      <input x="320" y="211" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Rapid   /   50%&lt;/p&gt;" />
-      <input x="320" y="251" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Rapid   /   100%&lt;/p&gt;" />
-      <input x="350" y="305" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;P05.5    HOLD    /    Reserved / external pull-up TBD&lt;/p&gt;" />
-      <input x="350" y="345" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;P05.6    HOLD    /    Reserved / external pull-up TBD&lt;/p&gt;" />
+      <input x="320" y="91" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT1.1 / C2 / Rapid   /   Common&lt;/p&gt;" />
+      <input x="320" y="131" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT1.11 / C2 / Rapid   /   5%&lt;/p&gt;" />
+      <input x="320" y="171" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT1.12 / C2 / Rapid   /   25%&lt;/p&gt;" />
+      <input x="320" y="211" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT1.13 / C2 / Rapid   /   50%&lt;/p&gt;" />
+      <input x="320" y="251" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT1.14 / C2 / Rapid   /   100%&lt;/p&gt;" />
+      <input x="350" y="305" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;P05.5    HOLD    /    XT2.7 / C3 / Reserved / external pull-up TBD&lt;/p&gt;" />
+      <input x="350" y="345" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;P05.6    HOLD    /    XT2.8 / C3 / Reserved / external pull-up TBD&lt;/p&gt;" />
       <input x="68" y="553" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#183750&quot;&gt;SW2   /   Jog   &lt;/p&gt;" />
-      <input x="320" y="371" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Jog   /   Common&lt;/p&gt;" />
-      <input x="320" y="411" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Jog   /   1&lt;/p&gt;" />
-      <input x="320" y="451" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Jog   /   2&lt;/p&gt;" />
-      <input x="320" y="491" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Jog   /   3&lt;/p&gt;" />
-      <input x="320" y="531" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Jog   /   4&lt;/p&gt;" />
-      <input x="350" y="585" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;P06.5    HOLD    /    Reserved / external pull-up TBD&lt;/p&gt;" />
-      <input x="350" y="625" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;P06.6    HOLD    /    Reserved / external pull-up TBD&lt;/p&gt;" />
+      <input x="320" y="371" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT1.2 / C2 / Jog   /   Common&lt;/p&gt;" />
+      <input x="320" y="411" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT1.15 / C2 / Jog   /   1&lt;/p&gt;" />
+      <input x="320" y="451" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT1.16 / C2 / Jog   /   2&lt;/p&gt;" />
+      <input x="320" y="491" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT1.17 / C2 / Jog   /   3&lt;/p&gt;" />
+      <input x="320" y="531" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT1.18 / C2 / Jog   /   4&lt;/p&gt;" />
+      <input x="350" y="585" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;P06.5    HOLD    /    XT2.9 / C3 / Reserved / external pull-up TBD&lt;/p&gt;" />
+      <input x="350" y="625" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;P06.6    HOLD    /    XT2.10 / C3 / Reserved / external pull-up TBD&lt;/p&gt;" />
       <input x="52" y="760" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;uxcell 1P6T candidates. Confirm break-before-make and contact order. Positions 5 and 6 are reserved.&lt;/p&gt;" />
       <input x="52" y="786" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;P2.7 through P2.10 require external bias. No motion assigned to reserved positions.&lt;/p&gt;" />
     </inputs>
   </diagram>
-  <diagram version="0.100.0" order="12" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06F Analog overrides  /  center detent" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="D" date="null">
+  <diagram version="0.100.0" order="12" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06F Analog overrides  /  center detent" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="E" date="null">
     <elements>
       <element type="embed://import/pot_10k.elmt" uuid="{174e7fd3-b9d5-5a43-9393-b3d306f6680b}" orientation="0" x="60" y="120" z="10">
         <terminals>
@@ -1710,15 +1710,15 @@
     </conductors>
     <inputs>
       <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E06F Analog overrides  /  center detent&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;D   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;E   /   NOT FOR WIRING&lt;/p&gt;" />
       <input x="57" y="77" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#183750&quot;&gt;RV1   /   Feed   &lt;/p&gt;" />
-      <input x="320" y="91" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Feed   /   low&lt;/p&gt;" />
-      <input x="320" y="171" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Feed   /   demand&lt;/p&gt;" />
-      <input x="320" y="251" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Feed   /   high&lt;/p&gt;" />
+      <input x="320" y="91" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT2.1 / C3 / Feed   /   low&lt;/p&gt;" />
+      <input x="320" y="171" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT2.3 / C3 / Feed   /   demand&lt;/p&gt;" />
+      <input x="320" y="251" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT2.11 / C3 / Feed   /   high&lt;/p&gt;" />
       <input x="57" y="317" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#183750&quot;&gt;RV2   /   Spindle   &lt;/p&gt;" />
-      <input x="320" y="331" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Spindle   /   low&lt;/p&gt;" />
-      <input x="320" y="411" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Spindle   /   demand&lt;/p&gt;" />
-      <input x="320" y="491" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Spindle   /   high&lt;/p&gt;" />
+      <input x="320" y="331" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT2.2 / C3 / Spindle   /   low&lt;/p&gt;" />
+      <input x="320" y="411" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT2.4 / C3 / Spindle   /   demand&lt;/p&gt;" />
+      <input x="320" y="491" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT2.12 / C3 / Spindle   /   high&lt;/p&gt;" />
       <input x="52" y="760" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;RV1 and RV2 candidate Alps Alpine RK09L1120036, 10 k linear. Identify physical lugs by measurement. Use XP2 breakout.&lt;/p&gt;" />
       <input x="52" y="786" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Verify P2 versus J2 manual naming and AVDD before connection. Analog range 0-3.3 V. Never apply 5 V or 24 V.&lt;/p&gt;" />
       <input x="52" y="812" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Calibrate low, 100% center and high separately. Test noise, deadband, open wiper and lost reference before enabling overrides.&lt;/p&gt;" />

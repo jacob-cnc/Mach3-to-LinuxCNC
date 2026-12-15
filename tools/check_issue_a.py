@@ -1,4 +1,4 @@
-"""Review D document consistency only. No device access or commissioning credit."""
+"""Review E document consistency only. No device access or commissioning credit."""
 from collections import Counter
 from pathlib import Path
 import re
@@ -50,7 +50,7 @@ def check(register, schedule, panel):
             errors.append("missing terminal " + key)
             continue
         block, first, second = match.groups()
-        # Review D uses the negative motion pin and positive spindle signal.
+        # Review E uses the negative motion pin and positive spindle signal.
         if key == "O00":
             for suffix, pin in [("a", second), ("b", first)]:
                 if re.findall(r"A1\s+(TB\d+\.\d+)", paths.get(key + suffix, "")) != [f"{block}.{pin}"]:
@@ -101,4 +101,4 @@ if __name__ == "__main__":
     problems = check(*documents())
     if problems:
         raise SystemExit("\n".join(problems))
-    print("Review D: 39 reservations, 65 required paths and 26 panel contacts consistent.")
+    print("Review E: 39 reservations, 65 required paths and 26 panel contacts consistent.")

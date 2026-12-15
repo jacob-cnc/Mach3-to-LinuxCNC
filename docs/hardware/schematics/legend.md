@@ -1,4 +1,4 @@
-# 3040 wiring legend · Review D
+# 3040 wiring legend · Review E
 
 116 scheduled paths · [QElectroTech](qet/3040.qet) · [E07 schedule](connections.md) · [BOM](../panel-selections.md)
 
@@ -6,7 +6,7 @@ Search a terminal such as **TB6.16** or follow a device link. Match the sheet an
 
 **HOLD** means unresolved or intentionally unused. Proposed routes are unverified. Trace only with hazardous energy isolated. Unlisted pins have no documented assignment here. Terminal numbers on distribution blocks await selection.
 
-[A1 Mesa 7I95T](#a1) · [A2 Mesa SPINX1A](#a2) · [A3 Mesa 7I73](#a3) · [SB1 Cycle Start · green](#sb1) · [SB2 Cycle Pause · red](#sb2) · [PS1 5 V logic supply](#ps1) · [X5 5 V wheel bus](#x5) · [0L Logic return](#0l) · [PS2 24 V field supply](#ps2) · [X24 24 V field bus and commons](#x24) · [HW1 X handwheel](#hw1) · [HW2 Y handwheel](#hw2) · [HW3 Z handwheel](#hw3) · [SW1 Rapid selector](#sw1) · [SW2 Jog selector](#sw2) · [RV1 Feed override](#rv1) · [RV2 Spindle override](#rv2) · [D1 X drive](#d1) · [D2 Y drive](#d2) · [D3 Z drive](#d3) · [VFD Spindle drive](#vfd) · [K1 Spindle run interface](#k1) · [PUMPS Manual pumps](#pumps) · [FIELD Field contacts and probes](#field) · [POWER Power and bonding](#power) · [STOP Stop and reset](#stop)
+[A1 Mesa 7I95T](#a1) · [A2 Mesa SPINX1A](#a2) · [A3 Mesa 7I73](#a3) · [XT1 40-pin breakout · C2](#xt1) · [XT2 34-pin breakout · C3](#xt2) · [SB1 Cycle Start · green](#sb1) · [SB2 Cycle Pause · red](#sb2) · [PS1 5 V logic supply](#ps1) · [X5 5 V wheel bus](#x5) · [0L Logic return](#0l) · [PS2 24 V field supply](#ps2) · [X24 24 V field bus and commons](#x24) · [HW1 X handwheel](#hw1) · [HW2 Y handwheel](#hw2) · [HW3 Z handwheel](#hw3) · [SW1 Rapid selector](#sw1) · [SW2 Jog selector](#sw2) · [RV1 Feed override](#rv1) · [RV2 Spindle override](#rv2) · [D1 X drive](#d1) · [D2 Y drive](#d2) · [D3 Z drive](#d3) · [VFD Spindle drive](#vfd) · [K1 Spindle run interface](#k1) · [PUMPS Manual pumps](#pumps) · [FIELD Field contacts and probes](#field) · [POWER Power and bonding](#power) · [STOP Stop and reset](#stop)
 
 ## A1
 
@@ -110,32 +110,124 @@ P2.7–10 need external bias before using reserved throws. AVDD is the analog re
 | A3 J1.7 +5 V | A1 TB4.18 5VP | Pair 4 / Power branch A | E06C | C1.7 | HOLD |
 | A3 J1.7 and J1.8 | A1 TB4.18 | Via E06C only | E02 | L07 | HOLD |
 | A3 J1.8 +5 V | A1 TB4.18 5VP | Pair 4 / Power branch B | E06C | C1.8 | HOLD |
-| A3 P1.1 GND | SW1 C | Rapid / Common | E06E | P05.0 | Proposed |
-| A3 P1.2 GND | SW2 C | Jog / Common | E06E | P06.0 | Proposed |
-| A3 P1.11 IN16 | SW1 1 | Rapid / 5% | E06E | P05.1 | Proposed |
-| A3 P1.12 IN17 | SW1 2 | Rapid / 25% | E06E | P05.2 | Proposed |
-| A3 P1.13 IN18 | SW1 3 | Rapid / 50% | E06E | P05.3 | Proposed |
-| A3 P1.14 IN19 | SW1 4 | Rapid / 100% | E06E | P05.4 | Proposed |
-| A3 P1.15 IN20 | SW2 1 | Jog / 1 | E06E | P06.1 | Proposed |
-| A3 P1.16 IN21 | SW2 2 | Jog / 2 | E06E | P06.2 | Proposed |
-| A3 P1.17 IN22 | SW2 3 | Jog / 3 | E06E | P06.3 | Proposed |
-| A3 P1.18 IN23 | SW2 4 | Jog / 4 | E06E | P06.4 | Proposed |
-| A3 P2.1 GND | RV1 CCW | Feed / low | E06F | P03.1 | Proposed |
-| A3 P2.2 GND | RV2 CCW | Spindle / low | E06F | P04.1 | Proposed |
-| A3 P2.3 IN0 | RV1 Wiper | Feed / demand | E06F | P03.2 | Proposed |
-| A3 P2.4 IN1 | RV2 Wiper | Spindle / demand | E06F | P04.2 | Proposed |
-| A3 P2.7 IN4 | SW1 5 | Reserved / external pull-up TBD | E06E | P05.5 | HOLD |
-| A3 P2.8 IN5 | SW1 6 | Reserved / external pull-up TBD | E06E | P05.6 | HOLD |
-| A3 P2.9 IN6 | SW2 5 | Reserved / external pull-up TBD | E06E | P06.5 | HOLD |
-| A3 P2.10 IN7 | SW2 6 | Reserved / external pull-up TBD | E06E | P06.6 | HOLD |
-| A3 P2.11 AVDD | RV1 CW | Feed / high | E06F | P03.3 | Proposed |
-| A3 P2.12 AVDD | RV2 CW | Spindle / high | E06F | P04.3 | Proposed |
-| A3 P2.14 ENC0A | HW1 A | X wheel / A | E06D | P00.1 | Proposed |
-| A3 P2.15 ENC0B | HW1 B | X wheel / B | E06D | P00.2 | Proposed |
-| A3 P2.16 ENC1A | HW2 A | Y wheel / A | E06D | P01.1 | Proposed |
-| A3 P2.17 ENC1B | HW2 B | Y wheel / B | E06D | P01.2 | Proposed |
-| A3 P2.18 ENC2A | HW3 A | Z wheel / A | E06D | P02.1 | Proposed |
-| A3 P2.19 ENC2B | HW3 B | Z wheel / B | E06D | P02.2 | Proposed |
+| A3 P1.1 GND | SW1 C | XT1.1 / C2 / Rapid / Common | E06E | P05.0 | Proposed |
+| A3 P1.2 GND | SW2 C | XT1.2 / C2 / Jog / Common | E06E | P06.0 | Proposed |
+| A3 P1.11 IN16 | SW1 1 | XT1.11 / C2 / Rapid / 5% | E06E | P05.1 | Proposed |
+| A3 P1.12 IN17 | SW1 2 | XT1.12 / C2 / Rapid / 25% | E06E | P05.2 | Proposed |
+| A3 P1.13 IN18 | SW1 3 | XT1.13 / C2 / Rapid / 50% | E06E | P05.3 | Proposed |
+| A3 P1.14 IN19 | SW1 4 | XT1.14 / C2 / Rapid / 100% | E06E | P05.4 | Proposed |
+| A3 P1.15 IN20 | SW2 1 | XT1.15 / C2 / Jog / 1 | E06E | P06.1 | Proposed |
+| A3 P1.16 IN21 | SW2 2 | XT1.16 / C2 / Jog / 2 | E06E | P06.2 | Proposed |
+| A3 P1.17 IN22 | SW2 3 | XT1.17 / C2 / Jog / 3 | E06E | P06.3 | Proposed |
+| A3 P1.18 IN23 | SW2 4 | XT1.18 / C2 / Jog / 4 | E06E | P06.4 | Proposed |
+| A3 P2.1 GND | RV1 CCW | XT2.1 / C3 / Feed / low | E06F | P03.1 | Proposed |
+| A3 P2.2 GND | RV2 CCW | XT2.2 / C3 / Spindle / low | E06F | P04.1 | Proposed |
+| A3 P2.3 IN0 | RV1 Wiper | XT2.3 / C3 / Feed / demand | E06F | P03.2 | Proposed |
+| A3 P2.4 IN1 | RV2 Wiper | XT2.4 / C3 / Spindle / demand | E06F | P04.2 | Proposed |
+| A3 P2.7 IN4 | SW1 5 | XT2.7 / C3 / Reserved / external pull-up TBD | E06E | P05.5 | HOLD |
+| A3 P2.8 IN5 | SW1 6 | XT2.8 / C3 / Reserved / external pull-up TBD | E06E | P05.6 | HOLD |
+| A3 P2.9 IN6 | SW2 5 | XT2.9 / C3 / Reserved / external pull-up TBD | E06E | P06.5 | HOLD |
+| A3 P2.10 IN7 | SW2 6 | XT2.10 / C3 / Reserved / external pull-up TBD | E06E | P06.6 | HOLD |
+| A3 P2.11 AVDD | RV1 CW | XT2.11 / C3 / Feed / high | E06F | P03.3 | Proposed |
+| A3 P2.12 AVDD | RV2 CW | XT2.12 / C3 / Spindle / high | E06F | P04.3 | Proposed |
+| A3 P2.14 ENC0A | HW1 A | XT2.14 / C3 / X wheel / A | E06D | P00.1 | Proposed |
+| A3 P2.15 ENC0B | HW1 B | XT2.15 / C3 / X wheel / B | E06D | P00.2 | Proposed |
+| A3 P2.16 ENC1A | HW2 A | XT2.16 / C3 / Y wheel / A | E06D | P01.1 | Proposed |
+| A3 P2.17 ENC1B | HW2 B | XT2.17 / C3 / Y wheel / B | E06D | P01.2 | Proposed |
+| A3 P2.18 ENC2A | HW3 A | XT2.18 / C3 / Z wheel / A | E06D | P02.1 | Proposed |
+| A3 P2.19 ENC2B | HW3 B | XT2.19 / C3 / Z wheel / B | E06D | P02.2 | Proposed |
+
+## XT1
+
+**40-pin breakout · C2**
+
+Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. [Cable checks](../panel-bom.md#ribbon-breakouts) · [Mesa pin tables](https://www.mesanet.com/pdf/parallel/7i73man.pdf)
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| XT1.1 | C2 → A3 P1.1 GND | SW1 C · Rapid / Common | E06E | P05.0 | Proposed |
+| XT1.2 | C2 → A3 P1.2 GND | SW2 C · Jog / Common | E06E | P06.0 | Proposed |
+| XT1.3 | C2 → A3 P1.3 KEY0 | Leave field side open | — | — | Unused |
+| XT1.4 | C2 → A3 P1.4 KEY1 | Leave field side open | — | — | Unused |
+| XT1.5 | C2 → A3 P1.5 KEY2 | Leave field side open | — | — | Unused |
+| XT1.6 | C2 → A3 P1.6 KEY3 | Leave field side open | — | — | Unused |
+| XT1.7 | C2 → A3 P1.7 KEY4 | Leave field side open | — | — | Unused |
+| XT1.8 | C2 → A3 P1.8 KEY5 | Leave field side open | — | — | Unused |
+| XT1.9 | C2 → A3 P1.9 KEY6 | Leave field side open | — | — | Unused |
+| XT1.10 | C2 → A3 P1.10 KEY7 | Leave field side open | — | — | Unused |
+| XT1.11 | C2 → A3 P1.11 IN16 | SW1 1 · Rapid / 5% | E06E | P05.1 | Proposed |
+| XT1.12 | C2 → A3 P1.12 IN17 | SW1 2 · Rapid / 25% | E06E | P05.2 | Proposed |
+| XT1.13 | C2 → A3 P1.13 IN18 | SW1 3 · Rapid / 50% | E06E | P05.3 | Proposed |
+| XT1.14 | C2 → A3 P1.14 IN19 | SW1 4 · Rapid / 100% | E06E | P05.4 | Proposed |
+| XT1.15 | C2 → A3 P1.15 IN20 | SW2 1 · Jog / 1 | E06E | P06.1 | Proposed |
+| XT1.16 | C2 → A3 P1.16 IN21 | SW2 2 · Jog / 2 | E06E | P06.2 | Proposed |
+| XT1.17 | C2 → A3 P1.17 IN22 | SW2 3 · Jog / 3 | E06E | P06.3 | Proposed |
+| XT1.18 | C2 → A3 P1.18 IN23 | SW2 4 · Jog / 4 | E06E | P06.4 | Proposed |
+| XT1.19 | C2 → A3 P1.19 GND | Leave field side open | — | — | Unused |
+| XT1.20 | C2 → A3 P1.20 RES | Leave field side open | — | — | Unused |
+| XT1.21 | C2 → A3 P1.21 RES | Leave field side open | — | — | Unused |
+| XT1.22 | C2 → A3 P1.22 RES | Leave field side open | — | — | Unused |
+| XT1.23 | C2 → A3 P1.23 RES | Leave field side open | — | — | Unused |
+| XT1.24 | C2 → A3 P1.24 GND | Leave field side open | — | — | Unused |
+| XT1.25 | C2 → A3 P1.25 +5V | Leave field side open | — | — | Unused |
+| XT1.26 | C2 → A3 P1.26 RES | Leave field side open | — | — | Unused |
+| XT1.27 | C2 → A3 P1.27 GND | Leave field side open | — | — | Unused |
+| XT1.28 | C2 → A3 P1.28 +5V | Leave field side open | — | — | Unused |
+| XT1.29 | C2 → A3 P1.29 LCD11 | Leave field side open | — | — | Unused |
+| XT1.30 | C2 → A3 P1.30 LCD10 | Leave field side open | — | — | Unused |
+| XT1.31 | C2 → A3 P1.31 LCD9 | Leave field side open | — | — | Unused |
+| XT1.32 | C2 → A3 P1.32 LCD8 | Leave field side open | — | — | Unused |
+| XT1.33 | C2 → A3 P1.33 LCD0 | Leave field side open | — | — | Unused |
+| XT1.34 | C2 → A3 P1.34 LCD1 | Leave field side open | — | — | Unused |
+| XT1.35 | C2 → A3 P1.35 LCD2 | Leave field side open | — | — | Unused |
+| XT1.36 | C2 → A3 P1.36 LCD3 | Leave field side open | — | — | Unused |
+| XT1.37 | C2 → A3 P1.37 LCD4 | Leave field side open | — | — | Unused |
+| XT1.38 | C2 → A3 P1.38 LCD5 | Leave field side open | — | — | Unused |
+| XT1.39 | C2 → A3 P1.39 LCD6 | Leave field side open | — | — | Unused |
+| XT1.40 | C2 → A3 P1.40 LCD7 | Leave field side open | — | — | Unused |
+
+## XT2
+
+**34-pin breakout · C3**
+
+Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. [Cable checks](../panel-bom.md#ribbon-breakouts) · [Mesa pin tables](https://www.mesanet.com/pdf/parallel/7i73man.pdf)
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| XT2.1 | C3 → A3 P2.1 GND | RV1 CCW · Feed / low | E06F | P03.1 | Proposed |
+| XT2.2 | C3 → A3 P2.2 GND | RV2 CCW · Spindle / low | E06F | P04.1 | Proposed |
+| XT2.3 | C3 → A3 P2.3 IN0 | RV1 Wiper · Feed / demand | E06F | P03.2 | Proposed |
+| XT2.4 | C3 → A3 P2.4 IN1 | RV2 Wiper · Spindle / demand | E06F | P04.2 | Proposed |
+| XT2.5 | C3 → A3 P2.5 IN2 | Leave field side open | — | — | Unused |
+| XT2.6 | C3 → A3 P2.6 IN3 | Leave field side open | — | — | Unused |
+| XT2.7 | C3 → A3 P2.7 IN4 | SW1 5 · Reserved / external pull-up TBD | E06E | P05.5 | HOLD |
+| XT2.8 | C3 → A3 P2.8 IN5 | SW1 6 · Reserved / external pull-up TBD | E06E | P05.6 | HOLD |
+| XT2.9 | C3 → A3 P2.9 IN6 | SW2 5 · Reserved / external pull-up TBD | E06E | P06.5 | HOLD |
+| XT2.10 | C3 → A3 P2.10 IN7 | SW2 6 · Reserved / external pull-up TBD | E06E | P06.6 | HOLD |
+| XT2.11 | C3 → A3 P2.11 AVDD | RV1 CW · Feed / high | E06F | P03.3 | Proposed |
+| XT2.12 | C3 → A3 P2.12 AVDD | RV2 CW · Spindle / high | E06F | P04.3 | Proposed |
+| XT2.13 | C3 → A3 P2.13 GND | Leave field side open | — | — | Unused |
+| XT2.14 | C3 → A3 P2.14 ENC0A | HW1 A · X wheel / A | E06D | P00.1 | Proposed |
+| XT2.15 | C3 → A3 P2.15 ENC0B | HW1 B · X wheel / B | E06D | P00.2 | Proposed |
+| XT2.16 | C3 → A3 P2.16 ENC1A | HW2 A · Y wheel / A | E06D | P01.1 | Proposed |
+| XT2.17 | C3 → A3 P2.17 ENC1B | HW2 B · Y wheel / B | E06D | P01.2 | Proposed |
+| XT2.18 | C3 → A3 P2.18 ENC2A | HW3 A · Z wheel / A | E06D | P02.1 | Proposed |
+| XT2.19 | C3 → A3 P2.19 ENC2B | HW3 B · Z wheel / B | E06D | P02.2 | Proposed |
+| XT2.20 | C3 → A3 P2.20 IN14 | Leave field side open | — | — | Unused |
+| XT2.21 | C3 → A3 P2.21 IN15 | Leave field side open | — | — | Unused |
+| XT2.22 | C3 → A3 P2.22 GND | Leave field side open | — | — | Unused |
+| XT2.23 | C3 → A3 P2.23 OUT0 | Leave field side open | — | — | Unused |
+| XT2.24 | C3 → A3 P2.24 GND | Leave field side open | — | — | Unused |
+| XT2.25 | C3 → A3 P2.25 OUT1 | Leave field side open | — | — | Unused |
+| XT2.26 | C3 → A3 P2.26 GND | Leave field side open | — | — | Unused |
+| XT2.27 | C3 → A3 P2.27 /COMM | Leave field side open | — | — | Unused |
+| XT2.28 | C3 → A3 P2.28 /FAULT | Leave field side open | — | — | Unused |
+| XT2.29 | C3 → A3 P2.29 3.3V | Leave field side open | — | — | Unused |
+| XT2.30 | C3 → A3 P2.30 GND | Leave field side open | — | — | Unused |
+| XT2.31 | C3 → A3 P2.31 OD0 | Leave field side open | — | — | Unused |
+| XT2.32 | C3 → A3 P2.32 +5V | Leave field side open | — | — | Unused |
+| XT2.33 | C3 → A3 P2.33 OD1 | Leave field side open | — | — | Unused |
+| XT2.34 | C3 → A3 P2.34 +5V | Leave field side open | — | — | Unused |
 
 ## SB1
 
@@ -259,8 +351,8 @@ X24A/B share the field domain. +24F and 0F are separate rails. Do not infer a lo
 | Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
 |---|---|---|---|---|---|
 | HW1 0 V | X5 0W | X wheel / 0 V | E06D | P00.4 | Proposed |
-| HW1 A | A3 P2.14 ENC0A | X wheel / A | E06D | P00.1 | Proposed |
-| HW1 B | A3 P2.15 ENC0B | X wheel / B | E06D | P00.2 | Proposed |
+| HW1 A | A3 P2.14 ENC0A | XT2.14 / C3 / X wheel / A | E06D | P00.1 | Proposed |
+| HW1 B | A3 P2.15 ENC0B | XT2.15 / C3 / X wheel / B | E06D | P00.2 | Proposed |
 | HW1 V+ | X5 +5W | X wheel / V+ | E06D | P00.3 | HOLD |
 
 ## HW2
@@ -270,8 +362,8 @@ X24A/B share the field domain. +24F and 0F are separate rails. Do not infer a lo
 | Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
 |---|---|---|---|---|---|
 | HW2 0 V | X5 0W | Y wheel / 0 V | E06D | P01.4 | Proposed |
-| HW2 A | A3 P2.16 ENC1A | Y wheel / A | E06D | P01.1 | Proposed |
-| HW2 B | A3 P2.17 ENC1B | Y wheel / B | E06D | P01.2 | Proposed |
+| HW2 A | A3 P2.16 ENC1A | XT2.16 / C3 / Y wheel / A | E06D | P01.1 | Proposed |
+| HW2 B | A3 P2.17 ENC1B | XT2.17 / C3 / Y wheel / B | E06D | P01.2 | Proposed |
 | HW2 V+ | X5 +5W | Y wheel / V+ | E06D | P01.3 | HOLD |
 
 ## HW3
@@ -281,8 +373,8 @@ X24A/B share the field domain. +24F and 0F are separate rails. Do not infer a lo
 | Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
 |---|---|---|---|---|---|
 | HW3 0 V | X5 0W | Z wheel / 0 V | E06D | P02.4 | Proposed |
-| HW3 A | A3 P2.18 ENC2A | Z wheel / A | E06D | P02.1 | Proposed |
-| HW3 B | A3 P2.19 ENC2B | Z wheel / B | E06D | P02.2 | Proposed |
+| HW3 A | A3 P2.18 ENC2A | XT2.18 / C3 / Z wheel / A | E06D | P02.1 | Proposed |
+| HW3 B | A3 P2.19 ENC2B | XT2.19 / C3 / Z wheel / B | E06D | P02.2 | Proposed |
 | HW3 V+ | X5 +5W | Z wheel / V+ | E06D | P02.3 | HOLD |
 
 ## SW1
@@ -291,13 +383,13 @@ X24A/B share the field domain. +24F and 0F are separate rails. Do not infer a lo
 
 | Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
 |---|---|---|---|---|---|
-| SW1 1 | A3 P1.11 IN16 | Rapid / 5% | E06E | P05.1 | Proposed |
-| SW1 2 | A3 P1.12 IN17 | Rapid / 25% | E06E | P05.2 | Proposed |
-| SW1 3 | A3 P1.13 IN18 | Rapid / 50% | E06E | P05.3 | Proposed |
-| SW1 4 | A3 P1.14 IN19 | Rapid / 100% | E06E | P05.4 | Proposed |
-| SW1 5 | A3 P2.7 IN4 | Reserved / external pull-up TBD | E06E | P05.5 | HOLD |
-| SW1 6 | A3 P2.8 IN5 | Reserved / external pull-up TBD | E06E | P05.6 | HOLD |
-| SW1 C | A3 P1.1 GND | Rapid / Common | E06E | P05.0 | Proposed |
+| SW1 1 | A3 P1.11 IN16 | XT1.11 / C2 / Rapid / 5% | E06E | P05.1 | Proposed |
+| SW1 2 | A3 P1.12 IN17 | XT1.12 / C2 / Rapid / 25% | E06E | P05.2 | Proposed |
+| SW1 3 | A3 P1.13 IN18 | XT1.13 / C2 / Rapid / 50% | E06E | P05.3 | Proposed |
+| SW1 4 | A3 P1.14 IN19 | XT1.14 / C2 / Rapid / 100% | E06E | P05.4 | Proposed |
+| SW1 5 | A3 P2.7 IN4 | XT2.7 / C3 / Reserved / external pull-up TBD | E06E | P05.5 | HOLD |
+| SW1 6 | A3 P2.8 IN5 | XT2.8 / C3 / Reserved / external pull-up TBD | E06E | P05.6 | HOLD |
+| SW1 C | A3 P1.1 GND | XT1.1 / C2 / Rapid / Common | E06E | P05.0 | Proposed |
 
 ## SW2
 
@@ -305,13 +397,13 @@ X24A/B share the field domain. +24F and 0F are separate rails. Do not infer a lo
 
 | Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
 |---|---|---|---|---|---|
-| SW2 1 | A3 P1.15 IN20 | Jog / 1 | E06E | P06.1 | Proposed |
-| SW2 2 | A3 P1.16 IN21 | Jog / 2 | E06E | P06.2 | Proposed |
-| SW2 3 | A3 P1.17 IN22 | Jog / 3 | E06E | P06.3 | Proposed |
-| SW2 4 | A3 P1.18 IN23 | Jog / 4 | E06E | P06.4 | Proposed |
-| SW2 5 | A3 P2.9 IN6 | Reserved / external pull-up TBD | E06E | P06.5 | HOLD |
-| SW2 6 | A3 P2.10 IN7 | Reserved / external pull-up TBD | E06E | P06.6 | HOLD |
-| SW2 C | A3 P1.2 GND | Jog / Common | E06E | P06.0 | Proposed |
+| SW2 1 | A3 P1.15 IN20 | XT1.15 / C2 / Jog / 1 | E06E | P06.1 | Proposed |
+| SW2 2 | A3 P1.16 IN21 | XT1.16 / C2 / Jog / 2 | E06E | P06.2 | Proposed |
+| SW2 3 | A3 P1.17 IN22 | XT1.17 / C2 / Jog / 3 | E06E | P06.3 | Proposed |
+| SW2 4 | A3 P1.18 IN23 | XT1.18 / C2 / Jog / 4 | E06E | P06.4 | Proposed |
+| SW2 5 | A3 P2.9 IN6 | XT2.9 / C3 / Reserved / external pull-up TBD | E06E | P06.5 | HOLD |
+| SW2 6 | A3 P2.10 IN7 | XT2.10 / C3 / Reserved / external pull-up TBD | E06E | P06.6 | HOLD |
+| SW2 C | A3 P1.2 GND | XT1.2 / C2 / Jog / Common | E06E | P06.0 | Proposed |
 
 ## RV1
 
@@ -319,9 +411,9 @@ X24A/B share the field domain. +24F and 0F are separate rails. Do not infer a lo
 
 | Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
 |---|---|---|---|---|---|
-| RV1 CCW | A3 P2.1 GND | Feed / low | E06F | P03.1 | Proposed |
-| RV1 CW | A3 P2.11 AVDD | Feed / high | E06F | P03.3 | Proposed |
-| RV1 Wiper | A3 P2.3 IN0 | Feed / demand | E06F | P03.2 | Proposed |
+| RV1 CCW | A3 P2.1 GND | XT2.1 / C3 / Feed / low | E06F | P03.1 | Proposed |
+| RV1 CW | A3 P2.11 AVDD | XT2.11 / C3 / Feed / high | E06F | P03.3 | Proposed |
+| RV1 Wiper | A3 P2.3 IN0 | XT2.3 / C3 / Feed / demand | E06F | P03.2 | Proposed |
 
 ## RV2
 
@@ -329,9 +421,9 @@ X24A/B share the field domain. +24F and 0F are separate rails. Do not infer a lo
 
 | Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
 |---|---|---|---|---|---|
-| RV2 CCW | A3 P2.2 GND | Spindle / low | E06F | P04.1 | Proposed |
-| RV2 CW | A3 P2.12 AVDD | Spindle / high | E06F | P04.3 | Proposed |
-| RV2 Wiper | A3 P2.4 IN1 | Spindle / demand | E06F | P04.2 | Proposed |
+| RV2 CCW | A3 P2.2 GND | XT2.2 / C3 / Spindle / low | E06F | P04.1 | Proposed |
+| RV2 CW | A3 P2.12 AVDD | XT2.12 / C3 / Spindle / high | E06F | P04.3 | Proposed |
+| RV2 Wiper | A3 P2.4 IN1 | XT2.4 / C3 / Spindle / demand | E06F | P04.2 | Proposed |
 
 ## D1
 

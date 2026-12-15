@@ -1,6 +1,6 @@
 # Master I/O register · revision A
 
-[Drawing review D and path schedule](schematics/README.md) expand these reservations. I16 appears on E03 with I17 and O05 on E05B alongside spare O04. Sheet IDs here identify functional ownership.
+[Drawing review E and path schedule](schematics/README.md) expand these reservations. I16 appears on E03 with I17 and O05 on E05B alongside spare O04. Sheet IDs here identify functional ownership.
 
 **Proposed reservations only. No wiring released.** Physical positions follow the [7I95T manual, TB3–TB6](https://www.mesanet.com/pdf/parallel/7i95tman.pdf). Firmware roles depend on the [audited candidate](../../PROJECT_PLAN.md#hardware-audit-reconciliation). Verify board revision, firmware readback and all field devices before binding pins. A terminal pair denotes a resource, not a connection instruction.
 

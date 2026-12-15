@@ -1,4 +1,4 @@
-# 3040 electrical drawings | Review D
+# 3040 electrical drawings | Review E
 
 [Wiring legend by device, pin and bus](legend.md)
 
@@ -24,6 +24,6 @@ Teal paths are proposals. Amber gaps reserve unresolved interfaces. NO and NC sh
 
 ## Editing and release
 
-Use the [native QElectroTech project and conventions](qet/README.md) for review D. Freeze the issue A drawings for comparison.
+Use the [native QElectroTech project and conventions](qet/README.md) for review E. Freeze the issue A drawings for comparison.
 
 For each revision reconcile drawings and E07 together. Record actual device, terminal, wire ID, cable core, gauge, protection, verification date and reviewer. Preserve redlines separately. No physical commissioning or safety sign-off is implied.

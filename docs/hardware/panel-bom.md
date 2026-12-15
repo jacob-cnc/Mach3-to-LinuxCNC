@@ -2,7 +2,7 @@
 
 **Revision A · proposed electrical assignments.** The owner builds the enclosure and panel. This schedule defines electrical interfaces only. Device tags map to the [master register](io-register.md). Numbers following P1 or P2 are 7I73 header contacts. TB numbers belong to the 7I95T. Do not confuse header numbering with logical panel IDs P00–P06.
 
-Review D uses the [owner candidates](panel-selections.md) first. Schneider and Grayhill parts below are alternatives only.
+Review E uses the [owner candidates](panel-selections.md) first. Schneider and Grayhill parts below are alternatives only.
 
 ## Parts to evaluate
 
@@ -65,4 +65,19 @@ Select no keypad and no LCD, with software mode 1 as the candidate. This frees P
 
 Cross-check the [7I95T TB4 table](https://www.mesanet.com/pdf/parallel/7i95tman.pdf) against the 7I73 J1 table, actual cable orientation, voltage drop and jumper options. Choose one approved power path. Do not parallel supplies or attach J1 to a network switch.
 
-[Owner candidates and proposed six-position selectors](panel-selections.md) are included in review D.
+[Owner candidates and proposed six-position selectors](panel-selections.md) are included in review E.
+
+## Ribbon breakouts
+
+Review E uses one of each item below. The owner screenshots identify the selected variants. Verify delivered parts against the [Mesa connector tables](https://www.mesanet.com/pdf/parallel/7i73man.pdf). The ribbon and adapter are passive extensions in E06D–F. The drawing labels identify the intermediate screw terminal and cable, not additional electrical nodes in the CAD netlist.
+
+| Tag | Candidate | Route and evidence |
+| --- | --- | --- |
+| XT1 | [Willwewon IDC40](https://www.amazon.com/dp/B0G2RK5YHD), 2×20 male DIN breakout | P1 via C2. Listing diagram shows 1:1 with separate odd and even rows. Allow 113 × 87 × 53 mm plus cable clearance. |
+| C2 | [MTDELE 40-way](https://www.amazon.com/dp/B0DBYZ15PL), 20 cm female to female | One installed, one spare per pictured pack. Confirm socket keying, pitch, full contact population and reach. |
+| XT2 | [Jienk IDC34](https://www.amazon.com/dp/B0BML7R8BL), 2×17 male DIN breakout | P2 via C3. Numbered terminals visible. Straight-through routing assumed pending continuity. |
+| C3 | [Fielect IDC34](https://www.amazon.com/dp/B0817MJL55), 30 cm | One installed, one spare per pictured pack. Confirm two female sockets and no crossover. |
+
+1. With the ribbon and breakout disconnected from all electronics and field wiring, identify pin 1 on both ends by markings. Check 2.54 mm connector pitch and clearance. Do not rely on wire color.
+2. Verify that each numbered socket contact reaches only the same numbered screw terminal. Check all 40 and 34, including the unused positions, for shorts and missing contacts. Record any mismatch before connecting a board.
+3. Use [XT1](schematics/legend.md#xt1) and [XT2](schematics/legend.md#xt2) for lookup. No field connections on unused positions. Leave reserved selector throws open pending bias review. Confirm both pin-1 orientations and full seating before energizing.

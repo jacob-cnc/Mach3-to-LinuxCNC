@@ -1,6 +1,6 @@
 # E07 | Connection schedule
 
-Revision D. Review only. Each row is a proposed path. HOLD rows reserve interfaces only. Repeated rail names identify distribution nodes. Contact paths use suffix a before and b after the contact. Pin numbers on field devices require inspection.
+Revision E. Review only. Each row is a proposed path. HOLD rows reserve interfaces only. Repeated rail names identify distribution nodes. Contact paths use suffix a before and b after the contact. Pin numbers on field devices require inspection.
 
 ## E01 / Incoming power  /  survey boundaries
 
@@ -135,16 +135,16 @@ Revision D. Review only. Each row is a proposed path. HOLD rows reserve interfac
 
 | Path | Endpoint A | Function or contact | Endpoint B | State |
 |---|---|---|---|---|
-| P00.1 | HW1   A | X wheel   /   A | A3  P2.14   ENC0A | Proposed |
-| P00.2 | HW1   B | X wheel   /   B | A3  P2.15   ENC0B | Proposed |
+| P00.1 | HW1   A | XT2.14 / C3 / X wheel   /   A | A3  P2.14   ENC0A | Proposed |
+| P00.2 | HW1   B | XT2.15 / C3 / X wheel   /   B | A3  P2.15   ENC0B | Proposed |
 | P00.3 | HW1   V+ | X wheel   /   V+ | X5   +5W | HOLD |
 | P00.4 | HW1   0 V | X wheel   /   0 V | X5   0W | Proposed |
-| P01.1 | HW2   A | Y wheel   /   A | A3  P2.16   ENC1A | Proposed |
-| P01.2 | HW2   B | Y wheel   /   B | A3  P2.17   ENC1B | Proposed |
+| P01.1 | HW2   A | XT2.16 / C3 / Y wheel   /   A | A3  P2.16   ENC1A | Proposed |
+| P01.2 | HW2   B | XT2.17 / C3 / Y wheel   /   B | A3  P2.17   ENC1B | Proposed |
 | P01.3 | HW2   V+ | Y wheel   /   V+ | X5   +5W | HOLD |
 | P01.4 | HW2   0 V | Y wheel   /   0 V | X5   0W | Proposed |
-| P02.1 | HW3   A | Z wheel   /   A | A3  P2.18   ENC2A | Proposed |
-| P02.2 | HW3   B | Z wheel   /   B | A3  P2.19   ENC2B | Proposed |
+| P02.1 | HW3   A | XT2.18 / C3 / Z wheel   /   A | A3  P2.18   ENC2A | Proposed |
+| P02.2 | HW3   B | XT2.19 / C3 / Z wheel   /   B | A3  P2.19   ENC2B | Proposed |
 | P02.3 | HW3   V+ | Z wheel   /   V+ | X5   +5W | HOLD |
 | P02.4 | HW3   0 V | Z wheel   /   0 V | X5   0W | Proposed |
 
@@ -152,28 +152,28 @@ Revision D. Review only. Each row is a proposed path. HOLD rows reserve interfac
 
 | Path | Endpoint A | Function or contact | Endpoint B | State |
 |---|---|---|---|---|
-| P05.0 | SW1   C | Rapid   /   Common | A3  P1.1   GND | Proposed |
-| P05.1 | SW1   1 | Rapid   /   5% | A3  P1.11   IN16 | Proposed |
-| P05.2 | SW1   2 | Rapid   /   25% | A3  P1.12   IN17 | Proposed |
-| P05.3 | SW1   3 | Rapid   /   50% | A3  P1.13   IN18 | Proposed |
-| P05.4 | SW1   4 | Rapid   /   100% | A3  P1.14   IN19 | Proposed |
-| P05.5 | SW1   5 | Reserved / external pull-up TBD | A3  P2.7   IN4 | HOLD |
-| P05.6 | SW1   6 | Reserved / external pull-up TBD | A3  P2.8   IN5 | HOLD |
-| P06.0 | SW2   C | Jog   /   Common | A3  P1.2   GND | Proposed |
-| P06.1 | SW2   1 | Jog   /   1 | A3  P1.15   IN20 | Proposed |
-| P06.2 | SW2   2 | Jog   /   2 | A3  P1.16   IN21 | Proposed |
-| P06.3 | SW2   3 | Jog   /   3 | A3  P1.17   IN22 | Proposed |
-| P06.4 | SW2   4 | Jog   /   4 | A3  P1.18   IN23 | Proposed |
-| P06.5 | SW2   5 | Reserved / external pull-up TBD | A3  P2.9   IN6 | HOLD |
-| P06.6 | SW2   6 | Reserved / external pull-up TBD | A3  P2.10   IN7 | HOLD |
+| P05.0 | SW1   C | XT1.1 / C2 / Rapid   /   Common | A3  P1.1   GND | Proposed |
+| P05.1 | SW1   1 | XT1.11 / C2 / Rapid   /   5% | A3  P1.11   IN16 | Proposed |
+| P05.2 | SW1   2 | XT1.12 / C2 / Rapid   /   25% | A3  P1.12   IN17 | Proposed |
+| P05.3 | SW1   3 | XT1.13 / C2 / Rapid   /   50% | A3  P1.13   IN18 | Proposed |
+| P05.4 | SW1   4 | XT1.14 / C2 / Rapid   /   100% | A3  P1.14   IN19 | Proposed |
+| P05.5 | SW1   5 | XT2.7 / C3 / Reserved / external pull-up TBD | A3  P2.7   IN4 | HOLD |
+| P05.6 | SW1   6 | XT2.8 / C3 / Reserved / external pull-up TBD | A3  P2.8   IN5 | HOLD |
+| P06.0 | SW2   C | XT1.2 / C2 / Jog   /   Common | A3  P1.2   GND | Proposed |
+| P06.1 | SW2   1 | XT1.15 / C2 / Jog   /   1 | A3  P1.15   IN20 | Proposed |
+| P06.2 | SW2   2 | XT1.16 / C2 / Jog   /   2 | A3  P1.16   IN21 | Proposed |
+| P06.3 | SW2   3 | XT1.17 / C2 / Jog   /   3 | A3  P1.17   IN22 | Proposed |
+| P06.4 | SW2   4 | XT1.18 / C2 / Jog   /   4 | A3  P1.18   IN23 | Proposed |
+| P06.5 | SW2   5 | XT2.9 / C3 / Reserved / external pull-up TBD | A3  P2.9   IN6 | HOLD |
+| P06.6 | SW2   6 | XT2.10 / C3 / Reserved / external pull-up TBD | A3  P2.10   IN7 | HOLD |
 
 ## E06F / Analog overrides  /  center detent
 
 | Path | Endpoint A | Function or contact | Endpoint B | State |
 |---|---|---|---|---|
-| P03.1 | RV1   CCW | Feed   /   low | A3  P2.1   GND | Proposed |
-| P03.2 | RV1   Wiper | Feed   /   demand | A3  P2.3   IN0 | Proposed |
-| P03.3 | RV1   CW | Feed   /   high | A3  P2.11   AVDD | Proposed |
-| P04.1 | RV2   CCW | Spindle   /   low | A3  P2.2   GND | Proposed |
-| P04.2 | RV2   Wiper | Spindle   /   demand | A3  P2.4   IN1 | Proposed |
-| P04.3 | RV2   CW | Spindle   /   high | A3  P2.12   AVDD | Proposed |
+| P03.1 | RV1   CCW | XT2.1 / C3 / Feed   /   low | A3  P2.1   GND | Proposed |
+| P03.2 | RV1   Wiper | XT2.3 / C3 / Feed   /   demand | A3  P2.3   IN0 | Proposed |
+| P03.3 | RV1   CW | XT2.11 / C3 / Feed   /   high | A3  P2.11   AVDD | Proposed |
+| P04.1 | RV2   CCW | XT2.2 / C3 / Spindle   /   low | A3  P2.2   GND | Proposed |
+| P04.2 | RV2   Wiper | XT2.4 / C3 / Spindle   /   demand | A3  P2.4   IN1 | Proposed |
+| P04.3 | RV2   CW | XT2.12 / C3 / Spindle   /   high | A3  P2.12   AVDD | Proposed |

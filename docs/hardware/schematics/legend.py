@@ -9,6 +9,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parent
 NAMES = {
     "A1": "Mesa 7I95T", "A2": "Mesa SPINX1A", "A3": "Mesa 7I73",
+    "XT1": "40-pin breakout · C2", "XT2": "34-pin breakout · C3",
     "SB1": "Cycle Start · green", "SB2": "Cycle Pause · red",
     "PS1": "5 V logic supply", "X5": "5 V wheel bus", "0L": "Logic return",
     "PS2": "24 V field supply", "X24": "24 V field bus and commons",
@@ -37,6 +38,12 @@ def build():
     with (ROOT / "paths.csv").open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.reader(f))[1:]
     data = defaultdict(list)
+    headers = {
+        1: ("GND GND " + " ".join(f"KEY{i}" for i in range(16)) +
+            " GND RES RES RES RES GND +5V RES GND +5V LCD11 LCD10 LCD9 LCD8 LCD0 LCD1 LCD2 LCD3 LCD4 LCD5 LCD6 LCD7").split(),
+        2: "GND GND IN0 IN1 IN2 IN3 IN4 IN5 IN6 IN7 AVDD AVDD GND IN8 IN9 IN10 IN11 IN12 IN13 IN14 IN15 GND OUT0 GND OUT1 GND /COMM /FAULT 3.3V GND OD0 +5V OD1 +5V".split(),
+    }
+    used = set()
     for sheet, path, a, via, b, state in rows:
         a, via, b = (" ".join(x.split()) for x in (a, via, b))
         # Repeat connector names so both terminals are searchable.
@@ -47,6 +54,21 @@ def build():
         def add(tag, pin, peer, purpose=via, suffix="", status=state):
             data[tag].append((pin, peer, purpose, sheet, path + suffix, status))
 
+        match = re.fullmatch(r"A3 P([12])\.(\d+) (.+)", b)
+        if match:
+            h, n = map(int, match.groups()[:2])
+            term = f"XT{h}.{n}"
+            signal = headers[h][n-1]
+            expected = signal
+            if h == 1 and signal.startswith("KEY"):
+                expected = "IN" + str(int(signal[3:]) + 8)
+            if h == 2 and 14 <= n <= 19:
+                expected = f"ENC{(n-14)//2}" + ("A" if n % 2 == 0 else "B")
+            prefix = f"{term} / C{h+1} / "
+            if term in used or not via.startswith(prefix) or match[3] != expected:
+                raise ValueError((path, term, expected, via))
+            used.add(term)
+            add(f"XT{h}", term, f"C{h+1} → {b}", a + " · " + via[len(prefix):])
         if path in ("I10", "I11"):
             tag = via.split()[0]
             add("X24", a, tag + " C", suffix="a")
@@ -81,6 +103,13 @@ def build():
         if not any(r[4] in (path, path+"a", path+"b") for items in data.values() for r in items):
             raise ValueError("Unindexed path " + path)
 
+    for h, pins in headers.items():
+        assert len(pins) == (40 if h == 1 else 34)
+        for n, signal in enumerate(pins, 1):
+            term = f"XT{h}.{n}"
+            if term not in used:
+                data[f"XT{h}"].append((term, f"C{h+1} → A3 P{h}.{n} {signal}",
+                                      "Leave field side open", "—", "—", "Unused"))
     rev = ET.parse(ROOT / "qet/3040.qet").find("diagram").get("indexrev")
     lines = [f"# 3040 wiring legend · Review {rev}", "",
              f"{len(rows)} scheduled paths · [QElectroTech](qet/3040.qet) · [E07 schedule](connections.md) · [BOM](../panel-selections.md)", "",
@@ -96,6 +125,8 @@ def build():
     }
     for tag,name in NAMES.items():
         lines += [f"## {tag}", "", f"**{name}**", ""]
+        if tag in ("XT1", "XT2"):
+            lines += ["Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. [Cable checks](../panel-bom.md#ribbon-breakouts) · [Mesa pin tables](https://www.mesanet.com/pdf/parallel/7i73man.pdf)", ""]
         if tag in notes:
             lines += [notes[tag], ""]
         if tag in ("SB1", "SB2"):
