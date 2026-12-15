@@ -56,6 +56,8 @@ Both files are required. This checker only reads saved data. It follows the [Lin
 
 Record mismatches and repeat the pair if topology changed during capture. A successful synthetic test establishes parser behavior only. Native saved reports and observed panel events are still required.
 
+The 3bc1e62 SIM profile has 41 peer pins on those 25 signals. Eight peers write signals and the rest read them. The checker rejects a reversed direction even when both reports agree, and flags extra links visible on only one side. Review the explicit writer list against the HAL files when the profile changes. Some simulated inputs have no writer because the test supplies their values directly.
+
 ### Display checks
 
 Run `python -B tools/check_diagnostics.py GUI_ROOT` from main in the GUI test environment with a trusted GUI checkout. It creates an offscreen diagnostics widget with mock snapshots only. Keep the two checkouts separate so the reference is main's current register.

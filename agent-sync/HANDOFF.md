@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.8 saved SIM peer direction checks
+
+- **Changes** - Check all 41 peer roles independently of report agreement and reject extra one-sided links to reviewed pins or signals.
+- **Verified** - Reproduced 11 missed cases before the change. Synthetic checks now reject opposite and bidirectional substitutions for every peer, plus extra links. 49 tool tests passed, one skipped. Static check on 796481dd passed for 19 modules, 191 net pins and 25 GUI declarations.
+- **Open questions** - Native paired reports remain outstanding.
+- **Next step** - Replay the saved GUI-attached reports with [both checks](../docs/software-interface.md#independent-comparison-of-saved-sim-reports) when available.
+
 ### 2026-12-15 - Isolated SIM profile proposal
 
 - **Changes** - [ab9dc81](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/ab9dc81) isolates SIM state per run, checks reported INI identity and records digests at startup, before test 30 Check and after shutdown. Only tests changed.

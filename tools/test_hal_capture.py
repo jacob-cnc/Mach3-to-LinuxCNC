@@ -25,6 +25,30 @@ def reports():
 
 
 class CaptureTest(unittest.TestCase):
+    def test_consistent_but_wrong_peer_directions(self):
+        pins, signals = reports()
+        for row in pins.splitlines():
+            owner, _, direction, _, name, _, signal = row.split()
+            if owner != "peer":
+                continue
+            before, after = ("<==", "==>") if direction == "IN" else ("==>", "<==")
+            for wrong, arrow, inverse in (("OUT" if direction == "IN" else "IN", after, before),
+                                          ("I/O", "<=>", "<=>")):
+                p = pins.replace(f"{direction} 0 {name} {before} {signal}",
+                                 f"{wrong} 0 {name} {arrow} {signal}")
+                s = signals.replace(f"{after} {name}", f"{inverse} {name}")
+                self.assertNotEqual(p, pins)
+                self.assertNotEqual(s, signals)
+                with self.subTest(name=name, wrong=wrong), self.assertRaisesRegex(ValueError, "peer direction"):
+                    audit_capture(p, s)
+
+    def test_cross_report_extra_link(self):
+        pins, signals = reports()
+        with self.assertRaisesRegex(ValueError, "unexpected peer"):
+            audit_capture(pins + "\nother s32 IN 0 extra.pin <== mpg-x", signals)
+        with self.assertRaisesRegex(ValueError, "unexpected GUI signal"):
+            audit_capture(pins, signals + "\ns32 0 unrelated ==> axis.x.jog-counts")
+
     def test_all_pins_with_independent_values_and_unrelated_rows(self):
         pins, signals = reports()
         self.assertEqual(audit_capture(pins + "\nother bit IN FALSE other.pin",
@@ -39,7 +63,7 @@ class CaptureTest(unittest.TestCase):
             (pins, sigs + "\n" + sigs.splitlines()[0], "duplicate signal"),
             (pins.replace("s32 IN 0 mill-gui.mpg-x", "bit IN 0 mill-gui.mpg-x"), sigs, "type"),
             (pins.replace(" <== mpg-x", ""), sigs, "unlinked"),
-            (pins.replace("axis.x.jog-counts", "other.pin"), sigs, "inconsistent peer"),
+            (pins.replace("axis.x.jog-counts", "other.pin"), sigs, "unexpected peer"),
             (pins.replace("axis.x.jog-counts <== mpg-x", "axis.x.jog-counts <== mpg-y"),
              sigs, "inconsistent peer"),
             (pins.replace(" <== mpg-x", " <== mpg-y"), sigs, "unexpected GUI pin"),

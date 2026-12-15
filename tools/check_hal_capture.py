@@ -7,6 +7,19 @@ from check_sim_contract import GUI_CONTRACT
 
 PREFIX = "mill-gui."
 
+# Non-GUI writers in the reviewed 3bc1e62 SIM profile. Other peer pins
+# consume the signal. Some SIM inputs are set directly and have no writer.
+PEER_WRITERS = {
+    "probe-work": "sim-work-any.or",
+    "probe-tool": "sim-tool-setter.out",
+    "jog-enable": "jog-ok-d.out",
+    "mill-start-request": "start-requests.count",
+    "tool-change-request": "iocontrol.0.tool-change",
+    "tool-change-number": "iocontrol.0.tool-prep-number",
+    "tool-change-acked": "tc-ack-latch.out",
+    "probe-fault": "probe-fault-or.out",
+}
+
 
 def audit_capture(pin_text, signal_text):
     """Check topology only. Consecutive reports can legitimately differ in value."""
@@ -24,6 +37,9 @@ def audit_capture(pin_text, signal_text):
                 raise ValueError(f"invalid peer direction: {name}")
             peers[name] = (kind.upper(), signal, arrow)
             continue
+        if (len(fields) >= 7 and fields[6] in GUI_CONTRACT
+                and not fields[4].startswith(PREFIX)):
+            raise ValueError(f"unexpected peer on GUI signal: {line}")
         if not fields or (fields[0] != "mill-gui" and PREFIX not in line):
             continue
         if len(fields) != 7:
@@ -44,7 +60,7 @@ def audit_capture(pin_text, signal_text):
     for line in signal_text.splitlines():
         fields = line.split()
         if len(fields) < 3 or fields[2] not in GUI_CONTRACT:
-            if PREFIX in line:
+            if PREFIX in line or required.intersection(fields[3:]):
                 raise ValueError(f"unexpected GUI signal: {line}")
             continue
         kind, _, signal, *links = fields
@@ -67,6 +83,9 @@ def audit_capture(pin_text, signal_text):
             reverse = {"==>": "<==", "<==": "==>", "<=>": "<=>"}[arrows[name]]
             if peers.get(name) != (typ, signal, reverse):
                 raise ValueError(f"missing or inconsistent peer: {name}")
+            expected = "==>" if PEER_WRITERS.get(signal) == name else "<=="
+            if reverse != expected:
+                raise ValueError(f"unexpected peer direction: {name} on {signal}")
     if seen != GUI_CONTRACT.keys():
         raise ValueError(f"missing signals: {sorted(GUI_CONTRACT.keys() - seen)}")
     return len(seen)
