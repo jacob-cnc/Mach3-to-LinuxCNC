@@ -86,10 +86,20 @@ def sim():
 
 @pytest.fixture(scope="module")
 def backend(sim):
-    b = LiveBackend(OperatingMode.SIM)
-    assert b.connect_error == ""
-    yield b
-    b.close()
+    trace = os.environ.get("MILL_SIM_TRACE_ACK") == "1"
+    events = []
+    cls = LiveBackend
+    if trace:
+        from tests.sim_ack import save_trace, traced_class
+        cls = traced_class(LiveBackend, events, sim.parents[2] / "ack-first.jsonl")
+    b = cls(OperatingMode.SIM)
+    try:
+        assert b.connect_error == ""
+        yield b
+    finally:
+        b.close()
+        if trace:
+            save_trace(sim.parents[2] / "ack.jsonl", events)
 
 
 # Homing searches for the simulated switches (limits-sim.hal): up to ~15 s.
