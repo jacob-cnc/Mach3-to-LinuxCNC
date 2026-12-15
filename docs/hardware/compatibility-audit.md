@@ -429,7 +429,7 @@ unless the `+485-` RS-485 port is used with a Modbus tool. Do this *before* chan
 | --- | --- | --- | --- |
 | 1 | **Regulated 5 V DC supply, ≥1.5 A** | 7I95T up to 500 mA + SPINX1A ~50 mA + `+5VP` field loads (drive optos ~16 mA × 6) + encoder. §3.2. | High |
 | 2 | **24 V DC supply, ~1 A** | Field power for the 7I95T's isolated inputs (limits, home, E-stop status) and outputs. Borrowing the VFD's 24 V works but compromises isolation. §3.3. | Medium-High |
-| 3 | **E-stop contactor or safety relay, plus a hardware chain** | Neither Mesa board provides a safety function. The 7I95T's own warning about P1 power-up state (p. 24), the SSR outputs' lack of short-circuit protection (p. 17), and the fact that the drives currently have no enable line (§5.3) all point the same way. LinuxCNC must not be the only thing that can stop the spindle. | High |
+| 3 | ~~E-stop contactor or safety relay, plus a hardware chain~~ **Already present.** | A hardware E-stop exists and is integrated on this machine (owner, 2026-12-14). **Not a purchase.** What remains is verification, not installation — see §10 Q9. Neither Mesa board provides a safety function, so the existing chain is what keeps the Mesa warnings about P1 power-up state (p. 24) and unprotected SSR outputs (p. 17) from mattering. | n/a |
 | 4 | **Dedicated Ethernet NIC** on the LinuxCNC PC | Standard `hm2_eth` practice. Not stated in the Mesa manual; not verified against the PC. | Medium |
 | 5 | **2–5 A fuse in the TB5 output supply** | Mesa's explicit instruction (p. 17). | High |
 | 6 | Shielded cable for the SPINX1A → VFD analog run, and a short, separated route | 22 kΩ input, 10 mA reference rail, 2.2 kW drive in the same enclosure. | Medium |
@@ -442,7 +442,7 @@ unless the `+485-` RS-485 port is used with a Modbus tool. Do this *before* chan
 
 | # | Risk | Severity | Mitigation | Confidence |
 | --- | --- | --- | --- | --- |
-| R1 | **Watchdog/power-up state of the SPINX1A ENABLE line leaves the spindle commanded on.** W17 defaults and SSR power-up states are not verified. | High | Choose the ENABLE source deliberately (§6.4); verify by measurement that killing LinuxCNC drops the analog output to 0 V and opens the run contact; back it with hardware E-stop. | High that the risk is real |
+| R1 | **Watchdog/power-up state of the SPINX1A ENABLE line leaves the spindle commanded on.** W17 defaults and SSR power-up states are not verified. | High | Choose the ENABLE source deliberately (§6.4); verify by measurement that killing LinuxCNC drops the analog output to 0 V and opens the run contact. The existing hardware E-stop chain is the backstop; confirm it still drops the spindle once the VFD is on terminal control (§10 Q9). | High that the risk is real |
 | R2 | **VFD parameters lost before being backed up.** The working Mach3-era configuration is the only record of this spindle's tuning. | High | Transcribe every non-default parameter, or dump via RS-485, before touching `P0-02`. | High |
 | R3 | **SPINX1A isolated output current margin into the MK100 X1 input.** ~10 mA needed; manual says 50 mA in prose and 10 mA in the table. | Medium | Measure; or interpose a small 24 V relay. | High |
 | R4 | **Drive pulse-rate ceiling (200–250 kpps) vs. chosen microstepping.** | Medium | Pick microstepping after the screw lead is measured; verify no lost steps at rapid feed. | Medium |
@@ -476,7 +476,16 @@ Ordered by what blocks the most downstream work.
 7. **Does the LinuxCNC PC have a spare NIC, and what is its latency figure?** Unverified.
 8. **Is reverse spindle rotation wanted?** If not, the SPINX1A `CCW` output and VFD `X2` stay
    unwired and `PWM 0 Dir` can be ignored — simplifying the design.
-9. **Was the `10V` rail ever loaded by a real potentiometer?** If the panel pot was removed, the
+9. **How is the existing hardware E-stop wired, and does it survive the retrofit?** A hardware
+    E-stop chain exists and is integrated (owner, 2026-12-14); photographs are to follow. Three
+    things need checking against it rather than designing from scratch: (a) what it actually
+    interrupts today — mains, the drives' DC supply, the VFD run contact, or some combination;
+    (b) whether it still stops the spindle once `P0-02` moves the VFD to terminal control, since a
+    chain that worked by opening a Mach3-era run signal may interact differently with the SPINX1A
+    `CW` loop; and (c) whether a spare contact can feed a 7I95T isolated input so LinuxCNC *knows*
+    it has been hit, rather than only being stopped by it. *(Blocks: nothing immediately —
+    but it must be settled before first spindle rotation under LinuxCNC.)*
+10. **Was the `10V` rail ever loaded by a real potentiometer?** If the panel pot was removed, the
    10 mA budget is entirely available; if a pot is still in circuit somewhere, it is not.
 
 ---

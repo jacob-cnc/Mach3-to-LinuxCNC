@@ -39,7 +39,15 @@
      the analog output and the CW/CCW outputs. This needs a deliberate choice between a P1 GPIO
      (watch jumper W17's power-up state) and a TB5 isolated output. See §6.4 of the audit.
 
-- **Open questions** — Nine are listed in §10 of the audit. The four that block the most work:
+- **Correction, 2026-12-14 (owner).** An earlier draft of this note and of §8 of the audit listed a
+  hardware E-stop as something still to be bought and built. **It already exists and is integrated
+  on this machine**; photographs of the wiring are to follow. §8 item 3 and §10 Q9 have been
+  rewritten accordingly — what is left is verifying what the existing chain interrupts, confirming
+  it still drops the spindle once the VFD moves to terminal control, and deciding whether a spare
+  contact should feed a 7I95T isolated input so LinuxCNC knows it has been hit. It is a
+  verification item, not a purchase.
+
+- **Open questions** — Ten are listed in §10 of the audit. The four that block the most work:
   what DC supplies the cabinet actually has; which drive is which axis and what each 8-way DIP bank
   is set to (the three banks are visibly *not* identical, and the photographs are not legible enough
   to transcribe); the screw lead and travel per axis; and the spindle nameplate, which sets the
