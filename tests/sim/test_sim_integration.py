@@ -698,3 +698,22 @@ def test_27_gui_loss_and_reconnect_never_complete_a_change(backend):
     backend.__init__(OperatingMode.SIM)
     assert backend.connect_error == ""
     poll_for(backend, 1.0)
+
+
+def test_28_touch_off_refused_while_axes_move(backend):
+    """Found with the GUI attached to SIM: a touch-off sent during a move
+    stored wherever the axes happened to be."""
+    ensure_on_and_homed(backend)
+    ok(backend.mdi("G53 G0 X0 Y0 Z0"))
+    poll_for(backend, 10, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
+    g54_before = backend.poll().offsets.wcs[0]
+    ok(backend.mdi("G53 G0 X6 Y4 Z-2"))
+    s = poll_for(backend, 2, lambda s: not s.at_rest)
+    assert not s.at_rest
+    r = backend.touch_off(0, 0.0)
+    assert r.status is CommandStatus.REJECTED and "moving" in r.reason
+    s = poll_for(backend, 15, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
+    assert s.offsets.wcs[0] == pytest.approx(g54_before)
+    ok(backend.touch_off(0, 0.0))
+    s = poll_for(backend, 3, lambda s: abs(s.offsets.wcs[0][0] - 6.0) < 1e-6)
+    assert s.offsets.wcs[0][0] == pytest.approx(6.0)

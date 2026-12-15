@@ -30,7 +30,7 @@ from gui.unit_state import UnitState
 from machine.cycle import ProgramState
 from machine.interface import (
     AXIS_LETTERS, CommandResult, MachineBackend, MachineSnapshot,
-    manual_block_reason,
+    manual_block_reason, touch_off_block_reason,
 )
 from machine.jog import KNOB_DETENTS, JogMode, per_count_travel_in
 
@@ -222,6 +222,7 @@ class ManualTab(QWidget):
         sec = Section("Work offset touch-off (active WCS)")
         grid = QGridLayout()
         self.touch_entries = []
+        self.touch_buttons = []
         for i, letter in enumerate(AXIS_LETTERS):
             lab = QLabel(letter)
             lab.setStyleSheet(f"color: {COLORS['tab_active']}; font-weight: bold;")
@@ -233,6 +234,7 @@ class ManualTab(QWidget):
             grid.addWidget(entry, i, 1)
             grid.addWidget(btn, i, 2)
             self.touch_entries.append(entry)
+            self.touch_buttons.append(btn)
         sec.body.addLayout(grid)
         return sec
 
@@ -299,6 +301,10 @@ class ManualTab(QWidget):
     # ---------------------------------------------------------------- update
     def update_snapshot(self, s: MachineSnapshot) -> None:
         self._snap = s
+        why_touch = touch_off_block_reason(s)
+        for b in self.touch_buttons:
+            b.setEnabled(not why_touch)
+            b.setToolTip(why_touch)
         u = self.units
         p = s.panel
         block = manual_block_reason(s)

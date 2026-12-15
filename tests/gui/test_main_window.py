@@ -294,3 +294,13 @@ def test_reserved_selector_throws_in_the_gui(win, clock):
     s = win.backend.snapshot
     assert "rapid selector on an unassigned position" in validate_start(
         s.__class__(**{**s.__dict__, "program_file": "x.ngc"}), ed)
+
+
+def test_touch_off_buttons_wait_for_rest(win, clock):
+    make_ready(win, clock)
+    assert win.backend.mdi("G0 X5").ok
+    step(win, clock, 0.1)
+    assert not any(b.isEnabled() for b in win.manual.touch_buttons)
+    assert "moving" in win.manual.touch_buttons[0].toolTip()
+    step(win, clock, 10.0)
+    assert all(b.isEnabled() for b in win.manual.touch_buttons)

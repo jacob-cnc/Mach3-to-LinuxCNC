@@ -117,6 +117,8 @@ class IniFiles:
     tool_table: str = ""
     parameter_file: str = ""
     linear_units: str = ""
+    ini_path: str = ""
+    limits: tuple = ()          # ((min, max) for X, Y, Z) in LINEAR_UNITS, if all given
 
 
 def read_ini(ini_path: str) -> IniFiles:
@@ -132,7 +134,17 @@ def read_ini(ini_path: str) -> IniFiles:
         v = cp.get(section, key, fallback="").strip()
         return os.path.join(folder, v) if v else ""
 
+    limits = []
+    for axis in "XYZ":
+        try:
+            limits.append((cp.getfloat(f"AXIS_{axis}", "MIN_LIMIT"),
+                           cp.getfloat(f"AXIS_{axis}", "MAX_LIMIT")))
+        except (configparser.Error, ValueError):
+            limits = []
+            break
     return IniFiles(
+        ini_path=os.path.abspath(ini_path) if ini_path else "",
+        limits=tuple(limits),
         profile=cp.get("MILL_GUI", "PROFILE", fallback=None),
         tool_table=path("EMCIO", "TOOL_TABLE"),
         parameter_file=path("RS274NGC", "PARAMETER_FILE"),

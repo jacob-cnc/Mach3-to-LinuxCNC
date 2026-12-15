@@ -314,6 +314,17 @@ def manual_block_reason(s: MachineSnapshot) -> str:
     return ""
 
 
+def touch_off_block_reason(s: MachineSnapshot) -> str:
+    """Why a touch-off (G10 L20, relative to the current position) is refused.
+    Found in SIM: accepted mid-move, it stored wherever the axes happened to be."""
+    r = manual_block_reason(s)
+    if r:
+        return r
+    if not s.at_rest:
+        return "axes moving: touch off when they have stopped"
+    return ""
+
+
 # ---------------------------------------------------------------------------
 # Backend base class
 # ---------------------------------------------------------------------------
@@ -339,6 +350,12 @@ class MachineBackend(ABC):
 
     def close(self) -> None:
         """Release resources. Must leave the machine no less safe."""
+
+    def controller_files(self):
+        """The controller's INI settings (machine.linuxcnc_files.IniFiles) when
+        attached to LinuxCNC, else None. Used to check programs with the real
+        interpreter; read-only."""
+        return None
 
     # -- request plumbing --------------------------------------------------
     def _new_id(self) -> str:

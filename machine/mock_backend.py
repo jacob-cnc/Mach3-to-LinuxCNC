@@ -22,7 +22,7 @@ from machine.gcode_sim import Reader, detect_initial_units
 from machine.interface import (
     AxisState, CommandResult, Diagnostic, Freshness, MachineBackend,
     MachineSnapshot, OperatingMode, OverrideChannel, PanelState, PowerState,
-    ProbeInput, StatusInput, manual_block_reason, motion_block_reason,
+    ProbeInput, StatusInput, manual_block_reason, touch_off_block_reason, motion_block_reason,
     link_block_reason, OffsetTable, ToolEntry, WCS_NAMES, table_edit_block_reason,
     tool_change_confirm_block_reason, tool_entry_problem,
 )
@@ -582,7 +582,7 @@ class MockBackend(MachineBackend):
             self._wcs[self._wcs_index][axis] = ax.pos - value_in - extra
             self._recompute_offset()
         return self._run("touch_off", f"{'XYZ'[axis]}={value_in:.6f}in",
-                         manual_block_reason(self._live()), act)
+                         touch_off_block_reason(self._live()), act)
 
     def spindle(self, direction: int, rpm: float) -> CommandResult:
         def act():

@@ -34,7 +34,7 @@ from machine.cycle import ProgramState
 from machine.interface import (
     AxisState, CommandResult, CommandStatus, Freshness, MachineBackend, MachineSnapshot,
     OperatingMode, OverrideChannel, PanelState, PowerState, ProbeInput,
-    StatusInput, link_block_reason, manual_block_reason,
+    StatusInput, link_block_reason, manual_block_reason, touch_off_block_reason,
     OffsetTable, ToolEntry, WCS_NAMES, table_edit_block_reason, tool_entry_problem,
     tool_change_confirm_block_reason, HalPin,
 )
@@ -158,6 +158,9 @@ class LiveBackend(MachineBackend):
                 h.connect(f"{HAL_COMPONENT}.{name}", name)
                 self._bound.add(name)
         return comp
+
+    def controller_files(self) -> Optional[IniFiles]:
+        return self._ini if self._connected and self._ini.ini_path else None
 
     def close(self) -> None:
         """Remove the mill-gui HAL component and lock commands.
@@ -476,7 +479,8 @@ class LiveBackend(MachineBackend):
     def touch_off(self, axis: int, value_in: float) -> CommandResult:
         # G10 L20 interprets the value in the interpreter's active units.
         val = value_in * 25.4 if self._snap.program_units == "G21" else value_in
-        return self.mdi(f"G10 L20 P0 {'XYZ'[axis]}{val:.6f}")
+        return self._mdi_as("touch_off", f"G10 L20 P0 {'XYZ'[axis]}{val:.6f}",
+                            touch_off_block_reason(self._snap))
 
     def spindle(self, direction: int, rpm: float) -> CommandResult:
         def act():

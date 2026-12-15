@@ -39,6 +39,7 @@ def test_help_names_buttons_that_exist(win):
     assert win.tool_change.btn_confirm.text() == "Tool is in: continue"
     assert win.tool_change.btn_cancel.text() == "Cancel (abort)"
     assert "Run from line" in text and "Cancel resume" in text and "Arm resume" in text
+    assert "<b>Check</b>" in text and win.edit.buttons["check"].text() == "Check"
     assert win.run.btn_run_from.text() == "Run from line"
     assert win.run.btn_cancel_resume.text() == "Cancel resume"
     assert win.tools.btn_change.text() == "Change to this tool"

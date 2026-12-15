@@ -105,6 +105,11 @@ tab warns until then.</p>
 <ol>
 <li>Open the file on the <b>Edit</b> tab and <b>Preview</b> it. The preview is a rough
 guide, not the LinuxCNC interpreter.</li>
+<li>Press <b>Check</b> (SIM or LIVE only). LinuxCNC's own interpreter reads the program
+with the current tool table, work offsets and tool in the spindle. It shows the first
+error with its line, or whether any move would go beyond the travel limits, and selects
+that line. Edit, then Check again. Offline there is no interpreter, so Check is
+unavailable.</li>
 <li><b>Save</b>, then <b>Load to controller</b>.</li>
 <li>Press Start on the panel. The GUI checks the run first (see Troubleshooting).</li>
 <li>Follow the run on the <b>Run</b> tab: the listing tracks the executing line and the

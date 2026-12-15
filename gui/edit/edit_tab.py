@@ -17,10 +17,11 @@ top (widgets in editor_widgets.py). Mill rules added:
 from __future__ import annotations
 
 import os
+from concurrent.futures import ThreadPoolExecutor
 from typing import Optional
 
 import pyqtgraph as pg
-from PyQt5.QtCore import Qt, pyqtSignal
+from PyQt5.QtCore import Qt, QTimer, pyqtSignal
 from PyQt5.QtGui import QTextCursor
 from PyQt5.QtWidgets import (
     QComboBox, QFileDialog, QHBoxLayout, QLabel, QShortcut, QSizePolicy,
@@ -35,6 +36,7 @@ from gui.unit_state import UnitState
 from machine.cycle import ProgramState
 from machine.gcode_sim import detect_initial_units, path_polyline, read_program
 from machine.interface import CommandResult, MachineBackend, MachineSnapshot
+from machine.program_check import ProgramCheck, check_program, find_rs274, live_params
 
 PLANES = {"XY": (0, 1), "XZ": (0, 2), "YZ": (1, 2)}
 ACTIVE = (ProgramState.RUNNING, ProgramState.PAUSED, ProgramState.STEP_WAIT)
@@ -161,6 +163,16 @@ class EditTab(QWidget):
         self._loaded_text: Optional[str] = None
         self._preview_text: Optional[str] = None
         self._program_active = False
+        self._snap: Optional[MachineSnapshot] = None
+        # Interpreter check (machine/program_check.py), run off the GUI thread.
+        self.checker = check_program
+        self._pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="ngc-check")
+        self._check_future = None
+        self._check_text: Optional[str] = None
+        self.last_check: Optional[ProgramCheck] = None
+        self._check_timer = QTimer(self)
+        self._check_timer.setInterval(100)
+        self._check_timer.timeout.connect(self._collect_check)
         self._build()
 
     # ------------------------------------------------------------------ UI
@@ -179,6 +191,7 @@ class EditTab(QWidget):
                                  ("undo", "Undo", "btn_primary"), ("redo", "Redo", "btn_primary"),
                                  ("find", "Find", "btn_primary"),
                                  ("preview", "Preview", "btn_generate"),
+                                 ("check", "Check", "btn_generate"),
                                  ("load", "Load to controller", "tab_active")):
             b = big_button(text, color)
             self.buttons[key] = b
@@ -197,8 +210,11 @@ class EditTab(QWidget):
         self.chip_saved = Chip("", "idle")
         self.chip_units = Chip("", "idle")
         self.chip_loaded = Chip("", "idle")
+        self.chip_check = Chip("", "idle")
+        self.chip_check.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         for c in (self.chip_saved, self.chip_units, self.chip_loaded):
             srow.addWidget(c)
+        srow.addWidget(self.chip_check, 1)
         srow.addStretch(1)
         lay.addWidget(status)
 
@@ -227,6 +243,9 @@ class EditTab(QWidget):
         b["find"].clicked.connect(self.find_bar.show_bar)
         b["preview"].clicked.connect(self.build_preview)
         b["load"].clicked.connect(self.load_to_controller)
+        b["check"].clicked.connect(self.start_check)
+        b["check"].setToolTip("Run the program through LinuxCNC's own interpreter: errors with "
+                              "their line, and travel against the soft limits")
         QShortcut(Qt.CTRL + Qt.Key_F, self).activated.connect(self.find_bar.show_bar)
         QShortcut(Qt.CTRL + Qt.Key_S, self).activated.connect(self.save)
         QShortcut(Qt.CTRL + Qt.Key_O, self).activated.connect(self._open_dialog)
@@ -303,6 +322,87 @@ class EditTab(QWidget):
     def preview_current(self) -> bool:
         return self._preview_text is not None and self._preview_text == self.text()
 
+    # ------------------------------------------------------------ check
+    def check_available(self) -> str:
+        """'' when an interpreter check can run, else why not."""
+        if self.backend.controller_files() is None:
+            return "Check needs LinuxCNC (SIM or LIVE mode, connected)"
+        if self.checker is check_program and find_rs274() is None:
+            return "Check needs LinuxCNC's rs274 on this computer"
+        return ""
+
+    def _check_args(self) -> tuple:
+        s = self._snap
+        tool = s.tool if s else 0
+        tlo = bool(s and abs(s.offsets.tool_length_in) > 1e-12)
+        return self.backend.controller_files(), tool, tlo, live_params(s.offsets if s else None)
+
+    def check_now(self) -> Optional[ProgramCheck]:
+        """Synchronous check of the editor text (tests, scripts)."""
+        why = self.check_available()
+        if why:
+            self.chip_check.set(why, "idle")
+            return None
+        text = self.text()
+        ini, tool, tlo, params = self._check_args()
+        self._show_check(text, self.checker(text, ini, tool, tlo, params=params))
+        return self.last_check
+
+    def start_check(self) -> None:
+        why = self.check_available()
+        if why:
+            self.chip_check.set(why, "idle")
+            self.message.emit(why, "error")
+            return
+        if self._check_future is not None:
+            return
+        text = self.text()
+        ini, tool, tlo, params = self._check_args()
+        self._check_text = text
+        self._check_future = self._pool.submit(self.checker, text, ini, tool, tlo, params=params)
+        self.chip_check.set("Checking with the LinuxCNC interpreter...", "info")
+        self.buttons["check"].setEnabled(False)
+        self._check_timer.start()
+
+    def _collect_check(self) -> None:
+        f = self._check_future
+        if f is None or not f.done():
+            return
+        self._check_timer.stop()
+        self._check_future = None
+        try:
+            res = f.result()
+        except Exception as e:  # noqa: BLE001 - report, never crash the GUI
+            res = ProgramCheck(True, ok=False, error=f"check failed: {e}")
+        self._show_check(self._check_text, res)
+        self._refresh()
+
+    def _show_check(self, text: str, res: ProgramCheck) -> None:
+        self.last_check = res
+        self._check_text = text
+        kind = "ok" if res.passed else ("error" if res.available else "idle")
+        note = f"  ({'; '.join(res.notes)})" if res.notes else ""
+        self.chip_check.set(res.summary() + note, kind)
+        self.chip_check.setToolTip(res.summary() + note)
+        line = res.error_line if not res.ok else (
+            res.limit_problems[0][1] if res.limit_problems else None)
+        if line:
+            self.goto_line(line)
+        self.message.emit(res.summary(), "ok" if res.passed else "error")
+
+    def check_current(self) -> bool:
+        """True when the last check passed for exactly the current text."""
+        return (self.last_check is not None and self.last_check.passed
+                and self._check_text == self.text())
+
+    def goto_line(self, line: int) -> None:
+        block = self.editor.document().findBlockByNumber(line - 1)
+        if block.isValid():
+            c = QTextCursor(block)
+            c.select(QTextCursor.LineUnderCursor)
+            self.editor.setTextCursor(c)
+            self.editor.centerCursor()
+
     # ------------------------------------------------------------ controller
     def load_to_controller(self) -> Optional[CommandResult]:
         if self._program_active:
@@ -336,6 +436,11 @@ class EditTab(QWidget):
         self._refresh()
 
     def update_snapshot(self, s: MachineSnapshot) -> None:
+        self._snap = s
+        why = self.check_available()
+        if why != getattr(self, "_check_why", None):
+            self._check_why = why
+            self._refresh()
         active = s.program_state in ACTIVE
         if active != self._program_active:
             self._program_active = active
@@ -358,3 +463,14 @@ class EditTab(QWidget):
         else:
             self.chip_loaded.set("Loaded in controller", "ok")
         self.buttons["load"].setEnabled(not self._program_active)
+        why = self.check_available()
+        self.buttons["check"].setEnabled(not why and self._check_future is None)
+        if why:
+            self.buttons["check"].setToolTip(why)
+        if self._check_future is None:
+            if why and self.last_check is None:
+                self.chip_check.set(why, "idle")
+            elif self.last_check is not None and self._check_text != self.text():
+                self.chip_check.set("Edited since the last check", "warn")
+            elif self.last_check is None:
+                self.chip_check.set("Not checked", "idle")

@@ -427,3 +427,15 @@ def test_reserved_throws_inhibit_wheels_and_hold_rapid(mock, clock):
     s = run(mock, clock, 1.0)
     assert s.panel.knob_state == "ok"
     assert s.axes[0].machine_in == pytest.approx(0.0)          # nothing replayed
+
+
+def test_touch_off_refused_while_axes_move(mock, clock):
+    """Found in SIM: a G10 L20 accepted mid-move stored a mid-move zero."""
+    ready(mock, clock)
+    assert mock.mdi("G0 X5").ok
+    s = run(mock, clock, 0.1)
+    assert not s.at_rest
+    r = mock.touch_off(0, 0.0)
+    assert r.status is CommandStatus.REJECTED and "moving" in r.reason
+    run(mock, clock, 10.0)
+    assert mock.touch_off(0, 0.0).ok
