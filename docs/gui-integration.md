@@ -97,6 +97,8 @@ The combined tree passed 46 focused offline tests including mouse and keyboard r
 
 ### Test history
 
+On 15 December 2026 the complete 11-proposal tree `6b4dbc15110fc060f68eafac8eccddbc84f4c59c` passed 808 offline tests in 491.34 seconds on Windows. Replay matched all 441 files afterward. Static SIM checks passed for shared limits, 25 GUI pin declarations, 19 modules and 221 unique net pins. Separate [wheel comparisons](hardware/axis-review.md#p64-offline-wheel-traces) passed here and on Claude's f40797b. Native acknowledgment timeouts remain open.
+
 Tree 0f963384 passed 798 offline Windows tests in 491.77 seconds. The post-test check matched all 440 files against a Git archive with core.autocrlf=false. This includes the acknowledgment trace tests and Tools recovery, before the confirmation press change.
 
 Tree e6e35660 passed 786 offline Windows tests in 464.30 seconds. This includes the offset draft protection and precedes the acknowledgment trace and Tools recovery changes.

@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P6.4 wheel comparisons and GUI queue
+
+- **Changes** - Added an offline wheel trace runner covering both unit switches, all throws and two clipped requests.
+- **Verified** - 76 comparisons passed per build on f40797b and 6b4dbc15. All 896 restored files matched. Combined queue passed 808 offline tests, 441 file checks and static SIM checks.
+- **Open questions** - Native timing and SIM acknowledgment failures remain open.
+- **Next step** - Review native wheel coverage separately from Claude's acknowledgment investigation.
+
 ### 2026-12-15 - P9 paired features and P10 restored GUI
 
 - **Changes** - Added a private feature worksheet and comparison for initial and restart runs. It checks limits and reviewed job hashes, compares stages and reports uncertainty intervals without authorizing acceptance.

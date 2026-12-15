@@ -1,0 +1,123 @@
+"""P6.4 deterministic full-window wheel comparisons. Offline mock only."""
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+# Independently recorded mock response per count. Never use for live setup.
+SCALE = {"incremental": (.0001, .001, .01, .1), "velocity": (.0005, .002, .01, .04)}
+
+
+class WheelTrace(unittest.TestCase):
+    def trace(self, axis, mode, position, switch, clipped=None):
+        clock = FakeClock()
+        b = MockBackend(clock=clock)
+        ready(b, clock)
+        self.assertTrue(b.set_jog_mode(mode).ok)
+        b.panel_set_knob(position)
+        run(b, clock, .3)
+        win = MainWindow(b, start_timer=False)
+        try:
+            self.assertIs(b.mode, OperatingMode.OFFLINE)
+            if switch == "mm-in":
+                win.ribbon.btn_mm.click()
+            before = b.snapshot
+            self.assertIs(before.panel.jog_mode, mode)
+            valid = position <= 4
+            self.assertEqual(before.panel.knob_state, "ok" if valid else "reserved")
+            scale = SCALE[mode.value][position - 1] if valid else None
+            # Keep the velocity request inside every mock travel envelope.
+            count = 3 if mode is JogMode.INCREMENTAL else (400, 100, 20, 5, 10, 10)[position - 1]
+            if clipped is not None:
+                count = 300
+            if axis == 2:
+                count = -count
+            log = list(b.command_log)
+            b.panel_turn(axis, count)
+            trace = []
+
+            def sample(dt, paint=False):
+                clock.advance(dt)
+                if paint:
+                    win.tick()
+                else:
+                    b.poll()
+                s = b.snapshot
+                for i, a in enumerate(s.axes):
+                    if i != axis or not valid:
+                        self.assertEqual(a, before.axes[i])
+                self.assertEqual(s.offsets, before.offsets)
+                self.assertEqual(s.tools, before.tools)
+                trace.append((s.axes, s.panel, s.pending_start_request))
+                return s.axes[axis]
+
+            first = sample(.001, True)
+            self.assertEqual(first.moving, valid)
+            if valid:
+                expected = count * scale if clipped is None else clipped
+                self.assertAlmostEqual(b._axes[axis].target - before.axes[axis].machine_in,
+                                       expected, places=10)
+            if switch:
+                (win.ribbon.btn_mm if switch == "in-mm" else win.ribbon.btn_in).click()
+                self.assertEqual(win.units.is_metric, switch == "in-mm")
+            sample(.001, True)
+            if valid:
+                self.assertIn(win.units.increment(scale), win.manual.lbl_per_count.text())
+            else:
+                self.assertIn("inhibited", win.manual.lbl_per_count.text())
+                b.panel_set_knob(2)
+            for i in range(75):
+                last = sample(.02, i in (4, 5, 15, 74))
+            self.assertFalse(last.moving)
+            delta = last.machine_in - before.axes[axis].machine_in
+            if not valid:
+                self.assertEqual(b.snapshot.panel.knob_detent, 2)
+                self.assertEqual(delta, 0)
+            elif mode is JogMode.INCREMENTAL:
+                self.assertAlmostEqual(delta, count * scale, places=10)
+            else:
+                self.assertGreater(delta / count, 0)
+                self.assertLess(delta / count, scale)
+            for _ in range(10):
+                self.assertEqual(sample(.02), last)
+            self.assertEqual(b.command_log, log)
+            return trace
+        finally:
+            win.close()
+            win.deleteLater()
+            app.processEvents()
+
+    def test_clipped_velocity_request(self):
+        for axis, limit in ((1, 11.5), (2, -3.0)):
+            baseline = self.trace(axis, JogMode.VELOCITY, 4, None, limit)
+            for switch in ("in-mm", "mm-in"):
+                self.assertEqual(self.trace(axis, JogMode.VELOCITY, 4, switch, limit), baseline)
+
+    def test_all_wheels(self):
+        for axis in range(3):
+            for mode in (JogMode.INCREMENTAL, JogMode.VELOCITY):
+                for position in range(1, 7):
+                    with self.subTest(axis=axis, mode=mode, position=position):
+                        baseline = self.trace(axis, mode, position, None)
+                        for switch in ("in-mm", "mm-in"):
+                            self.assertEqual(self.trace(axis, mode, position, switch), baseline,
+                                             f"changed trace with {switch}")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        sys.exit("Usage: python tools/check_wheel_trace.py TRUSTED_GUI_ROOT")
+    os.environ["QT_QPA_PLATFORM"] = "offscreen"
+    sys.path.insert(0, str(Path(sys.argv.pop()).resolve(strict=True)))
+    from PyQt5.QtWidgets import QApplication
+    from gui.main_window import MainWindow
+    from machine.interface import OperatingMode
+    from machine.jog import JogMode
+    from machine.mock_backend import MockBackend
+    from tests.conftest import FakeClock, ready, run
+
+    app = QApplication([])
+    with tempfile.TemporaryDirectory() as folder:
+        tempfile.tempdir = folder
+        unittest.main()

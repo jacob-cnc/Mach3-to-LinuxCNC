@@ -1,4 +1,14 @@
-# P4 and P6.1 / Axis evidence sheet
+# P4, P6.1 and P6.4 / Axis evidence sheet
+
+## P6.4 Offline wheel traces
+
+Run `python -B tools/check_wheel_trace.py TRUSTED_GUI_ROOT` from main with the GUI test dependencies. The offscreen Qt window uses a fake clock and the offline mock. On 15 December 2026, both f40797b and the proposed 6b4dbc15 tree passed 76 comparisons each.
+
+Each build produced 114 traces. For X+, Y+ and Z−, both modes and six selector positions, compare steady inches with each direction of unit change using the ribbon 1 ms after the burst. The first four selections must already be moving. The two reserved selections must stay still even after returning to position two. Two additional velocity cases check clipping at the mock Y and Z limits.
+
+All 87 samples per trace matched their baseline for axes, panel and pending Start count. Offsets, tools and command history stayed unchanged. Incremental moves completed the requested travel. Velocity bursts stopped short of the full request and stayed settled through another 200 ms. Native LinuxCNC timing, electrical polarity, physical travel and stopping distance remain unverified.
+
+## Axis survey
 
 [axes.csv](axes.csv) reserves X/0, Y/1 and Z/2 from the [SIM XYZ kinematics](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/a536b67/config/sim/industry-mill-sim.ini). Physical assignments, signs and usable travel remain unverified. Work on a private copy until observations are reviewed. Use one row per joint in the supplied order. Leave unknown values empty. Do not import SIM speeds, OEM defaults or settings from the development PC.
 
