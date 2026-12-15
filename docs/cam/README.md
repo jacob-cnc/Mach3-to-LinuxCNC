@@ -141,6 +141,10 @@ This tests the shared control editor offline. Native CAM editing, programming-st
 
 ## P9.4 offline revision rehearsal
 
+On the [24-proposal tree](../gui-integration.md#reproduce-the-combined-changes) b9dfd9bd, `python -B tools/check_cam_editor.py TRUSTED_GUI_ROOT -v` passed four offline tests. The platform comparison checks 16 files against both manifests. For each of eight pairs the mock backend reported the LF snapshot path and digest after loading and again after opening and previewing the CRLF copy. Only explicit loading selected the CRLF bytes. The regeneration check also compares the backend selection to the reconciled digest before and after reopening v1 for all four v2 jobs.
+
+Disposable copies with a missing LF file, an altered CRLF file or a duplicate manifest row each failed the check. This verifies mock file selection. LinuxCNC interpreter and SIM evidence must identify the actual files they used.
+
 On a clean export of d9b891b, the companion trial above also exercised all four FreeCAD v1 to v2 pairs (two source units by two output units). The test checked both posted files against generic.json, saved a comment edit on v1 and reproduced that edit in a separate v2 copy. The review caught removal of the comment on direct replacement. The final text differed from v2 by just that comment and retained the revised pocket depth. The source digest covers the v2 CAD model. The job builder and post configuration are separate inputs.
 
 All four explicitly loaded mock snapshots matched the final SHA-256. Opening v1 again issued no new command and left the staged path and bytes intact. This tests file selection while idle. The final copies are temporary, with platform-dependent line endings. For a SIM run, retain the actual final file and report together and check that exact digest. Active-cycle protection and physical acceptance remain separate.

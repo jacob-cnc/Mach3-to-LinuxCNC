@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P9.4 mock selection after regeneration
+
+- **Changes** - Check the program path reported by the mock backend and hash the selected bytes after load and after opening another revision. Require complete LF and CRLF manifests for both revisions.
+- **Verified** - All four CAM editor tests passed on b9dfd9bd. Eight platform pairs retained the old selection until explicit load. Four regenerated jobs retained the reviewed digest. Missing, altered and duplicate-row fixtures failed independently.
+- **Open questions** - No native interpreter or SIM credit from this check.
+- **Next step** - Retain exact job hashes in native replay results.
+
 ### 2026-12-15 - Full offline run through 0a1f219
 
 - **Verified** - All 715 logic, backend and GUI tests passed on the 23-proposal tree fb69f90f in 443.40 seconds on Windows.

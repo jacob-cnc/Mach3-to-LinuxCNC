@@ -14,9 +14,27 @@ CAM = Path(__file__).resolve().parents[1] / "docs" / "cam"
 
 
 class EditorReview(unittest.TestCase):
+    def assert_selected(self, backend, snapshot, digest):
+        selected = backend.poll().program_file
+        self.assertEqual(selected, snapshot.path)
+        self.assertEqual(hashlib.sha256(Path(selected).read_bytes()).hexdigest(), digest)
+
     def test_platform_revisions_need_explicit_load(self):
         root = CAM / "freecad/reconciled"
-        for first in sorted(root.glob("*-v2-*.txt")):
+        names = {f"plate-{source}-v{revision}-G{code}.txt"
+                 for source in ("mm", "inch") for revision in (1, 2) for code in (20, 21)}
+        manifests = []
+        for folder in (root, root / "windows"):
+            rows = (folder / "SHA256SUMS").read_text().splitlines()
+            self.assertEqual(len(rows), len(names))
+            hashes = dict(line.split("  ")[::-1] for line in rows)
+            self.assertEqual(set(hashes), names)
+            self.assertEqual({p.name for p in folder.glob("*.txt")}, names)
+            for name in names:
+                data = (folder / name).read_bytes()
+                self.assertEqual(hashlib.sha256(data).hexdigest(), hashes[name], name)
+            manifests.append(hashes)
+        for first in sorted(root / name for name in names):
             with self.subTest(name=first.name):
                 second = root / "windows" / first.name
                 self.assertNotEqual(first.read_bytes(), second.read_bytes())
@@ -27,14 +45,17 @@ class EditorReview(unittest.TestCase):
                     self.assertTrue(ed.open_file(str(first)))
                     self.assertTrue(ed.load_to_controller().ok)
                     previous = ed.gate.loaded
+                    self.assert_selected(backend, previous, manifests[0][first.name])
                     self.assertTrue(ed.open_file(str(second)))
                     ed.build_preview()
                     self.assertTrue(ed.editor_status().dirty)
                     self.assertIs(ed.gate.loaded, previous)
+                    self.assert_selected(backend, previous, manifests[0][first.name])
                     self.assertEqual(Path(previous.path).read_bytes(), first.read_bytes())
                     self.assertEqual(len(backend.command_log), 1)
                     self.assertTrue(ed.load_to_controller().ok)
                     self.assertFalse(ed.editor_status().dirty)
+                    self.assert_selected(backend, ed.gate.loaded, manifests[1][first.name])
                     self.assertEqual(Path(ed.gate.loaded.path).read_bytes(), second.read_bytes())
                     self.assertEqual(Path(previous.path).read_bytes(), first.read_bytes())
                     self.assertEqual(len(backend.command_log), 2)
@@ -141,8 +162,10 @@ class EditorReview(unittest.TestCase):
                     self.assertTrue(ed.load_to_controller().ok)
                     staged = Path(ed.gate.loaded.path)
                     digest = result["files"]["reconciled"]["sha256"]
+                    self.assert_selected(backend, ed.gate.loaded, digest)
                     self.assertEqual(hashlib.sha256(staged.read_bytes()).hexdigest(), digest)
                     self.assertTrue(ed.open_file(str(old)))
+                    self.assert_selected(backend, ed.gate.loaded, digest)
                     self.assertEqual(hashlib.sha256(staged.read_bytes()).hexdigest(), digest)
                     self.assertEqual(ed.gate.loaded.path, str(staged))
                     self.assertEqual(len(backend.command_log), 1)
