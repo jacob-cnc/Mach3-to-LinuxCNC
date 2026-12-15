@@ -1,6 +1,6 @@
 # E07 | Connection schedule
 
-Revision C. Review only. Each row is a proposed path. HOLD rows reserve interfaces only. Repeated rail names identify distribution nodes. Contact paths use suffix a before and b after the contact. Pin numbers on field devices require inspection.
+Revision D. Review only. Each row is a proposed path. HOLD rows reserve interfaces only. Repeated rail names identify distribution nodes. Contact paths use suffix a before and b after the contact. Pin numbers on field devices require inspection.
 
 ## E01 / Incoming power  /  survey boundaries
 
@@ -12,7 +12,7 @@ Revision C. Review only. Each row is a proposed path. HOLD rows reserve interfac
 | AC4 | Isolated distribution | Confirm input and branch rating | PS1  logic   E02 | HOLD |
 | AC5 | Isolated distribution | Confirm input and branch rating | PS2  field   E02 | HOLD |
 | AC6 | Pump supply unknown | Existing manual switch / no Mesa control | Spindle cooling | HOLD |
-| AC7 | Pump supply unknown | K3 load contact / verify pump rating | Tool coolant | HOLD |
+| AC7 | Pump supply unknown | Manual switch / no Mesa control | Tool coolant | HOLD |
 | PE1 | Incoming protective earth | Inspect bond network | Cabinet, door and machine | HOLD |
 | PE2 | Protective earth network | Identify equipment PE points | Drive, VFD and spindle | HOLD |
 
@@ -85,7 +85,7 @@ Revision C. Review only. Each row is a proposed path. HOLD rows reserve interfac
 | I15 | Unassigned | Spare / no spindle cooling I/O | A1  TB6.23   IN15 | HOLD |
 | C15 | 0F | Shared return | A1  TB6.24   COM14/15 | Proposed |
 | O04 | A1  TB5.21(-) / 22(+) | Spare / no spindle cooling I/O | Unassigned | HOLD |
-| O05 | A1  TB5.23(-) / 24(+) | K3 isolated driver / M8 on / M9 off | Machining pump via K3 | HOLD |
+| O05 | A1  TB5.23(-) / 24(+) | Spare / no machining coolant I/O | Unassigned | HOLD |
 
 ## E06A / Travel limits and optional homes
 

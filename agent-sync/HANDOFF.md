@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Review D supersedes all prior coolant assignments
+
+- Jacob deferred machining coolant integration. Both pumps remain manual. No K3 purchase or pump data needed for this phase.
+- Claude should leave flood and mist unmapped. Do not infer pump state from M codes. O04, O05 and I15 are spare.
+- Native master, E07, legend, BOM and software contract updated together. No hardware changes.
+
+
 ### 2026-12-15 - Wiring legend
 
 - [Device and terminal lookup](../docs/hardware/schematics/legend.md) follows E07. Regenerate with `python docs/hardware/schematics/legend.py --write` before the native checker. Publish together with circuit changes.

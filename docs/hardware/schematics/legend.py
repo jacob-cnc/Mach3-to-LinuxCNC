@@ -17,7 +17,7 @@ NAMES = {
     "RV1": "Feed override", "RV2": "Spindle override",
     "D1": "X drive", "D2": "Y drive", "D3": "Z drive",
     "VFD": "Spindle drive", "K1": "Spindle run interface",
-    "K3": "Machining coolant", "FIELD": "Field contacts and probes",
+    "PUMPS": "Manual pumps", "FIELD": "Field contacts and probes",
     "POWER": "Power and bonding", "STOP": "Stop and reset",
 }
 
@@ -67,8 +67,8 @@ def build():
                 add("VFD", b, a)
         if sheet == "E03" and path.startswith("ST"):
             add("STOP", a, b)
-        if path in ("AC7", "O05"):
-            add("K3", "Contact TBD" if path == "AC7" else "Coil interface TBD", a + " / " + b)
+        if path in ("AC6", "AC7"):
+            add("PUMPS", b, a)
         if re.fullmatch(r"I\d\d", path) and path != "I15":
             add("FIELD", via, a + " / " + b, "Trace both sides")
         contact = via.endswith((" NO", " NC")) and state == "Proposed"
@@ -89,9 +89,9 @@ def build():
              " · ".join(f"[{tag} {name}](#{tag.lower()})" for tag,name in NAMES.items()), ""]
     notes = {
         "X5": "F3 wheel branch only. Three pairs for HW1–3 and one spare. Keep A1 and A2 on their own PS1 branches.",
-        "A1": "L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04 and I15 are spare.",
+        "A1": "L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare.",
         "X24": "X24A/B share the field domain. +24F and 0F are separate rails. Do not infer a logic return bond.",
-        "K3": "M8 requests flood and M9 clears it. AC7 is a load reference only. Verify pump supply type and motor rating. AC6 spindle water circulation stays manual.",
+        "PUMPS": "Both pumps are manual. AC6 and AC7 identify survey paths only. Neither has a Mesa connection.",
         "A3": "P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.",
     }
     for tag,name in NAMES.items():

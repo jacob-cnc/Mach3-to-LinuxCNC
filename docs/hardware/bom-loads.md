@@ -9,7 +9,7 @@ Quantities are planning counts. No purchase is authorized by this table. Cross-r
 | 7I95T / SPINX1A / 7I73 | 1 each | Purchased / purchased / spare allocated | F07, firmware and cable power |
 | Axis drives and motors | 3 pairs | Retain provisionally | F03–04, exact pulse and current ratings |
 | VFD and spindle | 1 pair | Retain provisionally | F05, VFD variant, settings and independent spindle documentation if available |
-| Spindle pump and tool coolant pump | 1 each | Manual spindle pump and LinuxCNC machining pump | F05, individual load and switching ratings |
+| Spindle pump and tool coolant pump | 1 each | Both independently manual | F05, individual load and switching ratings |
 | PC, dedicated NIC, Ethernet and panel link | 1 set | Inventory first | F07, real-time test and physical route |
 | Start / Pause buttons, MPG wheels | 2 / 3 | Specify after mockup | F08, contact and encoder compatibility |
 | Feed / spindle pots, rapid / jog selectors | 2 / 2 | Prototype | Analog range, coding and detents |
@@ -48,21 +48,15 @@ For each rail record continuous total, peak duration, simultaneous peak, usable 
 
 ## Output capacity decision
 
-Spindle cooling is manual. O04 is spare. Keep O00 spindle enable and O05 machining coolant separate. Include K3 control current in the appropriate supply budget once selected. Reserve O01–O03 until F03 and the stop review show which operational enables are actually needed.
+Both pumps are manual. No relay or coil load is required. O04 and O05 are spare. Reserve O01–O03 until F03 and the stop review show which operational enables are actually needed.
 
 | Verified need | Used / six | Free | Decision |
 | --- | --- | --- | --- |
-| Three independent drive enables | 5 | 1 | Fits initial scope. No extra output purchase solely for spare capacity. |
-| One common operational enable approved by review | 3 | 3 | Release two reservations only after verifying electrical loading and fault behavior. |
-| No software-controlled drive enable required | 2 | 4 | Release three only after independent inhibit is proven. |
+| Three independent drive enables | 4 | 2 | Fits initial scope. No extra output purchase solely for spare capacity. |
+| One common operational enable approved by review | 2 | 4 | Release two reservations only after verifying electrical loading and fault behavior. |
+| No software-controlled drive enable required | 1 | 5 | Release three only after independent inhibit is proven. |
 | More than six mandatory functions | Over capacity | 0 | Review compatible expansion before committing terminals. |
 
 Default to the first case. Do not combine signals to gain capacity. No operational output replaces independent hazard controls. Hold direct VFD run switching until current margin is demonstrated.
 
 [Additional supply candidates and X5/X24 sizing](panel-selections.md#e02-supply-and-distribution-allowances)
-
-## K3 machining coolant relay candidate
-
-Evaluate an **Omron G2R-1-SND(S) DC24** with **P2RF-05-E** DIN socket. Single changeover contact, 24 VDC coil, LED and built-in suppression diode. Confirm the exact variant and polarity from the [Omron data sheet](https://www.ia.omron.com/data_pdf/cat/g2r-_-s_%28s%29_ds_e_2_11_csm1049028.pdf). Reserve 30 mA provisionally for the relay on the field supply. Recalculate for the purchased assembly.
-
-The [7I95T isolated outputs](https://www.mesanet.com/pdf/parallel/7i95tman.pdf) require inductive suppression and correct polarity. Review branch protection separately. The relay coil is the proposed control load. Keep O05 and AC7 on HOLD until the socket diagram, pump AC/DC voltage, running and starting current, fluid compatibility and documented motor switching rating are checked. A resistive amp rating alone is insufficient. Use a motor-rated contactor if needed.

@@ -1,14 +1,14 @@
-# QElectroTech | 3040 review C
+# QElectroTech | 3040 review D
 
 [Wiring legend by device, pin and bus](../legend.md)
 
 Open [3040.qet](3040.qet) directly. Its project collection embeds all definitions. The [symbol library](symbols/) holds standalone copies for reuse. The previous PDF and diagrams.net sheets remain the issue A reference. Do not use either revision for construction.
 
-## Review C decisions
+## Review D decisions
 
 Keep this project, its embedded symbols, standalone library and both E07 schedules in the same commit whenever circuit assignments change. Run the checker before publishing. Preserve manual edits in the native master.
 
-- E01 and E05B show manual spindle cooling and a separate K3 load interface for the machining pump. O04 and I15 are spare. K3 is unresolved pending pump and driver specifications.
+- Both pumps are manual. AC6 and AC7 are survey references. O04, O05 and I15 are spare.
 - E02 and E06 use the [owner candidates](../../panel-selections.md). Two LED rings and four reserved selector contacts remain open. The four live candidate throws retain their existing functions.
 - Existing PDF and Draw.io pages cannot be used to interpret C.
 

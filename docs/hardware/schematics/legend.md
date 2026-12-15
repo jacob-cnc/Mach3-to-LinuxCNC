@@ -1,4 +1,4 @@
-# 3040 wiring legend · Review C
+# 3040 wiring legend · Review D
 
 116 scheduled paths · [QElectroTech](qet/3040.qet) · [E07 schedule](connections.md) · [BOM](../panel-selections.md)
 
@@ -6,13 +6,13 @@ Search a terminal such as **TB6.16** or follow a device link. Match the sheet an
 
 **HOLD** means unresolved or intentionally unused. Proposed routes are unverified. Trace only with hazardous energy isolated. Unlisted pins have no documented assignment here. Terminal numbers on distribution blocks await selection.
 
-[A1 Mesa 7I95T](#a1) · [A2 Mesa SPINX1A](#a2) · [A3 Mesa 7I73](#a3) · [SB1 Cycle Start · green](#sb1) · [SB2 Cycle Pause · red](#sb2) · [PS1 5 V logic supply](#ps1) · [X5 5 V wheel bus](#x5) · [0L Logic return](#0l) · [PS2 24 V field supply](#ps2) · [X24 24 V field bus and commons](#x24) · [HW1 X handwheel](#hw1) · [HW2 Y handwheel](#hw2) · [HW3 Z handwheel](#hw3) · [SW1 Rapid selector](#sw1) · [SW2 Jog selector](#sw2) · [RV1 Feed override](#rv1) · [RV2 Spindle override](#rv2) · [D1 X drive](#d1) · [D2 Y drive](#d2) · [D3 Z drive](#d3) · [VFD Spindle drive](#vfd) · [K1 Spindle run interface](#k1) · [K3 Machining coolant](#k3) · [FIELD Field contacts and probes](#field) · [POWER Power and bonding](#power) · [STOP Stop and reset](#stop)
+[A1 Mesa 7I95T](#a1) · [A2 Mesa SPINX1A](#a2) · [A3 Mesa 7I73](#a3) · [SB1 Cycle Start · green](#sb1) · [SB2 Cycle Pause · red](#sb2) · [PS1 5 V logic supply](#ps1) · [X5 5 V wheel bus](#x5) · [0L Logic return](#0l) · [PS2 24 V field supply](#ps2) · [X24 24 V field bus and commons](#x24) · [HW1 X handwheel](#hw1) · [HW2 Y handwheel](#hw2) · [HW3 Z handwheel](#hw3) · [SW1 Rapid selector](#sw1) · [SW2 Jog selector](#sw2) · [RV1 Feed override](#rv1) · [RV2 Spindle override](#rv2) · [D1 X drive](#d1) · [D2 Y drive](#d2) · [D3 Z drive](#d3) · [VFD Spindle drive](#vfd) · [K1 Spindle run interface](#k1) · [PUMPS Manual pumps](#pumps) · [FIELD Field contacts and probes](#field) · [POWER Power and bonding](#power) · [STOP Stop and reset](#stop)
 
 ## A1
 
 **Mesa 7I95T**
 
-L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04 and I15 are spare.
+L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare.
 
 | Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
 |---|---|---|---|---|---|
@@ -48,7 +48,7 @@ L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a
 | A1 TB5.17(-) / TB5.18(+) | D2 ENA pair | Optional enable interface | E04 | O02 | HOLD |
 | A1 TB5.19(-) / TB5.20(+) | D3 ENA pair | Optional enable interface | E04 | O03 | HOLD |
 | A1 TB5.21(-) / TB5.22(+) | Unassigned | Spare / no spindle cooling I/O | E05B | O04 | HOLD |
-| A1 TB5.23(-) / TB5.24(+) | Machining pump via K3 | K3 isolated driver / M8 on / M9 off | E05B | O05 | HOLD |
+| A1 TB5.23(-) / TB5.24(+) | Unassigned | Spare / no machining coolant I/O | E05B | O05 | HOLD |
 | A1 TB6.1 IN0 | +24F | X minimum NC | E06A | I00b | Proposed |
 | A1 TB6.2 IN1 | +24F | X maximum NC | E06A | I01b | Proposed |
 | A1 TB6.3 COM0/1 | 0F | Pair return | E06A | C01 | Proposed |
@@ -389,16 +389,16 @@ X24A/B share the field domain. +24F and 0F are separate rails. Do not infer a lo
 | K1 interface input | A2 TB2.5(-) / TB2.6(+) ENA | Isolated sensing stage | E05B | R01 | HOLD |
 | K1 isolated NO contact | VFD X1 / COM | Verify X1 mode and COM | E05B | R02 | HOLD |
 
-## K3
+## PUMPS
 
-**Machining coolant**
+**Manual pumps**
 
-M8 requests flood and M9 clears it. AC7 is a load reference only. Verify pump supply type and motor rating. AC6 spindle water circulation stays manual.
+Both pumps are manual. AC6 and AC7 identify survey paths only. Neither has a Mesa connection.
 
 | Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
 |---|---|---|---|---|---|
-| Coil interface TBD | A1 TB5.23(-) / TB5.24(+) / Machining pump via K3 | K3 isolated driver / M8 on / M9 off | E05B | O05 | HOLD |
-| Contact TBD | Pump supply unknown / Tool coolant | K3 load contact / verify pump rating | E01 | AC7 | HOLD |
+| Spindle cooling | Pump supply unknown | Existing manual switch / no Mesa control | E01 | AC6 | HOLD |
+| Tool coolant | Pump supply unknown | Manual switch / no Mesa control | E01 | AC7 | HOLD |
 
 ## FIELD
 
@@ -436,7 +436,7 @@ M8 requests flood and M9 clears it. AC7 is a load reference only. Verify pump su
 | Isolated distribution | PS2 field E02 | Confirm input and branch rating | E01 | AC5 | HOLD |
 | Protective earth network | Drive, VFD and spindle | Identify equipment PE points | E01 | PE2 | HOLD |
 | Pump supply unknown | Spindle cooling | Existing manual switch / no Mesa control | E01 | AC6 | HOLD |
-| Pump supply unknown | Tool coolant | K3 load contact / verify pump rating | E01 | AC7 | HOLD |
+| Pump supply unknown | Tool coolant | Manual switch / no Mesa control | E01 | AC7 | HOLD |
 
 ## STOP
 

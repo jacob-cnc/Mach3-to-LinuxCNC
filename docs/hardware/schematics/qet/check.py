@@ -67,11 +67,12 @@ assert len(by_id) == len(schedule)
 for key in ("I15", "O04", "O05", "AC6", "AC7", "SB1L", "SB2L",
             "P05.5", "P05.6", "P06.5", "P06.6"):
     assert by_id[key]["State"] == "HOLD", key
-for key in ("I15", "O04"):
+for key in ("I15", "O04", "O05"):
     assert "Spare" in by_id[key]["Function or contact"]
 assert "manual" in by_id["AC6"]["Function or contact"]
-assert "M8 on / M9 off" in by_id["O05"]["Function or contact"]
-assert all("K3" in by_id[key]["Function or contact"] for key in ("AC7", "O05"))
+assert "manual" in by_id["AC7"]["Function or contact"].lower()
+assert by_id["O05"]["Endpoint B"] == "Unassigned"
+assert "K3" not in ET.tostring(project.getroot(), encoding="unicode")
 assert len(project.findall(".//elements/element[@type='embed://import/selector_1P6T.elmt']")) == 2
 # A valid conductor number on the wrong row must also fail. Match the
 # printed single-port blocks and both sides of every series contact.
