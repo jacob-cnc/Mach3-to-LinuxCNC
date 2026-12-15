@@ -1,6 +1,6 @@
 # P4.6 | Common CAM comparison plate
 
-Use the same synthetic part for FreeCAD CAM, PureCutCNC and PyCAM. All results are pending. The drawings contain geometry only, with no machine settings or executable programs.
+Use the same synthetic part for FreeCAD CAM, PureCutCNC and PyCAM. The first import trials are recorded below. The drawings contain geometry only, with no machine settings or executable programs.
 
 **Import units explicitly.** These R12 DXFs carry unitless coordinates. Import [plate-inch.dxf](plate-inch.dxf) as inches or [plate-mm.dxf](plate-mm.dxf) as millimeters. Verify the profile width before proceeding. Use the opposite file for the second trial. Never scale twice.
 
@@ -22,9 +22,9 @@ Use the same synthetic part for FreeCAD CAM, PureCutCNC and PyCAM. All results a
 
 | Candidate | Import and scale | Features and revision | Editor round trip | Posts and time | SIM gaps |
 | --- | --- | --- | --- | --- | --- |
-| FreeCAD CAM | Untested | Untested | Untested | Untested | Untested |
-| PureCutCNC | Untested | Untested | Untested | Untested | Untested |
-| PyCAM | Untested | Untested | Untested | Untested | Untested |
+| FreeCAD CAM | Pass with explicit scale | Untested | Untested | Untested | Untested |
+| PureCutCNC | Pass with source units | Untested | Untested | Untested | Untested |
+| PyCAM | Fail on Python 3.11.9 | Untested | Untested | Untested | Untested |
 
 Regenerate with python docs/cam/build.py. Run python -B -m unittest discover -s tools from the repository root. The geometry tests check normalized entities, corner endpoints and hole dimensions. Actual imports, toolpaths and editor operation need separate trials.
 
@@ -37,3 +37,13 @@ python tools/cam_review.py plate-v2.FCStd raw.ngc edited.ngc regenerated.ngc --j
 ~~~
 
 Save the JSON output alongside the revisions. Review operator_edits first, then cam_changes. In replacing_edited, minus lines would be removed and plus lines introduced by taking the new post. Reconcile each change in a separate copy. The report includes SHA-256 digests and operator-supplied metadata. Exit 1 flags any byte difference between edited and regenerated files, including line endings that the text comparison normalizes. Exit 0 means those two files match exactly. Exit 2 indicates invalid input. Posts must be UTF-8. This tool neither verifies metadata nor evaluates motion. A matching result confers no approval.
+
+## Windows importer trials, 2026-12-15
+
+These are direct importer calls in separate scratch environments. They establish geometric bounds and closure only. They do not measure desktop usability, machining behavior, installation time or post compatibility.
+
+- [FreeCAD 26.3](https://github.com/FreeCAD/FreeCAD/releases/tag/26.3), Windows x86-64 portable archive, build bdfd04f95. Used FreeCADCmd with private configuration files. In a new document per file, set Draft dxfScaling to 1 for mm or 25.4 for inch, call importDXF.insert, recompute and collect shape edges. Group with Part.sortEdges and check each Part.Wire for closure and BoundBox. Six closed wires in both. The unscaled inch control measured 3 mm wide, so an unverified default import is unacceptable.
+- [PureCutCNC source](https://github.com/PureCutCNC/purecutcnc/tree/9e49de1c32d628d4d2c0b6ea105e47df17a2f272), Node 24.24.0. Used lockfile-verified esbuild and three. Bundle src/import/dxf.ts as CommonJS for Node. Call importDxfString with the file text, fileName, explicit sourceUnits (inch or mm) and targetUnits mm. Save each returned object as inch.json or mm.json. Both gave six closed shapes with no warnings, four arcs per rounded rectangle and four circles.
+- [PyCAM 0.6.4](https://pypi.org/project/pycam/0.6.4/), stock source distribution, CPython 3.11.9. DXFImporter.import_model with each filename returned None. SECTION was read as bytes. A text stream instead failed on str.decode. In a separate experimental copy, decoding the uppercased record tokens as ASCII recovered four closed holes, but the profile and pocket remained fragmented. No modified importer is counted as a pass. This finding is limited to the tested version and runtime.
+
+Run python -B docs/cam/import_bounds.py to verify the [archived measurements](import-bounds.json) against the reference, in millimeters ordered as minimum X, minimum Y, maximum X, maximum Y. This rechecks evidence without executing third-party code. To regenerate, supply a folder containing the two JSON results and scaled-report.txt. Its first line is FreeCAD version, followed by each unit and object count on one line, then one line per wire printed with print(w.isClosed(), w.BoundBox). The report rounds coordinates to eight decimal places. Continue with feature construction and both unit posts before choosing a CAM workflow.

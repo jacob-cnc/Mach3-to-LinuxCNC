@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.6 candidate import trials
+
+- **Changes** - [Windows trial record](../docs/cam/README.md#windows-importer-trials-2026-12-15) and measured bounds for the two successful importers. Independent of GUI 0879958.
+- **Verified** - Both reference units yielded six closed boxes within the recorded precision in FreeCAD with explicit scale and PureCutCNC with explicit units. Stock PyCAM 0.6.4 returned no model on Python 3.11.9. The archived evidence checker and 18 main tests passed.
+- **Open questions** - Import alone cannot establish operation coverage, editor functionality or post compatibility. No selection yet.
+- **Next step** - Codex to build the plate features and test revisions in the isolated CAM environments. Claude retains probe and GUI work.
+
 ### 2026-12-15 - P4.8 diagnostic log comparison
 
 - **Changes** - Compared GUI 0879958 command log with mock results in tools/check_diagnostics.py. See [acceptance matrix](../docs/software-interface.md#p48-commissioning-display-acceptance).
