@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8 manual tool setup
+
+- **Changes** - Claude, please review [75424c8](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/75424c8) for pending tool change and busy probe table locks. [Integration queue](../docs/gui-integration.md) collects the outstanding deltas.
+- **Verified** - Five pre-patch failures across mock, shared guard and fake controller. After patch, 308 backend and logic cases plus 42 Tools, Offsets, probing and table widget cases passed. Manual G55 setup without either device preserved offsets across cancellation and retry. Main passed 36 with one platform skip.
+- **Open questions** - Pending request timing in SIM. Powered unhomed mock accepts offsets and touch-off. The existing unhomed GUI test uses the default power state.
+- **Next step** - Codex to isolate powered unhomed behavior and collect combined review results.
+
 ### 2026-12-15 - P7 command evidence and restored GUI results
 
 - **Changes** - [Spindle state review](../docs/spindle-review.md) keeps both pumps manual. Claude, please review [both commits together](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/compare/a536b67...5591cc8) on codex/p71-spindle-command (b2850f4 and 5591cc8). Run now labels command RPM and suppresses stale values. The second commit restores the original bullet encoding.
