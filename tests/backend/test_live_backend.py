@@ -128,3 +128,16 @@ def test_estop_reset_refused_without_healthy_estop_chain(tmp_path):
     r = b.estop_reset()
     assert r.status is CommandStatus.REJECTED and r.reason == "I09 missing"
     assert cmds == []
+
+
+def test_close_removes_component_and_locks(tmp_path):
+    mod, _, cmds = fake_linuxcnc(write_ini(tmp_path, "sim"))
+    exited = []
+    comp = types.SimpleNamespace(exit=lambda: exited.append(True))
+    b = LiveBackend(OperatingMode.SIM, linuxcnc_module=mod)
+    b._comp = comp
+    b.close()
+    assert exited == [True]
+    assert not b.poll().connected
+    assert b.mdi("G0 X1").status is CommandStatus.REJECTED
+    b.close()                                   # idempotent

@@ -55,14 +55,29 @@ def getp(pin: str) -> str:
     return halcmd("getp", pin)
 
 
+TOOL_TABLE = os.path.join(ROOT, "config", "sim", "tool.tbl")
+VAR_FILE = os.path.join(ROOT, "config", "sim", "sim.var")
+
+
 @pytest.fixture(scope="module")
 def sim():
-    """Start LinuxCNC headless with the SIM profile; stop it afterwards."""
+    """Start LinuxCNC headless with the SIM profile; stop it afterwards.
+
+    The tool table is tracked in git and the tests edit it, so it and the
+    parameter file are restored afterwards.
+    """
+    saved = {}
+    for path in (TOOL_TABLE, VAR_FILE):
+        if os.path.exists(path):
+            with open(path) as f:
+                saved[path] = f.read()
     stop = os.path.join(tempfile.mkdtemp(prefix="mill-sim-"), "stop")
     env = dict(os.environ, MILL_HEADLESS="1", MILL_HEADLESS_STOP=stop)
     log = open(os.path.join(os.path.dirname(stop), "linuxcnc.log"), "w")
+    # Own session: LinuxCNC's shutdown signals its process group, which
+    # would otherwise interrupt pytest before the files are restored.
     proc = subprocess.Popen(["linuxcnc", INI], cwd=os.path.dirname(INI), env=env,
-                            stdout=log, stderr=subprocess.STDOUT)
+                            stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     deadline = time.monotonic() + 40
     while time.monotonic() < deadline:
         if proc.poll() is not None:
@@ -87,13 +102,17 @@ def sim():
         proc.terminate()
         proc.wait(timeout=10)
     log.close()
+    for path, text in saved.items():
+        with open(path, "w") as f:
+            f.write(text)
 
 
 @pytest.fixture(scope="module")
 def backend(sim):
     b = LiveBackend(OperatingMode.SIM)
     assert b.connect_error == ""
-    return b
+    yield b
+    b.close()
 
 
 def poll_for(b, seconds: float, until=None):
@@ -254,3 +273,60 @@ def test_12_open_estop_chain_forces_estop_and_blocks_reset(backend):
     sets("estop-ok", 1)
     s = poll_for(backend, 0.5)
     assert s.statuses["I09"].healthy is True
+
+
+def ensure_on_and_homed(b):
+    if b.poll().power is not PowerState.ON:
+        ok(b.estop_reset())
+        ok(b.machine_on())
+        poll_for(b, 1, lambda s: s.power is PowerState.ON)
+    if not b.poll().all_homed:
+        ok(b.home_all())
+        poll_for(b, 10, lambda s: s.all_homed)
+
+
+def test_13_tool_table_add_edit_delete_through_the_file(backend):
+    from machine.interface import ToolEntry
+    ensure_on_and_homed(backend)
+    ok(backend.set_tool(ToolEntry(3, 1.75, 0.125, "1/8 flat")))
+    s = poll_for(backend, 2, lambda s: any(t.number == 3 for t in s.tools))
+    t3 = [t for t in s.tools if t.number == 3][0]
+    assert t3.z_offset_in == pytest.approx(1.75) and t3.diameter_in == pytest.approx(0.125)
+    assert t3.comment == "1/8 flat"
+    ok(backend.set_tool(ToolEntry(1, 1.1, 0.25, "sim end mill placeholder")))
+    s = poll_for(backend, 2, lambda s: any(t.number == 1 and abs(t.z_offset_in - 1.1) < 1e-9
+                                           for t in s.tools))
+    assert [t.z_offset_in for t in s.tools if t.number == 1] == [pytest.approx(1.1)]
+    with open(TOOL_TABLE) as f:
+        text = f.read()
+    assert "T3 P3" in text and ";1/8 flat" in text
+    ok(backend.delete_tool(3))
+    s = poll_for(backend, 2, lambda s: all(t.number != 3 for t in s.tools))
+    assert [t.number for t in s.tools] == [1]
+
+
+def test_14_tool_change_applies_length(backend):
+    ensure_on_and_homed(backend)
+    ok(backend.change_tool(1))
+    s = poll_for(backend, 5, lambda s: s.tool == 1 and gets("mode-is-manual") == "TRUE")
+    assert s.tool == 1
+    assert s.offsets.tool_length_in == pytest.approx(1.1)
+    assert backend.delete_tool(1).status is CommandStatus.REJECTED
+
+
+def test_15_work_offsets_g10_and_select(backend):
+    ensure_on_and_homed(backend)
+    ok(backend.set_work_offset("G55", {0: 1.5, 1: -0.25}))
+    s = poll_for(backend, 3, lambda s: s.offsets.wcs[1][:2] == pytest.approx((1.5, -0.25))
+                 and gets("mode-is-manual") == "TRUE")
+    assert s.offsets.wcs[1][:2] == pytest.approx((1.5, -0.25))   # from the parameter file
+    assert not s.offsets.wcs_live[1]
+    ok(backend.select_wcs("G55"))
+    s = poll_for(backend, 3, lambda s: s.active_wcs == "G55")
+    assert s.offsets.active_index == 1 and s.offsets.wcs_live[1]
+    m = s.axes[0].machine_in
+    assert s.axes[0].work_in == pytest.approx(m - 1.5 - s.offsets.g92[0])
+    ok(backend.clear_g92())
+    ok(backend.select_wcs("G54"))
+    s = poll_for(backend, 3, lambda s: s.active_wcs == "G54")
+    assert s.active_wcs == "G54"

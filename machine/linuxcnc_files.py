@@ -1,0 +1,140 @@
+"""LinuxCNC tool table and parameter (var) file formats, without LinuxCNC.
+
+Used by LiveBackend in SIM/LIVE. Pure functions so they can be tested
+offline. Formats follow LinuxCNC 2.9 (docs: "Tool Table Format" and
+"Parameters": G54 X is #5221, each further system +20, G92 is #5211-#5213).
+"""
+
+from __future__ import annotations
+
+import configparser
+import os
+import tempfile
+from dataclasses import dataclass
+from typing import Optional
+
+from machine.interface import WCS_NAMES, ToolEntry
+
+G92_PARAMS = (5211, 5212, 5213)
+ACTIVE_WCS_PARAM = 5220
+
+
+def wcs_params(index: int) -> tuple[int, int, int]:
+    """Parameter numbers of X, Y, Z for system ``index`` (0 = G54)."""
+    base = 5221 + 20 * index
+    return base, base + 1, base + 2
+
+
+@dataclass(frozen=True)
+class ToolLine:
+    number: int
+    pocket: int
+    z_in: float
+    diameter_in: float
+    comment: str
+    extra: tuple = ()      # other words (X, Y, ... offsets), kept verbatim
+
+
+def parse_tool_table(text: str) -> dict[int, ToolLine]:
+    """Tool lines by number. Blank and comment-only lines are dropped."""
+    out: dict[int, ToolLine] = {}
+    for raw in text.splitlines():
+        body, _, comment = raw.partition(";")
+        words = body.split()
+        if not words:
+            continue
+        fields: dict[str, str] = {}
+        extra = []
+        for w in words:
+            k, v = w[0].upper(), w[1:]
+            if k in "TPZD":
+                fields[k] = v
+            else:
+                extra.append(w)
+        try:
+            n = int(fields["T"])
+        except (KeyError, ValueError):
+            continue
+        try:
+            out[n] = ToolLine(n, int(fields.get("P", n)), float(fields.get("Z", 0.0)),
+                              float(fields.get("D", 0.0)), comment.strip(), tuple(extra))
+        except ValueError:
+            continue
+    return out
+
+
+def format_tool_table(entries: list[ToolEntry], previous: dict[int, ToolLine]) -> str:
+    """Tool table text. Pockets and extra words survive from ``previous``."""
+    lines = []
+    for e in sorted(entries, key=lambda t: t.number):
+        prev = previous.get(e.number)
+        pocket = prev.pocket if prev else e.number
+        extra = (" " + " ".join(prev.extra)) if prev and prev.extra else ""
+        comment = f" ;{e.comment}" if e.comment else ""
+        lines.append(f"T{e.number} P{pocket}{extra} D{e.diameter_in:.6f} "
+                     f"Z{e.z_offset_in:+.6f}{comment}")
+    return "\n".join(lines) + "\n"
+
+
+def write_atomically(path: str, text: str) -> None:
+    """Replace ``path`` in one step, keeping its permission bits."""
+    folder = os.path.dirname(os.path.abspath(path))
+    try:
+        mode = os.stat(path).st_mode & 0o7777
+    except OSError:
+        mode = 0o644
+    fd, tmp = tempfile.mkstemp(prefix=".tool-", dir=folder)
+    try:
+        with os.fdopen(fd, "w") as f:
+            f.write(text)
+        os.chmod(tmp, mode)
+        os.replace(tmp, path)
+    except BaseException:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        raise
+
+
+def parse_var_file(text: str) -> dict[int, float]:
+    params: dict[int, float] = {}
+    for raw in text.splitlines():
+        parts = raw.split()
+        if len(parts) >= 2:
+            try:
+                params[int(parts[0])] = float(parts[1])
+            except ValueError:
+                continue
+    return params
+
+
+def wcs_from_params(params: dict[int, float]) -> tuple:
+    return tuple(tuple(params.get(p, 0.0) for p in wcs_params(i)) for i in range(len(WCS_NAMES)))
+
+
+@dataclass(frozen=True)
+class IniFiles:
+    profile: Optional[str] = None
+    tool_table: str = ""
+    parameter_file: str = ""
+    linear_units: str = ""
+
+
+def read_ini(ini_path: str) -> IniFiles:
+    """The few INI settings the GUI needs; paths made absolute."""
+    cp = configparser.ConfigParser(strict=False, interpolation=None)
+    try:
+        cp.read(ini_path)
+    except configparser.Error:
+        return IniFiles()
+    folder = os.path.dirname(os.path.abspath(ini_path)) if ini_path else ""
+
+    def path(section: str, key: str) -> str:
+        v = cp.get(section, key, fallback="").strip()
+        return os.path.join(folder, v) if v else ""
+
+    return IniFiles(
+        profile=cp.get("MILL_GUI", "PROFILE", fallback=None),
+        tool_table=path("EMCIO", "TOOL_TABLE"),
+        parameter_file=path("RS274NGC", "PARAMETER_FILE"),
+        linear_units=cp.get("TRAJ", "LINEAR_UNITS", fallback="").strip().lower(),
+    )

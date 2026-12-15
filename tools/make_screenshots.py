@@ -59,6 +59,19 @@ def main():
     shot(win, "run-feed-hold.png", "Run")
     shot(win, "diagnostics.png", "Diagnostics")
     b.abort()
+    settle(win, 0.3)
+    from machine.interface import ToolEntry
+    for t in (ToolEntry(2, 1.625, 0.125, "1/8 in 2-flute carbide"),
+              ToolEntry(3, 1.95, 0.0625, "1/16 in ball end"),
+              ToolEntry(5, 2.2, 0.118, "3 mm drill")):
+        b.set_tool(t)
+    b.change_tool(2)
+    b.set_work_offset("G55", {0: 6.0, 1: 3.0, 2: -2.5})
+    settle(win, 0.2)
+    win.tools.spin_number.setValue(2)
+    shot(win, "tools.png", "Tools")
+    win.offsets.table.selectRow(1)
+    shot(win, "offsets.png", "Offsets")
     win.sim_panel.chk["I14"].setChecked(True)
     b.panel_turn(0, 30)
     settle(win, 0.3)

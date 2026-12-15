@@ -24,7 +24,7 @@ Requested interface items are listed in agent-sync/claude-gui.md.
 
 from __future__ import annotations
 
-import configparser
+import os
 import time
 from dataclasses import replace
 from typing import Optional
@@ -32,9 +32,14 @@ from typing import Optional
 from machine.constants import RAPID_SELECT_CODES
 from machine.cycle import ProgramState
 from machine.interface import (
-    AxisState, CommandResult, Freshness, MachineBackend, MachineSnapshot,
+    AxisState, CommandResult, CommandStatus, Freshness, MachineBackend, MachineSnapshot,
     OperatingMode, OverrideChannel, PanelState, PowerState, ProbeInput,
     StatusInput, link_block_reason, manual_block_reason,
+    OffsetTable, ToolEntry, WCS_NAMES, table_edit_block_reason, tool_entry_problem,
+)
+from machine.linuxcnc_files import (
+    IniFiles, format_tool_table, parse_tool_table, parse_var_file, read_ini,
+    wcs_from_params, write_atomically,
 )
 from machine.jog import JogMode
 from machine.signals import BY_ID, MANDATORY_STATUS, OPTIONAL_STATUS
@@ -70,12 +75,7 @@ GUI_PINS = (
 
 
 def ini_profile(ini_path: str) -> Optional[str]:
-    cp = configparser.ConfigParser(strict=False, interpolation=None)
-    try:
-        cp.read(ini_path)
-        return cp.get("MILL_GUI", "PROFILE", fallback=None)
-    except configparser.Error:
-        return None
+    return read_ini(ini_path).profile
 
 
 class LiveBackend(MachineBackend):
@@ -98,6 +98,8 @@ class LiveBackend(MachineBackend):
         self._bound: set = set()
         self._connect_error = ""
         self._manual_hold_until = -1e9
+        self._ini = IniFiles()
+        self._file_cache: dict = {}         # path -> (mtime, parsed)
         self._snap = MachineSnapshot(mode=mode, fault_reason="not connected")
         self._connect()
 
@@ -114,6 +116,7 @@ class LiveBackend(MachineBackend):
                 self._connect_error = (f"INI profile is {profile!r}, expected "
                                        f"{self.mode.value!r}: refusing to attach")
                 return
+            self._ini = read_ini(getattr(stat, "ini_filename", "") or "")
             self._stat, self._cmd = stat, self._lc.command()
             self._err = self._lc.error_channel()
             self._comp = self._make_component()
@@ -146,6 +149,22 @@ class LiveBackend(MachineBackend):
                 h.connect(f"{HAL_COMPONENT}.{name}", name)
                 self._bound.add(name)
         return comp
+
+    def close(self) -> None:
+        """Remove the mill-gui HAL component and lock commands.
+
+        LinuxCNC's shutdown signals every process that still owns a HAL
+        component, so a well-behaved exit removes it first.
+        """
+        self._connected = False
+        self._connect_error = "closed"
+        comp, self._comp = self._comp, None
+        self._bound = set()
+        if comp is not None:
+            try:
+                comp.exit()
+            except Exception:  # noqa: BLE001 - closing must never raise
+                pass
 
     @property
     def connect_error(self) -> str:
@@ -195,6 +214,50 @@ class LiveBackend(MachineBackend):
         healthy = (not raw) if sid in ("I14", "I16") else bool(raw)   # fault inputs
         return StatusInput(True, valid, healthy if valid else None)
 
+    def _cached(self, path: str, parse):
+        """Parse a LinuxCNC file again only when its mtime changes."""
+        if not path:
+            return None
+        try:
+            mtime = os.stat(path).st_mtime_ns
+        except OSError:
+            return None
+        hit = self._file_cache.get(path)
+        if hit and hit[0] == mtime:
+            return hit[1]
+        try:
+            with open(path, encoding="utf-8", errors="replace") as f:
+                parsed = parse(f.read())
+        except OSError:
+            return None
+        self._file_cache[path] = (mtime, parsed)
+        return parsed
+
+    def _tools(self, st) -> tuple:
+        lines = self._cached(self._ini.tool_table, parse_tool_table) or {}
+        out = []
+        for t in getattr(st, "tool_table", ()) or ():
+            if t.id <= 0:
+                continue
+            prev = lines.get(t.id)
+            out.append(ToolEntry(t.id, t.zoffset, t.diameter, prev.comment if prev else ""))
+        return tuple(sorted(out, key=lambda e: e.number))
+
+    def _offsets(self, st) -> OffsetTable:
+        params = self._cached(self._ini.parameter_file, parse_var_file)
+        rows = list(wcs_from_params(params) if params else
+                    tuple((0.0, 0.0, 0.0) for _ in WCS_NAMES))
+        live = [False] * len(WCS_NAMES)
+        idx = max(0, min(len(WCS_NAMES) - 1, int(getattr(st, "g5x_index", 1)) - 1))
+        rows[idx] = tuple(st.g5x_offset[:3])
+        live[idx] = True
+        note = ("Active system from the controller; others from the parameter file"
+                if params else "Active system only: parameter file not readable")
+        return OffsetTable(wcs=tuple(rows), wcs_live=tuple(live), active_index=idx,
+                           g92=tuple(st.g92_offset[:3]), tool_length_in=st.tool_offset[2],
+                           rotation_deg=float(getattr(st, "rotation_xy", 0.0)),
+                           source_note=note)
+
     def _build(self, now: float) -> MachineSnapshot:
         lc, st = self._lc, self._stat
         if st.task_state == lc.STATE_ESTOP:
@@ -230,6 +293,7 @@ class LiveBackend(MachineBackend):
         single = bool(self._get("mill-single-block", False))
         if single and pstate is ProgramState.PAUSED:
             pstate = ProgramState.STEP_WAIT
+        offsets = self._offsets(st)
         units = "G21" if "G21" in " ".join(f"G{g/10:g}" for g in st.gcodes if g > 0) else "G20"
         msgs = []
         while self._err is not None:
@@ -249,6 +313,7 @@ class LiveBackend(MachineBackend):
             panel=panel,
             probes={sid: ProbeInput(present=False) for sid in ("I12", "I13")},
             pending_start_request=self._start_request, messages=tuple(msgs),
+            tools=self._tools(st), offsets=offsets, active_wcs=WCS_NAMES[offsets.active_index],
         )
 
     def _panel(self, st, pstate) -> PanelState:
@@ -406,6 +471,73 @@ class LiveBackend(MachineBackend):
                 return "HAL signal mill-single-block not available"
             self._comp["mill-single-block"] = bool(on)
         return self._run("set_single_block", str(on), link_block_reason(self._snap), act)
+
+    # ------------------------------------------------------ tools / offsets
+    def _mdi_as(self, command: str, gcode: str, block: str) -> CommandResult:
+        def act():
+            self._mode(self._lc.MODE_MDI)
+            self._hold_mode()
+            self._cmd.mdi(gcode)
+        return self._run(command, gcode, block, act)
+
+    def _to_program_units(self, value_in: float) -> float:
+        return value_in * 25.4 if self._snap.program_units == "G21" else value_in
+
+    def _write_tools(self, entries: list) -> Optional[str]:
+        """Rewrite the tool table from the controller's table and reload it."""
+        if self._ini.linear_units not in ("inch", "in"):
+            return f"machine units are {self._ini.linear_units or 'unknown'}, not inch"
+        if not self._ini.tool_table:
+            return "INI has no [EMCIO] TOOL_TABLE"
+        previous = self._cached(self._ini.tool_table, parse_tool_table) or {}
+        write_atomically(self._ini.tool_table, format_tool_table(entries, previous))
+        self._file_cache.pop(self._ini.tool_table, None)
+        self._cmd.load_tool_table()
+        self._wait()
+        return None
+
+    def set_tool(self, entry: ToolEntry) -> CommandResult:
+        def act():
+            why = tool_entry_problem(entry)
+            if why:
+                return why
+            entries = [t for t in self._snap.tools if t.number != entry.number] + [entry]
+            return self._write_tools(entries)
+        return self._run("set_tool", f"T{entry.number} Z{entry.z_offset_in:.4f} "
+                         f"D{entry.diameter_in:.4f}", table_edit_block_reason(self._snap), act)
+
+    def delete_tool(self, number: int) -> CommandResult:
+        def act():
+            if number == self._snap.tool:
+                return "tool is in the spindle"
+            if number not in {t.number for t in self._snap.tools}:
+                return f"T{number} not in the table"
+            return self._write_tools([t for t in self._snap.tools if t.number != number])
+        return self._run("delete_tool", f"T{number}", table_edit_block_reason(self._snap), act)
+
+    def change_tool(self, number: int) -> CommandResult:
+        if number not in {t.number for t in self._snap.tools}:
+            return self._finish("change_tool", f"T{number}", CommandStatus.REJECTED,
+                                f"T{number} not in the table")
+        return self._mdi_as("change_tool", f"M6 T{number} G43", manual_block_reason(self._snap))
+
+    def select_wcs(self, name: str) -> CommandResult:
+        if name not in WCS_NAMES:
+            return self._finish("select_wcs", name, CommandStatus.REJECTED,
+                                f"unknown coordinate system {name}")
+        return self._mdi_as("select_wcs", name, manual_block_reason(self._snap))
+
+    def set_work_offset(self, name: str, values_in: dict) -> CommandResult:
+        if name not in WCS_NAMES or not values_in or any(a not in (0, 1, 2) for a in values_in):
+            return self._finish("set_work_offset", name, CommandStatus.REJECTED,
+                                "unknown coordinate system or no axis values")
+        words = " ".join(f"{'XYZ'[a]}{self._to_program_units(v):.6f}"
+                         for a, v in sorted(values_in.items()))
+        return self._mdi_as("set_work_offset", f"G10 L2 P{WCS_NAMES.index(name) + 1} {words}",
+                            manual_block_reason(self._snap))
+
+    def clear_g92(self) -> CommandResult:
+        return self._mdi_as("clear_g92", "G92.1", manual_block_reason(self._snap))
 
     def probe_cycle(self, kind: str) -> CommandResult:
         return self._finish("probe_cycle", kind, *_rejected(

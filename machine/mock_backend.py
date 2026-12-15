@@ -23,7 +23,8 @@ from machine.interface import (
     AxisState, CommandResult, Diagnostic, Freshness, MachineBackend,
     MachineSnapshot, OperatingMode, OverrideChannel, PanelState, PowerState,
     ProbeInput, StatusInput, manual_block_reason, motion_block_reason,
-    link_block_reason,
+    link_block_reason, OffsetTable, ToolEntry, WCS_NAMES, table_edit_block_reason,
+    tool_entry_problem,
 )
 from machine.jog import WHEEL_STOP_TIMEOUT_S, JogController, JogMode
 from machine.panel_decode import (
@@ -84,7 +85,11 @@ class MockBackend(MachineBackend):
         self._t = clock()
         self._seq = 0
         self._axes = [_Axis(i) for i in range(3)]
-        self._offset = [0.0, 0.0, 0.0]
+        self._offset = [0.0, 0.0, 0.0]        # effective: active WCS + G92 + tool length
+        self._wcs = [[0.0, 0.0, 0.0] for _ in WCS_NAMES]
+        self._wcs_index = 0
+        self._g92 = [0.0, 0.0, 0.0]
+        self._tlo = 0.0
         self._power = PowerState.ESTOP
         self._fault = ""
         self._homing_until: Optional[float] = None
@@ -121,6 +126,8 @@ class MockBackend(MachineBackend):
         self._rpm = 0.0
         self._coolant = False
         self._tool = 0
+        # Same placeholder as config/sim/tool.tbl.
+        self._tools = {1: ToolEntry(1, 1.0, 0.25, "sim end mill placeholder")}
         self._units = "G20"
         # program
         self._program_path = ""
@@ -413,6 +420,14 @@ class MockBackend(MachineBackend):
             spindle_rpm_cmd=rpm_cmd,
             spindle_dir=self._spindle_dir if running_spindle else 0,
             tool=self._tool,
+            tools=tuple(self._tools[n] for n in sorted(self._tools)),
+            offsets=OffsetTable(
+                wcs=tuple(tuple(w) for w in self._wcs),
+                wcs_live=tuple(True for _ in WCS_NAMES),
+                active_index=self._wcs_index, g92=tuple(self._g92),
+                tool_length_in=self._tlo,
+                source_note="Offline mock: every system is simulated in memory"),
+            active_wcs=WCS_NAMES[self._wcs_index],
             statuses=dict(self._status),
             probes=dict(self._probes),
             panel=panel,
@@ -507,10 +522,17 @@ class MockBackend(MachineBackend):
                     ax.target = ax.clamp(mv.end[i] + self._offset[i])
         return self._run("mdi", command, manual_block_reason(self._live()), act)
 
+    def _recompute_offset(self) -> None:
+        w = self._wcs[self._wcs_index]
+        self._offset = [w[i] + self._g92[i] + (self._tlo if i == 2 else 0.0) for i in range(3)]
+
     def touch_off(self, axis: int, value_in: float) -> CommandResult:
         def act():
+            # G10 L20: set the active system so the current point reads value_in.
             ax = self._axes[axis]
-            self._offset[axis] = ax.pos - value_in
+            extra = self._g92[axis] + (self._tlo if axis == 2 else 0.0)
+            self._wcs[self._wcs_index][axis] = ax.pos - value_in - extra
+            self._recompute_offset()
         return self._run("touch_off", f"{'XYZ'[axis]}={value_in:.6f}in",
                          manual_block_reason(self._live()), act)
 
@@ -572,6 +594,64 @@ class MockBackend(MachineBackend):
             elif on and self._prog_state is ProgramState.PAUSED:
                 self._prog_state = ProgramState.STEP_WAIT
         return self._run("set_single_block", str(on), link_block_reason(self._live()), act)
+
+    # ------------------------------------------------------ tools / offsets
+    def set_tool(self, entry: ToolEntry) -> CommandResult:
+        def act():
+            why = tool_entry_problem(entry)
+            if why:
+                return why
+            self._tools[entry.number] = entry
+            if entry.number == self._tool:
+                self._msg(f"T{entry.number} is in the spindle: its new length applies "
+                          "at the next G43 or tool change")
+        return self._run("set_tool", f"T{entry.number} Z{entry.z_offset_in:.4f} "
+                         f"D{entry.diameter_in:.4f}", table_edit_block_reason(self._live()), act)
+
+    def delete_tool(self, number: int) -> CommandResult:
+        def act():
+            if number == self._tool:
+                return "tool is in the spindle"
+            if number not in self._tools:
+                return f"T{number} not in the table"
+            del self._tools[number]
+        return self._run("delete_tool", f"T{number}", table_edit_block_reason(self._live()), act)
+
+    def change_tool(self, number: int) -> CommandResult:
+        def act():
+            if number not in self._tools:
+                return f"T{number} not in the table"
+            self._tool = number
+            self._tlo = self._tools[number].z_offset_in
+            self._recompute_offset()
+        return self._run("change_tool", f"M6 T{number} G43",
+                         manual_block_reason(self._live()), act)
+
+    def select_wcs(self, name: str) -> CommandResult:
+        def act():
+            if name not in WCS_NAMES:
+                return f"unknown coordinate system {name}"
+            self._wcs_index = WCS_NAMES.index(name)
+            self._recompute_offset()
+        return self._run("select_wcs", name, manual_block_reason(self._live()), act)
+
+    def set_work_offset(self, name: str, values_in: dict) -> CommandResult:
+        def act():
+            if name not in WCS_NAMES:
+                return f"unknown coordinate system {name}"
+            if not values_in or any(a not in (0, 1, 2) for a in values_in):
+                return "no axis values"
+            for a, v in values_in.items():
+                self._wcs[WCS_NAMES.index(name)][a] = float(v)
+            self._recompute_offset()
+        args = name + " " + " ".join(f"{'XYZ'[a]}{v:.4f}" for a, v in sorted(values_in.items()))
+        return self._run("set_work_offset", args, manual_block_reason(self._live()), act)
+
+    def clear_g92(self) -> CommandResult:
+        def act():
+            self._g92 = [0.0, 0.0, 0.0]
+            self._recompute_offset()
+        return self._run("clear_g92", "G92.1", manual_block_reason(self._live()), act)
 
     def probe_cycle(self, kind: str) -> CommandResult:
         dev = "I13" if kind == "tool" else "I12"

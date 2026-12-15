@@ -144,6 +144,51 @@ class Diagnostic:
     units: str = ""
 
 
+WCS_NAMES = ("G54", "G55", "G56", "G57", "G58", "G59", "G59.1", "G59.2", "G59.3")
+TOOL_NUMBER_MAX = 99999
+TOOL_Z_LIMIT_IN = 10.0          # sanity bound for a tool length entry
+TOOL_DIAMETER_MAX_IN = 2.0      # 3040 spindle collets are far smaller
+
+
+@dataclass(frozen=True)
+class ToolEntry:
+    """One mill tool. Lengths in inches (machine units)."""
+    number: int
+    z_offset_in: float = 0.0
+    diameter_in: float = 0.0
+    comment: str = ""
+
+
+def tool_entry_problem(t: ToolEntry) -> str:
+    """Why a tool entry is not acceptable ('' = ok). Shared by every backend."""
+    if not isinstance(t.number, int) or not 1 <= t.number <= TOOL_NUMBER_MAX:
+        return f"tool number must be 1-{TOOL_NUMBER_MAX}"
+    if not abs(t.z_offset_in) <= TOOL_Z_LIMIT_IN:
+        return f"length offset beyond +/-{TOOL_Z_LIMIT_IN:g} in"
+    if not 0.0 <= t.diameter_in <= TOOL_DIAMETER_MAX_IN:
+        return f"diameter must be 0-{TOOL_DIAMETER_MAX_IN:g} in"
+    if any(c in t.comment for c in "\n\r;"):
+        return "comment may not contain line breaks or ';'"
+    return ""
+
+
+@dataclass(frozen=True)
+class OffsetTable:
+    """Work offsets G54-G59.3 (index 0-8), G92 and the active tool length.
+
+    ``wcs_live[i]`` is True when row i comes straight from the controller's
+    status (the active system). Other rows can come from the parameter file,
+    which LinuxCNC rewrites when the interpreter re-synchronises.
+    """
+    wcs: tuple = tuple((0.0, 0.0, 0.0) for _ in WCS_NAMES)
+    wcs_live: tuple = tuple(False for _ in WCS_NAMES)
+    active_index: int = 0
+    g92: tuple = (0.0, 0.0, 0.0)
+    tool_length_in: float = 0.0
+    rotation_deg: float = 0.0
+    source_note: str = ""
+
+
 @dataclass(frozen=True)
 class MachineSnapshot:
     mode: OperatingMode
@@ -165,6 +210,8 @@ class MachineSnapshot:
     spindle_rpm_cmd: float = 0.0
     spindle_dir: int = 0                # -1 rev, 0 stop, 1 fwd
     tool: int = 0
+    tools: tuple = ()                   # ToolEntry, sorted by number
+    offsets: OffsetTable = field(default_factory=OffsetTable)
     statuses: dict = field(default_factory=dict)      # ID -> StatusInput
     probes: dict = field(default_factory=dict)        # "I12"/"I13" -> ProbeInput
     panel: PanelState = field(default_factory=PanelState)
@@ -209,6 +256,17 @@ def motion_block_reason(s: MachineSnapshot) -> str:
             or ("E-stop active" if s.power is PowerState.ESTOP else "")
             or ("machine off" if s.power is PowerState.OFF else "")
             or (s.fault_reason if s.program_state is ProgramState.FAULTED else ""))
+
+
+def table_edit_block_reason(s: MachineSnapshot) -> str:
+    """Why the tool table may not be edited now ('' = permitted)."""
+    r = link_block_reason(s)
+    if r:
+        return r
+    if s.program_state in (ProgramState.RUNNING, ProgramState.PAUSED,
+                           ProgramState.STEP_WAIT):
+        return "program active"
+    return ""
 
 
 def manual_block_reason(s: MachineSnapshot) -> str:
@@ -306,3 +364,20 @@ class MachineBackend(ABC):
     def set_single_block(self, on: bool) -> CommandResult: ...
     @abstractmethod
     def probe_cycle(self, kind: str) -> CommandResult: ...
+
+    # -- tools and offsets ---------------------------------------------------
+    @abstractmethod
+    def set_tool(self, entry: ToolEntry) -> CommandResult:
+        """Add or replace one tool table entry (no program may be active)."""
+    @abstractmethod
+    def delete_tool(self, number: int) -> CommandResult: ...
+    @abstractmethod
+    def change_tool(self, number: int) -> CommandResult:
+        """Manual tool change: M6 T<n> then G43 (length compensation on)."""
+    @abstractmethod
+    def select_wcs(self, name: str) -> CommandResult: ...
+    @abstractmethod
+    def set_work_offset(self, name: str, values_in: dict) -> CommandResult:
+        """G10 L2 for one system; values_in maps axis index -> inches."""
+    @abstractmethod
+    def clear_g92(self) -> CommandResult: ...

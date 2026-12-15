@@ -25,6 +25,8 @@ from PyQt5.QtWidgets import (
 
 from gui.fonts import load_bundled_fonts
 from gui.run.run_tab import RunTab
+from gui.tools.tools_tab import ToolsTab
+from gui.offsets.offsets_tab import OffsetsTab
 from gui.colors import COLORS, STYLESHEET
 from gui.components.status_ribbon import StatusRibbon
 from gui.edit.edit_tab import EditTab
@@ -81,8 +83,11 @@ class MainWindow(QMainWindow):
         self.manual = ManualTab(backend, self.units, sim_panel)
         self.edit = EditTab(backend, self.units)
         self.run = RunTab(backend, self.units)
+        self.tools = ToolsTab(backend, self.units)
+        self.offsets = OffsetsTab(backend, self.units)
         self.diagnostics = DiagnosticsTab()
-        pages = {"Manual": self.manual, "Run": self.run, "Edit": self.edit, "Diagnostics": self.diagnostics}
+        pages = {"Manual": self.manual, "Run": self.run, "Edit": self.edit,
+                 "Tools": self.tools, "Offsets": self.offsets, "Diagnostics": self.diagnostics}
         for title in TAB_ORDER:
             self.tabs.addTab(pages.get(title) or placeholder(title), title)
         lay.addWidget(self.tabs, 1)
@@ -94,6 +99,8 @@ class MainWindow(QMainWindow):
         self.manual.message.connect(self.show_message)
         self.edit.message.connect(self.show_message)
         self.run.message.connect(self.show_message)
+        self.tools.message.connect(self.show_message)
+        self.offsets.message.connect(self.show_message)
         backend.add_log_listener(self.diagnostics.add_command)
 
         self.timer = QTimer(self)
@@ -143,6 +150,15 @@ class MainWindow(QMainWindow):
                                        max(0, self.tabs.width() - left - 8), height)
         self.message_label.raise_()
 
+    def closeEvent(self, event) -> None:  # noqa: N802 (Qt naming)
+        """Stop polling and release the backend (removes the HAL component)."""
+        self.timer.stop()
+        try:
+            self.backend.close()
+        except Exception:  # noqa: BLE001 - never block closing the window
+            logger.exception("backend close failed")
+        super().closeEvent(event)
+
     # ------------------------------------------------------------------
     def tick(self) -> None:
         try:
@@ -155,6 +171,8 @@ class MainWindow(QMainWindow):
         self.manual.update_snapshot(s)
         self.edit.update_snapshot(s)
         self.run.update_snapshot(s)
+        self.tools.update_snapshot(s)
+        self.offsets.update_snapshot(s)
         self.diagnostics.update_snapshot(s)
         for m in s.messages:
             self.show_message(m)
