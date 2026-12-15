@@ -26,6 +26,8 @@ Separate P10 restore check on Windows used Git ZIPs with `core.autocrlf=false`. 
 | Standalone CAM report (separate) | [352c93b](cam/freecad/reconciled/README.md#standalone-replay) |
 | Tools editor conflict (separate) | [7d3b00e](#p85-tool-record-preservation) |
 | Preserve unedited length precision (separate) | [f5b892f](#p85-tool-record-preservation) |
+| Editor source identity after the nineteen-proposal trial | [30a5271](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/30a5271) after 111f233 |
+| Unsaved editor drafts | [c3c5be2](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c3c5be2) after 30a5271 |
 
 ab9dc81 passed 339 logic and backend tests on 3bc1e62. Its clean merge with c631a2e produced tree `796481dd45f48aa3c8f19959dde74687965443af` and passed 421 logic and backend tests. Both Windows trials skipped the LinuxCNC integration module. The GUI suite count above applies to c631a2e only.
 
@@ -95,6 +97,12 @@ All six pending deltas apply together to 6f14f21 (tree e912d66a367867e8875b184c7
 The default Windows archive converted line endings. See the [byte-verified restore](release-inventory.md#six-patch-restore) for the separate archive check. Neither trial connects to LinuxCNC.
 
 ## P8.6 source revisions after the six-patch trial
+
+30a5271 compares the selected source path, saved bytes, displayed text and load generation. A second file with the same visible text, a changed line ending after reload or a new Save As destination requires an explicit load. The existing staged job remains untouched. This compares the editor's last saved or opened copy. It does not monitor external files continuously.
+
+Four false loaded indications reproduced on 111f233. The proposal passed 46 offline tests. All four retained FreeCAD v2 LF and CRLF pairs reproduced the same problem on 356d90f. Adding 30a5271 passed all four main CAM editor tests and the full-window unit matrix. Native SIM review remains open.
+
+Adding 30a5271 to 356d90f passed 64 targeted editor, gate, restart and Run tests. The follow-up c3c5be2 adds an inline choice for Open and Reload. Typing, undoing, saving successfully or canceling a subsequent Open dismisses the previous choice. Failed reads preserve the draft. This covers toolbar actions and Ctrl+O. Programmatic reload and window close still discard drafts. The combined tree 21820d42 passed 54 targeted GUI tests and all four CAM editor tests. These counts overlap and exclude native SIM.
 
 [111f233](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/111f233) is a separate proposal on 6f14f21. Six regressions reproduced before the patch. The final offline suite passed 42 tests across test_source_revision, test_editor_revision, test_edit_check and test_main_window, plus the three main CAM editor checks. The earlier 505-test run excludes this change.
 

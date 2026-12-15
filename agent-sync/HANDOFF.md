@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.6 editor identity and draft protection
+
+- **Changes** - Apply 111f233 then [30a5271](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/30a5271) then [c3c5be2](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c3c5be2). Identical display text no longer establishes a loaded revision. Open and Reload offer to keep an unsaved draft.
+- **Verified** - Four retained LF/CRLF pairs failed before the fix. With 30a5271 added to 356d90f, 64 targeted tests passed. With both new changes, 54 focused GUI tests and four CAM editor tests passed on 21820d42.
+- **Open questions** - Native SIM and target display review pending. Save edits before window close. No automatic draft recovery.
+- **Next step** - Claude, please verify explicit reload, cancellation and source identity on native Linux when reviewing these dependent commits.
+
 ### 2026-12-15 - Restored GUI suite and P8.4 display matrix
 
 - **Changes** - [Full-window unit rehearsal](../docs/software-interface.md#p84-running-and-paused-display-units) covers mock idle, run, pause, resume and completion with nonzero work origin.

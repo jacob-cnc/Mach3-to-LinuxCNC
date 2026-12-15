@@ -17,6 +17,8 @@ The current Windows editor saves CRLF. Its exact saved and mock-loaded copies ar
 
 No SIM result or physical release is implied. The edit here is a comment only. A changed machining command needs its own review.
 
+The cross-platform editor test opens each LF v2 job followed by its CRLF counterpart. It requires the original staged bytes to survive both opening and explicitly loading the second revision. Use [30a5271 after 111f233](../../../gui-integration.md#p86-source-revisions-after-the-six-patch-trial) for this check. The earlier combined snapshot 356d90f predates the source identity fix and fails all four pairs.
+
 ## Standalone replay
 
 The [352c93b proposal](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/352c93b) isolates the synthetic setup from persistent SIM parameters. The earlier checker could inherit other offsets, describe incomplete analysis as inside travel and return success with blocked rows. Retain the prior interpreter results as historical evidence. Repeat with the revised checker and the travel analysis patch 154350e on a Linux interpreter host.

@@ -16,6 +16,8 @@ Measure GUI latency on a large program. Synchronous hashing at decision points l
 
 For acceptance, open an export, make an unsaved edit and regenerate externally. Check that Save leaves both versions recoverable, Save As refuses a different existing job and the staged snapshot remains unchanged. Reopen the operator copy and confirm the selected digest. Repeat with a missing original and a failed save.
 
+With the [draft protection proposals](gui-integration.md#p86-source-revisions-after-the-six-patch-trial), choose **Keep editing** and save a copy to retain the draft. **Discard edits and open** replaces it only after the selected source can be read. Opening a different source does not load it into the controller, even when the text looks identical. Save any wanted edits before closing the window.
+
 ## Start decision
 
 Require a current passing check for a fresh Start in SIM. An editor preview is informational. Check the exact bytes loaded into the controller. If the backend cannot establish loaded identity, require a controlled reload of a verified snapshot. Use a content digest and a load generation, even for the same path. Keep the editor and loaded copy visibly distinct. Do not silently save or substitute editor text.

@@ -14,6 +14,35 @@ CAM = Path(__file__).resolve().parents[1] / "docs" / "cam"
 
 
 class EditorReview(unittest.TestCase):
+    def test_platform_revisions_need_explicit_load(self):
+        root = CAM / "freecad/reconciled"
+        for first in sorted(root.glob("*-v2-*.txt")):
+            with self.subTest(name=first.name):
+                second = root / "windows" / first.name
+                self.assertNotEqual(first.read_bytes(), second.read_bytes())
+                self.assertEqual(first.read_text(), second.read_text())
+                backend = MockBackend()
+                ed = EditTab(backend, UnitState())
+                try:
+                    self.assertTrue(ed.open_file(str(first)))
+                    self.assertTrue(ed.load_to_controller().ok)
+                    previous = ed.gate.loaded
+                    self.assertTrue(ed.open_file(str(second)))
+                    ed.build_preview()
+                    self.assertTrue(ed.editor_status().dirty)
+                    self.assertIs(ed.gate.loaded, previous)
+                    self.assertEqual(Path(previous.path).read_bytes(), first.read_bytes())
+                    self.assertEqual(len(backend.command_log), 1)
+                    self.assertTrue(ed.load_to_controller().ok)
+                    self.assertFalse(ed.editor_status().dirty)
+                    self.assertEqual(Path(ed.gate.loaded.path).read_bytes(), second.read_bytes())
+                    self.assertEqual(Path(previous.path).read_bytes(), first.read_bytes())
+                    self.assertEqual(len(backend.command_log), 2)
+                finally:
+                    ed.close()
+                    ed.deleteLater()
+                    app.processEvents()
+
     def test_saved_programs(self):
         paths = sorted((CAM / "freecad/generic").glob("*.txt"))
         self.assertEqual(len(paths), 8)
