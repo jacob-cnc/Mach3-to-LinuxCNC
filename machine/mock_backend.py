@@ -254,6 +254,8 @@ class MockBackend(MachineBackend):
         # Program motion.
         if self._prog_state is ProgramState.RUNNING and self._power is PowerState.ON:
             self._advance_program(dt)
+        elif self._path and self._prog_state in (ProgramState.PAUSED, ProgramState.STEP_WAIT):
+            self._step_program_hold(dt)
         else:
             for ax in self._axes:
                 ax.step(dt, self._probe_vlimit(ax))
@@ -299,6 +301,25 @@ class MockBackend(MachineBackend):
             self._msg("Feed hold")
 
     # -- program execution -------------------------------------------------
+    def _step_program_hold(self, dt: float) -> None:
+        """Brake along the current simulated segment without entering the next."""
+        axes = self._axes
+        delta = [end - ax.pos for ax, end in zip(axes, self._path[0])]
+        remaining = math.hypot(*delta)
+        speed = math.hypot(*(ax.vel for ax in axes))
+        if remaining == 0 or speed == 0:
+            for ax in axes:
+                ax.target, ax.vel = ax.pos, 0.0
+            return
+        direction = [v / remaining for v in delta]
+        accel = min(ax.amax / abs(d) for ax, d in zip(axes, direction) if d)
+        duration = min(dt, speed / accel)
+        end_speed = max(0.0, speed - accel * duration)
+        travel = (speed + end_speed) * duration / 2
+        for ax, d, end in zip(axes, direction, self._path[0]):
+            ax.pos = ax.target = end if travel >= remaining else ax.pos + d * travel
+            ax.vel = 0.0 if travel >= remaining else d * end_speed
+
     def _advance_program(self, dt: float) -> None:
         if self._tc_request is not None:          # program M6 waits for the operator
             return
