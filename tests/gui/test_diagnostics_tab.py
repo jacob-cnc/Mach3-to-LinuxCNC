@@ -69,3 +69,17 @@ def test_reconnect_does_not_replay_command_log(tab, clock):
     tab.update_snapshot(b.poll())
     assert tab.log.rowCount() == 1
     assert "Connected" in tab.link_note.text()
+
+
+def test_controller_messages_join_the_command_log_once(tab, clock):
+    b = MockBackend(clock=clock)
+    b.add_log_listener(tab.add_command)
+    r = b.machine_on()                      # rejected: E-stop is active
+    assert not r.ok
+    b._msg("controller says no")
+    tab.update_snapshot(b.poll())
+    tab.update_snapshot(b.poll())           # drained: not repeated
+    rows = [[tab.log.item(i, c).text() for c in range(5)] for i in range(tab.log.rowCount())]
+    assert [row[1:4] for row in rows] == [[r.request_id, "machine_on", "rejected"],
+                                          ["-", "controller", "message"]]
+    assert rows[1][4] == "controller says no"

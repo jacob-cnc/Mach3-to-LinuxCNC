@@ -1544,3 +1544,59 @@ def test_41_boss_and_corner_from_outside_under_the_clearance_rules(backend, unit
         mdi_wait(backend, "G53 G0 Z0")
         poll_for(backend, 15, lambda s: s.at_rest)
         _change_to(backend, 1)
+
+
+def test_42_command_log_with_a_controller_side_failure_and_unit_neutral_position(backend):
+    """Codex P4.8 rows 'Command log' and 'Mode, position and jog' against
+    LinuxCNC: a gate rejection, an MDI the GUI accepts but the interpreter
+    refuses, and an accepted MDI keep distinct IDs; the interpreter's own
+    error arrives as a controller message, once, and nothing is retried.
+    The snapshot position is inches whatever the interpreter units."""
+    from machine.interface import CommandStatus
+    ensure_on_and_homed(backend)
+    mdi_wait(backend, "G20")
+    mdi_wait(backend, "G53 G0 X1.2345 Y2.5 Z-0.75")
+    poll_for(backend, 15, lambda s: s.at_rest)
+    s = poll_for(backend, 0.3)
+    pose_g20 = [v for a in s.axes for v in (a.machine_in, a.work_in)]
+    assert pose_g20[0::2] == pytest.approx([1.2345, 2.5, -0.75], abs=1e-6)
+    mdi_wait(backend, "G21")
+    s = poll_for(backend, 0.5, lambda s: s.program_units == "G21")
+    assert s.program_units == "G21"
+    assert [v for a in s.axes for v in (a.machine_in, a.work_in)] == \
+        pytest.approx(pose_g20, abs=1e-9)
+    mdi_wait(backend, "G20")
+
+    seen = []
+    backend.add_log_listener(lambda r, a: seen.append(r))
+    ok(backend.machine_off())
+    poll_for(backend, 1, lambda s: s.power is not PowerState.ON)
+    rejected = backend.mdi("G0 X1")                     # gate: machine is off
+    assert rejected.status is CommandStatus.REJECTED
+    ok(backend.machine_on())
+    poll_for(backend, 1, lambda s: s.power is PowerState.ON)
+    failed = backend.mdi("G1 X1.5 F0")                  # accepted, refused by the interpreter
+    ok(failed)
+    msgs = []
+    end = time.monotonic() + 3
+    while time.monotonic() < end:
+        msgs += backend.poll().messages
+        time.sleep(0.05)
+    assert len([m for m in msgs if "feed" in m.lower()]) == 1, msgs
+    poll_for(backend, 3, lambda s: gets("mode-is-manual") == "TRUE")
+    good = backend.mdi("G20")
+    ok(good)
+    poll_for(backend, 2)
+    assert [(r.command, r.status) for r in seen] == [
+        ("machine_off", CommandStatus.ACCEPTED), ("mdi", CommandStatus.REJECTED),
+        ("machine_on", CommandStatus.ACCEPTED), ("mdi", CommandStatus.ACCEPTED),
+        ("mdi", CommandStatus.ACCEPTED)]
+    ids = [r.request_id for r in seen]
+    assert len(set(ids)) == 5
+    assert [rejected.request_id, failed.request_id, good.request_id] == [ids[1], ids[3], ids[4]]
+    poll_for(backend, 1.5)
+    assert len(seen) == 5                               # no retry, no extra request
+    s = backend.poll()
+    assert s.axes[0].machine_in == pytest.approx(1.2345, abs=1e-6)   # the F0 move never ran
+    seen.clear()
+    backend._log_listeners.pop()

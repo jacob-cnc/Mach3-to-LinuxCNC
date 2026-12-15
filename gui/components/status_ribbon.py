@@ -159,7 +159,7 @@ class StatusRibbon(QWidget):
 
     def _toggle_coords(self) -> None:
         self.show_work = not self.show_work
-        self.dro_caption.setText("WORK" if self.show_work else "MACHINE")
+        self.dro_caption.setText("WORK" if self.show_work else "MACHINE")   # until next update
         self.work_coords_toggled.emit(self.show_work)
         if self._snap:
             self.update_snapshot(self._snap)
@@ -173,14 +173,23 @@ class StatusRibbon(QWidget):
     def update_snapshot(self, s: MachineSnapshot) -> None:
         self._snap = s
         u = self._units
+        # A position that is no longer arriving stays visible (the operator needs
+        # the last known pose) but is dimmed and labelled, never shown as live.
+        old = ("NO LINK" if not s.connected else
+               "STALE" if s.freshness is not Freshness.FRESH else "")
+        frame = "WORK" if self.show_work else "MACHINE"
+        self.dro_caption.setText(f"{frame} - {old}, last received" if old else frame)
         for letter, ax in zip(AXIS_LETTERS, s.axes):
             v = ax.work_in if self.show_work else ax.machine_in
             self.dro[letter].setText(u.length(v))
-            color = COLORS["text_primary"] if ax.homed else COLORS["status_warning"]
+            color = (COLORS["text_disabled"] if old else
+                     COLORS["text_primary"] if ax.homed else COLORS["status_warning"])
             self.dro[letter].setStyleSheet(
                 f"color: {color}; font-family: {MONO}; font-size: {FONTS['dro_size']}pt;"
                 f" font-weight: bold;")
-            self.dro[letter].setToolTip("" if ax.homed else "Not homed")
+            self.dro[letter].setToolTip(
+                f"Last received position ({old.lower()})" if old else
+                "" if ax.homed else "Not homed")
         power = {PowerState.ESTOP: ("E-STOP", "error"), PowerState.OFF: ("OFF", "warn"),
                  PowerState.ON: ("ON", "ok")}[s.power]
         self.chip_power.set(*power)
@@ -195,6 +204,7 @@ class StatusRibbon(QWidget):
         d = {1: "FWD", -1: "REV"}.get(s.spindle_dir, "")
         self.lbl_rpm.setText(f"S  {s.spindle_rpm_cmd:5.0f} rpm cmd {d}")
         self.lbl_tool.setText(f"T  {s.tool}")
+        self.chip_link.setToolTip(s.fault_reason)
         if not s.connected:
             self.chip_link.set("NO LINK", "error")
         elif s.freshness is Freshness.STALE:

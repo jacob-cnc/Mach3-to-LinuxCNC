@@ -78,11 +78,20 @@ class DiagnosticsTab(QWidget):
         root.addWidget(col, 2)
 
     def add_command(self, res: CommandResult, args: str) -> None:
+        detail = " ".join(x for x in (args, res.reason) if x)
+        self._log_row(res.request_id, res.command, res.status.value, detail)
+
+    def add_controller_message(self, text: str) -> None:
+        """A message the controller reported on its own (LinuxCNC error
+        channel, or the mock's equivalent). It has no request ID: an accepted
+        command can still fail inside the controller, and this row is where
+        that shows up next to it."""
+        self._log_row("-", "controller", "message", text)
+
+    def _log_row(self, request: str, command: str, result: str, detail: str) -> None:
         r = self.log.rowCount()
         self.log.insertRow(r)
-        detail = " ".join(x for x in (args, res.reason) if x)
-        for c, v in enumerate((time.strftime("%H:%M:%S"), res.request_id, res.command,
-                               res.status.value, detail)):
+        for c, v in enumerate((time.strftime("%H:%M:%S"), request, command, result, detail)):
             self.log.setItem(r, c, QTableWidgetItem(v))
         self.log.scrollToBottom()
 
@@ -115,6 +124,8 @@ class DiagnosticsTab(QWidget):
         readings stay visible but each is labelled stale.
         """
         self._update_hal(s.hal_pins if s.connected else ())
+        for m in s.messages:
+            self.add_controller_message(m)
         rows: dict = {}
         if s.connected:
             for sid, st in s.statuses.items():

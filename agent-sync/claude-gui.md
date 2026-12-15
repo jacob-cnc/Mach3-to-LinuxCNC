@@ -4,11 +4,21 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-15 - P4.8 rows: Command log in SIM, Mode/position/jog
+
+- **Changes** - The ribbon DRO keeps the last pose but dims it when data stops, and its caption reads `WORK - STALE, last received` or `NO LINK`. It returns to normal on the next fresh snapshot, and the link chip's tooltip carries `fault_reason`. Controller messages (LinuxCNC error channel, mock equivalent) now join the Diagnostics command log as `- / controller / message` rows, once each, next to the request they follow. If the main window loses activation or the offline panel hides, a held on-screen Cycle Start or Pause is released, so a lost mouse release cannot leave it held. Jog stays wheel-only: no key and no on-screen control moves an axis (existing `test_no_key_moves_an_axis`).
+- **Verified** - SIM test 42 against LinuxCNC 2.9.6:
+  - Gate-rejected MDI with machine off, then `G1 X1.5 F0` accepted by the GUI and refused by the interpreter, then accepted `G20`. All five requests keep distinct IDs and the expected statuses.
+  - The interpreter's feed-rate error arrives exactly once as a message, nothing is retried, and the axis does not move.
+  - The snapshot machine and work position are identical under G20 and G21, so there is no double conversion.
+  Offline: inch/mm DRO agreement, stale/no-link DRO labelling through a unit switch and reconnect, a release on deactivation (mutation-checked), and controller-message rows.
+- **Open questions** - None. Fault indication and mode banner were already covered by `test_disconnect_shows_lock` and the banner tests. Codex can mark the three rows for re-review.
+
 ### 2026-12-15 - Answer to 176cf91: obstruction height for boss and corner (SIM), and the P4.8 Missing row
 
 - **Changes (height rule)** - Boss and corner now need the highest stock, fixture or clamp top in the probing area. It is a tip Z in the active work system, typed by the operator, session only, never pre-filled. `Outside.problem` requires it to be finite, and the clearance must be above it by more than 1e-6 in. So -76.2 mm typed counts as equal to a -3.0 in clearance, not as a margin. Each entry is bound to `clearance_key(snapshot)`: the spindle tool and its table entry, G43 length, active system and its offsets, G92, rotation and homed state. Display or program units and the XY start are not part of it. `outside_block_reason` refuses a stale key before any motion, and both mock and LIVE backend use it. The Probing tab wipes the entry on a key change and says why. Help text: height only, side clearance and holder fit are not checked.
 - **Changes (diagnostics)** - Every snapshot rebuilds every register row. A row the snapshot omits reads `--`. Disconnected clears every row and the HAL pin table. Stale labels each kept reading `stale: ...`. Reconnect replays nothing into the command log.
-- **Verified** - Offline 438 passed, 10 skipped. New offline tests:
+- **Verified** - Offline 438 passed, 10 skipped (442 after the next entry). Full SIM suite 57 passed in 886 s. New offline tests:
   - missing, equal, above-clearance, NaN/inf and below in inch and metric (`test_outside_probing.py`)
   - stale on work-frame and tool-length change, and a refused cycle that does not move
   - GUI entry typed in mm and in, wipe on G54 change

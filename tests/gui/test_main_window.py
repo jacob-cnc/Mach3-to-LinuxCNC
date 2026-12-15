@@ -304,3 +304,61 @@ def test_touch_off_buttons_wait_for_rest(win, clock):
     assert "moving" in win.manual.touch_buttons[0].toolTip()
     step(win, clock, 10.0)
     assert all(b.isEnabled() for b in win.manual.touch_buttons)
+
+
+# -- P4.8 mode, position and jog row ---------------------------------------
+
+def test_dro_is_dimmed_and_labelled_when_data_stops(win, clock):
+    from gui.colors import COLORS
+    make_ready(win, clock)
+    r = win.ribbon
+    x = r.dro["X"].text()
+    assert r.dro_caption.text() == "WORK"
+    assert COLORS["text_primary"] in r.dro["X"].styleSheet()
+    win.backend.inject_stale(True)
+    step(win, clock, 0.1)
+    assert r.dro["X"].text() == x                             # last pose kept
+    assert "STALE" in r.dro_caption.text() and "last received" in r.dro_caption.text()
+    assert COLORS["text_disabled"] in r.dro["X"].styleSheet()
+    win.backend.inject_stale(False)
+    win.backend.disconnect()
+    step(win, clock, 0.1)
+    assert "NO LINK" in r.dro_caption.text()
+    assert "no link" in r.dro["X"].toolTip()
+    win.units.set_units(DisplayUnits.MM)                      # a unit switch keeps the label
+    assert "NO LINK" in r.dro_caption.text()
+    assert COLORS["text_disabled"] in r.dro["X"].styleSheet()
+    win.units.set_units(DisplayUnits.INCH)
+    win.backend.reconnect()
+    step(win, clock, 0.1)
+    assert r.dro_caption.text() == "WORK"
+    assert COLORS["text_primary"] in r.dro["X"].styleSheet()
+
+
+def test_inch_and_mm_dro_show_the_same_position(win, clock):
+    make_ready(win, clock)
+    assert win.backend.mdi("G53 G0 X1.2345 Y-0.5 Z-1").ok
+    step(win, clock, 6.0)
+    r = win.ribbon
+    inch = [float(r.dro[a].text().split()[0]) for a in "XYZ"]
+    win.units.set_units(DisplayUnits.MM)
+    mm = [float(r.dro[a].text().split()[0]) for a in "XYZ"]
+    s = win.backend.snapshot
+    for i, a in enumerate(s.axes):
+        assert inch[i] == pytest.approx(a.work_in, abs=5e-5)
+        assert mm[i] == pytest.approx(a.work_in * 25.4, abs=5e-4)
+    assert s.program_units == "G20" and win.ribbon.chip_gunits.text() == "G20"
+
+
+def test_held_panel_button_is_released_when_the_window_deactivates(win, clock):
+    from PyQt5.QtCore import QEvent
+    from PyQt5.QtWidgets import QApplication
+    p = win.sim_panel
+    p.btn_start.setDown(True)
+    p.btn_start.pressed.emit()
+    step(win, clock, 0.05)
+    assert win.backend.snapshot.panel.start_pressed
+    QApplication.sendEvent(win, QEvent(QEvent.ActivationChange))
+    step(win, clock, 0.05)
+    assert not win.backend.snapshot.panel.start_pressed
+    assert not p.btn_start.isDown()

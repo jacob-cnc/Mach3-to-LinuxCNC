@@ -151,6 +151,18 @@ class SimPanel(QWidget):
         root.addWidget(inj)
         root.addStretch(1)
 
+    def release_buttons(self) -> None:
+        """Let go of a held on-screen Start/Pause. Called when the window loses
+        activation or the panel hides: a mouse release that never arrives
+        must not leave a button held."""
+        for b in (self.btn_start, self.btn_pause):
+            b.setDown(False)
+        self.backend.panel_buttons(start=False, pause=False)
+
+    def hideEvent(self, e) -> None:          # noqa: N802 (Qt override)
+        self.release_buttons()
+        super().hideEvent(e)
+
     def _pot(self, setter, initial: float):
         s = QSlider(Qt.Horizontal)
         s.setRange(0, 1000)

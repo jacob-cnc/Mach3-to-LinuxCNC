@@ -164,6 +164,13 @@ class MainWindow(QMainWindow):
                                        max(0, self.tabs.width() - left - 8), height)
         self.message_label.raise_()
 
+    def changeEvent(self, event) -> None:  # noqa: N802 (Qt naming)
+        """Losing activation releases any held on-screen panel button."""
+        if event.type() == QEvent.ActivationChange and not self.isActiveWindow() \
+                and getattr(self, "sim_panel", None) is not None:
+            self.sim_panel.release_buttons()
+        super().changeEvent(event)
+
     def closeEvent(self, event) -> None:  # noqa: N802 (Qt naming)
         """Stop polling and release the backend (removes the HAL component)."""
         self.timer.stop()
