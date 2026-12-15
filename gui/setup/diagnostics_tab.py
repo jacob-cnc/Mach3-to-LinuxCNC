@@ -151,13 +151,14 @@ class DiagnosticsTab(QWidget):
         older reading. Disconnected: everything clears. Stale link: the last
         readings stay visible but each is labelled stale.
         """
-        stale = s.connected and s.freshness is not Freshness.FRESH
-        self._update_hal(s.hal_pins if s.connected else (), stale=stale,
+        have_data = s.connected and s.freshness is not Freshness.MISSING
+        stale = have_data and s.freshness is Freshness.STALE
+        self._update_hal(s.hal_pins if have_data else (), stale=stale,
                          connected=s.connected, mode=s.mode)
         for m in s.messages:
             self.add_controller_message(m)
         rows: dict = {}
-        if s.connected:
+        if have_data:
             for sid, st in s.statuses.items():
                 rows[sid] = ("", st.describe())
             for sid, pr in s.probes.items():
@@ -194,6 +195,8 @@ class DiagnosticsTab(QWidget):
         if not s.connected:
             self.link_note.setText("Not connected: no readings. Rows read '--' until "
                                    "the next connected snapshot.")
+        elif not have_data:
+            self.link_note.setText("Machine data missing. No readings available.")
         elif stale:
             self.link_note.setText(f"Machine data {s.freshness.value}: readings shown are "
                                    "the last received and may be out of date.")
