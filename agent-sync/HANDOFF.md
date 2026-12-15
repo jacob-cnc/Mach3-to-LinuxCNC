@@ -1,5 +1,10 @@
 # Handoff notes
 
+### 2026-12-15 - P4.5 terminal allocation checks
+
+- [Register checker](../tools/check_issue_a.py) now reserves both A1 pair legs, checks the 18 input/common assignments across TB6 and TB5, and rejects repeated A3 header contacts even when the panel BOM and E07 agree on the same mistake. Review F passes without pin changes.
+- Windows offline suite passed 14 tests. New mutations cover a collision on an unused leg, a collapsed pair, two incorrect shared commons and a duplicate MPG pin. QET and legend checks passed. No SIM or physical verification. P4.5 still needs profile, stale-data and unavailable-machine checks.
+
 ### 2026-12-15 - Power distribution review F
 
 - [Power map](../docs/hardware/schematics/power.md) and native E00–E02B allocate a filtered 120 V inlet, separate PE, three supply footprints and 90 bus landings. PS1 dedicates one pair to the 7I95T. PS2 uses the four-output-terminal HDR-60-24 as a placeholder. No change to software I/O or manual pumps.

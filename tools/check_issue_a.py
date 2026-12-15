@@ -42,6 +42,20 @@ def check(register, schedule, panel):
     for key in sorted((paths.keys() - {"S03"}) ^ required):
         errors.append("unexpected or missing path " + key)
 
+    # Cross-document agreement alone misses the same collision in two files.
+    # Reserve both differential legs, including the presently unused leg.
+    owners = {}
+
+    def reserve(pin, key):
+        prior = owners.setdefault(pin, key)
+        if prior != key:
+            errors.append(f"duplicate terminal {pin} for {prior} and {key}")
+
+    for key, path in paths.items():
+        if key.startswith("P"):
+            for header, terminal in re.findall(r"A3\s+(P[12])\.(\d+)\b", path):
+                reserve(f"A3 {header}.{int(terminal)}", key)
+
     for key, value in resources.items():
         if key.startswith("P"):
             continue
@@ -50,6 +64,19 @@ def check(register, schedule, panel):
             errors.append("missing terminal " + key)
             continue
         block, first, second = match.groups()
+        for pin in (first, second):
+            if pin is not None:
+                reserve(f"A1 {block}.{int(pin)}", key)
+        if key.startswith(("M", "S", "O")) and (second is None or int(second) != int(first) + 1):
+            errors.append("missing or nonadjacent pair " + key)
+        if key.startswith("I"):
+            # TB6 inputs 0-15 and TB5 inputs 16-17 use groups of 2 + COM.
+            index = int(key[1:])
+            bank = "TB6" if index < 16 else "TB5"
+            base = 3 * ((index % 16) // 2)
+            expected_input = f"IN{index} {bank}.{base + 1 + index % 2} COM {base + 3}"
+            if value != expected_input:
+                errors.append("input or shared common mismatch " + key)
         # Review F uses the negative motion pin and positive spindle signal.
         if key == "O00":
             for suffix, pin in [("a", second), ("b", first)]:

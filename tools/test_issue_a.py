@@ -22,3 +22,22 @@ class IssueATest(unittest.TestCase):
                 self.assertIn(old, data[index])
                 data[index] = data[index].replace(old, new, 1)
                 self.assertIn(key, "\n".join(check(*data)))
+
+    def test_unused_leg_conflicts_and_commons(self):
+        for old, new, problem in [
+            ("TB3.2/3", "TB3.2/4", "duplicate terminal A1 TB3.4"),
+            ("TB4.8/9", "TB4.8/8", "missing or nonadjacent pair S01"),
+            ("IN9 TB6.14 COM 15", "IN9 TB6.14 COM 12", "shared common mismatch I09"),
+            ("IN16 TB5.1 COM 3", "IN16 TB5.1 COM 6", "shared common mismatch I16"),
+        ]:
+            with self.subTest(problem=problem):
+                register, schedule, panel = documents()
+                self.assertIn(old, register)
+                self.assertIn(problem, "\n".join(check(register.replace(old, new, 1), schedule, panel)))
+
+    def test_matching_panel_documents_cannot_double_book_pin(self):
+        register, schedule, panel = documents()
+        schedule = schedule.replace("P2.16   ENC1A", "P2.14   ENC1A", 1)
+        panel = panel.replace("P2.16 / 17", "P2.14 / 17", 1)
+        self.assertEqual(check(register, schedule, panel),
+                         ["duplicate terminal A3 P2.14 for P00.1 and P01.1"])
