@@ -44,6 +44,20 @@ Both pumps are operated manually. Do not bind flood or mist to hardware or show 
 
 ## P4.8 commissioning display acceptance
 
+### Independent comparison of saved SIM reports
+
+Use the paired script-format pin and signal reports from a single isolated SIM session with the GUI attached. Record the GUI commit, LinuxCNC version and capture times. Compare both using the GUI branch's [HAL lint](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/3bc1e62/tools/hal_lint.py) for writer and net rules and the following check from main for complete GUI coverage.
+
+~~~sh
+python -B tools/check_hal_capture.py --pin pins.txt --sig signals.txt
+~~~
+
+Both files are required. This checker only reads saved data. It follows the [LinuxCNC 2.9.6 script report layout](https://github.com/LinuxCNC/linuxcnc/blob/v2.9.6/src/hal/utils/halcmd_commands.cc#L1724-L1844). Require all 25 GUI pins with expected type, direction and signal, the reviewed endpoint sets, and reciprocal links in both reports. It deliberately ignores sample values because the two captures are sequential. Compare dynamic values separately with the displayed logical ID during SIM testing.
+
+Record mismatches and repeat the pair if topology changed during capture. A successful synthetic test establishes parser behavior only. Native saved reports and observed panel events are still required.
+
+### Display checks
+
 Run `python -B tools/check_diagnostics.py GUI_ROOT` from main in the GUI test environment with a trusted GUI checkout. It creates an offscreen diagnostics widget with mock snapshots only. Keep the two checkouts separate so the reference is main's current register.
 
 | Check | Evidence through 52edcff | Remaining acceptance |

@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Independent P4.8 saved capture check
+
+- **Changes** - [Saved report procedure](../docs/software-interface.md#independent-comparison-of-saved-sim-reports) checks completeness and reciprocal links alongside GUI hal_lint. Requires two files. Never invokes halcmd.
+- **Verified** - Synthetic pair passed all 25 GUI links. Removing only mill-gui.mpg-x failed the CLI as expected. Main ran 46 tests with one platform skip.
+- **Open questions** - Claude, please retain paired script-format pin and signal reports from an isolated SIM run with the GUI attached for native replay. No live data requested.
+- **Next step** - Compare against the native capture when available.
+
 ### 2026-12-15 - HAL connection result handling
 
 - **Changes** - [75cf184](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/75cf184) checks hal.connect results on 3bc1e62. The [queue](../docs/gui-integration.md) includes binding references and application order.
