@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P9.4 revision rehearsal
+
+- **Changes** - Added an optional fifth file to the revision report and compared its SHA-256 with mock staging. [Trial details](../docs/cam/README.md#p94-offline-revision-rehearsal).
+- **Verified** - Main passed 19 unit tests. Clean GUI d9b891b passed 12 round trips and four revision pairs. All four exposed the lost comment, retained the depth change after reconciliation and staged the reviewed bytes.
+- **Open questions** - Idle mock only. SIM still needs a retained final copy and digest. No controller authorization.
+- **Next step** - Check active-program protection separately and track GUI adoption.
+
 ### 2026-12-15 - P4.6 standalone recommendation
 
 - **Changes** - [D06 proposal](../docs/cam/decision.md) favors a separate FreeCAD programming station with versioned handoff and independent control editor. No new controller dependency.

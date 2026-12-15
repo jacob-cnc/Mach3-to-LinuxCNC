@@ -14,6 +14,17 @@ class Revisions(unittest.TestCase):
         for path, data in zip(self.paths, self.data):
             path.write_bytes(data)
 
+    def test_reconciliation_preserves_review_requirement(self):
+        final = self.paths[0].with_name("final")
+        final.write_bytes(b"(operator)\n(C)\n")
+        report = review(*self.paths, reconciled=final)
+        self.assertTrue(report["review_required"])
+        self.assertIn("+(operator)", report["changes_from_regenerated"])
+        self.assertIn("+(C)", report["changes_from_edited"])
+        self.assertEqual(report["files"]["reconciled"]["name"], "final")
+        with self.assertRaises(ValueError):
+            review(*self.paths, reconciled=self.paths[-1])
+
     def test_independent_changes(self):
         result = review(*self.paths, job="plate")
         self.assertTrue(result["review_required"])

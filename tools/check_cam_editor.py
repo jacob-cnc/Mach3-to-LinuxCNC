@@ -1,9 +1,13 @@
 """P4.6 offline CAM editor round trip. Supply a trusted GUI source directory."""
 from pathlib import Path
+import hashlib
+import json
 import os
 import sys
 import tempfile
 import unittest
+
+from cam_review import review
 
 CAM = Path(__file__).resolve().parents[1] / "docs" / "cam"
 
@@ -17,6 +21,57 @@ class EditorReview(unittest.TestCase):
         for path in paths + pure:
             with self.subTest(path=path.name), tempfile.TemporaryDirectory() as tmp:
                 self.exercise(path, Path(tmp))
+
+    def test_regeneration(self):
+        root = CAM / "freecad"
+        hashes = json.loads((root / "generic.json").read_text())
+        paths = sorted((root / "generic").glob("*-v1-*.txt"))
+        self.assertEqual(len(paths), 4)
+        for old in paths:
+            with self.subTest(name=old.name), tempfile.TemporaryDirectory() as tmp:
+                new = old.with_name(old.name.replace("-v1-", "-v2-"))
+                for post in (old, new):
+                    self.assertEqual(hashlib.sha256(post.read_bytes()).hexdigest(),
+                                     hashes[post.name]["review_sha256"])
+                source = root / (new.stem.rsplit("-", 1)[0] + ".FCStd")
+                backend = MockBackend()
+                ed = EditTab(backend, UnitState())
+                try:
+                    edited = Path(tmp) / "operator.ngc"
+                    final = Path(tmp) / "reconciled.ngc"
+                    note = "(offline revision review)"
+                    for post, target in ((old, edited), (new, final)):
+                        self.assertTrue(ed.open_file(str(post)))
+                        ed.editor.insertPlainText(note + "\n")
+                        self.assertTrue(ed.save_to(str(target)))
+                    metric = new.stem.endswith("G21")
+                    result = review(source, old, edited, new, reconciled=final,
+                                    job=new.stem, units="mm" if metric else "inch",
+                                    origin="G54 top center", tools="T1,T2",
+                                    post="FreeCAD 26.3 generic")
+                    self.assertTrue(result["review_required"])
+                    self.assertIn("-" + note, result["replacing_edited"])
+                    self.assertEqual([x for x in result["changes_from_regenerated"]
+                                      if x.startswith(("+", "-"))][2:], ["+" + note])
+                    depth = "Z-3.809999" if metric else "Z-0.150000"
+                    for key in ("cam_changes", "changes_from_edited"):
+                        self.assertTrue(any(x.startswith("+G1 " + depth)
+                                            for x in result[key]))
+                    self.assertFalse(backend.command_log)
+                    self.assertTrue(ed.open_file(str(final)))
+                    ed.build_preview()
+                    self.assertTrue(ed.load_to_controller().ok)
+                    staged = Path(ed.gate.loaded.path)
+                    digest = result["files"]["reconciled"]["sha256"]
+                    self.assertEqual(hashlib.sha256(staged.read_bytes()).hexdigest(), digest)
+                    self.assertTrue(ed.open_file(str(old)))
+                    self.assertEqual(hashlib.sha256(staged.read_bytes()).hexdigest(), digest)
+                    self.assertEqual(ed.gate.loaded.path, str(staged))
+                    self.assertEqual(len(backend.command_log), 1)
+                finally:
+                    ed.close()
+                    ed.deleteLater()
+                    app.processEvents()
 
     def exercise(self, path, folder):
         backend = MockBackend()

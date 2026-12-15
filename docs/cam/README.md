@@ -38,6 +38,8 @@ From the repository root, supply four separate files in order. Use the versioned
 python tools/cam_review.py plate-v2.FCStd raw.ngc edited.ngc regenerated.ngc --job plate-v2 --units inch --origin "G54 top center" --tools "T1,T2" --post "example v1"
 ~~~
 
+After reconciliation, repeat with `--reconciled final.ngc` pointing at a fifth, separate file. Compare changes_from_regenerated for retained operator edits and changes_from_edited for the intended CAM revision. Compare files.reconciled.sha256 with the staged bytes before interpreting any SIM evidence. Providing this copy leaves the original review flag and exit semantics intact.
+
 Save the JSON output alongside the revisions. Review operator_edits first, then cam_changes. In replacing_edited, minus lines would be removed and plus lines introduced by taking the new post. Reconcile each change in a separate copy. The report includes SHA-256 digests and operator-supplied metadata. Exit 1 flags any byte difference between edited and regenerated files, including line endings that the text comparison normalizes. Exit 0 means those two files match exactly. Exit 2 indicates invalid input. Posts must be UTF-8. This tool neither verifies metadata nor evaluates motion. A matching result confers no approval.
 
 ## Windows importer trials, 2026-12-15
@@ -136,3 +138,9 @@ On Windows, all eight FreeCAD and four controlled PureCutCNC samples passed the 
 Each sample produced preview geometry. Changing display units left text intact. Editing a comment invalidated preview, undo restored the text without reviving approval, and redo survived Save As and reload. The original stayed byte-identical. Only explicit load issued a mock command. An external change to the copy blocked a second load.
 
 This tests the shared control editor offline. Native CAM editing, programming-station deployment, owner acceptance of the companion workflow and controller behavior remain separate checks.
+
+## P9.4 offline revision rehearsal
+
+On a clean export of d9b891b, the companion trial above also exercised all four FreeCAD v1 to v2 pairs (two source units by two output units). The test checked both posted files against generic.json, saved a comment edit on v1 and reproduced that edit in a separate v2 copy. The review caught removal of the comment on direct replacement. The final text differed from v2 by just that comment and retained the revised pocket depth. The source digest covers the v2 CAD model. The job builder and post configuration are separate inputs.
+
+All four explicitly loaded mock snapshots matched the final SHA-256. Opening v1 again issued no new command and left the staged path and bytes intact. This tests file selection while idle. The final copies are temporary, with platform-dependent line endings. For a SIM run, retain the actual final file and report together and check that exact digest. Active-cycle protection and physical acceptance remain separate.

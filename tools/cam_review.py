@@ -6,8 +6,10 @@ import json
 from pathlib import Path
 
 
-def review(source, original, edited, regenerated, **metadata):
+def review(source, original, edited, regenerated, *, reconciled=None, **metadata):
     paths = dict(source=source, original=original, edited=edited, regenerated=regenerated)
+    if reconciled is not None:
+        paths['reconciled'] = reconciled
     if any(not str(v).strip() for v in metadata.values()):
         raise ValueError("Empty job metadata")
     seen = set()
@@ -31,17 +33,23 @@ def review(source, original, edited, regenerated, **metadata):
     def delta(a, b):
         return list(difflib.unified_diff(lines[a], lines[b], a, b, lineterm=""))
 
-    return dict(job=metadata, files=files,
+    report = dict(job=metadata, files=files,
                 review_required=files["edited"]["sha256"] != files["regenerated"]["sha256"],
                 operator_edits=delta("original", "edited"),
                 cam_changes=delta("original", "regenerated"),
                 replacing_edited=delta("edited", "regenerated"))
+
+    if reconciled is not None:
+        report["changes_from_regenerated"] = delta("regenerated", "reconciled")
+        report["changes_from_edited"] = delta("edited", "reconciled")
+    return report
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("source", "original", "edited", "regenerated"):
         parser.add_argument(key, type=Path)
+    parser.add_argument("--reconciled", type=Path, help="Separate proposed final copy")
     for key in ("job", "origin", "tools", "post"):
         parser.add_argument("--" + key, required=True)
     parser.add_argument("--units", choices=("inch", "mm"), required=True)
