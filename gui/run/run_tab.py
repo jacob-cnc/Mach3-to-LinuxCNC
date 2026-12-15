@@ -438,6 +438,9 @@ class RunTab(QWidget):
             self._resume_ran = True
         elif resumed and not self._resume_ran:
             line = self.resume[0].line              # armed: show where it will pick up
+        blocked = link_block_reason(s)
+        if blocked:
+            line = None
         if line != self._line:
             self._show_line(line)
         if active and self._run_started is None:
@@ -446,22 +449,30 @@ class RunTab(QWidget):
             self._elapsed = s.timestamp - self._run_started
             if not active:
                 self._run_started = None
-        self.lbl_elapsed.setText(format_elapsed(self._elapsed) if self._elapsed else "-")
-        text, level = STATE_CHIPS.get(state, (state.value, "idle"))
-        if not s.connected:
-            text, level = f"No link: {s.fault_reason or 'not connected'}", "error"
-        self.chip_state.set(text, level)
-        self.lbl_line.setText(f"{line} of {self._line_count}" if line else
-                              (f"- of {self._line_count}" if self._line_count else "-"))
         self._snap = s
         self._refresh_units()
-        p = s.panel
-        def pct(ch):
-            return f"{ch.applied * 100:.0f}%" if ch.applied is not None else "--"
-        self.lbl_ovr.setText(f"{pct(p.feed)} / {pct(p.spindle)} / {pct(p.rapid)}")
-        self.lbl_rpm.setText("--" if link_block_reason(s) else f"{s.spindle_rpm_cmd:.0f} rpm cmd")
-        self.lbl_coolant.setText(coolant_text(s))
-        self.btn_single.setChecked(s.single_block)
+        self.chip_resume.setVisible(not blocked)
+        if blocked:
+            reason = blocked if s.connected else f"No link: {s.fault_reason or blocked}"
+            self.chip_state.set(reason, "error")
+            for label in (self.lbl_elapsed, self.lbl_line, self.lbl_ovr, self.lbl_rpm):
+                label.setText("--")
+            self.lbl_coolant.setText("Request unavailable (pumps are manual)")
+        else:
+            self.lbl_elapsed.setText(format_elapsed(self._elapsed) if self._elapsed else "-")
+            self.chip_state.set(*STATE_CHIPS.get(state, (state.value, "idle")))
+            self.lbl_line.setText(f"{line} of {self._line_count}" if line else
+                                  (f"- of {self._line_count}" if self._line_count else "-"))
+            p = s.panel
+
+            def pct(ch):
+                return f"{ch.applied * 100:.0f}%" if ch.applied is not None else "--"
+
+            self.lbl_ovr.setText(f"{pct(p.feed)} / {pct(p.spindle)} / {pct(p.rapid)}")
+            self.lbl_rpm.setText(f"{s.spindle_rpm_cmd:.0f} rpm cmd")
+            self.lbl_coolant.setText(coolant_text(s))
+        self.btn_single.setEnabled(not blocked)
+        self.btn_single.setChecked(not blocked and s.single_block)
         self.btn_abort.setEnabled(s.connected)
         self.btn_run_from.setEnabled(self._resume_available(s))
         self.btn_cancel_resume.setEnabled(self._can_cancel(s))
@@ -473,7 +484,7 @@ class RunTab(QWidget):
         self.btn_check.setVisible(self.gate.enforced)
         self.btn_check.setEnabled(not self.gate.checking
                                   and not self.gate.check_block_reason(s))
-        self.preview.set_tool(tuple(a.work_in for a in s.axes) if s.connected and s.axes
+        self.preview.set_tool(tuple(a.work_in for a in s.axes) if not blocked and s.axes
                               else None)
         self._state = state
 
@@ -481,4 +492,4 @@ class RunTab(QWidget):
         s = getattr(self, "_snap", None)
         if s is None:
             return
-        self.lbl_feed.setText(self.units.feed(s.current_feed_in_min))
+        self.lbl_feed.setText("--" if link_block_reason(s) else self.units.feed(s.current_feed_in_min))
