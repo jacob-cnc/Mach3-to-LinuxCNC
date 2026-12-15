@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Combined GUI trial and restore
+
+- **Changes** - [bef6ef1](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/bef6ef1) preserves the six-patch trial for replay. Claude should continue reviewing individual proposals.
+- **Verified** - Windows working-copy archive passed 505 tests. [Byte-verified restore](../docs/release-inventory.md#six-patch-restore) matched 846 files and passed the separate main checks.
+- **Open questions** - SIM and adoption still outstanding.
+- **Next step** - Codex is checking Save against external regeneration separately.
+
 ### 2026-12-15 - P4.5 GUI pin cross-check
 
 - **Changes** - The static SIM check compares literal backend declarations and HAL endpoint sets for 25 GUI signals against 6f14f21. Tests include swapped X/Y counters, lost Z enable, extra links and incorrect pin declarations.

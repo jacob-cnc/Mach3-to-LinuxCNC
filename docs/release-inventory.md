@@ -18,6 +18,12 @@ Get-FileHash "$out/inventory.json"
 
 Two runs against these commits returned the same inventory SHA-256, `6b73524df6d9c5a16842826a1c25879682c86292adcdf56352cbb58b9146f3b3`. Main contained 404 files and GUI 390. The verifier compared names, sizes and SHA-256 of uncompressed file bytes. Git modes are recorded. Extraction permissions, empty directories, executable behavior and dependency availability are outside this check. Omitting both archives leaves archive_bytes_verified false. Output must be a new file. On any error, discard incomplete output and repeat in a new directory.
 
+## Six-patch restore
+
+Repeat the inventory commands with main d55febb124279b07631e4b043a26de2a04849838 and GUI bef6ef13295358fa7387a1634b8ce92703a66679. The inventory SHA-256 was `1de9ed3d61ef1288fe2ebf4af50fe484d7e0d7c21173633724f1d6c2c882c905`. A default Windows archive failed the PROJECT_PLAN.md size check. With core.autocrlf=false both archives passed. After extraction, check_restore.py verified all 441 main and 405 GUI files before tests.
+
+Using the existing isolated Windows mock environment, main passed 43 tests with one platform skip. The restored pair passed static SIM checks, four diagnostics, three display, one interruption, five arc and three editor tests. These results cover a source restore using an existing interpreter. Target installation and owner approval remain outstanding.
+
 ## Evidence index
 
 | Item | Evidence to retain | Acceptance boundary |

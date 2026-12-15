@@ -32,3 +32,9 @@ Each row reports a separate Windows offline run. The first two suites overlap. T
 | [5b00278](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/5b00278) | Stale commands and HAL values, lost link, missing pin list and recovery | 17 passed across test_pin_freshness, test_diagnostics_tab and test_tools_offsets_tabs |
 
 All six pending deltas apply together to 6f14f21 (tree e912d66a367867e8875b184c71928933bba8c278). The pin test injects snapshots for both mode labels without connecting to either backend. Repeat with SIM and compare against halshow.
+
+## Six-patch integration trial
+
+[Review snapshot bef6ef1](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/bef6ef1) preserves the combined e912d66a tree for replay. The Windows working-copy archive passed 505 tests in 429.32 seconds under tests/logic, tests/backend and tests/gui. Use the six individual commits for adoption. This combined branch exists to reproduce the trial.
+
+The default Windows archive converted line endings. See the [byte-verified restore](release-inventory.md#six-patch-restore) for the separate archive check. Neither trial connects to LinuxCNC.
