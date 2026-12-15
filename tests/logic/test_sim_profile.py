@@ -55,8 +55,13 @@ def test_profile_marker_says_sim():
 
 def test_referenced_files_exist_inside_the_sim_profile():
     ini = _ini()
-    for section, key in [("RS274NGC", "PARAMETER_FILE"), ("EMCIO", "TOOL_TABLE")]:
-        assert _inside_sim(_one(ini, section, key)).is_file(), key
+    assert _inside_sim(_one(ini, "EMCIO", "TOOL_TABLE")).is_file()
+    # sim.var is ignored runtime state. Never require a prior SIM session.
+    name = _one(ini, "RS274NGC", "PARAMETER_FILE")
+    assert name == "sim.var"
+    state = _inside_sim(name)
+    assert not (SIM / name).is_symlink()
+    assert not state.exists() or state.is_file()
     for sub in _one(ini, "RS274NGC", "SUBROUTINE_PATH").split(":"):
         assert _inside_sim(sub).is_dir(), sub
     files = _hal_files(ini)
@@ -98,5 +103,6 @@ def test_no_stray_backup_files_are_tracked():
                              capture_output=True, check=True).stdout.split()
     except (OSError, subprocess.CalledProcessError):
         return              # not a git checkout (e.g. a source bundle)
+    assert "config/sim/sim.var" not in out
     stray = [f for f in out if re.search(r"(\.bak|\.orig|~|\.swp)$", f)]
     assert not stray, stray
