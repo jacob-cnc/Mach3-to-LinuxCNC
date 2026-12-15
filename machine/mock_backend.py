@@ -798,8 +798,9 @@ class MockBackend(MachineBackend):
 
     def probe_cycle(self, kind: str, settings=None) -> CommandResult:
         from dataclasses import replace as _replace
-        from machine.probing import (BORE, TOOL_KINDS, Cycle, ProbeSettings, cycle_for,
-                                     probe_block_reason, select_for)
+        from machine.probing import (BORE, OUTSIDE_KINDS, TOOL_KINDS, Cycle, ProbeSettings,
+                                     cycle_for, outside_search, probe_block_reason,
+                                     select_for)
         settings = settings or ProbeSettings()
         live = self._live()
         cfg = self.probe_config()
@@ -820,6 +821,12 @@ class MockBackend(MachineBackend):
                         ("probe", "y_minus"),
                         ("move", 1, lambda c: (c["y_plus"] + c["y_minus"]) / 2)]},
                     settings=_replace(settings, retract_in=settings.latch_in))
+            elif kind in OUTSIDE_KINDS:
+                run.update(cycle=cycle_for("x_plus"), phase="bore_move",
+                           bore=self._outside_plan(kind, settings, cfg),
+                           settings=_replace(settings,
+                                             search_in=outside_search(kind, settings),
+                                             retract_in=settings.latch_in))
             elif kind in TOOL_KINDS:
                 # Like o<mill_probe_tool>: top of Z, over the setter, search down.
                 run.update(cycle=Cycle("tool", "Tool length", 2, -1), device="I13",
@@ -840,6 +847,41 @@ class MockBackend(MachineBackend):
             self._probe_run["id"] = r.request_id
         return r
 
+    def _outside_plan(self, kind: str, settings, cfg) -> dict:
+        """Steps as o<mill_probe_boss> / o<mill_probe_corner> run them (machine)."""
+        from machine.probing import BOSS
+        o, off = settings.outside, self._offset
+        tip = self._tools.get(self._tool)
+        tip_d = tip.diameter_in if tip else 0.0
+        x0, y0 = self._axes[0].pos, self._axes[1].pos
+        clear, depth = o.clear_z_in + off[2], o.probe_z_in + off[2]
+        steps = [("guard", clear) if self._axes[2].pos > clear else
+                 ("move", 2, lambda c: clear)]
+
+        def side(key, fx, fy):
+            return [("move", 0, fx), ("move", 1, fy), ("guard", depth), ("probe", key),
+                    ("release",), ("move", 2, lambda c: clear)]
+        if kind == BOSS:
+            reach = o.size_in / 2 + tip_d / 2 + o.margin_in
+            cx = lambda c: (c["x_minus"] + c["x_plus"]) / 2          # noqa: E731
+            cy = lambda c: (c["y_minus"] + c["y_plus"]) / 2          # noqa: E731
+            steps += side("x_minus", lambda c: x0 + reach, lambda c: y0)
+            steps += side("x_plus", lambda c: x0 - reach, lambda c: y0)
+            steps += side("y_minus", cx, lambda c: y0 + reach)
+            steps += side("y_plus", cx, lambda c: y0 - reach)
+            steps += [("move", 0, cx), ("move", 1, cy)]
+            keys = ("x_minus", "x_plus", "y_minus", "y_plus")
+        else:
+            dx, dy = o.dirs
+            kx = "x_plus" if dx > 0 else "x_minus"
+            ky = "y_plus" if dy > 0 else "y_minus"
+            steps += side(kx, lambda c: x0, lambda c: y0 + dy * o.size_in)
+            steps += side(ky, lambda c: x0 + dx * o.size_in, lambda c: y0)
+            steps += [("move", 0, lambda c: x0), ("move", 1, lambda c: y0)]
+            keys = (kx, ky)
+        return {"contacts": {}, "steps": steps,
+                "result": lambda c: tuple(c[k] - off[0 if k[0] == "x" else 1] for k in keys)}
+
     def _probe_begin_search(self) -> None:
         run = self._probe_run
         c = run["cycle"]
@@ -853,6 +895,8 @@ class MockBackend(MachineBackend):
 
     def _probe_vlimit(self, ax) -> Optional[float]:
         run = self._probe_run
+        if run is not None and run["phase"] == "guard" and ax is self._axes[2]:
+            return run["settings"].fast_in_min / 60.0      # guarded descent: G38.3 at fast
         if run is None or run["phase"] not in ("search", "slow") \
                 or ax is not self._axes[run["cycle"].axis]:
             return None
@@ -877,6 +921,15 @@ class MockBackend(MachineBackend):
         tool = run["device"] == "I13"
         if phase == "bore_move":
             if not any(a.moving for a in self._axes):
+                self._bore_next()
+            return
+        if phase == "guard":
+            if self._raw_contacts()[0]:
+                for a in self._axes:
+                    a.target, a.vel = a.pos, 0.0
+                self._probe_finish(False, "Probe: obstructed during the descent at the "
+                                   "approach point")
+            elif not any(a.moving for a in self._axes):
                 self._bore_next()
             return
         if phase == "pre":
@@ -928,6 +981,15 @@ class MockBackend(MachineBackend):
         if step[0] == "probe":
             run["cycle"] = cycle_for(step[1])
             self._probe_begin_search()
+        elif step[0] == "guard":
+            self._axes[2].target = self._axes[2].clamp(step[1])
+            run["phase"] = "guard"
+        elif step[0] == "release":
+            if self._raw_contacts()[0]:
+                self._probe_finish(False, "Probe: still reads contact after backing away, "
+                                   "not lifting")
+            else:
+                self._bore_next()
         else:
             _, axis, target = step
             self._axes[axis].target = self._axes[axis].clamp(target(b["contacts"]))
@@ -949,8 +1011,9 @@ class MockBackend(MachineBackend):
         if bore_done:
             c = run["bore"]["contacts"]
             o = self._offset
-            contacts = (c["x_plus"] - o[0], c["x_minus"] - o[0],
-                        c["y_plus"] - o[1], c["y_minus"] - o[1])
+            contacts = run["bore"]["result"](c) if "result" in run["bore"] else (
+                c["x_plus"] - o[0], c["x_minus"] - o[0], c["y_plus"] - o[1],
+                c["y_minus"] - o[1])
             pos = tuple(a.pos for a in self._axes[:3])
             self._probe_result = ProbeResult(run["id"], True, pos, "", contacts)
             return

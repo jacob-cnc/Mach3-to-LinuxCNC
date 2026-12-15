@@ -1,0 +1,27 @@
+(Mill GUI boss centre from outside. SIM profile.)
+(  o<mill_probe_boss> call [reach] [search] [fast] [slow] [backoff] [probe Z] [clearance Z])
+(Start roughly over the centre. Reach = rough size / 2 + tip radius + margin.)
+(Sides +X, -X, then +Y, -Y at the X centre, each through o<mill_probe_side>. Ends)
+(over the centre at the clearance Z and reports the four tip-centre contacts in)
+(WORK coordinates and current units as one DEBUG line that the GUI reads.)
+o<mill_probe_boss> sub
+  M70
+  G90
+  #<x0> = #5420
+  #<y0> = #5421
+  o<mill_probe_lift> call [#7] [#3]
+  o<mill_probe_side> call [0] [-1] [#<x0> + #1] [#<y0>] [#6] [#7] [#2] [#3] [#4] [#5]
+  #<xp> = #5061
+  o<mill_probe_side> call [0] [1] [#<x0> - #1] [#<y0>] [#6] [#7] [#2] [#3] [#4] [#5]
+  #<xm> = #5061
+  #<cx> = [[#<xp> + #<xm>] / 2]
+  o<mill_probe_side> call [1] [-1] [#<cx>] [#<y0> + #1] [#6] [#7] [#2] [#3] [#4] [#5]
+  #<yp> = #5062
+  o<mill_probe_side> call [1] [1] [#<cx>] [#<y0> - #1] [#6] [#7] [#2] [#3] [#4] [#5]
+  #<ym> = #5062
+  #<cy> = [[#<yp> + #<ym>] / 2]
+  G0 X#<cx> Y#<cy>
+  (DEBUG, mill_probe_boss #<xp> #<xm> #<yp> #<ym>)
+  M72
+o<mill_probe_boss> endsub
+M2

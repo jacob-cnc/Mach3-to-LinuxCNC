@@ -1431,3 +1431,89 @@ def test_40_probe_calibration_on_a_ring_and_a_plane(backend):
         mdi_wait(backend, "G53 G0 Z0")
         poll_for(backend, 15, lambda s: s.at_rest)
         _change_to(backend, 1)
+
+
+def _block(xmin, xmax, ymin, ymax, top):
+    for pin, v in (("sim-block-x.min", xmin), ("sim-block-x.max", xmax),
+                   ("sim-block-y.min", ymin), ("sim-block-y.max", ymax),
+                   ("sim-work-surface.in1", top)):
+        halcmd("setp", pin, str(v))
+
+
+@pytest.mark.parametrize("units", ["G20", "G21"])
+def test_41_boss_and_corner_from_outside_under_the_clearance_rules(backend, units):
+    """Codex boss/corner rules in LinuxCNC: guarded descent at each planned
+    approach point, back away and M66-verified release before lifting, every
+    traverse at the clearance Z. HAL block = part grown by the tip radius
+    (0.2): a 2.0 boss at (5.0, 4.3), top at gauge Z -1.0. T99 2.5 long, G54
+    zero: tip work Z = gauge - 2.5. Clearance -3.0, probing -3.8 (tip)."""
+    from machine.interface import ToolEntry
+    from machine.probing import (BOSS, CORNER, Outside, ProbeSettings, corner_point,
+                                 fit_boss)
+    ensure_on_and_homed(backend)
+    poll_for(backend, 10, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
+    ok(backend.set_tool(ToolEntry(99, 2.5, 0.2, "work probe")))
+    poll_for(backend, 2, lambda s: any(t.number == 99 for t in s.tools))
+    _change_to(backend, 99)
+    mdi_wait(backend, "G20")
+    mdi_wait(backend, "G10 L2 P1 X0 Y0 Z0")
+    mdi_wait(backend, "G54")
+    mdi_wait(backend, "G53 G0 Z-0.2")
+    mdi_wait(backend, "G53 G0 X5.1 Y4.2")
+    poll_for(backend, 30, lambda s: s.at_rest)
+    mdi_wait(backend, units)
+    poll_for(backend, 1)
+    try:
+        _block(3.9, 6.1, 3.2, 5.4, -1.0)
+        poll_for(backend, 0.5)
+        r = backend.probe_cycle(BOSS, ProbeSettings(outside=Outside(2.0, 0.25, -3.8, -3.0)))
+        ok(r)
+        s = _probe_settle(backend, 200)
+        res = s.probe_result
+        assert res.request_id == r.request_id and res.ok, res
+        fit = fit_boss(res.contacts, 0.2)
+        assert fit.centre_work == (pytest.approx(5.0, abs=3e-4), pytest.approx(4.3, abs=3e-4))
+        assert fit.diameter_x == pytest.approx(2.0, abs=3e-4)
+        assert fit.diameter_y == pytest.approx(2.0, abs=3e-4)
+        assert [a.machine_in for a in s.axes] == pytest.approx([5.0, 4.3, -0.5], abs=3e-4)
+        assert s.offsets.wcs[0] == pytest.approx((0.0, 0.0, 0.0))     # nothing written
+        # corner: front-left of a part from X 3, Y 2
+        mdi_wait(backend, "G20")
+        mdi_wait(backend, "G53 G0 X2.5 Y1.5")
+        poll_for(backend, 30, lambda s: s.at_rest)
+        mdi_wait(backend, units)
+        _block(2.9, 9.0, 1.9, 9.0, -1.0)
+        poll_for(backend, 0.5)
+        r = backend.probe_cycle(CORNER, ProbeSettings(outside=Outside(0.5, 0.25, -3.8, -3.0,
+                                                                      (1, 1))))
+        ok(r)
+        s = _probe_settle(backend, 200)
+        assert s.probe_result.ok, s.probe_result
+        assert corner_point(s.probe_result.contacts, (1, 1), 0.2) == \
+            (pytest.approx(3.0, abs=3e-4), pytest.approx(2.0, abs=3e-4))
+        assert [a.machine_in for a in s.axes] == pytest.approx([2.5, 1.5, -0.5], abs=3e-4)
+        # obstructed: the boss is bigger than entered; the descent stops on it
+        mdi_wait(backend, "G20")
+        mdi_wait(backend, "G53 G0 X5.0 Y4.3")
+        poll_for(backend, 30, lambda s: s.at_rest)
+        mdi_wait(backend, units)
+        _block(3.7, 6.3, 3.0, 5.6, -1.0)
+        poll_for(backend, 0.5)
+        r = backend.probe_cycle(BOSS, ProbeSettings(outside=Outside(2.0, 0.1, -3.8, -3.0)))
+        ok(r)
+        s = _probe_settle(backend, 200)
+        assert not s.probe_result.ok and "obstructed" in s.probe_result.error.lower(), \
+            s.probe_result
+        assert s.axes[0].machine_in == pytest.approx(6.2, abs=3e-4)
+        assert s.axes[2].machine_in == pytest.approx(-1.0, abs=0.01)    # on top, not lifted
+        assert gets("probe-select") == "0"
+    finally:
+        _block(-100, 100, -100, 100, -100)
+        if backend.poll().probe_busy:
+            backend.abort()
+            _probe_settle(backend)
+        mdi_wait(backend, "G20")
+        mdi_wait(backend, "G90")
+        mdi_wait(backend, "G53 G0 Z0")
+        poll_for(backend, 15, lambda s: s.at_rest)
+        _change_to(backend, 1)

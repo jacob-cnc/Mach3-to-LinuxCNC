@@ -51,6 +51,9 @@ class ProbeSettings:
         "retract_in": (0.02, 1.0),
     }
 
+    # Boss and corner cycles only (Codex clearance rules); None otherwise.
+    outside: Optional["Outside"] = None
+
     def problem(self) -> str:
         for name, (lo, hi) in self.LIMITS.items():
             v = getattr(self, name)
@@ -167,6 +170,8 @@ def probe_block_reason(s: MachineSnapshot, mode: OperatingMode, cfg: ProbeConfig
         return calibrate_block_reason(s, mode, cfg, settings, limits)
     if kind == BORE:
         return bore_block_reason(s, mode, cfg, settings, limits)
+    if kind in OUTSIDE_KINDS:
+        return outside_block_reason(s, mode, cfg, settings, limits, kind)
     c = cycle_for(kind)
     if c is None:
         return f"unknown probe cycle {kind!r}"
@@ -488,3 +493,160 @@ def probe_length_from_plane(trip_machine_z: float, plane_work_z: float, g5x_z: f
     reads ``plane_work_z`` in the active system: the tip was at machine
     plane_work_z + G5x Z + G92 Z when the gauge line was at the trip."""
     return trip_machine_z - (plane_work_z + g5x_z + g92_z)
+
+
+
+# -- boss and corner, from outside (Codex clearance rules, 2026-12-15) ----------
+# Every traverse happens with the tip at an explicit clearance Z (work, tip),
+# every descent to the probing depth is a guarded G38.3 at a planned approach
+# point, each side backs away and must read released before lifting, and the
+# whole bounded path is checked against travel before any motion. A fault
+# stops where it is: no automatic recovery moves.
+BOSS, CORNER = "boss", "corner"
+OUTSIDE_KINDS = (BOSS, CORNER)
+OUTSIDE_SUBROUTINE = {BOSS: "mill_probe_boss", CORNER: "mill_probe_corner"}
+MARGIN_RANGE_IN = (0.05, 1.0)
+CORNERS = {                       # label: direction toward the part in X, Y
+    "front left": (1, 1), "front right": (-1, 1),
+    "back left": (1, -1), "back right": (-1, -1),
+}
+
+
+@dataclass(frozen=True)
+class Outside:
+    size_in: float          # boss: rough diameter or width; corner: inset along each face
+    margin_in: float        # boss: clear distance outside the feature at each approach
+    probe_z_in: float       # tip Z (active work system) for the side contacts
+    clear_z_in: float       # tip Z (active work system) for every traverse
+    dirs: tuple = (1, 1)    # corner: direction toward the part in X and Y
+
+    def problem(self, kind: str) -> str:
+        vals = (self.size_in, self.margin_in, self.probe_z_in, self.clear_z_in)
+        if not all(isinstance(v, (int, float)) and math.isfinite(v) for v in vals):
+            return "boss/corner geometry is missing"
+        if self.size_in <= 0:
+            return ("enter the boss's rough size" if kind == BOSS else
+                    "enter how far along each face to probe")
+        lo, hi = MARGIN_RANGE_IN
+        if kind == BOSS and not lo <= self.margin_in <= hi:
+            return f"approach margin must be {lo:g} to {hi:g} in"
+        if self.clear_z_in <= self.probe_z_in:
+            return "clearance Z must be above the probing Z"
+        if kind == CORNER and self.dirs not in CORNERS.values():
+            return "pick which corner"
+        return ""
+
+
+def outside_search(kind: str, settings: ProbeSettings) -> float:
+    o = settings.outside
+    return 2 * o.margin_in if kind == BOSS else settings.search_in
+
+
+def outside_points(kind: str, start_xy: tuple, settings: ProbeSettings,
+                   tip_d: float) -> list:
+    """Every tip-centre XY (work) the cycle may reach: approach points and the
+    far end of each search. Boss Y sides use the X centre, bounded by start
+    +/- margin."""
+    o = settings.outside
+    x0, y0 = start_xy
+    if kind == BOSS:
+        reach = o.size_in / 2 + tip_d / 2 + o.margin_in
+        far = reach - 2 * o.margin_in
+        m = o.margin_in
+        pts = []
+        for sx in (1, -1):
+            pts += [(x0 + sx * reach, y0), (x0 + sx * far, y0)]
+        for cx in (x0 - m, x0 + m):
+            for sy in (1, -1):
+                pts += [(cx, y0 + sy * reach), (cx, y0 + sy * far)]
+        return pts
+    dx, dy = o.dirs
+    s = settings.search_in
+    return [(x0, y0), (x0, y0 + dy * o.size_in), (x0 + dx * s, y0 + dy * o.size_in),
+            (x0 + dx * o.size_in, y0), (x0 + dx * o.size_in, y0 + dy * s)]
+
+
+def outside_block_reason(s: MachineSnapshot, mode: OperatingMode, cfg: ProbeConfig,
+                         settings: ProbeSettings, limits: Optional[tuple],
+                         kind: str) -> str:
+    # The common probe checks (device, T99, G43, tip size, settings) via one edge.
+    plain = replace(settings, outside=None)
+    why = probe_block_reason(s, mode, cfg, plain, None, "x_plus")
+    if why:
+        return why
+    o = settings.outside
+    if o is None:
+        return "boss/corner geometry is missing"
+    why = o.problem(kind)
+    if why:
+        return why
+    if s.spindle_dir != 0 or s.spindle_rpm_cmd > 0:
+        return "spindle is commanded on: stop it before probing"
+    if abs(s.offsets.rotation_deg) > 1e-9:
+        return "the work system is rotated (G10 R): boss and corner cycles assume none"
+    if kind == BOSS and 2 * o.margin_in <= settings.latch_in:
+        return "back-off must be shorter than twice the margin"
+    if not limits or len(limits) < 3:
+        return "travel limits unknown: the whole path cannot be checked"
+    off = [s.axes[i].machine_in - s.axes[i].work_in for i in range(3)]
+    tip_d = tip_diameter(s, cfg) or 0.0
+    start = (s.axes[0].work_in, s.axes[1].work_in)
+    for x, y in outside_points(kind, start, settings, tip_d):
+        for axis, v in ((0, x), (1, y)):
+            m = v + off[axis]
+            lo, hi = limits[axis]
+            if m < lo - 1e-9 or m > hi + 1e-9:
+                return (f"the path leaves {'XY'[axis]} travel ({m:.4f} in machine, limits "
+                        f"{lo:g} to {hi:g}): move the start or shrink the cycle")
+    zlo, zhi = limits[2]
+    for name, z in (("clearance", o.clear_z_in), ("probing", o.probe_z_in)):
+        m = z + off[2]
+        if m < zlo - 1e-9 or m > zhi + 1e-9:
+            return (f"the {name} Z is outside Z travel ({m:.4f} in machine, limits "
+                    f"{zlo:g} to {zhi:g})")
+    return ""
+
+
+def outside_call_line(kind: str, settings: ProbeSettings, program_units: str,
+                      tip_d: float) -> str:
+    k = 25.4 if program_units == "G21" else 1.0
+    o = settings.outside
+    lengths = lambda *v: " ".join(f"[{x * k:.4f}]" for x in v)   # noqa: E731
+    feeds = (outside_search(kind, settings), settings.fast_in_min, settings.slow_in_min,
+             settings.latch_in, o.probe_z_in, o.clear_z_in)
+    if kind == BOSS:
+        reach = o.size_in / 2 + tip_d / 2 + o.margin_in
+        return f"o<{OUTSIDE_SUBROUTINE[BOSS]}> call {lengths(reach, *feeds)}"
+    dx, dy = o.dirs
+    return (f"o<{OUTSIDE_SUBROUTINE[CORNER]}> call [{dx}] [{dy}] "
+            f"{lengths(o.size_in, *feeds)}")
+
+
+def parse_outside_message(text: str, program_units: str, kind: str) -> Optional[tuple]:
+    """Contacts from the boss (4) or corner (2) subroutine's DEBUG line, in inches."""
+    tag = OUTSIDE_SUBROUTINE[kind]
+    n = 4 if kind == BOSS else 2
+    if tag not in text:
+        return None
+    try:
+        vals = [float(v) for v in text.split(tag, 1)[1].split()[:n]]
+    except ValueError:
+        return None
+    if len(vals) != n or not all(math.isfinite(v) for v in vals):
+        return None
+    k = 1 / 25.4 if program_units == "G21" else 1.0
+    return tuple(v * k for v in vals)
+
+
+def fit_boss(contacts: tuple, tip_diameter_in: float) -> BoreFit:
+    """Centre and sizes from tip-centre contacts taken from the +X, -X, +Y and
+    -Y sides (moving inward). Outside: size = span - tip diameter."""
+    xp, xm, yp, ym = contacts
+    return BoreFit(((xp + xm) / 2, (yp + ym) / 2), xp - xm - tip_diameter_in,
+                   yp - ym - tip_diameter_in)
+
+
+def corner_point(contacts: tuple, dirs: tuple, tip_diameter_in: float) -> tuple:
+    """Corner (work X, Y): each tip-centre contact plus a radius toward the part."""
+    (xc, yc), (dx, dy), r = contacts, dirs, tip_diameter_in / 2
+    return xc + dx * r, yc + dy * r

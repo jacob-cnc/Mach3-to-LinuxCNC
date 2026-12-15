@@ -89,7 +89,9 @@ def ini_profile(ini_path: str) -> Optional[str]:
     return read_ini(ini_path).profile
 
 
-from machine.probing import BORE_TAG  # noqa: E402
+from machine.probing import BORE_TAG, OUTSIDE_SUBROUTINE  # noqa: E402
+
+DATA_TAGS = (BORE_TAG, *OUTSIDE_SUBROUTINE.values())   # cycle results, not for people
 
 PROBE_START_TIMEOUT_S = 3.0
 PROBE_MESSAGE_GRACE_S = 0.5
@@ -384,7 +386,7 @@ class LiveBackend(MachineBackend):
             probe_select=int(self._get("probe-select", 0) or 0),
             probe_result=self._probe_result,
             pending_start_request=self._start_request,
-            messages=tuple(m for m in msgs if BORE_TAG not in m),   # data, not for people
+            messages=tuple(m for m in msgs if not any(t in m for t in DATA_TAGS)),
             tools=self._tools(st), offsets=offsets, hal_pins=self._hal_pins(), active_wcs=WCS_NAMES[offsets.active_index],
         )
 
@@ -673,8 +675,9 @@ class LiveBackend(MachineBackend):
 
     def probe_cycle(self, kind: str, settings=None) -> CommandResult:
         from machine.probing import (  # noqa: PLC0415
-            BORE, SELECT_PINS, TOOL_KINDS, ProbeSettings, bore_call_line, call_line,
-            probe_block_reason, select_for, tool_call_line)
+            BORE, OUTSIDE_KINDS, SELECT_PINS, TOOL_KINDS, ProbeSettings, bore_call_line,
+            call_line, outside_call_line, probe_block_reason, select_for, tip_diameter,
+            tool_call_line)
         settings = settings or ProbeSettings()
         cfg = self.probe_config()
         block = manual_block_reason(self._snap) or probe_block_reason(
@@ -689,6 +692,9 @@ class LiveBackend(MachineBackend):
             line = tool_call_line(cfg, settings, units, z_top)
         elif kind == BORE:
             line = bore_call_line(settings, units)
+        elif kind in OUTSIDE_KINDS:
+            line = outside_call_line(kind, settings, units,
+                                     tip_diameter(self._snap, cfg) or 0.0)
         else:
             line = call_line(settings, units, kind)
 
@@ -752,8 +758,14 @@ class LiveBackend(MachineBackend):
             run["idle_at"] = run.get("idle_at") or now
             if now - run["idle_at"] < PROBE_MESSAGE_GRACE_S:
                 return True
-        from machine.probing import BORE, parse_bore_message  # noqa: PLC0415
+        from machine.probing import (  # noqa: PLC0415
+            BORE, OUTSIDE_KINDS, parse_bore_message, parse_outside_message)
         contacts = ()
+        if run["kind"] in OUTSIDE_KINDS:
+            found = [c for c in (parse_outside_message(m, run["units"], run["kind"])
+                                 for m in run["other"]) if c is not None]
+            contacts = found[-1] if found else ()
+            tripped = tripped and bool(contacts)
         if run["kind"] == BORE:
             # The bore result is the subroutine's DEBUG line, not one probe move.
             found = [c for c in (parse_bore_message(m, run["units"]) for m in run["other"])

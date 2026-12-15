@@ -1,0 +1,18 @@
+(Mill GUI: go to the clearance Z over the start point. SIM profile.)
+(  o<mill_probe_lift> call [clearance Z] [fast])
+(Up is a plain rapid. Down is a guarded G38.3 that stops on any contact.)
+o<mill_probe_lift> sub
+  M70
+  G90
+  o301 if [#5422 GT #1]
+    G38.3 Z#1 F#2
+    o302 if [#5070 EQ 1]
+      M72
+      (abort, Probe: contact while descending to the clearance Z)
+    o302 endif
+  o301 else
+    G0 Z#1
+  o301 endif
+  M72
+o<mill_probe_lift> endsub
+M2

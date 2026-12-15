@@ -11,7 +11,7 @@ stays available without any device.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Optional
 
 from PyQt5.QtCore import pyqtSignal
@@ -19,9 +19,12 @@ from PyQt5.QtWidgets import QComboBox, QGridLayout, QHBoxLayout, QVBoxLayout, QW
 
 from gui.components.widgets import Chip, LengthEntry, Section, big_button, caption, value_label
 from gui.unit_state import UnitState
-from machine.interface import CommandResult, MachineBackend, MachineSnapshot, ToolEntry
+from machine.interface import (
+    CommandResult, MachineBackend, MachineSnapshot, OperatingMode, ToolEntry,
+)
 from machine.probing import (
-    BORE, CYCLES, TOOL_SETTER, WORK_PROBE, BoreFit, ProbeSettings, cycle_for, fit_bore,
+    BORE, BOSS, CORNER, CORNERS, CYCLES, OUTSIDE_KINDS, TOOL_SETTER, WORK_PROBE, BoreFit,
+    Outside, ProbeSettings, corner_point, cycle_for, fit_bore, fit_boss,
     SETTER_CAL, measured_tool_length, proposed_setter_zero,
     probe_block_reason, proposed_work_offset, tip_diameter,
 )
@@ -344,9 +347,12 @@ class ProbingTab(QWidget):
         for c in CYCLES.values():
             self.cmb_cycle.addItem(c.label, c.key)
         self.cmb_cycle.addItem("Bore centre (inside: +/-X, then +/-Y)", BORE)
+        self.cmb_cycle.addItem("Boss centre (outside: +/-X, then +/-Y)", BOSS)
+        self.cmb_cycle.addItem("Corner (outside: one X face, one Y face)", CORNER)
         self.cmb_cycle.currentIndexChanged.connect(lambda _i: self._on_cycle_changed())
         row0.addWidget(self.cmb_cycle, 1)
         sec.body.addLayout(row0)
+        sec.body.addWidget(self._build_outside())
         row = QHBoxLayout()
         self.lbl_should = caption("Touched surface should read")
         row.addWidget(self.lbl_should)
@@ -370,6 +376,43 @@ class ProbingTab(QWidget):
         how.setWordWrap(True)
         sec.body.addWidget(how)
         return sec
+
+    def _build_outside(self) -> QWidget:
+        """Boss/corner geometry (Codex clearance rules): tip Z in the active system."""
+        w = QWidget()
+        g = QGridLayout(w)
+        g.setContentsMargins(0, 0, 0, 0)
+        self.lbl_size = caption("Boss size (rough)")
+        self.out_size = LengthEntry(self.units, 1.0)
+        self.out_margin = LengthEntry(self.units, 0.25)
+        self.out_probe_z = LengthEntry(self.units, -0.25)
+        self.out_clear_z = LengthEntry(self.units, 0.25)
+        self.cmb_corner = QComboBox()
+        for label, dirs in CORNERS.items():
+            self.cmb_corner.addItem(label, dirs)
+        self.lbl_margin = caption("Approach margin")
+        self.lbl_corner = caption("Corner")
+        cells = ((self.lbl_size, self.out_size, self.lbl_margin, self.out_margin),
+                 (caption("Probe at Z"), self.out_probe_z, caption("Clearance Z"),
+                  self.out_clear_z),
+                 (self.lbl_corner, self.cmb_corner, None, None))
+        for r, row in enumerate(cells):
+            for c, item in enumerate(row):
+                if item is not None:
+                    g.addWidget(item, r, c)
+        self.outside_box = w
+        return w
+
+    def outside(self) -> Outside:
+        for e in (self.out_size, self.out_margin, self.out_probe_z, self.out_clear_z):
+            e.resolve_before_unit_change()
+        return Outside(self.out_size.value_in(), self.out_margin.value_in(),
+                       self.out_probe_z.value_in(), self.out_clear_z.value_in(),
+                       self.cmb_corner.currentData())
+
+    def cycle_settings(self) -> ProbeSettings:
+        st = self.settings()
+        return replace(st, outside=self.outside()) if self.kind in OUTSIDE_KINDS else st
 
     def _build_result(self) -> Section:
         sec = Section("Result")
@@ -418,9 +461,23 @@ class ProbingTab(QWidget):
         self.cmb_cycle.setCurrentIndex(self.cmb_cycle.findData(kind))
 
     def _on_cycle_changed(self) -> None:
+        outside = self.kind in OUTSIDE_KINDS
+        self.outside_box.setVisible(outside)
+        boss = self.kind == BOSS
+        self.lbl_size.setText("Boss size (rough)" if boss else "Inset along each face")
+        for w in (self.lbl_margin, self.out_margin):
+            w.setVisible(boss)
+        for w in (self.lbl_corner, self.cmb_corner):
+            w.setVisible(self.kind == CORNER)
         if self.kind == BORE:
             self.lbl_should.setText("Bore centre should read (X and Y)")
             self.btn_probe.setText("Probe bore")
+        elif boss:
+            self.lbl_should.setText("Boss centre should read (X and Y)")
+            self.btn_probe.setText("Probe boss")
+        elif self.kind == CORNER:
+            self.lbl_should.setText("Corner should read (X and Y)")
+            self.btn_probe.setText("Probe corner")
         else:
             c = cycle_for(self.kind)
             feature = "surface" if c.axis == 2 else f"{c.letter} edge"
@@ -433,15 +490,19 @@ class ProbingTab(QWidget):
             return "no data"
         ini = self.backend.controller_files()
         limits = getattr(ini, "limits", ()) or None    # mock: checked on send
+        if limits is None and self.backend.mode is OperatingMode.OFFLINE:
+            from machine import constants as C  # noqa: PLC0415
+            limits = C.TRAVEL_IN                        # the mock's own travel
         return probe_block_reason(s, self.backend.mode, self.backend.probe_config(),
-                                  self.settings(), limits, self.kind)
+                                  self.cycle_settings(), limits, self.kind)
 
     def start_probe(self) -> Optional[CommandResult]:
-        st = self.settings()
+        st = self.cycle_settings()
         r = self._send(self.backend.probe_cycle(self.kind, st))
         if r.ok:
             self._request = r.request_id
             self._started_kind = self.kind
+            self._started_dirs = st.outside.dirs if st.outside else (1, 1)
             self.measurement = None
             self.chip_result.set("Probing...", "info")
         return r
@@ -513,11 +574,17 @@ class ProbingTab(QWidget):
             self._request = ""
             c = cycle_for(self._started_kind)
             o = s.offsets
-            if self._started_kind == BORE and res.ok and len(res.contacts) == 4:
+            sk = self._started_kind
+            if sk in (BORE, BOSS, CORNER) and res.ok and \
+                    len(res.contacts) == (2 if sk == CORNER else 4):
                 d = self._tip_d(s)
+                if sk == CORNER:
+                    fit = BoreFit(corner_point(res.contacts, self._started_dirs, d), 0.0, 0.0)
+                else:
+                    fit = (fit_bore if sk == BORE else fit_boss)(res.contacts, d)
                 self.measurement = BoreMeasurement(
-                    res.request_id, fit_bore(res.contacts, d), s.tool, o.tool_length_in, d,
-                    s.active_wcs, tuple(o.wcs[o.active_index][:2]), tuple(o.g92[:2]))
+                    res.request_id, fit, s.tool, o.tool_length_in, d,
+                    s.active_wcs, tuple(o.wcs[o.active_index][:2]), tuple(o.g92[:2]), sk)
                 self.chip_result.set("Measured: check the values, then Apply", "info")
             elif res.ok and len(res.machine_in) == 3 and c is not None:
                 o, a = s.offsets, c.axis
@@ -544,7 +611,7 @@ class ProbingTab(QWidget):
     def _render_result(self) -> None:
         m = self.measurement
         u = self.units
-        if (m.kind if m else self.kind) == BORE:
+        if (m.kind if m else self.kind) in (BORE, BOSS, CORNER):
             self._render_bore(m)
             return
         c = cycle_for(m.kind if m else self.kind)
@@ -570,8 +637,14 @@ class ProbingTab(QWidget):
 
     def _render_bore(self, m: Optional[BoreMeasurement]) -> None:
         u = self.units
+        kind = m.kind if m else self.kind
+        corner = kind == CORNER
         for cap, text in zip(self.result_captions, (
-                "Measured centre (active system)", "Diameter X / Y  (out of round)",
+                "Measured corner (active system)" if corner else
+                "Measured centre (active system)",
+                "Faces" if corner else
+                "Size X / Y  (difference)" if kind == BOSS else
+                "Diameter X / Y  (out of round)",
                 "Work offset X / Y now", "Proposed work offset X / Y", "Change X / Y")):
             cap.setText(text)
         labels = (self.lbl_trip, self.lbl_now, self.lbl_current, self.lbl_proposed,
@@ -582,8 +655,11 @@ class ProbingTab(QWidget):
             return
         f, p = m.fit, self.proposed()
         self.lbl_trip.setText(f"X {u.length(f.centre_work[0])}  Y {u.length(f.centre_work[1])}")
-        self.lbl_now.setText(f"{u.length(f.diameter_x)} / {u.length(f.diameter_y)}  "
-                             f"({u.length(f.roundness, sign=False)})")
+        if corner:
+            self.lbl_now.setText("one X face, one Y face (tip radius added)")
+        else:
+            self.lbl_now.setText(f"{u.length(f.diameter_x)} / {u.length(f.diameter_y)}  "
+                                 f"({u.length(f.roundness, sign=False)})")
         self.lbl_current.setText(f"{m.wcs}  {u.length(m.g5x[0])} / {u.length(m.g5x[1])}")
         self.lbl_proposed.setText(f"{m.wcs}  {u.length(p[0])} / {u.length(p[1])}")
         self.lbl_change.setText(f"{u.length(p[0] - m.g5x[0])} / {u.length(p[1] - m.g5x[1])}")

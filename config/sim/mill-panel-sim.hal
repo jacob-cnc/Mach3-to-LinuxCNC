@@ -253,7 +253,9 @@ net probe-work => probe-work-sel.in1 probe-wrong-b.in1
 net probe-tool => probe-tool-sel.in1 probe-wrong-a.in1
 net probe-work-selected probe-work-sel.out => probe-any.in0
 net probe-tool-selected probe-tool-sel.out => probe-any.in1
-net probe-input probe-any.out => motion.probe-input
+# motion.digital-in-00 lets a subroutine read the selected input (M66 P0 L0) to
+# verify release before lifting (boss/corner cycles, Codex clearance rules).
+net probe-input probe-any.out => motion.probe-input motion.digital-in-00
 addf probe-sel-ok-a servo-thread
 addf probe-sel-ok-b servo-thread
 net probe-sel-ok-1 probe-sel-ok-a.out => probe-sel-ok-b.in0

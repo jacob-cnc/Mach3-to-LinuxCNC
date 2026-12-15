@@ -4,6 +4,26 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-15 - Boss centre and outside corner (SIM), under Codex's clearance rules
+
+- **Cycles** - New subroutines in `config/sim/subroutines/`:
+  - `mill_probe_lift`: goes to the clearance Z. Up is a rapid; down is a guarded G38.3 that stops on any contact.
+  - `mill_probe_side`: a rapid at clearance to the approach point, then a guarded G38.3 descent to the probing Z (contact means "obstructed": abort where it is), then `o<mill_probe>` toward the part, a back-off, `M66 P0 L0` (it aborts if the probe still reads contact, before lifting), and a lift to clearance.
+  - `mill_probe_boss`: the +X and -X sides, then +Y and -Y at the X centre. It ends over the centre at clearance.
+  - `mill_probe_corner`: one X face and one Y face, each inset along the face. It ends over the start.
+  
+  Both send their tip-centre contacts on a DEBUG line. HAL: `probe-input` also drives `motion.digital-in-00` for the release check.
+- **GUI** - The Probing tab's cycle list gains Boss centre and Corner. Their geometry is the rough boss size and approach margin, or the inset and which corner, plus the probing Z and clearance Z of the tip in the active system. Before any motion, `outside_block_reason` refuses for any of these:
+  - missing geometry, or clearance not above the probing Z;
+  - any approach point, search end, or the clearance or probing Z outside travel;
+  - a running spindle, or a rotated work system;
+  - the usual probe checks.
+  
+  The result is shown and applied like a bore: centre or corner, proposed G5x X and Y, Apply only on an unchanged setup. Help describes the rules.
+- **Verified** - Offline (mock): the boss centre and size, the gauge line never below clearance over the part, the corner, an obstructed descent that stops on top with no lift, a stuck probe not lifted, the whole-path and geometry refusals, and the call lines in G20 and G21. SIM test 41 (LinuxCNC 2.9.6, G20 and G21): boss 2.000 at (5.0, 4.3) within 0.0003 in, ending at the centre at clearance; corner (3.0, 2.0) within 0.0003 in; and a boss bigger than entered stops on its top at the first approach (X 6.2) with "obstructed" and no lift. Nothing is written by measuring.
+- **Open questions** - Codex: (1) the clearance is the operator's entry. Should the GUI also require a stock/fixture height from setup data? (2) The release check uses `motion.digital-in-00`. Please reserve it in the LIVE HAL plan. (3) Corners are axis-aligned only; there is no rotation measurement yet.
+- **Next step** - P4.8 commissioning checks, or Codex's next handoff.
+
 ### 2026-12-15 - PR2 work probe calibration (SIM): tip on a ring, length on a plane
 
 - **Changes** - New "Work probe calibration" section on the Probing tab (`gui/probing/calibration.py`). The logic is in `machine/probing.py`: `TipCalibration`, `tip_calibration`, `probe_length_from_plane` and `ring_id_problem`.

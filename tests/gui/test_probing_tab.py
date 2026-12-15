@@ -479,3 +479,59 @@ def test_ring_size_is_checked(win, clock):
     step(win, clock, 0.05)
     assert "ring ID" in p.cal.tip_block_reason(b.snapshot)
     assert not p.cal.btn_tip.isEnabled()
+
+
+# -- boss and corner from outside ---------------------------------------------
+
+def _outside_ready(win, clock, kind, x, y):
+    p = ready_probe(win, clock, z=-0.5)                # tip work Z = gauge - 2.5
+    b = win.backend
+    assert b.set_tool(ToolEntry(99, PROBE_LEN, 0.2, "work probe")).ok
+    b.sim_surface_z = None
+    assert b.mdi(f"G53 G0 X{x} Y{y} Z-0.2").ok
+    settle(win, clock)
+    p.set_cycle(kind)
+    p.out_probe_z.set_value_in(-3.8)
+    p.out_clear_z.set_value_in(-3.0)
+    step(win, clock, 0.05)
+    return p, b
+
+
+def test_boss_centre_measured_from_outside_and_applied(win, clock):
+    p, b = _outside_ready(win, clock, "boss", 5.1, 4.2)
+    b.sim_block = (3.9, 6.1, 3.2, 5.4, -1.0)
+    p.out_size.set_value_in(2.0)
+    step(win, clock, 0.05)
+    assert not p.outside_box.isHidden() and not p.out_margin.isHidden()
+    assert p.btn_probe.text() == "Probe boss" and p.btn_probe.isEnabled(), p.chip_ready.text()
+    assert p.start_probe().ok
+    run_cycle(win, clock, limit=600.0)
+    m = p.measurement
+    assert m is not None, p.chip_result.text()
+    assert m.fit.centre_work == (pytest.approx(5.0), pytest.approx(4.3))
+    assert m.fit.diameter_x == pytest.approx(2.0)
+    assert "Size X / Y" in p.result_captions[1].text()
+    assert p.apply().ok
+    step(win, clock, 0.1)
+    w = b.snapshot.offsets.wcs[0]
+    assert (w[0], w[1]) == (pytest.approx(5.0), pytest.approx(4.3))
+
+
+def test_corner_from_outside_and_refusals(win, clock):
+    p, b = _outside_ready(win, clock, "corner", 2.5, 1.5)
+    b.sim_block = (2.9, 9.0, 1.9, 9.0, -1.0)
+    p.out_size.set_value_in(0.5)
+    p.cmb_corner.setCurrentIndex(p.cmb_corner.findText("front left"))
+    step(win, clock, 0.05)
+    assert p.out_margin.isHidden() and not p.cmb_corner.isHidden()
+    p.out_clear_z.set_value_in(-4.0)                     # below the probing Z
+    step(win, clock, 0.05)
+    assert "above the probing Z" in p.chip_ready.text() and not p.btn_probe.isEnabled()
+    p.out_clear_z.set_value_in(-3.0)
+    step(win, clock, 0.05)
+    assert p.start_probe().ok
+    run_cycle(win, clock, limit=600.0)
+    m = p.measurement
+    assert m is not None, p.chip_result.text()
+    assert m.fit.centre_work == (pytest.approx(3.0), pytest.approx(2.0))
+    assert "corner" in p.result_captions[0].text()
