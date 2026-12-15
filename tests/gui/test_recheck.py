@@ -70,3 +70,22 @@ def test_checker_exception_revokes_prior_pass(sim, clock, prog):
     step(sim, clock, 0.02)
     assert "interrupted check" in gate.start_block_reason(sim.backend.snapshot)
     assert gate.passed is None
+
+
+def test_running_program_motion_does_not_post_a_failed_check(sim, clock, checker, prog):
+    """The run's own motion changes the pose; that is not a setup change to report."""
+    from tests.gui.test_main_window import step
+    from tests.gui.test_run_resume import press_start
+
+    loaded_and_checked(sim, clock, prog)
+    results = []
+    sim.gate.on_result = results.append
+    press_start(sim, clock)
+    for _ in range(10):
+        step(sim, clock, 0.1)
+        if sim.backend.snapshot.program_state.value == "running":
+            break
+    assert sim.backend.snapshot.program_state.value == "running"
+    step(sim, clock, 0.5)                    # motion under way: pose differs
+    assert results == []
+    assert sim.gate.passed is not None

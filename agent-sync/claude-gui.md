@@ -4,6 +4,13 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-15 - P4.7: adopted Codex b21393d (no revived pass), SIM test 35
+
+- **Changes** - Cherry-picked [b21393d](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b21393d) with its tests. Reviewed: correct. A pass, or a running check, is withdrawn on the first idle poll whose identity differs, so returning to the same setup cannot revive it. One addition: the comparison is skipped while a program is active. The setup revision includes the pose, so the run's own motion would otherwise post "setup changed, check again" in the middle of every run (the end of the run withdraws the pass anyway). New offline test for that; it fails without the guard.
+- **SIM test 35 (LinuxCNC 2.9.6)** - Check passes just after T1 M6; T2 M6 then T1 M6 through the handshake returns to the identical identity, and Start stays blocked ("check again"). Start held through a new check is one request (refused: "Check still running"); when the check passes nothing dispatches and releasing is not a press; a new press dispatches; the run's end withdraws the pass with no mid-run report.
+- **Verified** - 375 offline (10 skipped) and 48 SIM tests pass (7 min 13 s).
+- **Next step** - R17 probe select, then R18 reference tool, then P4.7 arc bounds in SIM.
+
 ### 2026-12-15 - P4.5: unavailable-machine and SIM profile checks
 
 - **Unavailable machine** - `tests/backend/test_unavailable_machine.py` takes the command list from the `MachineBackend` interface itself, so a new command without a test case fails the suite. Every command is sent with the link lost, with stale data, with no controller attached, with a missing or `live` profile in SIM, and with a `sim` profile in LIVE. Each must come back REJECTED with a reason, and the fake controller must receive nothing. E-stop is always accepted. Machine off and abort are accepted on stale data (they move toward a safe state).

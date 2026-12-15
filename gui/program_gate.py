@@ -18,7 +18,9 @@ The contract, as implemented here:
   needs a current pass. LIVE starts are refused outright (not released).
   OFFLINE (mock) has no interpreter: the gate is not applied there, and the
   status says so; a mock result can never be promoted to SIM or LIVE.
-* Abort, the end of a run, reconnect and reload invalidate the pass.
+* Abort, the end of a run, reconnect and reload invalidate the pass. So does
+  any idle poll whose identity differs from the pass or the running check:
+  returning to the same setup later does not revive it (Codex b21393d).
 """
 
 from __future__ import annotations
@@ -252,8 +254,10 @@ class ProgramGate:
             self.invalidate()                     # run ended or aborted
         self._was_active = active
         # A later return to the same setup cannot revive an old approval.
+        # (Not while a program runs: its own motion changes the pose, and the
+        # end of the run invalidates the pass anyway.)
         expected = self._pending[1] if self._pending else self.passed
-        if expected is not None and self.identity(s) != expected:
+        if not active and expected is not None and self.identity(s) != expected:
             reason = ("setup changed during the check: check again" if self._pending
                       else "setup or program changed since the Check: check again")
             self.invalidate()

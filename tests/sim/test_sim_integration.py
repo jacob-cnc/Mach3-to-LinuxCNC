@@ -1019,3 +1019,90 @@ def test_34_bore_centre_from_four_contacts(backend):
         _request(backend, 1)
         ok(backend.confirm_tool_change(1))
         poll_for(backend, 5, lambda s: s.tool == 1)
+
+
+def _change_to(backend, number):
+    if backend.poll().tool == number:
+        return
+    _request(backend, number)
+    ok(backend.confirm_tool_change(number))
+    s = poll_for(backend, 5, lambda s: s.tool == number and gets("mode-is-manual") == "TRUE")
+    assert s.tool == number
+
+
+def test_35_a_temporary_setup_change_never_revives_a_pass(
+        backend, tmp_path_factory, monkeypatch):
+    """Codex b21393d, repeated in LinuxCNC: an M6 to another tool and back
+    leaves the same identity as the pass, but the pass stays withdrawn. A
+    Start held through a check is one request, refused, and nothing is
+    dispatched when the check later passes; a new press is needed."""
+    from gui.program_gate import ProgramGate
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path_factory.mktemp("gate35")))
+    ensure_on_and_homed(backend)
+    _tools_1_and_2(backend)
+    poll_for(backend, 10, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
+    _change_to(backend, 2)
+    _change_to(backend, 1)                 # the checked state is "just after T1 M6"
+    gate = ProgramGate(backend)
+    gate.poll(backend.poll())
+    ok(gate.load(b"G20 G17 G90 G94\nG54\nG0 X0.5 Y0.5\nM2\n", "gate-35.ngc"))
+    s = poll_for(backend, 3, lambda s: s.program_file == gate.loaded.path)
+    gate.poll(s)
+    assert gate.begin_check(s) == ""
+    s = _gate_settle(gate, backend)
+    assert gate.start_block_reason(s) == "", gate.outcome.summary()
+    approved = gate.passed
+    # T2 then back to T1, the gate seeing every poll in between
+    for number in (2, 1):
+        _request(backend, number)
+        ok(backend.confirm_tool_change(number))
+        end = time.monotonic() + 5
+        while time.monotonic() < end:
+            s = backend.poll()
+            gate.poll(s)
+            if s.tool == number and gets("mode-is-manual") == "TRUE":
+                break
+            time.sleep(0.05)
+        assert s.tool == number
+    s = poll_for(backend, 1.0)
+    gate.poll(s)
+    assert gate.identity(s) == approved, "setup did not return to the checked state"
+    assert "check again" in gate.start_block_reason(s)
+    # Start held through a fresh check: one request, refused while checking
+    before = s.pending_start_request
+    sets("cycle-start", 1)
+    try:
+        s = poll_for(backend, 0.3)
+        assert gate.begin_check(s) == ""
+        assert s.pending_start_request == before + 1
+        assert gate.start_block_reason(s) == "Check still running"
+        s = _gate_settle(gate, backend)
+        assert gate.start_block_reason(s) == "", gate.outcome.summary()
+        s = poll_for(backend, 0.5)
+        assert s.pending_start_request == before + 1      # held: no new request
+        assert s.program_state is ProgramState.IDLE       # nothing dispatched itself
+    finally:
+        sets("cycle-start", 0)
+    s = poll_for(backend, 0.3)
+    assert s.pending_start_request == before + 1          # release is not a press
+    press("cycle-start", backend)
+    s = poll_for(backend, 0.5)
+    assert s.pending_start_request == before + 2
+    gate.poll(s)
+    assert gate.start_block_reason(s) == ""
+    ok(backend.run_program(s.pending_start_request))
+    results = []
+    gate.on_result = results.append
+    seen_running = False
+    end = time.monotonic() + 15
+    while time.monotonic() < end:
+        s = backend.poll()
+        gate.poll(s)
+        seen_running |= s.program_state is ProgramState.RUNNING
+        if seen_running and s.program_state is ProgramState.IDLE \
+                and gets("mode-is-manual") == "TRUE":
+            break
+        time.sleep(0.05)
+    assert seen_running and s.program_state is ProgramState.IDLE
+    assert results == []                                   # no mid-run "changed" report
+    assert "press Check" in gate.start_block_reason(s)     # the run's end withdraws it
