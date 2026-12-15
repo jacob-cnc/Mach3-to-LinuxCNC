@@ -9,6 +9,7 @@ import tempfile
 import unittest
 
 from cam_review import review
+from check_staged_cam import compare
 
 CAM = Path(__file__).resolve().parents[1] / "docs" / "cam"
 
@@ -222,6 +223,50 @@ class EditorReview(unittest.TestCase):
                     ed.close()
                     ed.deleteLater()
                     app.processEvents()
+
+    def test_feed_edit_across_regeneration(self):
+        root = CAM / "freecad"
+        for source in ("inch", "mm"):
+            for code in (20, 21):
+                with self.subTest(source=source, code=code), tempfile.TemporaryDirectory() as tmp:
+                    posts = [root / "generic" / f"plate-{source}-v{v}-G{code}.txt" for v in (1, 2)]
+                    saved = [Path(tmp) / f"edit{v}.ngc" for v in (1, 2)]
+                    backend = MockBackend()
+                    ed = EditTab(backend, UnitState())
+                    try:
+                        # Synthetic offline edit to only the first pocket plunge.
+                        feed, replacement = ("F100.00000", "F76.20000") if code == 21 else (
+                            "F3.93701", "F3.00000")
+                        for post, target in zip(posts, saved):
+                            self.assertTrue(ed.open_file(str(post)))
+                            ed.build_preview()
+                            self.assertTrue(ed.preview_current())
+                            text = ed.text()
+                            line = next(s for s in text.splitlines() if s.startswith("G1 Z-"))
+                            self.assertTrue(line.endswith(feed))
+                            self.assertEqual(text.index(feed), text.index(line) + line.index(feed))
+                            ed.editor.setPlainText(text.replace(feed, replacement, 1))
+                            self.assertFalse(ed.preview_current())
+                            self.assertTrue(ed.save_to(str(target)))
+                            self.assertEqual(target.read_text(), post.read_text().replace(feed, replacement, 1))
+                        report = review(root / f"plate-{source}-v2.FCStd", posts[0], saved[0],
+                                        posts[1], reconciled=saved[1])
+                        self.assertTrue(report["review_required"])
+                        self.assertFalse(compare(report, saved[0])["matches"])
+                        self.assertFalse(compare(report, posts[1])["matches"])
+                        self.assertTrue(any(s.startswith("+G1 " + ("Z-3.809999" if code == 21 else "Z-0.150000"))
+                                            for s in report["changes_from_edited"]))
+                        self.assertFalse(backend.command_log)
+                        self.assertTrue(ed.open_file(str(saved[1])))
+                        ed.build_preview()
+                        self.assertTrue(ed.preview_current() and ed.preview._segments)
+                        self.assertTrue(ed.load_to_controller().ok)
+                        self.assertTrue(compare(report, Path(backend.poll().program_file))["matches"])
+                        self.assertEqual(len(backend.command_log), 1)
+                    finally:
+                        ed.close()
+                        ed.deleteLater()
+                        app.processEvents()
 
     def exercise(self, path, folder):
         backend = MockBackend()

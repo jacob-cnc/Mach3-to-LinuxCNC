@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P9.4 operator feed edit and selected revision
+
+- **Changes** - Added check_staged_cam.py for saved review digests and exercised an operator feed change through FreeCAD post regeneration in the offline editor.
+- **Verified** - Six editor tests passed on each of f40797b and 6b4dbc15. All four source and output unit combinations retained the regenerated geometry and matched mock selection. Main passed 89 tests with one skip. CLI distinguished identical bytes, untouched v2, changed line endings and missing files.
+- **Open questions** - Native SIM evidence for the final edited program remains open.
+- **Next step** - Compare the actual selected program with the saved reconciled digest when recording SIM runs.
+
 ### 2026-12-15 - P10 restore permissions
 
 - **Changes** - Inventory requires the five GUI shell entry points and checks Git executable mode and Bash headers. Paired POSIX restore verification now checks the full permission mask.

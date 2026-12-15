@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 
 from cam_review import review
+from check_staged_cam import compare
 
 
 class Revisions(unittest.TestCase):
@@ -24,6 +25,23 @@ class Revisions(unittest.TestCase):
         self.assertEqual(report["files"]["reconciled"]["name"], "final")
         with self.assertRaises(ValueError):
             review(*self.paths, reconciled=self.paths[-1])
+
+    def test_staged_copy_uses_saved_digest(self):
+        final = self.paths[0].with_name("final")
+        staged = final.with_name("selected")
+        final.write_bytes(b"(operator)\n(C)\n")
+        staged.write_bytes(final.read_bytes())
+        report = review(*self.paths, reconciled=final)
+        final.write_bytes(b"(changed later)\n")
+        self.assertTrue(compare(report, staged)["matches"])
+        for data in (final.read_bytes(), self.data[2], b"(operator)\r\n(C)\r\n"):
+            staged.write_bytes(data)
+            self.assertFalse(compare(report, staged)["matches"])
+        with self.assertRaises(KeyError):
+            compare(review(*self.paths), staged)
+        report["files"]["reconciled"]["sha256"] = "bad"
+        with self.assertRaises(ValueError):
+            compare(report, staged)
 
     def test_independent_changes(self):
         result = review(*self.paths, job="plate")

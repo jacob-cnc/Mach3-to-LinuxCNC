@@ -42,6 +42,16 @@ After reconciliation, repeat with `--reconciled final.ngc` pointing at a fifth, 
 
 Save the JSON output alongside the revisions. Review operator_edits first, then cam_changes. In replacing_edited, minus lines would be removed and plus lines introduced by taking the new post. Reconcile each change in a separate copy. The report includes SHA-256 digests and operator-supplied metadata. Exit 1 flags any byte difference between edited and regenerated files, including line endings that the text comparison normalizes. Exit 0 means those two files match exactly. Exit 2 indicates invalid input. Posts must be UTF-8. This tool neither verifies metadata nor evaluates motion. A matching result confers no approval.
 
+### Check the selected revision
+
+Save the JSON from the review with `--reconciled` as UTF-8 in a trusted record before selection. Preserve that record separately from the working files. Use the path reported by the backend for the selected program. A path copied from the editor may point to a different revision.
+
+```sh
+python -B tools/check_staged_cam.py review.json selected-copy.ngc
+```
+
+Exit 0 means the supplied file matches the recorded reconciled digest. Exit 1 means different bytes, including line endings. Exit 2 indicates invalid or unreadable input. Investigate any mismatch before relying on simulation evidence. The checker cannot authenticate the report, identify the controller's open file independently, detect subsequent edits or establish approval.
+
 ## Windows importer trials, 2026-12-15
 
 These are direct importer calls in separate scratch environments. They establish geometric bounds and closure only. They do not measure desktop usability, machining behavior, installation time or post compatibility.
@@ -164,6 +174,8 @@ Each sample produced preview geometry. Changing display units left text intact. 
 This tests the shared control editor offline. Native CAM editing, programming-station deployment, owner acceptance of the companion workflow and controller behavior remain separate checks.
 
 ## P9.4 offline revision rehearsal
+
+On 15 December 2026 all six editor tests passed on f40797b and the proposed 6b4dbc15 tree. The added rehearsal changes only the first pocket plunge feed in disposable v1 and v2 copies for both source units and both output units. It preserves the regenerated depth and checks every other line against v2. Each edit invalidated preview. The reviewed digest rejected the edited v1 and untouched v2, then matched the mock backend selection after explicit loading. The feed values are synthetic test inputs. No native simulation or physical run of these copies is claimed.
 
 On the [24-proposal tree](../gui-integration.md#reproduce-the-combined-changes) b9dfd9bd, `python -B tools/check_cam_editor.py TRUSTED_GUI_ROOT -v` passed four offline tests. The platform comparison checks 16 files against both manifests. For each of eight pairs the mock backend reported the LF snapshot path and digest after loading and again after opening and previewing the CRLF copy. Only explicit loading selected the CRLF bytes. The regeneration check also compares the backend selection to the reconciled digest before and after reopening v1 for all four v2 jobs.
 
