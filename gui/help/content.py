@@ -115,6 +115,26 @@ refused.</p>
 already in the spindle, the new length applies at the next tool change or G43. The Tools
 tab warns until then.</p>
 """),
+    ("Setup", "Probing a Z surface", """
+<h2>Probing a Z surface (SIM)</h2>
+<p>The work probe (I12) finds the top of the part and proposes a work offset Z. On the
+machine this stays refused until the probe is qualified (PR1-PR5); touch-off on the
+Manual tab never needs a probe.</p>
+<ol>
+<li>Load the work probe as its tool (T99 in SIM) with a tool change, so its length is
+applied with G43.</li>
+<li>Jog over the part, within the search distance of the surface, with nothing touching
+either device.</li>
+<li>On the <b>Probing</b> tab, check the settings and what the touched surface should
+read (0 for the top of the part), then press <b>Probe Z surface</b>. LinuxCNC searches
+down, backs off, measures slowly and retracts. Esc aborts.</li>
+<li>Check the <b>Result</b>: the measured contact is shown apart from the proposed work
+offset and the change. Press <b>Apply</b> to write it to the active system.</li>
+</ol>
+<p>No contact within the search distance stops with a message and changes nothing. If
+the tool, its length, the active system or G92 changes after measuring, Apply is refused:
+probe again.</p>
+"""),
     ("Running", "Running a program", """
 <h2>Running a program</h2>
 <ol>
