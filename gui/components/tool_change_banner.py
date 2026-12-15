@@ -16,7 +16,7 @@ from gui.colors import COLORS
 from gui.components.widgets import big_button
 from gui.unit_state import UnitState
 from machine.interface import (
-    CommandResult, MachineBackend, MachineSnapshot, tool_change_confirm_block_reason,
+    CommandResult, CommandStatus, MachineBackend, MachineSnapshot, tool_change_confirm_block_reason,
 )
 
 
@@ -43,6 +43,7 @@ class ToolChangeBanner(QWidget):
         self.lbl_block.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         self.btn_confirm = big_button("Tool is in: continue")
         self.btn_confirm.setMinimumWidth(240)
+        self.btn_confirm.setEnabled(False)
         self.btn_confirm.clicked.connect(self.confirm)
         self.btn_cancel = big_button("Cancel (abort)", "btn_danger")
         self.btn_cancel.setMinimumWidth(180)
@@ -52,6 +53,7 @@ class ToolChangeBanner(QWidget):
         lay.addWidget(self.btn_confirm)
         lay.addWidget(self.btn_cancel)
         self.shown = None
+        self._shown_entry = None
         self.hide()
 
     def _send(self, r: CommandResult) -> CommandResult:
@@ -62,6 +64,10 @@ class ToolChangeBanner(QWidget):
     def confirm(self) -> CommandResult:
         # Confirm the tool the operator was shown: if the request changed
         # underneath the prompt, the backend refuses (R14 review).
+        if self.shown is None or not self.btn_confirm.isEnabled():
+            result = self.backend._finish("confirm_tool_change", "", CommandStatus.REJECTED,
+                                          "No current tool prompt available for confirmation")
+            return self._send(result)
         return self._send(self.backend.confirm_tool_change(self.shown))
 
     def cancel(self) -> CommandResult:
@@ -69,18 +75,26 @@ class ToolChangeBanner(QWidget):
 
     def update_snapshot(self, s: MachineSnapshot) -> None:
         n = s.tool_change_request
+        tool = next((t for t in s.tools if t.number == n), None)
+        why = tool_change_confirm_block_reason(s, n)
+        # A release belongs only to the uninterrupted prompt where the press began.
+        if why or n != self.shown or tool != self._shown_entry:
+            self.btn_confirm.setDown(False)
         self.shown = n
+        self._shown_entry = tool
+        self.btn_confirm.setEnabled(not why)
         if n is None:
             self.hide()
             return
-        tool = next((t for t in s.tools if t.number == n), None)
+        self.lbl_block.setText(why)
+        if why:
+            self.lbl.setText("Tool change confirmation unavailable")
+            self.show()
+            return
         detail = ""
         if tool:
             detail = (f"  •  {tool.comment + '  •  ' if tool.comment else ''}"
                       f"Ø {self.units.length(tool.diameter_in, sign=False)} {self.units.suffix}"
                       f"  •  length {self.units.length(tool.z_offset_in)} {self.units.suffix}")
         self.lbl.setText(f"TOOL CHANGE: insert T{n}{detail}")
-        why = tool_change_confirm_block_reason(s)
-        self.lbl_block.setText(why)
-        self.btn_confirm.setEnabled(not why)
         self.show()
