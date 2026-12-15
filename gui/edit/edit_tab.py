@@ -363,7 +363,9 @@ class EditTab(QWidget):
 
     def editor_is_loaded(self) -> bool:
         L = self.gate.loaded
-        return (L is not None and L.restart_preamble_lines == 0 and self.text() == L.text
+        # Qt displays LF. Keep the exact staged bytes for hashing and checks.
+        return (L is not None and L.restart_preamble_lines == 0
+                and self.text() == L.text.replace("\r\n", "\n")
                 and self.gate.identity(self._snap) is not None)
 
     def start_check(self) -> None:
@@ -405,7 +407,8 @@ class EditTab(QWidget):
             res = f.result()
         except Exception as e:  # noqa: BLE001 - report, never crash the GUI
             res = ProgramCheck(True, ok=False, error=f"check failed: {e}")
-        self._show_check(self._check_text, res)
+        if self._check_text is not None:
+            self._show_check(self._check_text, res)
         self._refresh()
 
     def _on_gate_result(self, outcome: Outcome) -> None:
@@ -424,7 +427,7 @@ class EditTab(QWidget):
         self.chip_check.set("Loaded program: " + outcome.summary(),
                             "ok" if outcome.passed else "error")
         self.chip_check.setToolTip(outcome.summary())
-        if line and self.text() == (loaded.text if loaded else None):
+        if line and self.editor_is_loaded():
             self.goto_line(line)
         self.message.emit(outcome.summary(), "ok" if outcome.passed else "error")
         self._refresh()
@@ -497,6 +500,11 @@ class EditTab(QWidget):
 
     # ------------------------------------------------------------ updates
     def _on_text_changed(self) -> None:
+        # Undo can restore the characters, never the previous review.
+        self._preview_text = None
+        self._check_text = None
+        self.chip_check.setToolTip("")
+        self.gate.invalidate()
         self.preview.invalidate()
         self._refresh()
 
