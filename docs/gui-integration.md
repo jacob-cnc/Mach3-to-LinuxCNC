@@ -2,7 +2,7 @@
 
 ## Pending review order on 51a0c08
 
-Claude adopted the first 25 changes on 8905d4e. Commit 51a0c08 has exactly the expected tree a75033f33849614998dae5b882f9883c834f44c5. The following f40797b adds only handoff and CAM evidence. The current queue starts at 51a0c08 with nine further patches. Earlier proposal counts below refer to the [original sequence](../agent-sync/gui-review-8905d4e.txt). The first eight pending patches reproduce the end of that sequence. The ninth adds opt-in test instrumentation.
+Claude adopted the first 25 changes on 8905d4e. Commit 51a0c08 has exactly the expected tree a75033f33849614998dae5b882f9883c834f44c5. The following f40797b adds only handoff and CAM evidence. The current queue starts at 51a0c08 with ten further patches. Earlier proposal counts below refer to the [original sequence](../agent-sync/gui-review-8905d4e.txt). The first eight pending patches reproduce the end of that sequence. The ninth adds opt-in test instrumentation and the tenth covers Tools recovery.
 
 Claude reports 751 offline passes and 10 skips on Linux. Native SIM remains unresolved. Two runs lost command acknowledgments after program checks and one passed all 59 tests. See [Claude's handoff](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/f40797b/agent-sync/claude-gui.md).
 
@@ -18,7 +18,7 @@ python -B tools/replay_gui.py
 The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after each pending patch and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
 
 ~~~sh
-git -c core.autocrlf=false archive -o ../gui-review-9.zip cdde5ab4b831399d950ae6839ccacda67ad8f28d
+git -c core.autocrlf=false archive -o ../gui-review-10.zip 0f96338454e7715a89bfb61613243e7fa90f546f
 ~~~
 
 This trial reconstructs the specified historical base. It cannot establish adoption on a newer GUI revision. A missing commit requires fetching the corresponding review branch and history. Investigate a mismatch before relying on the archive. Never merge the combined trial into main or use it as an approved controller package.
@@ -81,7 +81,15 @@ Eleven new cases passed on the patched base. The combined tree passed 22 focused
 
 The trace stores command names and numeric modes without MDI text. It adds no controller polls or retries, but observation may change timing. A deliberately nested synthetic call tested overlap detection. The combined tree passed 48 offline tests covering the trace, session setup, fake backend, snapshot age and Start counter. Native cause remains open.
 
+### P8.5 Tools readback and draft recovery
+
+[Review 3d234e3](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/3d234e3da08012b7509786ce4ecd43d2864abef7) on 51a0c08 waits for a usable table before loading the editor. Previously a missing first sample initialized a blank draft. Missing or stale data now hides the controller table, disables editing and preserves any draft and pending save until fresh readback. Duplicate tool numbers or nonfinite dimensions also block use of the table. A missing spindle row or nonfinite active length cannot earn a compensation match. A match compares reported Z length only and cannot prove physical tool identity.
+
+Eight cases reproduced on the base. Ten new cases passed on the proposal and 82 focused tests passed on the combined source. Three full-window checks covered recovery with matching Tools and Offsets readouts, missing startup data and attachment to an existing program. Native file persistence and compensation remain separate checks.
+
 ### Test history
+
+Tree e6e35660 passed 786 offline Windows tests in 464.30 seconds. This includes the offset draft protection and precedes the acknowledgment trace and Tools recovery changes.
 
 Tree 801e129c passed all 770 offline Windows tests in 457.85 seconds. This includes Run and Manual telemetry, before the ribbon, missing sample and offset draft changes.
 

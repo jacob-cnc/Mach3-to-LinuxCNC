@@ -21,6 +21,9 @@ class Recovery(unittest.TestCase):
             self.assertTrue(all(label.text() == "--" for label in win.ribbon.dro.values()))
             self.assertIn("Commands locked", win.manual.lbl_start_gate.text())
             self.assertEqual(win.run.lbl_feed.text(), "--")
+            self.assertEqual(win.tools.lbl_spindle_tool.text(), "--")
+            self.assertEqual(win.tools.table.rowCount(), 0)
+            self.assertEqual(win.offsets.lbl_active.text(), "--")
             diag = win.diagnostics
             self.assertIn("missing", diag.link_note.text().lower())
             for row in diag._row.values():
@@ -28,6 +31,8 @@ class Recovery(unittest.TestCase):
                 self.assertEqual(diag.table.item(row, 5).text(), "--")
         win.tick()
         self.assertEqual(win.ribbon.chip_link.text(), "LINK OK")
+        self.assertEqual(win.tools.editor_entry(), backend.snapshot.tools[0])
+        self.assertEqual(win.offsets.lbl_active.text(), backend.snapshot.active_wcs)
         self.assertTrue(all(label.text() != "--" for label in win.ribbon.dro.values()))
         self.assertFalse(backend.command_log)
 
@@ -96,6 +101,12 @@ class Recovery(unittest.TestCase):
             self.assertEqual(manual.btn_single.isEnabled(), run.btn_single.isEnabled())
             self.assertEqual(manual.btn_single.isChecked(), run.btn_single.isChecked())
             self.assertEqual(manual.chip_prog.text() == "UNKNOWN", link != "LINK OK")
+            self.assertEqual(win.tools.table.rowCount(), len(backend.snapshot.tools)
+                             if link == "LINK OK" else 0)
+            self.assertEqual(win.tools.lbl_tlo.text(), win.offsets.lbl_tlo.text())
+            if link != "LINK OK":
+                self.assertEqual(win.tools.lbl_tlo.text(), "--")
+                self.assertFalse(win.tools.btn_change.isEnabled())
             for _, applied, _ in manual.ovr.values():
                 self.assertEqual(applied.text() == "--", link != "LINK OK")
             self.assertEqual(run.chip_resume.isHidden(), link != "LINK OK")

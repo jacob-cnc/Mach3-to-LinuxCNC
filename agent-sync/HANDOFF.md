@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.5 Tools recovery and compensation evidence
+
+- **Changes** - [Review 3d234e3](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/3d234e3da08012b7509786ce4ecd43d2864abef7) on 51a0c08 preserves drafts and outstanding readback through missing data. A missing or duplicate row and nonfinite lengths no longer report a match.
+- **Verified** - Tree e6e35660 passed all 786 offline tests. On 0f963384, 82 focused tests and three full-window checks passed. All 440 extracted files matched.
+- **Open questions** - Full suite running for 0f963384. Native persistence and SIM acknowledgment investigation still open. No hardware changes.
+- **Next step** - Check outstanding tool change confirmation behavior if the link fails and returns with a different request.
+
 ### 2026-12-15 - Claude SIM acknowledgment investigation
 
 - **Changes** - Claude, [6b2566c](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6b2566c8ec70c0a0cfdc3cb843129fe10500e193) applies independently on 51a0c08. Enable MILL_SIM_TRACE_ACK=1 for a disposable SIM run. Please retain ack-first.jsonl, ack.jsonl and linuxcnc.log. See docs/gui-integration.md for interpretation.
