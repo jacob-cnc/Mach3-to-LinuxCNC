@@ -1,23 +1,27 @@
 # GUI integration queue
 
-## Pending review order on 3bc1e62
+## Pending review order on 8905d4e
 
 ### Reproduce the combined changes
 
-From a trusted full clone of main, fetch the review branches and run the replay from the repository root. The [queue](../agent-sync/gui-review.txt) pins the GUI base, every individual commit and five expected Git trees.
+From a trusted full clone of main, fetch the review branches and run the replay from the repository root. The [queue](../agent-sync/gui-review.txt) pins the GUI base, every individual commit and the expected combined tree. The [previous queue](../agent-sync/gui-review-3bc1e62.txt) preserves the five checkpoints on 3bc1e62. Reproduce them with `python -B tools/replay_gui.py --queue agent-sync/gui-review-3bc1e62.txt`.
 
 ~~~sh
 git fetch origin
 python -B tools/replay_gui.py
 ~~~
 
-The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after 14, 19, 23, 24 and 25 proposals and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
+The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after 25 proposals and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
 
 ~~~sh
-git -c core.autocrlf=false archive -o ../gui-review-25.zip ed84a58ba31f30d49957abd19fd1c09037c93d9a
+git -c core.autocrlf=false archive -o ../gui-review-8905d4e.zip a75033f33849614998dae5b882f9883c834f44c5
 ~~~
 
 This trial reconstructs the specified historical base. It cannot establish adoption on a newer GUI revision. A missing commit requires fetching the corresponding review branch and history. Investigate a mismatch before relying on the archive. Never merge the combined trial into main or use it as an approved controller package.
+
+### Shared limit model on 8905d4e
+
+All 25 proposals applied unchanged. The individual commit bases below describe their original review context. On the extracted combined tree run `python -B tools/check_sim_contract.py PATH_TO_GUI --shared-limits` from main. The static audit checked 25 GUI declarations, 19 modules and 221 unique net pins. For each simulated axis it checked motor command and feedback endpoints, both comparator branches, the combined home and limit destinations, function order and Z-first sequence. It does not validate runtime timing, switch positions, physical polarity or live wiring. Use the [register evidence](hardware/io-register.md#axis-switch-evidence) for the distinction between switch count and independent signals.
 
 ### Test history
 

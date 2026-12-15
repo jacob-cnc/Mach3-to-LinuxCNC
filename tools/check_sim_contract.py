@@ -3,7 +3,7 @@ from collections import defaultdict
 from pathlib import Path
 import ast
 import re
-import sys
+import argparse
 
 MODULES = set("""trivkins motmod select8 logic or2 mux_generic conv_s32_u32 mux2 and2
 debounce edge not updown scale conv_float_s32 sample_hold flipflop comp wcomp""".split())
@@ -101,7 +101,47 @@ def check_gui(source, pins):
             raise ValueError(f"unexpected endpoints for {name}: {sorted(actual)}")
 
 
-def audit(folder, backend=None):
+def check_shared_limits(ini, commands):
+    """Check only the reviewed SIM model. No hardware mapping is inferred."""
+    if ini["HAL", "HALFILE"].count("limits-sim.hal") != 1:
+        raise ValueError("missing shared limit HAL file")
+    nets = defaultdict(set)
+    instances = defaultdict(list)
+    functions = []
+    for words in commands:
+        if words[0] == "net":
+            nets[words[1]].update(set(words[2:]) - {"=>", "<=", "<=>"})
+        elif words[0] == "loadrt":
+            for arg in words[2:]:
+                if arg.startswith("names="):
+                    instances[words[1]].extend(arg[6:].split(","))
+        elif words[0] == "addf":
+            functions.append(words[1:])
+    for j, axis in enumerate("xyz"):
+        joint = f"joint.{j}"
+        switch = f"sim-sw-{axis}"
+        either = switch + "-any"
+        if ini[f"JOINT_{j}", "HOME_SEQUENCE"] != ["0" if axis == "z" else "1"]:
+            raise ValueError(f"unexpected SIM home sequence for {axis}")
+        for module, name in (("wcomp", switch), ("or2", either)):
+            calls = [call for call in functions if call[0] == name]
+            if instances[module].count(name) != 1 or calls != [[name, "servo-thread"]]:
+                raise ValueError(f"missing or repeated SIM function {name}")
+        if functions.index([switch, "servo-thread"]) > functions.index([either, "servo-thread"]):
+            raise ValueError(f"SIM switch evaluation order for {axis}")
+        expected = {
+            axis + "-pos-cmd": {joint + ".motor-pos-cmd", joint + ".motor-pos-fb", switch + ".in"},
+            switch + "-under": {switch + ".under", either + ".in0"},
+            switch + "-over": {switch + ".over", either + ".in1"},
+            "sim-limit-" + axis: {either + ".out", joint + ".home-sw-in",
+                                   joint + ".neg-lim-sw-in", joint + ".pos-lim-sw-in"},
+        }
+        for signal, pins in expected.items():
+            if nets[signal] != pins:
+                raise ValueError(f"unexpected SIM endpoints for {signal}")
+
+
+def audit(folder, backend=None, *, shared_limits=False):
     folder = Path(folder).resolve()
     ini = defaultdict(list)
     section = ""
@@ -119,6 +159,7 @@ def audit(folder, backend=None):
         if ini[section, key] != [value]:
             raise ValueError(f"missing or conflicting {key}")
     modules, pins = set(), {}
+    startup = []
     if not ini["HAL", "HALFILE"] or ini["HAL", "HALCMD"]:
         raise ValueError("review HAL entry points")
     for key in ("HALFILE", "POSTGUI_HALFILE", "SHUTDOWN"):
@@ -131,6 +172,8 @@ def audit(folder, backend=None):
                 if not words:
                     continue
                 where = f"{name}:{n}"
+                if key == "HALFILE":
+                    startup.append(words)
                 if words[0] not in {"loadrt", "net", "setp", "sets", "addf"} or len(words) < 2:
                     raise ValueError(f"{where} unreviewed command")
                 if any("iocontrol.0.coolant-" in w.lower() for w in words):
@@ -160,11 +203,20 @@ def audit(folder, backend=None):
             raise ValueError(f"missing or misassigned {signal} on {pin}")
     if backend is not None:
         check_gui(backend.read_bytes(), pins)
+    if shared_limits:
+        check_shared_limits(ini, startup)
     return len(modules), len(pins)
 
 
 if __name__ == "__main__":
-    root = Path(sys.argv[1])
-    count, pins = audit(root / "config/sim", root / "machine/live_backend.py")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path)
+    parser.add_argument("--shared-limits", action="store_true")
+    args = parser.parse_args()
+    root = args.root
+    count, pins = audit(root / "config/sim", root / "machine/live_backend.py",
+                        shared_limits=args.shared_limits)
+    if args.shared_limits:
+        print("Checked shared SIM limit endpoints, evaluation order and home sequence")
     print(f"Checked {len(GUI_CONTRACT)} GUI pin declarations and SIM endpoint sets")
     print(f"Static SIM profile: {count} modules and {pins} unique net pins")

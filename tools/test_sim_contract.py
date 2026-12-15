@@ -38,6 +38,47 @@ net probe-fault probe-fault-or.out => halui.abort
 
 
 class SimContract(unittest.TestCase):
+    def test_shared_limit_model(self):
+        ini = INI.replace("HALFILE = base.hal", "HALFILE = base.hal\nHALFILE = limits-sim.hal")
+        model = ["loadrt wcomp names=sim-sw-x,sim-sw-y,sim-sw-z",
+                 "loadrt or2 names=sim-sw-x-any,sim-sw-y-any,sim-sw-z-any"]
+        for j, axis in enumerate("xyz"):
+            ini += f"[JOINT_{j}]\nHOME_SEQUENCE = {int(j != 2)}\n"
+            sw = "sim-sw-" + axis
+            model.extend([
+                f"addf {sw} servo-thread", f"addf {sw}-any servo-thread",
+                f"net {axis}-pos-cmd joint.{j}.motor-pos-cmd joint.{j}.motor-pos-fb {sw}.in",
+                f"net {sw}-under {sw}.under {sw}-any.in0",
+                f"net {sw}-over {sw}.over {sw}-any.in1",
+                f"net sim-limit-{axis} {sw}-any.out joint.{j}.home-sw-in "
+                f"joint.{j}.neg-lim-sw-in joint.{j}.pos-lim-sw-in",
+            ])
+        hal = "\n".join(model)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "extra").mkdir()
+            (root / "base.hal").write_text(BASE)
+            (root / "extra/panel.hal").write_text(PANEL)
+            (root / "stop.hal").write_text("")
+            config = root / "industry-mill-sim.ini"
+            config.write_text(ini)
+            limits = root / "limits-sim.hal"
+            limits.write_text(hal)
+            self.assertEqual(audit(root, shared_limits=True), (5, 71))
+            for bad in (hal.replace("joint.2.pos-lim-sw-in", ""),
+                        hal.replace("sim-limit-x", "sim-limit-v").replace(
+                            "sim-limit-y", "sim-limit-x").replace("sim-limit-v", "sim-limit-y"),
+                        hal.replace("sim-sw-y-any servo-thread", "sim-sw-y-any other-thread"),
+                        hal.replace("sim-sw-x,sim-sw-y", "sim-sw-x,wrong"),
+                        hal.replace(model[2] + "\n" + model[3], model[3] + "\n" + model[2])):
+                limits.write_text(bad)
+                with self.assertRaisesRegex(ValueError, "SIM"):
+                    audit(root, shared_limits=True)
+            limits.write_text(hal)
+            config.write_text(ini.replace("HOME_SEQUENCE = 0", "HOME_SEQUENCE = 1"))
+            with self.assertRaisesRegex(ValueError, "home sequence"):
+                audit(root, shared_limits=True)
+
     def test_mutations(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

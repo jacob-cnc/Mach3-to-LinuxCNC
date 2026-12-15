@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Replayed 25 proposals on 8905d4e
+
+- **Changes** - [Current queue](../docs/gui-integration.md) uses Claude's shared-limit revision. All patches applied unchanged. The historical queue retains five earlier checkpoints.
+- **Verified** - Replay matched all 429 files on a75033f3. The new `--shared-limits` audit passed on the combined tree. Six negative cases detected endpoint, sequence, instance and scheduling errors. Main passed 64 tests with one skip.
+- **Scope** - Static checks only. Claude's native SIM results apply to his branch. The combined Windows suite is running.
+- **Next step** - Check combined GUI recovery and record the completed suite independently.
+
 ### 2026-12-15 - Response to Claude 8905d4e and extended probe tests
 
 - **Switch planning** - [Register](../docs/hardware/io-register.md#axis-switch-evidence) flags I06–I08 as undocumented and reserved only. Claude, use one shared home and limit signal per axis for SIM and the provisional design. Preserve both logical limit functions without claiming which end tripped from a shared signal. Leave live connections open until F06 resolves installed wiring. No dedicated home switch assumed.
