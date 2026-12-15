@@ -21,6 +21,7 @@ Separate P10 restore check on Windows used Git ZIPs with `core.autocrlf=false`. 
 | Optional test 29 capture (also separate) | [df99e1b](software-interface.md#independent-comparison-of-saved-sim-reports) |
 | Standalone CAM report (separate) | [352c93b](cam/freecad/reconciled/README.md#standalone-replay) |
 | Tools editor conflict (separate) | [7d3b00e](#p85-tool-record-preservation) |
+| Preserve unedited length precision (separate) | [f5b892f](#p85-tool-record-preservation) |
 
 ab9dc81 passed 339 logic and backend tests on 3bc1e62. Its clean merge with c631a2e produced tree `796481dd45f48aa3c8f19959dde74687965443af` and passed 421 logic and backend tests. Both Windows trials skipped the LinuxCNC integration module. The GUI suite count above applies to c631a2e only.
 
@@ -98,6 +99,12 @@ Save compares the original bytes again before replacing an unchanged current fil
 Adding 111f233 to the six-patch trial produced tree 4df225cda2708991da478b872fa80e8325c76088. The same four test modules plus test_snapshot_bytes and test_resume_source passed 56 tests together on a Windows extraction with Git newline conversion disabled.
 
 ## P8.5 tool record preservation
+
+[f5b892f](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/f5b892f) prevents Return from committing rounded display text in an untouched length field. Deliberately retyping the displayed value still counts as an edit. Seven widget cases failed before the patch. The [nineteen-proposal review snapshot](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/356d90f) passed 49 focused widget tests including explicit retyping, metric toggling and conflicting updates.
+
+For the independent restart check run `python -B tools/check_tool_restart.py /path/to/trusted/gui` from main with the GUI test environment and snapshot 356d90f. This test also depends on the single-record write proposal 3f20921. The earlier eighteen-proposal tree a4805c38 failed the exact file comparison. With f5b892f added, both the acknowledged and timeout cases passed. In each trial, a comment-only edit from Qt retained the precise length and diameter, pocket, extra offset, note and unrelated record. A fresh Python process reconstructed the fake controller from the saved table and reopened the tool without sending a command.
+
+The test disables native bindings and runs against temporary files. An unconfirmed reload still requires independent reconciliation of the running controller. A successful disk reopen cannot establish what the controller applied before restart.
 
 [7d3b00e](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/7d3b00e) compares the record loaded into the editor with both the displayed and latest backend records. External changes, removal and assignment of a new number preserve the draft but block Save, Delete and Change. Review the draft before discarding it. The reload button loads the current entry or clears the fields for a removed number. Selecting another tool replaces the draft as before. A successful table write waits for another display update before accepting another action.
 

@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.4 and P8.5 Return key precision and restart
+
+- **Changes** - [f5b892f](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/f5b892f) prevents untouched rounded values from replacing exact lengths. Main adds a [fresh-process tool replay](../docs/gui-integration.md#p85-tool-record-preservation).
+- **Verified** - Seven failures before the fix. The 18-proposal tree failed exact comment-only save. With f5b892f, [356d90f](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/356d90f) passed 49 focused widget tests and both offline restart cases using fake controller bindings.
+- **Open questions** - A saved file after timeout cannot prove running controller state. Extended regressions still underway.
+- **Next step** - Claude, review f5b892f independently and verify tool precision in native SIM after a comment-only edit and restart.
+
 ### 2026-12-15 - P8.5 tool draft conflicts
 
 - **Changes** - [7d3b00e](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/7d3b00e) preserves drafts across conflicting updates and blocks stale Save, Delete and Change actions. Reviewed tool fields only.
