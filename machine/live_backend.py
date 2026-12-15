@@ -201,7 +201,22 @@ class LiveBackend(MachineBackend):
     # -- polling -------------------------------------------------------------
     @property
     def snapshot(self) -> MachineSnapshot:
+        if not self._connected and self._snap.connected:
+            self._snap = replace(self._snap, connected=False, freshness=Freshness.MISSING,
+                                 messages=(), fault_reason=self._connect_error or "not connected")
+        if (self._snap.connected and self._snap.freshness is Freshness.FRESH
+                and self._clock() - self._last_ok > STALE_AFTER_S):
+            self._snap = replace(self._snap, freshness=Freshness.STALE)
         return self._snap
+
+    def _run(self, command, args, block, action, *, spindle_stop=False):
+        # A GUI timer can be delayed after painting a valid snapshot. Check
+        # elapsed time again even if nobody has requested a snapshot since.
+        if not self._connected:
+            block = "not connected"
+        elif command not in ("abort", "machine_off", "estop") and not spindle_stop:
+            block = link_block_reason(self.snapshot) or block
+        return super()._run(command, args, block, action)
 
     def poll(self) -> MachineSnapshot:
         now = self._clock()
@@ -211,19 +226,24 @@ class LiveBackend(MachineBackend):
             return self._snap
         try:
             self._stat.poll()
+            if self._clock() - now > STALE_AFTER_S:
+                # Retain the prior pose. No new HAL handshake or automatic
+                # mode change based on a delayed status read.
+                self._snap = replace(self._snap, connected=True, freshness=Freshness.STALE,
+                                     messages=())
+                return self._snap
             self._last_ok = now
             self._seq += 1
             self._snap = self._build(now)
-            self._return_to_manual_if_idle(now)
+            if self.snapshot.freshness is Freshness.FRESH:
+                self._return_to_manual_if_idle(now)
         except Exception as e:  # noqa: BLE001
             self._connected = False
             self._connect_error = f"connection lost: {e}"
             self._disarm_probe()
             self._snap = replace(self._snap, connected=False, freshness=Freshness.MISSING,
                                  fault_reason=self._connect_error)
-        if self._connected and now - self._last_ok > STALE_AFTER_S:
-            self._snap = replace(self._snap, freshness=Freshness.STALE)
-        return self._snap
+        return self.snapshot
 
     def _get(self, name: str, default=None):
         """Value of a bound GUI pin; ``default`` when unbound (never permissive)."""
@@ -515,7 +535,8 @@ class LiveBackend(MachineBackend):
                 d = self._lc.SPINDLE_FORWARD if direction > 0 else self._lc.SPINDLE_REVERSE
                 self._cmd.spindle(d, rpm)
         block = manual_block_reason(self._snap) if direction else ""
-        return self._run("spindle", f"dir={direction} rpm={rpm:g}", block, act)
+        return self._run("spindle", f"dir={direction} rpm={rpm:g}", block, act,
+                         spindle_stop=direction == 0)
 
     def load_program(self, path: str) -> CommandResult:
         def act():
