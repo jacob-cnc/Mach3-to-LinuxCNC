@@ -66,12 +66,14 @@ def spindle_problem(direction: int, rpm: float) -> str:
     return ""
 
 
-def forward_problem(text: str) -> str:
+def forward_problem(text: str, *, checkpoint=None) -> str:
     """Additional direction screen for literal MDI, mock runs and resume.
 
     This is not a full interpreter or an alternative to the SIM program gate.
     """
     for n, raw in enumerate(text.splitlines(), 1):
+        if checkpoint and n % 128 == 0:
+            checkpoint()
         code = "".join(_code(raw).upper().split())
         if not code or code == "%":
             continue
@@ -96,7 +98,7 @@ def forward_problem(text: str) -> str:
 
 
 def scan(text: str, tools: Optional[set] = None, restart_preamble_lines: int = 0,
-         spindle_tool: Optional[int] = None) -> SubsetResult:
+         spindle_tool: Optional[int] = None, *, checkpoint=None) -> SubsetResult:
     """``tools``: tool numbers in the controller table (None = not checked).
     ``restart_preamble_lines``: the first N lines are a generated restart
     preamble and may use G53 G0 Z, G4 P and G49 (see module docstring).
@@ -121,6 +123,8 @@ def scan(text: str, tools: Optional[set] = None, restart_preamble_lines: int = 0
     modal = None                 # last motion mode G0/G1/G2/G3
     any_code = False
     for n, raw in enumerate(text.splitlines(), 1):
+        if checkpoint and n % 128 == 0:
+            checkpoint()
         stripped = raw.strip()
         if stripped == "%":
             continue
