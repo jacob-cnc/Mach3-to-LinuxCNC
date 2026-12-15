@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8 explicit resume confirmation
+
+- **Changes** - [59936fc](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/59936fc45126c97870898abd5679fb93ece58ad8) defaults the Qt confirmation to Cancel. Initial Enter and Return previously armed a plan.
+- **Verified** - Five dialog tests passed on the patch. 48 focused tests passed with all thirteen proposals. All 443 files matched after testing. Only explicit Arm loaded the resume copy.
+- **Open questions** - Target desktop focus behavior and native SIM still need confirmation.
+- **Next step** - Claude, review codex/resume-dialog-default after patch twelve. The separate panel Start remains required.
+
 ### 2026-12-15 - P8 full versus resumed manual prompts
 
 - **Changes** - Added an independent full-window comparison using opposite prior requests and the mock panel Start.

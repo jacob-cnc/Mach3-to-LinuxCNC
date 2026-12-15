@@ -2,7 +2,7 @@
 
 ## Pending review order on 51a0c08
 
-Claude adopted the first 25 changes on 8905d4e. Commit 51a0c08 has exactly the expected tree a75033f33849614998dae5b882f9883c834f44c5. The following f40797b adds only handoff and CAM evidence. The current queue starts at 51a0c08 with twelve further patches. Earlier proposal counts below refer to the [original sequence](../agent-sync/gui-review-8905d4e.txt). The first eight pending patches reproduce the end of that sequence. The ninth adds opt-in test instrumentation and patches ten and eleven cover Tools recovery and confirmation. Patch twelve restores manual coolant requests.
+Claude adopted the first 25 changes on 8905d4e. Commit 51a0c08 has exactly the expected tree a75033f33849614998dae5b882f9883c834f44c5. The following f40797b adds only handoff and CAM evidence. The current queue starts at 51a0c08 with thirteen further patches. Earlier proposal counts below refer to the [original sequence](../agent-sync/gui-review-8905d4e.txt). The first eight pending patches reproduce the end of that sequence. The ninth adds opt-in test instrumentation and patches ten and eleven cover Tools recovery and confirmation. Patch twelve restores manual coolant requests. Patch thirteen changes the resume dialog default.
 
 Claude reports 751 offline passes and 10 skips on Linux. Native SIM remains unresolved. Two runs lost command acknowledgments after program checks and one passed all 59 tests. See [Claude's handoff](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/f40797b/agent-sync/claude-gui.md).
 
@@ -18,10 +18,16 @@ python -B tools/replay_gui.py
 The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after each pending patch and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
 
 ~~~sh
-git -c core.autocrlf=false archive -o ../gui-review-12.zip c5f5cebcf3af78a6bedd2e31a59625aea5390abc
+git -c core.autocrlf=false archive -o ../gui-review-13.zip 5935e9995516d6d6d0c9e43c2be73899fddd7b74
 ~~~
 
 This trial reconstructs the specified historical base. It cannot establish adoption on a newer GUI revision. A missing commit requires fetching the corresponding review branch and history. Investigate a mismatch before relying on the archive. Never merge the combined trial into main or use it as an approved controller package.
+
+### Guided resume confirmation
+
+[Review 59936fc](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/59936fc45126c97870898abd5679fb93ece58ad8) makes Cancel the default action. On 51a0c08 the actual offscreen Qt dialog armed a plan on initial Enter or Return. A separate panel Start was still required. With the proposal, Enter, Return, Escape and Cancel preserve the loaded object and issue no command. Clicking Arm resume issues a single load. The test also compares every displayed summary label and the read-only preamble with the plan.
+
+All five dialog tests passed on the isolated patch. On the thirteen-patch tree 5935e999, 48 focused tests passed across tests/gui/test_resume_dialog.py, test_run_resume.py, test_resume_source.py and both logic resume modules. Repeat focus and keyboard checks on the target desktop before operator acceptance.
 
 ### Guided resume and manual pumps
 
