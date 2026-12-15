@@ -1,0 +1,41 @@
+# SIM-only model of the axis limit switches the OEM manual documents: two per
+# axis (p. 21-22), and its Mach3 homing setup (p. 20) uses the same input per
+# axis for home and both limits, single-stage. So each axis here has ONE
+# shared switch signal: min OR max end. LinuxCNC homes onto it
+# (HOME_IGNORE_LIMITS = YES) and treats it as both limits otherwise.
+# Separate home switches (register I06-I08) are not in the machine docs and
+# are not modelled. On the machine the real switch inputs drive
+# sim-limit-x/y/z instead; wiring and polarity are still to be traced.
+#
+# The switch windows are in MOTOR coordinates (the physical position: motor
+# counts are continuous, machine coordinates are only set by homing). The
+# simulated machine powers up at X 5.0, Y 4.0, Z -1.0 (motor 0), with the
+# switches 0.05 in beyond each soft limit. All PLACEHOLDERS, not measured.
+#   X: switches at machine -0.05 and 15.55  -> motor -5.05 and 10.55
+#   Y: switches at machine -0.05 and 11.55  -> motor -4.05 and  7.55
+#   Z: switches at machine -3.05 and  0.05  -> motor -2.05 and  1.05
+# wcomp and or2 instances are loaded in probe-sim.hal and mill-panel-sim.hal.
+addf sim-sw-x servo-thread
+addf sim-sw-y servo-thread
+addf sim-sw-z servo-thread
+addf sim-sw-x-any servo-thread
+addf sim-sw-y-any servo-thread
+addf sim-sw-z-any servo-thread
+setp sim-sw-x.min -5.05
+setp sim-sw-x.max 10.55
+setp sim-sw-y.min -4.05
+setp sim-sw-y.max 7.55
+setp sim-sw-z.min -2.05
+setp sim-sw-z.max 1.05
+net x-pos-cmd => sim-sw-x.in
+net y-pos-cmd => sim-sw-y.in
+net z-pos-cmd => sim-sw-z.in
+net sim-sw-x-under sim-sw-x.under => sim-sw-x-any.in0
+net sim-sw-x-over sim-sw-x.over => sim-sw-x-any.in1
+net sim-sw-y-under sim-sw-y.under => sim-sw-y-any.in0
+net sim-sw-y-over sim-sw-y.over => sim-sw-y-any.in1
+net sim-sw-z-under sim-sw-z.under => sim-sw-z-any.in0
+net sim-sw-z-over sim-sw-z.over => sim-sw-z-any.in1
+net sim-limit-x sim-sw-x-any.out => joint.0.home-sw-in joint.0.neg-lim-sw-in joint.0.pos-lim-sw-in
+net sim-limit-y sim-sw-y-any.out => joint.1.home-sw-in joint.1.neg-lim-sw-in joint.1.pos-lim-sw-in
+net sim-limit-z sim-sw-z-any.out => joint.2.home-sw-in joint.2.neg-lim-sw-in joint.2.pos-lim-sw-in

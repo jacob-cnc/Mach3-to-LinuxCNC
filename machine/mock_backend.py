@@ -22,7 +22,7 @@ from machine.gcode_sim import Reader, detect_initial_units
 from machine.interface import (
     AxisState, CommandResult, Diagnostic, Freshness, MachineBackend,
     MachineSnapshot, OperatingMode, OverrideChannel, PanelState, PowerState,
-    ProbeInput, StatusInput, manual_block_reason, mdi_block_reason, touch_off_block_reason, motion_block_reason,
+    ProbeInput, StatusInput, manual_block_reason, mdi_block_reason, override_limits_block_reason, home_block_reason, touch_off_block_reason, motion_block_reason,
     link_block_reason, OffsetTable, ToolEntry, WCS_NAMES, table_edit_block_reason,
     tool_change_confirm_block_reason, tool_entry_problem,
 )
@@ -93,6 +93,10 @@ class MockBackend(MachineBackend):
         self._power = PowerState.ESTOP
         self._fault = ""
         self._homing_until: Optional[float] = None
+        # Shared limit/home switch per axis (OEM manual). Offline the switches
+        # are only made by inject_limit(); homing does not need them here.
+        self._limit = [False, False, False]
+        self._limit_override = False
         self._connected = True
         self._stale = False
         self._timeout_next = False
@@ -397,8 +401,8 @@ class MockBackend(MachineBackend):
     # ======================================================================
     def _build_snapshot(self, publish: bool = True) -> MachineSnapshot:
         axes = tuple(AxisState(machine_in=a.pos, work_in=a.pos - o, homed=a.homed,
-                               moving=a.moving, velocity_in_s=a.vel)
-                     for a, o in zip(self._axes, self._offset))
+                               moving=a.moving, velocity_in_s=a.vel, on_limit=lim)
+                     for a, o, lim in zip(self._axes, self._offset, self._limit))
         panel = PanelState(
             wheel_counts=tuple(self._wheels),
             knob_detent=self._knob,
@@ -476,6 +480,7 @@ class MockBackend(MachineBackend):
             probes=self._probe_inputs(),
             probe_busy=self._probe_run is not None,
             probe_select=self._probe_select,
+            limits_overridden=self._limit_override,
             probe_result=self._probe_result,
             panel=panel,
             diagnostics=diag,
@@ -523,6 +528,8 @@ class MockBackend(MachineBackend):
             r = status_reason(self._status)
             if r:
                 return r
+            if any(self._limit) and not self._limit_override:
+                return "a limit switch is made: override limits, then jog off it"
             self._power = PowerState.ON
         return self._run("machine_on", "", link_block_reason(self._live()), act)
 
@@ -541,7 +548,7 @@ class MockBackend(MachineBackend):
             for ax in self._axes:
                 ax.homed = False
             self._homing_until = self._clock() + C.HOMING_TIME_S
-        return self._run("home_all", "", manual_block_reason(self._live()), act)
+        return self._run("home_all", "", home_block_reason(self._live()), act)
 
     def set_jog_mode(self, mode: JogMode) -> CommandResult:
         def act():
@@ -1109,6 +1116,28 @@ class MockBackend(MachineBackend):
 
     def set_probe(self, sid: str, probe: ProbeInput) -> None:
         self._probes[sid] = probe
+
+    def override_limits(self) -> CommandResult:
+        def act():
+            self._maybe_timeout()
+            self._limit_override = True
+            self._msg("Limits overridden: jog off the switch, then Home All")
+        return self._run("override_limits", "", override_limits_block_reason(self._live()), act)
+
+    def inject_limit(self, axis: int, made: bool) -> None:
+        """Offline stand-in for an axis reaching (or leaving) its switch. As in
+        LinuxCNC, making a switch drops machine power and stops motion, and
+        the axis must be re-homed; leaving it clears the override."""
+        was = self._limit[axis]
+        self._limit[axis] = made
+        if made and not was:
+            if self._power is PowerState.ON:
+                self._power = PowerState.OFF
+            self._halt_all()
+            self._axes[axis].homed = False
+            self._msg(f"{'XYZ'[axis]} limit switch made: machine off")
+        if not any(self._limit):
+            self._limit_override = False
 
     def inject_stale(self, stale: bool) -> None:
         self._stale = stale

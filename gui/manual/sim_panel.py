@@ -138,7 +138,9 @@ class SimPanel(QWidget):
         self.chk = {}
         for key, text in (("I09", "I09 E-stop chain open"), ("I14", "I14 VFD fault"),
                           ("I14m", "I14 missing"), ("stale", "Stale machine data"),
-                          ("link", "Disconnect link"), ("I12", "Work probe installed"),
+                          ("link", "Disconnect link"), ("limX", "X limit switch made"),
+                          ("limY", "Y limit switch made"), ("limZ", "Z limit switch made"),
+                          ("I12", "Work probe installed"),
                           ("I13", "Tool setter installed")):
             c = QCheckBox(text)
             c.setStyleSheet(f"color: {COLORS['text_primary']};")
@@ -189,6 +191,8 @@ class SimPanel(QWidget):
             b.inject_stale(on)
         elif key == "link":
             b.disconnect() if on else b.reconnect()
+        elif key.startswith("lim"):
+            b.inject_limit("XYZ".index(key[3]), on)
         elif key in ("I12", "I13"):
             b.set_probe(key, ProbeInput(present=on))
             if key == "I12" and b.sim_surface_z is None:

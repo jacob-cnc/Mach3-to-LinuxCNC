@@ -144,6 +144,9 @@ class AxisState:
     homed: bool = False
     moving: bool = False
     velocity_in_s: float = 0.0
+    # The axis limit switch is made (OEM manual: two per axis, one shared
+    # input, also used for homing). None when the backend cannot tell.
+    on_limit: Optional[bool] = None
 
 
 @dataclass(frozen=True)
@@ -242,6 +245,7 @@ class MachineSnapshot:
     probes: dict = field(default_factory=dict)        # "I12"/"I13" -> ProbeInput
     probe_busy: bool = False                           # a probe cycle is running
     probe_select: int = 0                              # R17: 0 none, 1 I12, 2 I13
+    limits_overridden: bool = False     # override active: power on and jog off a switch only
     probe_result: Optional[ProbeResult] = None         # the last finished cycle
     panel: PanelState = field(default_factory=PanelState)
     diagnostics: dict = field(default_factory=dict)   # ID -> Diagnostic
@@ -330,6 +334,32 @@ def manual_block_reason(s: MachineSnapshot) -> str:
         return f"tool change to T{s.tool_change_request} waiting for the operator"
     if s.probe_busy:
         return "probe cycle running"
+    return ""
+
+
+def home_block_reason(s: MachineSnapshot) -> str:
+    """Home All needs every switch released: found in SIM, homing with X on
+    its switch faults when Z (homed first) moves and X's limit is enforced."""
+    r = link_block_reason(s)
+    if r:
+        return r
+    made = "".join(l for l, a in zip(AXIS_LETTERS, s.axes) if a.on_limit)
+    if made:      # named first: it is the reason power is off, and the way out
+        return f"{made} limit switch made: override limits and jog off it first"
+    return manual_block_reason(s)
+
+
+def override_limits_block_reason(s: MachineSnapshot) -> str:
+    """Only meaningful (and only accepted) while a limit switch is made."""
+    r = link_block_reason(s)
+    if r:
+        return r
+    if s.power is PowerState.ESTOP:
+        return "E-stop active"
+    if not any(a.on_limit for a in s.axes):
+        return "no limit switch is made"
+    if s.program_state in (ProgramState.RUNNING, ProgramState.PAUSED, ProgramState.STEP_WAIT):
+        return "program active"
     return ""
 
 
@@ -426,6 +456,10 @@ class MachineBackend(ABC):
     def machine_off(self) -> CommandResult: ...
     @abstractmethod
     def home_all(self) -> CommandResult: ...
+    @abstractmethod
+    def override_limits(self) -> CommandResult:
+        """Recovery after a limit trip: allow power on and jogging off the
+        switch. LinuxCNC clears it once the switch releases."""
     @abstractmethod
     def set_jog_mode(self, mode: JogMode) -> CommandResult: ...
     @abstractmethod

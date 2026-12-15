@@ -116,6 +116,10 @@ def backend(sim):
     b.close()
 
 
+# Homing searches for the simulated switches (limits-sim.hal): up to ~15 s.
+HOME_WAIT_S = 45
+
+
 def poll_for(b, seconds: float, until=None):
     end = time.monotonic() + seconds
     s = b.poll()
@@ -156,8 +160,20 @@ def test_02_estop_reset_power_and_home(backend):
     ok(backend.machine_on())
     assert poll_for(backend, 1, lambda s: s.power is PowerState.ON).power is PowerState.ON
     ok(backend.home_all())
-    s = poll_for(backend, 10, lambda s: all(a.homed for a in s.axes))
-    assert all(a.homed for a in s.axes)
+    # Homing moves now: Z first to its top switch, then X and Y to their min
+    # switches (limits-sim.hal). No axis reads homed until its search ends.
+    seen_moving = False
+    end = time.monotonic() + HOME_WAIT_S
+    while time.monotonic() < end:
+        s = backend.poll()
+        seen_moving |= not s.at_rest
+        if s.all_homed and s.at_rest:
+            break
+        time.sleep(0.05)
+    assert seen_moving and all(a.homed for a in s.axes)
+    assert [a.machine_in for a in s.axes] == pytest.approx([0.0, 0.0, 0.0], abs=1e-6)
+    for axis in "xyz":
+        assert gets(f"sim-limit-{axis}") == "FALSE"            # pulled off the switch
 
 
 def test_03_wheel_jogs_by_knob_scale(backend):
@@ -285,7 +301,7 @@ def ensure_on_and_homed(b):
         poll_for(b, 1, lambda s: s.power is PowerState.ON)
     if not b.poll().all_homed:
         ok(b.home_all())
-        poll_for(b, 10, lambda s: s.all_homed)
+        poll_for(b, HOME_WAIT_S, lambda s: s.all_homed and s.at_rest)
 
 
 def test_13_tool_table_add_edit_delete_through_the_file(backend):
@@ -1631,7 +1647,61 @@ def test_43_unhomed_machine_refuses_mdi_and_setup_but_allows_home_all(backend):
     s = poll_for(backend, 0.5)
     assert s.offsets == offsets and s.active_wcs == "G54"
     ok(backend.home_all())
-    s = poll_for(backend, 15, lambda s: s.all_homed)
+    s = poll_for(backend, HOME_WAIT_S, lambda s: s.all_homed and s.at_rest)
     assert s.all_homed
     poll_for(backend, 5, lambda s: s.at_rest)
     mdi_wait(backend, "G20")
+
+
+def test_44_limit_switch_stops_unhomed_motion(backend):
+    """The shared limit/home switch (OEM manual: two limits per axis, one
+    input) stops an unhomed joint jog in LinuxCNC; homing clears it again."""
+    ensure_on_and_homed(backend)
+    poll_for(backend, 10, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
+    lc, cmd = backend._lc, backend._cmd
+    cmd.mode(lc.MODE_MANUAL)
+    cmd.wait_complete()
+    cmd.teleop_enable(0)
+    cmd.wait_complete()
+    cmd.unhome(0)
+    cmd.wait_complete()
+    poll_for(backend, 2, lambda s: not s.axes[0].homed)
+    msgs = []
+    cmd.jog(lc.JOG_CONTINUOUS, True, 0, -0.5)         # joint jog toward X min switch
+    end = time.monotonic() + 5
+    while time.monotonic() < end:
+        s = backend.poll()
+        msgs += s.messages
+        if gets("sim-limit-x") == "TRUE" and s.at_rest:
+            break
+        time.sleep(0.05)
+    cmd.jog(lc.JOG_STOP, True, 0)
+    assert gets("sim-limit-x") == "TRUE"
+    s = poll_for(backend, 1)
+    msgs += s.messages
+    assert s.axes[0].machine_in == pytest.approx(-0.05, abs=0.02)   # stopped at the switch
+    assert any("limit" in m.lower() for m in msgs), msgs
+    # LinuxCNC drops machine power on a limit trip and refuses power while
+    # the switch is made. Recovery: override limits (power on, jog away only),
+    # jog the axis off the switch, then Home All. Homing straight away fails:
+    # X's limit stays enforced while Z homes first.
+    s = poll_for(backend, 1, lambda s: s.power is not PowerState.ON)
+    assert s.power is not PowerState.ON
+    if s.power is PowerState.ESTOP:
+        ok(backend.estop_reset())
+    ok(backend.machine_on())
+    s = poll_for(backend, 1.5, lambda s: s.power is PowerState.ON)
+    assert s.power is not PowerState.ON                       # refused on the switch
+    ok(backend.override_limits())
+    ok(backend.machine_on())
+    s = poll_for(backend, 2, lambda s: s.power is PowerState.ON)
+    assert s.power is PowerState.ON
+    cmd.teleop_enable(0)
+    cmd.wait_complete()
+    cmd.jog(lc.JOG_INCREMENT, True, 0, 0.3, 0.2)            # off the switch
+    poll_for(backend, 3, lambda s: gets("sim-limit-x") == "FALSE" and s.at_rest)
+    assert gets("sim-limit-x") == "FALSE"
+    ok(backend.home_all())
+    s = poll_for(backend, HOME_WAIT_S, lambda s: s.all_homed and s.at_rest)
+    assert s.all_homed and gets("sim-limit-x") == "FALSE"
+    assert s.axes[0].machine_in == pytest.approx(0.0, abs=1e-6)

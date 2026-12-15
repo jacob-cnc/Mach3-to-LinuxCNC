@@ -34,7 +34,7 @@ from machine.cycle import ProgramState
 from machine.interface import (
     AxisState, CommandResult, CommandStatus, Freshness, MachineBackend, MachineSnapshot,
     OperatingMode, OverrideChannel, PanelState, PowerState, ProbeInput,
-    StatusInput, link_block_reason, manual_block_reason, mdi_block_reason, touch_off_block_reason,
+    StatusInput, link_block_reason, manual_block_reason, mdi_block_reason, override_limits_block_reason, home_block_reason, touch_off_block_reason,
     OffsetTable, ToolEntry, WCS_NAMES, table_edit_block_reason, tool_entry_problem,
     tool_change_confirm_block_reason, HalPin,
 )
@@ -350,6 +350,8 @@ class LiveBackend(MachineBackend):
                 machine_in=m, work_in=m - g5x[i] - g92[i] - tlo[i],
                 homed=bool(st.homed[i]),
                 moving=abs(st.joint[i]["velocity"]) > 1e-9 if hasattr(st, "joint") else False,
+                on_limit=(bool(st.joint[i]["min_hard_limit"] or st.joint[i]["max_hard_limit"])
+                          if hasattr(st, "joint") else None),
             ))
         statuses = {sid: self._status_input(sid) for sid in MANDATORY_STATUS + OPTIONAL_STATUS}
         self._start_request = int(self._get("mill-start-request", self._start_request))
@@ -380,6 +382,8 @@ class LiveBackend(MachineBackend):
             flood_requested=bool(getattr(st, "flood", 0)),
             mist_requested=bool(getattr(st, "mist", 0)),
             tool=st.tool_in_spindle, statuses=statuses,
+            limits_overridden=(any(bool(st.joint[i]["override_limits"]) for i in range(3))
+                               if hasattr(st, "joint") else False),
             single_block=single,
             panel=panel,
             probes=self._probe_inputs(),
@@ -485,7 +489,13 @@ class LiveBackend(MachineBackend):
             self._mode(self._lc.MODE_MANUAL)
             self._cmd.teleop_enable(0)
             self._cmd.home(-1)
-        return self._run("home_all", "", manual_block_reason(self._snap), act)
+        return self._run("home_all", "", home_block_reason(self._snap), act)
+
+    def override_limits(self) -> CommandResult:
+        def act():
+            self._mode(self._lc.MODE_MANUAL)
+            self._cmd.override_limits()
+        return self._run("override_limits", "", override_limits_block_reason(self._snap), act)
 
     def set_jog_mode(self, mode: JogMode) -> CommandResult:
         def act():

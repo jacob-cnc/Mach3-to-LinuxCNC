@@ -9,7 +9,7 @@
 # it. These signals get a HAL reader here so the GUI's input pins never are the
 # first, or attaching the GUI would reset them to 0. On the machine the panel
 # and status hardware are the writers.
-loadrt or2 names=status-sink,estop-valid-sink,probe-any,probe-sel-ok-a,probe-sel-ok-b,probe-wrong,probe-fault-or
+loadrt or2 names=status-sink,estop-valid-sink,probe-any,probe-sel-ok-a,probe-sel-ok-b,probe-wrong,probe-fault-or,sim-sw-x-any,sim-sw-y-any,sim-sw-z-any
 addf status-sink servo-thread
 addf probe-any servo-thread
 net vfd-fault => status-sink.in0

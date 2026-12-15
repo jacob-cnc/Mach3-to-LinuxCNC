@@ -33,7 +33,7 @@ def _args(tmp_path):
     prog.write_text("G20\nG0 X0\nM2\n")
     return {
         "estop": (), "estop_reset": (), "machine_on": (), "machine_off": (),
-        "home_all": (), "set_jog_mode": (JogMode.VELOCITY,), "mdi": ("G0 X1",),
+        "home_all": (), "override_limits": (), "set_jog_mode": (JogMode.VELOCITY,), "mdi": ("G0 X1",),
         "touch_off": (0, 0.0), "spindle": (1, 1000.0),
         "load_program": (str(prog),), "run_program": (1,), "abort": (),
         "set_single_block": (True,), "probe_cycle": ("z_down",),

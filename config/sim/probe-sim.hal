@@ -1,6 +1,6 @@
 # SIM-only physical models of the optional measuring devices (register I12
 # work probe, I13 tool setter). On the machine the devices drive these
-# signals; here comparators do, from the commanded joint positions (machine
+# signals; here comparators do, from the joint feedback positions (machine
 # inches, spindle gauge line / probe tip centre).
 #
 # Work probe, two shapes for the probe TIP CENTRE (the part grown, or the
@@ -20,7 +20,8 @@
 #   halcmd setp sim-tool-setter.in1 <z>
 # The logic instances are loaded in industry-mill-sim.hal (one loadrt logic).
 loadrt comp names=sim-work-surface,sim-tool-setter,sim-pocket-top
-loadrt wcomp names=sim-block-x,sim-block-y,sim-pocket-x,sim-pocket-y
+# limits-sim.hal's switch windows share this line: wcomp loads only once.
+loadrt wcomp names=sim-block-x,sim-block-y,sim-pocket-x,sim-pocket-y,sim-sw-x,sim-sw-y,sim-sw-z
 addf sim-block-x servo-thread
 addf sim-block-y servo-thread
 addf sim-pocket-x servo-thread
@@ -46,9 +47,11 @@ setp sim-tool-setter.hyst 0.00001
 setp sim-work-surface.in1 -100
 setp sim-pocket-top.in1 -100
 setp sim-tool-setter.in1 -100
-net x-pos-cmd => sim-block-x.in sim-pocket-x.in
-net y-pos-cmd => sim-block-y.in sim-pocket-y.in
-net z-pos-cmd => sim-work-surface.in0 sim-pocket-top.in0 sim-tool-setter.in0
+# Joint (machine) positions, not motor positions: since homing finds the
+# switches, motor counts and machine coordinates differ by the homing offset.
+net x-joint-pos joint.0.pos-fb => sim-block-x.in sim-pocket-x.in
+net y-joint-pos joint.1.pos-fb => sim-block-y.in sim-pocket-y.in
+net z-joint-pos joint.2.pos-fb => sim-work-surface.in0 sim-pocket-top.in0 sim-tool-setter.in0
 net sim-block-in-x sim-block-x.out => sim-block.in-00
 net sim-block-in-y sim-block-y.out => sim-block.in-01
 net sim-block-below-top sim-work-surface.out => sim-block.in-02

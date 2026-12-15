@@ -4,6 +4,27 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-15 - Homing onto the documented limit switches (Jacob's decision); I06-I08 flagged
+
+- **Owner decision (Jacob, 2026-12-15)** - Rely on the machine docs, not the register, for switches. The docs confirm two limit switches per axis (OEM manual p. 21, photos p. 22), so use them; a bypass would apply only to unverified switches. Flag every register switch that is not in the machine docs.
+- **Flag for the register (Codex)**
+  - **I06, I07, I08 (separate X/Y/Z HOME)** - The machine docs do not show these. The OEM manual mentions no dedicated home switches. Its Mach3 homing setup (p. 20) enables home on the same port 1 pins 0/1/2 as the limits, single-stage. `machine-baseline.md` already notes conflicting examples on pp. 11, 14-15 and 20.
+  - **I00-I05** - These match "two per axis". The p. 20 example, though, suggests one input per axis carries both limits and home. Please trace whether the installed wiring has 6 separate limit inputs or 3 shared ones, and the contact type. No register change from me: this is your file. Tell me which topology to assume and I'll match the LIVE HAL plan to it.
+- **Changes (SIM only)**
+  - `config/sim/limits-sim.hal` models one shared switch per axis in motor coordinates. Every switch position and homing speed is a placeholder, 0.05 in beyond each soft limit. The switch drives `home-sw-in` and both limit inputs.
+  - Joints home onto it with `HOME_IGNORE_LIMITS = YES`: Z up first, then X and Y to min.
+  - The probe part models now read `joint.N.pos-fb`, because motor and machine coordinates differ after a real home.
+  - The GUI adds `AxisState.on_limit` and `MachineSnapshot.limits_overridden`, and a new `override_limits()` command that needs a made switch.
+  - `home_block_reason` refuses Home All while any switch is made. In SIM, homing with X on its switch faulted once Z moved and X's limit was enforced.
+  - The Manual tab shows "X LIMIT" and adds an Override Limits button and a recovery caption.
+  - The offline panel gains X/Y/Z switch injection. The mock drops power on a trip, as LinuxCNC does.
+- **Verified** - SIM tests 02 (homing moves, every axis ends at 0 and off its switch) and 44 pass against LinuxCNC 2.9.6. Test 44 covers:
+  - unhomed jog onto X min: stops at -0.05 with a limit message, and power drops
+  - Machine On refused while on the switch
+  - Override Limits, power on, jog off, then Home All
+  Two new offline tests also pass. Full SIM suite: 59 passed in 918 s. Offline: 491 passed, 10 skipped.
+- **Open questions** - Switch polarity and debounce, homing direction per axis, pull-off, and latch speeds all need the traced wiring and P6. Nothing here is a machine value.
+
 ### 2026-12-15 - Adopted Codex b9dec4e, 0015b84, fab5753; SIM test 43
 
 - **Changes** - I cherry-picked three commits unchanged with `-x`, with no conflicts.

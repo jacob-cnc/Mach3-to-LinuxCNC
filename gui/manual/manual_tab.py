@@ -30,7 +30,8 @@ from gui.unit_state import UnitState
 from machine.cycle import ProgramState
 from machine.interface import (
     AXIS_LETTERS, CommandResult, MachineBackend, MachineSnapshot,
-    manual_block_reason, touch_off_block_reason,
+    home_block_reason, manual_block_reason, override_limits_block_reason,
+    touch_off_block_reason,
 )
 from machine.jog import KNOB_DETENTS, JogMode, per_count_travel_in
 
@@ -201,7 +202,13 @@ class ManualTab(QWidget):
             c = Chip(letter, "warn")
             self.homed_chips.append(c)
             row.addWidget(c)
+        self.btn_override = big_button("Override Limits")
+        self.btn_override.clicked.connect(lambda: self._send(self.backend.override_limits()))
+        row.addWidget(self.btn_override)
         sec.body.addLayout(row)
+        self.lbl_limits = caption("")
+        self.lbl_limits.setWordWrap(True)
+        sec.body.addWidget(self.lbl_limits)
         srow = QHBoxLayout()
         self.spin_rpm = QSpinBox()
         self.spin_rpm.setRange(6000, 24000)
@@ -370,7 +377,25 @@ class ManualTab(QWidget):
         self.btn_single.setChecked(s.single_block)
         # Homing.
         for chip, ax, letter in zip(self.homed_chips, s.axes, AXIS_LETTERS):
-            chip.set(letter, "ok" if ax.homed else "warn")
+            if ax.on_limit:
+                chip.set(f"{letter} LIMIT", "error")
+            else:
+                chip.set(letter, "ok" if ax.homed else "warn")
+        home_why = home_block_reason(s)
+        self.btn_home.setEnabled(not home_why)
+        self.btn_home.setToolTip(home_why)
+        self.btn_override.setEnabled(not override_limits_block_reason(s))
+        made = [l for l, a in zip(AXIS_LETTERS, s.axes) if a.on_limit]
+        if made:
+            self.lbl_limits.setText(
+                f"{'/'.join(made)} limit switch made. "
+                + ("Limits overridden: Machine On, jog off the switch with the wheel, "
+                   "then Home All." if s.limits_overridden else
+                   "Press Override Limits, then Machine On and jog off the switch "
+                   "with the wheel. Then Home All."))
+        else:
+            self.lbl_limits.setText("Homing finds each axis's limit switch (shared "
+                                    "home/limit input, OEM manual).")
         # Measuring devices.
         for sid, chip in self.probe_rows.items():
             pr = s.probes.get(sid)
