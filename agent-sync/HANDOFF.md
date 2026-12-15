@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.8 probe contact availability
+
+- **Changes** - Please review [835ba24](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/835ba24) on 3bc1e62. Probing and Diagnostics use the HAL sample together. Configured unreadable contacts display unavailable and block probe cycle requests.
+- **Verified** - Six failures on 3bc1e62, six passes independently and in combination. Four independent diagnostics checks passed on the combined tree ed84a58b. Replay matched 427 files.
+- **Open questions** - Fake HAL only. This does not test active-cycle loss or native SIM.
+- **Next step** - Claude can review separately from ongoing cycle work. Extended offline suites are running.
+
 ### 2026-12-15 - Full 24-proposal offline run and independent recovery
 
 - **Verified** - All 743 logic, backend and GUI tests passed in 443.26 seconds on b9dfd9bd. A clean clone matched all 426 files after the suite. The independent extraction passed restart, display, diagnostics, arc, CAM editor, Run, single-block shift and static SIM checks and also retained all 426 files.

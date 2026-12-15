@@ -91,3 +91,9 @@ The missing-row case is synthetic. It does not demonstrate an actual controller 
 At [52edcff](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/52edcff/agent-sync/claude-gui.md), 44 offline diagnostics, keyboard and main window tests passed on Windows with extended temporary paths. Four independent register and log checks passed. SIM test 42 is Claude's evidence.
 
 A separate fake LinuxCNC error channel delivered identical text twice on distinct polls. Three disconnected polls then inflated the display to five rows. [0015b84](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/0015b84) clears transient events when retaining disconnected state. Both real events survive, the last pose is retained and no controller request is sent. The backend and focused GUI suite passed 114 tests. Repeat with SIM link loss after integration.
+
+### P4.8 configured probe input loss
+
+[835ba24](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/835ba24) uses the same HAL sample for the pin list and both device displays. For a configured I12 or I13, a failed read, missing value or missing link must show unavailable in Probing and Diagnostics. The common probe cycle check must refuse each cycle family while either configured contact is unknown. When a reading returns, verify contact and clear separately. Unconfigured devices must still read not installed.
+
+All six fake HAL cases failed on 3bc1e62. Both the individual proposal and the combined 25-proposal tree passed all six. The latter also passed the four independent diagnostics checks. Repeat in native SIM. These checks do not test a failure during an active cycle.
