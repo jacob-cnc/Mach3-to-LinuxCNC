@@ -171,8 +171,9 @@ class LiveBackend(MachineBackend):
             signals = set()
         self._bound = set()
         for name, _typ, _dir in GUI_PINS:
-            if name in signals:
-                h.connect(f"{HAL_COMPONENT}.{name}", name)
+            # LinuxCNC v2.9.6 src/hal/halmodule.cc returns bool(hal_link != 0).
+            # Signal existence alone does not establish a successful link.
+            if name in signals and h.connect(f"{HAL_COMPONENT}.{name}", name) is False:
                 self._bound.add(name)
         return comp
 

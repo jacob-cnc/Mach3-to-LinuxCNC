@@ -62,9 +62,9 @@ class DiagnosticsTab(QWidget):
         right = QVBoxLayout()
         right.addWidget(log, 1)
 
-        hal = Section("HAL: mill-gui pins (read-only)")
+        hal = Section("HAL: mill-gui pins (read-only, links recorded at attachment)")
         self.hal = QTableWidget(0, 5)
-        self.hal.setHorizontalHeaderLabels(["Pin", "Type", "Dir", "Signal", "Value"])
+        self.hal.setHorizontalHeaderLabels(["Pin", "Type", "Dir", "At attach", "Value"])
         self.hal.verticalHeader().setVisible(False)
         self.hal.setEditTriggers(QTableWidget.NoEditTriggers)
         self.hal.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
