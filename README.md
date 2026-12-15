@@ -1,5 +1,7 @@
 # ChinaCNCzone 3040 mill conversion to LinuxCNC
 
+[Open 3040.qet · QElectroTech review C](docs/hardware/schematics/qet/3040.qet) covers the operator panel and cabinet. [Project notes](docs/hardware/schematics/qet/README.md). Issue A PDF and Draw.io are historical.
+
 [Electrical drawing set A](docs/hardware/schematics/README.md) · [Review PDF](docs/hardware/schematics/mill.pdf) · [Connection schedule](docs/hardware/schematics/connections.md). Proposed circuits only.
 
 This project replaces the Mach3 USB controller on a three-axis 3040 mill with a **Mesa 7I95T** Ethernet motion controller and a **Mesa SPINX1A** spindle interface. The plan retains the existing stepper drives, motors, VFD and 2.2 kW spindle.

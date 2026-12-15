@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="240" hotspot_y="20">
+  <uuid uuid="{2ea29a33-77bc-5021-9f47-1a0573d2a99f}" />
+  <names>
+    <name lang="en">in A1 TB6 5 IN3</name>
+  </names>
+  <kindInformations />
+  <elementInformations />
+  <informations>3040 / review B / proposed terminals</informations>
+  <description>
+    <rect x="-220" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+    <line x1="-220" y1="0" x2="-230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+    <text x="-210" y="5" text="A1 TB6.5 IN3" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+    <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{4983df57-64ae-5079-b976-9dc3275b31c2}" />
+  </description>
+</definition>

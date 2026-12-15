@@ -2,6 +2,8 @@
 
 **Revision A · proposed electrical assignments.** The owner builds the enclosure and panel. This schedule defines electrical interfaces only. Device tags map to the [master register](io-register.md). Numbers following P1 or P2 are 7I73 header contacts. TB numbers belong to the 7I95T. Do not confuse header numbering with logical panel IDs P00–P06.
 
+Review C uses the [owner candidates](panel-selections.md) first. Schneider and Grayhill parts below are alternatives only.
+
 ## Parts to evaluate
 
 | Tag | Qty | Candidate or electrical specification | Ordering check |
@@ -10,7 +12,7 @@
 | SB2 | 1 | [Schneider Harmony XB5AA41](https://www.se.com/uk/en/product/XB5AA41/) red momentary 1NO, Cycle Pause | Verify actuator profile and label PAUSE. Distinct from emergency stop |
 | HW1–3 | 3 | Wired 5 V incremental MPG, 100 tactile detents/rev, single-ended quadrature A/B, one decoded count per detent | Obtain exact datasheet, current and connector drawing. Reject 12/24 V signals and unreviewed differential outputs |
 | RV1–2 | 2 | 10 kΩ linear panel potentiometer with mechanical center detent, matching pointer knobs | Verify actual center resistance, bushing, shaft and reference loading. Use an explicit 100% midpoint calibration |
-| SW1–2 | 2 | Maintained single-pole four-throw rotary, non-shorting, four positive stops, low-level contacts, pointer knobs | Verify common and throw order by continuity. Do not substitute binary-coded switches without revising decode |
+| SW1–2 | 2 | Maintained single-pole six-throw rotary, non-shorting, six positive stops, low-level contacts, pointer knobs | Verify common and throw order by continuity. Do not substitute binary-coded switches without revising decode |
 | XP1 / XP2 | 1 each | Keyed 40-way and 34-way IDC breakouts with numbered terminals and matched ribbons | Confirm pitch, pin 1 and orientation against the actual board and breakout |
 | J1 link | 1 | Labeled powered Smart Serial harness, twisted pairs and strain relief | Verify pin mapping end to end. Keep separate from Ethernet |
 | Identification | 1 set | X/Y/Z, START, PAUSE, FEED, SPINDLE, RAPID and JOG labels | Use position numbers on jog selector until scales are qualified |
@@ -20,7 +22,7 @@
 | Tags | Candidate | Fit and unresolved checks |
 | --- | --- | --- |
 | RV1, RV2 | [Alps Alpine RK09L1120036](https://tech.alpsalpine.com/e/products/detail/RK09L1120036/) | 10 kΩ, 1B taper, center detent, screw bushing, 15 mm flat shaft. Horizontal PCB terminals require lead support or a carrier. Confirm pointer knob fit, panel thickness and contamination protection. |
-| SW1, SW2 | [Grayhill 71BDF30-01-1-AJN](https://grayhill.com/products/rotational-controls/rotary-switches/multi-deck-rotary-switch/71/71bdf30-01-1-ajn/) | Adjustable non-shorting selector candidate. Require exactly four accessible positions, one pole and reliable switching at the 7I73 pull-up current. Verify the order drawing because the product page also shows alternate ordering codes. No panel seal assumed. |
+| SW1, SW2 | [Grayhill 71BDF30-01-1-AJN](https://grayhill.com/products/rotational-controls/rotary-switches/multi-deck-rotary-switch/71/71bdf30-01-1-ajn/) | Adjustable non-shorting selector candidate. For the fallback only, require exactly four accessible positions, one pole and reliable switching at the 7I73 pull-up current. Verify the order drawing because the product page also shows alternate ordering codes. No panel seal assumed. |
 
 At the 7I73's 10 kΩ pull-up, selector contact current is only about 0.33 mA for a 3.3 V pull-up. Confirm the actual pull-up voltage and low-level contact suitability. A high maximum contact rating alone is insufficient.
 
@@ -30,8 +32,8 @@ These are evaluation parts. Handwheel selection still needs a model-specific dra
 
 | Tag / ID | Device endpoint | Controller endpoint | Interpretation |
 | --- | --- | --- | --- |
-| SB1 / I10 | NO pair 13–14, verify actual marking | 7I95T TB6.16 IN10, shared COM TB6.18 | Field supply and common polarity pending F02/F06. Fresh press only |
-| SB2 / I11 | NO pair 13–14, verify actual marking | 7I95T TB6.17 IN11, shared COM TB6.18 | Same field domain as SB1. HAL hold, never a toggle |
+| SB1 / I10 | C and NO, verify actual marking | 7I95T TB6.16 IN10, shared COM TB6.18 | Field supply and common polarity pending F02/F06. Fresh press only |
+| SB2 / I11 | C and NO, verify actual marking | 7I95T TB6.17 IN11, shared COM TB6.18 | Same field domain as SB1. HAL hold, never a toggle |
 | HW1 / P00 | X A / B | P2.14 / 15, ENC0 | Positive count verified against intended X direction |
 | HW2 / P01 | Y A / B | P2.16 / 17, ENC1 | Verify independently |
 | HW3 / P02 | Z A / B | P2.18 / 19, ENC2 | Verify independently |
@@ -47,7 +49,7 @@ The [7I73 manual](https://www.mesanet.com/pdf/parallel/7i73man.pdf) identifies t
 
 Select no keypad and no LCD, with software mode 1 as the candidate. This frees P1 KEY8–KEY15 as inputs with pull-ups. Both selectors consume all eight. A keypad would conflict. Keep P2.20/21 free for a potential fourth counter. Inspect emitted HAL pin names before binding.
 
-- For each selector accept exactly one stable low contact. Convert physical throws to logical codes 1–4. Suppress transitions and flag persistent open or multiple contacts. No invalid code may select maximum rapid or cause a jump. Inhibit wheel commands and rebase on an invalid jog state.
+- For each selector accept exactly one stable low contact. Map throws 1–4 to codes 1–4. Treat throws 5 and 6 as reserved, pending external pull-ups on P2.7–10. Suppress transitions and flag persistent open or multiple contacts. No invalid code may select maximum rapid or cause a jump. Inhibit wheel commands and rebase on an invalid jog state.
 - Map each pot through measured low, center and high points. A straight 0–150% feed mapping gives 75% at center, and 50–120% spindle gives 85%. Use two linear segments with 100% at center. Validate noise, deadband, loss of reference and broken wiper behavior. A floating input is not a reliable fault detector.
 - Mock branch b077fa6 uses 0.100 in/count at jog setting 4. At 100 counts/rev that requests 10 inches per turn. Keep this simulation-only pending review. Verify count decoding, 8-bit counter rollover in analog mode and no replay after link recovery.
 - Verify emergency-stop independence, held Start, Pause during GUI loss, disconnection, reconnect and both unit modes with motion inhibited before supervised motion tests.
@@ -62,3 +64,5 @@ Select no keypad and no LCD, with software mode 1 as the candidate. This frees P
 | 18 | 7 and 8 | Protected +5 V candidate, conditional on power budget |
 
 Cross-check the [7I95T TB4 table](https://www.mesanet.com/pdf/parallel/7i95tman.pdf) against the 7I73 J1 table, actual cable orientation, voltage drop and jumper options. Choose one approved power path. Do not parallel supplies or attach J1 to a network switch.
+
+[Owner candidates and proposed six-position selectors](panel-selections.md) are included in review C.

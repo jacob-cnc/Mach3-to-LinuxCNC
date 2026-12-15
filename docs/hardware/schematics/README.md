@@ -1,4 +1,8 @@
-# 3040 electrical drawings | Issue A
+# 3040 electrical drawings | Review C
+
+[Native QElectroTech master](qet/3040.qet) · [Review instructions](qet/README.md). E07 below tracks C. PDF and Draw.io remain frozen at A.
+
+## Archived Issue A
 
 [Review PDF](mill.pdf) · [Editable diagrams.net pages](mill.drawio) · [E07 path index](connections.md) · [CSV](paths.csv)
 
@@ -18,6 +22,6 @@ Teal paths are proposals. Amber gaps reserve unresolved interfaces. NO and NC sh
 
 ## Editing and release
 
-Open mill.drawio in diagrams.net for this revision. Paths are graphical, with no automatic connectivity checks. Proposed next step is a [QElectroTech](https://qelectrotech.org/download) pilot on E06B. Check symbol terminals, conductor numbers, references, PDF output and a save/reopen cycle before adopting a native project as the single master. Freeze this issue when migrating. Keep CAD tooling outside both machine runtimes.
+Use the [native QElectroTech project and conventions](qet/README.md) for review C. Freeze the issue A drawings for comparison.
 
 For each revision reconcile drawings and E07 together. Record actual device, terminal, wire ID, cable core, gauge, protection, verification date and reviewer. Preserve redlines separately. No physical commissioning or safety sign-off is implied.

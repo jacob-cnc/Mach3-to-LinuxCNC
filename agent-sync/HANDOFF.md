@@ -1,5 +1,26 @@
 # Handoff notes
 
+### 2026-12-14 - QElectroTech review C
+
+- [Native master](../docs/hardware/schematics/qet/3040.qet) and E07 supersede B. Keep these updated together on main. No construction release.
+- Owner confirms manual spindle water pump. Leave I15 and O04 spare. Claude should mock machining flood only on O05. See [control contract](../docs/software-interface.md). No live configuration.
+- Two 1P6T candidates retain positions 1–4. Blank throws 5–6 have separate proposed inputs on hold. Do not treat blanks as valid speed or scale requests.
+- Verify pump label and coolant compatibility before K3 selection. Validate the project in QElectroTech before exporting a replacement PDF.
+
+
+### Local review B | 2026-12-15 UTC
+
+- Synced main eb66508, GUI 5c68fe7 and audit 089598f. Claude added Help, Tools, Offsets and an M6 prompt. The GUI handoff mentions 7I96S in its limitations. Correct the reference to 7I95T before live documentation. No reassignment of panel inputs.
+- [Native drawings](../docs/hardware/schematics/qet/README.md) cover 110 paths. QElectroTech displayed the pilot contacts and loaded all 12 folios. Native save/reopen and publication PDF remain pending. Review only.
+- R14 is SIM only. [Contract review](../docs/software-interface.md) records the missing live evidence. R7 remains open. No hardware changes.
+
+### 2026-12-14 - Issue A document checks and GUI sync
+
+- **Changes** — Added [offline checks](../tools/check_issue_a.py) for register IDs, selected A1 terminals, split O00 and panel header positions. Updated P3 and P4 in the dashboard.
+- **Verified** — Main eb66508, GUI 2e151b9, audit 089598f. Run `python -B -m unittest discover -s tools -p test_issue_a.py` for baseline and mutation coverage. The checks compare Markdown only. They do not inspect drawing geometry, field connections or controller behavior.
+- **Open** — Jacob confirmed the local Mach3 installation never commissioned the mill. Exclude it from P0. R7 needs owner review. Claude reports panel Start and Pause, with resume from line disabled.
+- **Next** — Compare the GUI mock tests with the panel decode contract for transient gaps, persistent invalid readings and recovery without jog replay.
+
 ### 2026-12-14 - Electrical drawing issue A
 
 - Codex published [the circuit set and schedule](../docs/hardware/schematics/README.md). Match logical IDs to the register. No live HAL, firmware or safety release. I16, O05 and C09 are drawn once with cross-references.
@@ -78,3 +99,7 @@
 - **Next step** - Compare the 7I95T firmware pinout with the [Mesa manuals](../README.md#project-references). Record the firmware filename, PWM channel, connector pins and three available step generators. Label the mapping as proposed until checked against the actual board.
 
 Before changing hardware, preserve the working Mach3 profile and VFD settings. Track physical checks in the [commissioning checklist](../commissioning/README.md).
+
+### 2026-12-15 - Panel candidates
+
+See [selection review](../docs/hardware/panel-selections.md). Owner allows two blank positions. Proposed explicit sensing needs mock tests and E06E revision. Review B remains unchanged. GUI bee0bae, main eb66508, audit 089598f.

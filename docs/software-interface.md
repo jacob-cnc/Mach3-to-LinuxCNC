@@ -1,5 +1,11 @@
 # Software interface · A · mock first
 
+## R14 | Manual change review, GUI 5c68fe7
+
+The simulated request, tool number, explicit acknowledgement and request release are suitable for simulation. Do not assign a new physical input. I10 Start and I11 Pause must never acknowledge M6. A spindle command of zero cannot establish physical standstill.
+
+Keep live changes blocked pending independent review of access, spindle coast, axis retention, unexpected restart and the existing stop circuit on E03 and E05. In simulation test held Start, a changed tool number, loss of GUI, abort, E-stop, stale acknowledgement and reconnect. None may complete a new request automatically. Confirm release before another change. Keep probing and measurement disabled until separately qualified.
+
 [Register](hardware/io-register.md) IDs identify logical functions. Use a translation layer in machine/ so GUI code never addresses Mesa pins. This is a proposed contract for Claude's first branch. Do not merge the old board profile.
 
 | Source | Mock representation | Required behavior |
@@ -25,3 +31,18 @@ Use the [panel contract](hardware/panel-bom.md#decode-contract). The mock curren
 - [ ] Exercise a held Start, pause, single block, stale data and reconnection. Record the mock command log.
 - [ ] Show missing probes without blocking manual setup. Keep editor work separate from controller state.
 - [ ] Document commands to run tests, limitations and requested interface changes in the Claude branch handoff.
+
+## Machining coolant · Review C
+
+Use [LinuxCNC flood control](https://linuxcnc.org/docs/stable/html/gcode/m-code.html#mcode:m7-m8-m9) for the aquarium-style machining pump. M8 requests flood via iocontrol.0.coolant-flood and M9 clears it. M7 has no assigned actuator. Display requested state separately from proven flow. No flow feedback is installed by this proposal. Manual spindle cooling has no software command or permissive.
+
+| Offline test | Expected observation |
+| --- | --- |
+| Start up or reconnect with an old request | Output stays off until a fresh request |
+| M8 twice, then M9 twice | One on transition and one off transition |
+| M7 alone | No O05 demand |
+| Tool change with flood requested | No implicit M9 assumption |
+| Abort, disable, program end or communication loss | Verify off and no automatic restart before release |
+| Every case | O04 stays unused and I15 has no software role |
+
+K3 remains a proposed isolated interface. Confirm pump supply, running and starting load, compatibility with machining fluid, switching device motor rating, branch protection and loss-of-control behavior before enabling hardware. No pump power is drawn from Mesa outputs.
