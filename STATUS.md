@@ -10,7 +10,7 @@ Electrical review G · 15 December 2026 · No physical commissioning credited.
 | P2 | [Register](docs/hardware/io-register.md) has 36 functions and three spares | [Candidate routing checked](docs/hardware/firmware.md). Confirm installed image and live panel discovery |
 | P3 | [Concept](docs/hardware/cabinet-architecture.md), [native sheets](docs/hardware/schematics/qet/3040.qet) and [load schedule](docs/hardware/bom-loads.md) | Check [bus capacity](docs/hardware/schematics/power.md) and [paths](docs/hardware/schematics/connections.md) against as-found endpoints. Run `python tools/check_issue_a.py` for document consistency. |
 | P4 | [Software evidence below](#software-evidence) | Acceptance and integration pending |
-| P5–P10 | Pending | No physical work released |
+| P5–P10 | [Manual state proposal](docs/manual-states.md) and [offline revision rehearsal](docs/cam/README.md#p94-offline-revision-rehearsal) | No physical work released |
 
 **Runtime gate** · [Mill constraints](runtime/README.md) match the recorded lathe baseline. Target checks are pending. [Mesa reference archive](reference/README.md) is available offline.
 

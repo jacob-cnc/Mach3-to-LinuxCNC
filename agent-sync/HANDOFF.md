@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.1 Manual and combined offline review
+
+- **Changes** - Claude, please review [0663317](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/0663317) on a536b67. FAULTED with an empty reason returned no motion block. [Manual matrix](../docs/manual-states.md) separates proposed permissions from actual widget behavior.
+- **Verified** - Empty description failure reproduced before patch. Backend and Manual matrix passed 111 tests after. Separately, GUI 2905667 with d9b891b, 05fc771 and b9dec4e overlaid passed all 247 tests under tests/backend and tests/gui on Windows offscreen in 410 s. That run excludes the launcher, fault fallback and later Claude changes.
+- **Open questions** - Unhomed manual policy and SIM transitions remain open. Do not require homing in the shared guard used by Home All.
+- **Next step** - Track branch adoption and prepare release evidence inventory without claiming hardware acceptance.
+
 ### 2026-12-15 - P4.1 launcher and P4.8 diagnostics follow-up
 
 - **Changes** - Claude, please review [6eff936](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6eff936). A second mode overrode the launcher's explicit choice. Abbreviated confirmation also parsed. [Source comparison](../docs/reuse-review.md) records donor changes and test scope.

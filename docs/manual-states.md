@@ -1,0 +1,28 @@
+# P8.1 / Manual tab acceptance matrix
+
+Review basis [GUI a536b67](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/a536b67). This is a proposed operator contract for simulation review. No hardware release. The [reuse audit](reuse-review.md) explains why wheel activity replaces the prototype's keyboard and screen jogging.
+
+## Proposed command availability
+
+Readouts, help, unit selection and drafting MDI text remain available. Mark stale or missing data visibly. Changing display units preserves the literal MDI text. Keep abort and stop requests accessible, show actual delivery status and never queue a failed request for reconnect. A disabled control must explain the reason. Enforce refusal again at the backend.
+
+| State | Home All | Wheel input | Send MDI, set XYZ offsets, start spindle | Cycle controls |
+| --- | --- | --- | --- | --- |
+| Offline mock | Apply simulated state | Simulated panel only | Mock only | Mock only, display mode continuously |
+| Disconnected or stale | Block | Discard | Block | No start or resume, no replay on recovery |
+| Off, faulted or status missing | Block | Discard | Block | Show cause or generic fault, require fresh state after recovery |
+| Powered, unhomed | Eligible when stationary and otherwise clear | Inhibit pending homing policy | Block pending homing policy | Block Start |
+| Ready, idle, homed | Eligible at rest | Valid panel and assigned detent only | Eligible at rest subject to separate setup checks | Fresh panel Start requires a current program check |
+| Running | Block | Discard | Block | Pause or abort, ignore repeated Start |
+| Paused or single-block wait | Block | Discard | Block | Fresh eligible resume or one step, or abort |
+| Probe busy or tool change pending | Block | Discard | Block | Dedicated prompt or abort, no general Start |
+
+Jog mode may be selected on a fresh connected panel, with transfer deferred until rest. Single Block is a mode selection and must not itself advance a program. Keep both coolant pumps manual. Generic operation must remain possible without measuring devices. A pending tool change is an exception only for its dedicated matching confirmation.
+
+## Observed behavior and gaps
+
+- ManualTab updates XYZ touch button availability and tooltips. Other controls including Home and MDI can remain clickable while the backend checks the request. Do not treat the table as measured button states.
+- At a536b67 the shared manual guard does not require all axes homed. Touch-off adds an at-rest check. Homing and manual setup share the guard, so adding a blanket homing prerequisite would also prevent homing. Review the unhomed wheel policy with P6 before live use. Check individual command eligibility separately.
+- [0663317](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/0663317) fixes an empty fault description returning an empty refusal reason. Tests inject synthetic states. They establish no claim about how a physical fault arrives.
+- Replay on the review branch with `python -B -m pytest tests/backend tests/gui/test_manual_states.py` in the offline Qt environment. The backend suite passed 110 tests. The Manual widget test covered active, paused, step wait, empty fault, disconnected, stale, probing, waiting for tool change and return to idle. All three touch buttons recovered with no additional backend commands.
+- For SIM, compare the visible reason, command log and independent controller status before and after each transition. Include unhomed and moving cases, invalid selector, loss of focus and reconnect. Record any request reaching the controller during a blocked state. Separate GUI display, backend refusal and controller behavior in the evidence.
