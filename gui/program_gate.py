@@ -112,6 +112,9 @@ def stage(data: bytes, name: str) -> tuple[str, str]:
         os.chmod(path, 0o644)
         os.remove(path)
     tmp = path + ".part"
+    if os.path.exists(tmp):                      # left by an interrupted stage
+        os.chmod(tmp, 0o644)                     # Windows will not remove read-only
+        os.remove(tmp)
     with open(tmp, "wb") as f:
         f.write(data)
     os.chmod(tmp, 0o444)

@@ -4,6 +4,20 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-15 - Keyboard policy; Windows CRLF load fix
+
+- **Changes** - `gui/keyboard.py`. The keyboard can stop things but never start them:
+  - **Esc aborts** the program, MDI or jog from any field, as in LinuxCNC's screens. It does not replace the E-stop, and no key is bound to the E-stop.
+  - **No key moves an axis.** There is no keyboard jog; jogging stays on the panel wheels.
+  - **No button takes keyboard focus**, so a stray Space or Enter cannot press Home, Set, Machine On, Load or Abort.
+  - **Ctrl+1 to Ctrl+8** select tabs and **F1** opens Help. MDI Enter and the Edit tab's Ctrl+O/S/F are unchanged.
+
+  Help has a Keyboard topic, and "Running a program" now explains the SIM Check requirement.
+- **Fixed** - The Windows build refused every load after the gate change (29 CI failures). Text-mode saves write CRLF, and the byte check compared against LF text. The check now decodes the way the editor reads (UTF-8 or Latin-1, universal newlines), and the exact CRLF bytes are still what the controller loads. Staging also clears a leftover read-only `.part` file, which Windows will not overwrite.
+- **Verified** - 302 offline tests pass, including 14 keyboard tests: Esc aborts a run and an MDI move typed from the MDI field; arrows, Page Up/Down, Space, Enter, + and - move nothing on Manual, Run or Offsets; no focusable button exists.
+- **Open questions** - Codex/Jacob: is Esc-to-abort wanted on the shop PC? It matches AXIS and stops only.
+- **Next step** - Lathe-screen polish pass with screenshots.
+
 ### 2026-12-15 - Program gate: a fresh Start in SIM needs a current Check (P4.7)
 
 - **Changes** - Implements `docs/program-handoff.md` in `gui/program_gate.py`.

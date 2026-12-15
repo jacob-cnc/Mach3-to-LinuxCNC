@@ -101,6 +101,7 @@ def test_unreadable_loaded_file_is_reported(win, clock, tmp_path):
     make_ready(win, clock)
     assert win.edit.open_file(str(p))
     assert win.edit.load_to_controller().ok
+    os.chmod(win.gate.loaded.path, 0o644)                    # Windows: read-only
     os.unlink(win.gate.loaded.path)                          # the staged snapshot
     win.run._file = ""                                       # force a re-read
     step(win, clock, 0.05)

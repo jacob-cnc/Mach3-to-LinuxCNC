@@ -43,6 +43,16 @@ PLANES = {"XY": (0, 1), "XZ": (0, 2), "YZ": (1, 2)}
 ACTIVE = (ProgramState.RUNNING, ProgramState.PAUSED, ProgramState.STEP_WAIT)
 
 
+def decode_text(data: bytes) -> str:
+    """The text ``read_text_file`` would give for these bytes: UTF-8 (else
+    Latin-1) with universal newlines, so CRLF files (Windows) compare equal."""
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        text = data.decode("latin-1")
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
 def read_text_file(path: str) -> str:
     try:
         with open(path, encoding="utf-8") as f:
@@ -461,7 +471,7 @@ class EditTab(QWidget):
         except OSError as e:
             self.message.emit(f"Could not read {self.path}: {e}", "error")
             return None
-        if data.decode("utf-8", errors="replace") != self._saved_text:
+        if decode_text(data) != self._saved_text:
             self.message.emit("The file on disk differs from the editor: reload or save first",
                               "error")
             return None

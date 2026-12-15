@@ -38,6 +38,21 @@ command locked and the reason in the status line.</p>
 <p>Jogging, MDI and programs are refused until every axis is homed. The refusal reason
 appears in the status line in the tab row.</p>
 """),
+    ("Getting started", "Keyboard", """
+<h2>Keyboard</h2>
+<p>The machine is run from the panel. The keyboard is for typing values, MDI and
+programs, so it can stop things but never start them.</p>
+<table>
+<tr><td><b>Esc</b></td><td>Abort the program, MDI or jog. Works from any field.
+It does not replace the E-stop.</td></tr>
+<tr><td><b>Ctrl+1 … Ctrl+8</b></td><td>Select a tab, left to right.</td></tr>
+<tr><td><b>F1</b></td><td>Open Help.</td></tr>
+<tr><td><b>Ctrl+O / Ctrl+S / Ctrl+F</b></td><td>Edit tab: open, save, find.</td></tr>
+<tr><td><b>Enter</b></td><td>MDI: send the typed command (MDI field only).</td></tr>
+</table>
+<p>No key jogs an axis: use the panel wheels. Buttons never take keyboard focus, so
+Space and Enter cannot press one by accident; use the touchscreen or mouse.</p>
+"""),
     ("Panel", "Handwheels and the knob", """
 <h2>Handwheels and the knob</h2>
 <p>Each axis has its own handwheel (P00 X, P01 Y, P02 Z). The shared knob (P06) selects
@@ -111,7 +126,11 @@ error with its line, or whether any move would go beyond the travel limits, and 
 that line. Edit, then Check again. Offline there is no interpreter, so Check is
 unavailable.</li>
 <li><b>Save</b>, then <b>Load to controller</b>.</li>
-<li>Press Start on the panel. The GUI checks the run first (see Troubleshooting).</li>
+<li>Press Start on the panel. The GUI checks the run first (see Troubleshooting).
+In SIM, a fresh Start also needs a passing <b>Check</b> of the program as loaded: the
+Run tab shows whether it has one, and has its own Check button. Loading again, a
+touch-off, a tool or offset change, an abort or the end of a run all need a new Check.
+LIVE program starts are not released yet. Offline (mock) Start is not checked.</li>
 <li>Follow the run on the <b>Run</b> tab: the listing tracks the executing line and the
 preview shows the tool.</li>
 </ol>

@@ -88,3 +88,18 @@ def test_background_check_does_not_block_the_gui(win, clock, qtbot):
     gate.set()
     qtbot.waitUntil(lambda: ed.last_check is not None, timeout=3000)
     assert ed.buttons["check"].isEnabled() and ed.check_current()
+
+
+def test_crlf_and_latin1_files_load_exactly_as_saved_on_disk(win, clock, tmp_path):
+    """Windows: text-mode saves write CRLF; the bytes on disk must still match."""
+    from gui.edit.edit_tab import decode_text
+    assert decode_text(b"G20\r\nG0 X1\r\n") == "G20\nG0 X1\n"
+    assert decode_text("(café)\n".encode("latin-1")) == "(café)\n"
+    make_ready(win, clock)
+    p = tmp_path / "crlf.ngc"
+    data = b"G20 G17 G90 G94\r\nG54\r\nG0 X1 Y1\r\nM2\r\n"
+    p.write_bytes(data)
+    assert win.edit.open_file(str(p))
+    assert win.edit.load_to_controller().ok
+    with open(win.gate.loaded.path, "rb") as f:
+        assert f.read() == data                    # the exact bytes are what loads
