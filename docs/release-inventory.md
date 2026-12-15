@@ -22,7 +22,7 @@ Two runs against these commits returned the same inventory SHA-256, `6b73524df6d
 
 Repeat the inventory commands with main d55febb124279b07631e4b043a26de2a04849838 and GUI bef6ef13295358fa7387a1634b8ce92703a66679. The inventory SHA-256 was `1de9ed3d61ef1288fe2ebf4af50fe484d7e0d7c21173633724f1d6c2c882c905`. A default Windows archive failed the PROJECT_PLAN.md size check. With core.autocrlf=false both archives passed. After extraction, check_restore.py verified all 441 main and 405 GUI files before tests.
 
-Using the existing isolated Windows mock environment, main passed 43 tests with one platform skip. The restored pair passed static SIM checks, four diagnostics, three display, one interruption, five arc and three editor tests. These results cover a source restore using an existing interpreter. Target installation and owner approval remain outstanding.
+Using the existing isolated Windows mock environment, main passed 43 tests with one platform skip. The restored pair passed static SIM checks, four diagnostics, three display, one interruption, five arc and three editor tests. The restored GUI passed 505 tests in 436.71 seconds across tests/logic, tests/backend and tests/gui with extended temporary paths. These results cover a source restore using an existing interpreter. Target installation and owner approval remain outstanding.
 
 ## Evidence index
 

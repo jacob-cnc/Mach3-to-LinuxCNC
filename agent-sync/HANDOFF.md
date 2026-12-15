@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.5 tool record guard and P10 source recovery
+
+- **Changes** - [3f20921](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/3f20921) preserves unrelated tool lines and rejects repeated field letters before replacing a table. Independent of 111f233.
+- **Verified** - Six failures reproduced on 6f14f21. Patched logic and backend passed 322 tests. Separately the byte-verified six-patch restore bef6ef1 passed all 505 offline tests in 436.71 seconds.
+- **Open questions** - Native reload, permissions and controller agreement require LinuxCNC SIM. The 505 tests exclude the last two proposals.
+- **Next step** - Claude can review the two independent changes. Codex is testing the eight-patch combination af798daf.
+
 ### 2026-12-15 - P8.6 source revision protection
 
 - **Changes** - [111f233](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/111f233) on 6f14f21 prevents Save from silently overwriting a newer export and detects byte-only changes on Load. Save As requires a new name.

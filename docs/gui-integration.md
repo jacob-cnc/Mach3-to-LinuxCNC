@@ -46,3 +46,9 @@ The default Windows archive converted line endings. See the [byte-verified resto
 Save compares the original bytes again before replacing an unchanged current file. Save As requires a new name. Loading after an external line-ending change requires reload. The tests include a newer CAM export during Save, replacement failure, a deleted source and a writable staged snapshot. The final comparison and filesystem replacement are separate operations. Do not allow concurrent writers to the same path. Verify target directory permissions, metadata behavior and native editor feedback in Linux before adoption.
 
 Adding 111f233 to the six-patch trial produced tree 4df225cda2708991da478b872fa80e8325c76088. The same four test modules plus test_snapshot_bytes and test_resume_source passed 56 tests together on a Windows extraction with Git newline conversion disabled.
+
+## P8.5 tool record preservation
+
+[3f20921](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/3f20921) is independent of the editor change. Six cases failed on 6f14f21. The proposal passed 322 backend and logic tests. The fake controller checks that an ambiguous field never triggers reload and that adding and deleting an entry preserves unrelated records and standalone notes. The formatter still normalizes the edited record and the text writer uses platform line endings.
+
+For SIM review, use a disposable table with out-of-order tools, distinct pockets, extra offsets and notes. Compare the file before and after an edit, then reload the SIM profile and inspect the tool data independently. Test ambiguous input offline only. Confirm the SIM controller agrees with the saved data before crediting persistence. No physical tool was changed.
