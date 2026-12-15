@@ -293,14 +293,16 @@ def motion_block_reason(s: MachineSnapshot) -> str:
 
 
 def tool_change_confirm_block_reason(s: MachineSnapshot,
-                                     expected: Optional[int] = None) -> str:
+                                     expected: Optional[int]) -> str:
     """Why a tool change may not be confirmed now ('' = permitted)."""
     r = link_block_reason(s) or status_block_reason(s)
     if r:
         return r
     if s.tool_change_request is None:
         return "no tool change requested"
-    if expected is not None and expected != s.tool_change_request:
+    if expected is None:
+        return "no tool change prompt to confirm"
+    if expected != s.tool_change_request:
         return (f"T{s.tool_change_request} is requested now, not T{expected}: "
                 "check the prompt again")
     if s.spindle_dir != 0:
