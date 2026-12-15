@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="10" hotspot_y="20">
+  <uuid uuid="{fefbbcb9-2e66-5939-8363-c51297226a47}" />
+  <names>
+    <name lang="en">out A2 TB2 5 6 ENA neg</name>
+  </names>
+  <kindInformations />
+  <elementInformations />
+  <informations>3040 / review B / proposed terminals</informations>
+  <description>
+    <rect x="0" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+    <line x1="220" y1="0" x2="230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+    <text x="8" y="5" text="A2 TB2.5(-) / 6(+) ENA" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+    <terminal x="230" y="0" orientation="e" type="Generic" name="" uuid="{97a55dc9-9b83-5d8f-8cc3-64c2f38f9938}" />
+  </description>
+</definition>

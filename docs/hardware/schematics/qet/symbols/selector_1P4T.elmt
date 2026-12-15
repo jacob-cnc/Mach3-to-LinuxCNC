@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<definition version="0.100.0" type="element" link_type="simple" width="250" height="300" hotspot_x="10" hotspot_y="30">
+  <uuid uuid="{56b50c99-a0e4-58c0-bf0c-ef01745a8ffa}" />
+  <names>
+    <name lang="en">selector 1P4T</name>
+  </names>
+  <kindInformations />
+  <elementInformations />
+  <informations>3040 / review B / proposed terminals</informations>
+  <description>
+    <rect x="0" y="-16" width="220" height="272" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+    <line x1="180" y1="0" x2="230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+    <text x="135" y="4" text="C" font="Arial,8,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+    <line x1="180" y1="60" x2="230" y2="60" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+    <text x="135" y="64" text="1" font="Arial,8,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+    <line x1="180" y1="120" x2="230" y2="120" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+    <text x="135" y="124" text="2" font="Arial,8,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+    <line x1="180" y1="180" x2="230" y2="180" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+    <text x="135" y="184" text="3" font="Arial,8,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+    <line x1="180" y1="240" x2="230" y2="240" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+    <text x="135" y="244" text="4" font="Arial,8,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+    <line x1="28" y1="0" x2="125" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+    <line x1="28" y1="0" x2="28" y2="120" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+    <line x1="28" y1="120" x2="80" y2="60" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+    <line x1="80" y1="60" x2="125" y2="60" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+    <line x1="80" y1="120" x2="125" y2="120" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+    <line x1="80" y1="180" x2="125" y2="180" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+    <line x1="80" y1="240" x2="125" y2="240" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+    <terminal x="230" y="0" orientation="e" type="Generic" name="" uuid="{7028a935-20ca-5b23-a556-ec03bd535940}" />
+    <terminal x="230" y="60" orientation="e" type="Generic" name="" uuid="{f5882878-d1a1-5477-a869-0a698962a504}" />
+    <terminal x="230" y="120" orientation="e" type="Generic" name="" uuid="{3457f36d-291f-5bfc-8c6b-30cccfb0e1ff}" />
+    <terminal x="230" y="180" orientation="e" type="Generic" name="" uuid="{91a604e0-0470-5599-a9a6-eeb74038328b}" />
+    <terminal x="230" y="240" orientation="e" type="Generic" name="" uuid="{6059474b-e49b-53b3-8013-dab838ba6c38}" />
+  </description>
+</definition>

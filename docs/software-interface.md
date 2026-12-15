@@ -1,5 +1,11 @@
 # Software interface · A · mock first
 
+## R14 | Manual change review, GUI 5c68fe7
+
+The simulated request, tool number, explicit acknowledgement and request release are suitable for simulation. Do not assign a new physical input. I10 Start and I11 Pause must never acknowledge M6. A spindle command of zero cannot establish physical standstill.
+
+Keep live changes blocked pending independent review of access, spindle coast, axis retention, unexpected restart and the existing stop circuit on E03 and E05. In simulation test held Start, a changed tool number, loss of GUI, abort, E-stop, stale acknowledgement and reconnect. None may complete a new request automatically. Confirm release before another change. Keep probing and measurement disabled until separately qualified.
+
 [Register](hardware/io-register.md) IDs identify logical functions. Use a translation layer in machine/ so GUI code never addresses Mesa pins. This is a proposed contract for Claude's first branch. Do not merge the old board profile.
 
 | Source | Mock representation | Required behavior |

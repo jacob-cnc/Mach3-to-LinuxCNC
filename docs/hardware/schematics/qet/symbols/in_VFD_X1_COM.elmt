@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="240" hotspot_y="20">
+  <uuid uuid="{10d351a5-9470-595b-94b0-8141bc2a1a5d}" />
+  <names>
+    <name lang="en">in VFD X1 COM</name>
+  </names>
+  <kindInformations />
+  <elementInformations />
+  <informations>3040 / review B / proposed terminals</informations>
+  <description>
+    <rect x="-220" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+    <line x1="-220" y1="0" x2="-230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+    <text x="-210" y="5" text="VFD X1 / COM" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+    <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{f4ce3bde-a613-5b71-98ce-83f2919a1813}" />
+  </description>
+</definition>

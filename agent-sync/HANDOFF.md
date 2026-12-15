@@ -1,5 +1,11 @@
 # Handoff notes
 
+### Local review B | 2026-12-15 UTC
+
+- Synced main eb66508, GUI 5c68fe7 and audit 089598f. Claude added Help, Tools, Offsets and an M6 prompt. The GUI handoff mentions 7I96S in its limitations. Correct the reference to 7I95T before live documentation. No reassignment of panel inputs.
+- [Native drawings](../docs/hardware/schematics/qet/README.md) cover 110 paths. QElectroTech displayed the pilot contacts and loaded all 12 folios. Native save/reopen and publication PDF remain pending. Review only.
+- R14 is SIM only. [Contract review](../docs/software-interface.md) records the missing live evidence. R7 remains open. No hardware changes.
+
 ### 2026-12-14 - Issue A document checks and GUI sync
 
 - **Changes** — Added [offline checks](../tools/check_issue_a.py) for register IDs, selected A1 terminals, split O00 and panel header positions. Updated P3 and P4 in the dashboard.
