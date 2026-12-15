@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-15 - P4.7 arc bounds evidence
+
+- Against GUI 6efacc0, five [offline parser checks](../tools/check_arc_bounds.py) and all 14 main tests passed on Windows with isolated Python 3.11. Run `python -B tools/check_arc_bounds.py GUI_ROOT` against a trusted GUI checkout.
+- Synthetic interpreter records exercise both sweep directions in inches and mm, a translated full circle, and incomplete non-XY coverage. The source filter rejects unknown XY starts, radius arcs, helices, multiple turns and non-XY arcs. No GUI or hardware changes.
+- Still open in LinuxCNC SIM — reproduce the interior-only violation with actual interpreter output, verify the source line, confirm a fresh Start remains blocked and compare a passing in-bounds control. These tests do not establish interpreter, dispatch or physical clearance behavior.
+
 ### 2026-12-15 - Review G protection hardware
 
 - Updated E00 to E02 and the wiring legend for inline control fuses and DIN rail AC breakers. [Ratings and holds](../docs/hardware/schematics/power.md#protection-schedule). No change to pump or software allocations.
