@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-15 - Review E ribbon breakouts
+
+- P1 via C2 to XT1 and P2 via C3 to XT2. All 74 positions indexed in the [legend](../docs/hardware/schematics/legend.md#xt1). E06D–F annotate 26 scheduled paths. Logical assignments unchanged.
+- [Hardware checks](../docs/hardware/panel-bom.md#ribbon-breakouts) remain open. Do not infer delivered pin orientation or continuity from the listings.
+
+
 ### 2026-12-15 - AC2 drive power review
 
 - [OEM comparison](../docs/hardware/bom-loads.md#xyz-drive-supply--ac2-survey) suggests 24 V, 350 W. Keep AC2 on HOLD until the installed supply and connected loads are identified. No drawing or settings changes.

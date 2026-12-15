@@ -83,35 +83,35 @@ E06C,C1.4,A1  TB4.13   GND,Pair 3   /   Return branch A,A3  J1.4   GND,Proposed
 E06C,C1.5,A1  TB4.13   GND,Pair 3   /   Return branch B,A3  J1.5   GND,Proposed
 E06C,C1.7,A1  TB4.18   5VP,Pair 4   /   Power branch A,A3  J1.7   +5 V,HOLD
 E06C,C1.8,A1  TB4.18   5VP,Pair 4   /   Power branch B,A3  J1.8   +5 V,HOLD
-E06D,P00.1,HW1   A,X wheel   /   A,A3  P2.14   ENC0A,Proposed
-E06D,P00.2,HW1   B,X wheel   /   B,A3  P2.15   ENC0B,Proposed
+E06D,P00.1,HW1   A,XT2.14 / C3 / X wheel   /   A,A3  P2.14   ENC0A,Proposed
+E06D,P00.2,HW1   B,XT2.15 / C3 / X wheel   /   B,A3  P2.15   ENC0B,Proposed
 E06D,P00.3,HW1   V+,X wheel   /   V+,X5   +5W,HOLD
 E06D,P00.4,HW1   0 V,X wheel   /   0 V,X5   0W,Proposed
-E06D,P01.1,HW2   A,Y wheel   /   A,A3  P2.16   ENC1A,Proposed
-E06D,P01.2,HW2   B,Y wheel   /   B,A3  P2.17   ENC1B,Proposed
+E06D,P01.1,HW2   A,XT2.16 / C3 / Y wheel   /   A,A3  P2.16   ENC1A,Proposed
+E06D,P01.2,HW2   B,XT2.17 / C3 / Y wheel   /   B,A3  P2.17   ENC1B,Proposed
 E06D,P01.3,HW2   V+,Y wheel   /   V+,X5   +5W,HOLD
 E06D,P01.4,HW2   0 V,Y wheel   /   0 V,X5   0W,Proposed
-E06D,P02.1,HW3   A,Z wheel   /   A,A3  P2.18   ENC2A,Proposed
-E06D,P02.2,HW3   B,Z wheel   /   B,A3  P2.19   ENC2B,Proposed
+E06D,P02.1,HW3   A,XT2.18 / C3 / Z wheel   /   A,A3  P2.18   ENC2A,Proposed
+E06D,P02.2,HW3   B,XT2.19 / C3 / Z wheel   /   B,A3  P2.19   ENC2B,Proposed
 E06D,P02.3,HW3   V+,Z wheel   /   V+,X5   +5W,HOLD
 E06D,P02.4,HW3   0 V,Z wheel   /   0 V,X5   0W,Proposed
-E06E,P05.0,SW1   C,Rapid   /   Common,A3  P1.1   GND,Proposed
-E06E,P05.1,SW1   1,Rapid   /   5%,A3  P1.11   IN16,Proposed
-E06E,P05.2,SW1   2,Rapid   /   25%,A3  P1.12   IN17,Proposed
-E06E,P05.3,SW1   3,Rapid   /   50%,A3  P1.13   IN18,Proposed
-E06E,P05.4,SW1   4,Rapid   /   100%,A3  P1.14   IN19,Proposed
-E06E,P05.5,SW1   5,Reserved / external pull-up TBD,A3  P2.7   IN4,HOLD
-E06E,P05.6,SW1   6,Reserved / external pull-up TBD,A3  P2.8   IN5,HOLD
-E06E,P06.0,SW2   C,Jog   /   Common,A3  P1.2   GND,Proposed
-E06E,P06.1,SW2   1,Jog   /   1,A3  P1.15   IN20,Proposed
-E06E,P06.2,SW2   2,Jog   /   2,A3  P1.16   IN21,Proposed
-E06E,P06.3,SW2   3,Jog   /   3,A3  P1.17   IN22,Proposed
-E06E,P06.4,SW2   4,Jog   /   4,A3  P1.18   IN23,Proposed
-E06E,P06.5,SW2   5,Reserved / external pull-up TBD,A3  P2.9   IN6,HOLD
-E06E,P06.6,SW2   6,Reserved / external pull-up TBD,A3  P2.10   IN7,HOLD
-E06F,P03.1,RV1   CCW,Feed   /   low,A3  P2.1   GND,Proposed
-E06F,P03.2,RV1   Wiper,Feed   /   demand,A3  P2.3   IN0,Proposed
-E06F,P03.3,RV1   CW,Feed   /   high,A3  P2.11   AVDD,Proposed
-E06F,P04.1,RV2   CCW,Spindle   /   low,A3  P2.2   GND,Proposed
-E06F,P04.2,RV2   Wiper,Spindle   /   demand,A3  P2.4   IN1,Proposed
-E06F,P04.3,RV2   CW,Spindle   /   high,A3  P2.12   AVDD,Proposed
+E06E,P05.0,SW1   C,XT1.1 / C2 / Rapid   /   Common,A3  P1.1   GND,Proposed
+E06E,P05.1,SW1   1,XT1.11 / C2 / Rapid   /   5%,A3  P1.11   IN16,Proposed
+E06E,P05.2,SW1   2,XT1.12 / C2 / Rapid   /   25%,A3  P1.12   IN17,Proposed
+E06E,P05.3,SW1   3,XT1.13 / C2 / Rapid   /   50%,A3  P1.13   IN18,Proposed
+E06E,P05.4,SW1   4,XT1.14 / C2 / Rapid   /   100%,A3  P1.14   IN19,Proposed
+E06E,P05.5,SW1   5,XT2.7 / C3 / Reserved / external pull-up TBD,A3  P2.7   IN4,HOLD
+E06E,P05.6,SW1   6,XT2.8 / C3 / Reserved / external pull-up TBD,A3  P2.8   IN5,HOLD
+E06E,P06.0,SW2   C,XT1.2 / C2 / Jog   /   Common,A3  P1.2   GND,Proposed
+E06E,P06.1,SW2   1,XT1.15 / C2 / Jog   /   1,A3  P1.15   IN20,Proposed
+E06E,P06.2,SW2   2,XT1.16 / C2 / Jog   /   2,A3  P1.16   IN21,Proposed
+E06E,P06.3,SW2   3,XT1.17 / C2 / Jog   /   3,A3  P1.17   IN22,Proposed
+E06E,P06.4,SW2   4,XT1.18 / C2 / Jog   /   4,A3  P1.18   IN23,Proposed
+E06E,P06.5,SW2   5,XT2.9 / C3 / Reserved / external pull-up TBD,A3  P2.9   IN6,HOLD
+E06E,P06.6,SW2   6,XT2.10 / C3 / Reserved / external pull-up TBD,A3  P2.10   IN7,HOLD
+E06F,P03.1,RV1   CCW,XT2.1 / C3 / Feed   /   low,A3  P2.1   GND,Proposed
+E06F,P03.2,RV1   Wiper,XT2.3 / C3 / Feed   /   demand,A3  P2.3   IN0,Proposed
+E06F,P03.3,RV1   CW,XT2.11 / C3 / Feed   /   high,A3  P2.11   AVDD,Proposed
+E06F,P04.1,RV2   CCW,XT2.2 / C3 / Spindle   /   low,A3  P2.2   GND,Proposed
+E06F,P04.2,RV2   Wiper,XT2.4 / C3 / Spindle   /   demand,A3  P2.4   IN1,Proposed
+E06F,P04.3,RV2   CW,XT2.12 / C3 / Spindle   /   high,A3  P2.12   AVDD,Proposed

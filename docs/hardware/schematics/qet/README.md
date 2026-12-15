@@ -1,10 +1,10 @@
-# QElectroTech | 3040 review D
+# QElectroTech | 3040 review E
 
 [Wiring legend by device, pin and bus](../legend.md)
 
 Open [3040.qet](3040.qet) directly. Its project collection embeds all definitions. The [symbol library](symbols/) holds standalone copies for reuse. The previous PDF and diagrams.net sheets remain the issue A reference. Do not use either revision for construction.
 
-## Review D decisions
+## Review E decisions
 
 Keep this project, its embedded symbols, standalone library and both E07 schedules in the same commit whenever circuit assignments change. Run the checker before publishing. Preserve manual edits in the native master.
 

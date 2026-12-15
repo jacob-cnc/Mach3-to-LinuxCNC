@@ -129,4 +129,17 @@ for key in ("AC6", "AC7", "I15", "O04", "O05"):
         assert not any(item.get("uuid") in (w.get("element1"), w.get("element2"))
                        for w in page.findall("conductors/conductor")), (key, "must remain open")
 
+# Confirm breakout annotations sit on the matching A3 terminal row.
+for row in schedule:
+    endpoint = normalized(row["Endpoint B"])
+    if not endpoint.startswith("A3 P"):
+        continue
+    page, = [pg for pg in pages if pg.get("title").split()[0] == row["Sheet"]]
+    device, = [e for e in page.findall("elements/element")
+               if any(normalized(t.get("text")) == endpoint for t in
+                      definitions[e.get("type")].findall("description/text"))]
+    y = int(device.get("y")) - (15 if row["State"] == "HOLD" else 29)
+    assert any(int(note.get("y")) == y and normalized(row["Function or contact"]) in
+               normalized(note.get("text")) for note in page.findall("inputs/input")), endpoint
+
 subprocess.run([sys.executable, str(root.parent / "legend.py")], check=True)
