@@ -559,7 +559,24 @@ class LiveBackend(MachineBackend):
             return f"machine units are {self._ini.linear_units or 'unknown'}, not inch"
         if not self._ini.tool_table:
             return "INI has no [EMCIO] TOOL_TABLE"
-        previous = self._cached(self._ini.tool_table, parse_tool_table) or {}
+        # A failed display read must never authorize rebuilding an empty table.
+        path = self._ini.tool_table
+        cached = self._file_cache.get(path)
+        try:
+            with open(path, encoding="utf-8") as source:
+                text = source.read()
+        except (OSError, UnicodeError):
+            return "cannot read the tool table before saving"
+        previous = parse_tool_table(text)
+        records = sum(bool(line.partition(";")[0].strip()) for line in text.splitlines())
+        if records != len(previous):
+            return "tool table has duplicate or unreadable records"
+        if cached is None or cached[1] != previous:
+            self._file_cache.pop(path, None)
+            return "tool table changed or unavailable: refresh before editing"
+        controller = {t.number: (t.z_offset_in, t.diameter_in) for t in self._snap.tools}
+        if controller != {n: (t.z_in, t.diameter_in) for n, t in previous.items()}:
+            return "tool table and controller disagree: reconcile before editing"
         write_atomically(self._ini.tool_table, format_tool_table(entries, previous))
         self._file_cache.pop(self._ini.tool_table, None)
         self._cmd.load_tool_table()
