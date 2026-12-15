@@ -11,6 +11,7 @@ import configparser
 import os
 import tempfile
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Optional
 
 from machine.interface import WCS_NAMES, ToolEntry
@@ -63,6 +64,14 @@ def parse_tool_table(text: str) -> dict[int, ToolLine]:
     return out
 
 
+def _dimension(value: float, signed: bool = False) -> str:
+    """Keep the usual six places when lossless, otherwise use plain decimal."""
+    short = format(value, "+.6f" if signed else ".6f")
+    if float(short) == value:
+        return short
+    return format(Decimal(str(value)), "+f" if signed else "f")
+
+
 def format_tool_table(entries: list[ToolEntry], previous: dict[int, ToolLine]) -> str:
     """Tool table text. Pockets and extra words survive from ``previous``."""
     lines = []
@@ -71,8 +80,8 @@ def format_tool_table(entries: list[ToolEntry], previous: dict[int, ToolLine]) -
         pocket = prev.pocket if prev else e.number
         extra = (" " + " ".join(prev.extra)) if prev and prev.extra else ""
         comment = f" ;{e.comment}" if e.comment else ""
-        lines.append(f"T{e.number} P{pocket}{extra} D{e.diameter_in:.6f} "
-                     f"Z{e.z_offset_in:+.6f}{comment}")
+        lines.append(f"T{e.number} P{pocket}{extra} D{_dimension(e.diameter_in)} "
+                     f"Z{_dimension(e.z_offset_in, signed=True)}{comment}")
     return "\n".join(lines) + "\n"
 
 

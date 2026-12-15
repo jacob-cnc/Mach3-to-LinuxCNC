@@ -177,8 +177,8 @@ def tool_entry_problem(t: ToolEntry) -> str:
         return f"length offset beyond +/-{TOOL_Z_LIMIT_IN:g} in"
     if not 0.0 <= t.diameter_in <= TOOL_DIAMETER_MAX_IN:
         return f"diameter must be 0-{TOOL_DIAMETER_MAX_IN:g} in"
-    if any(c in t.comment for c in "\n\r;"):
-        return "comment may not contain line breaks or ';'"
+    if any(c in t.comment for c in "\x00\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029;"):
+        return "comment may not contain NUL, line breaks or ';'"
     return ""
 
 
