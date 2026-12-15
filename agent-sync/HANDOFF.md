@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Combined timing and Start regression
+
+- **Changes** - Recorded the integrated 589bc4b1 result in the [queue](../docs/gui-integration.md).
+- **Verified** - All 544 offline logic, backend and GUI tests passed. The separate ten-proposal run covered 390 focused cases including the last two HAL patches.
+- **Open questions** - SIM timing and capture evidence still needed.
+- **Next step** - Codex will check direct spindle and manual command handling against the P7 forward-only scope.
+
 ### 2026-12-15 - Independent P4.8 saved capture check
 
 - **Changes** - [Saved report procedure](../docs/software-interface.md#independent-comparison-of-saved-sim-reports) checks completeness and reciprocal links alongside GUI hal_lint. Requires two files. Never invokes halcmd.
