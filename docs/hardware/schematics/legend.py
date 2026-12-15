@@ -2,6 +2,7 @@
 from collections import defaultdict
 from pathlib import Path
 import csv
+import power
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -11,8 +12,10 @@ NAMES = {
     "A1": "Mesa 7I95T", "A2": "Mesa SPINX1A", "A3": "Mesa 7I73",
     "XT1": "40-pin breakout · C2", "XT2": "34-pin breakout · C3",
     "SB1": "Cycle Start · green", "SB2": "Cycle Pause · red",
-    "PS1": "5 V logic supply", "X5": "5 V wheel bus", "0L": "Logic return",
-    "PS2": "24 V field supply", "X24": "24 V field bus and commons",
+    "PS1": "5 V logic supply", "X5": "5 V auxiliary bus",
+    "PS2": "24 V field supply", "X24A": "Limits and homes", "X24B": "Field contacts and status",
+    "PS3": "Drive supply candidate", "XDRV": "Drive bus",
+    "EMI1": "Inlet filter", "XAC": "120 VAC distribution", "XPE": "Protective earth",
     "HW1": "X handwheel", "HW2": "Y handwheel", "HW3": "Z handwheel",
     "SW1": "Rapid selector", "SW2": "Jog selector",
     "RV1": "Feed override", "RV2": "Spindle override",
@@ -25,8 +28,6 @@ NAMES = {
 
 def group(endpoint):
     tag = endpoint.split()[0]
-    if tag in ("0F", "+24F", "X24A/B"):
-        return "X24"
     return tag if tag in NAMES else None
 
 
@@ -71,7 +72,7 @@ def build():
             add(f"XT{h}", term, f"C{h+1} → {b}", a + " · " + via[len(prefix):])
         if path in ("I10", "I11"):
             tag = via.split()[0]
-            add("X24", a, tag + " C", suffix="a")
+            add(group(a), a, tag + " C", suffix="a")
             add(tag, "C · green", a, suffix="a")
             add(tag, "NO · yellow", b, suffix="b")
             add("A1", b, tag + " NO", suffix="b")
@@ -81,12 +82,8 @@ def build():
             for lead in (a, b):
                 add(group(lead), lead, "Unassigned", "Ring lead · isolated")
             continue
-        if sheet == "E01":
+        if sheet in ("E01", "E01B"):
             add("POWER", a, b)
-            if path in ("AC4", "AC5"):
-                add(b.split()[0], "Supply input TBD", a)
-            if path == "AC3":
-                add("VFD", b, a)
         if sheet == "E03" and path.startswith("ST"):
             add("STOP", a, b)
         if path in ("AC6", "AC7"):
@@ -98,11 +95,11 @@ def build():
             tag = group(local)
             if tag:
                 add(tag, local, other, suffix=side if contact else "")
-        if path in ("L02", "L04"):
-            add("0L", "0L", a + " / " + b)
         if not any(r[4] in (path, path+"a", path+"b") for items in data.values() for r in items):
             raise ValueError("Unindexed path " + path)
 
+    for tag, pin in power.check(rows):
+        data[tag].append((tag + " " + pin, "No wire", "Unallocated landing", "—", "—", "Spare"))
     for h, pins in headers.items():
         assert len(pins) == (40 if h == 1 else 34)
         for n, signal in enumerate(pins, 1):
@@ -114,12 +111,15 @@ def build():
     lines = [f"# 3040 wiring legend · Review {rev}", "",
              f"{len(rows)} scheduled paths · [QElectroTech](qet/3040.qet) · [E07 schedule](connections.md) · [BOM](../panel-selections.md)", "",
              "Search a terminal such as **TB6.16** or follow a device link. Match the sheet and path at both ends. A contact splits a path into **a** before and **b** after the contact. The opposite endpoint can be beyond a switch, fuse or interface. A row does not imply a direct jumper.", "",
-             "**HOLD** means unresolved or intentionally unused. Proposed routes are unverified. Trace only with hazardous energy isolated. Unlisted pins have no documented assignment here. Terminal numbers on distribution blocks await selection.", "",
+             "**HOLD** means unresolved or intentionally unused. Proposed routes are unverified. Trace only with hazardous energy isolated. Unlisted pins have no documented assignment here. See the [power map](power.md). Bus numbers are placeholders. 00 is the feed. P and R are positive and return.", "",
              " · ".join(f"[{tag} {name}](#{tag.lower()})" for tag,name in NAMES.items()), ""]
     notes = {
-        "X5": "F3 wheel branch only. Three pairs for HW1–3 and one spare. Keep A1 and A2 on their own PS1 branches.",
+        "X5": "F3 auxiliary branch. P01/R01 serve A2, 02–04 serve the wheels and R05 returns the enable switch. A1 has its own supply pair.",
         "A1": "L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare.",
-        "X24": "X24A/B share the field domain. +24F and 0F are separate rails. Do not infer a logic return bond.",
+        "X24A": "Same PS2 source as X24B. P and R are separate rails.",
+        "X24B": "Shares PS2 with X24A. The status and button returns are shared per Mesa input pair.",
+        "XAC": "Filter load side. Separate line and neutral rails. Confirm VFD input rating before release.",
+        "PS3": "NDR-480-24 footprint only. TB2.2 and TB2.4 are spare, potentially energized terminals.",
         "PUMPS": "Both pumps are manual. AC6 and AC7 identify survey paths only. Neither has a Mesa connection.",
         "A3": "P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.",
     }

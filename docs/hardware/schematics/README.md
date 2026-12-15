@@ -1,8 +1,8 @@
-# 3040 electrical drawings | Review E
+# 3040 electrical drawings | Review F
 
 [Wiring legend by device, pin and bus](legend.md)
 
-[Native QElectroTech master](qet/3040.qet) · [Review instructions](qet/README.md). E07 below tracks C. PDF and Draw.io remain frozen at A.
+[Native QElectroTech master](qet/3040.qet) · [Review instructions](qet/README.md). E07 tracks F. See [power allocations](power.md). PDF and Draw.io remain frozen at A.
 
 ## Archived Issue A
 
@@ -12,7 +12,7 @@
 
 | Pages | Review focus |
 | --- | --- |
-| E01–E02 | Survey incoming power and protective earth. Verify logic and field supplies, branch ratings, returns and cable drop. |
+| E00–E02B | Survey incoming power and protective earth. Verify logic and field supplies, branch ratings, returns and cable drop. |
 | E03 | Trace existing stop and reset independently of the controller. Confirm auxiliary contact availability. |
 | E04 | Map physical driver labels to axes. Validate common-positive inputs and enable behavior. |
 | E05A–B | Verify PWM routing, analog reference and disabled state. Resolve run isolation and both cooling loads. |
@@ -24,6 +24,6 @@ Teal paths are proposals. Amber gaps reserve unresolved interfaces. NO and NC sh
 
 ## Editing and release
 
-Use the [native QElectroTech project and conventions](qet/README.md) for review E. Freeze the issue A drawings for comparison.
+Use the [native QElectroTech project and conventions](qet/README.md) for review F. Freeze the issue A drawings for comparison.
 
 For each revision reconcile drawings and E07 together. Record actual device, terminal, wire ID, cable core, gauge, protection, verification date and reviewer. Preserve redlines separately. No physical commissioning or safety sign-off is implied.

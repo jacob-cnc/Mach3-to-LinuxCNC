@@ -21,7 +21,10 @@ with (root.parent / "paths.csv").open(encoding="utf-8-sig") as stream:
 expected = Counter()
 actual = Counter()
 pages = project.findall("diagram")
-assert len(pages) == len({r["Sheet"] for r in schedule})
+codes = [p.get("title").split()[0] for p in pages]
+assert len(set(codes)) == len(codes)
+assert set(codes) == {"E00"} | {r["Sheet"] for r in schedule}
+assert codes[0] == "E00" and not pages[0].findall("conductors/conductor")
 for page in pages:
     code = page.get("title").split()[0]
     labels = " ".join(i.get("text") for i in page.findall("inputs/input"))
@@ -112,7 +115,9 @@ for page in pages:
 
 # Held paths have no wire numbers to compare. Check the physical row against
 # the schedule so a swapped spare or a stale pump annotation cannot pass.
-for key in ("AC6", "AC7", "I15", "O04", "O05"):
+for key in [k for k, r in by_id.items() if r["State"] == "HOLD"
+            and (r["Sheet"] in ("E01", "E01B", "E02B", "E02") or
+                 k in ("I15", "O04", "O05", "I16", "I14"))]:
     row = by_id[key]
     page, = [pg for pg in pages if pg.get("title").split()[0] == row["Sheet"]]
     note, = [n for n in page.findall("inputs/input") if key + "    HOLD" in n.get("text")]
@@ -142,4 +147,4 @@ for row in schedule:
     assert any(int(note.get("y")) == y and normalized(row["Function or contact"]) in
                normalized(note.get("text")) for note in page.findall("inputs/input")), endpoint
 
-subprocess.run([sys.executable, str(root.parent / "legend.py")], check=True)
+subprocess.run([sys.executable, "-B", str(root.parent / "legend.py")], check=True)

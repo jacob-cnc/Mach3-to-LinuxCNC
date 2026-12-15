@@ -1,6 +1,6 @@
-# Panel selections for review E
+# Panel selections for review F
 
-Review E supersedes B. This proposal uses the owner's listing screenshots and links. Verify delivered parts before revising terminal numbers. No live settings or purchase release.
+Review F supersedes B. This proposal uses the owner's listing screenshots and links. Verify delivered parts before revising terminal numbers. No live settings or purchase release.
 
 ## E06E selectors
 
@@ -27,7 +27,4 @@ Retain HDR-30 alternatives. At 115 VAC and before derating, applying the project
 | [PS1](https://www.amazon.com/dp/B0779Q3NWD) [HDR-60-5](https://www.meanwell.com/Upload/PDF/HDR-60/HDR-60-SPEC.PDF) | 5 V 6.5 A | 5.20 A total, 4.50 A after preliminary board loads |
 | [PS2](https://www.amazon.com/dp/B0CLGPNF4N) [HDR-150-24](https://www.meanwell.com/Upload/PDF/HDR-150/HDR-150-SPEC.pdf) | 24 V 5.31 A | 4.248 A total before loads |
 
-Use the illustrated ANMBEST style as a footprint allowance only. Count usable outgoing pairs after feed terminals. Confirm independent buses, wire range, protection, mounting space and current ratings. Keep field and logic returns separate.
-
-- X5 downstream of F3 needs four pairs for three wheels and one spare. Keep F1 and F2 separate.
-- X24 downstream of F4 needs 15 positive ways for I00–11, I14, I16 and I17 including options, plus eight field common returns. Reserve two 10-pair blocks with separate feeds from the protected distribution point. Five positive ways remain spare. Exclude probe adapters, coils and lamps until their domains and loads are confirmed. Distribution blocks provide no assumed branch protection.
+The listed HDR-150 is an alternative only. [Review F power map](schematics/power.md) supersedes the earlier bus layout. Use HDR-60-24 as the PS2 terminal template. The ANMBEST-style block is a preference for low-voltage circuits pending ratings.

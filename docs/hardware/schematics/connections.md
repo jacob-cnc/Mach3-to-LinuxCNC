@@ -1,34 +1,68 @@
 # E07 | Connection schedule
 
-Revision E. Review only. Each row is a proposed path. HOLD rows reserve interfaces only. Repeated rail names identify distribution nodes. Contact paths use suffix a before and b after the contact. Pin numbers on field devices require inspection.
+Revision F. Review only. Each row is a proposed path. HOLD rows reserve interfaces only. Repeated rail names identify distribution nodes. Contact paths use suffix a before and b after the contact. Pin numbers on field devices require inspection.
 
-## E01 / Incoming power  /  survey boundaries
+## E01 / 120 VAC  /  filtered distribution
 
 | Path | Endpoint A | Function or contact | Endpoint B | State |
 |---|---|---|---|---|
-| AC1 | Incoming supply | Identify source and protection | Main isolator | HOLD |
-| AC2 | Isolated distribution | Branch protection and stop review | Existing drive supply | HOLD |
-| AC3 | Isolated distribution | Input rating and isolation | VFD line input | HOLD |
-| AC4 | Isolated distribution | Confirm input and branch rating | PS1  logic   E02 | HOLD |
-| AC5 | Isolated distribution | Confirm input and branch rating | PS2  field   E02 | HOLD |
+| AC1 | Inlet L | 120 VAC / main protection + disconnect TBD | EMI1 LINE L | HOLD |
+| AC1N | Inlet N | Neutral / disconnect review | EMI1 LINE N | HOLD |
+| AC0 | EMI1 LOAD L | Filtered line | XAC L00 | HOLD |
+| AC0N | EMI1 LOAD N | Filtered neutral | XAC N00 | HOLD |
+| AC4 | XAC L01 | QF1 branch / rating TBD | PS1 5 L | HOLD |
+| AC4N | XAC N01 | Matched neutral | PS1 6 N | HOLD |
+| AC5 | XAC L02 | QF2 branch / rating TBD | PS2 5 L | HOLD |
+| AC5N | XAC N02 | Matched neutral | PS2 6 N | HOLD |
+| AC2 | XAC L03 | QF3 branch / rating TBD | PS3 TB1.3 L | HOLD |
+| AC2N | XAC N03 | Matched neutral | PS3 TB1.2 N | HOLD |
+| AC3 | XAC L04 | QF4 / VFD input voltage unresolved | VFD L TBD | HOLD |
+| AC3N | XAC N04 | Matched neutral | VFD N TBD | HOLD |
+
+## E01B / Protective earth and manual pump survey
+
+| Path | Endpoint A | Function or contact | Endpoint B | State |
+|---|---|---|---|---|
+| PE1 | Inlet PE | Protective earth entry | XPE 00 | HOLD |
+| PE2 | XPE 01 | Bond provision / verify hardware | EMI1 PE | HOLD |
+| PE3 | XPE 02 | Bond provision / verify hardware | Cabinet bond | HOLD |
+| PE4 | XPE 03 | Bond provision / verify hardware | Door bond | HOLD |
+| PE5 | XPE 04 | Bond provision / verify hardware | Backplate bond | HOLD |
+| PE6 | XPE 05 | Bond provision / verify hardware | PS3 TB1.1 FG | HOLD |
+| PE7 | XPE 06 | Bond provision / verify hardware | VFD PE | HOLD |
+| PE8 | XPE 07 | Bond provision / verify hardware | Machine frame | HOLD |
+| PE9 | VFD motor PE TBD | Verify motor cable protective conductor | Spindle frame PE | HOLD |
 | AC6 | Pump supply unknown | Existing manual switch / no Mesa control | Spindle cooling | HOLD |
 | AC7 | Pump supply unknown | Manual switch / no Mesa control | Tool coolant | HOLD |
-| PE1 | Incoming protective earth | Inspect bond network | Cabinet, door and machine | HOLD |
-| PE2 | Protective earth network | Identify equipment PE points | Drive, VFD and spindle | HOLD |
 
-## E02 / DC distribution and reference domains
+## E02 / 5 V logic and 24 V field distribution
 
 | Path | Endpoint A | Function or contact | Endpoint B | State |
 |---|---|---|---|---|
-| L01 | PS1  +5 V | F1  /  logic branch | A1  P3.1   +5 V | Proposed |
-| L02 | PS1  0 V logic | 0L  /  logic return | A1  P3.2   GND | Proposed |
-| L03 | PS1  +5 V | F2  /  converter branch | A2  TB1.6   +5 V | Proposed |
-| L04 | PS1  0 V logic | 0L  /  converter return | A2  TB1.1   GND | Proposed |
-| L05 | PS1  +5 V | F3  /  wheel branch | X5  +5W   to E06D | HOLD |
-| L06 | PS1  0 V logic | Wheel return | X5  0W   to E06D | Proposed |
-| F01 | PS2  +24 V | F4  /  field contact branch | X24A/B  +24F | Proposed |
-| F02 | PS2  0 V field | Field return only | X24A/B  0F | Proposed |
+| L01 | PS1 3 +5V | F1 / dedicated logic feed | A1  P3.1   +5 V | Proposed |
+| L02 | PS1 1 0L | Dedicated logic return | A1  P3.2   GND | Proposed |
+| L05 | PS1 4 +5V | F3 / auxiliary rail | X5 P00 | Proposed |
+| L06 | PS1 2 0L | Auxiliary return | X5 R00 | Proposed |
+| L03 | X5 P01 | F2 / converter branch | A2  TB1.6   +5 V | Proposed |
+| L04 | X5 R01 | Converter return | A2  TB1.1   GND | Proposed |
+| F01 | PS2 3 +24V | F4A / field branch | X24A P00 | Proposed |
+| F02 | PS2 1 0F | Field return | X24A R00 | Proposed |
+| F03 | PS2 4 +24V | F4B / field branch | X24B P00 | Proposed |
+| F04 | PS2 2 0F | Field return | X24B R00 | Proposed |
 | L07 | A1  TB4.18 | Via E06C only | A3  J1.7 and J1.8 | HOLD |
+
+## E02B / Axis drive power  /  DC candidate only
+
+| Path | Endpoint A | Function or contact | Endpoint B | State |
+|---|---|---|---|---|
+| DV1 | PS3 TB2.1 +V | Drive feed / verify terminal capacity | XDRV P00 | HOLD |
+| DV2 | PS3 TB2.3 -V | Drive return / verify terminal capacity | XDRV R00 | HOLD |
+| DVXP | XDRV P01 | X / branch protection TBD | D1 VIN+ TBD | HOLD |
+| DVXR | XDRV R01 | X / dedicated return | D1 VIN- TBD | HOLD |
+| DVYP | XDRV P02 | Y / branch protection TBD | D2 VIN+ TBD | HOLD |
+| DVYR | XDRV R02 | Y / dedicated return | D2 VIN- TBD | HOLD |
+| DVZP | XDRV P03 | Z / branch protection TBD | D3 VIN+ TBD | HOLD |
+| DVZR | XDRV R03 | Z / dedicated return | D3 VIN- TBD | HOLD |
 
 ## E03 / Existing stop circuit and status contacts
 
@@ -37,11 +71,11 @@ Revision E. Review only. Each row is a proposed path. HOLD rows reserve interfac
 | ST1 | Existing hardware stop | Trace actual interruption | Axis power / inhibit | HOLD |
 | ST2 | Existing hardware stop | Trace actual interruption | VFD run / energy removal | HOLD |
 | ST3 | Existing reset path | Check restart prevention | Machine permissive | HOLD |
-| I09 | +24F | Healthy auxiliary  /  status only NO | A1  TB6.14   IN9 | Proposed |
-| C09 | 0F | Shared with Z home E06A | A1  TB6.15   COM8/9 | Proposed |
-| I17 | +24F | Optional ready contact NO | A1  TB5.2   IN17 | Proposed |
-| I16 | +24F | E04 drive fault interface | A1  TB5.1   IN16 | HOLD |
-| C17 | 0F | Shared field common | A1  TB5.3   COM16/17 | Proposed |
+| I09 | X24B P02 | Healthy auxiliary  /  status only NO | A1  TB6.14   IN9 | Proposed |
+| C09 | X24B R01 | Shared with Z home E06A | A1  TB6.15   COM8/9 | Proposed |
+| I17 | X24B P07 | Optional ready contact NO | A1  TB5.2   IN17 | Proposed |
+| I16 | X24B P06 | E04 drive fault interface | A1  TB5.1   IN16 | HOLD |
+| C17 | X24B R04 | Shared field common | A1  TB5.3   COM16/17 | Proposed |
 
 ## E04 / Axis drives  /  common-positive candidate
 
@@ -68,7 +102,7 @@ Revision E. Review only. Each row is a proposed path. HOLD rows reserve interfac
 | S02 | A1  TB4.11   DIR+ | High = CW at converter | A2  TB1.5   DIR | Proposed |
 | S03 | A1  TB4.7   GND | Logic reference  /  review return path | A2  TB1.2   GND | Proposed |
 | O00a | A2  TB1.4   ENABLE | Low enables converter | A1  TB5.14   OUT0+ | Proposed |
-| O00b | A1  TB5.13   OUT0- | Switched return to logic domain | 0L   E02 | Proposed |
+| O00b | A1  TB5.13   OUT0- | Switched return to logic domain | X5 R05 | Proposed |
 | A01 | A2  TB2.1   SP- | Analog low | VFD  GND | Proposed |
 | A02 | A2  TB2.2   SPV | Speed demand | VFD  AI1 | Proposed |
 | A03 | A2  TB2.3   SP+ | Reference supplied by VFD | VFD  10V | Proposed |
@@ -81,9 +115,9 @@ Revision E. Review only. Each row is a proposed path. HOLD rows reserve interfac
 | R02 | K1   isolated NO contact | Verify X1 mode and COM | VFD   X1 / COM | HOLD |
 | R03 | A2  TB2.7(-) / 8(+)   CW | Unallocated | No connection | HOLD |
 | R04 | A2  TB2.9(-) / 10(+)   CCW | Unallocated | No connection | HOLD |
-| I14 | +24F | Prove isolated fault contact | A1  TB6.22   IN14 | HOLD |
+| I14 | X24B P05 | Prove isolated fault contact | A1  TB6.22   IN14 | HOLD |
 | I15 | Unassigned | Spare / no spindle cooling I/O | A1  TB6.23   IN15 | HOLD |
-| C15 | 0F | Shared return | A1  TB6.24   COM14/15 | Proposed |
+| C15 | X24B R03 | Shared return | A1  TB6.24   COM14/15 | Proposed |
 | O04 | A1  TB5.21(-) / 22(+) | Spare / no spindle cooling I/O | Unassigned | HOLD |
 | O05 | A1  TB5.23(-) / 24(+) | Spare / no machining coolant I/O | Unassigned | HOLD |
 
@@ -91,29 +125,29 @@ Revision E. Review only. Each row is a proposed path. HOLD rows reserve interfac
 
 | Path | Endpoint A | Function or contact | Endpoint B | State |
 |---|---|---|---|---|
-| I00 | +24F | X minimum NC | A1  TB6.1   IN0 | Proposed |
-| I01 | +24F | X maximum NC | A1  TB6.2   IN1 | Proposed |
-| C01 | 0F | Pair return | A1  TB6.3   COM0/1 | Proposed |
-| I02 | +24F | Y minimum NC | A1  TB6.4   IN2 | Proposed |
-| I03 | +24F | Y maximum NC | A1  TB6.5   IN3 | Proposed |
-| C03 | 0F | Pair return | A1  TB6.6   COM2/3 | Proposed |
-| I04 | +24F | Z minimum NC | A1  TB6.7   IN4 | Proposed |
-| I05 | +24F | Z maximum NC | A1  TB6.8   IN5 | Proposed |
-| C05 | 0F | Pair return | A1  TB6.9   COM4/5 | Proposed |
-| I06 | +24F | X home (optional) NC | A1  TB6.10   IN6 | Proposed |
-| I07 | +24F | Y home (optional) NC | A1  TB6.11   IN7 | Proposed |
-| C07 | 0F | Pair return | A1  TB6.12   COM6/7 | Proposed |
+| I00 | X24A P01 | X minimum NC | A1  TB6.1   IN0 | Proposed |
+| I01 | X24A P02 | X maximum NC | A1  TB6.2   IN1 | Proposed |
+| C01 | X24A R01 | Pair return | A1  TB6.3   COM0/1 | Proposed |
+| I02 | X24A P03 | Y minimum NC | A1  TB6.4   IN2 | Proposed |
+| I03 | X24A P04 | Y maximum NC | A1  TB6.5   IN3 | Proposed |
+| C03 | X24A R02 | Pair return | A1  TB6.6   COM2/3 | Proposed |
+| I04 | X24A P05 | Z minimum NC | A1  TB6.7   IN4 | Proposed |
+| I05 | X24A P06 | Z maximum NC | A1  TB6.8   IN5 | Proposed |
+| C05 | X24A R03 | Pair return | A1  TB6.9   COM4/5 | Proposed |
+| I06 | X24A P07 | X home (optional) NC | A1  TB6.10   IN6 | Proposed |
+| I07 | X24A P08 | Y home (optional) NC | A1  TB6.11   IN7 | Proposed |
+| C07 | X24A R04 | Pair return | A1  TB6.12   COM6/7 | Proposed |
 
 ## E06B / Cycle controls and measurement inputs
 
 | Path | Endpoint A | Function or contact | Endpoint B | State |
 |---|---|---|---|---|
-| I08 | +24F | Z home (optional) NC | A1  TB6.13   IN8 | Proposed |
-| I10 | +24F | SB1   C-NO   Cycle Start NO | A1  TB6.16   IN10 | Proposed |
+| I08 | X24B P01 | Z home (optional) NC | A1  TB6.13   IN8 | Proposed |
+| I10 | X24B P03 | SB1   C-NO   Cycle Start NO | A1  TB6.16   IN10 | Proposed |
 | SB1L | SB1 LED+ red | Ring current and indication TBD | SB1 LED- black | HOLD |
-| I11 | +24F | SB2   C-NO   Cycle Pause NO | A1  TB6.17   IN11 | Proposed |
+| I11 | X24B P04 | SB2   C-NO   Cycle Pause NO | A1  TB6.17   IN11 | Proposed |
 | SB2L | SB2 LED+ red | Ring current and indication TBD | SB2 LED- black | HOLD |
-| C11 | 0F | Pair return | A1  TB6.18   COM10/11 | Proposed |
+| C11 | X24B R02 | Pair return | A1  TB6.18   COM10/11 | Proposed |
 | I12 | Work probe | Isolated sensing adapter | A1  TB6.19   IN12 | HOLD |
 | I13 | Tool setter | Isolated sensing adapter | A1  TB6.20   IN13 | HOLD |
 | C13 | Matched sensor return | Verify both sensor types | A1  TB6.21   COM12/13 | HOLD |
@@ -137,16 +171,16 @@ Revision E. Review only. Each row is a proposed path. HOLD rows reserve interfac
 |---|---|---|---|---|
 | P00.1 | HW1   A | XT2.14 / C3 / X wheel   /   A | A3  P2.14   ENC0A | Proposed |
 | P00.2 | HW1   B | XT2.15 / C3 / X wheel   /   B | A3  P2.15   ENC0B | Proposed |
-| P00.3 | HW1   V+ | X wheel   /   V+ | X5   +5W | HOLD |
-| P00.4 | HW1   0 V | X wheel   /   0 V | X5   0W | Proposed |
+| P00.3 | HW1   V+ | X wheel   /   V+ | X5 P02 | HOLD |
+| P00.4 | HW1   0 V | X wheel   /   0 V | X5 R02 | Proposed |
 | P01.1 | HW2   A | XT2.16 / C3 / Y wheel   /   A | A3  P2.16   ENC1A | Proposed |
 | P01.2 | HW2   B | XT2.17 / C3 / Y wheel   /   B | A3  P2.17   ENC1B | Proposed |
-| P01.3 | HW2   V+ | Y wheel   /   V+ | X5   +5W | HOLD |
-| P01.4 | HW2   0 V | Y wheel   /   0 V | X5   0W | Proposed |
+| P01.3 | HW2   V+ | Y wheel   /   V+ | X5 P03 | HOLD |
+| P01.4 | HW2   0 V | Y wheel   /   0 V | X5 R03 | Proposed |
 | P02.1 | HW3   A | XT2.18 / C3 / Z wheel   /   A | A3  P2.18   ENC2A | Proposed |
 | P02.2 | HW3   B | XT2.19 / C3 / Z wheel   /   B | A3  P2.19   ENC2B | Proposed |
-| P02.3 | HW3   V+ | Z wheel   /   V+ | X5   +5W | HOLD |
-| P02.4 | HW3   0 V | Z wheel   /   0 V | X5   0W | Proposed |
+| P02.3 | HW3   V+ | Z wheel   /   V+ | X5 P04 | HOLD |
+| P02.4 | HW3   0 V | Z wheel   /   0 V | X5 R04 | Proposed |
 
 ## E06E / Rapid and jog selectors  /  six positions
 

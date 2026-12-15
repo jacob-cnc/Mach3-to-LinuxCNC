@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="10" hotspot_y="20">
+  <uuid uuid="{a95bcb3f-b5b1-5ce6-97ab-9dd8832f7f61}" />
+  <names>
+    <name lang="en">PS1 4 +5V</name>
+  </names>
+  <kindInformations />
+  <elementInformations />
+  <informations>Review F / proposed terminal</informations>
+  <description>
+    <rect x="0" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+    <line x1="220" y1="0" x2="230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+    <text x="8" y="5" text="PS1 4 +5V" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+    <terminal x="230" y="0" orientation="e" type="Generic" name="" uuid="{f6b7c67a-435d-539b-ab68-33e8ddc00fee}" />
+  </description>
+</definition>

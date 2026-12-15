@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="10" hotspot_y="20">
+  <uuid uuid="{4e1c09a8-152d-5fa5-80b3-32048625c0c3}" />
+  <names>
+    <name lang="en">EMI1 LOAD N</name>
+  </names>
+  <kindInformations />
+  <elementInformations />
+  <informations>Review F / proposed terminal</informations>
+  <description>
+    <rect x="0" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+    <line x1="220" y1="0" x2="230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+    <text x="8" y="5" text="EMI1 LOAD N" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+    <terminal x="230" y="0" orientation="e" type="Generic" name="" uuid="{7954625b-4049-5177-945b-90ded2ed9368}" />
+  </description>
+</definition>

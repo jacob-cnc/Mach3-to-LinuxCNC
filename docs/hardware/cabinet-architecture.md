@@ -4,6 +4,17 @@
 
 ```mermaid
 flowchart LR
+  Inlet["120 VAC / protection review"] --> EMI["EMI1"] --> XAC["XAC filtered L and N"]
+  XAC --> PS1["PS1 5 V"]
+  XAC --> PS2["PS2 field 24 V"]
+  XAC --> PS3["PS3 drive supply TBD"]
+  XAC -.->|Voltage hold| VFD
+  PS1 -->|Dedicated| MC
+  PS1 --> X5["X5 accessories"] --> Spin
+  X5 --> Wheels["Three wheel supplies"]
+  PS2 --> X24A["X24A limits and homes"]
+  PS2 --> X24B["X24B status and buttons"]
+  PS3 -.-> XDRV["XDRV"] -.-> Drives
   PC["LinuxCNC PC and custom GUI"] <-->|Dedicated Ethernet| MC["7I95T"]
   MC <-->|Smart Serial candidate| Panel["7I73 • XYZ handwheels and knobs"]
   Buttons["Start and Pause"] -->|I10 and I11| MC
@@ -20,6 +31,8 @@ flowchart LR
 ```
 
 [Download editable E00–E07 concepts](cabinet.drawio) and open in diagrams.net. Read alongside the [survey](survey.md) and [BOM and load schedule](bom-loads.md). These functional sketches precede circuit schematics.
+
+[Power allocation and separate protective earth](schematics/power.md) · All mains and drive branches remain on hold.
 
 ## Drawing package and field survey
 

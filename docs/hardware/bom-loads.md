@@ -21,12 +21,13 @@ Quantities are planning counts. No purchase is authorized by this table. Cross-r
 
 ## Mean Well DIN rail candidates
 
-Use Mean Well DIN rail models for any new supplies. [HDR-30 series data sheet](https://www.meanwell.com/Upload/PDF/HDR-30/HDR-30-SPEC.PDF). These are alternatives to missing or unsuitable rails. No order released.
+See [Review F power distribution](schematics/power.md) for the six bus sets and model drawings. These are layout placeholders. No order released.
 
-| ID | Qty | Model | Rated output | Sizing disposition |
+| ID | Qty | Candidate | Rated output | Allocation |
 | --- | --- | --- | --- | --- |
-| PS1 | 0–1 | HDR-30-5 | 5 V, 3 A, 15 W | 2.30 A gross remainder after 0.70 A boards. With a proposed 20% planning reserve, external allowance is 1.70 A before derating and branch limits. |
-| PS2 | 0–1 | HDR-30-24 | 24 V, 1.5 A, 36 W | 1.20 A planning allowance at the same reserve. Confirm sensors, coils, transient loads and field commons before selection. |
+| PS1 | 1 | HDR-60-5 | 5 V, 6.5 A | One pair to A1, one to X5. 4.50 A allowance after 20% reserve and board subtotal, before additional limits. |
+| PS2 | 1 | HDR-60-24 | 24 V, 2.5 A | One pair each to X24A and X24B. 2 A total planning allowance before derating. The previous HDR-30-24 has only one pair. |
+| PS3 | 0–1 | NDR-480-24 footprint | 24 V, 20 A candidate only | One pair to XDRV, other held spare. Confirm drive type, feeder capacity and terminal limits before selection. |
 
 Keep the drive supply separate pending inventory. Do not apply the field supply assumption to the motors. See the [operator BOM and endpoint schedule](panel-bom.md).
 

@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="10" hotspot_y="20">
+  <uuid uuid="{619d6a1f-b53f-5381-b2ce-43106bcdbd40}" />
+  <names>
+    <name lang="en">X24B P02</name>
+  </names>
+  <kindInformations />
+  <elementInformations />
+  <informations>Review F / proposed terminal</informations>
+  <description>
+    <rect x="0" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+    <line x1="220" y1="0" x2="230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+    <text x="8" y="5" text="X24B P02" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+    <terminal x="230" y="0" orientation="e" type="Generic" name="" uuid="{84447785-cd16-5e4e-9478-76f98f0d7cbd}" />
+  </description>
+</definition>

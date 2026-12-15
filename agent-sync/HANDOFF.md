@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-15 - Power distribution review F
+
+- [Power map](../docs/hardware/schematics/power.md) and native E00–E02B allocate a filtered 120 V inlet, separate PE, three supply footprints and 90 bus landings. PS1 dedicates one pair to the 7I95T. PS2 uses the four-output-terminal HDR-60-24 as a placeholder. No change to software I/O or manual pumps.
+- Check inlet and filter labels, VFD permitted voltage, drive supply, terminal ratings and protection. AC3 remains open. Power positions are checked against E07 by power.py through the legend generator.
+
+
 ### 2026-12-15 - P4.6 common geometry ready
 
 - [Comparison plate](../docs/cam/README.md) includes paired unitless DXFs, explicit import units, common operations, a revision trial and editor checks. All three CAM candidates remain untested. No executable post or hardware activity.

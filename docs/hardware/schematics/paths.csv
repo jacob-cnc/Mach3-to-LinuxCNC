@@ -1,30 +1,54 @@
 Sheet,Path,Endpoint A,Function or contact,Endpoint B,State
-E01,AC1,Incoming supply,Identify source and protection,Main isolator,HOLD
-E01,AC2,Isolated distribution,Branch protection and stop review,Existing drive supply,HOLD
-E01,AC3,Isolated distribution,Input rating and isolation,VFD line input,HOLD
-E01,AC4,Isolated distribution,Confirm input and branch rating,PS1  logic   E02,HOLD
-E01,AC5,Isolated distribution,Confirm input and branch rating,PS2  field   E02,HOLD
-E01,AC6,Pump supply unknown,Existing manual switch / no Mesa control,Spindle cooling,HOLD
-E01,AC7,Pump supply unknown,Manual switch / no Mesa control,Tool coolant,HOLD
-E01,PE1,Incoming protective earth,Inspect bond network,"Cabinet, door and machine",HOLD
-E01,PE2,Protective earth network,Identify equipment PE points,"Drive, VFD and spindle",HOLD
-E02,L01,PS1  +5 V,F1  /  logic branch,A1  P3.1   +5 V,Proposed
-E02,L02,PS1  0 V logic,0L  /  logic return,A1  P3.2   GND,Proposed
-E02,L03,PS1  +5 V,F2  /  converter branch,A2  TB1.6   +5 V,Proposed
-E02,L04,PS1  0 V logic,0L  /  converter return,A2  TB1.1   GND,Proposed
-E02,L05,PS1  +5 V,F3  /  wheel branch,X5  +5W   to E06D,HOLD
-E02,L06,PS1  0 V logic,Wheel return,X5  0W   to E06D,Proposed
-E02,F01,PS2  +24 V,F4  /  field contact branch,X24A/B  +24F,Proposed
-E02,F02,PS2  0 V field,Field return only,X24A/B  0F,Proposed
+E01,AC1,Inlet L,120 VAC / main protection + disconnect TBD,EMI1 LINE L,HOLD
+E01,AC1N,Inlet N,Neutral / disconnect review,EMI1 LINE N,HOLD
+E01,AC0,EMI1 LOAD L,Filtered line,XAC L00,HOLD
+E01,AC0N,EMI1 LOAD N,Filtered neutral,XAC N00,HOLD
+E01,AC4,XAC L01,QF1 branch / rating TBD,PS1 5 L,HOLD
+E01,AC4N,XAC N01,Matched neutral,PS1 6 N,HOLD
+E01,AC5,XAC L02,QF2 branch / rating TBD,PS2 5 L,HOLD
+E01,AC5N,XAC N02,Matched neutral,PS2 6 N,HOLD
+E01,AC2,XAC L03,QF3 branch / rating TBD,PS3 TB1.3 L,HOLD
+E01,AC2N,XAC N03,Matched neutral,PS3 TB1.2 N,HOLD
+E01,AC3,XAC L04,QF4 / VFD input voltage unresolved,VFD L TBD,HOLD
+E01,AC3N,XAC N04,Matched neutral,VFD N TBD,HOLD
+E01B,PE1,Inlet PE,Protective earth entry,XPE 00,HOLD
+E01B,PE2,XPE 01,Bond provision / verify hardware,EMI1 PE,HOLD
+E01B,PE3,XPE 02,Bond provision / verify hardware,Cabinet bond,HOLD
+E01B,PE4,XPE 03,Bond provision / verify hardware,Door bond,HOLD
+E01B,PE5,XPE 04,Bond provision / verify hardware,Backplate bond,HOLD
+E01B,PE6,XPE 05,Bond provision / verify hardware,PS3 TB1.1 FG,HOLD
+E01B,PE7,XPE 06,Bond provision / verify hardware,VFD PE,HOLD
+E01B,PE8,XPE 07,Bond provision / verify hardware,Machine frame,HOLD
+E01B,PE9,VFD motor PE TBD,Verify motor cable protective conductor,Spindle frame PE,HOLD
+E01B,AC6,Pump supply unknown,Existing manual switch / no Mesa control,Spindle cooling,HOLD
+E01B,AC7,Pump supply unknown,Manual switch / no Mesa control,Tool coolant,HOLD
+E02,L01,PS1 3 +5V,F1 / dedicated logic feed,A1  P3.1   +5 V,Proposed
+E02,L02,PS1 1 0L,Dedicated logic return,A1  P3.2   GND,Proposed
+E02,L05,PS1 4 +5V,F3 / auxiliary rail,X5 P00,Proposed
+E02,L06,PS1 2 0L,Auxiliary return,X5 R00,Proposed
+E02,L03,X5 P01,F2 / converter branch,A2  TB1.6   +5 V,Proposed
+E02,L04,X5 R01,Converter return,A2  TB1.1   GND,Proposed
+E02,F01,PS2 3 +24V,F4A / field branch,X24A P00,Proposed
+E02,F02,PS2 1 0F,Field return,X24A R00,Proposed
+E02,F03,PS2 4 +24V,F4B / field branch,X24B P00,Proposed
+E02,F04,PS2 2 0F,Field return,X24B R00,Proposed
 E02,L07,A1  TB4.18,Via E06C only,A3  J1.7 and J1.8,HOLD
+E02B,DV1,PS3 TB2.1 +V,Drive feed / verify terminal capacity,XDRV P00,HOLD
+E02B,DV2,PS3 TB2.3 -V,Drive return / verify terminal capacity,XDRV R00,HOLD
+E02B,DVXP,XDRV P01,X / branch protection TBD,D1 VIN+ TBD,HOLD
+E02B,DVXR,XDRV R01,X / dedicated return,D1 VIN- TBD,HOLD
+E02B,DVYP,XDRV P02,Y / branch protection TBD,D2 VIN+ TBD,HOLD
+E02B,DVYR,XDRV R02,Y / dedicated return,D2 VIN- TBD,HOLD
+E02B,DVZP,XDRV P03,Z / branch protection TBD,D3 VIN+ TBD,HOLD
+E02B,DVZR,XDRV R03,Z / dedicated return,D3 VIN- TBD,HOLD
 E03,ST1,Existing hardware stop,Trace actual interruption,Axis power / inhibit,HOLD
 E03,ST2,Existing hardware stop,Trace actual interruption,VFD run / energy removal,HOLD
 E03,ST3,Existing reset path,Check restart prevention,Machine permissive,HOLD
-E03,I09,+24F,Healthy auxiliary  /  status only NO,A1  TB6.14   IN9,Proposed
-E03,C09,0F,Shared with Z home E06A,A1  TB6.15   COM8/9,Proposed
-E03,I17,+24F,Optional ready contact NO,A1  TB5.2   IN17,Proposed
-E03,I16,+24F,E04 drive fault interface,A1  TB5.1   IN16,HOLD
-E03,C17,0F,Shared field common,A1  TB5.3   COM16/17,Proposed
+E03,I09,X24B P02,Healthy auxiliary  /  status only NO,A1  TB6.14   IN9,Proposed
+E03,C09,X24B R01,Shared with Z home E06A,A1  TB6.15   COM8/9,Proposed
+E03,I17,X24B P07,Optional ready contact NO,A1  TB5.2   IN17,Proposed
+E03,I16,X24B P06,E04 drive fault interface,A1  TB5.1   IN16,HOLD
+E03,C17,X24B R04,Shared field common,A1  TB5.3   COM16/17,Proposed
 E04,M01,A1  TB3.2   STEP0-,X   /   step,D1   PUL-,Proposed
 E04,M02,A1  TB3.4   DIR0-,X   /   direction,D1   DIR-,Proposed
 E04,VX,A1  TB3.6   5VP,X   /   protected +5 V,D1   +5 common,Proposed
@@ -41,7 +65,7 @@ E05A,S01,A1  TB4.9   PWM0+,Active high,A2  TB1.3   PWM,Proposed
 E05A,S02,A1  TB4.11   DIR+,High = CW at converter,A2  TB1.5   DIR,Proposed
 E05A,S03,A1  TB4.7   GND,Logic reference  /  review return path,A2  TB1.2   GND,Proposed
 E05A,O00a,A2  TB1.4   ENABLE,Low enables converter,A1  TB5.14   OUT0+,Proposed
-E05A,O00b,A1  TB5.13   OUT0-,Switched return to logic domain,0L   E02,Proposed
+E05A,O00b,A1  TB5.13   OUT0-,Switched return to logic domain,X5 R05,Proposed
 E05A,A01,A2  TB2.1   SP-,Analog low,VFD  GND,Proposed
 E05A,A02,A2  TB2.2   SPV,Speed demand,VFD  AI1,Proposed
 E05A,A03,A2  TB2.3   SP+,Reference supplied by VFD,VFD  10V,Proposed
@@ -49,29 +73,29 @@ E05B,R01,A2  TB2.5(-) / 6(+)   ENA,Isolated sensing stage,K1   interface input,H
 E05B,R02,K1   isolated NO contact,Verify X1 mode and COM,VFD   X1 / COM,HOLD
 E05B,R03,A2  TB2.7(-) / 8(+)   CW,Unallocated,No connection,HOLD
 E05B,R04,A2  TB2.9(-) / 10(+)   CCW,Unallocated,No connection,HOLD
-E05B,I14,+24F,Prove isolated fault contact,A1  TB6.22   IN14,HOLD
+E05B,I14,X24B P05,Prove isolated fault contact,A1  TB6.22   IN14,HOLD
 E05B,I15,Unassigned,Spare / no spindle cooling I/O,A1  TB6.23   IN15,HOLD
-E05B,C15,0F,Shared return,A1  TB6.24   COM14/15,Proposed
+E05B,C15,X24B R03,Shared return,A1  TB6.24   COM14/15,Proposed
 E05B,O04,A1  TB5.21(-) / 22(+),Spare / no spindle cooling I/O,Unassigned,HOLD
 E05B,O05,A1  TB5.23(-) / 24(+),Spare / no machining coolant I/O,Unassigned,HOLD
-E06A,I00,+24F,X minimum NC,A1  TB6.1   IN0,Proposed
-E06A,I01,+24F,X maximum NC,A1  TB6.2   IN1,Proposed
-E06A,C01,0F,Pair return,A1  TB6.3   COM0/1,Proposed
-E06A,I02,+24F,Y minimum NC,A1  TB6.4   IN2,Proposed
-E06A,I03,+24F,Y maximum NC,A1  TB6.5   IN3,Proposed
-E06A,C03,0F,Pair return,A1  TB6.6   COM2/3,Proposed
-E06A,I04,+24F,Z minimum NC,A1  TB6.7   IN4,Proposed
-E06A,I05,+24F,Z maximum NC,A1  TB6.8   IN5,Proposed
-E06A,C05,0F,Pair return,A1  TB6.9   COM4/5,Proposed
-E06A,I06,+24F,X home (optional) NC,A1  TB6.10   IN6,Proposed
-E06A,I07,+24F,Y home (optional) NC,A1  TB6.11   IN7,Proposed
-E06A,C07,0F,Pair return,A1  TB6.12   COM6/7,Proposed
-E06B,I08,+24F,Z home (optional) NC,A1  TB6.13   IN8,Proposed
-E06B,I10,+24F,SB1   C-NO   Cycle Start NO,A1  TB6.16   IN10,Proposed
+E06A,I00,X24A P01,X minimum NC,A1  TB6.1   IN0,Proposed
+E06A,I01,X24A P02,X maximum NC,A1  TB6.2   IN1,Proposed
+E06A,C01,X24A R01,Pair return,A1  TB6.3   COM0/1,Proposed
+E06A,I02,X24A P03,Y minimum NC,A1  TB6.4   IN2,Proposed
+E06A,I03,X24A P04,Y maximum NC,A1  TB6.5   IN3,Proposed
+E06A,C03,X24A R02,Pair return,A1  TB6.6   COM2/3,Proposed
+E06A,I04,X24A P05,Z minimum NC,A1  TB6.7   IN4,Proposed
+E06A,I05,X24A P06,Z maximum NC,A1  TB6.8   IN5,Proposed
+E06A,C05,X24A R03,Pair return,A1  TB6.9   COM4/5,Proposed
+E06A,I06,X24A P07,X home (optional) NC,A1  TB6.10   IN6,Proposed
+E06A,I07,X24A P08,Y home (optional) NC,A1  TB6.11   IN7,Proposed
+E06A,C07,X24A R04,Pair return,A1  TB6.12   COM6/7,Proposed
+E06B,I08,X24B P01,Z home (optional) NC,A1  TB6.13   IN8,Proposed
+E06B,I10,X24B P03,SB1   C-NO   Cycle Start NO,A1  TB6.16   IN10,Proposed
 E06B,SB1L,SB1 LED+ red,Ring current and indication TBD,SB1 LED- black,HOLD
-E06B,I11,+24F,SB2   C-NO   Cycle Pause NO,A1  TB6.17   IN11,Proposed
+E06B,I11,X24B P04,SB2   C-NO   Cycle Pause NO,A1  TB6.17   IN11,Proposed
 E06B,SB2L,SB2 LED+ red,Ring current and indication TBD,SB2 LED- black,HOLD
-E06B,C11,0F,Pair return,A1  TB6.18   COM10/11,Proposed
+E06B,C11,X24B R02,Pair return,A1  TB6.18   COM10/11,Proposed
 E06B,I12,Work probe,Isolated sensing adapter,A1  TB6.19   IN12,HOLD
 E06B,I13,Tool setter,Isolated sensing adapter,A1  TB6.20   IN13,HOLD
 E06B,C13,Matched sensor return,Verify both sensor types,A1  TB6.21   COM12/13,HOLD
@@ -85,16 +109,16 @@ E06C,C1.7,A1  TB4.18   5VP,Pair 4   /   Power branch A,A3  J1.7   +5 V,HOLD
 E06C,C1.8,A1  TB4.18   5VP,Pair 4   /   Power branch B,A3  J1.8   +5 V,HOLD
 E06D,P00.1,HW1   A,XT2.14 / C3 / X wheel   /   A,A3  P2.14   ENC0A,Proposed
 E06D,P00.2,HW1   B,XT2.15 / C3 / X wheel   /   B,A3  P2.15   ENC0B,Proposed
-E06D,P00.3,HW1   V+,X wheel   /   V+,X5   +5W,HOLD
-E06D,P00.4,HW1   0 V,X wheel   /   0 V,X5   0W,Proposed
+E06D,P00.3,HW1   V+,X wheel   /   V+,X5 P02,HOLD
+E06D,P00.4,HW1   0 V,X wheel   /   0 V,X5 R02,Proposed
 E06D,P01.1,HW2   A,XT2.16 / C3 / Y wheel   /   A,A3  P2.16   ENC1A,Proposed
 E06D,P01.2,HW2   B,XT2.17 / C3 / Y wheel   /   B,A3  P2.17   ENC1B,Proposed
-E06D,P01.3,HW2   V+,Y wheel   /   V+,X5   +5W,HOLD
-E06D,P01.4,HW2   0 V,Y wheel   /   0 V,X5   0W,Proposed
+E06D,P01.3,HW2   V+,Y wheel   /   V+,X5 P03,HOLD
+E06D,P01.4,HW2   0 V,Y wheel   /   0 V,X5 R03,Proposed
 E06D,P02.1,HW3   A,XT2.18 / C3 / Z wheel   /   A,A3  P2.18   ENC2A,Proposed
 E06D,P02.2,HW3   B,XT2.19 / C3 / Z wheel   /   B,A3  P2.19   ENC2B,Proposed
-E06D,P02.3,HW3   V+,Z wheel   /   V+,X5   +5W,HOLD
-E06D,P02.4,HW3   0 V,Z wheel   /   0 V,X5   0W,Proposed
+E06D,P02.3,HW3   V+,Z wheel   /   V+,X5 P04,HOLD
+E06D,P02.4,HW3   0 V,Z wheel   /   0 V,X5 R04,Proposed
 E06E,P05.0,SW1   C,XT1.1 / C2 / Rapid   /   Common,A3  P1.1   GND,Proposed
 E06E,P05.1,SW1   1,XT1.11 / C2 / Rapid   /   5%,A3  P1.11   IN16,Proposed
 E06E,P05.2,SW1   2,XT1.12 / C2 / Rapid   /   25%,A3  P1.12   IN17,Proposed

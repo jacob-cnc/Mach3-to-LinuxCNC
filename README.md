@@ -2,7 +2,7 @@
 
 [Wiring legend by device, pin and bus](docs/hardware/schematics/legend.md)
 
-[Open 3040.qet · QElectroTech review E](docs/hardware/schematics/qet/3040.qet) covers the operator panel and cabinet. [Project notes](docs/hardware/schematics/qet/README.md). Issue A PDF and Draw.io are historical.
+[Power distribution and terminal counts](docs/hardware/schematics/power.md) · [Open 3040.qet · QElectroTech review F](docs/hardware/schematics/qet/3040.qet) covers the operator panel and cabinet. [Project notes](docs/hardware/schematics/qet/README.md). Issue A PDF and Draw.io are historical.
 
 [Electrical drawing set A](docs/hardware/schematics/README.md) · [Review PDF](docs/hardware/schematics/mill.pdf) · [Connection schedule](docs/hardware/schematics/connections.md). Proposed circuits only.
 

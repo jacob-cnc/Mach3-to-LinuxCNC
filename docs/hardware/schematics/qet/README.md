@@ -1,16 +1,18 @@
-# QElectroTech | 3040 review E
+# QElectroTech | 3040 review F
 
 [Wiring legend by device, pin and bus](../legend.md)
 
 Open [3040.qet](3040.qet) directly. Its project collection embeds all definitions. The [symbol library](symbols/) holds standalone copies for reuse. The previous PDF and diagrams.net sheets remain the issue A reference. Do not use either revision for construction.
 
-## Review E decisions
+## Review F decisions
+
+[Power map](../power.md) covers E00, E01, E01B, E02 and E02B. The first folio is a functional overview symbol with no netlist connections. Orange gaps preserve pending mains and drive decisions. Keep the overview and power.py allocation table aligned with E07 when editing.
 
 Keep this project, its embedded symbols, standalone library and both E07 schedules in the same commit whenever circuit assignments change. Run the checker before publishing. Preserve manual edits in the native master.
 
 - Both pumps are manual. AC6 and AC7 are survey references. O04, O05 and I15 are spare.
 - E02 and E06 use the [owner candidates](../../panel-selections.md). Two LED rings and four reserved selector contacts remain open. The four live candidate throws retain their existing functions.
-- Existing PDF and Draw.io pages cannot be used to interpret C.
+- Existing PDF and Draw.io pages cannot be used to interpret F.
 
 ## Sheet and symbol conventions
 
