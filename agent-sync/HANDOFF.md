@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-14 - Issue A document checks and GUI sync
+
+- **Changes** — Added [offline checks](../tools/check_issue_a.py) for register IDs, selected A1 terminals, split O00 and panel header positions. Updated P3 and P4 in the dashboard.
+- **Verified** — Main eb66508, GUI 2e151b9, audit 089598f. Run `python -B -m unittest discover -s tools -p test_issue_a.py` for baseline and mutation coverage. The checks compare Markdown only. They do not inspect drawing geometry, field connections or controller behavior.
+- **Open** — Jacob confirmed the local Mach3 installation never commissioned the mill. Exclude it from P0. R7 needs owner review. Claude reports panel Start and Pause, with resume from line disabled.
+- **Next** — Compare the GUI mock tests with the panel decode contract for transient gaps, persistent invalid readings and recovery without jog replay.
+
 ### 2026-12-14 - Electrical drawing issue A
 
 - Codex published [the circuit set and schedule](../docs/hardware/schematics/README.md). Match logical IDs to the register. No live HAL, firmware or safety release. I16, O05 and C09 are drawn once with cross-references.
