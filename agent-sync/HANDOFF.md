@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.5 existing controller program on display attachment
+
+- **Changes** - [Review b53a580](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b53a580bc0c73af5f4f92784b1b8c1f01b23e460) on 8905d4e requires a session load and explains the refusal when a new window sees a preloaded program. The old message blamed missing units even with G21 visible.
+- **Verified** - 26 focused passes standalone and combined. Both full-window link checks and both restart scenarios passed on 71663976. Replay verified 432 files. Static SIM audit passed. Main tools passed 70 with one skip.
+- **Open questions** - Pending adoption with the earlier Start counter and resume changes. Full offline suite in progress. Native SIM reattachment remains open.
+- **Next step** - Record the full suite result and review remaining recovery cases.
+
 ### 2026-12-15 - P8.5 process restart evidence
 
 - **Changes** - Added a full-window mock restart fixture with separate Qt processes sharing a temporary profile and staged program.

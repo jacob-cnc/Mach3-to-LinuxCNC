@@ -7,6 +7,41 @@ import unittest
 
 
 class Recovery(unittest.TestCase):
+    def test_attach_existing_program(self):
+        clock = FakeClock()
+        backend = MockBackend(clock=clock)
+        backend.poll()
+        for command in (backend.estop_reset, backend.machine_on, backend.home_all):
+            self.assertTrue(command().ok)
+        clock.advance(2)
+        backend.poll()
+        path = Path(tempfile.gettempdir()) / "existing.ngc"
+        path.write_bytes(b"G21\nM2\n")
+        self.assertTrue(backend.load_program(str(path)).ok)
+        backend._start_request = 7
+        before = list(backend.command_log)
+        win = MainWindow(backend, start_timer=False)
+        self.addCleanup(win.close)
+        win.tick()
+        self.assertTrue(backend.snapshot.all_homed)
+        self.assertTrue(win.run.listing.toPlainText().startswith("G21"))
+        self.assertIsNone(win.gate.loaded)
+        self.assertIsNone(win.gate.passed)
+        self.assertFalse(win.run.btn_run_from.isEnabled())
+        label = win.manual.lbl_start_gate
+        self.assertNotIn("Start refused", label.text())
+        backend.disconnect()
+        win.tick()
+        backend._start_request += 1
+        backend.reconnect()
+        win.tick()
+        self.assertNotIn("Start refused", label.text())
+        backend._start_request += 1
+        win.tick()
+        self.assertIn("this session", label.text())
+        self.assertNotIn("G20/G21", label.text())
+        self.assertEqual(before, backend.command_log)
+
     def test_link_sequence(self):
         clock = FakeClock()
         backend = MockBackend(clock=clock)

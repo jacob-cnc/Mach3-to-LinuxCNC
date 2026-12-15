@@ -11,10 +11,10 @@ git fetch origin
 python -B tools/replay_gui.py
 ~~~
 
-The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after 25, 26 and 27 proposals and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
+The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after 25, 26, 27 and 28 proposals and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
 
 ~~~sh
-git -c core.autocrlf=false archive -o ../gui-review-27.zip e05e8b848f8065cd29fe156262c0f25237e02a61
+git -c core.autocrlf=false archive -o ../gui-review-28.zip 71663976e1f6bbdfc6f4f668b7bbbbe4c9ce1c1d
 ~~~
 
 This trial reconstructs the specified historical base. It cannot establish adoption on a newer GUI revision. A missing commit requires fetching the corresponding review branch and history. Investigate a mismatch before relying on the archive. Never merge the combined trial into main or use it as an approved controller package.
@@ -32,6 +32,12 @@ The 26-proposal tree f9312032 passed 26 focused offline cases across contact dis
 Run `python -B tools/check_link_recovery.py TRUSTED_GUI_ROOT` with the mock test environment. The full window polls a mock with a Y limit, an active work contact and a clear setter. The 26-proposal tree missed the stale lock caption and retained the disconnected warning on both fresh polls after recovery. The 27-proposal tree e05e8b84 passed the same sequence without issuing a command. The link warning clears before new Start feedback. It grants no permission to start.
 
 Three caption regressions failed on 8905d4e and passed with f887e7d. The combined focused suite passed 58 tests with extended Windows temporary paths. With default paths 57 passed and the long-name layout fixture failed during directory creation. No controller or native SIM was involved.
+
+### P8.5 attachment to an existing program
+
+[Review b53a580](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b53a580bc0c73af5f4f92784b1b8c1f01b23e460) requires a program load in this session even if the editor reports declared units. Previously a fresh display with a visible G21 file blamed missing units when the editor had no load. A genuine missing units declaration on a loaded file retains its own refusal. The reserved selector test now supplies a matching editor path so it still reaches the selector check.
+
+The patch passed 26 focused tests independently on 8905d4e and again in the combined tree. The added attachment case in `tools/check_link_recovery.py` failed on the 27-proposal tree and passed on the 28-proposal tree. It verifies the controller listing stays visible, Run From Line is unavailable, previous and disconnected Start counts produce no refusal, a new request explains the session requirement and the command log stays unchanged. These checks depend on the earlier counter and resume changes as well. They use a mock with a preloaded file. Native SIM reattachment remains open.
 
 ### Test history
 
