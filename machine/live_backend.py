@@ -205,9 +205,10 @@ class LiveBackend(MachineBackend):
 
     def poll(self) -> MachineSnapshot:
         now = self._clock()
+        # Preserve the last pose on link loss, but never replay drained events.
         if not self._connected:
             self._snap = replace(self._snap, connected=False, freshness=Freshness.MISSING,
-                                 fault_reason=self._connect_error or "not connected")
+                                 messages=(), fault_reason=self._connect_error or "not connected")
             return self._snap
         try:
             self._stat.poll()
@@ -220,7 +221,7 @@ class LiveBackend(MachineBackend):
             self._connect_error = f"connection lost: {e}"
             self._disarm_probe()
             self._snap = replace(self._snap, connected=False, freshness=Freshness.MISSING,
-                                 fault_reason=self._connect_error)
+                                 messages=(), fault_reason=self._connect_error)
         if self._connected and now - self._last_ok > STALE_AFTER_S:
             self._snap = replace(self._snap, freshness=Freshness.STALE)
         return self._snap
