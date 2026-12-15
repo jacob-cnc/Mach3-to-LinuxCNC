@@ -144,3 +144,9 @@ This tests the shared control editor offline. Native CAM editing, programming-st
 On a clean export of d9b891b, the companion trial above also exercised all four FreeCAD v1 to v2 pairs (two source units by two output units). The test checked both posted files against generic.json, saved a comment edit on v1 and reproduced that edit in a separate v2 copy. The review caught removal of the comment on direct replacement. The final text differed from v2 by just that comment and retained the revised pocket depth. The source digest covers the v2 CAD model. The job builder and post configuration are separate inputs.
 
 All four explicitly loaded mock snapshots matched the final SHA-256. Opening v1 again issued no new command and left the staged path and bytes intact. This tests file selection while idle. The final copies are temporary, with platform-dependent line endings. For a SIM run, retain the actual final file and report together and check that exact digest. Active-cycle protection and physical acceptance remain separate.
+
+## P8.6 active program protection
+
+The same companion test on d9b891b injected running, paused and single-block wait snapshots into the editor. In each state the editor opened v2, edited a comment, saved a separate copy and built a preview. Load stayed disabled and a direct editor load attempt sent no command. The v1 staged file remained unchanged. Returning to idle did not load anything until explicit selection.
+
+A separate fake LinuxCNC module test on 2905667 found that a direct LiveBackend load during single-block wait issued mode and program_open calls. [Review patch 05fc771](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/05fc771) refused all three active states with no controller calls and allowed idle loading. All 108 backend tests passed with the patch. These are separate offline tests. Repeat on the integrated branch and verify actual single-block transitions in LinuxCNC SIM.

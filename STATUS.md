@@ -28,7 +28,7 @@ Checked against [Claude's GUI handoff at 2905667](https://github.com/jacob-cnc/M
 | P4.7 | [Program handoff](docs/program-handoff.md), guided resume through tool change in SIM test 19 and setup invalidation in test 35 | Review actual setup and clearance assumptions separately |
 | P4.8 | Panel patch e8340b7 adopted. [Diagnostics matrix](docs/software-interface.md#p48-commissioning-display-acceptance) and offline reconnect checks | Verify stale rows and failure feedback in SIM. R7 needs owner review |
 
-Pending GUI review includes [tool feedback tests](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b9dec4e) and [editor review invalidation](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d9b891b). Check equivalent coverage before cherry-picking.
+Pending GUI review includes [single-block load protection](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/05fc771), [tool feedback tests](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b9dec4e) and [editor review invalidation](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d9b891b). Check equivalent coverage before cherry-picking.
 
 ## Decision log
 

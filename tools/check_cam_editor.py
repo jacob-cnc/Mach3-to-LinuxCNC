@@ -1,4 +1,5 @@
 """P4.6 offline CAM editor round trip. Supply a trusted GUI source directory."""
+from dataclasses import replace
 from pathlib import Path
 import hashlib
 import json
@@ -21,6 +22,44 @@ class EditorReview(unittest.TestCase):
         for path in paths + pure:
             with self.subTest(path=path.name), tempfile.TemporaryDirectory() as tmp:
                 self.exercise(path, Path(tmp))
+
+    def test_active_snapshot(self):
+        root = CAM / "freecad/generic"
+        old = root / "plate-mm-v1-G21.txt"
+        new = root / "plate-mm-v2-G21.txt"
+        for state in (ProgramState.RUNNING, ProgramState.PAUSED, ProgramState.STEP_WAIT):
+            with self.subTest(state=state), tempfile.TemporaryDirectory() as tmp:
+                backend = MockBackend()
+                ed = EditTab(backend, UnitState())
+                try:
+                    self.assertTrue(ed.open_file(str(old)))
+                    ed.build_preview()
+                    self.assertTrue(ed.load_to_controller().ok)
+                    snapshot = ed.gate.loaded
+                    staged = Path(snapshot.path)
+                    idle = backend.poll()
+                    self.assertEqual(idle.program_file, snapshot.path)
+                    ed.update_snapshot(replace(idle, program_state=state))
+                    self.assertTrue(ed.open_file(str(new)))
+                    ed.editor.insertPlainText("(separate revision)\n")
+                    copy = Path(tmp) / "next.ngc"
+                    self.assertTrue(ed.save_to(str(copy)))
+                    ed.build_preview()
+                    self.assertTrue(ed.preview_current())
+                    self.assertFalse(ed.buttons["load"].isEnabled())
+                    self.assertIsNone(ed.load_to_controller())
+                    self.assertEqual(len(backend.command_log), 1)
+                    self.assertIs(ed.gate.loaded, snapshot)
+                    self.assertEqual(staged.read_bytes(), old.read_bytes())
+                    ed.update_snapshot(replace(idle, program_state=ProgramState.IDLE))
+                    self.assertEqual(len(backend.command_log), 1)
+                    self.assertTrue(ed.load_to_controller().ok)
+                    self.assertEqual(Path(ed.gate.loaded.path).read_bytes(), copy.read_bytes())
+                    self.assertEqual(staged.read_bytes(), old.read_bytes())
+                finally:
+                    ed.close()
+                    ed.deleteLater()
+                    app.processEvents()
 
     def test_regeneration(self):
         root = CAM / "freecad"
@@ -125,6 +164,7 @@ if __name__ == "__main__":
     from PyQt5.QtWidgets import QApplication
     from gui.edit.edit_tab import EditTab
     from gui.unit_state import UnitState
+    from machine.cycle import ProgramState
     from machine.mock_backend import MockBackend
     from machine.program_subset import scan
 

@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Single-block program replacement
+
+- **Changes** - Claude, please review [05fc771](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/05fc771) on 2905667. LiveBackend maps paused single-block to STEP_WAIT but its load guard omitted that state. Direct load issued mode and program_open in the fake module.
+- **Verified** - Reproduced before patch, 108 backend tests passed after. Separate editor checks on d9b891b kept the staged file intact during all three active states. Main passed 19 tests.
+- **Open questions** - [Offline evidence](../docs/cam/README.md#p86-active-program-protection) needs integrated SIM follow-up. No physical tests.
+- **Next step** - Track adoption and check combined regressions.
+
 ### 2026-12-15 - P9.4 revision rehearsal
 
 - **Changes** - Added an optional fifth file to the revision report and compared its SHA-256 with mock staging. [Trial details](../docs/cam/README.md#p94-offline-revision-rehearsal).
