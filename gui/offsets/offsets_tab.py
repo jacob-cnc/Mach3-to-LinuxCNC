@@ -25,7 +25,8 @@ from gui.colors import COLORS, FONTS
 from gui.components.widgets import Chip, LengthEntry, Section, big_button, caption, value_label
 from gui.unit_state import UnitState
 from machine.interface import (
-    WCS_NAMES, CommandResult, MachineBackend, MachineSnapshot, OffsetTable, mdi_block_reason,
+    WCS_NAMES, CommandResult, CommandStatus, MachineBackend, MachineSnapshot, OffsetTable,
+    link_block_reason, mdi_block_reason,
 )
 
 
@@ -39,8 +40,12 @@ class OffsetsTab(QWidget):
         self.units = units
         self._table: Optional[OffsetTable] = None
         self._selected = 0
+        self._baseline = None
+        self._rounded = None
+        self._available = False
+        self._snap = None
         self._build()
-        units.changed.connect(lambda _u: self._fill(force=True))
+        units.changed.connect(self._units_changed)
 
     # ------------------------------------------------------------------ UI
     def _build(self) -> None:
@@ -99,6 +104,10 @@ class OffsetsTab(QWidget):
         sec = Section("Set offset")
         self.lbl_editing = value_label("G54")
         sec.body.addWidget(self.lbl_editing)
+        self.btn_reload = big_button("Reload row and discard draft")
+        self.btn_reload.clicked.connect(lambda: self.select(self._selected))
+        self.btn_reload.hide()
+        sec.body.addWidget(self.btn_reload)
         grid = QGridLayout()
         self.entries = []
         self.set_buttons = []
@@ -145,13 +154,39 @@ class OffsetsTab(QWidget):
         e.resolve_before_unit_change()
         return e.value_in()
 
+    def _conflict(self, s: MachineSnapshot) -> str:
+        if self._baseline != s.offsets.wcs[self._selected]:
+            return f"{self.selected_name} changed. Reload the row before setting offsets."
+        return ""
+
+    def _write(self, axes) -> CommandResult:
+        # Check again at dispatch in case the backend polled since the last paint.
+        current = self.backend.snapshot
+        why = link_block_reason(current)
+        if not why:
+            if not self._available:
+                why = "Wait for a fresh offset display"
+            else:
+                why = self._conflict(self._snap) or self._conflict(current)
+        if why:
+            return self._send(self.backend._finish("set_work_offset", self.selected_name,
+                                                   CommandStatus.REJECTED, why))
+        values = {a: self._value(a) for a in axes}
+        result = self.backend.set_work_offset(self.selected_name, values)
+        if result.ok:
+            # Only a matching readback can confirm our own change.
+            self._baseline = tuple(values.get(a, v) for a, v in enumerate(self._baseline))
+            # The native adapter formats only the submitted axes to six decimals.
+            scale = 25.4 if current.program_units == "G21" else 1.0
+            self._rounded = tuple(float(f"{v * scale:.6f}") / scale if a in values else v
+                                  for a, v in enumerate(self._baseline))
+        return self._send(result)
+
     def set_axis(self, axis: int) -> CommandResult:
-        return self._send(self.backend.set_work_offset(self.selected_name,
-                                                       {axis: self._value(axis)}))
+        return self._write((axis,))
 
     def set_all(self) -> CommandResult:
-        return self._send(self.backend.set_work_offset(
-            self.selected_name, {a: self._value(a) for a in range(3)}))
+        return self._write(range(3))
 
     def activate(self) -> CommandResult:
         return self._send(self.backend.select_wcs(self.selected_name))
@@ -166,11 +201,15 @@ class OffsetsTab(QWidget):
         self.select(rows[0].row())
 
     def select(self, index: int) -> None:
+        if not self._available:
+            return
         self._selected = index
-        self.lbl_editing.setText(f"Editing {WCS_NAMES[index]}")
         if self._table is not None:
+            self._baseline = self._table.wcs[index]
+            self._rounded = None
             for a, e in enumerate(self.entries):
-                e.set_value_in(self._table.wcs[index][a])
+                e.set_value_in(self._baseline[a])
+            self._controls(self._snap)
 
     # ------------------------------------------------------------ updates
     def _fill(self, force: bool = False) -> None:
@@ -201,18 +240,62 @@ class OffsetsTab(QWidget):
         self.table.selectRow(self._selected)
         self.table.blockSignals(False)
 
-    def update_snapshot(self, s: MachineSnapshot) -> None:
+    def _controls(self, s: MachineSnapshot) -> None:
         block = mdi_block_reason(s)
-        for button in (*self.set_buttons, self.btn_set_all, self.btn_activate, self.btn_clear_g92):
-            button.setEnabled(not block)
-            button.setToolTip(block)
+        conflict = self._conflict(s) if self._available else ""
+        self.btn_reload.setVisible(bool(conflict))
+        self.lbl_editing.setText(conflict or f"Editing {self.selected_name}")
+        writes = (*self.set_buttons, self.btn_set_all)
+        for button in (*writes, self.btn_activate, self.btn_clear_g92):
+            reason = block or (conflict if button in writes else "")
+            button.setEnabled(not reason)
+            button.setToolTip(reason)
+
+    def _units_changed(self, _units) -> None:
+        if self._available:
+            self._fill()
+            self._readouts(self._table)
+
+    def update_snapshot(self, s: MachineSnapshot) -> None:
+        self._snap = s
+        available = not link_block_reason(s)
+        transition = self._available != available
+        self._available = available
+        self.table.setEnabled(available)
+        for entry in self.entries:
+            entry.setEnabled(available)
+        if not available:
+            if transition or self.table.item(0, 1) is None:
+                self.table.blockSignals(True)
+                for row in range(self.table.rowCount()):
+                    for col in range(self.table.columnCount()):
+                        self.table.setItem(row, col, QTableWidgetItem("--"))
+                self.table.blockSignals(False)
+            self._controls(s)
+            self.lbl_editing.setText(f"{self.selected_name} draft unavailable")
+            self.lbl_source.setText(link_block_reason(s))
+            for label in (self.lbl_active, self.lbl_tlo, self.lbl_g92):
+                label.setText("--")
+            self.chip_g92.set("G92 shift unavailable", "warn")
+            return
         t = s.offsets
-        if t != self._table:
+        if self._rounded is not None:
+            observed = t.wcs[self._selected]
+            if observed == self._rounded:
+                self._baseline = observed
+            self._rounded = None
+        if transition or t != self._table:
             first = self._table is None
             self._table = t
+            if first:
+                self._selected = t.active_index
             self._fill()
             if first:
                 self.select(t.active_index)
+        self._controls(s)
+        self._readouts(t)
+
+    def _readouts(self, t: OffsetTable) -> None:
         self.lbl_source.setText(t.source_note)
         self.lbl_active.setText(WCS_NAMES[t.active_index])
         self.lbl_tlo.setText(self.units.length(t.tool_length_in))
