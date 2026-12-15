@@ -28,6 +28,8 @@ Two runs against these commits returned the same inventory SHA-256, `6b73524df6d
 | Parameters | [Survey](hardware/survey.md) and approved parameter export held privately | SIM configuration and tool table are fixtures only. Record reviewer and approved export digest |
 | Tests and limitations | [Status](../STATUS.md), [handoff](../agent-sync/HANDOFF.md), [commissioning checklist](../commissioning/README.md) | Link each run to exact commits, mode, date, environment, results, exceptions and reviewer. Never credit an overlay run to an unmodified branch |
 
+See the [offline recovery and incident guide](offline-recovery.md) for post-extraction checks and escalation.
+
 ## P10.3 change ownership and retest
 
 Proposed roles pending owner confirmation. Jacob controls machine release and rollback. The change author records affected IDs, old and new digests, rationale and evidence. A reviewer checks the diff and verifies the affected gates before sign-off. For changes spanning categories, combine rows.

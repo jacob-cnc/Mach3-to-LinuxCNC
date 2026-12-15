@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P10.2 isolated Windows recovery rehearsal
+
+- **Changes** - Added [recovery and escalation guide](../docs/offline-recovery.md), Windows mock wheel hashes and extracted tree verification. No target runtime change.
+- **Verified** - Clean main 64a55de and GUI a536b67 matched 407 and 390 files. Both disposable installs passed pip check. Hash-enforced install passed the restored 25 main tests, four diagnostic checks and static SIM and pin checks. First environment passed 194 logic tests. Current main has 29 passes and one POSIX-only skip.
+- **Open questions** - Same-host recovery only. Target restore, private media and owner release are open.
+- **Next step** - Collect the outstanding restored GUI/backend run and review latest GUI adoption.
+
 ### 2026-12-15 - P10 inventory rehearsal and retest matrix
 
 - **Changes** - [Inventory and change control](../docs/release-inventory.md) records the two source trees separately. Added a read-only Git object inventory and optional ZIP comparison. Output never asserts physical release.

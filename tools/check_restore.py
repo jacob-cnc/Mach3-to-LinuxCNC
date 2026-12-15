@@ -1,0 +1,61 @@
+"""Compare clean extracted main and GUI directories with a trusted inventory."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import stat
+
+
+def verify(folder, expected):
+    if not expected or not folder.is_dir():
+        raise ValueError("Need an extracted directory and a nonempty file inventory")
+    pending = [folder]
+    seen = set()
+    while pending:
+        path = pending.pop()
+        info = path.lstat()
+        if (stat.S_ISLNK(info.st_mode) or
+                getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+            raise ValueError(f"Linked entry {path}")
+        if stat.S_ISDIR(info.st_mode):
+            pending.extend(path.iterdir())
+            continue
+        name = path.relative_to(folder).as_posix()
+        if not stat.S_ISREG(info.st_mode) or name not in expected:
+            raise ValueError(f"Unexpected entry {name}")
+        digest = hashlib.sha256()
+        with path.open("rb") as stream:
+            for block in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(block)
+        if info.st_size != expected[name]["size"] or digest.hexdigest() != expected[name]["sha256"]:
+            raise ValueError(f"Changed file {name}")
+        if os.name == "posix" and bool(info.st_mode & 0o111) != (expected[name]["mode"] == "100755"):
+            raise ValueError(f"Executable flag mismatch {name}")
+        seen.add(name)
+    missing = expected.keys() - seen
+    if missing:
+        raise ValueError(f"Missing files {sorted(missing)[:5]}")
+    return len(seen)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("inventory", type=Path)
+    parser.add_argument("main", type=Path)
+    parser.add_argument("gui", type=Path)
+    args = parser.parse_args()
+    try:
+        report = json.loads(args.inventory.read_text(encoding="utf8"))
+        if report["schema"] != 1:
+            raise ValueError("Unsupported inventory version")
+        for role in ("main", "gui"):
+            tree = report[role]
+            count = verify(getattr(args, role), tree["files"])
+            print(role, tree["commit"], count, "restored files match")
+    except (KeyError, OSError, TypeError, ValueError) as exc:
+        parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()

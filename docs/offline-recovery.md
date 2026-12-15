@@ -1,0 +1,75 @@
+# Offline recovery and incident guide
+
+**Scope.** Rehearse source retrieval and Windows mock tests in disposable directories. No machine operation, LinuxCNC profile installation or hardware release. The [target runtime](../runtime/README.md) uses system Qt and LinuxCNC on Debian. Never install the Windows wheel set on the controller.
+
+## Operator handoff
+
+- At session start, identify the displayed mode, job revision and units. For practice, use only the explicit offline selection. If the mode is unclear, end the session and report it. A preview, simulated position or saved file gives no evidence of machine state.
+- Before an offline rehearsal, compare the selected program with the [reviewed copy](program-handoff.md), recorded setup and tool list. Keep the exported, edited and reconciled files separate. Both pumps remain manual. If a measuring device is absent, leave its qualification open.
+- If the display fails, readings go stale, the connection drops or a command times out, assume the result is unknown. Follow the site's approved stop and escalation procedure. Do not replay the request, acknowledge a stale tool prompt or infer that a closed window stopped the controller.
+- Record time, mode, software revision, last confirmed state, fault message, job digest, request ID, action and result. Preserve the log before closing the display if available. Keep setup data and screenshots private. Escalate to the owner and responsible maintainer.
+- After recovery, require independent confirmation of controller and setup state. Reconcile the actual tool, offsets and job identity. Discard prior checks. Review any proposed restart separately. A restored display alone is insufficient authority to resume.
+
+## Maintainer rehearsal
+
+Start with trusted full commit IDs, an independently retained [inventory](release-inventory.md) and separate main and GUI archives. Record the original environment and keep both backup copies untouched. Never combine the GUI branch's older documentation with current drawings. Use an unmodified trusted checkout for the verification commands. If a check fails, stop the rehearsal, retain the evidence and investigate before continuing.
+
+On Windows, run from the checkout root with a fresh PowerShell session. Set RESTORE_INPUT to the folder containing inventory.json, main.zip, gui.zip and a wheels directory. Verify the inventory digest against the independently retained value first. For the rehearsal environment, use x64 CPython 3.11.9. Prepare the wheel cache on a connected test workstation if needed.
+
+~~~powershell
+if (-not $env:RESTORE_INPUT) { throw 'Set RESTORE_INPUT to the rehearsal input folder' }
+$src = (Resolve-Path -LiteralPath $env:RESTORE_INPUT -ErrorAction Stop).Path
+$lock = (Resolve-Path runtime/windows-mock.lock).Path
+# Skip this download if using a prepared cache.
+py -3.11 -m pip download --only-binary=:all: --require-hashes -r $lock -d "$src/wheels"
+~~~
+
+With the cache prepared, the following steps need no package index. Use trusted archives only. Keep test output and the environment outside the two source directories. Confirm the file check before running code from either tree.
+
+~~~powershell
+$dst = (New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))).FullName
+py -3.11 -m zipfile -e "$src/main.zip" "$dst/main"
+py -3.11 -m zipfile -e "$src/gui.zip" "$dst/gui"
+py -3.11 -B tools/check_restore.py "$src/inventory.json" "$dst/main" "$dst/gui"
+if ($LASTEXITCODE) { throw 'Restore verification failed' }
+py -3.11 -m venv "$dst/env"
+if ($LASTEXITCODE) { throw 'Environment creation failed' }
+$python = "$dst/env/Scripts/python.exe"
+& $python -m pip install --no-index --find-links "$src/wheels" --only-binary=:all: --require-hashes -r $lock
+if ($LASTEXITCODE) { throw 'Package installation failed' }
+& $python -m pip check
+if ($LASTEXITCODE) { throw 'Package check failed' }
+~~~
+
+The restore check rejects links, unexpected files, missing files and byte changes. It compares executable flags on POSIX. Windows ZIP extraction does not establish Linux permissions. Run it before pytest creates caches. For a controller recovery, verify the target independently against the approved deployment record, including ownership and modes.
+
+~~~powershell
+$env:QT_QPA_PLATFORM = 'offscreen'
+$env:PYTEST_QT_API = 'pyqt5'
+$env:PYTHONNOUSERSITE = '1'
+& $python -B -m unittest discover -s "$dst/main/tools"
+if ($LASTEXITCODE) { throw 'Main tests failed' }
+& $python -B "$dst/main/tools/check_diagnostics.py" "$dst/gui"
+if ($LASTEXITCODE) { throw 'Diagnostics failed' }
+& $python -B "$dst/main/tools/check_sim_contract.py" "$dst/gui"
+if ($LASTEXITCODE) { throw 'Static profile check failed' }
+Push-Location "$dst/gui"
+try {
+    & $python -B -m pytest tests/logic tests/backend tests/gui -q
+    if ($LASTEXITCODE) { throw 'GUI tests failed' }
+} finally {
+    Pop-Location
+}
+~~~
+
+## Rollback boundaries
+
+Compare the restored counts and exceptions with the exact revision's baseline. Preserve command output and report any discrepancy, unexpected access or missing dependency. Keep the previous accepted installation intact. The owner must identify a known-good version and authorize a rollback window. Without an accepted version, record the gap and keep release pending.
+
+Before any later target release, the maintainer must separately reconcile private [survey and backup records](hardware/survey.md), actual machine configuration, controller packages, offsets, tools and calibration. Use the [change-specific retest matrix](release-inventory.md#p103-change-ownership-and-retest). Record a named reviewer and owner decision. No legacy installation on the development PC is a recovery baseline.
+
+## Windows rehearsal evidence
+
+The [main archive](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/64a55de) restored 407 files and the [GUI archive](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/a536b67) restored 390. A second extraction passed the strict directory check. The [Windows lock](../runtime/windows-mock.lock) records SHA-256 values from the 13 downloaded wheels. It reproduces those artifacts and does not independently certify their origin.
+
+A clean virtual environment installed from the local cache with package indexes disabled. Its freeze matched the original 13 pins. Main passed 25 tests and the GUI logic suite passed 194. A second environment installed with hash enforcement and passed pip check, the 25 restored main tests, four offscreen diagnostic checks, repository pin checks and static review of 19 SIM modules and 191 unique net pins. This exercise used a local cache and separate extractions on one host. It did not test independent storage media, controller restoration or LinuxCNC execution.
