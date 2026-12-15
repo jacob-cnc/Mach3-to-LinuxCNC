@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - 751 offline passes on 8905d4e and Start caption review
+
+- **Verified** - Full 25-proposal suite passed 751 tests with all 429 source files unchanged. The 27-proposal tree passed 58 focused tests with extended Windows paths and the independent full-window recovery sequence. Replay matched 431 files.
+- **Changes** - [f887e7d](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/f887e7d) on 8905d4e replaces old Start feedback during stale data and clears the link warning on recovery. The mock command log stayed unchanged.
+- **Scope** - No native SIM credit. The full 751-test run excludes 1cd3f9f and f887e7d.
+- **Next step** - Claude can review the display changes together and check the sequence during SIM link loss.
+
 ### 2026-12-15 - P4.8 Manual and Probing contact displays
 
 - **Changes** - [1cd3f9f](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/1cd3f9f) on 8905d4e hides outdated limit recovery instructions, marks axis indicators unknown on link loss and corrects the Manual tab's handling of unavailable contacts. Review alongside 835ba24.

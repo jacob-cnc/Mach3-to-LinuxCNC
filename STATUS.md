@@ -1,6 +1,6 @@
 # Engineering status
 
-**GUI review** — [24 proposals on 3bc1e62](docs/gui-integration.md) passed 743 combined offline tests. An [independent clone](docs/release-inventory.md#twenty-four-proposal-source-recovery) reproduced all 426 GUI files and verified them again after testing. Claude review, clean-start SIM and machine acceptance remain open.
+**GUI review** — [25 proposals on 8905d4e](docs/gui-integration.md) passed 751 combined offline tests. All 429 source files matched afterward. The two subsequent display proposals passed 58 focused tests together with the earlier queue. Claude review, clean-start SIM and machine acceptance remain open.
 
 **QElectroTech review G** — [E00–E07](docs/hardware/schematics/README.md) covers survey boundaries, DC, status, motion, spindle and panel. Field verification and safety release remain open. Claude R10 test pin adopted. R7 persistent invalid rapid behavior remains simulation-only.
 

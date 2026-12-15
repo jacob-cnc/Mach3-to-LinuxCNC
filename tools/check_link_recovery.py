@@ -1,0 +1,68 @@
+"""Full-window mock recovery using the normal tick path and no hardware."""
+import os
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+
+class Recovery(unittest.TestCase):
+    def test_link_sequence(self):
+        clock = FakeClock()
+        backend = MockBackend(clock=clock)
+        win = MainWindow(backend, start_timer=False)
+        self.addCleanup(win.close)
+        manual = win.manual
+        diag = win.diagnostics
+        for sid in ("I12", "I13"):
+            backend.set_probe(sid, ProbeInput(present=True))
+        backend.sim_stray.add("I12")
+        backend.inject_limit(1, True)
+        before = list(backend.command_log)
+
+        def tick(link):
+            clock.advance(0.1)
+            win.tick()
+            self.assertEqual(win.ribbon.chip_link.text(), link)
+            self.assertEqual(backend.command_log, before)
+            for sid, reading, label in (("I12", "triggered", "contact"),
+                                        ("I13", "present", "ready, no contact")):
+                expected = label if link == "LINK OK" else "unavailable"
+                self.assertEqual(manual.probe_rows[sid].text(), expected)
+                self.assertEqual(win.probing.device_chips[sid].text(), expected)
+                value = {"LINK OK": reading, "STALE": "stale: " + reading, "NO LINK": "--"}[link]
+                self.assertEqual(diag.table.item(diag._row[sid], 5).text(), value)
+            if link == "LINK OK":
+                self.assertEqual(manual.homed_chips[1].text(), "Y LIMIT")
+            else:
+                self.assertFalse(manual.btn_override.isEnabled())
+                self.assertFalse(manual.btn_home.isEnabled())
+                self.assertIn("unavailable", manual.lbl_limits.text())
+                self.assertEqual(manual.homed_chips[1].text(), "Y ?")
+            with self.subTest(link=link):
+                self.assertEqual("Commands locked" in manual.lbl_start_gate.text(), link != "LINK OK")
+
+        tick("LINK OK")
+        backend.inject_stale(True)
+        tick("STALE")
+        backend.disconnect()
+        tick("NO LINK")
+        backend.inject_stale(False)
+        backend.reconnect()
+        tick("LINK OK")
+        tick("LINK OK")
+
+
+if __name__ == "__main__":
+    os.environ["QT_QPA_PLATFORM"] = "offscreen"
+    sys.path.insert(0, str(Path(sys.argv.pop(1)).resolve()))
+    from PyQt5.QtWidgets import QApplication
+    from gui.main_window import MainWindow
+    from machine.interface import ProbeInput
+    from machine.mock_backend import MockBackend
+    from tests.conftest import FakeClock
+
+    app = QApplication([])
+    with tempfile.TemporaryDirectory() as staging:
+        tempfile.tempdir = staging
+        unittest.main()

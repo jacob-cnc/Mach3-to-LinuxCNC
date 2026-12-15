@@ -11,10 +11,10 @@ git fetch origin
 python -B tools/replay_gui.py
 ~~~
 
-The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after 25 and 26 proposals and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
+The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after 25, 26 and 27 proposals and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
 
 ~~~sh
-git -c core.autocrlf=false archive -o ../gui-review-26.zip f93120322989731b9db8a7787f5932f33d58c245
+git -c core.autocrlf=false archive -o ../gui-review-27.zip e05e8b848f8065cd29fe156262c0f25237e02a61
 ~~~
 
 This trial reconstructs the specified historical base. It cannot establish adoption on a newer GUI revision. A missing commit requires fetching the corresponding review branch and history. Investigate a mismatch before relying on the archive. Never merge the combined trial into main or use it as an approved controller package.
@@ -29,7 +29,13 @@ The six new cases in 1cd3f9f failed on 8905d4e before the display change and pas
 
 The 26-proposal tree f9312032 passed 26 focused offline cases across contact display, probe reads, limit switches, manual states, diagnostics and poll failure. This is display evidence only. No control logic or hardware binding changed in 1cd3f9f.
 
+Run `python -B tools/check_link_recovery.py TRUSTED_GUI_ROOT` with the mock test environment. The full window polls a mock with a Y limit, an active work contact and a clear setter. The 26-proposal tree missed the stale lock caption and retained the disconnected warning on both fresh polls after recovery. The 27-proposal tree e05e8b84 passed the same sequence without issuing a command. The link warning clears before new Start feedback. It grants no permission to start.
+
+Three caption regressions failed on 8905d4e and passed with f887e7d. The combined focused suite passed 58 tests with extended Windows temporary paths. With default paths 57 passed and the long-name layout fixture failed during directory creation. No controller or native SIM was involved.
+
 ### Test history
+
+The [25-proposal queue on 8905d4e](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/ce7c117/agent-sync/gui-review.txt) produced tree `a75033f33849614998dae5b882f9883c834f44c5`. All 751 Windows offline logic, backend and GUI tests passed in 451.52 seconds. Replay verified all 429 files afterward. This run includes Claude's simulated shared limits and 835ba24 but predates both display follow-ups.
 
 The 24-proposal tree `b9dfd9bd5c582ab838b1bcf88600df2787447e2f` passed all 743 Windows offline logic, backend and GUI tests in 443.26 seconds, including the 28 new mock Start recovery cases. An [independent full clone](release-inventory.md#twenty-four-proposal-source-recovery) reproduced the same source and verified all 426 files after the full run. The separate single-block rehearsal passed on the recovered copy. These results apply to the combined review tree only.
 
@@ -66,6 +72,7 @@ Separate P10 restore check on Windows used Git ZIPs with `core.autocrlf=false`. 
 | Mock Start recovery | [fb7b3ee](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/fb7b3ee) independent on 3bc1e62 |
 | Configured probe input unavailable | [835ba24](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/835ba24) independent on 3bc1e62 |
 | Manual and Probing display recovery | [1cd3f9f](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/1cd3f9f) on 8905d4e. Pair with 835ba24 for unknown contacts |
+| Start caption on link recovery | [f887e7d](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/f887e7d) on 8905d4e |
 
 ### P8.7 mock Start recovery
 
