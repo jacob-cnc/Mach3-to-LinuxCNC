@@ -76,7 +76,11 @@ The 3bc1e62 SIM profile has 41 peer pins on those 25 signals. Eight peers write 
 
 ### Display checks
 
-Run `python -B tools/check_diagnostics.py GUI_ROOT` from main in the GUI test environment with a trusted GUI checkout. It creates an offscreen diagnostics widget with mock snapshots only. Keep the two checkouts separate so the reference is main's current register.
+Run `python -B tools/check_diagnostics.py GUI_ROOT` from main in the GUI test environment with a trusted GUI checkout. It exercises the diagnostics widget and an offscreen main window with the mock backend. Keep the two checkouts separate so the reference is main's current register.
+
+On 15 December 2026 all five tests passed on Claude's f40797b and the proposed 6b4dbc15 tree. The full window received six distinct command results and seven synthetic controller messages. Three identical messages arrived over two polls. The log retained their order through a unit toggle, stale data, link loss and reconnection. Stale and disconnected requests reported the respective link reasons.
+
+Two injected failures writing the last column removed the partial rows and left a visible count of two missing entries. Eleven complete rows remained in order. The backend journal still held all six requests with no retry. The missing controller detail was lost. Native error-channel delivery and SIM acknowledgment timing require separate evidence.
 
 | Check | Evidence through 52edcff | Remaining acceptance |
 | --- | --- | --- |

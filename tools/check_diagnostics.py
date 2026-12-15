@@ -3,7 +3,9 @@ import os
 from dataclasses import replace
 from pathlib import Path
 import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -28,6 +30,78 @@ class Diagnostics(unittest.TestCase):
         self.assertDictEqual(actual, expected)
         for widget in (table, self.tab.hal, self.tab.log):
             self.assertEqual(widget.editTriggers(), QTableWidget.NoEditTriggers)
+
+    def test_window_event_history(self):
+        backend = MockBackend(clock=FakeClock())
+        window = MainWindow(backend, start_timer=False)
+        self.addCleanup(window.close)
+        tab = window.diagnostics
+        expected = []
+        ids = []
+
+        def check():
+            rows = [[tab.log.item(i, j).text() for j in range(1, 5)]
+                    for i in range(tab.log.rowCount())]
+            self.assertEqual(rows, expected)
+            self.assertEqual([r.request_id for _, r, _ in backend.command_log], ids)
+            self.assertEqual(len(ids), len(set(ids)))
+
+        def request(status, missing=False, action=backend.estop_reset):
+            res = action()
+            self.assertEqual(res.status, status, res.reason)
+            ids.append(res.request_id)
+            _, logged, args = backend.command_log[-1]
+            self.assertEqual(logged, res)
+            if not missing:
+                expected.append([res.request_id, res.command, status.value,
+                                 (args + " " + res.reason).strip()])
+            check()
+            return res.reason
+
+        def deliver(*messages):
+            for message in messages:
+                backend._msg(message)
+                expected.append(["-", "controller", "message", message])
+            window.tick()
+            check()
+
+        backend.inject_command_timeout()
+        request(CommandStatus.TIMED_OUT)
+        request(CommandStatus.ACCEPTED)
+        deliver("late response", "late response")
+        window.units.toggle()
+        deliver("late response")
+        backend.inject_stale(True)
+        deliver("sample stale")
+        self.assertIn("stale", request(CommandStatus.REJECTED).lower())
+        backend.disconnect()
+        deliver("link lost")
+        for _ in range(3):
+            deliver()
+        self.assertIn("not connected", request(CommandStatus.REJECTED).lower())
+        backend.inject_stale(False)
+        backend.reconnect()
+        deliver()
+        # Fail after some cells were painted. No partial row or request replay.
+        original = tab.log.setItem
+
+        def fail_detail(row, column, item):
+            if column == 4:
+                raise RuntimeError("injected detail paint failure")
+            original(row, column, item)
+
+        with patch.object(tab.log, "setItem", fail_detail):
+            request(CommandStatus.ACCEPTED, missing=True, action=backend.estop)
+            self.assertIn(ids[-1], tab.log_warning.text())
+            backend._msg("lost detail")
+            deliver()
+        deliver("visible again")
+        self.assertFalse(tab.log_warning.isHidden())
+        self.assertIn("Missing rows: 2", tab.log_warning.text())
+        request(CommandStatus.ACCEPTED)
+        deliver()
+        self.assertEqual(len(ids), 6)
+        self.assertEqual(tab.log.rowCount(), 11)
 
     def test_command_log(self):
         backend = MockBackend()
@@ -89,9 +163,13 @@ if __name__ == "__main__":
     os.environ["QT_QPA_PLATFORM"] = "offscreen"
     sys.path.insert(0, str(Path(sys.argv.pop(1)).resolve()))
     from PyQt5.QtWidgets import QApplication, QTableWidget
+    from gui.main_window import MainWindow
+    from tests.conftest import FakeClock
     from gui.setup.diagnostics_tab import DiagnosticsTab
     from machine.interface import CommandStatus, Diagnostic, Freshness
     from machine.mock_backend import MockBackend
 
     app = QApplication([])
-    unittest.main()
+    with tempfile.TemporaryDirectory() as staging:
+        tempfile.tempdir = staging
+        unittest.main()

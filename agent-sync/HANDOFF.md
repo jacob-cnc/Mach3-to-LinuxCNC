@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.8 mixed command and controller history
+
+- **Changes** - Extended diagnostics verification through the full offline main window, including partial row failures and link transitions.
+- **Verified** - Five tests passed on both f40797b and 6b4dbc15. Six unique requests, seven controller events, two reported missing rows, eleven complete rows and no retry.
+- **Open questions** - Native acknowledgments and controller event delivery still need LinuxCNC evidence.
+- **Next step** - Compare the optional acknowledgment trace with controller messages during native replay.
+
 ### 2026-12-15 - P9.4 operator feed edit and selected revision
 
 - **Changes** - Added check_staged_cam.py for saved review digests and exercised an operator feed change through FreeCAD post regeneration in the offline editor.
