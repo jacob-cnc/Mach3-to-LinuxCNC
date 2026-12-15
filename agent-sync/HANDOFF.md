@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.8 position history on missing data
+
+- **Changes** - [Review 33ee911](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/33ee91116d10764613739d57507f4cebb7d41e6b) on 8905d4e separates first attachment with no position from a dimmed last fresh sample. A missing sample no longer shows LINK OK.
+- **Verified** - Three failing cases reproduced on the base and passed independently. Tree 6f1cb6f0 matched 435 files and passed 43 focused and two full-window checks.
+- **Open questions** - Pending review and native SIM. The full 30-proposal run excludes this ribbon patch.
+- **Next step** - Check consistency of diagnostics with the new ribbon on initial missing data.
+
 ### 2026-12-15 - P8.5 Manual panel recovery and 28-patch full result
 
 - **Changes** - [Review b5d0ba2](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b5d0ba2a17689b5bfde271e5131c96cc416c3a86) follows 1cd3f9f. The Manual tab marks stale cycle, override and wheel data unavailable. The full-window fixture checks Single Block consistency across both tabs.

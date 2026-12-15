@@ -59,6 +59,12 @@ class Recovery(unittest.TestCase):
             clock.advance(0.1)
             win.tick()
             self.assertEqual(win.ribbon.chip_link.text(), link)
+            ribbon = win.ribbon
+            self.assertEqual("last received" in ribbon.dro_caption.text(), link != "LINK OK")
+            self.assertEqual(ribbon.chip_power.text() == "UNKNOWN", link != "LINK OK")
+            self.assertEqual(ribbon.chip_state.text() == "UNKNOWN", link != "LINK OK")
+            self.assertEqual(ribbon.chip_gunits.text() == "--", link != "LINK OK")
+            self.assertEqual("--" in ribbon.lbl_tool.text(), link != "LINK OK")
             self.assertEqual(backend.command_log, before)
             run = win.run
             self.assertEqual(run.preview._tool is None, link != "LINK OK")

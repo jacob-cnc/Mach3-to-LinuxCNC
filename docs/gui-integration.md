@@ -11,10 +11,10 @@ git fetch origin
 python -B tools/replay_gui.py
 ~~~
 
-The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after each checkpoint from 25 through 30 proposals and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
+The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after each checkpoint from 25 through 31 proposals and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
 
 ~~~sh
-git -c core.autocrlf=false archive -o ../gui-review-30.zip 801e129ce6dea9593cdf16715e0b7fcbe3e8fdfb
+git -c core.autocrlf=false archive -o ../gui-review-31.zip 6f1cb6f03178c39faa1fdff2ccd19e5260c0827d
 ~~~
 
 This trial reconstructs the specified historical base. It cannot establish adoption on a newer GUI revision. A missing commit requires fetching the corresponding review branch and history. Investigate a mismatch before relying on the archive. Never merge the combined trial into main or use it as an approved controller package.
@@ -48,6 +48,12 @@ All six injected stale and disconnected cases failed on 8905d4e. The patch passe
 ### P8.5 Manual tab telemetry
 
 [Review b5d0ba2](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b5d0ba2a17689b5bfde271e5131c96cc416c3a86) builds on 1cd3f9f. Apply that earlier reading-status change first. Both stale and disconnected samples left the old program and line visible on the parent. The patch marks program, overrides and wheel values unavailable and clears mode selections and panel lamps. Single Block and both jog mode buttons are disabled until the link recovers. Unit toggles during the outage cannot bring back the old values. Both new cases passed and the 30-proposal tree passed 35 focused window and panel tests.
+
+### P4.8 status ribbon history
+
+[Review 33ee911](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/33ee91116d10764613739d57507f4cebb7d41e6b) distinguishes missing data from an actual received position. On 8905d4e the ribbon described default zeros as last received and showed LINK OK for a connected snapshot with missing freshness. The patch shows dashes before any fresh sample, then retains the most recent fresh XYZ values during outages. Work and machine coordinates and display units can still be switched while the values are dimmed. Power and program status read UNKNOWN. Tool and interpreter units are blanked. This changes display history only. Power command handling is unchanged.
+
+All three injected snapshot sequences failed before the patch and passed after it. The combined tree passed 43 focused tests and both full-window recovery checks. Connected but missing data is a synthetic input for checking consistency with the backend command lock. No native controller behavior is inferred.
 
 ### Test history
 
