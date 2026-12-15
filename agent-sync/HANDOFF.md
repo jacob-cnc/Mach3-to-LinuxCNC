@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - GUI Start recovery
+
+- **Changes** - [dde53f0](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/dde53f0) follows ce89ea3 and aabd594. Reset the GUI counter baseline without replay after an interruption.
+- **Verified** - Five cases failed before correction. 51 focused GUI and backend tests passed. All eight pending proposals apply to 3bc1e62 as 589bc4b1.
+- **Open questions** - Verify counts and operator feedback with isolated SIM. Nonpositive counts remain ineligible.
+- **Next step** - Codex is running combined regression and checking missing HAL inputs against logical diagnostics.
+
 ### 2026-12-15 - One-use panel requests for review
 
 - **Changes** - [aabd594](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/aabd594) follows ce89ea3. Nine initial counter cases failed before correction. A mode timeout, setup change or intervening command must not allow a retry of the prior count.

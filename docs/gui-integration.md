@@ -8,7 +8,9 @@ The old poll age comparison used the same timestamp twice. Four failures reprodu
 
 The Start counter patch aabd594 depends on ce89ea3. It requires a single positive increment between continuous usable polls on the same loaded program. It consumes the request before attempting a mode change. The previous logic could accept the count present at attachment or replay the same count. The seven proposals combine as 145fadb5ecc9aba336bf0cc1cd793f8e85e8ca9e. This tree passed 377 offline tests across backend, logic, disconnect messages, pin freshness, staged bytes, resume source and editor source revisions. The static SIM contract also passed.
 
-In isolated SIM check initial attachment to a nonzero counter, a held button, a missed poll, loss of the counter signal, refusal during setup and recovery after a new press. Verify that a rejected or timed-out attempt cannot run again from its prior count. Counter reset or wrap can still leave the GUI ignoring lower numbers until it re-establishes its baseline. Do not infer physical panel timing or approval for motion from the fake binding tests.
+The eighth proposal [dde53f0](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/dde53f0) follows aabd594. A reset to a lower counter previously left the GUI waiting for the old high point. The first fresh sample sets a baseline after attachment or loss. A discontinuity does not dispatch. Five recovery tests failed before correction and the corrected branch passed 51 focused tests. The fixture has no loaded program and verifies that the next increment reaches validation exactly once.
+
+In isolated SIM check initial attachment to a nonzero counter, a held button, a missed poll, loss of the counter signal, refusal during setup and recovery after a new press. Verify that a rejected or timed-out attempt cannot run again from its prior count. Nonpositive counts remain ineligible. Do not infer physical panel timing or approval for motion from the fake binding tests.
 
 | Scope | Proposed delta | Replay on integrated GUI |
 | --- | --- | --- |
