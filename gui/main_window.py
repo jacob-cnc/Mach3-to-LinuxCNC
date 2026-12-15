@@ -184,10 +184,13 @@ class MainWindow(QMainWindow):
     def tick(self) -> None:
         try:
             s = self.backend.poll()
-        except Exception:  # noqa: BLE001 - keep the GUI alive, lock by showing
+        except Exception:  # noqa: BLE001 - unexpected failure outside the normal link-loss path
             logger.exception("backend poll failed")
-            self.show_message("Backend poll failed: commands locked", "error")
-            return
+            s = self.backend.poll_failed("Backend poll failed")
+            self._last_request_seen = None
+            self.gate.invalidate()
+            self.show_message("Backend poll failed: link lost, commands locked", "error")
+            # Paint the missing sample everywhere, including the request gate.
         self.gate.poll(s)
         self.ribbon.update_snapshot(s)
         self.manual.update_snapshot(s)

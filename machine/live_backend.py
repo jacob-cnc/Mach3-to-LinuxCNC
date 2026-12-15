@@ -249,12 +249,18 @@ class LiveBackend(MachineBackend):
             if self.snapshot.freshness is Freshness.FRESH:
                 self._return_to_manual_if_idle(now)
         except Exception as e:  # noqa: BLE001
-            self._connected = False
-            self._connect_error = f"connection lost: {e}"
-            self._disarm_probe()
-            self._snap = replace(self._snap, connected=False, freshness=Freshness.MISSING,
-                                 messages=(), fault_reason=self._connect_error)
+            return self.poll_failed(f"connection lost: {e}")
         return self.snapshot
+
+    def poll_failed(self, reason: str) -> MachineSnapshot:
+        self._connected = False
+        self._connect_error = reason
+        self._eligible_start = None
+        self._disarm_probe()
+        self._snap = replace(self._snap, connected=False, freshness=Freshness.MISSING,
+                             panel=replace(self._snap.panel, connected=False),
+                             messages=(), fault_reason=reason)
+        return self._snap
 
     def _get(self, name: str, default=None):
         """Value of a bound GUI pin; ``default`` when unbound (never permissive)."""
