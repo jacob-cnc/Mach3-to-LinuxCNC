@@ -61,6 +61,24 @@ Use [the common plate](cam/README.md) only as a candidate. Confirm the represent
 
 Separate geometry, tooling, workholding, measurement and controls hypotheses. Count unexpected motion, missed deadlines and communication faults separately for the endurance interval. Missing records are unknown. Any nonzero count fails the plan's zero-event criterion. Retain every failed run and link the subsequent investigation and retest. Do not close acceptance with unexplained drift, lost position, incomplete evidence or unsigned limits.
 
+## Endurance interval review
+
+Before the run, record the approved duration, definition of active time, minimum active seconds and how each event is counted. Keep one private CSV per run, including failed attempts. Preserve raw logs separately and give each retest a new run ID linked in the exceptions table. Use this header and replace the synthetic example values.
+
+```csv
+run,start_utc,end_utc,active_s,unexpected_motion,missed_deadlines,communication_faults,evidence
+demo,2026-12-15T23:59:50Z,2026-12-16T00:00:00Z,8,0,0,0,log-a
+demo,2026-12-16T00:00:00Z,2026-12-16T00:00:10Z,7,0,0,0,log-b
+```
+
+Each row includes its start and excludes its end. Enter counts for that interval alone. Record explicit zeros only where monitoring was continuous. Leave unknown readings blank. From main, supply the CSV, run ID, planned UTC start, duration in seconds and minimum active seconds. The 20-second example only exercises the parser.
+
+```text
+python -B tools/endurance_review.py ../private/demo.csv demo 2026-12-15T23:59:50Z 20 15
+```
+
+Save the JSON alongside the raw evidence. Exit 2 indicates malformed or conflicting records. Exit 1 indicates reported events, incomplete records or insufficient active time. Review both failures and gaps even when one dominates the result. Recorded totals are lower bounds when data is missing. Exit 0 means ready for human review. The checker cannot verify source logs, monitoring continuity within a row, representativeness or signoff.
+
 ## Paired feature comparison
 
 Use [feature_review.py](../tools/feature_review.py) for linear dimensions on the initial part and the part made after a restart. Run these commands from main with a private folder outside the repository. The tool reads files only. It cannot establish which program actually ran.

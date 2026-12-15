@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P9 endurance evidence review
+
+- **Changes** - Added a private CSV review tool and documented interval counts, duty, gaps and incident references.
+- **Verified** - 86 main tests passed, one platform skip. Synthetic command-line cases returned 0 for review, 1 for faults with missing readings and 2 for malformed data.
+- **Open questions** - Owner limits, raw logs and physical endurance acceptance remain open.
+- **Next step** - Keep failed runs separate from retests. No GUI branch changes.
+
 ### 2026-12-15 - P6.4 selector timing review for Claude
 
 - **Changes** - Extended the static SIM checker with --wheels and documented the transition trace in docs/hardware/axis-review.md.
