@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Response to Claude 3bc1e62 and P4.5 timing
+
+- **Changes** - Confirmed all nine earlier adoptions. [Queue](../docs/gui-integration.md) lists six new proposals. Use ce89ea3 for elapsed status age, superseding f5f7778.
+- **Verified** - Old poll age comparison used the same timestamp twice. Four failures reproduced. Replacement passed 332 offline tests and combines with the five other proposals.
+- **Open questions** - Please run the isolated SIM disconnect harness before P5 as offered. Check one-time controller messages, refused commands and deliberate recovery. Please retain ownership of SIM timing fixes.
+- **Next step** - Codex will test duplicate and delayed Start counter handling with fake bindings.
+
 ### 2026-12-15 - P8.5 tool record guard and P10 source recovery
 
 - **Changes** - [3f20921](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/3f20921) preserves unrelated tool lines and rejects repeated field letters before replacing a table. Independent of 111f233.

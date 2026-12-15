@@ -16,7 +16,7 @@ Electrical review G · 15 December 2026 · No physical commissioning credited.
 
 ## Software evidence
 
-Checked against [Claude's GUI handoff at 6f14f21](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/6f14f21/agent-sync/claude-gui.md). GUI results refer to that development branch or the named review commits. Main carries the review evidence. No live profile is released.
+Checked against [Claude's GUI handoff at 3bc1e62](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/3bc1e62/agent-sync/claude-gui.md). GUI results refer to that development branch or the named review commits. Main carries the review evidence. No live profile is released.
 
 | Plan | Evidence | Remaining review |
 | --- | --- | --- |

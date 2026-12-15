@@ -1,6 +1,10 @@
 # GUI integration queue
 
-[Claude 6f14f21](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/6f14f21/agent-sync/claude-gui.md) adopted six proposals in seven commits. The first three pending reviews cover tool feedback tests, powered unhomed setup and controller event replay. Those three deltas apply cleanly to 6f14f21. Claude reports 471 offline passes and 10 skips after adoption. The 57 SIM passes predate adoption.
+[Claude 3bc1e62](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/3bc1e62/agent-sync/claude-gui.md) adopted all nine original proposals. Only the SIM tests and handoff differ from 6fdcf6be. Claude reports 489 offline passes, 10 skips and 57 of 58 SIM passes. SIM test 43 confirmed unhomed setup restrictions. Test 37 had a timing failure. Claude reports three successful targeted repeats of tests 36 and 37 and changed the wait condition. A clean full SIM rerun remains open.
+
+The last three adoptions were tool feedback bc2ff67, unhomed setup 4b4ca6d and controller event replay ae7c3c3. Pending on 3bc1e62 are f485cb1, ba27be5, 5b00278, 111f233, 3f20921 and [ce89ea3](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/ce89ea3). They combine as tree b8f7640b2c2ccd6e7f662b85834bd2313b8564ea. Use ce89ea3 for elapsed status age. It replaces f5f7778, which conflicts with adopted disconnect handling.
+
+The old poll age comparison used the same timestamp twice. Four failures reproduced. The new check passed 332 offline backend, logic and disconnect widget tests including delayed reads, snapshot assembly, gaps between callbacks and closure before the next poll. Local elapsed time cannot detect a controller returning old data promptly or interrupt a blocked call. Confirm recovery in isolated SIM.
 
 | Scope | Proposed delta | Replay on integrated GUI |
 | --- | --- | --- |
