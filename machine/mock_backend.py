@@ -1112,9 +1112,16 @@ class MockBackend(MachineBackend):
         if pause is not None:
             self._pause_btn = pause
 
+    def _expire_start(self) -> None:
+        # Preserve the monotonic request count, but never grant an old
+        # request after a fault, even if it clears between display polls.
+        self._consumed_request = self._start_request
+        self._cycle.start.reset()
+
     def set_status(self, sid: str, st: StatusInput) -> None:
         self._status[sid] = st
         if sid in MANDATORY_STATUS and not st.permits:
+            self._expire_start()
             if sid == "I09":
                 self._power = PowerState.ESTOP
                 self._halt_all()
@@ -1150,6 +1157,8 @@ class MockBackend(MachineBackend):
             self._limit_override = False
 
     def inject_stale(self, stale: bool) -> None:
+        if stale:
+            self._expire_start()
         self._stale = stale
 
     def inject_command_timeout(self) -> None:
@@ -1166,6 +1175,7 @@ class MockBackend(MachineBackend):
         """Simulate link loss. The machine side stops jog motion; the panel
         is gone; every command is rejected until reconnect."""
         self._connected = False
+        self._expire_start()
         self._jog.disable()
         self._cycle.reset()
         self._coolant_off()      # no request survives link loss: needs a fresh M8
