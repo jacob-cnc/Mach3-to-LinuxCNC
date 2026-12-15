@@ -173,3 +173,76 @@ def test_edges_measure_and_apply(win, clock, kind, start, expect_edge):
     s = b.snapshot
     assert s.offsets.wcs[0][axis] == pytest.approx(expect_edge, abs=1e-9)
     assert p.result_captions[3].text() == f"Proposed work offset {'XY'[axis]}"
+
+
+# ---------------------------------------------------------------- tool setter
+def ready_setter(win, clock, length_true=1.25, table=1.0):
+    b = win.backend
+    make_ready(win, clock)
+    win.sim_panel.chk["I13"].setChecked(True)
+    assert b.set_tool(ToolEntry(1, table, 0.25, "end mill")).ok
+    assert b.change_tool(1).ok
+    step(win, clock, 0.05)
+    assert b.confirm_tool_change(1).ok
+    from machine import constants as C
+    b.sim_setter_z = C.SETTER_ZERO_Z + length_true     # where this tool's tip trips
+    win.tabs.setCurrentWidget(win.probing)
+    step(win, clock, 0.05)
+    return win.probing
+
+
+def test_tool_length_is_measured_and_applied(win, clock):
+    p = ready_setter(win, clock)
+    assert p.btn_measure_tool.isEnabled(), p.chip_tool_ready.text()
+    assert p.btn_measure_tool.text() == "Measure T1"
+    assert p.start_tool().ok
+    run_cycle(win, clock, limit=120.0)
+    assert p.tool_measurement is not None, p.chip_tool_result.text()
+    n, length, table = p.tool_measurement
+    assert (n, table) == (1, 1.0) and length == pytest.approx(1.25, abs=1e-9)
+    s = win.backend.snapshot
+    assert s.axes[0].machine_in == pytest.approx(14.5)       # went over the setter
+    assert s.axes[2].machine_in == pytest.approx(0.0)        # and back to the top
+    assert next(t for t in s.tools if t.number == 1).z_offset_in == pytest.approx(1.0)
+    assert p.apply_tool().ok
+    step(win, clock, 0.1)
+    s = win.backend.snapshot
+    assert next(t for t in s.tools if t.number == 1).z_offset_in == pytest.approx(1.25)
+    assert s.offsets.tool_length_in == pytest.approx(1.25)   # G43 re-applied
+    assert "length set" in p.chip_tool_result.text()
+
+
+def test_tool_measure_refusals(win, clock):
+    p = ready_setter(win, clock)
+    assert win.backend.spindle(1, 10000).ok
+    step(win, clock, 0.05)
+    assert "spindle is commanded on" in p.chip_tool_ready.text()
+    assert not p.btn_measure_tool.isEnabled()
+    assert win.backend.spindle(0, 0).ok
+    win.backend.sim_setter_z = 0.5                  # setter reads contact already
+    step(win, clock, 0.05)
+    assert "tool setter (I13) already reads contact" in p.chip_tool_ready.text()
+
+
+def test_tool_miss_reports_and_returns_to_top(win, clock):
+    p = ready_setter(win, clock, length_true=0.5)  # trips below the 2.6 in search
+    p.start_tool()
+    run_cycle(win, clock, limit=120.0)
+    settle(win, clock)
+    assert p.tool_measurement is None
+    assert "Tool setter: no contact" in p.chip_tool_result.text()
+    assert win.backend.snapshot.axes[2].machine_in == pytest.approx(0.0)
+
+
+def test_tool_change_after_measuring_refuses_apply(win, clock):
+    p = ready_setter(win, clock)
+    p.start_tool()
+    run_cycle(win, clock, limit=120.0)
+    b = win.backend
+    assert b.set_tool(ToolEntry(2, 1.5, 0.125)).ok
+    assert b.change_tool(2).ok
+    step(win, clock, 0.05)
+    assert b.confirm_tool_change(2).ok
+    step(win, clock, 0.05)
+    assert "no longer in the spindle" in p.apply_tool_block_reason(b.snapshot)
+    assert p.apply_tool() is None

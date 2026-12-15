@@ -919,3 +919,47 @@ def test_32_x_and_y_edges_measure_contact_plus_tip_radius(backend):
         _request(backend, 1)
         ok(backend.confirm_tool_change(1))
         poll_for(backend, 5, lambda s: s.tool == 1)
+
+
+def test_33_tool_setter_measures_length_from_the_top(backend):
+    """Probing slice 3 (proposal R18): o<mill_probe_tool> goes to the top of
+    Z, over the setter (INI [PROBE] SETTER_X/Y), searches down and returns to
+    the top. Length = trip - SETTER_ZERO_Z. Nothing is written to the table."""
+    from machine.probing import ProbeSettings, measured_tool_length
+    ensure_on_and_homed(backend)
+    poll_for(backend, 10, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
+    if backend.poll().tool != 1:
+        _request(backend, 1)
+        ok(backend.confirm_tool_change(1))
+        poll_for(backend, 5, lambda s: s.tool == 1)
+    cfg = backend.probe_config()
+    assert cfg.setter_xy == (14.5, 10.5) and cfg.setter_zero_z == -3.5
+    table = next(t.z_offset_in for t in backend.poll().tools if t.number == 1)
+    mdi_wait(backend, "G53 G0 X2 Y2 Z-0.5")
+    poll_for(backend, 30, lambda s: s.at_rest)
+    try:
+        halcmd("setp", "sim-tool-setter.in1", str(-3.5 + 1.25))
+        r = backend.probe_cycle("tool", ProbeSettings())
+        ok(r)
+        assert "o<mill_probe_tool> call [14.5000] [10.5000] [0.0000] [2.6000]" in \
+            [a for _t, c, a in backend.command_log if c.request_id == r.request_id][0]
+        s = _probe_settle(backend, 90)
+        res = s.probe_result
+        assert res.request_id == r.request_id and res.ok, res
+        assert measured_tool_length(res.machine_in[2], cfg) == pytest.approx(1.25, abs=2e-4)
+        assert s.axes[0].machine_in == pytest.approx(14.5, abs=1e-6)
+        assert s.axes[2].machine_in == pytest.approx(0.0, abs=1e-6)
+        assert next(t.z_offset_in for t in s.tools if t.number == 1) == pytest.approx(table)
+        # a miss: the tool is too short to reach within the search
+        halcmd("setp", "sim-tool-setter.in1", "-100")
+        r = backend.probe_cycle("tool", ProbeSettings())
+        ok(r)
+        s = _probe_settle(backend, 90)
+        assert not s.probe_result.ok and "tool setter: no contact" in \
+            s.probe_result.error.lower(), s.probe_result
+        assert s.axes[2].machine_in == pytest.approx(0.0, abs=1e-6)
+    finally:
+        halcmd("setp", "sim-tool-setter.in1", "-100")
+        if backend.poll().probe_busy:
+            backend.abort()
+            _probe_settle(backend)

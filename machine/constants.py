@@ -8,6 +8,9 @@ the live and sim backends read limits from LinuxCNC, never from here.
 TRAVEL_IN = ((0.0, 15.5), (0.0, 11.5), (-3.0, 0.0))   # X, Y, Z machine limits
 HOME_IN = (0.0, 0.0, 0.0)
 WORK_PROBE_TOOL = 99           # offline mock: the work probe is T99 (SIM INI [PROBE])
+SETTER_XY = (14.5, 10.5)       # offline mock tool setter, as the SIM INI [PROBE]
+SETTER_ZERO_Z = -3.5
+SETTER_SEARCH_IN = 2.6
 POWER_UP_POSITION_IN = (7.0, 5.0, -1.0)               # unhomed start (mock)
 
 MAX_VELOCITY_IN_S = (0.65, 0.65, 0.40)

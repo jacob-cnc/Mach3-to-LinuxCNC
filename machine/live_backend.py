@@ -627,12 +627,20 @@ class LiveBackend(MachineBackend):
         return out
 
     def probe_cycle(self, kind: str, settings=None) -> CommandResult:
-        from machine.probing import ProbeSettings, call_line, probe_block_reason  # noqa: PLC0415
+        from machine.probing import (  # noqa: PLC0415
+            ProbeSettings, call_line, probe_block_reason, tool_call_line)
         settings = settings or ProbeSettings()
+        cfg = self.probe_config()
         block = manual_block_reason(self._snap) or probe_block_reason(
-            self._snap, self.mode, self.probe_config(), settings,
-            self._ini.limits or None, kind)
-        line = call_line(settings, self._snap.program_units, kind) if not block else kind
+            self._snap, self.mode, cfg, settings, self._ini.limits or None, kind)
+        units = self._snap.program_units
+        if block:
+            line = kind
+        elif kind == "tool":
+            z_top = self._ini.limits[2][1] if len(self._ini.limits) > 2 else 0.0
+            line = tool_call_line(cfg, settings, units, z_top)
+        else:
+            line = call_line(settings, units, kind)
 
         def act():
             self._mode(self._lc.MODE_MDI)
@@ -652,15 +660,18 @@ class LiveBackend(MachineBackend):
         if run is None:
             return False
         lc, st = self._lc, self._stat
+        words = ("probe", "setter", "contact", "abort")
         run.setdefault("errors", []).extend(
-            m for m in msgs if "probe" in m.lower() or "abort" in m.lower())
+            m for m in msgs if any(w in m.lower() for w in words))
+        run.setdefault("other", []).extend(msgs)
         busy = st.interp_state != lc.INTERP_IDLE or st.queue > 0 or not st.inpos
         if busy:
             run["started"] = True
             run["idle_at"] = None
             return True
-        if not run["started"] and now - run["t0"] < PROBE_START_TIMEOUT_S:
-            return True                       # not picked up yet
+        if not run["started"] and now - run["t0"] < PROBE_START_TIMEOUT_S \
+                and not run["other"]:
+            return True                       # not picked up yet (an error ends it)
         tripped = bool(getattr(st, "probe_tripped", False)) and run["started"]
         if not tripped and not run["errors"]:
             # The operator message can arrive a poll after the interpreter idles.
@@ -670,6 +681,7 @@ class LiveBackend(MachineBackend):
         from machine.interface import ProbeResult  # noqa: PLC0415
         pos = tuple(st.probed_position[:3]) if tripped else ()
         error = "" if tripped else (run["errors"][-1] if run["errors"] else
+                                    run["other"][-1] if run["other"] else
                                     "probe cycle ended without a contact")
         self._probe_result = ProbeResult(run["id"], tripped, pos, error)
         self._probe_run = None

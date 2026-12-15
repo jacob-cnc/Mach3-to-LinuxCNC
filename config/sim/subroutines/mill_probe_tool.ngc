@@ -1,0 +1,30 @@
+(Mill GUI tool-setter cycle. SIM profile.)
+(Called as one MDI line by the GUI:)
+(  o<mill_probe_tool> call [setter X] [setter Y] [Z top] [search] [fast] [slow] [backoff])
+(X, Y and Z top are MACHINE positions; all values in the interpreter's CURRENT units.)
+(Goes to the top of Z first, then over the setter, so it never drags a tool across)
+(the table. G38.3 plus a check. Every path ends back at the top with the modal state)
+(restored. A miss only adds a message, because an abort would cut the retract short.)
+(The GUI sees no probe contact and reports the message.)
+(No parentheses inside these comments: LinuxCNC rejects nested comments.)
+o<mill_probe_tool> sub
+  M70
+  G90
+  G53 G0 Z#3
+  G53 G0 X#1 Y#2
+  #<z> = #5422
+  G38.3 Z[#<z> - #4] F#5
+  o101 if [#5070 EQ 0]
+    (msg, Tool setter: no contact within the search distance)
+  o101 else
+    #<z> = #5422
+    G0 Z[#<z> + #7]
+    G38.3 Z[#<z> - #7] F#6
+    o102 if [#5070 EQ 0]
+      (msg, Tool setter: no contact on the slow pass)
+    o102 endif
+  o101 endif
+  G53 G0 Z#3
+  M72
+o<mill_probe_tool> endsub
+M2

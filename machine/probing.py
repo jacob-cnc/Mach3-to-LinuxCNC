@@ -70,6 +70,11 @@ class ProbeConfig:
     work_probe: bool = False
     tool_setter: bool = False
     work_probe_tool: Optional[int] = None
+    # Tool setter (proposal, see the handoff): where it is and its reference.
+    setter_xy: Optional[tuple] = None      # machine X, Y over the setter (in)
+    setter_zero_z: Optional[float] = None  # machine Z at which a zero-length tool
+                                           # (the gauge line itself) would trip
+    setter_search_in: float = 2.0          # search down from the top of Z travel
 
 
 def read_probe_config(ini_path: str) -> ProbeConfig:
@@ -85,7 +90,17 @@ def read_probe_config(ini_path: str) -> ProbeConfig:
         tool = cp.getint("PROBE", "WORK_PROBE_TOOL", fallback=0) or None
     except ValueError:
         tool = None
-    return ProbeConfig(flag("WORK_PROBE"), flag("TOOL_SETTER"), tool)
+
+    def num(key):
+        try:
+            v = cp.getfloat("PROBE", key)
+        except (configparser.Error, ValueError):
+            return None
+        return v if math.isfinite(v) else None
+    x, y = num("SETTER_X"), num("SETTER_Y")
+    return ProbeConfig(flag("WORK_PROBE"), flag("TOOL_SETTER"), tool,
+                       (x, y) if x is not None and y is not None else None,
+                       num("SETTER_ZERO_Z"), num("SETTER_SEARCH") or 2.0)
 
 
 @dataclass(frozen=True)
@@ -138,7 +153,7 @@ def probe_block_reason(s: MachineSnapshot, mode: OperatingMode, cfg: ProbeConfig
     """'' if a cycle may start, else why not. ``limits``: the INI (min, max)
     for X, Y, Z in machine inches, if known."""
     if kind == "tool":
-        return "tool setter cycle is not built yet"
+        return tool_block_reason(s, mode, cfg, settings, limits)
     c = cycle_for(kind)
     if c is None:
         return f"unknown probe cycle {kind!r}"
@@ -210,3 +225,78 @@ def proposed_work_z(trip_machine_z: float, tool_length_in: float, g92_z_in: floa
                     surface_value_in: float = 0.0) -> float:
     return proposed_work_offset("z_down", trip_machine_z, tool_length_in, g92_z_in,
                                 surface_value_in)
+
+
+# ---------------------------------------------------------------- tool setter
+TOOL_SUBROUTINE = "mill_probe_tool"
+
+
+def _common_block(s: MachineSnapshot, mode: OperatingMode) -> str:
+    if mode is OperatingMode.LIVE:
+        return "probing on the machine is not released (PR1-PR5)"
+    if not s.connected:
+        return "no link"
+    if s.power is not PowerState.ON:
+        return "machine is not on"
+    if not s.all_homed:
+        return "home all axes first"
+    if s.program_state is not ProgramState.IDLE:
+        return "a program is active"
+    if not s.at_rest:
+        return "axes are moving"
+    if s.tool_change_request is not None:
+        return "a tool change is waiting"
+    if s.probe_busy:
+        return "a probe cycle is running"
+    for sid, name in ((WORK_PROBE, "work probe"), (TOOL_SETTER, "tool setter")):
+        p = s.probes.get(sid)
+        if p is not None and p.active:
+            return f"the {name} ({sid}) already reads contact: clear it first"
+    return ""
+
+
+def tool_block_reason(s: MachineSnapshot, mode: OperatingMode, cfg: ProbeConfig,
+                      settings: ProbeSettings, limits: Optional[tuple] = None) -> str:
+    """'' if the tool in the spindle may be measured on the setter."""
+    if not cfg.tool_setter or not s.probes.get(TOOL_SETTER) or \
+            not s.probes[TOOL_SETTER].present:
+        return "no tool setter (I13) is configured"
+    why = _common_block(s, mode)
+    if why:
+        return why
+    if cfg.setter_xy is None or cfg.setter_zero_z is None:
+        return "INI [PROBE] SETTER_X, SETTER_Y and SETTER_ZERO_Z are not all set"
+    if not s.tool:
+        return "no tool in the spindle"
+    if s.tool == cfg.work_probe_tool:
+        return "the work probe is in the spindle: measure cutters on the setter"
+    if not any(t.number == s.tool for t in s.tools):
+        return f"T{s.tool} is not in the tool table"
+    if s.spindle_dir != 0 or s.spindle_rpm_cmd > 0:
+        return "spindle is commanded on: stop it before touching the setter"
+    why = settings.problem()
+    if why:
+        return why
+    if limits and len(limits) > 2:
+        (x0, x1), (y0, y1), (z0, z1) = limits[:3]
+        x, y = cfg.setter_xy
+        if not (x0 <= x <= x1 and y0 <= y <= y1):
+            return "the setter position is outside X/Y travel"
+        if z1 - cfg.setter_search_in < z0 - 1e-9:
+            return "the setter search would leave Z travel"
+    return ""
+
+
+def tool_call_line(cfg: ProbeConfig, settings: ProbeSettings, program_units: str,
+                   z_top_in: float = 0.0) -> str:
+    """One MDI line: to the top of Z, over the setter, search down, measure,
+    back to the top. Values in the interpreter's current units."""
+    k = 25.4 if program_units == "G21" else 1.0
+    vals = (cfg.setter_xy[0], cfg.setter_xy[1], z_top_in, cfg.setter_search_in,
+            settings.fast_in_min, settings.slow_in_min, settings.latch_in)
+    return f"o<{TOOL_SUBROUTINE}> call " + " ".join(f"[{v * k:.4f}]" for v in vals)
+
+
+def measured_tool_length(trip_machine_z: float, cfg: ProbeConfig) -> float:
+    """Gauge line at trip minus the zero-length trip height."""
+    return trip_machine_z - cfg.setter_zero_z

@@ -279,8 +279,9 @@ def test_missing_probes_do_not_block_manual_setup(mock, clock):
     r = mock.probe_cycle("work")
     assert r.status is CommandStatus.REJECTED and "no work probe" in r.reason
     mock.set_probe("I13", ProbeInput(present=True))
+    run(mock, clock, 3.0)                          # let the X move finish
     r = mock.probe_cycle("tool")
-    assert "not built" in r.reason
+    assert "no tool in the spindle" in r.reason
 
 
 def test_overrides_requested_vs_applied_and_invalid(mock, clock):

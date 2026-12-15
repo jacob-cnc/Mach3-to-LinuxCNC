@@ -13,7 +13,8 @@ from machine.probing import (
     proposed_work_z, read_probe_config,
 )
 
-CFG = ProbeConfig(work_probe=True, tool_setter=True, work_probe_tool=99)
+CFG = ProbeConfig(work_probe=True, tool_setter=True, work_probe_tool=99,
+                  setter_xy=(14.5, 10.5), setter_zero_z=-3.5, setter_search_in=2.6)
 
 
 def snap(**kw):
@@ -64,7 +65,6 @@ def test_unhomed_and_moving_refuse():
 
 def test_live_tool_and_unknown_kinds_refuse():
     assert "not released" in why(mode=OperatingMode.LIVE)
-    assert "not built" in why(kind="tool")
     assert "unknown" in why(kind="edge")
     assert "WORK_PROBE_TOOL" in why(cfg=replace(CFG, work_probe_tool=None))
 
@@ -127,3 +127,59 @@ def test_read_probe_config(tmp_path):
     assert read_probe_config(str(p)) == ProbeConfig(True, False, 99)
     p.write_text("[EMC]\n")
     assert read_probe_config(str(p)) == ProbeConfig()
+
+
+# ------------------------------------------------------------------ tool setter
+def tool_snap(**kw):
+    return snap(**{"tool": 1, "tools": (ToolEntry(1, 1.0, 0.25),), **kw})
+
+
+def test_tool_cycle_ready_and_refusals():
+    from machine.probing import tool_block_reason
+    assert why(tool_snap(), kind="tool") == ""
+    assert "spindle is commanded on" in why(tool_snap(spindle_dir=1), kind="tool")
+    assert "no tool in the spindle" in why(tool_snap(tool=0), kind="tool")
+    assert "work probe is in the spindle" in why(snap(tools=(ToolEntry(99, 2.5, 0.2),)),
+                                                 kind="tool")
+    assert "not in the tool table" in why(snap(tool=5), kind="tool")
+    assert "SETTER_X" in why(tool_snap(), cfg=replace(CFG, setter_zero_z=None), kind="tool")
+    assert "no tool setter" in why(tool_snap(), cfg=replace(CFG, tool_setter=False),
+                                   kind="tool")
+    assert "not released" in why(tool_snap(), mode=OperatingMode.LIVE, kind="tool")
+    assert "leave Z travel" in why(tool_snap(), cfg=replace(CFG, setter_search_in=3.5),
+                                   kind="tool")
+    assert tool_block_reason(tool_snap(), OperatingMode.SIM, CFG, ProbeSettings()) == ""
+
+
+def test_tool_call_line_and_length():
+    from machine.probing import measured_tool_length, tool_call_line
+    st = ProbeSettings(1.0, 10.0, 1.0, 0.05, 0.1)
+    assert tool_call_line(CFG, st, "G20") == \
+        "o<mill_probe_tool> call [14.5000] [10.5000] [0.0000] [2.6000] [10.0000] [1.0000] [0.0500]"
+    assert "[368.3000]" in tool_call_line(CFG, st, "G21")
+    assert measured_tool_length(-2.25, CFG) == pytest.approx(1.25)
+
+
+def test_read_setter_config(tmp_path):
+    p = tmp_path / "m.ini"
+    p.write_text("[PROBE]\nTOOL_SETTER = 1\nSETTER_X = 1\nSETTER_Y = 2\nSETTER_ZERO_Z = -3.5\n")
+    c = read_probe_config(str(p))
+    assert c.setter_xy == (1.0, 2.0) and c.setter_zero_z == -3.5 and c.setter_search_in == 2.0
+
+
+def test_subroutines_have_no_nested_comments():
+    """LinuxCNC rejects '(... (...) ...)' at run time ("Nested comment found");
+    found in SIM when a setter-cycle comment had parentheses inside."""
+    import glob
+    import os
+    root = os.path.join(os.path.dirname(__file__), "..", "..", "config")
+    files = glob.glob(os.path.join(root, "**", "*.ngc"), recursive=True)
+    assert files
+    for f in files:
+        with open(f) as fh:
+            for n, line in enumerate(fh, 1):
+                depth = 0
+                for ch in line:
+                    depth += ch == "("
+                    assert depth <= 1, f"{f}:{n} nested comment"
+                    depth -= ch == ")"

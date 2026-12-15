@@ -19,10 +19,10 @@ from PyQt5.QtWidgets import QComboBox, QGridLayout, QHBoxLayout, QVBoxLayout, QW
 
 from gui.components.widgets import Chip, LengthEntry, Section, big_button, caption, value_label
 from gui.unit_state import UnitState
-from machine.interface import CommandResult, MachineBackend, MachineSnapshot
+from machine.interface import CommandResult, MachineBackend, MachineSnapshot, ToolEntry
 from machine.probing import (
-    CYCLES, TOOL_SETTER, WORK_PROBE, ProbeSettings, cycle_for, probe_block_reason,
-    proposed_work_offset, tip_diameter,
+    CYCLES, TOOL_SETTER, WORK_PROBE, ProbeSettings, cycle_for, measured_tool_length,
+    probe_block_reason, proposed_work_offset, tip_diameter,
 )
 
 
@@ -68,6 +68,8 @@ class ProbingTab(QWidget):
         self._snap: Optional[MachineSnapshot] = None
         self._request = ""                  # our cycle's request id
         self._started_kind = "z_down"
+        self._tool_request = ""
+        self.tool_measurement: Optional[tuple] = None    # (tool, length, table length)
         self.measurement: Optional[Measurement] = None
         self._build()
         self._on_cycle_changed()
@@ -82,6 +84,7 @@ class ProbingTab(QWidget):
         left.setSpacing(10)
         left.addWidget(self._build_devices())
         left.addWidget(self._build_settings())
+        left.addWidget(self._build_setter())
         left.addStretch(1)
         right = QVBoxLayout()
         right.setSpacing(10)
@@ -105,9 +108,8 @@ class ProbingTab(QWidget):
             self.device_chips[sid] = chip
         sec.body.addLayout(grid)
         note = caption("Both devices reach LinuxCNC's single probe input. A cycle "
-                       "will not start while either one reads contact. The tool setter "
-                       "cycle is not built yet. Manual touch-off (Manual tab) never "
-                       "needs a device.")
+                       "will not start while either one reads contact. Manual touch-off "
+                       "(Manual tab) never needs a device.")
         note.setWordWrap(True)
         sec.body.addWidget(note)
         return sec
@@ -129,6 +131,126 @@ class ProbingTab(QWidget):
             self.entries[key] = e
         sec.body.addLayout(grid)
         return sec
+
+    def _build_setter(self) -> Section:
+        sec = Section("Tool length  (tool setter I13)")
+        self.lbl_setter = caption("")
+        self.lbl_setter.setWordWrap(True)
+        sec.body.addWidget(self.lbl_setter)
+        row = QHBoxLayout()
+        self.chip_tool_ready = Chip("", "idle")
+        row.addWidget(self.chip_tool_ready, 1)
+        self.btn_measure_tool = big_button("Measure tool")
+        self.btn_measure_tool.clicked.connect(self.start_tool)
+        row.addWidget(self.btn_measure_tool)
+        sec.body.addLayout(row)
+        grid = QGridLayout()
+        self.lbl_tool_measured = value_label("-")
+        self.lbl_tool_table = value_label("-")
+        self.lbl_tool_change = value_label("-")
+        for r, (cap, lab) in enumerate((("Measured length", self.lbl_tool_measured),
+                                        ("Table length now", self.lbl_tool_table),
+                                        ("Change", self.lbl_tool_change))):
+            grid.addWidget(caption(cap), r, 0)
+            grid.addWidget(lab, r, 1)
+        sec.body.addLayout(grid)
+        row2 = QHBoxLayout()
+        self.chip_tool_result = Chip("No measurement yet", "idle")
+        row2.addWidget(self.chip_tool_result, 1)
+        self.btn_apply_tool = big_button("Apply length")
+        self.btn_apply_tool.clicked.connect(self.apply_tool)
+        row2.addWidget(self.btn_apply_tool)
+        sec.body.addLayout(row2)
+        return sec
+
+    # ---------------------------------------------------------- tool setter
+    def tool_block_reason(self, s: Optional[MachineSnapshot]) -> str:
+        if s is None:
+            return "no data"
+        ini = self.backend.controller_files()
+        limits = getattr(ini, "limits", ()) or None
+        return probe_block_reason(s, self.backend.mode, self.backend.probe_config(),
+                                  self.settings(), limits, "tool")
+
+    def start_tool(self) -> Optional[CommandResult]:
+        r = self._send(self.backend.probe_cycle("tool", self.settings()))
+        if r.ok:
+            self._tool_request = r.request_id
+            self.tool_measurement = None
+            self.chip_tool_result.set("Measuring...", "info")
+        return r
+
+    def apply_tool_block_reason(self, s: Optional[MachineSnapshot]) -> str:
+        m = self.tool_measurement
+        if m is None:
+            return "no measurement"
+        if s is None or not s.connected:
+            return "no link"
+        if s.tool != m[0]:
+            return f"T{m[0]} is no longer in the spindle: measure again"
+        if s.probe_busy or not s.at_rest:
+            return "wait for the machine to stop"
+        return ""
+
+    def apply_tool(self) -> Optional[CommandResult]:
+        s = self._snap
+        why = self.apply_tool_block_reason(s)
+        if why:
+            self.message.emit(f"Apply refused: {why}", "error")
+            return None
+        n, length, _table = self.tool_measurement
+        old = next((t for t in s.tools if t.number == n), ToolEntry(n))
+        r = self._send(self.backend.set_tool(ToolEntry(n, length, old.diameter_in,
+                                                       old.comment)))
+        if r.ok:
+            g43 = self._send(self.backend.mdi(f"G43 H{n}"))   # apply it now
+            self.chip_tool_result.set(
+                f"T{n} length set to {self.units.length(length)}"
+                + ("" if g43.ok else ": G43 not re-applied, do it before cutting"),
+                "ok" if g43.ok else "warn")
+            self.tool_measurement = None
+        return r
+
+    def _update_setter(self, s: MachineSnapshot) -> None:
+        cfg = self.backend.probe_config()
+        if cfg.setter_xy and cfg.setter_zero_z is not None:
+            self.lbl_setter.setText(
+                f"Setter at X {self.units.length(cfg.setter_xy[0])} Y "
+                f"{self.units.length(cfg.setter_xy[1])} (machine). A zero-length tool trips "
+                f"at Z {self.units.length(cfg.setter_zero_z)}. The cycle goes to the top of "
+                "Z first, then over the setter, measures, and returns to the top. Spindle "
+                "off.")
+        else:
+            self.lbl_setter.setText("Setter position and reference are not configured "
+                                    "(INI [PROBE] SETTER_X, SETTER_Y, SETTER_ZERO_Z).")
+        res = s.probe_result
+        if self._tool_request and res is not None and res.request_id == self._tool_request \
+                and not s.probe_busy:
+            self._tool_request = ""
+            if res.ok and len(res.machine_in) == 3 and cfg.setter_zero_z is not None:
+                length = measured_tool_length(res.machine_in[2], cfg)
+                table = next((t.z_offset_in for t in s.tools if t.number == s.tool), 0.0)
+                self.tool_measurement = (s.tool, length, table)
+                self.chip_tool_result.set("Measured: check, then Apply length", "info")
+            else:
+                self.tool_measurement = None
+                self.chip_tool_result.set(f"No measurement: {res.error}", "error")
+        busy = s.probe_busy
+        why = "probe cycle running" if busy else self.tool_block_reason(s)
+        self.btn_measure_tool.setText(f"Measure T{s.tool}" if s.tool else "Measure tool")
+        self.chip_tool_ready.set("Ready to measure" if not why else why,
+                                 "ok" if not why else ("info" if busy else "idle"))
+        self.btn_measure_tool.setEnabled(not why)
+        self.btn_apply_tool.setEnabled(not self.apply_tool_block_reason(s))
+        m = self.tool_measurement
+        u = self.units
+        if m is None:
+            for lab in (self.lbl_tool_measured, self.lbl_tool_table, self.lbl_tool_change):
+                lab.setText("-")
+        else:
+            self.lbl_tool_measured.setText(f"T{m[0]}  {u.length(m[1])}")
+            self.lbl_tool_table.setText(f"T{m[0]}  {u.length(m[2])}")
+            self.lbl_tool_change.setText(u.length(m[1] - m[2]))
 
     def _build_cycle(self) -> Section:
         sec = Section("Cycle  (work probe in the spindle)")
@@ -304,13 +426,14 @@ class ProbingTab(QWidget):
         busy = s.probe_busy
         why = "probe cycle running" if busy else self.block_reason(s)
         self.chip_ready.set("Ready to probe" if not why else why, "ok" if not why else
-                            ("info" if busy else "warn"))
+                            ("info" if busy else "idle"))
         self.btn_probe.setEnabled(not why)
         apply_why = self.apply_block_reason(s)
         self.btn_apply.setEnabled(not apply_why)
         if self.measurement is not None and apply_why and "changed" in apply_why:
             self.chip_result.set(apply_why, "error")
         self._render_result()
+        self._update_setter(s)
 
     def _render_result(self) -> None:
         m = self.measurement

@@ -737,7 +737,9 @@ class MockBackend(MachineBackend):
         from machine.probing import ProbeConfig
         return ProbeConfig(work_probe=self._probes["I12"].present,
                            tool_setter=self._probes["I13"].present,
-                           work_probe_tool=C.WORK_PROBE_TOOL)
+                           work_probe_tool=C.WORK_PROBE_TOOL,
+                           setter_xy=C.SETTER_XY, setter_zero_z=C.SETTER_ZERO_Z,
+                           setter_search_in=C.SETTER_SEARCH_IN)
 
     def _work_contact(self) -> bool:
         if not self._probes["I12"].present:
@@ -758,31 +760,51 @@ class MockBackend(MachineBackend):
         return self.sim_surface_z
 
     def _probe_inputs(self) -> dict:
-        z = self._axes[2].pos
         out = {"I12": replace(self._probes["I12"], active=self._work_contact())}
         p = self._probes["I13"]
-        out["I13"] = replace(p, active=bool(p.present and self.sim_setter_z is not None
-                                            and z <= self.sim_setter_z + 1e-12))
+        out["I13"] = replace(p, active=self._setter_contact())
         return out
 
     def probe_cycle(self, kind: str, settings=None) -> CommandResult:
-        from machine.probing import ProbeSettings, cycle_for, probe_block_reason
+        from dataclasses import replace as _replace
+        from machine.probing import Cycle, ProbeSettings, cycle_for, probe_block_reason
         settings = settings or ProbeSettings()
         live = self._live()
+        cfg = self.probe_config()
         block = manual_block_reason(live) or probe_block_reason(
-            live, self.mode, self.probe_config(), settings, C.TRAVEL_IN, kind)
+            live, self.mode, cfg, settings, C.TRAVEL_IN, kind)
 
         def act():
-            c = cycle_for(kind)
-            ax = self._axes[c.axis]
-            self._probe_run = {"settings": settings, "phase": "search", "cycle": c,
-                               "trip": None, "id": ""}
+            run = {"settings": settings, "phase": "search", "trip": None, "id": "",
+                   "device": "I12", "pre": [], "post_z": None}
+            if kind == "tool":
+                # Like o<mill_probe_tool>: top of Z, over the setter, search down.
+                run.update(cycle=Cycle("tool", "Tool length", 2, -1), device="I13",
+                           settings=_replace(settings, search_in=cfg.setter_search_in),
+                           phase="pre", post_z=C.TRAVEL_IN[2][1],
+                           pre=[{2: C.TRAVEL_IN[2][1]},
+                                {0: cfg.setter_xy[0], 1: cfg.setter_xy[1]}])
+            else:
+                run["cycle"] = cycle_for(kind)
+            self._probe_run = run
             self._probe_result = None
-            ax.target = ax.clamp(ax.pos + c.direction * settings.search_in)
+            if run["phase"] == "search":
+                self._probe_begin_search()
         r = self._run("probe_cycle", kind, block, act)
         if r.ok:
             self._probe_run["id"] = r.request_id
         return r
+
+    def _probe_begin_search(self) -> None:
+        run = self._probe_run
+        c = run["cycle"]
+        ax = self._axes[c.axis]
+        run["phase"] = "search"
+        ax.target = ax.clamp(ax.pos + c.direction * run["settings"].search_in)
+
+    def _setter_contact(self) -> bool:
+        return bool(self._probes["I13"].present and self.sim_setter_z is not None
+                    and self._axes[2].pos <= self.sim_setter_z + 1e-12)
 
     def _probe_vlimit(self, ax) -> Optional[float]:
         run = self._probe_run
@@ -793,27 +815,44 @@ class MockBackend(MachineBackend):
         return (st.fast_in_min if run["phase"] == "search" else st.slow_in_min) / 60.0
 
     def _probe_step(self) -> None:
-        """Advance the offline cycle: G38.3, back off, slow pass, retract."""
+        """Advance the offline cycle: (moves), G38.3, back off, slow, retract."""
         run = self._probe_run
         if run is None:
             return
         c, st = run["cycle"], run["settings"]
         ax = self._axes[c.axis]
         phase = run["phase"]
+        tool = run["device"] == "I13"
+        if phase == "pre":
+            if any(a.moving for a in self._axes):
+                return
+            if run["pre"]:
+                for i, v in run["pre"].pop(0).items():
+                    self._axes[i].target = self._axes[i].clamp(v)
+            else:
+                self._probe_begin_search()
+            return
         if phase in ("search", "slow"):
-            if self._work_contact():
-                hit = self._contact_point(c.axis, c.direction)
+            if self._setter_contact() if tool else self._work_contact():
+                hit = self.sim_setter_z if tool else self._contact_point(c.axis, c.direction)
                 if hit is not None:
                     ax.pos = hit                   # stops at the contact
                 ax.vel = 0.0
-                back = st.latch_in if phase == "search" else st.retract_in
-                ax.target = ax.clamp(ax.pos - c.direction * back)
                 run["trip"] = ax.pos
-                run["phase"] = "back" if phase == "search" else "retract"
+                if phase == "search":
+                    ax.target = ax.clamp(ax.pos - c.direction * st.latch_in)
+                    run["phase"] = "back"
+                else:
+                    ax.target = ax.clamp(run["post_z"] if tool else
+                                         ax.pos - c.direction * st.retract_in)
+                    run["phase"] = "retract"
             elif not ax.moving:
-                self._probe_finish(False, "Probe: no contact within the search distance"
+                who = "Tool setter" if tool else "Probe"
+                if tool:
+                    ax.target = ax.clamp(run["post_z"])
+                self._probe_finish(False, f"{who}: no contact within the search distance"
                                    if phase == "search" else
-                                   "Probe: no contact on the slow pass")
+                                   f"{who}: no contact on the slow pass")
         elif not ax.moving:
             if phase == "back":
                 run["phase"] = "slow"
