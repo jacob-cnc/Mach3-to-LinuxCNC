@@ -4,6 +4,10 @@
 
 The owner reports a 120 V cabinet inlet with EMI filtering. E00 shows the proposed topology. E01, E01B, E02 and E02B identify the actual review points. Device families, terminal locations, inlet protection order, feeder capacity, filter rating and wire sizes still require confirmation. **No mains or drive branch is released for construction.**
 
+## Spindle supply decision
+
+Jacob accepts a separate spindle circuit if needed. E01 AC3 and AC3N show the shared-feed candidate only. Neither arrangement is approved. Keep XAC L04/N04 reserved pending VFD and feeder review. If split, retire both routes and leave that pair spare. Do not combine feeds. Redraw the independent supply, protection, isolation, bonding and source labels before construction. Require review of all energy sources and stop behavior with either supply absent or restored. See [OSHA isolation guidance](https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.333).
+
 ## Protection schedule
 
 Five enclosed inline DC fuse holders are planned. F1 covers A1, F3 the X5 accessory feed, F2 the SPINX1A downstream of F3, and F4A and F4B the two 24 V field blocks. Verify the fuse and holder DC ratings, wire ampacity, clearing behavior with current-limited supplies, F2/F3 coordination and voltage drop at the board. No cartridge ratings are released. The drive bus is a separate decision even if it proves to be 24 V.

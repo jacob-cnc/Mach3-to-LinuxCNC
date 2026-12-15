@@ -9,7 +9,7 @@ E01,AC5,XAC L02,QF2 DIN breaker / PS2,PS2 5 L,HOLD
 E01,AC5N,XAC N02,Matched neutral,PS2 6 N,HOLD
 E01,AC2,XAC L03,QF3 DIN breaker / PS3,PS3 TB1.3 L,HOLD
 E01,AC2N,XAC N03,Matched neutral,PS3 TB1.2 N,HOLD
-E01,AC3,XAC L04,QF4 DIN breaker / verify VFD rating,VFD L TBD,HOLD
+E01,AC3,XAC L04,QF4 DIN breaker / split feed option,VFD L TBD,HOLD
 E01,AC3N,XAC N04,Matched neutral,VFD N TBD,HOLD
 E01B,PE1,Inlet PE,Protective earth entry,XPE 00,HOLD
 E01B,PE2,XPE 01,Bond provision / verify hardware,EMI1 PE,HOLD

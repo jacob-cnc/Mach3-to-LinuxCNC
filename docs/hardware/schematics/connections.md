@@ -16,7 +16,7 @@ Revision G. Review only. Each row is a proposed path. HOLD rows reserve interfac
 | AC5N | XAC N02 | Matched neutral | PS2 6 N | HOLD |
 | AC2 | XAC L03 | QF3 DIN breaker / PS3 | PS3 TB1.3 L | HOLD |
 | AC2N | XAC N03 | Matched neutral | PS3 TB1.2 N | HOLD |
-| AC3 | XAC L04 | QF4 DIN breaker / verify VFD rating | VFD L TBD | HOLD |
+| AC3 | XAC L04 | QF4 DIN breaker / split feed option | VFD L TBD | HOLD |
 | AC3N | XAC N04 | Matched neutral | VFD N TBD | HOLD |
 
 ## E01B / Protective earth and manual pump survey

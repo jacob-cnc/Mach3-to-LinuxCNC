@@ -95,8 +95,8 @@ Search a terminal such as **TB6.16** or follow a device link. Match the sheet an
 
 | Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
 |---|---|---|---|---|---|
-| Line side TBD | XAC L04 | QF4 DIN breaker / verify VFD rating | E01 | AC3 | HOLD |
-| Load side TBD | VFD L TBD | QF4 DIN breaker / verify VFD rating | E01 | AC3 | HOLD |
+| Line side TBD | XAC L04 | QF4 DIN breaker / split feed option | E01 | AC3 | HOLD |
+| Load side TBD | VFD L TBD | QF4 DIN breaker / split feed option | E01 | AC3 | HOLD |
 
 ## A1
 
@@ -515,7 +515,7 @@ Filter load side. Separate line and neutral rails. Confirm VFD input rating befo
 | XAC L01 | PS1 5 L | QF1 DIN breaker / PS1 | E01 | AC4 | HOLD |
 | XAC L02 | PS2 5 L | QF2 DIN breaker / PS2 | E01 | AC5 | HOLD |
 | XAC L03 | PS3 TB1.3 L | QF3 DIN breaker / PS3 | E01 | AC2 | HOLD |
-| XAC L04 | VFD L TBD | QF4 DIN breaker / verify VFD rating | E01 | AC3 | HOLD |
+| XAC L04 | VFD L TBD | QF4 DIN breaker / split feed option | E01 | AC3 | HOLD |
 | XAC L05 | No wire | Unallocated landing | — | — | Spare |
 | XAC N00 | EMI1 LOAD N | Filtered neutral | E01 | AC0N | HOLD |
 | XAC N01 | PS1 6 N | Matched neutral | E01 | AC4N | HOLD |
@@ -670,7 +670,7 @@ Filter load side. Separate line and neutral rails. Confirm VFD input rating befo
 | VFD 10V | A2 TB2.3 SP+ | Reference supplied by VFD | E05A | A03 | Proposed |
 | VFD AI1 | A2 TB2.2 SPV | Speed demand | E05A | A02 | Proposed |
 | VFD GND | A2 TB2.1 SP- | Analog low | E05A | A01 | Proposed |
-| VFD L TBD | XAC L04 | QF4 DIN breaker / verify VFD rating | E01 | AC3 | HOLD |
+| VFD L TBD | XAC L04 | QF4 DIN breaker / split feed option | E01 | AC3 | HOLD |
 | VFD N TBD | XAC N04 | Matched neutral | E01 | AC3N | HOLD |
 | VFD PE | XPE 06 | Bond provision / verify hardware | E01B | PE7 | HOLD |
 | VFD X1 / COM | K1 isolated NO contact | Verify X1 mode and COM | E05B | R02 | HOLD |
@@ -736,7 +736,7 @@ Both pumps are manual. AC6 and AC7 identify survey paths only. Neither has a Mes
 | XAC L01 | PS1 5 L | QF1 DIN breaker / PS1 | E01 | AC4 | HOLD |
 | XAC L02 | PS2 5 L | QF2 DIN breaker / PS2 | E01 | AC5 | HOLD |
 | XAC L03 | PS3 TB1.3 L | QF3 DIN breaker / PS3 | E01 | AC2 | HOLD |
-| XAC L04 | VFD L TBD | QF4 DIN breaker / verify VFD rating | E01 | AC3 | HOLD |
+| XAC L04 | VFD L TBD | QF4 DIN breaker / split feed option | E01 | AC3 | HOLD |
 | XAC N01 | PS1 6 N | Matched neutral | E01 | AC4N | HOLD |
 | XAC N02 | PS2 6 N | Matched neutral | E01 | AC5N | HOLD |
 | XAC N03 | PS3 TB1.2 N | Matched neutral | E01 | AC2N | HOLD |

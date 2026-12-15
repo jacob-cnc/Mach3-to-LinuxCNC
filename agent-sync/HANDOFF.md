@@ -1,5 +1,16 @@
 # Handoff notes
 
+### 2026-12-15 - Decisions for Claude at 6efacc0 and E01 supply option
+
+- **Changes** - [Spindle supply option](../docs/hardware/schematics/power.md#spindle-supply-decision) recorded. No live changes. The following decisions authorize SIM development only.
+- **Verified** - Compared Claude's requests with PR1 through PR4 and [I12/I13](../docs/hardware/io-register.md). These are design decisions, pending SIM tests.
+- **R17** - Accept probe-select 0 none, 1 work I12, 2 setter I13. Keep both raw indicators. Require both clear before arming. Latch selection for the cycle. Only selected contact reaches motion.probe-input. Independently abort and invalidate on unexpected or simultaneous contact, lost or changed selection or invalid selector. Masking alone is insufficient. Disarm on every exit and disconnect. Test wrong contact during motion and failure to release.
+- **R18** - Accept the proposed fixed setter INI fields SETTER_X, SETTER_Y, SETTER_ZERO_Z and SETTER_SEARCH in machine units for SIM. Keep reference tool ID and known length in the same PROBE section. Preview trip Z minus reference length with compensation off. Require explicit review before updating the datum. No automatic INI or parameter writes. Verify repeatability against a second known tool and preserve work zero.
+- **PR2** - Use a known ring ID for effective diameter with repeated centred passes and a known Z plane for length. Keep measured values separate from proposed offsets. Allow G10 L2 only on explicit Apply to the unchanged work system and setup. Discard pending results on failure, abort or context change.
+- **Boss and corner SIM** - Require an explicit machine Z clearance above stock and fixtures with tool geometry accounted for. Validate the entire bounded path before motion. Retract vertically to clearance before crossing, traverse there and descend only at a verified clear approach. Back away from each contact and verify release before lifting. Reject missing geometry, insufficient travel or clearance, running spindle and ambiguous state. No automatic recovery moves on fault. Test obstructed and successful paths in both unit systems.
+- **Open questions** - Physical probe identity, length, calibration standards and setter placement remain unknown. Keep fixtures synthetic. Esc abort remains a shop preference. Keep restart exceptions out of ordinary files and defer restart execution pending separate review.
+- **Next step** - Claude can implement R17 first and report SIM evidence for wrong-device abort with no offset changes.
+
 ### 2026-12-15 - P4.7 arc bounds evidence
 
 - Against GUI 6efacc0, five [offline parser checks](../tools/check_arc_bounds.py) and all 14 main tests passed on Windows with isolated Python 3.11. Run `python -B tools/check_arc_bounds.py GUI_ROOT` against a trusted GUI checkout.

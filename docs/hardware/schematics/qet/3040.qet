@@ -206,7 +206,7 @@
       <input x="350" y="455" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;AC5N    HOLD    /    Matched neutral&lt;/p&gt;" />
       <input x="307" y="505" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;AC2    HOLD    /    QF3 DIN breaker / PS3&lt;/p&gt;" />
       <input x="350" y="555" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;AC2N    HOLD    /    Matched neutral&lt;/p&gt;" />
-      <input x="307" y="605" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;AC3    HOLD    /    QF4 DIN breaker / verify VFD rating&lt;/p&gt;" />
+      <input x="307" y="605" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;AC3    HOLD    /    QF4 DIN breaker / split feed option&lt;/p&gt;" />
       <input x="350" y="655" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;AC3N    HOLD    /    Matched neutral&lt;/p&gt;" />
       <input x="52" y="760" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Owner reports 120 VAC with EMI. Confirm filter order, feeder, disconnect, fault ratings and input currents.&lt;/p&gt;" />
       <input x="52" y="786" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;XAC   L00 / N00 in. 01-04 assigned. 05 spare. Separate L, N and PE. Verify VFD label before connection.&lt;/p&gt;" />
