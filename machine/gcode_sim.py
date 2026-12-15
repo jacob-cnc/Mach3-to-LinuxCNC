@@ -171,6 +171,16 @@ def path_polyline(blocks: list[Block]) -> list[tuple[str, list]]:
     return out
 
 
+def line_segments(blocks: list[Block]) -> list[tuple[str, list, int]]:
+    """Like path_polyline, plus the 1-based source line of each move."""
+    out = []
+    for b in blocks:
+        for m in b.moves:
+            pts = [m.start] + (m.points if m.kind == "arc" else [m.end])
+            out.append((m.kind, pts, b.line))
+    return out
+
+
 def detect_initial_units(text: str) -> Optional[str]:
     """G20/G21 if declared before the first motion word, else None
     (ambiguous: must be flagged before execution)."""

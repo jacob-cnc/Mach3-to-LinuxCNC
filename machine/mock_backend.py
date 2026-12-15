@@ -566,8 +566,11 @@ class MockBackend(MachineBackend):
     def set_single_block(self, on: bool) -> CommandResult:
         def act():
             self._single_block = on
+            # Same as LinuxCNC SIM (LiveBackend): paused + single block = step wait.
             if not on and self._prog_state is ProgramState.STEP_WAIT:
                 self._prog_state = ProgramState.PAUSED
+            elif on and self._prog_state is ProgramState.PAUSED:
+                self._prog_state = ProgramState.STEP_WAIT
         return self._run("set_single_block", str(on), link_block_reason(self._live()), act)
 
     def probe_cycle(self, kind: str) -> CommandResult:

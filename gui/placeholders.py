@@ -9,8 +9,6 @@ from PyQt5.QtWidgets import QLabel, QVBoxLayout, QWidget
 from gui.colors import COLORS
 
 PLANNED = {
-    "Run": ("Program run view: loaded file, current line, LinuxCNC preview, run-from-line",
-            "P4.7 / P8"),
     "Tools": ("Mill tool table: diameter, length offset, persistence", "P4.2, P8"),
     "Offsets": ("Work offsets G54-G59.3 and G92 review", "P8"),
     "Probing": ("Work probe routines (edge, corner, bore/boss, Z surface) and tool "

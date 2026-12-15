@@ -56,6 +56,10 @@ class PreviewPlot(QWidget):
         super().__init__(parent)
         self.units = units
         self._segments: list = []
+        self._tool: Optional[tuple] = None
+        self._tool_item = None
+        self._hl_line: Optional[int] = None
+        self._hl_items = None
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
         row = QHBoxLayout()
@@ -78,22 +82,65 @@ class PreviewPlot(QWidget):
         units.changed.connect(lambda _u: self.redraw())
 
     def set_segments(self, segments: list) -> None:
+        """Segments are (kind, points) or (kind, points, source_line)."""
         self._segments = segments
         self.redraw()
 
+    def set_tool(self, pos_in: Optional[tuple]) -> None:
+        """Live tool position (work coordinates, inches); None hides it."""
+        self._tool = pos_in
+        self._draw_tool()
+
+    def set_highlight_line(self, line: Optional[int]) -> None:
+        """Draw the moves of one source line on top (the block running now)."""
+        self._hl_line = line
+        self._draw_highlight()
+
     def redraw(self) -> None:
         self.plot.clear()
+        self._tool_item = self._hl_items = None
         a, b = PLANES[self.plane.currentText()]
         k = self.units.to_display(1.0)
         colors = {"rapid": COLORS["graph_rapid"], "feed": COLORS["graph_feed"],
                   "arc": COLORS["graph_arc"]}
-        for kind, pts in self._segments:
+        for seg in self._segments:
+            kind, pts = seg[0], seg[1]
             pen = pg.mkPen(colors[kind], width=2,
                            style=Qt.DashLine if kind == "rapid" else Qt.SolidLine)
             self.plot.plot([p[a] * k for p in pts], [p[b] * k for p in pts], pen=pen)
+        self._draw_highlight()
+        self._draw_tool()
         u = self.units.suffix
         self.plot.setLabel("bottom", f"{'XYZ'[a]} ({u})")
         self.plot.setLabel("left", f"{'XYZ'[b]} ({u})")
+
+    def _draw_tool(self) -> None:
+        if self._tool_item is not None:
+            self.plot.removeItem(self._tool_item)
+            self._tool_item = None
+        if self._tool is None:
+            return
+        a, b = PLANES[self.plane.currentText()]
+        k = self.units.to_display(1.0)
+        self._tool_item = pg.ScatterPlotItem(
+            [self._tool[a] * k], [self._tool[b] * k], size=12,
+            brush=pg.mkBrush(COLORS["graph_tool_dot"]), pen=pg.mkPen(COLORS["text_primary"]))
+        self.plot.addItem(self._tool_item)
+
+    def _draw_highlight(self) -> None:
+        for item in self._hl_items or ():
+            self.plot.removeItem(item)
+        self._hl_items = []
+        if self._hl_line is None:
+            return
+        a, b = PLANES[self.plane.currentText()]
+        k = self.units.to_display(1.0)
+        pen = pg.mkPen(COLORS["graph_crosshair"], width=4)
+        for seg in self._segments:
+            if len(seg) > 2 and seg[2] == self._hl_line:
+                pts = seg[1]
+                self._hl_items.append(
+                    self.plot.plot([p[a] * k for p in pts], [p[b] * k for p in pts], pen=pen))
 
     def invalidate(self) -> None:
         if self._segments:

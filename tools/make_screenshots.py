@@ -56,6 +56,7 @@ def main():
     b.panel_buttons(pause=False)
     settle(win, 0.3)
     shot(win, "manual-feed-hold.png")
+    shot(win, "run-feed-hold.png", "Run")
     shot(win, "diagnostics.png", "Diagnostics")
     b.abort()
     win.sim_panel.chk["I14"].setChecked(True)

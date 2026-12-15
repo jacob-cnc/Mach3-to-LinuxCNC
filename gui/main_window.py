@@ -24,6 +24,7 @@ from PyQt5.QtWidgets import (
 )
 
 from gui.fonts import load_bundled_fonts
+from gui.run.run_tab import RunTab
 from gui.colors import COLORS, STYLESHEET
 from gui.components.status_ribbon import StatusRibbon
 from gui.edit.edit_tab import EditTab
@@ -79,8 +80,9 @@ class MainWindow(QMainWindow):
         self.sim_panel = sim_panel
         self.manual = ManualTab(backend, self.units, sim_panel)
         self.edit = EditTab(backend, self.units)
+        self.run = RunTab(backend, self.units)
         self.diagnostics = DiagnosticsTab()
-        pages = {"Manual": self.manual, "Edit": self.edit, "Diagnostics": self.diagnostics}
+        pages = {"Manual": self.manual, "Run": self.run, "Edit": self.edit, "Diagnostics": self.diagnostics}
         for title in TAB_ORDER:
             self.tabs.addTab(pages.get(title) or placeholder(title), title)
         lay.addWidget(self.tabs, 1)
@@ -91,6 +93,7 @@ class MainWindow(QMainWindow):
         self.ribbon.power_clicked.connect(self._on_power)
         self.manual.message.connect(self.show_message)
         self.edit.message.connect(self.show_message)
+        self.run.message.connect(self.show_message)
         backend.add_log_listener(self.diagnostics.add_command)
 
         self.timer = QTimer(self)
@@ -151,6 +154,7 @@ class MainWindow(QMainWindow):
         self.ribbon.update_snapshot(s)
         self.manual.update_snapshot(s)
         self.edit.update_snapshot(s)
+        self.run.update_snapshot(s)
         self.diagnostics.update_snapshot(s)
         for m in s.messages:
             self.show_message(m)
