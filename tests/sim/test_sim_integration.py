@@ -338,3 +338,52 @@ def test_15_work_offsets_g10_and_select(backend):
     ok(backend.select_wcs("G54"))
     s = poll_for(backend, 3, lambda s: s.active_wcs == "G54")
     assert s.active_wcs == "G54"
+
+
+def run_file(backend, tmp_path, name, text):
+    p = tmp_path / name
+    p.write_text(text)
+    os.chmod(p, 0o644)
+    ok(backend.load_program(str(p)))
+    poll_for(backend, 0.5)
+    press("cycle-start", backend)
+    s = poll_for(backend, 0.5)
+    ok(backend.run_program(s.pending_start_request))
+    poll_for(backend, 3, lambda s: s.program_state is ProgramState.RUNNING)
+    return poll_for(backend, 30, lambda s: s.program_state is ProgramState.IDLE
+                    and gets("mode-is-manual") == "TRUE")
+
+
+def test_16_inch_and_metric_programs_reach_identical_endpoints(backend, tmp_path_factory):
+    """P8.4 fixture: 1.000 in and 25.400 mm are the same physical point."""
+    ensure_on_and_homed(backend)
+    tmp = tmp_path_factory.mktemp("units")
+    s = run_file(backend, tmp, "inch.ngc",
+                 "G20 G90 G54\nG53 G0 Z-0.5\nG53 G0 X1.000 Y0.500\nM2\n")
+    inch_end = [a.machine_in for a in s.axes]
+    ok(backend.mdi("G53 G0 X3 Y3"))
+    poll_for(backend, 10, lambda s: abs(s.axes[0].machine_in - 3) < 1e-6
+             and gets("mode-is-manual") == "TRUE")
+    s = run_file(backend, tmp, "metric.ngc",
+                 "G21 G90 G54\nG53 G0 Z-12.7\nG53 G0 X25.400 Y12.700\nM2\n")
+    metric_end = [a.machine_in for a in s.axes]
+    assert metric_end == pytest.approx(inch_end, abs=1e-6)
+    assert inch_end == pytest.approx([1.0, 0.5, -0.5], abs=1e-6)
+
+
+def test_17_offsets_set_in_g21_are_stored_in_inches(backend):
+    ensure_on_and_homed(backend)
+    ok(backend.mdi("G21"))
+    s = poll_for(backend, 3, lambda s: s.program_units == "G21"
+                 and gets("mode-is-manual") == "TRUE")
+    assert s.program_units == "G21"
+    ok(backend.set_work_offset("G56", {0: 1.0, 2: -0.25}))     # inches in, G21 active
+    s = poll_for(backend, 3, lambda s: s.offsets.wcs[2][0] == pytest.approx(1.0)
+                 and gets("mode-is-manual") == "TRUE")
+    assert s.offsets.wcs[2][0] == pytest.approx(1.0)
+    assert s.offsets.wcs[2][2] == pytest.approx(-0.25)
+    ok(backend.touch_off(1, 0.5))                              # touch-off in G21 too
+    s = poll_for(backend, 3, lambda s: abs(s.axes[1].work_in - 0.5) < 1e-6)
+    assert s.axes[1].work_in == pytest.approx(0.5, abs=1e-6)
+    ok(backend.mdi("G20"))
+    poll_for(backend, 3, lambda s: s.program_units == "G20")

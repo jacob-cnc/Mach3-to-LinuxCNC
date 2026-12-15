@@ -7,7 +7,7 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 ### 2026-12-15 - Diagnostics: live HAL view
 
 - **Changes** - Diagnostics has a read-only table of the `mill-gui` HAL pins: type, direction, whether each is linked to the signal of the same name, and the live value. An unlinked input is called out, because it reads as missing and never permits motion. Offline says there is no HAL instead of showing invented values.
-- **Verified** - 147 offline tests pass. The SIM run checks that all 22 pins are linked. Screenshot below is from the GUI attached to LinuxCNC 2.9.6.
+- **Verified** - 147 offline tests pass. The SIM run checks that all 22 pins are linked. Two P8.4 fixture tests were added to SIM (17 in total): a G20 program and a G21 program reach the same machine point to within 1e-6 in, and an offset or touch-off entered while the interpreter is in G21 is stored in inches. Screenshot below is from the GUI attached to LinuxCNC 2.9.6.
 - **Open questions** - None.
 - **Next step** - Run from line needs a decision on the mill resume plan (owner). Meanwhile: probing placeholders stay as they are until PR1-PR5.
 
