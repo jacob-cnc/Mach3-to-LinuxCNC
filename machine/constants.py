@@ -17,8 +17,8 @@ SPINDLE_MIN_RPM = 6000
 SPINDLE_MAX_RPM = 24000
 
 # Override ranges (SIMULATED until ergonomic and spindle tests).
-FEED_OVERRIDE_RANGE = (0.0, 1.5)        # P03 pot 0..1 -> 0..150 %
-SPINDLE_OVERRIDE_RANGE = (0.5, 1.2)     # P04 pot 0..1 -> 50..120 %
+# Feed and spindle pot ranges live in machine/panel_decode.py (two segments,
+# 100 % at the center detent, Codex panel contract B).
 RAPID_SELECT_CODES = {1: 0.05, 2: 0.25, 3: 0.50, 4: 1.00}   # P05 code -> fraction
 
 HOMING_TIME_S = 1.0

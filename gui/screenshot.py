@@ -30,7 +30,8 @@ def run_demo(win) -> None:
     settle(win, 5.0)
     for axis in range(3):
         b.touch_off(axis, 0.0)
-    win.sim_panel.knob.setCurrentIndex(2)       # detent 3, via the on-screen knob
+    win.sim_panel.knob.setCurrentIndex(2)       # throw 3, via the on-screen knob
+    settle(win, 0.35)                           # selector must settle before wheels act
     b.panel_turn(0, 25)
     b.panel_turn(1, 12)
     settle(win, 1.5)

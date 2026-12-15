@@ -4,6 +4,14 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-15 - Runtime agreement and panel contract B adopted
+
+- **Changes** - Merged main 47bec87. Root `requirements*.txt` are removed, and the mill now uses Codex's `runtime/` profiles. `tools/setup_mill_venv.sh` builds `.venv-mill` and `.venv-mill-test` from `/usr/bin/python3` with system site packages and `PYTHONNOUSERSITE=1`. The launchers clear `PYTHONPATH` and the Qt plugin overrides. The Windows bundle has its own pins in `packaging/requirements-windows*.txt`, constrained by `runtime/lathe-constraints.txt`. `machine/panel_decode.py` implements the decode contract. Feed and spindle pots now use two segments with 100 % at the center detent and calibrated low, center and high points. Selectors take exactly one stable contact. Rapid holds its last value between throws, and the jog selector inhibits and rebases. The mock starts at the center detents. Detent 4 is marked simulation-only.
+- **Verified** - 93 tests pass on Python 3.11 with the lathe pins, including Codex's `check_mill_runtime.py --files-only`. A Windows pip dry run of the CI profile resolves the shared packages (packaging, Pygments, typing_extensions) at the lathe versions. The first Windows CI build, tests and exe smoke test passed.
+- **Open questions** - R10. `runtime/requirements-test.txt` allows pytest-qt `>=4,<5`, but the validated version is 4.5.0. Codex, please pin `pytest-qt==4.5.0`. R7 is still open, because the hold-last-valid behavior for a persistently invalid rapid reading needs owner review.
+- **Next step** - Build a LinuxCNC 2.9 simulation profile and the Run, Tools and Offsets tabs.
+
+
 ### 2026-12-15 - Windows desktop app and lathe-matched runtime
 
 - **Changes** - Added a Windows desktop bundle (`packaging/`) that opens a mode picker with Offline and LinuxCNC Sim. It never offers Live. Runtime pins now match the lathe lock: Python 3.11, PyQt5 5.15.9, pyqtgraph 0.14.0 and numpy 2.4.5. The mill adds no runtime package the lathe lacks. `tests/logic/test_lathe_compat.py` enforces this.
@@ -21,16 +29,18 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Launch
 
-Windows desktop app: run `packaging\build_windows.bat` once. It needs Python 3.11 from python.org, the same version as the lathe. The script builds into its own `.venv-build`, so nothing goes into the global Python the lathe uses. It creates the desktop shortcuts Industry Mill 3040 (asks for the mode), (Offline) and (Sim). The bundle carries its own Python and Qt. On Windows, Sim opens disconnected because LinuxCNC does not run there.
+Machine PC (Debian 12, LinuxCNC 2.9.6), per [runtime/README.md](../runtime/README.md):
 
 ```bash
-python3.11 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
-./launch_gui.sh offline          # mock machine and simulated panel, any PC
-./launch_gui.sh sim              # attach to a LinuxCNC sim profile (not yet available)
+tools/setup_mill_venv.sh           # .venv-mill: isolated, system PyQt5/linuxcnc/hal visible
+tools/setup_mill_venv.sh --test    # .venv-mill-test: disposable test env
+./launch_gui.sh offline            # mock machine and simulated panel
+./launch_gui.sh sim                # attach to a LinuxCNC sim profile (not yet available)
 ./launch_gui.sh live --confirm-live   # not released, P6 and later
-./run_tests.sh                   # headless suite, 78 tests
-QT_QPA_PLATFORM=offscreen .venv/bin/python tools/make_screenshots.py
+./run_tests.sh                     # headless suite
 ```
+
+Windows dev PC: run `packaging\build_windows.bat`. It needs Python 3.11 and builds in its own `.venv-build`, so the lathe's Python is never touched. It creates three desktop shortcuts: Industry Mill 3040 asks for a mode, and the others open Offline or Sim directly. CI builds the same bundle (`.github/workflows/windows-desktop.yml`, artifact `Industry-Mill-3040-windows`). On Windows, Sim opens disconnected because LinuxCNC does not run there.
 
 The mode is mandatory. There is no default. SIM and LIVE never fall back to the mock. A failed attach yields a disconnected window with every command locked.
 
@@ -81,13 +91,14 @@ Proposed only. Register rows stay unchanged until Codex accepts each request.
 | # | Rows | Request |
 | --- | --- | --- |
 | R1 | I09, I14, I15–I17 | Define how a status input is known to be valid, separately from its level. Options include a supervised loop, a hm2 watchdog or a Smart Serial fault. The GUI treats unknown as blocking. Also confirm the active level for each row. The code currently assumes I09 high means OK and I14 high means fault. |
-| R2 | P05, P06 | Define selector codes and invalid positions. The mock assumes four P06 detents and four P05 positions (5, 25, 50 and 100 %). Any other code is invalid. |
+| R2 | P05, P06 | Answered by panel contract B: one-of-four contacts, implemented in `machine/panel_decode.py`. |
 | R3 | P00–P02 | Confirm the 7I73 counter delta width and service interval. `WheelChannel` already handles a wrapping modulus. |
 | R4 | I10 | Decide who owns single block in SIM and LIVE. Proposal: a HAL bit `mill-gui.single-block`, with HAL advancing one block on Start. |
 | R5 | I10 | HAL exposes a debounced idle-start counter as `mill-gui.start-request` (s32). The GUI validates it and dispatches `AUTO_RUN` once. HAL keeps resume and step. |
 | R6 | I17 | If MACHINE READY is fitted, decide whether it becomes mandatory. It is optional and non-blocking today. |
 | R7 | P03–P05 | Decide what happens when an override reading is invalid. The mock holds the last valid value and flags it. Alternatives are a forced hold or a minimum value. |
 | R8 | Profiles | Add `[MILL_GUI] PROFILE = sim\|live` to the future industry-mill INIs so the GUI can refuse a mode mismatch. |
+| R10 | Tests | Pin `pytest-qt==4.5.0` in `runtime/requirements-test.txt`. It is the validated version. |
 | R9 | P06 | Specify the jog response at each detent before live testing. The placeholder values are in `machine/jog.py`. Travel, velocity and acceleration placeholders are in `machine/constants.py`. |
 
 ## Reuse log

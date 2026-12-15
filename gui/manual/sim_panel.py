@@ -21,6 +21,7 @@ from machine.constants import RAPID_SELECT_CODES
 from machine.interface import ProbeInput, StatusInput
 from machine.jog import KNOB_DETENTS
 from machine.mock_backend import MockBackend
+from machine.panel_decode import code_contacts
 
 DIAL_STEPS = 100        # one revolution of the on-screen dial = 100 counts
 
@@ -82,16 +83,17 @@ class SimPanel(QWidget):
         grid = QGridLayout()
         self.knob = QComboBox()
         for d in KNOB_DETENTS:
-            self.knob.addItem(f"Detent {d.id}", d.id)
-        self.knob.addItem("Invalid code", None)
+            self.knob.addItem(f"Throw {d.id}", code_contacts(d.id))
+        self.knob.addItem("Open (between throws)", (False,) * 4)
+        self.knob.addItem("Two contacts closed", (True, True, False, False))
         self.knob.setCurrentIndex(1)
         self.knob.currentIndexChanged.connect(
-            lambda i: backend.panel_set_knob(self.knob.itemData(i)))
+            lambda i: backend.panel_set_knob_contacts(self.knob.itemData(i)))
         grid.addWidget(caption("Jog knob P06"), 0, 0)
         grid.addWidget(self.knob, 0, 1)
 
-        self.feed = self._pot(backend.panel_set_feed, 2 / 3)
-        self.spindle = self._pot(backend.panel_set_spindle, 5 / 7)
+        self.feed = self._pot(backend.panel_set_feed, 0.5)        # center detent
+        self.spindle = self._pot(backend.panel_set_spindle, 0.5)
         grid.addWidget(caption("Feed P03"), 1, 0)
         grid.addWidget(self.feed[0], 1, 1)
         grid.addWidget(self.feed[1], 1, 2)
@@ -100,11 +102,12 @@ class SimPanel(QWidget):
         grid.addWidget(self.spindle[1], 2, 2)
         self.rapid = QComboBox()
         for code, frac in RAPID_SELECT_CODES.items():
-            self.rapid.addItem(f"{frac * 100:.0f} %", code)
-        self.rapid.addItem("Invalid code", 0)
+            self.rapid.addItem(f"Throw {code}: {frac * 100:.0f} %", code_contacts(code))
+        self.rapid.addItem("Open (between throws)", (False,) * 4)
+        self.rapid.addItem("Two contacts closed", (False, False, True, True))
         self.rapid.setCurrentIndex(len(RAPID_SELECT_CODES) - 1)
         self.rapid.currentIndexChanged.connect(
-            lambda i: backend.panel_set_rapid(self.rapid.itemData(i)))
+            lambda i: backend.panel_set_rapid_contacts(self.rapid.itemData(i)))
         grid.addWidget(caption("Rapid P05"), 3, 0)
         grid.addWidget(self.rapid, 3, 1)
         sec.body.addLayout(grid)
@@ -142,6 +145,7 @@ class SimPanel(QWidget):
     def _pot(self, setter, initial: float):
         s = QSlider(Qt.Horizontal)
         s.setRange(0, 1000)
+        s.setToolTip("Center = mechanical 100 % detent")
         s.setValue(int(round(initial * 1000)))
         nosig = QCheckBox("no signal")
         nosig.setStyleSheet(f"color: {COLORS['text_secondary']};")

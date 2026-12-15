@@ -1,0 +1,8 @@
+# Windows desktop bundle ONLY (dev PC). The machine PC uses runtime/ instead:
+# Debian PyQt5 + LinuxCNC bindings, runtime/requirements-mill.txt in an isolated venv.
+# On Windows there is no Debian PyQt5, so pip supplies the same PyQt5 5.15.9.
+-r ../runtime/requirements-mill.txt
+-c ../runtime/lathe-constraints.txt
+PyQt5==5.15.9
+PyQt5-Qt5==5.15.2
+pyinstaller==6.22.3

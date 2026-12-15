@@ -11,7 +11,7 @@ py -3.11 -c "import sys" >nul 2>nul || (echo Python 3.11 not found. Install Pyth
 
 if not exist .venv-build\Scripts\python.exe py -3.11 -m venv .venv-build || exit /b 1
 .venv-build\Scripts\python -m pip install --upgrade pip >nul
-.venv-build\Scripts\python -m pip install -r requirements-build.txt || (pause & exit /b 1)
+.venv-build\Scripts\python -m pip install -r packaging\requirements-windows.txt || (pause & exit /b 1)
 .venv-build\Scripts\python -m PyInstaller --noconfirm --clean --distpath dist --workpath build\pyinstaller packaging\industry_mill.spec || (pause & exit /b 1)
 
 set APP=%CD%\dist\Industry Mill 3040\Industry Mill 3040.exe

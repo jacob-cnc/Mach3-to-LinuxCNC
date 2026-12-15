@@ -36,6 +36,7 @@ def test_sequence_increments_and_ids_unique(mock, clock):
 def test_each_wheel_incremental_scale(mock, clock, detent, mode, counts, expect):
     ready(mock, clock)
     mock.panel_set_knob(detent)
+    run(mock, clock, 0.3)                       # selector settles
     for axis in range(3):
         before = run(mock, clock, 0.05).axes[axis].machine_in
         mock.panel_turn(axis, counts if axis != 2 else -counts)
@@ -48,6 +49,7 @@ def test_each_wheel_incremental_scale(mock, clock, detent, mode, counts, expect)
 def test_incremental_completes_all_counts_even_when_fast(mock, clock):
     ready(mock, clock)
     mock.panel_set_knob(4)            # 0.1 in/count
+    run(mock, clock, 0.3)
     mock.panel_turn(0, 20)            # 2.0 in at once, longer than one cycle
     s = run(mock, clock, 0.1)
     assert s.axes[0].moving
@@ -60,6 +62,7 @@ def test_velocity_mode_drops_unused_counts_when_wheel_stops(mock, clock):
     assert mock.set_jog_mode(JogMode.VELOCITY).ok
     run(mock, clock, 0.05)
     mock.panel_set_knob(4)            # 0.04 in/count
+    run(mock, clock, 0.3)
     mock.panel_turn(0, 100)           # asks for 4 in, wheel then stops
     s = run(mock, clock, 3.0)
     assert not s.axes[0].moving
@@ -73,6 +76,7 @@ def test_velocity_mode_faster_wheel_moves_faster(mock, clock):
         ready(m, clock)
         m.set_jog_mode(JogMode.VELOCITY)
         m.panel_set_knob(2)
+        run(m, clock, 0.3)
         start = run(m, clock, 0.05).axes[0].machine_in
         for _ in range(25):           # 0.5 s of turning
             m.panel_turn(0, rate)
@@ -84,6 +88,7 @@ def test_velocity_mode_faster_wheel_moves_faster(mock, clock):
 def test_mode_change_while_moving_is_pending_then_applied(mock, clock):
     ready(mock, clock)
     mock.panel_set_knob(4)
+    run(mock, clock, 0.3)
     mock.panel_turn(1, 10)
     run(mock, clock, 0.1)
     mock.set_jog_mode(JogMode.VELOCITY)
@@ -98,6 +103,7 @@ def test_mode_change_while_moving_is_pending_then_applied(mock, clock):
 def test_no_deferred_counts_after_reenable(mock, clock):
     ready(mock, clock)
     mock.panel_set_knob(3)
+    run(mock, clock, 0.3)
     mock.machine_off()
     run(mock, clock, 0.1)
     mock.panel_turn(0, 50)            # turned while off
@@ -282,9 +288,9 @@ def test_overrides_requested_vs_applied_and_invalid(mock, clock):
     s = run(mock, clock, 0.05)
     assert s.panel.feed.requested == pytest.approx(1.5)
     assert s.panel.feed.applied == pytest.approx(1.5) and s.panel.feed.valid
-    mock.panel_set_rapid(9)                 # invalid selector code
-    s = run(mock, clock, 0.05)
-    assert not s.panel.rapid.valid
+    mock.panel_set_rapid(None)              # no contact: invalid after settling
+    s = run(mock, clock, 0.4)
+    assert not s.panel.rapid.valid and s.panel.rapid_state == "invalid"
     assert s.panel.rapid.applied == pytest.approx(1.0)   # last valid held
     mock.panel_set_feed(None)
     s = run(mock, clock, 0.05)
@@ -323,3 +329,33 @@ def test_feed_hold_stays_on_path(mock, clock, tmp_path):
     assert not s.axes[0].moving
     assert s.axes[1].machine_in == pytest.approx(0.0, abs=1e-12)
     assert s.axes[2].machine_in == pytest.approx(0.0, abs=1e-12)
+
+
+def test_startup_overrides_are_100_percent_at_center_detent(mock, clock):
+    s = run(mock, clock, 0.3)
+    assert s.panel.feed.applied == pytest.approx(1.0)
+    assert s.panel.spindle.applied == pytest.approx(1.0)
+    assert s.panel.knob_detent == 2 and s.panel.rapid.applied == pytest.approx(1.0)
+
+
+def test_selector_transition_holds_rapid_and_inhibits_wheels(mock, clock):
+    ready(mock, clock)
+    mock.panel_set_rapid(2)
+    s = run(mock, clock, 0.4)
+    assert s.panel.rapid.applied == pytest.approx(0.25)
+    # Between throws: rapid holds 25 %, never jumps to maximum.
+    mock.panel_set_rapid_contacts((False,) * 4)
+    s = run(mock, clock, 0.1)
+    assert s.panel.rapid_state == "settling" and s.panel.rapid.applied == pytest.approx(0.25)
+    # Jog selector between throws: wheel counts are inhibited and discarded.
+    mock.panel_set_knob_contacts((False,) * 4)
+    mock.panel_turn(0, 20)
+    s = run(mock, clock, 0.1)
+    assert s.panel.knob_detent is None
+    mock.panel_set_knob(3)
+    s = run(mock, clock, 1.0)
+    assert s.axes[0].machine_in == pytest.approx(0.0)
+    # Two contacts closed persistently: invalid.
+    mock.panel_set_knob_contacts((True, False, True, False))
+    s = run(mock, clock, 0.4)
+    assert s.panel.knob_state == "invalid"

@@ -8,3 +8,5 @@ venv/
 .venv-build/
 build/
 dist/
+.venv-mill/
+.venv-mill-test/

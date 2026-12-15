@@ -6,7 +6,7 @@ on:
   push:
     branches: ["claude/mill-gui-foundation"]
     paths: ["gui/**", "machine/**", "packaging/**", "examples/**", "tests/**",
-            "requirements*.txt", ".github/workflows/windows-desktop.yml"]
+            "runtime/**", ".github/workflows/windows-desktop.yml"]
   workflow_dispatch:
 
 permissions:
@@ -23,7 +23,7 @@ jobs:
       - name: Install pinned dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements-build.txt -r requirements-dev.txt
+          python -m pip install -r packaging/requirements-windows-test.txt
           python -m pip freeze
       - name: Offline test suite
         env:

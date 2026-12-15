@@ -49,8 +49,10 @@ class KnobDetent:
     velocity_scale_in: float
 
 
-# SIMULATED VALUES. The response at each detent must be specified and
-# approved before live testing (PROJECT_PLAN "Jog behavior").
+# SIMULATED VALUES, SIMULATION ONLY. The response at each detent must be
+# specified and approved before live testing (PROJECT_PLAN "Jog behavior").
+# Detent 4 (0.100 in/count = 10 in per 100-detent turn) must not become a live
+# default (Codex panel contract B). Nothing outside the mock reads this table.
 KNOB_DETENTS: tuple[KnobDetent, ...] = (
     KnobDetent(1, 0.0001, 0.0005),
     KnobDetent(2, 0.0010, 0.0020),

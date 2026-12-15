@@ -44,8 +44,8 @@ def test_starts_offline_in_inches_with_persistent_banner(win):
 
 def test_metric_display_changes_labels_only(win, clock):
     make_ready(win, clock)
-    win.sim_panel.knob.setCurrentIndex(1)          # detent 2 = 0.001 in/count
-    step(win, clock, 0.05)
+    win.sim_panel.knob.setCurrentIndex(1)          # throw 2 = 0.001 in/count
+    step(win, clock, 0.3)
     assert win.manual.lbl_per_count.text() == "0.001 in per count"
     log_before = len(win.backend.command_log)
     pos_before = win.backend.snapshot.axes[0].machine_in
@@ -65,6 +65,7 @@ def test_metric_display_changes_labels_only(win, clock):
 def test_sim_panel_buttons_jog_and_dro_follows(win, clock, qtbot):
     make_ready(win, clock)
     win.sim_panel.knob.setCurrentIndex(2)          # 0.01 in/count
+    step(win, clock, 0.3)
     btn = win.sim_panel.findChild(type(win.ribbon.btn_in), "wheelY+10")
     btn.click()
     step(win, clock, 1.5)

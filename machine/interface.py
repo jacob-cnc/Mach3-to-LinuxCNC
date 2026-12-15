@@ -112,7 +112,8 @@ class OverrideChannel:
 class PanelState:
     """Fixed 7I73 panel as the backend sees it (P00-P06, I10, I11)."""
     wheel_counts: tuple[int, int, int] = (0, 0, 0)
-    knob_detent: Optional[int] = None    # P06 code, None = invalid/absent
+    knob_detent: Optional[int] = None    # P06 code, None = invalid/absent/settling
+    knob_state: str = "invalid"          # ok | settling | invalid (panel decode)
     jog_mode: JogMode = JogMode.INCREMENTAL
     pending_jog_mode: Optional[JogMode] = None
     jog_block_reason: str = ""
@@ -120,6 +121,7 @@ class PanelState:
     spindle: OverrideChannel = field(default_factory=OverrideChannel)
     rapid: OverrideChannel = field(default_factory=OverrideChannel)
     rapid_code: Optional[int] = None
+    rapid_state: str = "invalid"
     start_pressed: bool = False
     pause_pressed: bool = False
     connected: bool = False

@@ -26,6 +26,10 @@ from machine.interface import (
     link_block_reason,
 )
 from machine.jog import WHEEL_STOP_TIMEOUT_S, JogController, JogMode
+from machine.panel_decode import (
+    FEED_RANGE, SPINDLE_RANGE, PotCalibration, SelectorDecoder, code_contacts,
+    fraction_to_norm, override_fraction,
+)
 from machine.signals import MANDATORY_STATUS, OPTIONAL_STATUS
 
 MAX_DT = 0.2
@@ -90,10 +94,17 @@ class MockBackend(MachineBackend):
         self._messages: list[str] = []
         # panel
         self._wheels = [0, 0, 0]
-        self._knob: Optional[int] = 2
-        self._feed_pot: Optional[float] = 2 / 3     # 100 % with 0..150 % range
-        self._spindle_pot: Optional[float] = 5 / 7  # 100 % with 50..120 %
-        self._rapid_code: Optional[int] = 4
+        # Raw panel readings, decoded per the panel contract each cycle.
+        self._cal = {"feed": PotCalibration(), "spindle": PotCalibration()}
+        self._pot_volts = {"feed": self._cal["feed"].center,      # center detent = 100 %
+                           "spindle": self._cal["spindle"].center}
+        self._knob_contacts = code_contacts(2)
+        self._rapid_contacts = code_contacts(4)
+        self._knob_dec = SelectorDecoder()
+        self._rapid_dec = SelectorDecoder()
+        self._knob: Optional[int] = None       # decoded, usable only when stable
+        self._rapid_code: Optional[int] = None
+        self._req_frac = {"feed": None, "spindle": None}
         self._applied = {"feed": 1.0, "spindle": 1.0, "rapid": 1.0}
         self._start_btn = False
         self._pause_btn = False
@@ -122,6 +133,7 @@ class MockBackend(MachineBackend):
         self._path_speed = 0.0           # in/s, override not applied
         self._path_rapid = False
         self._current_line = 0
+        self._decode_panel(self._t)
         self._snap = self._build_snapshot()
 
     # ======================================================================
@@ -168,7 +180,8 @@ class MockBackend(MachineBackend):
 
     def _simulate(self, now: float, dt: float) -> None:
         live_snap = self._live()
-        # Overrides from the panel pots / selector.
+        # Decode raw panel readings, then apply overrides.
+        self._decode_panel(now)
         self._update_overrides()
         # Homing.
         if self._homing_until is not None and now >= self._homing_until:
@@ -216,13 +229,20 @@ class MockBackend(MachineBackend):
             for ax in self._axes:
                 ax.stop()
 
+    def _decode_panel(self, now: float) -> None:
+        self._knob_dec.update(self._knob_contacts, now)
+        # P06: only a stable single contact may command the wheels.
+        self._knob = self._knob_dec.code if self._knob_dec.state == "ok" else None
+        self._rapid_code = self._rapid_dec.update(self._rapid_contacts, now)
+        for name, rng in (("feed", FEED_RANGE), ("spindle", SPINDLE_RANGE)):
+            norm = self._cal[name].normalize(self._pot_volts[name])
+            self._req_frac[name] = override_fraction(norm, rng)
+
     def _update_overrides(self) -> None:
-        lo, hi = C.FEED_OVERRIDE_RANGE
-        if self._feed_pot is not None:
-            self._applied["feed"] = lo + (hi - lo) * self._feed_pot
-        lo, hi = C.SPINDLE_OVERRIDE_RANGE
-        if self._spindle_pot is not None:
-            self._applied["spindle"] = lo + (hi - lo) * self._spindle_pot
+        # Invalid readings hold the last valid applied value (request R7).
+        for name in ("feed", "spindle"):
+            if self._req_frac[name] is not None:
+                self._applied[name] = self._req_frac[name]
         if self._rapid_code in C.RAPID_SELECT_CODES:
             self._applied["rapid"] = C.RAPID_SELECT_CODES[self._rapid_code]
 
@@ -331,21 +351,22 @@ class MockBackend(MachineBackend):
         axes = tuple(AxisState(machine_in=a.pos, work_in=a.pos - o, homed=a.homed,
                                moving=a.moving, velocity_in_s=a.vel)
                      for a, o in zip(self._axes, self._offset))
-        knob_ok = self._knob is not None
         panel = PanelState(
             wheel_counts=tuple(self._wheels),
-            knob_detent=self._knob if knob_ok else None,
+            knob_detent=self._knob,
+            knob_state=self._knob_dec.state,
             jog_mode=self._jog.mode,
             pending_jog_mode=self._jog.pending_mode,
             jog_block_reason=self._jog.last_reject_reason,
-            feed=OverrideChannel(self._req("feed"), self._applied["feed"],
-                                 self._feed_pot is not None),
-            spindle=OverrideChannel(self._req("spindle"), self._applied["spindle"],
-                                    self._spindle_pot is not None),
+            feed=OverrideChannel(self._req_frac["feed"], self._applied["feed"],
+                                 self._req_frac["feed"] is not None),
+            spindle=OverrideChannel(self._req_frac["spindle"], self._applied["spindle"],
+                                    self._req_frac["spindle"] is not None),
             rapid=OverrideChannel(C.RAPID_SELECT_CODES.get(self._rapid_code),
                                   self._applied["rapid"],
                                   self._rapid_code in C.RAPID_SELECT_CODES),
             rapid_code=self._rapid_code,
+            rapid_state=self._rapid_dec.state,
             start_pressed=self._start_btn,
             pause_pressed=self._pause_btn,
             connected=self._connected,
@@ -399,13 +420,6 @@ class MockBackend(MachineBackend):
             pending_start_request=self._start_request,
             messages=self._drain() if publish else (),
         )
-
-    def _req(self, name: str) -> Optional[float]:
-        pot = self._feed_pot if name == "feed" else self._spindle_pot
-        if pot is None:
-            return None
-        lo, hi = C.FEED_OVERRIDE_RANGE if name == "feed" else C.SPINDLE_OVERRIDE_RANGE
-        return lo + (hi - lo) * pot
 
     # ======================================================================
     # Commands
@@ -587,16 +601,44 @@ class MockBackend(MachineBackend):
         self._wheels[axis] += int(counts)
 
     def panel_set_knob(self, detent: Optional[int]) -> None:
-        self._knob = detent
+        """Turn the jog selector to a throw (None = no contact closed)."""
+        self._knob_contacts = code_contacts(detent)
 
-    def panel_set_feed(self, pot: Optional[float]) -> None:
-        self._feed_pot = None if pot is None else min(1.0, max(0.0, pot))
-
-    def panel_set_spindle(self, pot: Optional[float]) -> None:
-        self._spindle_pot = None if pot is None else min(1.0, max(0.0, pot))
+    def panel_set_knob_contacts(self, contacts: tuple) -> None:
+        self._knob_contacts = tuple(bool(c) for c in contacts)
 
     def panel_set_rapid(self, code: Optional[int]) -> None:
-        self._rapid_code = code
+        self._rapid_contacts = code_contacts(code)
+
+    def panel_set_rapid_contacts(self, contacts: tuple) -> None:
+        self._rapid_contacts = tuple(bool(c) for c in contacts)
+
+    def panel_set_feed(self, norm: Optional[float]) -> None:
+        """Feed pot position 0..1 (0.5 = center detent); None = no signal."""
+        self._set_pot("feed", norm)
+
+    def panel_set_spindle(self, norm: Optional[float]) -> None:
+        self._set_pot("spindle", norm)
+
+    def panel_set_pot_volts(self, name: str, volts: Optional[float]) -> None:
+        self._pot_volts[name] = volts
+
+    def panel_set_override(self, name: str, fraction: float) -> None:
+        """Convenience: place a pot where it requests ``fraction``."""
+        rng = FEED_RANGE if name == "feed" else SPINDLE_RANGE
+        self._set_pot(name, fraction_to_norm(fraction, rng))
+
+    def _set_pot(self, name: str, norm: Optional[float]) -> None:
+        cal = self._cal[name]
+        if norm is None:
+            self._pot_volts[name] = None
+            return
+        norm = min(1.0, max(0.0, norm))
+        if norm <= 0.5:
+            v = cal.low + (cal.center - cal.low) * norm / 0.5
+        else:
+            v = cal.center + (cal.high - cal.center) * (norm - 0.5) / 0.5
+        self._pot_volts[name] = v
 
     def panel_buttons(self, start: Optional[bool] = None, pause: Optional[bool] = None) -> None:
         if start is not None:

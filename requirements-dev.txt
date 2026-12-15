@@ -1,4 +1,0 @@
--r requirements.txt
-# Test tools: pytest pinned to the lathe lock; pytest-qt is mill-only, dev venv only.
-pytest==9.2.0
-pytest-qt==4.5.0
