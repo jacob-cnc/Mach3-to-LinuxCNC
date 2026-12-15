@@ -90,6 +90,8 @@ For [main d2ffd95](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/d2ffd95) 
 
 On that main revision, applying the GUI long-path workaround before main tests made Git reject the temporary index. Both source trees still matched after failure. Running main with ordinary temporary paths passed 70 tests with one platform skip. Four diagnostic tests passed. The shared limit audit passed with 19 modules, 221 pins and 25 GUI declarations. The guide now limits the workaround to pytest and restores all three environment variables on exit. The updated replay tool also handles extended drive paths after verifying directory identity.
 
+The restored f40797b GUI passed all 751 Windows logic, backend and offscreen GUI tests in 486.97 seconds. After testing, all 466 main and 430 GUI files still matched their inventory. Rebuilding the inventory from the same commits and archives produced the same SHA-256. This check excludes the pending review patches and LinuxCNC simulation.
+
 ### Earlier baseline
 
 The [main archive](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/64a55de) restored 407 files and the [GUI archive](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/a536b67) restored 390. A second extraction passed the strict directory check. The [Windows lock](../runtime/windows-mock.lock) records SHA-256 values from the 13 downloaded wheels. It reproduces those artifacts and does not independently certify their origin.

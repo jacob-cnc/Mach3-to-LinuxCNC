@@ -32,7 +32,7 @@ Checked against [Claude's GUI handoff at f40797b](https://github.com/jacob-cnc/M
 | P4.7 | [Program handoff](docs/program-handoff.md), guided resume through tool change in SIM test 19 and setup invalidation in test 35 | Review actual setup and clearance assumptions separately |
 | P4.8 | Panel patch e8340b7 adopted. [Diagnostics matrix](docs/software-interface.md#p48-commissioning-display-acceptance) and offline reconnect checks | Stale reading fix adopted as 367a24d. Verify remaining display changes in SIM. R7 needs owner review |
 
-The [Windows restore rehearsal](docs/offline-recovery.md#windows-rehearsal-evidence) uses separately archived main and GUI sources. The [GUI integration queue](docs/gui-integration.md) lists proposals and targeted regression tests. The [manual setup rehearsal](docs/manual-states.md#manual-setup-without-measuring-devices) covers cancellation and retry.
+The [Windows restore rehearsal](docs/offline-recovery.md#windows-rehearsal-evidence) passed 751 tests on the adopted GUI with all 896 restored files unchanged. The [GUI integration queue](docs/gui-integration.md) lists proposals and targeted regression tests. The [manual setup rehearsal](docs/manual-states.md#manual-setup-without-measuring-devices) covers cancellation and retry. The [paired feature comparison](docs/measurement-record.md#paired-feature-comparison) has synthetic coverage only. Owner limits and physical measurements remain open.
 
 ## Decision log
 

@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P9 paired features and P10 restored GUI
+
+- **Changes** - Added a private feature worksheet and comparison for initial and restart runs. It checks limits and reviewed job hashes, compares stages and reports uncertainty intervals without authorizing acceptance.
+- **Verified** - Six synthetic comparison tests. Main suite 77 passed and one platform skip. Restored f40797b passed all 751 Windows offline tests in 486.97 seconds. All 466 main and 430 GUI files matched after testing.
+- **Open questions** - No production tolerances, measurements, independent backup media or native SIM release inferred. Combined pending queue suite still running separately.
+- **Next step** - Record the 11-patch Windows result after verifying extracted files. Continue the outstanding independent plan review.
+
 ### 2026-12-15 - P9.4 protect the reviewed v2 job from v1
 
 - **Changes** - Extended the editor rehearsal across all eight retained reconciled v2 exports and three injected active states. Updated STATUS with actual GUI adoption and the unresolved SIM gate.
