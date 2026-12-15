@@ -141,7 +141,44 @@ def check_shared_limits(ini, commands):
                 raise ValueError(f"unexpected SIM endpoints for {signal}")
 
 
-def audit(folder, backend=None, *, shared_limits=False):
+def check_wheels(commands):
+    """Compare startup HAL with the independent offline wheel expectations."""
+    from check_wheel_trace import SCALE
+    nets, settings = defaultdict(set), defaultdict(list)
+    order = []
+    for op, name, *args in commands:
+        if op == "net":
+            nets[name].update(set(args) - {"=>", "<=", "<=>"})
+        elif op == "setp":
+            settings[name].append(args)
+        elif op == "addf":
+            if args == ["servo-thread"]:
+                order.append(name)
+    expected = {
+        "jog-select-code": "jog-select-u.out mux-gen.00.sel-int mux-gen.01.sel-int mux-gen.02.sel-int",
+        "jog-scale-incr": "mux-gen.00.out-float jog-scale-mux.in0",
+        "jog-scale-vel": "mux-gen.01.out-float jog-scale-mux.in1",
+        "jog-select-valid": "mux-gen.02.out-bit jog-ok-c.in1",
+        "jog-scale": "jog-scale-mux.out axis.x.jog-scale axis.y.jog-scale axis.z.jog-scale",
+    }
+    for signal, endpoints in expected.items():
+        if nets[signal] != set(endpoints.split()):
+            raise ValueError(f"wrong wheel routing on {signal}")
+    for index, values in enumerate((SCALE["incremental"], SCALE["velocity"], (1, 1, 1, 1))):
+        kind = "bit" if index == 2 else "float"
+        for code, target in enumerate((0, *values, 0, 0)):
+            pin = f"mux-gen.{index:02}.in-{kind}-{code:02}"
+            entries = settings[pin]
+            if len(entries) != 1 or len(entries[0]) != 1 or float(entries[0][0]) != target:
+                raise ValueError(f"wrong wheel lookup at {pin}")
+    muxes = ["mux-gen.00", "mux-gen.01", "mux-gen.02"]
+    for name in [*muxes, "jog-select-u", "jog-scale-mux", "motion-controller"]:
+        if order.count(name) != 1:
+            raise ValueError(f"check servo scheduling for {name}")
+    return [name for name in muxes if order.index(name) < order.index("jog-select-u")]
+
+
+def audit(folder, backend=None, *, shared_limits=False, wheels=False):
     folder = Path(folder).resolve()
     ini = defaultdict(list)
     section = ""
@@ -205,6 +242,11 @@ def audit(folder, backend=None, *, shared_limits=False):
         check_gui(backend.read_bytes(), pins)
     if shared_limits:
         check_shared_limits(ini, startup)
+    if wheels:
+        early = check_wheels(startup)
+        print("Checked SIM wheel scale routing and 21 lookup entries")
+        if early:
+            print("Timing review needed. These muxes run before jog-select-u:", *early)
     return len(modules), len(pins)
 
 
@@ -212,10 +254,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("--shared-limits", action="store_true")
+    parser.add_argument("--wheels", action="store_true")
     args = parser.parse_args()
     root = args.root
     count, pins = audit(root / "config/sim", root / "machine/live_backend.py",
-                        shared_limits=args.shared_limits)
+                        shared_limits=args.shared_limits, wheels=args.wheels)
     if args.shared_limits:
         print("Checked shared SIM limit endpoints, evaluation order and home sequence")
     print(f"Checked {len(GUI_CONTRACT)} GUI pin declarations and SIM endpoint sets")

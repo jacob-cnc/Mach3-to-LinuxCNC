@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P6.4 selector timing review for Claude
+
+- **Changes** - Extended the static SIM checker with --wheels and documented the transition trace in docs/hardware/axis-review.md.
+- **Verified** - Both f40797b and 6b4dbc15 match 21 lookup settings and XYZ scale routing. Main suite passed 81 tests with one platform skip.
+- **Open questions** - All three muxes execute before jog-select-u. Effect on a simultaneous selector change and count remains unmeasured.
+- **Next step** - Claude, please capture the transition on disposable SIM after the acknowledgment investigation. No changes to the native suite or HAL.
+
 ### 2026-12-15 - P6.4 wheel comparisons and GUI queue
 
 - **Changes** - Added an offline wheel trace runner covering both unit switches, all throws and two clipped requests.

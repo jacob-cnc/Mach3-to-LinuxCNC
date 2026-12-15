@@ -8,6 +8,12 @@ Each build produced 114 traces. For X+, Y+ and Z−, both modes and six selector
 
 All 87 samples per trace matched their baseline for axes, panel and pending Start count. Offsets, tools and command history stayed unchanged. Incremental moves completed the requested travel. Velocity bursts stopped short of the full request and stayed settled through another 200 ms. Native LinuxCNC timing, electrical polarity, physical travel and stopping distance remain unverified.
 
+### Native SIM follow-up
+
+Run `python -B tools/check_sim_contract.py GUI_ROOT --shared-limits --wheels` from main. Both f40797b and 6b4dbc15 match the 21 expected SIM lookup entries and routing to XYZ. Both schedule mux-gen.00 through .02 before jog-select-u in mill-panel-sim.hal. The static audit reports that order separately because stable selections can pass even when transitions lag.
+
+On a disposable LinuxCNC SIM profile, capture the raw selector, converted code, scale, valid flag, enable, wheel count and axis position at servo resolution. Compare a count coincident with a change from throw four to a reserved throw against counts one cycle before and after. Repeat on return to throw two and check for deferred movement. Record evaluation order and sampling phase. Existing native tests 03 and 04 exercise X with stable selections. Keep P6.4 open pending XYZ traces in both modes and unit directions.
+
 ## Axis survey
 
 [axes.csv](axes.csv) reserves X/0, Y/1 and Z/2 from the [SIM XYZ kinematics](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/a536b67/config/sim/industry-mill-sim.ini). Physical assignments, signs and usable travel remain unverified. Work on a private copy until observations are reviewed. Use one row per joint in the supplied order. Leave unknown values empty. Do not import SIM speeds, OEM defaults or settings from the development PC.
