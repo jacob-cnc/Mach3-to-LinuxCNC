@@ -156,6 +156,7 @@ class ProgramGate:
         self._pending = None            # (generation, Identity, future)
         self.passed: Optional[Identity] = None
         self.outcome: Optional[Outcome] = None
+        self._checked_files = None
         self._was_active = False
         self._pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="gate-check")
         self._snap: Optional[MachineSnapshot] = None
@@ -178,6 +179,7 @@ class ProgramGate:
                         setup_revision(s, self.backend.controller_files()), self.profile)
 
     def invalidate(self) -> None:
+        self._checked_files = None
         self.generation += 1
         self._pending = None
         self.passed = None
@@ -218,7 +220,7 @@ class ProgramGate:
             return "axes moving: check when they have stopped"
         return ""
 
-    def _snapshot_problem(self) -> str:
+    def _snapshot_problem(self, *, capture=False) -> str:
         """Read the staged file at decision boundaries, never on each display tick."""
         loaded = self.loaded
         if loaded is None:
@@ -232,6 +234,26 @@ class ProgramGate:
             return "snapshot unreadable: reload and check again"
         if digest.hexdigest() != loaded.digest:
             return "snapshot changed: reload and check again"
+        # The standalone interpreter also reads these paths. The status
+        # snapshot cannot detect an external edit with an unchanged mtime.
+        ini = self.backend.controller_files()
+        files = []
+        for key in ("ini_path", "tool_table", "parameter_file"):
+            path = getattr(ini, key, "")
+            if not path or not os.path.isfile(path):
+                return f"missing interpreter input {key}: check again"
+            digest = hashlib.sha256()
+            try:
+                with open(path, "rb") as stream:
+                    for block in iter(lambda: stream.read(1024 * 1024), b""):
+                        digest.update(block)
+            except OSError:
+                return f"cannot read interpreter input {key}: check again"
+            files.append((path, digest.digest()))
+        if capture:
+            self._checked_files = tuple(files)
+        elif self._checked_files != tuple(files):
+            return "interpreter setup files changed: reconcile and check again"
         return ""
 
     def begin_check(self, s: MachineSnapshot) -> str:
@@ -240,7 +262,7 @@ class ProgramGate:
         if why:
             return why
         self.invalidate()                         # an older result never survives
-        why = self._snapshot_problem()
+        why = self._snapshot_problem(capture=True)
         if why:
             self.outcome = Outcome(ProgramCheck(True, ok=False, error=why), None)
             return why
