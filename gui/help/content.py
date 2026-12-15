@@ -111,6 +111,23 @@ preview shows the tool.</li>
 <p>The Run tab always shows the file the controller has loaded, not the editor text.
 Editing after loading blocks the next Start until you save and load again.</p>
 """),
+    ("Running", "Run from line", """
+<h2>Run from line (resume)</h2>
+<p>Use this to pick a program up partway through, for example after a broken tool.</p>
+<ol>
+<li>With the program loaded and the machine idle, click the line to resume at in the
+<b>Run</b> tab listing (or type it in <b>Resume at line</b>).</li>
+<li>Press <b>Run from line</b>. The GUI shows what it will do first: raise Z to the top of
+travel, change tool if needed, apply tool length, set the work system, start the spindle,
+move over the start point and feed down. Check it, then press <b>Arm resume</b>.</li>
+<li>Press Start on the panel. The normal start checks still apply.</li>
+</ol>
+<p>The listing keeps the original line numbers. <b>Cancel resume</b> reloads the full
+program. A resume runs once; load the program again for a full run.</p>
+<p>The GUI refuses lines it cannot resume safely: inside subroutines, after G92/G52 or
+G53 moves, in incremental mode, with cutter compensation or a canned cycle active, with
+no tool selected or no feed set. Restart from an earlier line instead.</p>
+"""),
     ("Running", "Units", """
 <h2>Units</h2>
 <p>The machine is inch-native. The IN and MM buttons change only how numbers are shown and

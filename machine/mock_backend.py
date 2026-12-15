@@ -129,6 +129,8 @@ class MockBackend(MachineBackend):
         # Same placeholder as config/sim/tool.tbl.
         self._tools = {1: ToolEntry(1, 1.0, 0.25, "sim end mill placeholder")}
         self._tc_request: Optional[int] = None     # M6 waiting for the operator
+        self._tc_g43 = False          # manual change applies G43; program M6 does not
+        self._dwell_until: Optional[float] = None
         self._units = "G20"
         # program
         self._program_path = ""
@@ -274,6 +276,12 @@ class MockBackend(MachineBackend):
 
     # -- program execution -------------------------------------------------
     def _advance_program(self, dt: float) -> None:
+        if self._tc_request is not None:          # program M6 waits for the operator
+            return
+        if self._dwell_until is not None:
+            if self._clock() < self._dwell_until:
+                return
+            self._dwell_until = None
         if not self._path:
             if not self._next_block():
                 return
@@ -321,6 +329,19 @@ class MockBackend(MachineBackend):
                 self._msg(f"Line {blk.line}: not simulated by mock: {', '.join(blk.unsupported)}")
             if blk.end_program:
                 break
+            if blk.tool_change is not None and blk.tool_change != self._tool:
+                n = blk.tool_change
+                if n not in self._tools:
+                    self._fault_program(f"Line {blk.line}: T{n} not in the tool table")
+                    return False
+                self._spindle_dir = 0                 # M6 stops the spindle
+                self._tc_request = n
+                self._tc_g43 = False
+                self._msg(f"Line {blk.line}: tool change: insert T{n}, then confirm")
+                return False
+            if blk.dwell_s:
+                self._dwell_until = self._clock() + blk.dwell_s
+                return False
             if blk.moves:
                 m = blk.moves[-1] if len(blk.moves) == 1 else blk.moves[0]
                 pts = []
@@ -507,10 +528,12 @@ class MockBackend(MachineBackend):
         def act():
             self._maybe_timeout()
             rd = Reader(tuple(a.pos - o for a, o in zip(self._axes, self._offset)),
-                        self._units)
+                        self._units, self._offset, self._apply_modal)
             blk = rd.read_line(0, command)
             if blk.unsupported:
                 return f"not simulated by mock: {', '.join(blk.unsupported)}"
+            if blk.tool_change is not None:
+                return "M6 from MDI is not simulated by mock: use the Tools tab"
             if blk.units:
                 self._units = blk.units
             if blk.spindle is not None:
@@ -523,6 +546,18 @@ class MockBackend(MachineBackend):
                 for i, ax in enumerate(self._axes):
                     ax.target = ax.clamp(mv.end[i] + self._offset[i])
         return self._run("mdi", command, manual_block_reason(self._live()), act)
+
+    def _apply_modal(self, blk) -> list:
+        """Reader hook: G54..G59.3 and G43 H/G49 take effect before motion."""
+        if blk.wcs_index is not None:
+            self._wcs_index = blk.wcs_index
+        if blk.tlo_tool is not None:
+            n = self._tool if blk.tlo_tool == -1 else blk.tlo_tool
+            if n and n not in self._tools:
+                self._msg(f"Line {blk.line}: H{n} not in the tool table: length 0")
+            self._tlo = self._tools[n].z_offset_in if n in self._tools else 0.0
+        self._recompute_offset()
+        return list(self._offset)
 
     def _recompute_offset(self) -> None:
         w = self._wcs[self._wcs_index]
@@ -575,7 +610,7 @@ class MockBackend(MachineBackend):
             if self._prog_state is not ProgramState.IDLE:
                 return f"program {self._prog_state.value}"
             self._reader = Reader(tuple(a.pos - o for a, o in zip(self._axes, self._offset)),
-                                  self._units)
+                                  self._units, self._offset, self._apply_modal)
             self._line_idx = 0
             self._path = []
             self._prog_state = ProgramState.RUNNING
@@ -631,6 +666,7 @@ class MockBackend(MachineBackend):
                 return f"tool change to T{self._tc_request} already waiting"
             self._spindle_dir = 0                     # M6 stops the spindle
             self._tc_request = number
+            self._tc_g43 = True
             self._msg(f"Tool change: insert T{number}, then confirm")
         return self._run("change_tool", f"M6 T{number} G43",
                          manual_block_reason(self._live()), act)
@@ -640,8 +676,9 @@ class MockBackend(MachineBackend):
             n = self._tc_request
             self._tc_request = None
             self._tool = n
-            self._tlo = self._tools[n].z_offset_in if n in self._tools else 0.0
-            self._recompute_offset()
+            if self._tc_g43:
+                self._tlo = self._tools[n].z_offset_in if n in self._tools else 0.0
+                self._recompute_offset()
         return self._run("confirm_tool_change", f"T{self._tc_request}",
                          tool_change_confirm_block_reason(self._live()), act)
 
@@ -687,6 +724,7 @@ class MockBackend(MachineBackend):
             self._msg("Program aborted")
         self._prog_state = ProgramState.IDLE
         self._path = []
+        self._dwell_until = None
         self._current_line = 0
         self._homing_until = None
         self._spindle_dir = 0

@@ -75,6 +75,24 @@ def main():
     shot(win, "tools.png", "Tools")
     win.offsets.table.selectRow(1)
     shot(win, "offsets.png", "Offsets")
+    # Run from line: the confirmation the operator sees, then the armed state.
+    win.edit.open_file(os.path.join(ROOT, "examples", "demo_tool_change_part.ngc"))
+    win.edit.load_to_controller()
+    settle(win, 0.2)
+    from machine.resume import plan_resume
+    s = b.snapshot
+    plan = plan_resume(win.run._source_text, 12, {t.number: t for t in s.tools},
+                       current_tool=s.tool, tlo_active=True)
+    dlg = win.run.build_confirm_dialog(plan)
+    dlg.show()
+    settle(win, 0.15)
+    dlg.grab().save(os.path.join(OUT, "run-resume-confirm.png"))
+    print(os.path.join(OUT, "run-resume-confirm.png"))
+    dlg.close()
+    win.run.confirm = lambda plan: True
+    win.run.spin_line.setValue(12)
+    win.run.request_resume()
+    shot(win, "run-resume-armed.png", "Run")
     win.help.search.setText("tool change")
     shot(win, "help.png", "Help")
     win.sim_panel.chk["I14"].setChecked(True)

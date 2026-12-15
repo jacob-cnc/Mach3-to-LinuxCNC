@@ -2,8 +2,9 @@
 
 This is NOT the LinuxCNC interpreter and must never be used to qualify a
 program. It understands enough to animate the mock and draw a rough preview:
-G0/G1/G2/G3 (arcs drawn as segments), G20/G21, G90/G91, F, S, M3/M4/M5,
-M8/M9, M2/M30, T/M6 and comments. Anything else is reported as unsupported so
+G0/G1/G2/G3 (arcs drawn as segments), G4 dwell, G20/G21, G90/G91, G53
+machine-coordinate moves, G54-G59.3, G43 H/G49, F, S, M3/M4/M5, M8/M9,
+M2/M30, T/M6 and comments. Anything else is reported as unsupported so
 the operator sees the limitation. In SIM mode LinuxCNC's own interpreter is
 authoritative.
 """
@@ -20,7 +21,9 @@ from machine.units import MM_PER_INCH
 _WORD = re.compile(r"([A-Za-z])\s*([-+]?(?:\d+\.?\d*|\.\d+))")
 _PAREN = re.compile(r"\([^)]*\)")
 
-SUPPORTED_G = {0, 1, 2, 3, 17, 20, 21, 40, 49, 54, 80, 90, 91, 94}
+SUPPORTED_G = {0, 1, 2, 3, 4, 17, 20, 21, 40, 43, 49, 53, 54, 55, 56, 57, 58, 59,
+               59.1, 59.2, 59.3, 80, 90, 91, 94}
+WCS_CODES = (54, 55, 56, 57, 58, 59, 59.1, 59.2, 59.3)
 SUPPORTED_M = {0, 1, 2, 3, 4, 5, 6, 8, 9, 30}
 
 
@@ -44,6 +47,10 @@ class Block:
     units: Optional[str] = None     # "G20"/"G21" when changed
     end_program: bool = False
     unsupported: list = field(default_factory=list)
+    dwell_s: Optional[float] = None
+    wcs_index: Optional[int] = None   # 0..8 when G54..G59.3 selects a system
+    tlo_tool: Optional[int] = None    # G43: tool whose length applies; 0 = G49
+    tool_change: Optional[int] = None  # M6: the selected T number
 
 
 def strip_comment(line: str) -> str:
@@ -52,14 +59,25 @@ def strip_comment(line: str) -> str:
 
 
 class Reader:
-    """Stateful reader. Positions are work coordinates in inches."""
+    """Stateful reader. Positions are work coordinates in inches.
 
-    def __init__(self, start=(0.0, 0.0, 0.0), units: str = "G20") -> None:
+    ``offset`` is the effective machine-to-work offset (inches) used for G53
+    words. ``modal_hook`` lets the caller apply a G54..G59.3 or G43/G49 change
+    before the block's motion is computed: it receives the Block and returns
+    the new effective offset, and the reader re-bases its position on it.
+    Without a hook those words are recorded on the Block and nothing moves.
+    """
+
+    def __init__(self, start=(0.0, 0.0, 0.0), units: str = "G20",
+                 offset=(0.0, 0.0, 0.0), modal_hook=None) -> None:
         self.pos = list(start)
         self.units = units
         self.absolute = True
         self.motion = 0
         self.feed = 0.0            # in/min
+        self.offset = list(offset)
+        self.modal_hook = modal_hook
+        self.tool_select = 0
 
     def _len(self, v: float) -> float:
         return v / MM_PER_INCH if self.units == "G21" else v
@@ -72,12 +90,26 @@ class Reader:
         words = [(w.upper(), float(v)) for w, v in _WORD.findall(code)]
         axes: dict = {}
         ij: dict = {}
+        machine = False
+        dwell = g43 = False
+        h_word = None
+        p_word = None
         for w, v in words:
             if w == "G":
                 g = round(v, 1)
                 gi = int(g) if g == int(g) else g
                 if gi in (0, 1, 2, 3):
                     self.motion = gi
+                elif gi == 4:
+                    dwell = True
+                elif gi == 53:
+                    machine = True
+                elif gi in WCS_CODES:
+                    blk.wcs_index = WCS_CODES.index(gi)
+                elif gi == 43:
+                    g43 = True
+                elif gi == 49:
+                    blk.tlo_tool = 0
                 elif gi in (20, 21):
                     self.units = f"G{gi}"
                     blk.units = self.units
@@ -101,6 +133,8 @@ class Reader:
                     blk.coolant = False
                 elif m in (2, 30):
                     blk.end_program = True
+                elif m == 6:
+                    blk.tool_change = self.tool_select
                 if m not in SUPPORTED_M:
                     blk.unsupported.append(f"M{m}")
             elif w == "F":
@@ -111,16 +145,43 @@ class Reader:
                 axes["XYZ".index(w)] = self._len(v)
             elif w in "IJ":
                 ij[w] = self._len(v)
-            elif w in ("N", "T", "P", "R", "D", "H", "K", "Q", "L"):
+            elif w == "T":
+                self.tool_select = int(v)
+            elif w == "H":
+                h_word = int(v)
+            elif w == "P":
+                p_word = v
+            elif w in ("N", "D", "R", "K", "Q", "L"):
                 if w in ("R", "K", "Q", "L"):
                     blk.unsupported.append(w)
+        if blk.tool_change is not None:      # T on the same line as M6
+            blk.tool_change = self.tool_select
+        if g43:
+            # G43 without H uses the tool in the spindle (caller resolves -1).
+            blk.tlo_tool = h_word if h_word is not None else -1
+        if dwell:
+            blk.dwell_s = max(p_word or 0.0, 0.0)
+        if (blk.wcs_index is not None or blk.tlo_tool is not None) and self.modal_hook:
+            new = list(self.modal_hook(blk))
+            self.pos = [p + o - n for p, o, n in zip(self.pos, self.offset, new)]
+            self.offset = new
+        if machine and not axes:
+            machine = False
+        if axes and dwell:
+            blk.unsupported.append("axis words with G4")
+            axes = {}
         if axes:
             start = tuple(self.pos)
             end = list(self.pos)
             for i, v in axes.items():
-                end[i] = v if self.absolute else end[i] + v
+                if machine:            # G53: absolute machine coordinates
+                    end[i] = v - self.offset[i]
+                else:
+                    end[i] = v if self.absolute else end[i] + v
             end = tuple(end)
-            if self.motion == 0:
+            if machine and self.motion not in (0, 1):
+                blk.unsupported.append("G53 with an arc")
+            elif self.motion == 0:
                 blk.moves.append(Move("rapid", start, end))
             elif self.motion == 1:
                 blk.moves.append(Move("feed", start, end, self.feed))

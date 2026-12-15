@@ -9,20 +9,23 @@ right, controls underneath. Mill differences, by design:
   this tab cannot start motion.
 * The listing and preview come from the file the CONTROLLER reports as
   loaded, not from the editor, so what you watch is what runs.
-* Run from line is not built. It needs a mill resume plan (modal state,
-  spindle, tool, Z clearance) and owner review first; the lathe version is
-  turning-specific and is not imported.
+* Run from line is a guided resume (machine/resume.py): the plan is shown
+  for confirmation, written to a resume file and loaded; the operator then
+  presses Start on the panel as for any run. The listing keeps showing the
+  original program. The lathe version is turning-specific and not imported.
 """
 
 from __future__ import annotations
 
 import os
-from typing import Optional
+import tempfile
+from typing import Callable, Optional
 
 from PyQt5.QtCore import pyqtSignal
 from PyQt5.QtGui import QColor, QTextCursor
 from PyQt5.QtWidgets import (
-    QGridLayout, QHBoxLayout, QLabel, QSizePolicy, QTextEdit, QVBoxLayout, QWidget,
+    QDialog, QDialogButtonBox, QGridLayout, QHBoxLayout, QLabel, QPlainTextEdit,
+    QSizePolicy, QSpinBox, QTextEdit, QVBoxLayout, QWidget,
 )
 
 from gui.colors import COLORS, FONTS
@@ -33,6 +36,8 @@ from gui.unit_state import UnitState
 from machine.cycle import ProgramState
 from machine.gcode_sim import detect_initial_units, line_segments, read_program
 from machine.interface import CommandResult, MachineBackend, MachineSnapshot
+from machine.resume import ResumeError, ResumePlan, plan_resume
+from gui.start_gate import EditorStatus
 
 # Above this many lines the listing is shown but no preview is built (the
 # rough reader runs in the GUI thread).
@@ -70,6 +75,13 @@ class RunTab(QWidget):
         self._run_started: Optional[float] = None
         self._elapsed = 0.0
         self._state: Optional[ProgramState] = None
+        self._snap: Optional[MachineSnapshot] = None
+        self._source_text = ""
+        # Armed resume: (plan, resume file path, source path). The operator
+        # confirms through ``confirm`` (a dialog; tests replace it).
+        self.resume: Optional[tuple] = None
+        self._resume_ran = False
+        self.confirm: Callable[[ResumePlan], bool] = self._confirm_dialog
         self._build()
         units.changed.connect(lambda _u: self._refresh_units())
 
@@ -91,6 +103,7 @@ class RunTab(QWidget):
         self.listing = GCodeEditor()
         self.listing.setReadOnly(True)
         self.listing.setObjectName("runListing")
+        self.listing.cursorPositionChanged.connect(self._on_listing_click)
         listing.body.addWidget(self.listing, 1)
         right.addWidget(listing, 1)
         right.addWidget(self._build_controls())
@@ -130,12 +143,25 @@ class RunTab(QWidget):
         self.btn_single.clicked.connect(lambda on: self._send(self.backend.set_single_block(on)))
         self.btn_abort = big_button("Abort", "btn_danger")
         self.btn_abort.clicked.connect(lambda: self._send(self.backend.abort()))
-        self.btn_run_from = big_button("Run from line")
-        self.btn_run_from.setEnabled(False)
-        self.btn_run_from.setToolTip("Not built: a mill resume plan needs owner review first")
-        for b in (self.btn_single, self.btn_abort, self.btn_run_from):
+        for b in (self.btn_single, self.btn_abort):
             row.addWidget(b)
         sec.body.addLayout(row)
+        row2 = QHBoxLayout()
+        row2.addWidget(caption("Resume at line"))
+        self.spin_line = QSpinBox()
+        self.spin_line.setRange(2, 2)
+        self.spin_line.setToolTip("Click a line in the listing to pick it")
+        row2.addWidget(self.spin_line)
+        self.btn_run_from = big_button("Run from line")
+        self.btn_run_from.setToolTip("Plan a guided resume; you confirm it, then press Start")
+        self.btn_run_from.clicked.connect(self.request_resume)
+        self.btn_cancel_resume = big_button("Cancel resume")
+        self.btn_cancel_resume.clicked.connect(self.cancel_resume)
+        row2.addWidget(self.btn_run_from, 1)
+        row2.addWidget(self.btn_cancel_resume, 1)
+        sec.body.addLayout(row2)
+        self.chip_resume = Chip("", "idle")
+        sec.body.addWidget(self.chip_resume)
         note = QLabel("Start in idle asks for a validated run from line one. Pause holds and "
                       "never resumes. With Single Block on, each Start runs one line.")
         note.setWordWrap(True)
@@ -176,8 +202,10 @@ class RunTab(QWidget):
             self._line_count = 0
             return
         self.listing.setPlainText(text)
+        self._source_text = text
         lines = text.splitlines()
         self._line_count = len(lines)
+        self.spin_line.setRange(2, max(2, self._line_count))
         declared = detect_initial_units(text)
         self.lbl_units.setText(declared or "not declared")
         if self._line_count > PREVIEW_MAX_LINES:
@@ -202,18 +230,120 @@ class RunTab(QWidget):
             sel.format.setProperty(sel.format.FullWidthSelection, True)
             sel.cursor = cur
             sels.append(sel)
+            self._moving_cursor = True
             self.listing.setTextCursor(cur)
             self.listing.centerCursor()
+            self._moving_cursor = False
         self.listing.setExtraSelections(sels)
         self.preview.set_highlight_line(line or None)
 
+    # ------------------------------------------------------------ resume
+    def _on_listing_click(self) -> None:
+        if getattr(self, "_moving_cursor", False) or self._state in ACTIVE:
+            return
+        n = self.listing.textCursor().blockNumber() + 1
+        if n >= 2:
+            self.spin_line.setValue(n)
+
+    def request_resume(self) -> Optional[ResumePlan]:
+        s = self._snap
+        if s is None or not s.connected or s.program_state is not ProgramState.IDLE:
+            self.message.emit("Run from line: machine must be connected and idle", "error")
+            return None
+        if not self._file or self.resume is not None:
+            self.message.emit("Run from line: load a program first (or cancel the resume)",
+                              "error")
+            return None
+        try:
+            plan = plan_resume(self._source_text, self.spin_line.value(),
+                               {t.number: t for t in s.tools}, current_tool=s.tool,
+                               tlo_active=abs(s.offsets.tool_length_in) > 1e-12)
+        except ResumeError as e:
+            self.chip_resume.set(f"Cannot resume: {e}", "error")
+            self.message.emit(f"Run from line refused: {e}", "error")
+            return None
+        if not self.confirm(plan):
+            self.chip_resume.set("Resume not armed", "idle")
+            return None
+        folder = os.path.join(tempfile.gettempdir(), "industry-mill-resume")
+        os.makedirs(folder, exist_ok=True)
+        stem = os.path.splitext(os.path.basename(self._file))[0]
+        path = os.path.join(folder, f"{stem}-resume-L{plan.line}.ngc")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(plan.text)
+        os.chmod(path, 0o644)
+        source = self._file
+        r = self._send(self.backend.load_program(path))
+        if not r.ok:
+            return None
+        self.resume = (plan, path, source)
+        self._resume_ran = False
+        self.chip_resume.set(f"Resume armed at line {plan.line}: press Start on the panel",
+                             "warn")
+        return plan
+
+    def cancel_resume(self) -> None:
+        if self.resume is None:
+            return
+        source = self.resume[2]
+        self.resume = None
+        self.chip_resume.set("Resume cancelled", "idle")
+        self._send(self.backend.load_program(source))
+
+    def resume_editor_status(self, s: MachineSnapshot) -> Optional[EditorStatus]:
+        """Start-gate status for an armed resume file, else None."""
+        if self.resume is not None and s.program_file == self.resume[1]:
+            return EditorStatus(loaded_path=self.resume[1], dirty=False,
+                                preview_current=True, units_declared=True)
+        return None
+
+    def _confirm_dialog(self, plan: ResumePlan) -> bool:
+        return self.build_confirm_dialog(plan).exec_() == QDialog.Accepted
+
+    def build_confirm_dialog(self, plan: ResumePlan) -> QDialog:
+        dlg = QDialog(self)
+        dlg.setWindowTitle("Confirm run from line")
+        lay = QVBoxLayout(dlg)
+        for line in plan.summary:
+            lab = QLabel("•  " + line)
+            lab.setWordWrap(True)
+            lay.addWidget(lab)
+        lay.addWidget(caption("Preamble that runs first:"))
+        pre = QPlainTextEdit("\n".join(plan.preamble))
+        pre.setReadOnly(True)
+        lay.addWidget(pre)
+        lay.addWidget(caption("Check the part and the tool before arming. Nothing moves "
+                              "until you press Start on the panel."))
+        buttons = QDialogButtonBox()
+        buttons.addButton("Arm resume", QDialogButtonBox.AcceptRole)
+        buttons.addButton("Cancel", QDialogButtonBox.RejectRole)
+        buttons.accepted.connect(dlg.accept)
+        buttons.rejected.connect(dlg.reject)
+        lay.addWidget(buttons)
+        dlg.resize(900, 520)
+        return dlg
+
     # ------------------------------------------------------------ updates
     def update_snapshot(self, s: MachineSnapshot) -> None:
-        if s.program_file != self._file:
-            self._load_listing(s.program_file)
+        resumed = self.resume is not None and s.program_file == self.resume[1]
+        if self.resume is not None and not resumed:
+            self.resume = None                      # another program was loaded
+            self.chip_resume.set("", "idle")
+        listing_file = self.resume[2] if resumed else s.program_file
+        if listing_file != self._file:
+            self._load_listing(listing_file)
         state = s.program_state
         active = state in ACTIVE
+        if resumed and self._state in ACTIVE and not active:
+            self.chip_resume.set("Resume finished: load the program again for a full run",
+                                 "idle")
         line = s.program_line if (active and s.program_line) else None
+        if line is not None and resumed:
+            line = self.resume[0].source_line(line)
+        if resumed and active:
+            self._resume_ran = True
+        elif resumed and not self._resume_ran:
+            line = self.resume[0].line              # armed: show where it will pick up
         if line != self._line:
             self._show_line(line)
         if active and self._run_started is None:
@@ -238,6 +368,9 @@ class RunTab(QWidget):
         self.lbl_rpm.setText(f"{s.spindle_rpm_cmd:.0f} rpm")
         self.btn_single.setChecked(s.single_block)
         self.btn_abort.setEnabled(s.connected)
+        idle = s.connected and state is ProgramState.IDLE
+        self.btn_run_from.setEnabled(idle and bool(self._file) and self.resume is None)
+        self.btn_cancel_resume.setEnabled(self.resume is not None and not active)
         self.preview.set_tool(tuple(a.work_in for a in s.axes) if s.connected and s.axes
                               else None)
         self._state = state

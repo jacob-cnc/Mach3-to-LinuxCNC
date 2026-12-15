@@ -194,15 +194,17 @@ class MainWindow(QMainWindow):
         if req <= self._last_request_seen:
             return
         self._last_request_seen = req
-        why = validate_start(s, self.edit.editor_status())
+        why = validate_start(s, self.run.resume_editor_status(s) or self.edit.editor_status())
         if why:
             self.manual.set_start_gate_text(f"Start refused: {why}", "error")
             self.show_message(f"Cycle Start refused: {why}", "error")
             return
         r = self.backend.run_program(req)
         self._show(r)
+        resumed = self.run.resume_editor_status(s) is not None
         self.manual.set_start_gate_text(
-            "Started from line one" if r.ok else f"Start refused: {r.reason}",
+            ("Resume started" if resumed else "Started from line one") if r.ok
+            else f"Start refused: {r.reason}",
             "ok" if r.ok else "error")
 
 

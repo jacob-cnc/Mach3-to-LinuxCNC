@@ -5,6 +5,7 @@ import pytest
 from machine.cycle import ProgramState
 from machine.interface import (
     CommandStatus, Freshness, OperatingMode, PowerState, ProbeInput, StatusInput,
+    manual_block_reason,
 )
 from machine.jog import JogMode
 from tests.conftest import ready, run
@@ -359,3 +360,46 @@ def test_selector_transition_holds_rapid_and_inhibits_wheels(mock, clock):
     mock.panel_set_knob_contacts((True, False, True, False))
     s = run(mock, clock, 0.4)
     assert s.panel.knob_state == "invalid"
+
+
+def _start(mock, clock):
+    mock.panel_buttons(start=True)
+    s = run(mock, clock, 0.1)
+    assert mock.run_program(s.pending_start_request).ok
+    mock.panel_buttons(start=False)
+
+
+def test_program_m6_waits_for_the_operator_and_g43_applies_length(mock, clock, tmp_path):
+    ready(mock, clock)
+    p = tmp_path / "tc.ngc"
+    p.write_text("G20 G90\nS1000 M3\nT1 M6\nG4 P2\nG43 H1\nG0 X0.5\nM2\n")
+    assert mock.load_program(str(p)).ok
+    _start(mock, clock)
+    s = run(mock, clock, 0.5)
+    assert s.tool_change_request == 1
+    assert s.program_state is ProgramState.RUNNING
+    assert s.spindle_dir == 0                       # M6 stopped the spindle
+    assert manual_block_reason(s)                   # manual control stays blocked
+    s = run(mock, clock, 1.0)
+    assert s.program_line == 3                      # held at the M6 line
+    assert mock.confirm_tool_change().ok
+    s = run(mock, clock, 0.2)
+    assert s.tool == 1
+    assert s.offsets.tool_length_in == 0.0          # M6 alone applies no length
+    assert s.program_line == 4                      # dwelling
+    s = run(mock, clock, 1.0)
+    assert s.program_line == 4
+    s = run(mock, clock, 3.0)
+    assert s.program_state is ProgramState.IDLE
+    assert s.offsets.tool_length_in == pytest.approx(1.0)
+
+
+def test_program_m6_to_unknown_tool_stops_the_program(mock, clock, tmp_path):
+    ready(mock, clock)
+    p = tmp_path / "tc.ngc"
+    p.write_text("G20 G90\nT42 M6\nG0 X0.5\nM2\n")
+    assert mock.load_program(str(p)).ok
+    _start(mock, clock)
+    s = run(mock, clock, 0.3)
+    assert s.program_state is ProgramState.IDLE
+    assert s.tool_change_request is None

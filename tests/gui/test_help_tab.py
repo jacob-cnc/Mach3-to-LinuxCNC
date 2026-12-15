@@ -38,6 +38,9 @@ def test_help_names_buttons_that_exist(win):
         assert label in text
     assert win.tool_change.btn_confirm.text() == "Tool is in: continue"
     assert win.tool_change.btn_cancel.text() == "Cancel (abort)"
+    assert "Run from line" in text and "Cancel resume" in text and "Arm resume" in text
+    assert win.run.btn_run_from.text() == "Run from line"
+    assert win.run.btn_cancel_resume.text() == "Cancel resume"
     assert win.tools.btn_change.text() == "Change to this tool"
     assert win.offsets.btn_activate.text() == "Make active"
     assert win.offsets.btn_clear_g92.text().startswith("Clear G92")

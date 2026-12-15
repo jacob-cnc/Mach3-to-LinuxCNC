@@ -1,0 +1,17 @@
+(Demo program for the OFFLINE mock: selects T1 so Run from line can be tried.)
+(Inch program: 1.5 x 1.0 in rectangle, 0.05 in deep, from work zero. Not a qualified job.)
+G20 G17 G90 G94
+G54
+T1 M6
+G43 H1
+S12000 M3
+G0 Z0.25
+G0 X0.25 Y0
+G1 Z-0.05 F10
+G1 X1.75 F20
+G1 Y1.0
+G1 X0.25
+G1 Y0
+G0 Z0.25
+M5
+M2
