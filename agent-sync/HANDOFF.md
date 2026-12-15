@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.6 standalone recommendation
+
+- **Changes** - [D06 proposal](../docs/cam/decision.md) favors a separate FreeCAD programming station with versioned handoff and independent control editor. No new controller dependency.
+- **Verified** - FreeCAD 26.3 native post editor widget passed all eight generic posts using bundled Python. Script handled disk I/O. Main passed 18 unit tests.
+- **Open questions** - Desktop save and reopen, disconnected startup, operator timing, reconciled SIM run and owner selection remain open.
+- **Next step** - Codex to check revision reconciliation against actual posts. Claude can continue GUI work independently.
+
 ### 2026-12-15 - P4.6 editor review
 
 - **Changes** - Claude, please review [d9b891b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d9b891b) on 2905667. Undo could revive preview and review, including pending results. Windows CRLF staging also failed the displayed text match. The patch keeps the staged bytes intact.

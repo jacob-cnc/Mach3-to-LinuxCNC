@@ -1,0 +1,39 @@
+# D06 / Programming workflow recommendation
+
+**Proposed for owner review.** Trial standalone FreeCAD CAM 26.3 on the programming station. Exchange versioned files with the mill. Keep the independent control editor. Do not add a CAM engine to the controller runtime.
+
+The [plate trials](README.md) favor FreeCAD because it retained closed geometry with explicit scaling, preserved the drill and contour sections during the pocket revision, and produced matching inch and metric move counts and bounds in the standalone interpreter. The default LinuxCNC post failed our subset. Pin the tested [generic configuration](freecad/generic.json) for further simulation only. Preserve the T1/T2/T1 order and verify the selected source scale and G54 on every regenerated trial.
+
+An embedded CAM component could share tool selection and eliminate a file transfer. It would also couple release testing to geometry libraries or a browser runtime. Neither approach removes the need to inspect regeneration differences, confirm the loaded file or check tool data. Revisit integration if a timed operator trial shows transfer errors or unacceptable editing overhead.
+
+## Deployment evidence
+
+| Candidate | Maintenance and license evidence | Local prerequisites and tradeoffs |
+| --- | --- | --- |
+| [FreeCAD 26.3](https://github.com/FreeCAD/FreeCAD/releases/tag/26.3) | Portable build bdfd04f95, [LGPL 2.1](https://github.com/FreeCAD/FreeCAD/blob/main/LICENSE), bundled Editor.py marked LGPL-2.1-or-later | Local binary includes Python, Qt and CAM. The automated job took 0.866 to 2.003 s per rebuild including two exports. Native widget trial below. |
+| [PureCutCNC](https://github.com/PureCutCNC/purecutcnc/blob/9e49de1c32d628d4d2c0b6ea105e47df17a2f272/LICENSE) | Apache 2.0, tested source commit dated 2026-12-13 | Local Node bundle required dependencies and build tooling. Keep as fallback pending the exact-boundary repeated layer fix. Controlled examples still differ in segment count. Native posted-file editing unverified. |
+| [PyCAM 0.6.4](https://pypi.org/project/pycam/0.6.4/) | GPL v3 in source metadata, PyPI release dated 2019-07-28 | Local Python import failed before posting. Reconsider after a supported environment demonstrates closed outlines. Editing and post timing untested. |
+
+These are local execution trials with dependencies already present. A disconnected cold start and full desktop workflow remain untested. The [timing records](README.md) cover different operations and cannot rank operator speed. No third-party runtime is redistributed here.
+
+## Native editing evidence
+
+FreeCAD's Mod/CAM/Path/Post/Gui/DlgPostProcess.py uses Path.Main.Gui.Editor.CodeEditor and reads edited text back into generated output. On Windows the actual widget accepted a comment, restored the original with undo, and restored the edit with redo on all eight generic posts. A second widget read the edited copy and every original remained byte-identical. The harness supplied disk I/O. This does not establish desktop file handling.
+
+Run from the repository root in a disposable PowerShell session. Set FC_ROOT to the extracted portable directory and FREECAD_USER_HOME to a private scratch directory. Use the bundled Python interpreter.
+
+~~~powershell
+$fc = $env:FC_ROOT
+$env:PLATE_DIR = (Resolve-Path docs/cam/freecad/generic).Path
+$env:QT_QPA_PLATFORM = 'offscreen'
+$env:QT_PLUGIN_PATH = "$fc/lib/qt6/plugins"
+$env:PYTHONPATH = "$fc/bin;$fc/Mod/CAM"
+$env:PATH = "$fc/bin;$env:PATH"
+& "$fc/bin/python.exe" -B docs/cam/freecad_editor.py
+~~~
+
+## Before selection
+
+1. Time a desktop revision including explicit units, post setup, comment edit, Save As and reopen. If native reopen is unavailable, demonstrate a standalone companion on the programming station and obtain owner acceptance.
+2. Preserve the original, edited and regenerated posts. Use [cam_review.py](../../tools/cam_review.py) and resolve lost edits in a separate revision.
+3. Verify the exact reconciled digest in LinuxCNC SIM, including tool changes and setup. The standalone interpreter results cover the supplied samples only. Confirm that edits cannot replace the active job.

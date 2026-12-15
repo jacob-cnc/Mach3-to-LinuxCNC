@@ -1,5 +1,7 @@
 # P4.6 | Common CAM comparison plate
 
+See the [workflow recommendation and native editor trial](decision.md).
+
 Use the same synthetic part for FreeCAD CAM, PureCutCNC and PyCAM. The first import trials are recorded below. The drawings contain geometry only, with no machine settings or executable programs.
 
 **Import units explicitly.** These R12 DXFs carry unitless coordinates. Import [plate-inch.dxf](plate-inch.dxf) as inches or [plate-mm.dxf](plate-mm.dxf) as millimeters. Verify the profile width before proceeding. Use the opposite file for the second trial. Never scale twice.
@@ -22,7 +24,7 @@ Use the same synthetic part for FreeCAD CAM, PureCutCNC and PyCAM. The first imp
 
 | Candidate | Import and scale | Features and revision | Editor round trip | Posts and time | SIM gaps |
 | --- | --- | --- | --- | --- | --- |
-| FreeCAD CAM | Pass with explicit scale | CAD and three operations verified | Companion mock pass | 8 raw posts reviewed | Stock blocked, generic scanner pass |
+| FreeCAD CAM | Pass with explicit scale | CAD and three operations verified | Native widget and companion mock pass | 8 raw posts reviewed | Stock blocked, generic scanner pass |
 | PureCutCNC | Pass with source units | Three operations, depth sensitivity | Companion mock pass | 32 posts reviewed | Stock blocked, expanded scanner pass |
 | PyCAM | Fail on Python 3.11.9 | Untested | Untested | Untested | Untested |
 

@@ -24,7 +24,7 @@ Checked against [Claude's GUI handoff at 2905667](https://github.com/jacob-cnc/M
 | P4.2–3 | [Interface decisions](docs/software-interface.md) and separate mock and LinuxCNC SIM runs | Reconcile installed bindings after hardware survey |
 | P4.4 | Claude confirmed the display matrix in 6efacc0 and window unit checks in c9ba977 | Repeat on integrated GUI |
 | P4.5 | Unavailable command checks in cc2b37d. Static SIM audit covered 19 modules and 191 pins on 709f690 | Repeat static and runtime checks on final profile |
-| P4.6 | [Three CAM trials](docs/cam/README.md), 12 standalone interpreter passes and 12 mock editor round trips | Decide programming workflow and review editor patch |
+| P4.6 | [Three CAM trials](docs/cam/README.md), 12 standalone interpreter passes and 12 mock editor round trips | Review [standalone FreeCAD proposal](docs/cam/decision.md) and editor patch |
 | P4.7 | [Program handoff](docs/program-handoff.md), guided resume through tool change in SIM test 19 and setup invalidation in test 35 | Review actual setup and clearance assumptions separately |
 | P4.8 | Panel patch e8340b7 adopted. [Diagnostics matrix](docs/software-interface.md#p48-commissioning-display-acceptance) and offline reconnect checks | Verify stale rows and failure feedback in SIM. R7 needs owner review |
 
@@ -39,4 +39,4 @@ Pending GUI review includes [tool feedback tests](https://github.com/jacob-cnc/M
 | D03 | Inch-native, display-only unit switch | Preserve wheel feel and program semantics. Changes require owner review. |
 | D04 | Retain three enable reservations | Zero spare outputs in the full case. Reopen after drive inspection and stop review. |
 | D05 | Manual first cuts supported | Probe and setter optional. Evaluate feedback after baseline measurements. |
-| D06 | Reuse existing CAM | Compare candidates before selecting. Retain G-code editing in both workflows if separate. |
+| D06 | Reuse existing CAM | Review [standalone FreeCAD proposal](docs/cam/decision.md) before selecting. Retain G-code editing in both workflows if separate. |
