@@ -1,0 +1,652 @@
+"""Offline mock backend: a simulated XYZ mill plus a simulated fixed panel.
+
+Explicitly selected (``--mode offline``). It never imports linuxcnc or hal and
+cannot establish any live output. It stands in for both LinuxCNC and the
+future HAL panel chain so the GUI can be developed and tested on any PC.
+
+The simulated panel is driven through the ``panel_*`` methods (on-screen
+simulated controls and tests). Faults, stale data and link loss are injected
+through ``inject_*``/``set_status``/``disconnect``/``reconnect``.
+"""
+
+from __future__ import annotations
+
+import math
+import time
+from dataclasses import replace
+from typing import Callable, Optional
+
+from machine import constants as C
+from machine.cycle import CycleAction, CycleLogic, ProgramState
+from machine.gcode_sim import Reader, detect_initial_units
+from machine.interface import (
+    AxisState, CommandResult, Diagnostic, Freshness, MachineBackend,
+    MachineSnapshot, OperatingMode, OverrideChannel, PanelState, PowerState,
+    ProbeInput, StatusInput, manual_block_reason, motion_block_reason,
+    link_block_reason,
+)
+from machine.jog import WHEEL_STOP_TIMEOUT_S, JogController, JogMode
+from machine.signals import MANDATORY_STATUS, OPTIONAL_STATUS
+
+MAX_DT = 0.2
+
+
+class _Axis:
+    def __init__(self, i: int) -> None:
+        self.lo, self.hi = C.TRAVEL_IN[i]
+        self.vmax = C.MAX_VELOCITY_IN_S[i]
+        self.amax = C.MAX_ACCEL_IN_S2[i]
+        self.pos = C.POWER_UP_POSITION_IN[i]
+        self.target = self.pos
+        self.vel = 0.0
+        self.homed = False
+        self.vel_mode = False
+        self.last_count_t = -1e9
+
+    @property
+    def moving(self) -> bool:
+        return abs(self.vel) > 1e-9 or abs(self.target - self.pos) > 1e-9
+
+    def clamp(self, v: float) -> float:
+        if not self.homed:
+            return v          # LinuxCNC soft limits apply only after homing
+        return min(self.hi, max(self.lo, v))
+
+    def stop(self) -> None:
+        """Decelerate to rest; drop remaining travel."""
+        d = self.vel * abs(self.vel) / (2 * self.amax)
+        self.target = self.clamp(self.pos + d)
+
+    def step(self, dt: float, vlimit: Optional[float] = None) -> None:
+        vlim = self.vmax if vlimit is None else min(vlimit, self.vmax)
+        err = self.target - self.pos
+        if abs(err) < 1e-9 and abs(self.vel) < 1e-6:
+            self.pos, self.vel = self.target, 0.0
+            return
+        v_des = math.copysign(min(vlim, math.sqrt(2 * self.amax * abs(err))), err)
+        dv = self.amax * dt
+        self.vel = min(self.vel + dv, v_des) if v_des > self.vel else max(self.vel - dv, v_des)
+        new = self.pos + self.vel * dt
+        if (self.target - self.pos) * (self.target - new) <= 0:
+            self.pos, self.vel = self.target, 0.0
+        else:
+            self.pos = new
+
+
+class MockBackend(MachineBackend):
+    def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
+        super().__init__(OperatingMode.OFFLINE)
+        self._clock = clock
+        self._t = clock()
+        self._seq = 0
+        self._axes = [_Axis(i) for i in range(3)]
+        self._offset = [0.0, 0.0, 0.0]
+        self._power = PowerState.ESTOP
+        self._fault = ""
+        self._homing_until: Optional[float] = None
+        self._connected = True
+        self._stale = False
+        self._timeout_next = False
+        self._messages: list[str] = []
+        # panel
+        self._wheels = [0, 0, 0]
+        self._knob: Optional[int] = 2
+        self._feed_pot: Optional[float] = 2 / 3     # 100 % with 0..150 % range
+        self._spindle_pot: Optional[float] = 5 / 7  # 100 % with 50..120 %
+        self._rapid_code: Optional[int] = 4
+        self._applied = {"feed": 1.0, "spindle": 1.0, "rapid": 1.0}
+        self._start_btn = False
+        self._pause_btn = False
+        self._jog = JogController()
+        self._cycle = CycleLogic()
+        self._start_request = 0
+        self._consumed_request = 0
+        # status inputs: mandatory present and healthy by default
+        self._status = {sid: StatusInput(True, True, True) for sid in MANDATORY_STATUS}
+        self._status.update({sid: StatusInput(False, False, None) for sid in OPTIONAL_STATUS})
+        self._probes = {"I12": ProbeInput(), "I13": ProbeInput()}
+        # spindle / coolant / tool
+        self._spindle_dir = 0
+        self._rpm = 0.0
+        self._coolant = False
+        self._tool = 0
+        self._units = "G20"
+        # program
+        self._program_path = ""
+        self._program_text: list[str] = []
+        self._prog_state = ProgramState.IDLE
+        self._single_block = False
+        self._reader: Optional[Reader] = None
+        self._line_idx = 0
+        self._path: list[tuple] = []     # remaining machine-coordinate points
+        self._path_speed = 0.0           # in/s, override not applied
+        self._path_rapid = False
+        self._current_line = 0
+        self._snap = self._build_snapshot()
+
+    # ======================================================================
+    # Polling
+    # ======================================================================
+    @property
+    def snapshot(self) -> MachineSnapshot:
+        return self._snap
+
+    def poll(self) -> MachineSnapshot:
+        now = self._clock()
+        dt = max(0.0, min(MAX_DT, now - self._t))
+        self._t = now
+        self._simulate(now, dt)
+        if self._connected and not self._stale:
+            self._seq += 1
+            self._snap = self._build_snapshot()
+        elif not self._connected:
+            self._snap = replace(self._snap, connected=False,
+                                 freshness=Freshness.MISSING,
+                                 panel=replace(self._snap.panel, connected=False),
+                                 messages=self._drain())
+        else:
+            self._snap = replace(self._snap, freshness=Freshness.STALE,
+                                 messages=self._drain())
+        return self._snap
+
+    def _drain(self) -> tuple:
+        m, self._messages = tuple(self._messages), []
+        return m
+
+    def _msg(self, text: str) -> None:
+        self._messages.append(text)
+
+    # ======================================================================
+    # Simulation
+    # ======================================================================
+    def _program_state(self) -> ProgramState:
+        if self._prog_state is ProgramState.FAULTED:
+            return ProgramState.FAULTED
+        if self._power is not PowerState.ON:
+            return ProgramState.NOT_READY
+        return self._prog_state
+
+    def _simulate(self, now: float, dt: float) -> None:
+        live_snap = self._live()
+        # Overrides from the panel pots / selector.
+        self._update_overrides()
+        # Homing.
+        if self._homing_until is not None and now >= self._homing_until:
+            for i, ax in enumerate(self._axes):
+                ax.pos = ax.target = C.HOME_IN[i]
+                ax.vel = 0.0
+                ax.homed = True
+            self._homing_until = None
+            self._msg("Homing complete")
+        # Panel buttons (only while the panel link is up).
+        if self._connected:
+            state = live_snap.program_state
+            reason = motion_block_reason(live_snap)
+            for ev in self._cycle.update(self._start_btn, self._pause_btn, now,
+                                         state, reason):
+                self._on_cycle_event(ev)
+        # Wheels.
+        at_rest = not any(a.moving for a in self._axes)
+        self._jog.apply_pending_if_rest(at_rest and not any(
+            now - a.last_count_t < WHEEL_STOP_TIMEOUT_S for a in self._axes))
+        jog_block = (manual_block_reason(live_snap) if self._connected
+                     else "panel disconnected")
+        if self._homing_until is not None:
+            jog_block = "homing"
+        reqs = self._jog.process(tuple(self._wheels), self._knob,
+                                 eligible=not jog_block, reason=jog_block)
+        for r in reqs:
+            ax = self._axes[r.axis]
+            ax.vel_mode = r.mode is JogMode.VELOCITY
+            ax.target = ax.clamp(ax.target + r.distance_in)
+            ax.last_count_t = now
+        # Velocity mode: wheel stopped -> decelerate, drop unused counts.
+        for ax in self._axes:
+            if ax.vel_mode and ax.moving and now - ax.last_count_t > WHEEL_STOP_TIMEOUT_S:
+                ax.stop()
+                ax.vel_mode = False
+        # Program motion.
+        if self._prog_state is ProgramState.RUNNING and self._power is PowerState.ON:
+            self._advance_program(dt)
+        else:
+            for ax in self._axes:
+                ax.step(dt)
+        # Mandatory status lost while moving: stop everything.
+        if status_lost(self._status) and any(a.moving for a in self._axes):
+            for ax in self._axes:
+                ax.stop()
+
+    def _update_overrides(self) -> None:
+        lo, hi = C.FEED_OVERRIDE_RANGE
+        if self._feed_pot is not None:
+            self._applied["feed"] = lo + (hi - lo) * self._feed_pot
+        lo, hi = C.SPINDLE_OVERRIDE_RANGE
+        if self._spindle_pot is not None:
+            self._applied["spindle"] = lo + (hi - lo) * self._spindle_pot
+        if self._rapid_code in C.RAPID_SELECT_CODES:
+            self._applied["rapid"] = C.RAPID_SELECT_CODES[self._rapid_code]
+
+    def _on_cycle_event(self, ev) -> None:
+        if ev.action is None:
+            self._msg(f"Panel {ev.button}: {ev.reason}")
+        elif ev.action is CycleAction.START_REQUEST:
+            self._start_request += 1
+            self._msg("Cycle Start: awaiting GUI validation")
+        elif ev.action is CycleAction.RESUME:
+            self._prog_state = ProgramState.RUNNING
+            self._msg("Cycle resumed")
+        elif ev.action is CycleAction.STEP:
+            self._prog_state = ProgramState.RUNNING
+            self._msg("Single block: advancing one block")
+        elif ev.action is CycleAction.HOLD:
+            self._prog_state = ProgramState.PAUSED
+            for ax in self._axes:
+                ax.stop()
+            self._msg("Feed hold")
+
+    # -- program execution -------------------------------------------------
+    def _advance_program(self, dt: float) -> None:
+        if not self._path:
+            if not self._next_block():
+                return
+        if self._path_rapid:
+            speed = min(C.RAPID_VELOCITY_IN_S) * self._applied["rapid"]
+        else:
+            speed = self._path_speed * self._applied["feed"]
+        budget = speed * dt
+        pos = [a.pos for a in self._axes]
+        while self._path and budget > 0:
+            tgt = self._path[0]
+            d = math.dist(pos, tgt)
+            if d <= budget:
+                pos = list(tgt)
+                budget -= d
+                self._path.pop(0)
+            else:
+                pos = [p + (t - p) * budget / d for p, t in zip(pos, tgt)]
+                budget = 0
+        for ax, p in zip(self._axes, pos):
+            ax.vel = 0.0 if not self._path else speed
+            ax.pos = ax.target = p
+        if not self._path:
+            if self._single_block:
+                self._prog_state = ProgramState.STEP_WAIT
+            # else next poll continues with the next block
+
+    def _next_block(self) -> bool:
+        """Load the next block with motion. Returns False at program end."""
+        while self._line_idx < len(self._program_text):
+            raw = self._program_text[self._line_idx]
+            self._line_idx += 1
+            blk = self._reader.read_line(self._line_idx, raw)
+            self._current_line = blk.line
+            if blk.units:
+                self._units = blk.units
+            if blk.spindle is not None:
+                self._spindle_dir = blk.spindle
+            if blk.rpm is not None:
+                self._rpm = blk.rpm
+            if blk.coolant is not None:
+                self._coolant = blk.coolant
+            if blk.unsupported:
+                self._msg(f"Line {blk.line}: not simulated by mock: {', '.join(blk.unsupported)}")
+            if blk.end_program:
+                break
+            if blk.moves:
+                m = blk.moves[-1] if len(blk.moves) == 1 else blk.moves[0]
+                pts = []
+                for mv in blk.moves:
+                    pts += mv.points if mv.kind == "arc" else [mv.end]
+                self._path = [tuple(p + o for p, o in zip(pt, self._offset)) for pt in pts]
+                for p in self._path:   # soft-limit check
+                    for i, ax in enumerate(self._axes):
+                        if ax.homed and not (ax.lo - 1e-9 <= p[i] <= ax.hi + 1e-9):
+                            self._fault_program(f"Line {blk.line}: {'XYZ'[i]} beyond soft limit")
+                            return False
+                self._path_rapid = m.kind == "rapid"
+                self._path_speed = max(m.feed_in_min, 0.0) / 60.0
+                if not self._path_rapid and self._path_speed <= 0:
+                    self._fault_program(f"Line {blk.line}: feed move with F0")
+                    return False
+                return True
+            if self._single_block and blk.text.strip():
+                self._prog_state = ProgramState.STEP_WAIT
+                return False
+        self._prog_state = ProgramState.IDLE
+        self._current_line = 0
+        self._spindle_dir = 0
+        self._msg("Program complete")
+        return False
+
+    def _fault_program(self, why: str) -> None:
+        self._prog_state = ProgramState.IDLE
+        self._path = []
+        self._msg(f"Program stopped: {why}")
+
+    # ======================================================================
+    # Snapshot
+    # ======================================================================
+    def _build_snapshot(self, publish: bool = True) -> MachineSnapshot:
+        axes = tuple(AxisState(machine_in=a.pos, work_in=a.pos - o, homed=a.homed,
+                               moving=a.moving, velocity_in_s=a.vel)
+                     for a, o in zip(self._axes, self._offset))
+        knob_ok = self._knob is not None
+        panel = PanelState(
+            wheel_counts=tuple(self._wheels),
+            knob_detent=self._knob if knob_ok else None,
+            jog_mode=self._jog.mode,
+            pending_jog_mode=self._jog.pending_mode,
+            jog_block_reason=self._jog.last_reject_reason,
+            feed=OverrideChannel(self._req("feed"), self._applied["feed"],
+                                 self._feed_pot is not None),
+            spindle=OverrideChannel(self._req("spindle"), self._applied["spindle"],
+                                    self._spindle_pot is not None),
+            rapid=OverrideChannel(C.RAPID_SELECT_CODES.get(self._rapid_code),
+                                  self._applied["rapid"],
+                                  self._rapid_code in C.RAPID_SELECT_CODES),
+            rapid_code=self._rapid_code,
+            start_pressed=self._start_btn,
+            pause_pressed=self._pause_btn,
+            connected=self._connected,
+        )
+        running_spindle = self._spindle_dir != 0 and self._power is PowerState.ON
+        rpm_cmd = self._rpm * self._applied["spindle"] if running_spindle else 0.0
+        on = self._power is PowerState.ON
+        diag = {
+            "M01": Diagnostic(round(self._axes[0].pos, 6), None, "in cmd"),
+            "M03": Diagnostic(round(self._axes[1].pos, 6), None, "in cmd"),
+            "M05": Diagnostic(round(self._axes[2].pos, 6), None, "in cmd"),
+            "S01": Diagnostic(round(rpm_cmd), None, "rpm"),
+            "S02": Diagnostic(self._spindle_dir if running_spindle else 0, None, "dir"),
+            "O00": Diagnostic(running_spindle, None, ""),
+            "O01": Diagnostic(on, None, ""),
+            "O02": Diagnostic(on, None, ""),
+            "O03": Diagnostic(on, None, ""),
+            "O04": Diagnostic(running_spindle, None, ""),
+            "O05": Diagnostic(self._coolant and on, None, ""),
+        }
+        for sid in ("I00", "I01", "I02", "I03", "I04", "I05"):
+            diag[sid] = Diagnostic(None, False, "")
+        prog_state = self._program_state()
+        feed_now = (self._path_speed * self._applied["feed"] * 60.0
+                    if prog_state is ProgramState.RUNNING and not self._path_rapid else 0.0)
+        return MachineSnapshot(
+            mode=OperatingMode.OFFLINE,
+            sequence=self._seq,
+            timestamp=self._t,
+            connected=self._connected,
+            freshness=Freshness.FRESH if self._connected else Freshness.MISSING,
+            power=self._power,
+            program_state=prog_state,
+            fault_reason=self._fault or status_reason(self._status),
+            axes=axes,
+            work_offset_in=tuple(self._offset),
+            program_units=self._units,
+            program_file=self._program_path,
+            program_line=self._current_line,
+            single_block=self._single_block,
+            current_feed_in_min=feed_now,
+            spindle_rpm_cmd=rpm_cmd,
+            spindle_dir=self._spindle_dir if running_spindle else 0,
+            tool=self._tool,
+            statuses=dict(self._status),
+            probes=dict(self._probes),
+            panel=panel,
+            diagnostics=diag,
+            pending_start_request=self._start_request,
+            messages=self._drain() if publish else (),
+        )
+
+    def _req(self, name: str) -> Optional[float]:
+        pot = self._feed_pot if name == "feed" else self._spindle_pot
+        if pot is None:
+            return None
+        lo, hi = C.FEED_OVERRIDE_RANGE if name == "feed" else C.SPINDLE_OVERRIDE_RANGE
+        return lo + (hi - lo) * pot
+
+    # ======================================================================
+    # Commands
+    # ======================================================================
+    def _live(self) -> MachineSnapshot:
+        """Gate against the current internal state, not a stale snapshot."""
+        s = self._build_snapshot(publish=False)
+        if self._stale:
+            s = replace(s, freshness=Freshness.STALE)
+        return s
+
+    def _maybe_timeout(self) -> None:
+        if self._timeout_next:
+            self._timeout_next = False
+            raise TimeoutError("no acknowledgement (injected)")
+
+    def estop(self) -> CommandResult:
+        def act():
+            self._power = PowerState.ESTOP
+            self._halt_all()
+        # E-stop is always accepted locally, even with stale data.
+        return self._run("estop", "", "", act)
+
+    def estop_reset(self) -> CommandResult:
+        def act():
+            self._maybe_timeout()
+            if self._power is not PowerState.ESTOP:
+                return "not in E-stop"
+            if not self._status["I09"].permits:
+                return f"I09 {self._status['I09'].describe()}"
+            self._power = PowerState.OFF
+        return self._run("estop_reset", "", link_block_reason(self._live()), act)
+
+    def machine_on(self) -> CommandResult:
+        def act():
+            self._maybe_timeout()
+            if self._power is not PowerState.OFF:
+                return "reset E-stop first"
+            r = status_reason(self._status)
+            if r:
+                return r
+            self._power = PowerState.ON
+        return self._run("machine_on", "", link_block_reason(self._live()), act)
+
+    def machine_off(self) -> CommandResult:
+        def act():
+            if self._power is PowerState.ON:
+                self._power = PowerState.OFF
+                self._halt_all()
+        return self._run("machine_off", "", "", act)
+
+    def home_all(self) -> CommandResult:
+        def act():
+            self._maybe_timeout()
+            for ax in self._axes:
+                ax.homed = False
+            self._homing_until = self._clock() + C.HOMING_TIME_S
+        return self._run("home_all", "", manual_block_reason(self._live()), act)
+
+    def set_jog_mode(self, mode: JogMode) -> CommandResult:
+        def act():
+            at_rest = not any(a.moving for a in self._axes)
+            if not self._jog.request_mode(mode, at_rest):
+                self._msg(f"Jog mode {mode.value} pending until axes stop")
+        return self._run("set_jog_mode", mode.value, link_block_reason(self._live()), act)
+
+    def mdi(self, command: str) -> CommandResult:
+        def act():
+            self._maybe_timeout()
+            rd = Reader(tuple(a.pos - o for a, o in zip(self._axes, self._offset)),
+                        self._units)
+            blk = rd.read_line(0, command)
+            if blk.unsupported:
+                return f"not simulated by mock: {', '.join(blk.unsupported)}"
+            if blk.units:
+                self._units = blk.units
+            if blk.spindle is not None:
+                self._spindle_dir = blk.spindle
+            if blk.rpm is not None:
+                self._rpm = blk.rpm
+            if blk.coolant is not None:
+                self._coolant = blk.coolant
+            for mv in blk.moves:
+                for i, ax in enumerate(self._axes):
+                    ax.target = ax.clamp(mv.end[i] + self._offset[i])
+        return self._run("mdi", command, manual_block_reason(self._live()), act)
+
+    def touch_off(self, axis: int, value_in: float) -> CommandResult:
+        def act():
+            ax = self._axes[axis]
+            self._offset[axis] = ax.pos - value_in
+        return self._run("touch_off", f"{'XYZ'[axis]}={value_in:.6f}in",
+                         manual_block_reason(self._live()), act)
+
+    def spindle(self, direction: int, rpm: float) -> CommandResult:
+        def act():
+            if direction and not (C.SPINDLE_MIN_RPM <= rpm <= C.SPINDLE_MAX_RPM):
+                return f"rpm outside {C.SPINDLE_MIN_RPM}-{C.SPINDLE_MAX_RPM}"
+            self._spindle_dir = direction
+            self._rpm = rpm if direction else self._rpm
+        block = manual_block_reason(self._live()) if direction else ""
+        return self._run("spindle", f"dir={direction} rpm={rpm:g}", block, act)
+
+    def load_program(self, path: str) -> CommandResult:
+        def act():
+            if self._prog_state in (ProgramState.RUNNING, ProgramState.PAUSED,
+                                    ProgramState.STEP_WAIT):
+                return "program active"
+            try:
+                with open(path, encoding="utf-8", errors="replace") as f:
+                    text = f.read()
+            except OSError as e:
+                return f"cannot read: {e}"
+            self._program_path = path
+            self._program_text = text.splitlines()
+            if detect_initial_units(text) is None:
+                self._msg("Program does not declare G20/G21 before its first move")
+        return self._run("load_program", path, link_block_reason(self._live()), act)
+
+    def run_program(self, start_request: int) -> CommandResult:
+        def act():
+            if start_request != self._start_request or start_request <= self._consumed_request:
+                return "no fresh Cycle Start request"
+            self._consumed_request = start_request
+            if not self._program_text:
+                return "no program loaded"
+            if not all(a.homed for a in self._axes):
+                return "machine not homed"
+            if self._prog_state is not ProgramState.IDLE:
+                return f"program {self._prog_state.value}"
+            self._reader = Reader(tuple(a.pos - o for a, o in zip(self._axes, self._offset)),
+                                  self._units)
+            self._line_idx = 0
+            self._path = []
+            self._prog_state = ProgramState.RUNNING
+        return self._run("run_program", f"request={start_request}",
+                         manual_block_reason(self._live()), act)
+
+    def abort(self) -> CommandResult:
+        def act():
+            self._halt_all()
+        return self._run("abort", "", "", act)
+
+    def set_single_block(self, on: bool) -> CommandResult:
+        def act():
+            self._single_block = on
+            if not on and self._prog_state is ProgramState.STEP_WAIT:
+                self._prog_state = ProgramState.PAUSED
+        return self._run("set_single_block", str(on), link_block_reason(self._live()), act)
+
+    def probe_cycle(self, kind: str) -> CommandResult:
+        dev = "I13" if kind == "tool" else "I12"
+
+        def act():
+            p = self._probes[dev]
+            if not p.present:
+                return f"{dev} not installed"
+            return "probing not qualified (PROJECT_PLAN PR1-PR5)"
+        return self._run("probe_cycle", kind, manual_block_reason(self._live()), act)
+
+    def _halt_all(self) -> None:
+        if self._prog_state in (ProgramState.RUNNING, ProgramState.PAUSED,
+                                ProgramState.STEP_WAIT):
+            self._msg("Program aborted")
+        self._prog_state = ProgramState.IDLE
+        self._path = []
+        self._current_line = 0
+        self._homing_until = None
+        self._spindle_dir = 0
+        for ax in self._axes:
+            ax.stop()
+
+    # ======================================================================
+    # Simulated panel and fault injection (offline only)
+    # ======================================================================
+    def panel_turn(self, axis: int, counts: int) -> None:
+        """Turn a simulated wheel. Counts accumulate like a hardware counter
+        even when jogging is not permitted (they are then discarded)."""
+        self._wheels[axis] += int(counts)
+
+    def panel_set_knob(self, detent: Optional[int]) -> None:
+        self._knob = detent
+
+    def panel_set_feed(self, pot: Optional[float]) -> None:
+        self._feed_pot = None if pot is None else min(1.0, max(0.0, pot))
+
+    def panel_set_spindle(self, pot: Optional[float]) -> None:
+        self._spindle_pot = None if pot is None else min(1.0, max(0.0, pot))
+
+    def panel_set_rapid(self, code: Optional[int]) -> None:
+        self._rapid_code = code
+
+    def panel_buttons(self, start: Optional[bool] = None, pause: Optional[bool] = None) -> None:
+        if start is not None:
+            self._start_btn = start
+        if pause is not None:
+            self._pause_btn = pause
+
+    def set_status(self, sid: str, st: StatusInput) -> None:
+        self._status[sid] = st
+        if sid in MANDATORY_STATUS and not st.permits:
+            if sid == "I09":
+                self._power = PowerState.ESTOP
+                self._halt_all()
+            elif self._prog_state is ProgramState.RUNNING:
+                self._prog_state = ProgramState.PAUSED
+                for ax in self._axes:
+                    ax.stop()
+                self._msg(f"{sid} {st.describe()}: motion held")
+
+    def set_probe(self, sid: str, probe: ProbeInput) -> None:
+        self._probes[sid] = probe
+
+    def inject_stale(self, stale: bool) -> None:
+        self._stale = stale
+
+    def inject_command_timeout(self) -> None:
+        self._timeout_next = True
+
+    def disconnect(self) -> None:
+        """Simulate link loss. The machine side stops jog motion; the panel
+        is gone; every command is rejected until reconnect."""
+        self._connected = False
+        self._jog.disable()
+        self._cycle.reset()
+        for ax in self._axes:
+            if ax.vel_mode or self._prog_state is not ProgramState.RUNNING:
+                ax.stop()
+
+    def reconnect(self) -> None:
+        """Restore the link. Wheels rebase and buttons need a fresh release;
+        nothing that happened while disconnected is replayed."""
+        self._connected = True
+        self._jog.disable()
+        self._cycle.reset()
+
+
+def status_reason(statuses: dict) -> str:
+    for sid in MANDATORY_STATUS:
+        st = statuses.get(sid)
+        if st is None or not st.permits:
+            return f"{sid} {st.describe() if st else 'missing'}"
+    return ""
+
+
+def status_lost(statuses: dict) -> bool:
+    return bool(status_reason(statuses))

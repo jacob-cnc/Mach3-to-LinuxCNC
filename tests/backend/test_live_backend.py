@@ -1,0 +1,119 @@
+"""LiveBackend against a fake linuxcnc module: fail-closed behavior only.
+
+These prove the safety rules of the prepared interface, not LinuxCNC
+compatibility. That needs the P4 LinuxCNC simulation profile.
+"""
+
+import types
+
+import pytest
+
+from machine.factory import create_backend
+from machine.interface import CommandStatus, Freshness, OperatingMode
+from machine.live_backend import LiveBackend, hal_pin_name
+
+
+class FakeStat:
+    def __init__(self, ini):
+        self.ini_filename = ini
+        self.fail = False
+        self.task_state = 1
+        self.task_mode = 1
+        self.interp_state = 1
+        self.paused = False
+        self.g5x_offset = (0.0,) * 9
+        self.g92_offset = (0.0,) * 9
+        self.tool_offset = (0.0,) * 9
+        self.actual_position = (1.0, 2.0, -0.5) + (0.0,) * 6
+        self.homed = (1, 1, 1)
+        self.gcodes = (200,)
+        self.file = ""
+        self.motion_line = 0
+        self.current_vel = 0.0
+        self.spindle = [{"speed": 0.0}]
+        self.tool_in_spindle = 0
+
+    def poll(self):
+        if self.fail:
+            raise RuntimeError("emcStatusBuffer invalid")
+
+
+def fake_linuxcnc(ini):
+    st = FakeStat(ini)
+    cmds = []
+    mod = types.SimpleNamespace(
+        STATE_ESTOP=1, STATE_ESTOP_RESET=2, STATE_OFF=3, STATE_ON=4,
+        MODE_MANUAL=1, MODE_AUTO=2, MODE_MDI=3,
+        INTERP_IDLE=1, INTERP_PAUSED=3,
+        stat=lambda: st,
+        command=lambda: types.SimpleNamespace(
+            state=lambda s: cmds.append(("state", s)),
+            mode=lambda m: cmds.append(("mode", m)),
+            mdi=lambda c: cmds.append(("mdi", c)),
+            wait_complete=lambda t: 0),
+        error_channel=lambda: types.SimpleNamespace(poll=lambda: None),
+    )
+    return mod, st, cmds
+
+
+def write_ini(tmp_path, profile):
+    p = tmp_path / "m.ini"
+    body = "[EMC]\nMACHINE=test\n"
+    if profile:
+        body += f"[MILL_GUI]\nPROFILE = {profile}\n"
+    p.write_text(body)
+    return str(p)
+
+
+def test_offline_mode_never_builds_live():
+    with pytest.raises(ValueError):
+        LiveBackend(OperatingMode.OFFLINE)
+
+
+def test_without_linuxcnc_sim_is_disconnected_not_mock():
+    b = create_backend("sim")
+    s = b.poll()
+    assert type(b).__name__ == "LiveBackend"
+    assert not s.connected and s.freshness is Freshness.MISSING
+    r = b.machine_on()
+    assert r.status is CommandStatus.REJECTED and r.reason == "not connected"
+
+
+@pytest.mark.parametrize("profile", [None, "live"])
+def test_sim_refuses_wrong_or_missing_profile(tmp_path, profile):
+    mod, _, cmds = fake_linuxcnc(write_ini(tmp_path, profile))
+    b = LiveBackend(OperatingMode.SIM, linuxcnc_module=mod)
+    assert not b.poll().connected
+    assert "refusing" in b.connect_error
+    assert b.mdi("G0 X1").status is CommandStatus.REJECTED
+    assert cmds == []
+
+
+def test_sim_attaches_with_sim_profile_but_blocks_without_status(tmp_path):
+    mod, _, cmds = fake_linuxcnc(write_ini(tmp_path, "sim"))
+    b = LiveBackend(OperatingMode.SIM, linuxcnc_module=mod)
+    s = b.poll()
+    assert s.connected and s.freshness is Freshness.FRESH
+    assert s.axes[0].machine_in == 1.0
+    # No HAL component -> mandatory status missing -> motion refused.
+    r = b.mdi("G0 X1")
+    assert r.status is CommandStatus.REJECTED and "I09 missing" in r.reason
+    assert cmds == []
+
+
+def test_connection_loss_locks_commands_without_retry(tmp_path):
+    mod, st, cmds = fake_linuxcnc(write_ini(tmp_path, "sim"))
+    b = LiveBackend(OperatingMode.SIM, linuxcnc_module=mod)
+    b.poll()
+    st.fail = True
+    s = b.poll()
+    assert not s.connected and "connection lost" in s.fault_reason
+    st.fail = False
+    assert not b.poll().connected          # no silent reattach
+    assert b.estop_reset().status is CommandStatus.REJECTED
+    assert cmds == []
+
+
+def test_hal_pin_names_are_logical():
+    assert hal_pin_name("I09") == "i09-estop-ok"
+    assert hal_pin_name("P00") == "p00-mpg-x"

@@ -1,0 +1,306 @@
+"""Backend contract between the mill GUI and the machine layer.
+
+Derived from the Industry CAM ``hal/interface.py`` pattern (poll, then read an
+immutable snapshot) and the mill prototype's ``machine/`` package, rebuilt for
+docs/software-interface.md revision A:
+
+* Every snapshot carries operating mode, freshness, a sequence number, the
+  machine state and a fault reason.
+* Every command gets a unique request ID and an explicit ACCEPTED, REJECTED
+  or TIMED_OUT result. Nothing is retried on reconnect.
+* Missing, stale or faulted mandatory status blocks commands. Absent data is
+  never read as permissive.
+* The GUI addresses logical register IDs only (machine/signals.py).
+* All lengths are inches, velocities in/s, feeds in/min.
+"""
+
+from __future__ import annotations
+
+import itertools
+import time
+from abc import ABC, abstractmethod
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Callable, Optional
+
+from machine.cycle import ProgramState
+from machine.jog import JogMode
+from machine.signals import MANDATORY_STATUS
+
+AXIS_LETTERS = ("X", "Y", "Z")
+
+
+class OperatingMode(Enum):
+    """Explicitly selected at launch. Never inferred, never changed at run time."""
+    OFFLINE = "offline"   # Python mock, no LinuxCNC, no HAL
+    SIM = "sim"           # LinuxCNC simulation profile, no Mesa hardware
+    LIVE = "live"         # real machine
+
+
+class Freshness(Enum):
+    FRESH = "fresh"
+    STALE = "stale"       # updates stopped arriving
+    MISSING = "missing"   # never received / disconnected
+
+
+class PowerState(Enum):
+    ESTOP = "estop"
+    OFF = "off"
+    ON = "on"
+
+
+class CommandStatus(Enum):
+    ACCEPTED = "accepted"
+    REJECTED = "rejected"
+    TIMED_OUT = "timed_out"
+
+
+@dataclass(frozen=True)
+class CommandResult:
+    request_id: str
+    command: str
+    status: CommandStatus
+    reason: str = ""
+
+    @property
+    def ok(self) -> bool:
+        return self.status is CommandStatus.ACCEPTED
+
+
+@dataclass(frozen=True)
+class StatusInput:
+    """A status input (I09, I14-I17): separate presence, freshness, health.
+
+    healthy is None when the value is unknown. Only healthy=True permits.
+    """
+    present: bool = False
+    fresh: bool = False
+    healthy: Optional[bool] = None
+
+    @property
+    def permits(self) -> bool:
+        return self.present and self.fresh and self.healthy is True
+
+    def describe(self) -> str:
+        if not self.present:
+            return "missing"
+        if not self.fresh:
+            return "stale"
+        if self.healthy is None:
+            return "unknown"
+        return "ok" if self.healthy else "fault"
+
+
+@dataclass(frozen=True)
+class ProbeInput:
+    """Optional measuring device (I12 work probe, I13 tool setter)."""
+    present: bool = False
+    selected: bool = False
+    active: bool = False
+
+
+@dataclass(frozen=True)
+class OverrideChannel:
+    """Panel override: what the operator asked for and what is applied."""
+    requested: Optional[float] = None   # fraction, None if no valid reading
+    applied: float = 1.0
+    valid: bool = False
+    stale: bool = False
+
+
+@dataclass(frozen=True)
+class PanelState:
+    """Fixed 7I73 panel as the backend sees it (P00-P06, I10, I11)."""
+    wheel_counts: tuple[int, int, int] = (0, 0, 0)
+    knob_detent: Optional[int] = None    # P06 code, None = invalid/absent
+    jog_mode: JogMode = JogMode.INCREMENTAL
+    pending_jog_mode: Optional[JogMode] = None
+    jog_block_reason: str = ""
+    feed: OverrideChannel = field(default_factory=OverrideChannel)
+    spindle: OverrideChannel = field(default_factory=OverrideChannel)
+    rapid: OverrideChannel = field(default_factory=OverrideChannel)
+    rapid_code: Optional[int] = None
+    start_pressed: bool = False
+    pause_pressed: bool = False
+    connected: bool = False
+
+
+@dataclass(frozen=True)
+class AxisState:
+    machine_in: float = 0.0
+    work_in: float = 0.0
+    homed: bool = False
+    moving: bool = False
+    velocity_in_s: float = 0.0
+
+
+@dataclass(frozen=True)
+class Diagnostic:
+    """Read-only quantity for diagnostics: commanded and measured separately."""
+    commanded: object = None
+    measured: object = None
+    units: str = ""
+
+
+@dataclass(frozen=True)
+class MachineSnapshot:
+    mode: OperatingMode
+    sequence: int = 0
+    timestamp: float = 0.0
+    connected: bool = False
+    freshness: Freshness = Freshness.MISSING
+    power: PowerState = PowerState.ESTOP
+    program_state: ProgramState = ProgramState.NOT_READY
+    fault_reason: str = ""
+    axes: tuple[AxisState, AxisState, AxisState] = (AxisState(), AxisState(), AxisState())
+    work_offset_in: tuple[float, float, float] = (0.0, 0.0, 0.0)
+    active_wcs: str = "G54"
+    program_units: str = "G20"          # interpreter G20/G21, independent of display
+    program_file: str = ""
+    program_line: int = 0
+    single_block: bool = False
+    current_feed_in_min: float = 0.0
+    spindle_rpm_cmd: float = 0.0
+    spindle_dir: int = 0                # -1 rev, 0 stop, 1 fwd
+    tool: int = 0
+    statuses: dict = field(default_factory=dict)      # ID -> StatusInput
+    probes: dict = field(default_factory=dict)        # "I12"/"I13" -> ProbeInput
+    panel: PanelState = field(default_factory=PanelState)
+    diagnostics: dict = field(default_factory=dict)   # ID -> Diagnostic
+    pending_start_request: int = 0      # increments on each idle Start press
+    messages: tuple = ()                # operator messages since last poll
+
+    @property
+    def all_homed(self) -> bool:
+        return all(a.homed for a in self.axes)
+
+    @property
+    def at_rest(self) -> bool:
+        return not any(a.moving for a in self.axes)
+
+
+# ---------------------------------------------------------------------------
+# Command gating, shared by every backend so mock and live reject identically.
+# ---------------------------------------------------------------------------
+
+def link_block_reason(s: MachineSnapshot) -> str:
+    if not s.connected:
+        return "not connected"
+    if s.freshness is not Freshness.FRESH:
+        return f"machine data {s.freshness.value}"
+    return ""
+
+
+def status_block_reason(s: MachineSnapshot) -> str:
+    for sid in MANDATORY_STATUS:
+        st = s.statuses.get(sid)
+        if st is None:
+            return f"{sid} missing"
+        if not st.permits:
+            return f"{sid} {st.describe()}"
+    return ""
+
+
+def motion_block_reason(s: MachineSnapshot) -> str:
+    """Why any motion-producing command must be refused ('' = permitted)."""
+    return (link_block_reason(s) or status_block_reason(s)
+            or ("E-stop active" if s.power is PowerState.ESTOP else "")
+            or ("machine off" if s.power is PowerState.OFF else "")
+            or (s.fault_reason if s.program_state is ProgramState.FAULTED else ""))
+
+
+def manual_block_reason(s: MachineSnapshot) -> str:
+    """Why manual jogging / MDI is refused ('' = permitted)."""
+    r = motion_block_reason(s)
+    if r:
+        return r
+    if s.program_state in (ProgramState.RUNNING, ProgramState.PAUSED,
+                           ProgramState.STEP_WAIT):
+        return "program active"
+    return ""
+
+
+# ---------------------------------------------------------------------------
+# Backend base class
+# ---------------------------------------------------------------------------
+
+class MachineBackend(ABC):
+    """Abstract backend. Call ``poll()`` from one GUI timer, then read
+    ``snapshot``. Commands return a CommandResult immediately."""
+
+    _ids = itertools.count(1)
+
+    def __init__(self, mode: OperatingMode) -> None:
+        self.mode = mode
+        self.command_log: list[tuple[float, CommandResult, str]] = []
+        self._log_listeners: list[Callable[[CommandResult, str], None]] = []
+
+    # -- state -----------------------------------------------------------
+    @property
+    @abstractmethod
+    def snapshot(self) -> MachineSnapshot: ...
+
+    @abstractmethod
+    def poll(self) -> MachineSnapshot: ...
+
+    def close(self) -> None:
+        """Release resources. Must leave the machine no less safe."""
+
+    # -- request plumbing --------------------------------------------------
+    def _new_id(self) -> str:
+        return f"{self.mode.value[:3]}-{next(self._ids):05d}"
+
+    def add_log_listener(self, fn: Callable[[CommandResult, str], None]) -> None:
+        self._log_listeners.append(fn)
+
+    def _finish(self, command: str, args: str, status: CommandStatus,
+                reason: str = "") -> CommandResult:
+        res = CommandResult(self._new_id(), command, status, reason)
+        self.command_log.append((time.time(), res, args))
+        for fn in self._log_listeners:
+            fn(res, args)
+        return res
+
+    def _run(self, command: str, args: str, block: str,
+             action: Callable[[], Optional[str]]) -> CommandResult:
+        """Gate then execute. ``action`` returns None/'' on success, a reason
+        string on rejection, or raises TimeoutError."""
+        if block:
+            return self._finish(command, args, CommandStatus.REJECTED, block)
+        try:
+            why = action()
+        except TimeoutError as e:
+            return self._finish(command, args, CommandStatus.TIMED_OUT, str(e) or "timeout")
+        if why:
+            return self._finish(command, args, CommandStatus.REJECTED, why)
+        return self._finish(command, args, CommandStatus.ACCEPTED)
+
+    # -- commands (each returns CommandResult) -----------------------------
+    @abstractmethod
+    def estop(self) -> CommandResult: ...
+    @abstractmethod
+    def estop_reset(self) -> CommandResult: ...
+    @abstractmethod
+    def machine_on(self) -> CommandResult: ...
+    @abstractmethod
+    def machine_off(self) -> CommandResult: ...
+    @abstractmethod
+    def home_all(self) -> CommandResult: ...
+    @abstractmethod
+    def set_jog_mode(self, mode: JogMode) -> CommandResult: ...
+    @abstractmethod
+    def mdi(self, command: str) -> CommandResult: ...
+    @abstractmethod
+    def touch_off(self, axis: int, value_in: float) -> CommandResult: ...
+    @abstractmethod
+    def spindle(self, direction: int, rpm: float) -> CommandResult: ...
+    @abstractmethod
+    def load_program(self, path: str) -> CommandResult: ...
+    @abstractmethod
+    def run_program(self, start_request: int) -> CommandResult: ...
+    @abstractmethod
+    def abort(self) -> CommandResult: ...
+    @abstractmethod
+    def set_single_block(self, on: bool) -> CommandResult: ...
+    @abstractmethod
+    def probe_cycle(self, kind: str) -> CommandResult: ...
