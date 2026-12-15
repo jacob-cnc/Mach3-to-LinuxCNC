@@ -17,6 +17,9 @@ Separate P10 restore check on Windows used Git ZIPs with `core.autocrlf=false`. 
 | HAL attachment | [75cf184](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/75cf184) |
 | Forward-only manual controls and resume | [37e3e5b](spindle-review.md#forward-only-software-review) |
 | Interpreter travel evidence | [154350e](program-handoff.md#single-axis-and-incomplete-travel-evidence) |
+| SIM fixture isolation (separate from the fourteen above) | [ab9dc81](program-handoff.md#private-sim-profile-trial) |
+
+ab9dc81 passed 339 logic and backend tests on 3bc1e62. Its clean merge with c631a2e produced tree `796481dd45f48aa3c8f19959dde74687965443af` and passed 421 logic and backend tests. Both Windows trials skipped the LinuxCNC integration module. The GUI suite count above applies to c631a2e only.
 
 The first ten changes combine as tree 9ecadbeaeb22b20e29fcd94ebdb6a6e14d933d81. The combined Windows trial passed 390 tests spanning backend, logic, disconnect messages, pin freshness, diagnostics, tools and offsets tabs and GUI counter recovery.
 

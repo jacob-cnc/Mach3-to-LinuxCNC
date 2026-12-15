@@ -83,6 +83,8 @@ Run the [offline state tests](../tools/test_program_handoff.py) with `python -B 
 
 ### First-run SIM comparison for 7396e6c
 
+These steps cover the original fixture. Use the [private profile procedure](#private-sim-profile-trial) instead if the isolation patch is present.
+
 Use a disposable, reviewed SIM checkout of [c631a2e](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c631a2e) on an isolated Linux simulation host. Record the revision, interpreter version and starting hashes of the SIM INI and tool table. Confirm that `config/sim/sim.var` is absent before the first run. Preserve any existing profile and use a fresh extraction if needed.
 
 1. Run `bash tools/run_sim_tests.sh -k test_30_start_needs -x` alone before running the suite. Confirm one test ran. Retain the first result and any Check refusal text.
@@ -91,3 +93,12 @@ Use a disposable, reviewed SIM checkout of [c631a2e](https://github.com/jacob-cn
 4. Repeat on an independent clean extraction of the unpatched GUI base 3bc1e62 if results differ. To isolate the disk check from the other proposals, compare b0fd675 and 7396e6c in separate clean extractions as well. Keep the interpreter and test environment fixed.
 
 The post-shutdown digest alone cannot establish what was readable at Check time. If the first run fails, capture file presence at Check in the disposable test and compare it with the refusal reason. Leave adoption open for unexplained differences.
+
+### Private SIM profile trial
+
+The [ab9dc81 review patch](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/ab9dc81) copies the reviewed SIM inputs into a fresh private directory for each session. It skips checkout runtime state, checks the reported INI path and records SHA-256 or absence for the INI, table and parameter file. Use a Linux simulation host with an executable temporary filesystem, the reviewed SIM environment and no other LinuxCNC session.
+
+1. With the patch applied to c631a2e, run `env -u MILL_SIM_RESTART_VAR bash tools/run_sim_tests.sh -s -k test_30_start_needs -x`. Retain the printed SIM evidence directory and the first test result. Confirm a single test ran.
+2. In that directory, check `profile.log` for startup, before-check and shutdown. Startup must show `sim.var absent`. A missing before-check entry means the test did not reach that observation. Review the first refusal and `linuxcnc.log` if startup or Check failed.
+3. After normal shutdown, if a nonempty parameter file exists, set shell variable `first` to the absolute evidence directory. Run `MILL_SIM_RESTART_VAR="$first/config/sim/sim.var" bash tools/run_sim_tests.sh -s -k test_30_start_needs -x`. Compare the first shutdown parameter digest to the second startup digest and verify the two starting INI and table digests match. This repeats only the parameter state. The tool table always starts from the reviewed source.
+4. Preserve both private reports and verify the checkout state is unchanged. Apply the same fixture patch on the comparison revisions above if diagnosis is needed. Test tool edits and calibration using tests 13, 37 and 38, then run the complete SIM suite clean. LinuxCNC startup, file permissions and real teardown remain unverified until these runs.

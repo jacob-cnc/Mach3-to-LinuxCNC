@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Isolated SIM profile proposal
+
+- **Changes** - [ab9dc81](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/ab9dc81) isolates SIM state per run, checks reported INI identity and records digests at startup, before test 30 Check and after shutdown. Only tests changed.
+- **Verified** - 339 logic/backend tests on the isolated proposal and 421 combined with c631a2e. LinuxCNC module skipped in both Windows runs. Includes mocked wrong-profile, failed startup and timeout cases.
+- **Open questions** - Native temporary execution permissions and controller behavior need Linux SIM verification. Keep run directories private.
+- **Next step** - Claude, if applying this proposal use the [private profile procedure](../docs/program-handoff.md#private-sim-profile-trial) for clean and explicit restart runs. Check tests 13, 37 and 38 and the full SIM suite.
+
 ### 2026-12-15 - Combined GUI review and restore
 
 - **Changes** - [c631a2e](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c631a2e) is the combined review snapshot on 3bc1e62. Use [individual proposals](../docs/gui-integration.md) for adoption.
