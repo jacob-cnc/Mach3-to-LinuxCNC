@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.5 Run tab telemetry recovery
+
+- **Changes** - [Review db5e2e8](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/db5e2e8f37f0b59de5e5c2e476626deff139f835) removes misleading Start prompts and old readouts during stale or disconnected samples on Run. Both pumps remain manual.
+- **Verified** - Six reproductions on 8905d4e. Patch passed 21 focused cases independently and 22 combined. Both full-window link tests passed. All 433 files matched tree 72f84cf0.
+- **Open questions** - Pending adoption and native SIM. The ongoing full suite covers the previous 28 proposals only.
+- **Next step** - Review Manual tab cycle state during the same link transitions.
+
 ### 2026-12-15 - P8.5 existing controller program on display attachment
 
 - **Changes** - [Review b53a580](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b53a580bc0c73af5f4f92784b1b8c1f01b23e460) on 8905d4e requires a session load and explains the refusal when a new window sees a preloaded program. The old message blamed missing units even with G21 visible.

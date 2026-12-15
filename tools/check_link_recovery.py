@@ -60,6 +60,13 @@ class Recovery(unittest.TestCase):
             win.tick()
             self.assertEqual(win.ribbon.chip_link.text(), link)
             self.assertEqual(backend.command_log, before)
+            run = win.run
+            self.assertEqual(run.preview._tool is None, link != "LINK OK")
+            self.assertEqual(run.btn_single.isEnabled(), link == "LINK OK")
+            self.assertEqual(run.chip_resume.isHidden(), link != "LINK OK")
+            if link != "LINK OK":
+                self.assertEqual(run.lbl_feed.text(), "--")
+                self.assertEqual(run.lbl_ovr.text(), "--")
             for sid, reading, label in (("I12", "triggered", "contact"),
                                         ("I13", "present", "ready, no contact")):
                 expected = label if link == "LINK OK" else "unavailable"

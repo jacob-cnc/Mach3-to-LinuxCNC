@@ -11,10 +11,10 @@ git fetch origin
 python -B tools/replay_gui.py
 ~~~
 
-The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after 25, 26, 27 and 28 proposals and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
+The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after each checkpoint from 25 through 29 proposals and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
 
 ~~~sh
-git -c core.autocrlf=false archive -o ../gui-review-28.zip 71663976e1f6bbdfc6f4f668b7bbbbe4c9ce1c1d
+git -c core.autocrlf=false archive -o ../gui-review-29.zip 72f84cf00bc60b788db4b34debfdf32ad9558ce0
 ~~~
 
 This trial reconstructs the specified historical base. It cannot establish adoption on a newer GUI revision. A missing commit requires fetching the corresponding review branch and history. Investigate a mismatch before relying on the archive. Never merge the combined trial into main or use it as an approved controller package.
@@ -38,6 +38,12 @@ Three caption regressions failed on 8905d4e and passed with f887e7d. The combine
 [Review b53a580](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b53a580bc0c73af5f4f92784b1b8c1f01b23e460) requires a program load in this session even if the editor reports declared units. Previously a fresh display with a visible G21 file blamed missing units when the editor had no load. A genuine missing units declaration on a loaded file retains its own refusal. The reserved selector test now supplies a matching editor path so it still reaches the selector check.
 
 The patch passed 26 focused tests independently on 8905d4e and again in the combined tree. The added attachment case in `tools/check_link_recovery.py` failed on the 27-proposal tree and passed on the 28-proposal tree. It verifies the controller listing stays visible, Run From Line is unavailable, previous and disconnected Start counts produce no refusal, a new request explains the session requirement and the command log stays unchanged. These checks depend on the earlier counter and resume changes as well. They use a mock with a preloaded file. Native SIM reattachment remains open.
+
+### P8.5 Run tab telemetry
+
+[Review db5e2e8](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/db5e2e8f37f0b59de5e5c2e476626deff139f835) suppresses stale running, pause and step prompts, line highlighting, tool marker, elapsed time, feed, spindle command, overrides and coolant request. Both pumps remain manual. Single Block is disabled until fresh data returns. Abort remains available while connected. The listing remains available for reference.
+
+All six injected stale and disconnected cases failed on 8905d4e. The patch passed 21 focused Run tests alone and 22 with the previous proposals, including display unit changes while unavailable. The expanded full-window link recovery check passed on 72f84cf0, including marker and resume chip visibility. These are mock results only. Review Manual tab cycle status separately.
 
 ### Test history
 
