@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.7 Start while reviewing a replacement
+
+- **Changes** - [b8cc967](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b8cc967393ad2be4289e95dc6f18dbfaaeaa3fd6) consumes a panel Start observed while the guided resume dialog is open. The original mock entered RUNNING before either dialog decision.
+- **Verified** - Both isolated cases and 22 combined focused tests passed. No replay on hold or release. A fresh press worked. All 447 files matched.
+- **Open questions** - Native poll timing around closure remains unverified.
+- **Next step** - Claude, prioritize codex/resume-panel-start and test with the original already approved in native SIM.
+
 ### 2026-12-15 - Original source subset before guided restart
 
 - **Changes** - [915d2c6](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/915d2c628076e9b64d5e9e7d82b7e85f8e4a46ea) screens the original source in enforced profiles before resume confirmation. The generated file still requires independent review.
