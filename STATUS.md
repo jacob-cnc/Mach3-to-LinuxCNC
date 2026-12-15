@@ -1,6 +1,6 @@
 # Engineering status
 
-**GUI review** — [25 proposals on 8905d4e](docs/gui-integration.md) passed 751 combined offline tests. All 429 source files matched afterward. The two subsequent display proposals passed 58 focused tests together with the earlier queue. Claude review, clean-start SIM and machine acceptance remain open.
+**GUI review** — [27 proposals on 8905d4e](docs/gui-integration.md) passed 760 combined offline tests. All 431 source files matched afterward. The static shared-limit check passed. Claude review, clean-start SIM and machine acceptance remain open.
 
 **QElectroTech review G** — [E00–E07](docs/hardware/schematics/README.md) covers survey boundaries, DC, status, motion, spindle and panel. Field verification and safety release remain open. Claude R10 test pin adopted. R7 persistent invalid rapid behavior remains simulation-only.
 

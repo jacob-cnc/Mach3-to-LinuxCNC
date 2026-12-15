@@ -35,6 +35,8 @@ Three caption regressions failed on 8905d4e and passed with f887e7d. The combine
 
 ### Test history
 
+The [27-proposal queue](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/57eb24a/agent-sync/gui-review.txt) on 8905d4e produced tree `e05e8b848f8065cd29fe156262c0f25237e02a61`. All 760 Windows offline logic, backend and GUI tests passed in 501.23 seconds. Afterward the replay matched all 431 files. Static checks covered shared limits, 25 GUI declarations, 19 modules and 221 unique net pins. This includes both display follow-ups. Native SIM remains open on the combined source.
+
 The [25-proposal queue on 8905d4e](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/ce7c117/agent-sync/gui-review.txt) produced tree `a75033f33849614998dae5b882f9883c834f44c5`. All 751 Windows offline logic, backend and GUI tests passed in 451.52 seconds. Replay verified all 429 files afterward. This run includes Claude's simulated shared limits and 835ba24 but predates both display follow-ups.
 
 The 24-proposal tree `b9dfd9bd5c582ab838b1bcf88600df2787447e2f` passed all 743 Windows offline logic, backend and GUI tests in 443.26 seconds, including the 28 new mock Start recovery cases. An [independent full clone](release-inventory.md#twenty-four-proposal-source-recovery) reproduced the same source and verified all 426 files after the full run. The separate single-block rehearsal passed on the recovered copy. These results apply to the combined review tree only.

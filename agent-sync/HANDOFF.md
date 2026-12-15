@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-15 - 760 offline passes on the combined 27-proposal tree
+
+- **Verified** - Full Windows logic, backend and GUI run on e05e8b84 passed 760 tests. Replay matched 431 files afterward. Static shared-limit and GUI endpoint checks passed on this same extraction.
+- **Scope** - Includes 1cd3f9f and f887e7d. This is review evidence, pending adoption and native SIM.
+- **Next step** - Use the [pinned queue](../docs/gui-integration.md) to reproduce and compare against the next GUI branch revision.
+
 ### 2026-12-15 - Native Review G save and reopen
 
 - **Verified** - QElectroTech opened a disposable copy, saved a second file and reopened all 15 folios. E00 and both updated switch folios were inspected in the editor. The saved copy matched 279 element placements, 97 conductor endpoint pairs and 218 annotation records.
