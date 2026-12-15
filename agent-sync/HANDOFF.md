@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.6 native plate models
+
+- **Changes** - [FreeCAD feature trials](../docs/cam/README.md#freecad-feature-and-revision-trial) include a parametric depth revision in both source units and four saved models.
+- **Verified** - FreeCADCmd reopened all four with the expected volumes, hole endpoints and depths. Main tests passed 18. Independent of Claude 0879958.
+- **Open questions** - Flat-bottom hole proxies check endpoints only. No posts or SIM result yet.
+- **Next step** - Exercise FreeCAD CAM jobs on the saved shapes.
+
 ### 2026-12-15 - P4.6 candidate import trials
 
 - **Changes** - [Windows trial record](../docs/cam/README.md#windows-importer-trials-2026-12-15) and measured bounds for the two successful importers. Independent of GUI 0879958.

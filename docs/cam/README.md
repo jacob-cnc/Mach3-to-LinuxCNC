@@ -22,7 +22,7 @@ Use the same synthetic part for FreeCAD CAM, PureCutCNC and PyCAM. The first imp
 
 | Candidate | Import and scale | Features and revision | Editor round trip | Posts and time | SIM gaps |
 | --- | --- | --- | --- | --- | --- |
-| FreeCAD CAM | Pass with explicit scale | Untested | Untested | Untested | Untested |
+| FreeCAD CAM | Pass with explicit scale | CAD revision verified, CAM pending | Untested | Untested | Untested |
 | PureCutCNC | Pass with source units | Untested | Untested | Untested | Untested |
 | PyCAM | Fail on Python 3.11.9 | Untested | Untested | Untested | Untested |
 
@@ -47,3 +47,16 @@ These are direct importer calls in separate scratch environments. They establish
 - [PyCAM 0.6.4](https://pypi.org/project/pycam/0.6.4/), stock source distribution, CPython 3.11.9. DXFImporter.import_model with each filename returned None. SECTION was read as bytes. A text stream instead failed on str.decode. In a separate experimental copy, decoding the uppercased record tokens as ASCII recovered four closed holes, but the profile and pocket remained fragmented. No modified importer is counted as a pass. This finding is limited to the tested version and runtime.
 
 Run python -B docs/cam/import_bounds.py to verify the [archived measurements](import-bounds.json) against the reference, in millimeters ordered as minimum X, minimum Y, maximum X, maximum Y. This rechecks evidence without executing third-party code. To regenerate, supply a folder containing the two JSON results and scaled-report.txt. Its first line is FreeCAD version, followed by each unit and object count on one line, then one line per wire printed with print(w.isClosed(), w.BoundBox). The report rounds coordinates to eight decimal places. Continue with feature construction and both unit posts before choosing a CAM workflow.
+
+## FreeCAD feature and revision trial
+
+[Four native models](freecad/) contain editable Part cuts built from the two DXFs. In each pair, v1 has a 3.175 mm pocket and v2 changes PocketDepth.LengthFwd to 3.81 mm. Stock top center is the origin. The models use four flat-bottom cylinders ending at the target tip depth as a geometric check. The outside cut is a 3.175 mm wide slot tangent to the outside boundary. Actual drill tip shape, motion and work coordinates still need CAM verification.
+
+[Generator](freecad_plate.py) requires FreeCADCmd 26.3 with private user and system configuration files. It changes the Draft import scale in that profile. Set PLATE_DIR to this directory and PLATE_OUT to a fresh disposable folder. Run FreeCADCmd -u user.cfg -s system.cfg with the script path in that folder. Check build-report.txt for PASS. Existing same-name output files may be replaced.
+
+| Input | Import through first reopen | Depth edit through reopen | v1 volume in mm³ | v2 volume in mm³ |
+| --- | ---: | ---: | ---: | ---: |
+| mm | 1.427 s | 0.237 s | 66060.918347 | 65605.527007 |
+| inch | 0.569 s | 1.329 s | 66060.918347 | 65605.527007 |
+
+These are single scripted runs on Windows, excluding application startup. Each reopened model passed one-solid validity, independent volume calculation, four hole-center checks on both sides of the endpoint, and pocket and slot depth checks. The models contain no controller program or CAM job.
