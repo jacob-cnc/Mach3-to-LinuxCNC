@@ -145,6 +145,14 @@ The four drill centers and depths matched in both revisions. The profile entry d
 
 The comparison uses start radii and incremental I/J centers for XY arcs. It samples equal fractions of cumulative planar length at intervals no larger than 0.01 mm. For the largest paired difference on each pass, it projects that inch-post point onto every metric line and arc, including endpoints. A second check samples the metric pocket paths every 0.002 mm or less. Both calculations show a path difference beyond segmentation. The last column describes one point per pass, not a global maximum or a prediction of part error. These are offline geometric comparisons. Controller interpolation, cutter engagement and measured results remain separate.
 
+### Isolating the unit difference
+
+Both pocket revisions first diverged at engine move 216, before export. The metric and inch engines returned 693 and 690 moves for v1, then 1377 and 1373 for v2. These counts include positioning. The profile differed from its initial rapid. All 16 drilling moves agreed. [Stage results](purecut/stages.json) compare move kind and XYZ endpoints by index, in mm with a 0.000001 mm threshold. After the first mismatch, indices may represent different points.
+
+For a control, keep the inch project and post settings and replace only the move lists with metric moves converted to inches, including chord errors. The largest sampled equal-progress pocket separation fell to 0.000309 mm on the first pass and 0.0003095 mm on the final pass. The post still produced 78 versus 76 segments. This implicates upstream move generation or its inputs in most of the observed difference. The specific algorithm remains unresolved. This diagnostic substitution is for offline comparison only.
+
+Bundle [stages.mjs](purecut/stages.mjs) like plate.mjs in the same pinned checkout. Run `node runstages.mjs <absolute-controlled-directory> <empty-temporary-directory>`. It checks all four normal exports ignoring generation date and CRLF, prints the stage report and writes two diagnostic text files without overwriting existing files. From this repository run `python -B tools/compare_purecut.py --scaled <same-temporary-directory>`. It checks the diagnostic hashes and compares against the retained metric posts.
+
 ## Companion editor trial
 
 On Windows, all eight FreeCAD and four controlled PureCutCNC samples passed the offscreen GUI trial with [editor patch d9b891b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d9b891b). Run `python -B tools/check_cam_editor.py PATH_TO_PATCHED_GUI` from main with PyQt5 installed. Use a separate export of the review branch for the GUI.

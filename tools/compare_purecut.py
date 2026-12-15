@@ -74,10 +74,15 @@ class PathXY:
                 previous = part[-1]
 
 
-def paths(version, unit):
+def paths(version, unit, scaled=None):
     name = f"plate-mm-v{version}-G{unit}-expanded.txt"
-    data = (ROOT / "controlled" / name).read_bytes()
-    if sha256(data).hexdigest() != json.loads((ROOT / "controlled.json").read_text())[name]["sha256"]:
+    if scaled is not None and unit == 20:
+        data = (scaled / name).read_bytes()
+        expected = json.loads((ROOT / "stages.json").read_text())["scaled"][name]
+    else:
+        data = (ROOT / "controlled" / name).read_bytes()
+        expected = json.loads((ROOT / "controlled.json").read_text())[name]["sha256"]
+    if sha256(data).hexdigest() != expected:
         raise ValueError("unreviewed post")
     scale = 25.4 if unit == 20 else 1
     result = []
@@ -108,8 +113,8 @@ def paths(version, unit):
     return result
 
 
-def compare(version):
-    for (op, inch), (other, mm) in zip(paths(version, 20), paths(version, 21), strict=True):
+def compare(version, scaled=None):
+    for (op, inch), (other, mm) in zip(paths(version, 20, scaled), paths(version, 21), strict=True):
         if op != other:
             raise ValueError("operation mismatch")
         a, b = inch.stops[-1], mm.stops[-1]
@@ -126,8 +131,14 @@ def compare(version):
 
 
 if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--scaled", type=Path, help="temporary directory from stages.mjs")
+    args = parser.parse_args()
+    if args.scaled:
+        print("Diagnostic only. G20 uses scaled metric engine moves.")
     print("revision operation metric_depth_mm depth_delta_mm inch_segments metric_segments "
           "inch_length_mm metric_length_mm entry_delta_mm paired_delta_mm nearest_mm feed_change_delta_mm")
     for version in (1, 2):
-        for row in compare(version):
+        for row in compare(version, args.scaled):
             print(version, *(round(x, 7) if isinstance(x, float) else x for x in row))

@@ -1,0 +1,50 @@
+{
+  "moves": [
+    {
+      "revision": 1,
+      "operation": "pocket",
+      "metricMoves": 693,
+      "inchMoves": 690,
+      "firstDifferentMove": 216
+    },
+    {
+      "revision": 1,
+      "operation": "drilling",
+      "metricMoves": 16,
+      "inchMoves": 16,
+      "firstDifferentMove": null
+    },
+    {
+      "revision": 1,
+      "operation": "edge_route_outside",
+      "metricMoves": 155,
+      "inchMoves": 155,
+      "firstDifferentMove": 1
+    },
+    {
+      "revision": 2,
+      "operation": "pocket",
+      "metricMoves": 1377,
+      "inchMoves": 1373,
+      "firstDifferentMove": 216
+    },
+    {
+      "revision": 2,
+      "operation": "drilling",
+      "metricMoves": 16,
+      "inchMoves": 16,
+      "firstDifferentMove": null
+    },
+    {
+      "revision": 2,
+      "operation": "edge_route_outside",
+      "metricMoves": 155,
+      "inchMoves": 155,
+      "firstDifferentMove": 1
+    }
+  ],
+  "scaled": {
+    "plate-mm-v1-G20-expanded.txt": "2ba5043aaf34f2fda99472a95cc1a4effc754b453b7611f329da1d2b511d69ac",
+    "plate-mm-v2-G20-expanded.txt": "a21d12e17bff6be191420245c43ea6f694bf674260ac34271303a51562153e1c"
+  }
+}

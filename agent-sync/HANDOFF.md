@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.6 unit comparison before and after export
+
+- **Changes** - Added a reproducible PureCutCNC move comparison and a diagnostic export with shared engine moves.
+- **Verified** - All four normal posts matched after date and newline normalization. Both pockets diverged at move 216. Shared moves reduced peak sampled separation to under 0.00031 mm. Offline tools passed 70 tests with one skip.
+- **Open questions** - Specific upstream cause and physical significance remain open. No controller test or change to the provisional FreeCAD choice.
+- **Next step** - Keep the diagnostic files out of machine use. Review independent software gaps against Claude's latest handoff.
+
 ### 2026-12-15 - P4.6 PureCutCNC path differences
 
 - **Verified** - [Controlled post comparison](../docs/cam/README.md#purecutcnc-path-comparison) found inch pocket points 0.06419 and 0.05639 mm from the nearest metric paths. Dense sampling corroborated the analytic projections. Drill centers and depths matched. Main passed 70 tests with one skip.
