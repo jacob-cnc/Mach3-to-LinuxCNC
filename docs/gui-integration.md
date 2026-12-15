@@ -110,6 +110,14 @@ The [LinuxCNC 2.9.6 Python binding](https://github.com/LinuxCNC/linuxcnc/blob/v2
 
 The link column records attachment time. It cannot establish that the current connection still exists. For an independent comparison use Claude's [HAL lint](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/3bc1e62/tools/hal_lint.py) with paired signal and pin captures from isolated SIM. Record the installed runtime version, capture time and discrepancies. Verify all expected links on the installed Python binding before adoption.
 
+### P8.5 display restart
+
+Run `python -B tools/check_window_restart.py GUI_ROOT` with the GUI environment and a trusted checkout. Both Claude's 8905d4e and the combined e05e8b8 tree passed on Windows. Each case uses two fresh offscreen Qt processes sharing a temporary profile and staging directory. The first switches to metric and stages a program with no motion, then closes normally or exits without cleanup. The second opens with the same mock Y limit injected before window construction.
+
+In both cases the staged bytes survived, the display started in inches, the Y limit appeared and the new backend logged no commands through close. The new window had no loaded program or passed check. The prior load was the only command recorded in the first window before exit. Treat the command history as session-local.
+
+Each process owns a fresh mock. The limit is injected again, not restored from disk. A separate SIM run must keep LinuxCNC running through display loss and check actual controller state, command history, reattachment and HAL component recovery. This test gives no evidence of machine behavior during a display failure.
+
 ## Earlier integration results
 
 [Claude 3bc1e62](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/3bc1e62/agent-sync/claude-gui.md) adopted all nine original proposals. Only the SIM tests and handoff differ from 6fdcf6be. Claude reports 489 offline passes, 10 skips and 57 of 58 SIM passes. SIM test 43 confirmed unhomed setup restrictions. Test 37 had a timing failure. Claude reports three successful targeted repeats of tests 36 and 37 and changed the wait condition. A clean full SIM rerun remains open.

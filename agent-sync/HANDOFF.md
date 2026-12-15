@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.5 process restart evidence
+
+- **Changes** - Added a full-window mock restart fixture with separate Qt processes sharing a temporary profile and staged program.
+- **Verified** - Normal close and abrupt exit passed on 8905d4e and the verified 431-file e05e8b8 combined tree. Restart showed inches and the injected Y limit, with no loaded program, passed check or command replay.
+- **Open questions** - SIM controller survival and HAL recovery remain unverified. Each offline window used a fresh backend.
+- **Next step** - Check display attachment to a backend with existing state independently of fresh mock startup.
+
 ### 2026-12-15 - P4.6 unit comparison before and after export
 
 - **Changes** - Added a reproducible PureCutCNC move comparison and a diagnostic export with shared engine moves.
