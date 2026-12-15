@@ -94,6 +94,21 @@ def _scan(lines: list[str], upto: int) -> Modal:
             raise ResumeError(f"line {n} uses O-word flow (subroutine or loop): "
                               "cannot map a resume point")
         words = [(k.upper(), float(v)) for k, v in _WORD.findall(code)]
+        # Discard old coordinates before collecting this block's absolute
+        # values. F may precede G20/G21 in the same block.
+        for letter, value in words:
+            if letter != "G":
+                continue
+            g = round(value, 1)
+            name = f"G{g:g}"
+            if g in (20, 21) and name != m.units:
+                m.pos = [None, None, None]
+                m.feed = None
+            elif name in WCS_NAMES and name != m.wcs:
+                m.pos = [None, None, None]
+            elif g in (43, 49):
+                # Even another G43 may select a different length register.
+                m.pos[2] = None
         axis_words = {}
         for k, v in words:
             if k == "G":
