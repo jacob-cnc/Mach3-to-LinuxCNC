@@ -173,6 +173,16 @@ def tool_entry_problem(t: ToolEntry) -> str:
 
 
 @dataclass(frozen=True)
+class HalPin:
+    """One pin of the GUI's HAL component, for read-only diagnostics."""
+    name: str
+    type: str
+    direction: str
+    bound: bool            # linked to the HAL signal of the same name
+    value: object = None
+
+
+@dataclass(frozen=True)
 class OffsetTable:
     """Work offsets G54-G59.3 (index 0-8), G92 and the active tool length.
 
@@ -213,6 +223,7 @@ class MachineSnapshot:
     tools: tuple = ()                   # ToolEntry, sorted by number
     tool_change_request: Optional[int] = None   # tool LinuxCNC waits for (M6), else None
     offsets: OffsetTable = field(default_factory=OffsetTable)
+    hal_pins: tuple = ()                # HalPin; empty when there is no HAL (offline)
     statuses: dict = field(default_factory=dict)      # ID -> StatusInput
     probes: dict = field(default_factory=dict)        # "I12"/"I13" -> ProbeInput
     panel: PanelState = field(default_factory=PanelState)

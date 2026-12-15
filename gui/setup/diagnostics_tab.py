@@ -12,7 +12,7 @@ import time
 from typing import Optional
 
 from PyQt5.QtWidgets import (
-    QHBoxLayout, QHeaderView, QTableWidget, QTableWidgetItem, QWidget,
+    QHBoxLayout, QHeaderView, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
 from gui.components.widgets import Section, caption
@@ -56,7 +56,23 @@ class DiagnosticsTab(QWidget):
         self.log.setEditTriggers(QTableWidget.NoEditTriggers)
         self.log.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         log.body.addWidget(self.log)
-        root.addWidget(log, 2)
+        right = QVBoxLayout()
+        right.addWidget(log, 1)
+
+        hal = Section("HAL: mill-gui pins (read-only)")
+        self.hal = QTableWidget(0, 5)
+        self.hal.setHorizontalHeaderLabels(["Pin", "Type", "Dir", "Signal", "Value"])
+        self.hal.verticalHeader().setVisible(False)
+        self.hal.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.hal.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        hal.body.addWidget(self.hal)
+        self.hal_note = caption("No HAL in offline mode: the mock has no pins.")
+        self.hal_note.setWordWrap(True)
+        hal.body.addWidget(self.hal_note)
+        right.addWidget(hal, 1)
+        col = QWidget()
+        col.setLayout(right)
+        root.addWidget(col, 2)
 
     def add_command(self, res: CommandResult, args: str) -> None:
         r = self.log.rowCount()
@@ -67,7 +83,29 @@ class DiagnosticsTab(QWidget):
             self.log.setItem(r, c, QTableWidgetItem(v))
         self.log.scrollToBottom()
 
+    def _update_hal(self, pins: tuple) -> None:
+        if self.hal.rowCount() != len(pins):
+            self.hal.setRowCount(len(pins))
+            for r in range(len(pins)):
+                for c in range(5):
+                    self.hal.setItem(r, c, QTableWidgetItem(""))
+        unbound = 0
+        for r, p in enumerate(pins):
+            unbound += not p.bound
+            for c, v in enumerate((p.name, p.type.lower(), p.direction.lower(),
+                                   "linked" if p.bound else "NOT LINKED", _fmt(p.value))):
+                if self.hal.item(r, c).text() != v:
+                    self.hal.item(r, c).setText(v)
+        if not pins:
+            self.hal_note.setText("No HAL in offline mode: the mock has no pins.")
+        elif unbound:
+            self.hal_note.setText(f"{unbound} pin(s) have no HAL signal of the same name: "
+                                  "those inputs read as missing and never permit motion.")
+        else:
+            self.hal_note.setText("Every pin is linked to the HAL signal of the same name.")
+
     def update_snapshot(self, s: MachineSnapshot) -> None:
+        self._update_hal(s.hal_pins)
         for sid, st in s.statuses.items():
             self._set(sid, "", st.describe())
         for sid, pr in s.probes.items():

@@ -173,3 +173,14 @@ def test_tool_change_needs_bound_pins(tmp_path):
     b = LiveBackend(OperatingMode.SIM, linuxcnc_module=mod)
     assert b.poll().tool_change_request is None
     assert b.confirm_tool_change().status is CommandStatus.REJECTED
+
+
+def test_hal_pins_reported_with_binding(tmp_path):
+    mod, _, _ = fake_linuxcnc(write_ini(tmp_path, "sim"))
+    b = LiveBackend(OperatingMode.SIM, linuxcnc_module=mod)
+    assert b.poll().hal_pins == ()
+    b._comp = FakeComp({"estop-ok": True})
+    b._bound = {"estop-ok"}
+    pins = {p.name: p for p in b.poll().hal_pins}
+    assert pins["estop-ok"].bound and pins["estop-ok"].value is True
+    assert not pins["mpg-x"].bound and pins["mpg-x"].value is None

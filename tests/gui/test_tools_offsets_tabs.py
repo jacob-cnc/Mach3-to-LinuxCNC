@@ -143,3 +143,15 @@ def test_window_still_fits_with_tool_change_banner(win, clock):
     assert win.tool_change.isVisible()
     assert (win.width(), win.height()) == (1920, 1080)
     assert win.centralWidget().minimumSizeHint().height() <= 1080
+
+
+def test_diagnostics_hal_view(win, clock):
+    from machine.interface import HalPin
+    d = win.diagnostics
+    step(win, clock, 0.05)
+    assert d.hal.rowCount() == 0 and "offline" in d.hal_note.text()
+    d._update_hal((HalPin("estop-ok", "BIT", "IN", True, True),
+                   HalPin("mpg-x", "S32", "IN", False, 0)))
+    assert d.hal.item(0, 3).text() == "linked" and d.hal.item(0, 4).text() == "ON"
+    assert d.hal.item(1, 3).text() == "NOT LINKED"
+    assert "1 pin(s)" in d.hal_note.text()

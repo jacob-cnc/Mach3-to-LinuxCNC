@@ -143,6 +143,7 @@ def test_01_binds_every_gui_pin_without_disturbing_signals(backend):
     assert s.connected
     from machine.live_backend import GUI_PINS
     assert backend._bound == {name for name, _t, _d in GUI_PINS}
+    assert all(p.bound for p in s.hal_pins) and len(s.hal_pins) == len(GUI_PINS)
     # Attaching must not reset signals that only the sim (or panel) writes.
     assert gets("estop-ok-valid") == "TRUE"
     assert s.statuses["I09"].healthy is True

@@ -36,7 +36,7 @@ from machine.interface import (
     OperatingMode, OverrideChannel, PanelState, PowerState, ProbeInput,
     StatusInput, link_block_reason, manual_block_reason,
     OffsetTable, ToolEntry, WCS_NAMES, table_edit_block_reason, tool_entry_problem,
-    tool_change_confirm_block_reason,
+    tool_change_confirm_block_reason, HalPin,
 )
 from machine.linuxcnc_files import (
     IniFiles, format_tool_table, parse_tool_table, parse_var_file, read_ini,
@@ -262,6 +262,18 @@ class LiveBackend(MachineBackend):
                            rotation_deg=float(getattr(st, "rotation_xy", 0.0)),
                            source_note=note)
 
+    def _hal_pins(self) -> tuple:
+        if self._comp is None:
+            return ()
+        out = []
+        for name, typ, direction in GUI_PINS:
+            try:
+                value = self._comp[name]
+            except Exception:  # noqa: BLE001
+                value = None
+            out.append(HalPin(name, typ, direction, name in self._bound, value))
+        return tuple(out)
+
     def _tool_change_handshake(self) -> Optional[int]:
         """Requested tool while iocontrol waits, else None.
 
@@ -336,7 +348,7 @@ class LiveBackend(MachineBackend):
             panel=panel,
             probes={sid: ProbeInput(present=False) for sid in ("I12", "I13")},
             pending_start_request=self._start_request, messages=tuple(msgs),
-            tools=self._tools(st), offsets=offsets, active_wcs=WCS_NAMES[offsets.active_index],
+            tools=self._tools(st), offsets=offsets, hal_pins=self._hal_pins(), active_wcs=WCS_NAMES[offsets.active_index],
         )
 
     def _panel(self, st, pstate) -> PanelState:
