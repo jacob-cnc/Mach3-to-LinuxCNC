@@ -1,5 +1,8 @@
 """Independent geometry checks for the stored P4.6 drawings."""
 import math
+from hashlib import sha256
+from itertools import product
+import json
 import unittest
 from collections import Counter
 from pathlib import Path
@@ -21,6 +24,39 @@ def entities(unit, scale):
 
 
 class Plate(unittest.TestCase):
+    def test_retained_program_bytes(self):
+        free = ROOT / "freecad"
+        names = {f"plate-{unit}-v{revision}-G{post}.txt"
+                 for unit, revision, post in product(("inch", "mm"), (1, 2), (20, 21))}
+        generic = json.loads((free / "generic.json").read_text())
+        self.assertEqual(set(generic), names)
+        self.assertEqual({p.name for p in (free / "generic").glob("*.txt")}, names)
+        for subdir, newline in (("reconciled", b"\n"), ("reconciled/windows", b"\r\n")):
+            folder = free / subdir
+            lines = (folder / "SHA256SUMS").read_text().splitlines()
+            self.assertEqual(len(lines), len(names))
+            manifest = dict(row.split("  ")[::-1] for row in lines)
+            self.assertEqual(set(manifest), names)
+            self.assertEqual({p.name for p in folder.glob("*.txt")}, names)
+            for name in sorted(names):
+                with self.subTest(directory=subdir, case=name):
+                    raw = (free / "generic" / name).read_bytes()
+                    self.assertEqual(sha256(raw).hexdigest(), generic[name]["review_sha256"])
+                    edited = (folder / name).read_bytes()
+                    self.assertEqual(sha256(edited).hexdigest(), manifest[name])
+                    self.assertEqual(edited, (b"(offline revision review)\n" + raw).replace(b"\n", newline))
+
+    def test_retained_purecut_bytes(self):
+        root = ROOT / "purecut"
+        expected = json.loads((root / "controlled.json").read_text())
+        paths = sorted((root / "controlled").glob("*.txt"))
+        self.assertEqual({p.name for p in paths}, {
+            f"plate-mm-v{revision}-G{post}-expanded.txt"
+            for revision, post in product((1, 2), (20, 21))})
+        for path in paths:
+            with self.subTest(case=path.name):
+                self.assertEqual(sha256(path.read_bytes()).hexdigest(), expected[path.name]["sha256"])
+
     def test_equivalence(self):
         self.assertEqual(entities("inch", 1), entities("mm", 25.4))
 

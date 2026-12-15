@@ -16,3 +16,21 @@ The current Windows editor saves CRLF. Its exact saved and mock-loaded copies ar
 3. In an isolated LinuxCNC simulation compare the staged file hash and controller-selected path with the reviewed copy. Record the tool prompts, setup, interpreter result and final state. Verify opening v1 separately cannot replace the active job. Record any digest mismatch as an unresolved revision change.
 
 No SIM result or physical release is implied. The edit here is a comment only. A changed machining command needs its own review.
+
+## Standalone replay
+
+The [352c93b proposal](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/352c93b) isolates the synthetic setup from persistent SIM parameters. The earlier checker could inherit other offsets, describe incomplete analysis as inside travel and return success with blocked rows. Retain the prior interpreter results as historical evidence. Repeat with the revised checker and the travel analysis patch 154350e on a Linux interpreter host.
+
+From the trusted GUI checkout with both patches applied, set `main` to the absolute main checkout path. Record both revisions and the interpreter version. Run the independent fixture tests before the interpreter batch.
+
+~~~sh
+python -B -m unittest discover -s "$main/tools" -p test_cam_plate.py
+cam="$main/docs/cam"
+python -B tools/check_cam_outputs.py "$cam"/freecad/generic/*.txt \
+  "$cam"/purecut/controlled/*.txt "$cam"/freecad/reconciled/*.txt \
+  "$cam"/freecad/reconciled/windows/*.txt
+~~~
+
+Require 28 passing rows and exit code 0. Exit 1 reports a blocked batch and 2 indicates missing arguments or interpreter. Compare each printed input digest to the exact fixture, especially for duplicate basenames. The hashes precede CRLF normalization. This trial uses synthetic T1 and T2, G54 at (4, 4, -2) inches, start pose (1, 1, 0) and an empty spindle. The stock SIM tool table has only a placeholder T1. Reconcile the virtual setup before any separate SIM comparison.
+
+On Windows all 28 hashes and subset scans passed. The 16 retained edits matched their corresponding generic files with only the review comment and platform line endings changed. These results cover input identity and syntax. Native interpreter results on the revised checker, SIM tool prompts and final state remain open.

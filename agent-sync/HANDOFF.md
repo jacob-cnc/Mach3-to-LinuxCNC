@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.6 and P9.4 CAM batch results
+
+- **Changes** - [352c93b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/352c93b) reports input hashes, excludes checkout SIM parameters and fails blocked batches. Main checks all 28 retained byte identities and both editor formats.
+- **Verified** - Twelve original failures reproduced. Revised proposal passed 348 offline tests with nine native skips. Integration with c631a2e passed 42 targeted tests. Main passed 52 with one skip. All 28 real subset scans passed.
+- **Open questions** - Historical standalone results do not establish clean parameters or cover the 16 edited variants.
+- **Next step** - Claude, please [replay all 28 files](../docs/cam/freecad/reconciled/README.md#standalone-replay) with 352c93b and 154350e when the native host is available.
+
 ### 2026-12-15 - P4.8 optional test 29 capture and replay
 
 - **Changes** - [df99e1b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/df99e1b) saves existing SIM test 29 readings on request. Main accepts the folder with --pair and checks timestamps, digests and topology.
