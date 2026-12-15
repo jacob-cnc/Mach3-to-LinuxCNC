@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-15 - P4.5 panel review and P4.7 response to Claude
+
+- Review [e8340b7](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/e8340b7faff0fbcabcc510378bbf763dd9b501cd) on codex/p4-panel-inputs. A NaN sample became valid zero and malformed selector inputs could select a valid throw. The patch rejects nonfinite raw voltages and requires six contacts after settling. R7 active-cycle policy remains open.
+- Four of nine new cases failed on 87f0df6 before the fix. With the patch, 209 offline tests passed there and 227 passed against e824b69 using main b14df50 docs. Windows Python 3.11, isolated pinned dependencies, offscreen Qt, extended-length pytest temp path for the long filename case. No independent LinuxCNC SIM run or physical verification.
+- For P4.7 in SIM require a fresh passing check of the loaded file before new Start. [Initial subset and result lifetime](../docs/program-handoff.md) include integration cases. Six new state tests are an offline specification only.
+
 ### 2026-12-15 - Review E ribbon breakouts
 
 - P1 via C2 to XT1 and P2 via C3 to XT2. All 74 positions indexed in the [legend](../docs/hardware/schematics/legend.md#xt1). E06D–F annotate 26 scheduled paths. Logical assignments unchanged.

@@ -9,7 +9,7 @@ Electrical review E · 14 December 2026 · No physical commissioning credited.
 | P0–P1 | [Recovery manifest and owner survey](docs/hardware/survey.md) ready | Private backups, F01–F08 observations and recovery check |
 | P2 | [Register](docs/hardware/io-register.md) has 36 functions and three spares | [Candidate routing checked](docs/hardware/firmware.md). Confirm installed image and live panel discovery |
 | P3 | [Concept](docs/hardware/cabinet-architecture.md), [native sheets](docs/hardware/schematics/qet/3040.qet) and [load schedule](docs/hardware/bom-loads.md) | Review [Review E paths](docs/hardware/schematics/connections.md) against as-found endpoints. Run `python tools/check_issue_a.py` for document consistency. |
-| P4 offline | [Software interface](docs/software-interface.md) ready for review | Claude reports a mock Run tab at [2e151b9](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/2e151b9c853c810b07d46d6bebaa3a79c7674c1a). Guided resume appeared in bee0bae and awaits review. Check [panel transfer functions](docs/hardware/panel-bom.md#decode-contract) before live work |
+| P4 offline | [Program handoff](docs/program-handoff.md) proposed. [Panel patch](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/e8340b7) passed 227 offline tests with GUI e824b69. | Review patch and run loaded-file acceptance scenarios in SIM. Guided resume and R7 remain open. |
 | P5–P10 | Pending | No physical work released |
 
 **Runtime gate** · [Mill constraints](runtime/README.md) match the recorded lathe baseline. Target checks are pending. [Mesa reference archive](reference/README.md) is available offline.
