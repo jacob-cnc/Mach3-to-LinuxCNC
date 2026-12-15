@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - PureCutCNC layer diagnosis
+
+- **Changes** - [Direct depth-generator reproduction](../docs/cam/README.md#duplicate-layer-reproduction) using reopened v1 project values.
+- **Verified** - 4 of 16 cases generated two depths a single floating-point step apart. Only inch projects at the exact step boundary reproduced it. All 18 main tests passed.
+- **Open questions** - No upstream fix or external issue. Retain as a CAM decision risk independent of machine commissioning.
+- **Next step** - Review editor support and test the programming-to-control handoff.
+
 ### 2026-12-15 - P4.6 PureCutCNC trial
 
 - **Changes** - [Trial matrix](../docs/cam/README.md#purecutcnc-feature-and-post-trials), two project revisions, four review posts and a reproducible direct-engine harness.

@@ -1,0 +1,250 @@
+[
+  {
+    "trial": "boundary",
+    "source": "inch",
+    "units": "inch",
+    "operation": "pocket",
+    "top": 0.5,
+    "bottom": 0.37499999999999994,
+    "step": 0.125,
+    "levels": [
+      0.375,
+      0.37499999999999994
+    ],
+    "posted": [
+      "-0.125000",
+      "-0.125000"
+    ]
+  },
+  {
+    "trial": "boundary",
+    "source": "inch",
+    "units": "inch",
+    "operation": "edge_route_outside",
+    "top": 0.5,
+    "bottom": 0.37499999999999994,
+    "step": 0.125,
+    "levels": [
+      0.375,
+      0.37499999999999994
+    ],
+    "posted": [
+      "-0.125000",
+      "-0.125000"
+    ]
+  },
+  {
+    "trial": "boundary",
+    "source": "inch",
+    "units": "mm",
+    "operation": "pocket",
+    "top": 12.7,
+    "bottom": 9.524999999999999,
+    "step": 3.175,
+    "levels": [
+      9.524999999999999
+    ],
+    "posted": [
+      "-3.175000"
+    ]
+  },
+  {
+    "trial": "boundary",
+    "source": "inch",
+    "units": "mm",
+    "operation": "edge_route_outside",
+    "top": 12.7,
+    "bottom": 9.524999999999999,
+    "step": 3.175,
+    "levels": [
+      9.524999999999999
+    ],
+    "posted": [
+      "-3.175000"
+    ]
+  },
+  {
+    "trial": "boundary",
+    "source": "mm",
+    "units": "inch",
+    "operation": "pocket",
+    "top": 0.5,
+    "bottom": 0.37499999999999994,
+    "step": 0.125,
+    "levels": [
+      0.375,
+      0.37499999999999994
+    ],
+    "posted": [
+      "-0.125000",
+      "-0.125000"
+    ]
+  },
+  {
+    "trial": "boundary",
+    "source": "mm",
+    "units": "inch",
+    "operation": "edge_route_outside",
+    "top": 0.5,
+    "bottom": 0.37499999999999994,
+    "step": 0.125,
+    "levels": [
+      0.375,
+      0.37499999999999994
+    ],
+    "posted": [
+      "-0.125000",
+      "-0.125000"
+    ]
+  },
+  {
+    "trial": "boundary",
+    "source": "mm",
+    "units": "mm",
+    "operation": "pocket",
+    "top": 12.7,
+    "bottom": 9.524999999999999,
+    "step": 3.175,
+    "levels": [
+      9.524999999999999
+    ],
+    "posted": [
+      "-3.175000"
+    ]
+  },
+  {
+    "trial": "boundary",
+    "source": "mm",
+    "units": "mm",
+    "operation": "edge_route_outside",
+    "top": 12.7,
+    "bottom": 9.524999999999999,
+    "step": 3.175,
+    "levels": [
+      9.524999999999999
+    ],
+    "posted": [
+      "-3.175000"
+    ]
+  },
+  {
+    "trial": "controlled",
+    "source": "inch",
+    "units": "inch",
+    "operation": "pocket",
+    "top": 0.5,
+    "bottom": 0.37499999999999994,
+    "step": 0.12598425196850396,
+    "levels": [
+      0.37499999999999994
+    ],
+    "posted": [
+      "-0.125000"
+    ]
+  },
+  {
+    "trial": "controlled",
+    "source": "inch",
+    "units": "inch",
+    "operation": "edge_route_outside",
+    "top": 0.5,
+    "bottom": 0.37499999999999994,
+    "step": 0.12598425196850396,
+    "levels": [
+      0.37499999999999994
+    ],
+    "posted": [
+      "-0.125000"
+    ]
+  },
+  {
+    "trial": "controlled",
+    "source": "inch",
+    "units": "mm",
+    "operation": "pocket",
+    "top": 12.7,
+    "bottom": 9.524999999999999,
+    "step": 3.2,
+    "levels": [
+      9.524999999999999
+    ],
+    "posted": [
+      "-3.175000"
+    ]
+  },
+  {
+    "trial": "controlled",
+    "source": "inch",
+    "units": "mm",
+    "operation": "edge_route_outside",
+    "top": 12.7,
+    "bottom": 9.524999999999999,
+    "step": 3.2,
+    "levels": [
+      9.524999999999999
+    ],
+    "posted": [
+      "-3.175000"
+    ]
+  },
+  {
+    "trial": "controlled",
+    "source": "mm",
+    "units": "inch",
+    "operation": "pocket",
+    "top": 0.5,
+    "bottom": 0.37499999999999994,
+    "step": 0.12598425196850396,
+    "levels": [
+      0.37499999999999994
+    ],
+    "posted": [
+      "-0.125000"
+    ]
+  },
+  {
+    "trial": "controlled",
+    "source": "mm",
+    "units": "inch",
+    "operation": "edge_route_outside",
+    "top": 0.5,
+    "bottom": 0.37499999999999994,
+    "step": 0.12598425196850396,
+    "levels": [
+      0.37499999999999994
+    ],
+    "posted": [
+      "-0.125000"
+    ]
+  },
+  {
+    "trial": "controlled",
+    "source": "mm",
+    "units": "mm",
+    "operation": "pocket",
+    "top": 12.7,
+    "bottom": 9.524999999999999,
+    "step": 3.2,
+    "levels": [
+      9.524999999999999
+    ],
+    "posted": [
+      "-3.175000"
+    ]
+  },
+  {
+    "trial": "controlled",
+    "source": "mm",
+    "units": "mm",
+    "operation": "edge_route_outside",
+    "top": 12.7,
+    "bottom": 9.524999999999999,
+    "step": 3.2,
+    "levels": [
+      9.524999999999999
+    ],
+    "posted": [
+      "-3.175000"
+    ]
+  }
+]
