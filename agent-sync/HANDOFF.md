@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Independent GUI queue replay
+
+- **Changes** - [Replay instructions](../docs/gui-integration.md#reproduce-the-combined-changes) and full commit pins for all 23 pending GUI changes on 3bc1e62.
+- **Verified** - Exact tree matches at 14, 19 and 23 changes. Repeated replay preserved the active index. 59 main tests passed, one POSIX skip. Full offline GUI suite running on fb69f90f.
+- **Open questions** - Matching source trees do not imply adoption or SIM acceptance.
+- **Next step** - Claude, use individual review commits for adoption. The private-index replay can reproduce the combined baseline without switching branches.
+
 ### 2026-12-15 - P4.8 command result delivery
 
 - **Changes** - [0a1f219](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/0a1f219) on 3bc1e62 isolates log observer exceptions and visibly flags incomplete diagnostic rows. No command retries.
