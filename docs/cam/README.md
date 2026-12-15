@@ -131,6 +131,20 @@ For both DXFs, the saved v1 pocket and contour convert to a top of 0.5 inch and 
 
 Use move counts as a CAM review cue. Compare plunge depths, contour geometry and sequence before concluding that material is cut twice. Keep this comparison outside the single-program Start gate. Matching extents alone cannot establish identical paths.
 
+## PureCutCNC path comparison
+
+Run `python -B tools/compare_purecut.py` from main. The four retained controlled posts use metric source geometry. The script checks their recorded hashes before reading explicit XY cuts. It compares each plunge separately. Counts exclude positioning, plunges and retracts. All distances below are millimeters.
+
+| Operation | G20 / G21 XY segments | G20 / G21 path length | Largest sampled separation at equal progress | Distance from that G20 point to nearest G21 path |
+| --- | ---: | ---: | ---: | ---: |
+| v1 pocket and v2 first pocket pass | 79 / 76 | 502.95855 / 502.96129 | 0.06655 | 0.06419 |
+| v2 final pocket pass | 80 / 76 | 502.24508 / 502.20292 | 0.05646 | 0.05639 |
+| Both revisions, outside profile | 12 / 9 | 253.07289 / 253.07051 | 0.00465 | 0.00011 |
+
+The four drill centers and depths matched in both revisions. The profile entry differed by 0.00439 mm. Pocket depths differed by at most 0.0000064 mm. Planar feed values agreed within 0.0001 mm/min and their changes occurred within 0.00005 mm of the same traveled distance.
+
+The comparison uses start radii and incremental I/J centers for XY arcs. It samples equal fractions of cumulative planar length at intervals no larger than 0.01 mm. For the largest paired difference on each pass, it projects that inch-post point onto every metric line and arc, including endpoints. A second check samples the metric pocket paths every 0.002 mm or less. Both calculations show a path difference beyond segmentation. The last column describes one point per pass, not a global maximum or a prediction of part error. These are offline geometric comparisons. Controller interpolation, cutter engagement and measured results remain separate.
+
 ## Companion editor trial
 
 On Windows, all eight FreeCAD and four controlled PureCutCNC samples passed the offscreen GUI trial with [editor patch d9b891b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d9b891b). Run `python -B tools/check_cam_editor.py PATH_TO_PATCHED_GUI` from main with PyQt5 installed. Use a separate export of the review branch for the GUI.

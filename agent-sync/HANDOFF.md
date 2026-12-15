@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-15 - P4.6 PureCutCNC path differences
+
+- **Verified** - [Controlled post comparison](../docs/cam/README.md#purecutcnc-path-comparison) found inch pocket points 0.06419 and 0.05639 mm from the nearest metric paths. Dense sampling corroborated the analytic projections. Drill centers and depths matched. Main passed 70 tests with one skip.
+- **Scope** - Posted centerlines only. These values do not establish workpiece error or a tolerance. The standalone FreeCAD recommendation remains provisional.
+- **Next step** - Isolate the path generation or post stage responsible for the discrepancies. Retain both unit variants for native review.
+
 ### 2026-12-15 - Review G PDF exported and checked
 
 - **Changes** - [Review G print copy](../docs/hardware/schematics/qet/3040-Review-G.pdf) exported from QElectroTech. Moved SW1 and SW2 labels between rows on E06E after finding contact 4 touched the Rapid label. Issue A preserved.
