@@ -87,6 +87,7 @@ class MainWindow(QMainWindow):
             from gui.manual.sim_panel import SimPanel   # offline only, by design
             sim_panel = SimPanel(backend)
         self.sim_panel = sim_panel
+        self._link_caption = False
         self.manual = ManualTab(backend, self.units, sim_panel)
         # P4.7: loads go through snapshots; a fresh Start in SIM needs a pass.
         self.gate = ProgramGate(backend)
@@ -203,10 +204,20 @@ class MainWindow(QMainWindow):
         self.diagnostics.update_snapshot(s)
         for m in s.messages:
             self.show_message(m)
+        self._update_link_caption(s)
         self._handle_start_request(s)
-        if not s.connected:
-            self.manual.set_start_gate_text(f"Commands locked: {s.fault_reason or 'no link'}",
-                                            "error")
+
+    def _update_link_caption(self, s) -> None:
+        from machine.interface import link_block_reason
+
+        reason = link_block_reason(s)
+        if reason:
+            detail = reason if s.connected else s.fault_reason or "no link"
+            self.manual.set_start_gate_text(f"Commands locked: {detail}", "error")
+        elif self._link_caption:
+            # Clear only on recovery, before any new Start result is displayed.
+            self.manual.set_start_gate_text("")
+        self._link_caption = bool(reason)
 
     def _handle_start_request(self, s) -> None:
         """Validate each new idle Start press once and dispatch at most once."""
