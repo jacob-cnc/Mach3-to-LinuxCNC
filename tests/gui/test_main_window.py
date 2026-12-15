@@ -246,4 +246,22 @@ def test_every_tab_fits_the_lathe_screen(win, clock, tmp_path):
         QApplication.processEvents()
         step(win, clock, 0.05)
     QApplication.processEvents()
-    assert (win.width(), win.height()) == (w, h), win.size()
+    assert (win.width(), win.height()) == (w, h), _width_report(win)
+
+
+def _width_report(win) -> str:
+    """Which pages and labels are too wide (for CI runners we cannot see)."""
+    from PyQt5.QtGui import QFontInfo
+    from PyQt5.QtWidgets import QApplication, QLabel
+    app = QApplication.instance()
+    f = app.font()
+    lines = [f"window {win.width()}x{win.height()}",
+             f"font {QFontInfo(f).family()} {f.pointSizeF()}pt {f.pixelSize()}px "
+             f"dpi {app.primaryScreen().logicalDotsPerInch()} "
+             f"x-width {win.fontMetrics().horizontalAdvance('x')}"]
+    for i in range(win.tabs.count()):
+        lines.append(f"page {win.tabs.tabText(i)} min {win.tabs.widget(i).minimumSizeHint().width()}")
+    wide = sorted(((lb.minimumSizeHint().width(), lb.text()[:50]) for lb in win.findChildren(QLabel)),
+                  reverse=True)[:8]
+    lines += [f"label {m}: {t!r}" for m, t in wide]
+    return "\n".join(lines)
