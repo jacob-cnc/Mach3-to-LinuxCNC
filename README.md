@@ -14,11 +14,11 @@ This project replaces the Mach3 USB controller on a three-axis 3040 mill with a 
 | Spindle run and direction | 7I95T control signals → SPINX1A switching outputs → VFD control inputs, subject to the VFD settings |
 | Machine inputs | Home and limit switches → 7I95T field inputs → LinuxCNC |
 
-## Before commissioning
+## Conversion plan
 
-1. Back up the working Mach3 profile and VFD parameters. Trace the existing wiring against the [hardware photos](docs/hardware/photos/README.md).
-2. Verify that the installed 7I95T firmware exposes a hardware PWM output for the SPINX1A alongside three step generators. Record the firmware name, connector pins and signal levels.
-3. Confirm the VFD speed reference, analog input range and run mode. Check the independent emergency stop and spindle inhibit before testing motion.
+Start with the [project plan](PROJECT_PLAN.md). It covers recovery, hardware qualification, electrical review, simulation, commissioning, GUI migration and acceptance testing. **P0 is open** — preserve the working Mach3 setup and agree on measurement targets before disassembly.
+
+The [Industry CAM reuse contract](PROJECT_PLAN.md#industry-cam-reuse-contract) proposes a familiar PyQt5 interface and file naming scheme. The mill will have its own XYZ motion map. AXIS is the proposed commissioning display and fallback.
 
 ## Project references
 

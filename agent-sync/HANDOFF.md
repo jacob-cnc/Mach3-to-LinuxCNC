@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-14 - Conversion roadmap and Industry CAM reuse
+
+- **Changes** - Added the [project plan](../PROJECT_PLAN.md) and linked it from the README. The proposed industry-mill configuration keeps the donor GUI layout, backend separation and naming conventions. AXIS commissioning precedes live GUI qualification.
+- **Verified** - Reviewed the mill repository at 61990f8, including all ten photos and the OEM transcription. Compared Industry CAM at ff97050 against its actual INI, HAL and GUI sources. Its commissioning INI loads the shared main HAL. The lathe pin map, feedback loops and turning logic are excluded.
+- **Open questions** - No physical checks were performed. Confirm recovery media, target tolerances, driver assignments, PWM firmware and VFD mode. Reconcile any incoming hardware audit before accepting P1 or P2. The earlier firmware question remains open.
+- **Next step** - Start [P0](../PROJECT_PLAN.md#p0-preserve-a-recoverable-baseline) with the owner. Inventory the active Mach3 files and VFD settings privately, verify recovery copies and record a sanitized manifest. Leave commissioning boxes open until evidence is available.
+
 ### 2026-12-14 - Mesa hardware selected
 
 - **Changes** - The owner purchased the Mesa 7I95T and SPINX1A. The [intended architecture](../README.md#intended-architecture) retains the existing stepper drives, motors, VFD and spindle.
