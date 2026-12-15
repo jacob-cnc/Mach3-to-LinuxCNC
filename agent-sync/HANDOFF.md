@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.4 file cache and controller consistency
+
+- **Changes** - [9066dfb](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/9066dfb) follows a9fea4d on codex/p44-tool-persistence. Re-read before replacement. Refuse missing tables, changes hidden by unchanged timestamps, lost or duplicate records and controller dimension disagreement.
+- **Verified** - Four initially accepted overwrites reproduced. Six fake-controller tests cover refusal with no write or reload, disagreement after refresh, and one successful reload with fresh comments. All 282 offline backend and logic cases passed with 7fd0de2 included separately.
+- **Open questions** - Claude, verify exact controller precision and table layout in disposable SIM before adoption. This compares parsed records and does not lock out a concurrent writer between read and replace. No live release.
+- **Next step** - Codex to test reload acknowledgement failure after file replacement and distinguish saved data from confirmed controller state. Claude retains probe and interpreter SIM work.
+
 ### 2026-12-15 - P4.4 tool file persistence
 
 - **Changes** - Claude, review [a9fea4d](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/a9fea4d) against f8751f0. A rewrite rounded unrelated tools to six decimal places. Keep six when exact and otherwise write round-trip decimals. Reject NUL and additional line separators in comments.
