@@ -26,6 +26,7 @@ restart decision the contract asks for, recorded in the handoff.
 
 from __future__ import annotations
 
+import math
 import re
 from dataclasses import dataclass, field
 from typing import Optional
@@ -57,6 +58,43 @@ def _code(raw: str) -> str:
     return _PAREN.sub(" ", raw).split(";", 1)[0].strip()
 
 
+def spindle_problem(direction: int, rpm: float) -> str:
+    if direction not in (0, 1):
+        return "forward spindle only"
+    if direction and (not math.isfinite(rpm) or rpm <= 0):
+        return "forward spindle needs a positive finite speed"
+    return ""
+
+
+def forward_problem(text: str) -> str:
+    """Additional direction screen for literal MDI, mock runs and resume.
+
+    This is not a full interpreter or an alternative to the SIM program gate.
+    """
+    for n, raw in enumerate(text.splitlines(), 1):
+        code = "".join(_code(raw).upper().split())
+        if not code or code == "%":
+            continue
+        prefix = f"line {n}: forward spindle only"
+        if "O" in code:
+            return prefix + " (O-word calls unavailable)"
+        if any(c in code for c in "#[]<>"):
+            return prefix + " (literal commands required)"
+        if "".join(m.group() for m in _WORD.finditer(code)) != code:
+            return prefix + " (unrecognized text)"
+        for letter, value in _WORD.findall(code):
+            number = float(value)
+            if not math.isfinite(number):
+                return prefix + " (nonfinite number)"
+            if letter == "M" and number not in ALLOWED_M and number not in (0, 1):
+                return prefix + f" (M{value} unavailable)"
+            if letter == "S" and number < 0:
+                return prefix + " (negative speed)"
+            if letter == "G" and round(number, 1) in (33.1, 74, 84):
+                return prefix + " (tapping unavailable)"
+    return ""
+
+
 def scan(text: str, tools: Optional[set] = None, restart_preamble_lines: int = 0,
          spindle_tool: Optional[int] = None) -> SubsetResult:
     """``tools``: tool numbers in the controller table (None = not checked).
@@ -84,7 +122,7 @@ def scan(text: str, tools: Optional[set] = None, restart_preamble_lines: int = 0
     any_code = False
     for n, raw in enumerate(text.splitlines(), 1):
         stripped = raw.strip()
-        if stripped.startswith("%"):
+        if stripped == "%":
             continue
         if "(" in raw and ")" not in raw[raw.index("("):]:
             bad(n, "unclosed comment")
@@ -105,6 +143,12 @@ def scan(text: str, tools: Optional[set] = None, restart_preamble_lines: int = 0
             bad(n, "unrecognized text")
             continue
         words = [(w.upper(), float(v)) for w, v in _WORD.findall(code)]
+        if any(not math.isfinite(v) for _, v in words):
+            bad(n, "nonfinite numeric word")
+            continue
+        if any(w == "M" and not v.is_integer() for w, v in words):
+            bad(n, "fractional M code")
+            continue
         letters = [w for w, _ in words]
         gs = [round(v, 1) for w, v in words if w == "G"]
         ms = [int(v) for w, v in words if w == "M"]
@@ -156,6 +200,8 @@ def scan(text: str, tools: Optional[set] = None, restart_preamble_lines: int = 0
                     bad(n, "feed must be positive")
                 feed = v
             elif w == "S":
+                if v < 0:
+                    bad(n, "negative spindle speed")
                 rpm = v
             elif w == "T":
                 tool_sel = int(v)
