@@ -284,7 +284,7 @@ def motion_block_reason(s: MachineSnapshot) -> str:
     return (link_block_reason(s) or status_block_reason(s)
             or ("E-stop active" if s.power is PowerState.ESTOP else "")
             or ("machine off" if s.power is PowerState.OFF else "")
-            or (s.fault_reason if s.program_state is ProgramState.FAULTED else ""))
+            or ((s.fault_reason or "program fault") if s.program_state is ProgramState.FAULTED else ""))
 
 
 def tool_change_confirm_block_reason(s: MachineSnapshot,
