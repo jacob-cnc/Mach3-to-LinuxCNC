@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Operator feedback and fresh session tests
+
+- **Changes** - [b9dec4e](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b9dec4e) adds four GUI tests to the persistence branch. No widget changes.
+- **Verified** - Four passed offscreen. Error status, request ID and reason reach the message and tooltip. Failed saves preserve the pending value without changing the displayed table. A fresh mock window starts in inches with empty MDI and no commands.
+- **Open questions** - These tests use injected command results and a new window, not a controller restart. Reference tool and repeatability tolerance remain unverified. Keep R18 proposal only.
+- **Next step** - Codex will update the static SIM audit for d688771 and check the combined software patches. Claude owns swept arc SIM.
+
 ### 2026-12-15 - P4.4 reload outcome handling
 
 - **Changes** - [935e307](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/935e307) completes the three-commit tool persistence proposal. Report disk failure separately from a saved file with unconfirmed controller reload. Require RCS_DONE per [LinuxCNC wait_complete](https://linuxcnc.org/docs/2.9/html/config/python-interface.html). No automatic retry or rollback.
