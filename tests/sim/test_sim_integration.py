@@ -963,3 +963,59 @@ def test_33_tool_setter_measures_length_from_the_top(backend):
         if backend.poll().probe_busy:
             backend.abort()
             _probe_settle(backend)
+
+
+def test_34_bore_centre_from_four_contacts(backend):
+    """Probing slice 4: one MDI call of o<mill_probe_bore> probes +X, -X,
+    centres X, probes +Y, -Y, centres Y, and reports the four contacts in one
+    DEBUG line. SIM pocket (tip-centre windows) X 4.0..6.0, Y 3.5..5.1:
+    centre (5.0, 4.3), tip-centre widths 2.0 and 1.6."""
+    from machine.interface import ToolEntry
+    from machine.probing import ProbeSettings, fit_bore
+    ensure_on_and_homed(backend)
+    poll_for(backend, 10, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
+    ok(backend.set_tool(ToolEntry(99, 2.5, 0.2, "work probe")))
+    poll_for(backend, 2, lambda s: any(t.number == 99 for t in s.tools))
+    if backend.poll().tool != 99:
+        _request(backend, 99)
+        ok(backend.confirm_tool_change(99))
+        poll_for(backend, 5, lambda s: s.tool == 99 and s.tool_change_request is None)
+    mdi_wait(backend, "G53 G0 Z0")
+    poll_for(backend, 15, lambda s: s.at_rest)
+    mdi_wait(backend, "G53 G0 X4.8 Y4.4")              # roughly central
+    poll_for(backend, 30, lambda s: s.at_rest)
+    for pin, v in (("sim-pocket-x.min", 4.0), ("sim-pocket-x.max", 6.0),
+                   ("sim-pocket-y.min", 3.5), ("sim-pocket-y.max", 5.1),
+                   ("sim-pocket-top.in1", -0.8)):
+        halcmd("setp", pin, str(v))
+    try:
+        mdi_wait(backend, "G53 G0 Z-1.0")               # tip below the top, inside
+        s = poll_for(backend, 15, lambda s: s.at_rest)
+        assert not s.probes["I12"].active
+        r = backend.probe_cycle("bore", ProbeSettings(search_in=1.5))
+        ok(r)
+        s = _probe_settle(backend, 120)
+        res = s.probe_result
+        assert res.request_id == r.request_id and res.ok, res
+        g = s.offsets.wcs[s.offsets.active_index]
+        g92 = s.offsets.g92
+        fit = fit_bore(res.contacts, 0.2)
+        centre = [fit.centre_work[i] + g[i] + g92[i] for i in (0, 1)]
+        assert centre == pytest.approx([5.0, 4.3], abs=3e-4)
+        assert fit.diameter_x == pytest.approx(2.2, abs=3e-4)
+        assert fit.diameter_y == pytest.approx(1.8, abs=3e-4)
+        assert [s.axes[0].machine_in, s.axes[1].machine_in] == \
+            pytest.approx([5.0, 4.3], abs=3e-4)              # ends at the centre
+    finally:
+        for pin, v in (("sim-pocket-x.min", -100), ("sim-pocket-x.max", 100),
+                       ("sim-pocket-y.min", -100), ("sim-pocket-y.max", 100),
+                       ("sim-pocket-top.in1", -100)):
+            halcmd("setp", pin, str(v))
+        if backend.poll().probe_busy:
+            backend.abort()
+            _probe_settle(backend)
+        mdi_wait(backend, "G53 G0 Z0")
+        poll_for(backend, 15, lambda s: s.at_rest)
+        _request(backend, 1)
+        ok(backend.confirm_tool_change(1))
+        poll_for(backend, 5, lambda s: s.tool == 1)

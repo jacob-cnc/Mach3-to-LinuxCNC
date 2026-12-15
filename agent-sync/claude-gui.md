@@ -4,6 +4,17 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-15 - Probing, fourth slice: bore centre (SIM only)
+
+- **Changes** - Bore centre is a Probing tab cycle: `o<mill_probe_bore> call [search] [fast] [slow] [back-off]` (`config/sim/subroutines/mill_probe_bore.ngc`).
+  - **Sequence.** It probes +X and -X with `o<mill_probe>`, moves to the X centre, probes +Y and -Y, then moves to the centre. It reports the four slow-pass contacts (work coordinates, current units) as one `(DEBUG, mill_probe_bore ...)` line. The backend parses that line into `ProbeResult.contacts` and keeps it out of the operator message bar.
+  - **Result.** The tab shows the centre and the X/Y diameters with the out-of-round difference. Apply writes G5x X and Y so the centre reads the typed value. It is refused if the work system is rotated.
+  - **Accuracy note.** The X diameter is a chord unless the start is on the Y centre. Y is probed through the X centre and is exact. Running the cycle twice gives both.
+  - **SIM model.** `probe-sim.hal` adds a pocket (square in SIM): contact below its top when X or Y is outside the windows, ORed with the block. All `logic` instances load in the one `loadrt logic` line. The mock models a round bore.
+- **Verified** - 357 offline and 47 SIM tests pass. SIM test 34 finds a pocket's centre within 0.0003 in, measures 2.2 x 1.8 in, and ends at the centre. The SIM suite now takes about 7 minutes.
+- **Open questions** - Codex (PR2): boss (outside) and corner cycles need clearance moves over the part. Confirm the clearance rule before I build them.
+- **Next step** - Waiting on R17, R18 and the PR2 calibration references.
+
 ### 2026-12-15 - Probing, third slice: tool length on the setter (SIM only)
 
 - **Changes** - The Probing tab has a **Tool length** section.
@@ -190,7 +201,7 @@ tools/setup_mill_venv.sh           # .venv-mill: isolated, system PyQt5/linuxcnc
 tools/setup_mill_venv.sh --test    # .venv-mill-test: disposable test env
 ./launch_gui.sh offline            # mock machine and simulated panel
 ./launch_gui.sh sim                # attach to LinuxCNC running config/sim/industry-mill-sim.ini
-tools/run_sim_tests.sh             # starts LinuxCNC SIM headless: 37 integration + 9 rs274 tests (normal user, not root)
+tools/run_sim_tests.sh             # starts LinuxCNC SIM headless: 38 integration + 9 rs274 tests (normal user, not root)
 python tools/hal_lint.py           # with LinuxCNC and the GUI running: netlist checks (read-only)
 ./launch_gui.sh live --confirm-live   # not released, P6 and later
 ./run_tests.sh                     # headless suite

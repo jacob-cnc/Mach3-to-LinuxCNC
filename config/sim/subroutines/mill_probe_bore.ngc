@@ -1,0 +1,30 @@
+(Mill GUI bore centre cycle. SIM profile.)
+(Called as one MDI line by the GUI:)
+(  o<mill_probe_bore> call [search] [fast] [slow] [backoff])
+(Start near the centre with the tip below the top of the bore. Probes +X and -X,)
+(moves to the X centre, probes +Y and -Y, moves to the centre and reports the four)
+(slow-pass contacts in WORK coordinates and current units as one DEBUG line that)
+(the GUI reads. Each contact uses o<mill_probe>, so a miss aborts with its message.)
+o<mill_probe_bore> sub
+  M70
+  G90
+  #<x0> = #5420
+  #<y0> = #5421
+  o<mill_probe> call [0] [1] [#1] [#2] [#3] [#4] [#4]
+  #<xp> = #5061
+  G0 X#<x0>
+  o<mill_probe> call [0] [-1] [#1] [#2] [#3] [#4] [#4]
+  #<xm> = #5061
+  #<cx> = [[#<xp> + #<xm>] / 2]
+  G0 X#<cx>
+  o<mill_probe> call [1] [1] [#1] [#2] [#3] [#4] [#4]
+  #<yp> = #5062
+  G0 Y#<y0>
+  o<mill_probe> call [1] [-1] [#1] [#2] [#3] [#4] [#4]
+  #<ym> = #5062
+  #<cy> = [[#<yp> + #<ym>] / 2]
+  G0 Y#<cy>
+  (DEBUG, mill_probe_bore #<xp> #<xm> #<yp> #<ym>)
+  M72
+o<mill_probe_bore> endsub
+M2

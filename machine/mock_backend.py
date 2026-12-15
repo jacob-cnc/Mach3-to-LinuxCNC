@@ -129,6 +129,9 @@ class MockBackend(MachineBackend):
         # Or a block: (xmin, xmax, ymin, ymax, ztop) in machine inches for the
         # probe TIP CENTRE (the part grown by the tip radius). Contact inside it.
         self.sim_block: Optional[tuple] = None
+        # Or a bore: (cx, cy, r) machine inches, r for the tip CENTRE (bore radius
+        # minus tip radius). Contact outside the circle.
+        self.sim_bore: Optional[tuple] = None
         self._probe_run: Optional[dict] = None
         self._probe_result = None
         # spindle / coolant / tool
@@ -745,6 +748,10 @@ class MockBackend(MachineBackend):
         if not self._probes["I12"].present:
             return False
         x, y, z = (a.pos for a in self._axes[:3])
+        if self.sim_bore is not None:
+            cx, cy, r = self.sim_bore
+            if (x - cx) ** 2 + (y - cy) ** 2 >= r * r - 1e-12:
+                return True
         if self.sim_block is not None:
             x0, x1, y0, y1, top = self.sim_block
             if x0 - 1e-12 <= x <= x1 + 1e-12 and y0 - 1e-12 <= y <= y1 + 1e-12 \
@@ -754,6 +761,11 @@ class MockBackend(MachineBackend):
 
     def _contact_point(self, axis: int, direction: int) -> Optional[float]:
         """Where on ``axis`` the tip first touches, moving in ``direction``."""
+        if self.sim_bore is not None and axis < 2:
+            cx, cy, r = self.sim_bore
+            other = self._axes[1 - axis].pos - (cy if axis == 0 else cx)
+            half = math.sqrt(max(0.0, r * r - other * other))
+            return (cx if axis == 0 else cy) + direction * half
         if self.sim_block is not None:
             x0, x1, y0, y1, top = self.sim_block
             return ((x0, x1), (y0, y1), (top, top))[axis][0 if direction > 0 else 1]
@@ -767,7 +779,7 @@ class MockBackend(MachineBackend):
 
     def probe_cycle(self, kind: str, settings=None) -> CommandResult:
         from dataclasses import replace as _replace
-        from machine.probing import Cycle, ProbeSettings, cycle_for, probe_block_reason
+        from machine.probing import BORE, Cycle, ProbeSettings, cycle_for, probe_block_reason
         settings = settings or ProbeSettings()
         live = self._live()
         cfg = self.probe_config()
@@ -777,7 +789,18 @@ class MockBackend(MachineBackend):
         def act():
             run = {"settings": settings, "phase": "search", "trip": None, "id": "",
                    "device": "I12", "pre": [], "post_z": None}
-            if kind == "tool":
+            if kind == BORE:
+                x0, y0 = self._axes[0].pos, self._axes[1].pos
+                run.update(cycle=cycle_for("x_plus"), phase="bore_move", bore={
+                    "contacts": {}, "steps": [
+                        ("probe", "x_plus"), ("move", 0, lambda c: x0),
+                        ("probe", "x_minus"),
+                        ("move", 0, lambda c: (c["x_plus"] + c["x_minus"]) / 2),
+                        ("probe", "y_plus"), ("move", 1, lambda c: y0),
+                        ("probe", "y_minus"),
+                        ("move", 1, lambda c: (c["y_plus"] + c["y_minus"]) / 2)]},
+                    settings=_replace(settings, retract_in=settings.latch_in))
+            elif kind == "tool":
                 # Like o<mill_probe_tool>: top of Z, over the setter, search down.
                 run.update(cycle=Cycle("tool", "Tool length", 2, -1), device="I13",
                            settings=_replace(settings, search_in=cfg.setter_search_in),
@@ -823,6 +846,10 @@ class MockBackend(MachineBackend):
         ax = self._axes[c.axis]
         phase = run["phase"]
         tool = run["device"] == "I13"
+        if phase == "bore_move":
+            if not any(a.moving for a in self._axes):
+                self._bore_next()
+            return
         if phase == "pre":
             if any(a.moving for a in self._axes):
                 return
@@ -860,9 +887,38 @@ class MockBackend(MachineBackend):
             else:
                 self._probe_finish(True, "")
 
-    def _probe_finish(self, ok: bool, error: str) -> None:
+    def _bore_next(self) -> None:
+        from machine.probing import cycle_for
+        run = self._probe_run
+        b = run["bore"]
+        if not b["steps"]:
+            self._probe_finish(True, "", bore_done=True)
+            return
+        step = b["steps"].pop(0)
+        if step[0] == "probe":
+            run["cycle"] = cycle_for(step[1])
+            self._probe_begin_search()
+        else:
+            _, axis, target = step
+            self._axes[axis].target = self._axes[axis].clamp(target(b["contacts"]))
+            run["phase"] = "bore_move"
+
+    def _probe_finish(self, ok: bool, error: str, bore_done: bool = False) -> None:
         from machine.interface import ProbeResult
-        run, self._probe_run = self._probe_run, None
+        run = self._probe_run
+        if run.get("bore") is not None and ok and not bore_done:
+            run["bore"]["contacts"][run["cycle"].key] = run["trip"]
+            run["phase"] = "bore_move"             # the next step once at rest
+            return
+        self._probe_run = None
+        if bore_done:
+            c = run["bore"]["contacts"]
+            o = self._offset
+            contacts = (c["x_plus"] - o[0], c["x_minus"] - o[0],
+                        c["y_plus"] - o[1], c["y_minus"] - o[1])
+            pos = tuple(a.pos for a in self._axes[:3])
+            self._probe_result = ProbeResult(run["id"], True, pos, "", contacts)
+            return
         pos = [a.pos for a in self._axes[:3]]
         if ok:
             pos[run["cycle"].axis] = run["trip"]

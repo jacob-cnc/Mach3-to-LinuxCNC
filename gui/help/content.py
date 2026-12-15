@@ -134,6 +134,10 @@ radius from the tool table diameter (not yet calibrated).</li>
 <li>Check the <b>Result</b>: the measured contact is shown apart from the proposed work
 offset and the change. Press <b>Apply</b> to write it to the active system.</li>
 </ol>
+<p><b>Bore centre</b>: start near the centre with the tip below the top of the bore. The
+cycle probes both X walls, moves to the X centre, probes both Y walls and stops at the
+centre. The X diameter is only exact if you started on the Y centre: run it twice when
+the diameter matters. Apply sets both X and Y.</p>
 <p>No contact within the search distance stops with a message and changes nothing. If
 the tool, its length, the active system or G92 changes after measuring, Apply is refused:
 probe again.</p>

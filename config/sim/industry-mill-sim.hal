@@ -30,8 +30,9 @@ net tool-change-number iocontrol.0.tool-prep-number
 # tests open it with:  halcmd sets estop-ok 0
 # The enable is estop-ok AND iocontrol's user-enable-out, so a software
 # E-stop latches (task goes to ESTOP) and needs a reset, as on a real chain.
-# sim-block (3-input AND) is the probe-sim.hal part model; logic loads once.
-loadrt logic names=estop-chain,sim-block personality=0x102,0x103
+# sim-block, sim-pocket-nand, sim-pocket and sim-work-any are the probe-sim.hal
+# part models; the logic module can be loaded only once.
+loadrt logic names=estop-chain,sim-block,sim-pocket-nand,sim-pocket,sim-work-any personality=0x102,0x103,0x802,0x102,0x202
 addf estop-chain servo-thread
 net estop-ok => estop-chain.in-00
 net estop-user-enable iocontrol.0.user-enable-out => estop-chain.in-01

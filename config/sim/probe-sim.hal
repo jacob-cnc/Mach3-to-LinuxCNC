@@ -3,37 +3,60 @@
 # signals; here comparators do, from the commanded joint positions (machine
 # inches, spindle gauge line / probe tip centre).
 #
-# Work probe: a rectangular block for the probe TIP CENTRE, i.e. the part
-# grown by the tip radius. Contact when X and Y are inside the windows and Z
-# is below the top:
-#   halcmd setp sim-block-x.min <x0>   sim-block-x.max <x1>
-#   halcmd setp sim-block-y.min <y0>   sim-block-y.max <y1>
-#   halcmd setp sim-work-surface.in1 <ztop>
-# By default the windows span all travel and the top is -100 (no contact), so
-# setting only the top models a flat surface everywhere.
+# Work probe, two shapes for the probe TIP CENTRE (the part grown, or the
+# pocket shrunk, by the tip radius). Either one reads contact (OR):
+#   Block: contact when X and Y are inside the windows and Z is below the top.
+#     halcmd setp sim-block-x.min <x0>   sim-block-x.max <x1>
+#     halcmd setp sim-block-y.min <y0>   sim-block-y.max <y1>
+#     halcmd setp sim-work-surface.in1 <ztop>
+#     The windows default to all travel, so setting only the top models a
+#     flat surface everywhere.
+#   Pocket (a bore, square in SIM): contact when Z is below its top and X or Y
+#   is outside the windows.
+#     halcmd setp sim-pocket-x.min <x0>  sim-pocket-x.max <x1>  (same for y)
+#     halcmd setp sim-pocket-top.in1 <ztop>
+# The tops default to -100: no contact.
 # Tool setter: contact once Z is below its trip height:
 #   halcmd setp sim-tool-setter.in1 <z>
-loadrt comp names=sim-work-surface,sim-tool-setter
-loadrt wcomp names=sim-block-x,sim-block-y
-# sim-block (logic, 3-input AND) is loaded with estop-chain in industry-mill-sim.hal.
+# The logic instances are loaded in industry-mill-sim.hal (one loadrt logic).
+loadrt comp names=sim-work-surface,sim-tool-setter,sim-pocket-top
+loadrt wcomp names=sim-block-x,sim-block-y,sim-pocket-x,sim-pocket-y
 addf sim-block-x servo-thread
 addf sim-block-y servo-thread
+addf sim-pocket-x servo-thread
+addf sim-pocket-y servo-thread
 addf sim-work-surface servo-thread
+addf sim-pocket-top servo-thread
 addf sim-block servo-thread
+addf sim-pocket-nand servo-thread
+addf sim-pocket servo-thread
+addf sim-work-any servo-thread
 addf sim-tool-setter servo-thread
 setp sim-block-x.min -100
 setp sim-block-x.max 100
 setp sim-block-y.min -100
 setp sim-block-y.max 100
+setp sim-pocket-x.min -100
+setp sim-pocket-x.max 100
+setp sim-pocket-y.min -100
+setp sim-pocket-y.max 100
 setp sim-work-surface.hyst 0.00001
+setp sim-pocket-top.hyst 0.00001
 setp sim-tool-setter.hyst 0.00001
 setp sim-work-surface.in1 -100
+setp sim-pocket-top.in1 -100
 setp sim-tool-setter.in1 -100
-net x-pos-cmd => sim-block-x.in
-net y-pos-cmd => sim-block-y.in
-net z-pos-cmd => sim-work-surface.in0 sim-tool-setter.in0
+net x-pos-cmd => sim-block-x.in sim-pocket-x.in
+net y-pos-cmd => sim-block-y.in sim-pocket-y.in
+net z-pos-cmd => sim-work-surface.in0 sim-pocket-top.in0 sim-tool-setter.in0
 net sim-block-in-x sim-block-x.out => sim-block.in-00
 net sim-block-in-y sim-block-y.out => sim-block.in-01
 net sim-block-below-top sim-work-surface.out => sim-block.in-02
-net probe-work <= sim-block.and
+net sim-pocket-in-x sim-pocket-x.out => sim-pocket-nand.in-00
+net sim-pocket-in-y sim-pocket-y.out => sim-pocket-nand.in-01
+net sim-pocket-outside sim-pocket-nand.nand => sim-pocket.in-00
+net sim-pocket-below-top sim-pocket-top.out => sim-pocket.in-01
+net sim-block-contact sim-block.and => sim-work-any.in-00
+net sim-pocket-contact sim-pocket.and => sim-work-any.in-01
+net probe-work <= sim-work-any.or
 net probe-tool <= sim-tool-setter.out

@@ -106,6 +106,7 @@ class ProbeResult:
     ok: bool                       # the slow pass touched
     machine_in: tuple = ()         # LinuxCNC probed position, machine inches
     error: str = ""
+    contacts: tuple = ()           # bore: +X, -X, +Y, -Y contacts, WORK inches
 
 
 @dataclass(frozen=True)

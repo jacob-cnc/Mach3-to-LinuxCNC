@@ -21,7 +21,8 @@ from gui.components.widgets import Chip, LengthEntry, Section, big_button, capti
 from gui.unit_state import UnitState
 from machine.interface import CommandResult, MachineBackend, MachineSnapshot, ToolEntry
 from machine.probing import (
-    CYCLES, TOOL_SETTER, WORK_PROBE, ProbeSettings, cycle_for, measured_tool_length,
+    BORE, CYCLES, TOOL_SETTER, WORK_PROBE, BoreFit, ProbeSettings, cycle_for, fit_bore,
+    measured_tool_length,
     probe_block_reason, proposed_work_offset, tip_diameter,
 )
 
@@ -55,6 +56,29 @@ class Measurement:
             return self.trip - self.g5x - self.g92 - self.tlo
         c = cycle_for(self.kind)
         return self.trip + c.direction * self.tip_d / 2 - self.g5x - self.g92
+
+
+@dataclass(frozen=True)
+class BoreMeasurement:
+    request_id: str
+    fit: BoreFit
+    tool: int
+    tlo: float
+    tip_d: float
+    wcs: str
+    g5x: tuple                  # active system's (X, Y) offset when measured
+    g92: tuple                  # (X, Y)
+    kind: str = BORE
+
+    def same_setup(self, s: MachineSnapshot, tip_d: float) -> bool:
+        return (s.tool, round(s.offsets.tool_length_in, 9), round(tip_d, 9), s.active_wcs,
+                round(s.offsets.g92[0], 9), round(s.offsets.g92[1], 9)) == (
+            self.tool, round(self.tlo, 9), round(self.tip_d, 9), self.wcs,
+            round(self.g92[0], 9), round(self.g92[1], 9))
+
+    def proposed(self, value_in: float) -> tuple:
+        """G5x X, Y that make the centre read ``value_in`` on both axes."""
+        return tuple(self.fit.centre_work[i] + self.g5x[i] - value_in for i in (0, 1))
 
 
 class ProbingTab(QWidget):
@@ -259,6 +283,7 @@ class ProbingTab(QWidget):
         self.cmb_cycle = QComboBox()
         for c in CYCLES.values():
             self.cmb_cycle.addItem(c.label, c.key)
+        self.cmb_cycle.addItem("Bore centre (inside: +/-X, then +/-Y)", BORE)
         self.cmb_cycle.currentIndexChanged.connect(lambda _i: self._on_cycle_changed())
         row0.addWidget(self.cmb_cycle, 1)
         sec.body.addLayout(row0)
@@ -333,10 +358,14 @@ class ProbingTab(QWidget):
         self.cmb_cycle.setCurrentIndex(self.cmb_cycle.findData(kind))
 
     def _on_cycle_changed(self) -> None:
-        c = cycle_for(self.kind)
-        feature = "surface" if c.axis == 2 else f"{c.letter} edge"
-        self.lbl_should.setText(f"Touched {feature} should read")
-        self.btn_probe.setText(f"Probe {feature}")
+        if self.kind == BORE:
+            self.lbl_should.setText("Bore centre should read (X and Y)")
+            self.btn_probe.setText("Probe bore")
+        else:
+            c = cycle_for(self.kind)
+            feature = "surface" if c.axis == 2 else f"{c.letter} edge"
+            self.lbl_should.setText(f"Touched {feature} should read")
+            self.btn_probe.setText(f"Probe {feature}")
         self._render_result()
 
     def block_reason(self, s: Optional[MachineSnapshot]) -> str:
@@ -357,10 +386,13 @@ class ProbingTab(QWidget):
             self.chip_result.set("Probing...", "info")
         return r
 
-    def proposed(self) -> Optional[float]:
+    def proposed(self):
+        """The proposed G5x value (a tuple of X, Y for a bore)."""
         m = self.measurement
         if m is None:
             return None
+        if isinstance(m, BoreMeasurement):
+            return m.proposed(self.surface.value_in())
         return proposed_work_offset(m.kind, m.trip, m.tlo, m.g92, self.surface.value_in(),
                                     m.tip_d)
 
@@ -387,10 +419,16 @@ class ProbingTab(QWidget):
             return None
         z = self.proposed()
         m = self.measurement
-        r = self._send(self.backend.set_work_offset(m.wcs, {m.axis: z}))
+        if isinstance(m, BoreMeasurement):
+            values = {0: z[0], 1: z[1]}
+            text = (f"Applied: {m.wcs} X = {self.units.length(z[0])}, "
+                    f"Y = {self.units.length(z[1])} (machine)")
+        else:
+            values = {m.axis: z}
+            text = f"Applied: {m.wcs} {'XYZ'[m.axis]} = {self.units.length(z)} (machine)"
+        r = self._send(self.backend.set_work_offset(m.wcs, values))
         if r.ok:
-            self.chip_result.set(f"Applied: {m.wcs} {'XYZ'[m.axis]} = "
-                                 f"{self.units.length(z)} (machine)", "ok")
+            self.chip_result.set(text, "ok")
             self.measurement = None
         return r
 
@@ -414,7 +452,14 @@ class ProbingTab(QWidget):
                 and not s.probe_busy:
             self._request = ""
             c = cycle_for(self._started_kind)
-            if res.ok and len(res.machine_in) == 3 and c is not None:
+            o = s.offsets
+            if self._started_kind == BORE and res.ok and len(res.contacts) == 4:
+                d = self._tip_d(s)
+                self.measurement = BoreMeasurement(
+                    res.request_id, fit_bore(res.contacts, d), s.tool, o.tool_length_in, d,
+                    s.active_wcs, tuple(o.wcs[o.active_index][:2]), tuple(o.g92[:2]))
+                self.chip_result.set("Measured: check the values, then Apply", "info")
+            elif res.ok and len(res.machine_in) == 3 and c is not None:
                 o, a = s.offsets, c.axis
                 self.measurement = Measurement(
                     res.request_id, c.key, a, res.machine_in[a], s.tool, o.tool_length_in,
@@ -438,6 +483,9 @@ class ProbingTab(QWidget):
     def _render_result(self) -> None:
         m = self.measurement
         u = self.units
+        if (m.kind if m else self.kind) == BORE:
+            self._render_bore(m)
+            return
         c = cycle_for(m.kind if m else self.kind)
         L = c.letter
         feature = "Surface" if c.axis == 2 else f"{L} edge"
@@ -458,3 +506,23 @@ class ProbingTab(QWidget):
         self.lbl_current.setText(f"{m.wcs}  {u.length(m.g5x)}")
         self.lbl_proposed.setText(f"{m.wcs}  {u.length(z)}")
         self.lbl_change.setText(u.length(z - m.g5x))
+
+    def _render_bore(self, m: Optional[BoreMeasurement]) -> None:
+        u = self.units
+        for cap, text in zip(self.result_captions, (
+                "Measured centre (active system)", "Diameter X / Y  (out of round)",
+                "Work offset X / Y now", "Proposed work offset X / Y", "Change X / Y")):
+            cap.setText(text)
+        labels = (self.lbl_trip, self.lbl_now, self.lbl_current, self.lbl_proposed,
+                  self.lbl_change)
+        if m is None:
+            for lab in labels:
+                lab.setText("-")
+            return
+        f, p = m.fit, self.proposed()
+        self.lbl_trip.setText(f"X {u.length(f.centre_work[0])}  Y {u.length(f.centre_work[1])}")
+        self.lbl_now.setText(f"{u.length(f.diameter_x)} / {u.length(f.diameter_y)}  "
+                             f"({u.length(f.roundness, sign=False)})")
+        self.lbl_current.setText(f"{m.wcs}  {u.length(m.g5x[0])} / {u.length(m.g5x[1])}")
+        self.lbl_proposed.setText(f"{m.wcs}  {u.length(p[0])} / {u.length(p[1])}")
+        self.lbl_change.setText(f"{u.length(p[0] - m.g5x[0])} / {u.length(p[1] - m.g5x[1])}")

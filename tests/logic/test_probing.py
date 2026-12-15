@@ -183,3 +183,34 @@ def test_subroutines_have_no_nested_comments():
                     depth += ch == "("
                     assert depth <= 1, f"{f}:{n} nested comment"
                     depth -= ch == ")"
+
+
+# ------------------------------------------------------------------ bore
+def test_bore_message_parse_and_fit():
+    from machine.probing import fit_bore, parse_bore_message
+    msg = "mill_probe_bore 6.100000 3.900000 5.000000 3.600000"
+    c = parse_bore_message(msg, "G20")
+    assert c == pytest.approx((6.1, 3.9, 5.0, 3.6))
+    assert parse_bore_message("mill_probe_bore 152.4 101.6 0 0", "G21") == \
+        pytest.approx((6.0, 4.0, 0.0, 0.0))
+    assert parse_bore_message("mill_probe_bore 1 2 x 4", "G20") is None
+    assert parse_bore_message("Probe: no contact", "G20") is None
+    f = fit_bore(c, 0.2)
+    assert f.centre_work == pytest.approx((5.0, 4.3))
+    assert (f.diameter_x, f.diameter_y) == pytest.approx((2.4, 1.6))
+    assert f.roundness == pytest.approx(0.8)
+
+
+def test_bore_needs_room_in_all_four_directions_and_no_rotation():
+    s = snap(tools=(ToolEntry(99, 2.5, 0.2),))
+    assert why(s, kind="bore") == ""
+    near_x = replace(s, axes=(AxisState(15.0, homed=True),) + s.axes[1:])
+    assert "leave X travel" in why(near_x, kind="bore")
+    rotated = replace(s, offsets=OffsetTable(tool_length_in=2.5, rotation_deg=15.0))
+    assert "rotated" in why(rotated, kind="bore")
+
+
+def test_bore_call_line():
+    from machine.probing import bore_call_line
+    assert bore_call_line(ProbeSettings(1.5, 10.0, 1.0, 0.05, 0.1), "G20") == \
+        "o<mill_probe_bore> call [1.5000] [10.0000] [1.0000] [0.0500]"

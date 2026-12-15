@@ -246,3 +246,40 @@ def test_tool_change_after_measuring_refuses_apply(win, clock):
     step(win, clock, 0.05)
     assert "no longer in the spindle" in p.apply_tool_block_reason(b.snapshot)
     assert p.apply_tool() is None
+
+
+def test_bore_centre_measures_and_applies_both_axes(win, clock):
+    """Mock bore: tip-centre circle at machine (5.0, 4.3), r 0.9 (bore D 2.0 with
+    a 0.2 tip). Start off-centre; the centre and diameter come out exact."""
+    p = ready_probe(win, clock, z=-0.5)
+    b = win.backend
+    assert b.set_tool(ToolEntry(99, PROBE_LEN, 0.2, "work probe")).ok
+    b.sim_surface_z = None
+    assert b.mdi("G53 G0 X4.8 Y4.5").ok
+    settle(win, clock)
+    b.sim_bore = (5.0, 4.3, 0.9)
+    step(win, clock, 0.05)
+    p.set_cycle("bore")
+    p.entries["search_in"].set_value_in(1.5)       # reaches the far wall from off-centre
+    assert p.btn_probe.text() == "Probe bore" and p.btn_probe.isEnabled(), \
+        p.chip_ready.text()
+    assert p.start_probe().ok
+    run_cycle(win, clock, limit=200.0)
+    m = p.measurement
+    assert m is not None, p.chip_result.text()
+    s = b.snapshot
+    g = s.offsets.wcs[0]
+    assert m.fit.centre_work[0] + g[0] == pytest.approx(5.0, abs=1e-9)
+    assert m.fit.centre_work[1] + g[1] == pytest.approx(4.3, abs=1e-9)
+    # X is probed first, 0.2 in off the Y centre: its "diameter" is a chord
+    # (2*sqrt(0.9^2 - 0.2^2) + 0.2). Y is probed through the X centre: exact.
+    assert m.fit.diameter_x == pytest.approx(2 * (0.81 - 0.04) ** 0.5 + 0.2, abs=1e-9)
+    assert m.fit.diameter_y == pytest.approx(2.0, abs=1e-9)
+    assert (s.axes[0].machine_in, s.axes[1].machine_in) == \
+        (pytest.approx(5.0), pytest.approx(4.3))                # ends at the centre
+    assert "Diameter" in p.result_captions[1].text()
+    assert p.apply().ok
+    step(win, clock, 0.1)
+    w = b.snapshot.offsets.wcs[0]
+    assert (w[0], w[1]) == (pytest.approx(5.0), pytest.approx(4.3))
+    assert b.snapshot.axes[0].work_in == pytest.approx(0.0, abs=1e-9)

@@ -154,6 +154,8 @@ def probe_block_reason(s: MachineSnapshot, mode: OperatingMode, cfg: ProbeConfig
     for X, Y, Z in machine inches, if known."""
     if kind == "tool":
         return tool_block_reason(s, mode, cfg, settings, limits)
+    if kind == BORE:
+        return bore_block_reason(s, mode, cfg, settings, limits)
     c = cycle_for(kind)
     if c is None:
         return f"unknown probe cycle {kind!r}"
@@ -300,3 +302,59 @@ def tool_call_line(cfg: ProbeConfig, settings: ProbeSettings, program_units: str
 def measured_tool_length(trip_machine_z: float, cfg: ProbeConfig) -> float:
     """Gauge line at trip minus the zero-length trip height."""
     return trip_machine_z - cfg.setter_zero_z
+
+
+# ---------------------------------------------------------------- bore centre
+BORE = "bore"
+BORE_SUBROUTINE = "mill_probe_bore"
+BORE_TAG = "mill_probe_bore"
+
+
+def bore_block_reason(s: MachineSnapshot, mode: OperatingMode, cfg: ProbeConfig,
+                      settings: ProbeSettings, limits: Optional[tuple] = None) -> str:
+    """Like an edge in each of +X, -X, +Y, -Y from the start point."""
+    for kind in ("x_plus", "x_minus", "y_plus", "y_minus"):
+        why = probe_block_reason(s, mode, cfg, settings, limits, kind)
+        if why:
+            return why
+    if abs(s.offsets.rotation_deg) > 1e-9:
+        return "the work system is rotated (G10 R): bore centring assumes no rotation"
+    return ""
+
+
+def bore_call_line(settings: ProbeSettings, program_units: str) -> str:
+    k = 25.4 if program_units == "G21" else 1.0
+    vals = (settings.search_in, settings.fast_in_min, settings.slow_in_min, settings.latch_in)
+    return f"o<{BORE_SUBROUTINE}> call " + " ".join(f"[{v * k:.4f}]" for v in vals)
+
+
+def parse_bore_message(text: str, program_units: str) -> Optional[tuple]:
+    """The four contacts from the subroutine's DEBUG line, in inches."""
+    if BORE_TAG not in text:
+        return None
+    try:
+        vals = [float(v) for v in text.split(BORE_TAG, 1)[1].split()[:4]]
+    except ValueError:
+        return None
+    if len(vals) != 4 or not all(math.isfinite(v) for v in vals):
+        return None
+    k = 1 / 25.4 if program_units == "G21" else 1.0
+    return tuple(v * k for v in vals)
+
+
+@dataclass(frozen=True)
+class BoreFit:
+    centre_work: tuple          # (x, y) in the active system when measured
+    diameter_x: float
+    diameter_y: float
+
+    @property
+    def roundness(self) -> float:
+        return abs(self.diameter_x - self.diameter_y)
+
+
+def fit_bore(contacts: tuple, tip_diameter_in: float) -> BoreFit:
+    """Centre and diameters from tip-centre contacts (+X, -X, +Y, -Y)."""
+    xp, xm, yp, ym = contacts
+    return BoreFit(((xp + xm) / 2, (yp + ym) / 2), xp - xm + tip_diameter_in,
+                   yp - ym + tip_diameter_in)
