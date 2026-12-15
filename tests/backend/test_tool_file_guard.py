@@ -1,5 +1,6 @@
 """Exercise the save boundary with a fake controller and disposable files."""
 import os
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
@@ -102,3 +103,18 @@ def test_disk_error_does_not_request_reload(table, monkeypatch):
     assert not result.ok and "not saved" in result.reason
     assert path.read_bytes() == before
     assert not calls
+
+
+@pytest.mark.parametrize("state", [{"tool_change_request": 1}, {"probe_busy": True}])
+def test_setup_locks_tool_file(table, state):
+    backend, path, calls = table
+    original = path.read_bytes()
+    idle = backend.snapshot
+    backend._snap = replace(idle, **state)
+    assert not backend.set_tool(ToolEntry(1, 2, 0.25)).ok
+    assert not backend.delete_tool(1).ok
+    assert path.read_bytes() == original
+    assert not calls
+    backend._snap = idle
+    assert backend.set_tool(ToolEntry(1, 2, 0.25)).ok
+    assert calls == ["reload"]
