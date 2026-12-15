@@ -232,7 +232,11 @@ class MainWindow(QMainWindow):
             self.manual.set_start_gate_text(
                 "Start counter changed unexpectedly. Check panel before a new press.", "error")
             return
-        why = (validate_start(s, self.run.resume_editor_status(s) or self.edit.editor_status())
+        # Consume the request counter above even when the modal review blocks
+        # dispatch. Closing the dialog must not replay this Start.
+        why = (("resume review open: close it and press Start again"
+                if self.run.reviewing_resume else "")
+               or validate_start(s, self.run.resume_editor_status(s) or self.edit.editor_status())
                or self.gate.start_block_reason(s))
         if why:
             self.manual.set_start_gate_text(f"Start refused: {why}", "error")

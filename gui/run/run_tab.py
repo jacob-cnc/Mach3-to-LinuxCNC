@@ -387,6 +387,11 @@ class RunTab(QWidget):
             self.message.emit(f"Check: {why}", "error")
         return why
 
+    @property
+    def reviewing_resume(self) -> bool:
+        # False marks a revoked confirmation that is still on screen.
+        return self._confirm_key is not None
+
     def resume_editor_status(self, s: MachineSnapshot) -> Optional[EditorStatus]:
         """Start-gate status for an armed resume file, else None."""
         if self.resume is not None and s.program_file == self.resume[1]:
