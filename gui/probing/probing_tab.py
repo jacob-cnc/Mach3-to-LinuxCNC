@@ -20,7 +20,7 @@ from PyQt5.QtWidgets import QComboBox, QGridLayout, QHBoxLayout, QVBoxLayout, QW
 from gui.components.widgets import Chip, LengthEntry, Section, big_button, caption, value_label
 from gui.unit_state import UnitState
 from machine.interface import (
-    CommandResult, MachineBackend, MachineSnapshot, OperatingMode, ToolEntry,
+    CommandResult, MachineBackend, MachineSnapshot, OperatingMode, ToolEntry, link_block_reason,
 )
 from machine.probing import (
     BORE, BOSS, CORNER, CORNERS, CYCLES, OUTSIDE_KINDS, TOOL_SETTER, WORK_PROBE, BoreFit,
@@ -594,7 +594,11 @@ class ProbingTab(QWidget):
         self._snap = s
         self._expire_obstruction(s)
         cfg = self.backend.probe_config()
+        unavailable = link_block_reason(s)
         for sid, chip in self.device_chips.items():
+            if unavailable:
+                chip.set("unavailable", "warn")
+                continue
             p = s.probes.get(sid)
             if p is None or not p.present:
                 chip.set("not installed", "idle")
