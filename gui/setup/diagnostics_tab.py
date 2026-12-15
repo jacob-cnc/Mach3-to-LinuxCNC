@@ -16,8 +16,8 @@ from PyQt5.QtWidgets import (
 )
 
 from gui.components.widgets import Section, caption
-from machine.interface import CommandResult, Freshness, MachineSnapshot
-from machine.signals import REGISTER_REVISION, SIGNALS
+from machine.interface import CommandResult, Freshness, MachineSnapshot, OperatingMode
+from machine.signals import REGISTER_REVISION, SIGNALS, Role
 
 
 def _fmt(v) -> str:
@@ -62,9 +62,9 @@ class DiagnosticsTab(QWidget):
         right = QVBoxLayout()
         right.addWidget(log, 1)
 
-        hal = Section("HAL: mill-gui pins (read-only)")
+        hal = Section("HAL: mill-gui pins (read-only, links recorded at attachment)")
         self.hal = QTableWidget(0, 5)
-        self.hal.setHorizontalHeaderLabels(["Pin", "Type", "Dir", "Signal", "Value"])
+        self.hal.setHorizontalHeaderLabels(["Pin", "Type", "Dir", "At attach", "Value"])
         self.hal.verticalHeader().setVisible(False)
         self.hal.setEditTriggers(QTableWidget.NoEditTriggers)
         self.hal.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
@@ -95,7 +95,9 @@ class DiagnosticsTab(QWidget):
             self.log.setItem(r, c, QTableWidgetItem(v))
         self.log.scrollToBottom()
 
-    def _update_hal(self, pins: tuple) -> None:
+    def _update_hal(self, pins: tuple, *, stale=False, connected=True,
+                    mode=OperatingMode.OFFLINE) -> None:
+        prefix = "Stale snapshot. " if stale else ""
         if self.hal.rowCount() != len(pins):
             self.hal.setRowCount(len(pins))
             for r in range(len(pins)):
@@ -104,17 +106,27 @@ class DiagnosticsTab(QWidget):
         unbound = 0
         for r, p in enumerate(pins):
             unbound += not p.bound
+            value = _fmt(p.value) if p.bound else "--"
+            if stale and value != "--":
+                value = f"stale: {value}"
             for c, v in enumerate((p.name, p.type.lower(), p.direction.lower(),
-                                   "linked" if p.bound else "NOT LINKED", _fmt(p.value))):
+                                   "linked" if p.bound else "NOT LINKED", value)):
                 if self.hal.item(r, c).text() != v:
                     self.hal.item(r, c).setText(v)
         if not pins:
-            self.hal_note.setText("No HAL in offline mode: the mock has no pins.")
+            if mode is OperatingMode.OFFLINE:
+                note = "No HAL in offline mode: the mock has no pins."
+            elif not connected:
+                note = "Disconnected. No HAL readings."
+            else:
+                note = "No HAL pins reported."
+            self.hal_note.setText(prefix + note)
         elif unbound:
-            self.hal_note.setText(f"{unbound} pin(s) have no HAL signal of the same name: "
-                                  "those inputs read as missing and never permit motion.")
+            self.hal_note.setText(prefix + f"{unbound} pin(s) have no matching HAL signal.")
+        elif any(pin.value is None for pin in pins):
+            self.hal_note.setText(prefix + "Pins linked. Some readings unavailable.")
         else:
-            self.hal_note.setText("Every pin is linked to the HAL signal of the same name.")
+            self.hal_note.setText(prefix + "Every pin is linked to the HAL signal of the same name.")
 
     def update_snapshot(self, s: MachineSnapshot) -> None:
         """Rebuild every row from this snapshot alone.
@@ -123,7 +135,9 @@ class DiagnosticsTab(QWidget):
         older reading. Disconnected: everything clears. Stale link: the last
         readings stay visible but each is labelled stale.
         """
-        self._update_hal(s.hal_pins if s.connected else ())
+        stale = s.connected and s.freshness is not Freshness.FRESH
+        self._update_hal(s.hal_pins if s.connected else (), stale=stale,
+                         connected=s.connected, mode=s.mode)
         for m in s.messages:
             self.add_controller_message(m)
         rows: dict = {}
@@ -144,9 +158,19 @@ class DiagnosticsTab(QWidget):
             rows["P06"] = ("", "--" if p.knob_detent is None else f"detent {p.knob_detent}")
             rows["I10"] = ("", "pressed" if p.start_pressed else "released")
             rows["I11"] = ("", "pressed" if p.pause_pressed else "released")
-        stale = s.connected and s.freshness is not Freshness.FRESH
+            if s.mode is not OperatingMode.OFFLINE:
+                # Backend defaults keep panel types stable. Zero and released
+                # are readings only when the corresponding input is available.
+                readable = {pin.name for pin in s.hal_pins
+                            if pin.bound and pin.value is not None}
+                for sig in SIGNALS:
+                    if (sig.role in (Role.PANEL_BUTTON, Role.PANEL_ANALOG)
+                            and sig.name not in readable):
+                        rows.pop(sig.id, None)
         for sid in self._row:
             commanded, measured = rows.get(sid, ("", "--"))
+            if stale and commanded and commanded != "--":
+                commanded = f"stale: {commanded}"
             if stale and measured != "--":
                 measured = f"stale: {measured}"
             self._set(sid, commanded, measured)

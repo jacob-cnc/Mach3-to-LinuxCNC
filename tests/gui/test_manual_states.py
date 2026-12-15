@@ -28,3 +28,13 @@ def test_manual_touch_state_matrix(mock, clock, qtbot):
     assert len(tab.touch_buttons) == 3
     assert all(b.isEnabled() and not b.toolTip() for b in tab.touch_buttons)
     assert len(mock.command_log) == initial
+
+
+def test_forward_only_manual_buttons(mock, qtbot):
+    from PyQt5.QtWidgets import QPushButton
+    from gui.help.gcode_reference import mock_simulates
+    assert not mock_simulates("M4")
+    tab = ManualTab(mock, UnitState())
+    qtbot.addWidget(tab)
+    labels = {button.text() for button in tab.findChildren(QPushButton)}
+    assert "FWD" in labels and "Stop" in labels and "REV" not in labels

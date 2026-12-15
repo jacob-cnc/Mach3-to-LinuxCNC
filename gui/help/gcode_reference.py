@@ -56,7 +56,7 @@ CODES: list[tuple[str, str, str, str]] = [
     ("M1", "Program", "Optional pause", "M1"),
     ("M2", "Program", "Program end", "M2"),
     ("M3", "Spindle", "Spindle forward at S rpm", "S12000 M3"),
-    ("M4", "Spindle", "Spindle reverse", "M4"),
+    ("M4", "Spindle", "Reverse unavailable on this mill", "Forward only"),
     ("M5", "Spindle", "Spindle stop", "M5"),
     ("M6", "Tool", "Manual tool change to T (prompt on screen)", "T3 M6 G43"),
     ("M7", "Coolant", "Mist request. Shown as a prompt only: pumps are manual", "M7"),
@@ -79,5 +79,5 @@ def mock_simulates(code: str) -> bool:
     if letter == "G":
         return value.is_integer() and int(value) in SUPPORTED_G
     if letter == "M":
-        return value.is_integer() and int(value) in SUPPORTED_M
+        return value.is_integer() and int(value) in SUPPORTED_M and value != 4
     return False

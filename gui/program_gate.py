@@ -34,7 +34,7 @@ from dataclasses import dataclass
 from typing import Callable, Optional
 
 from machine.cycle import ProgramState
-from machine.interface import CommandStatus, MachineBackend, MachineSnapshot, OperatingMode
+from machine.interface import CommandStatus, Freshness, MachineBackend, MachineSnapshot, OperatingMode
 from machine.program_check import ProgramCheck, check_program, live_params
 from machine.program_subset import SubsetResult, scan
 
@@ -86,14 +86,15 @@ def setup_revision(s: MachineSnapshot, ini) -> str:
     data = {
         "ini": [getattr(ini, "ini_path", ""), list(getattr(ini, "limits", ()) or ()),
                 getattr(ini, "linear_units", "")],
-        "tools": [(t.number, round(t.z_offset_in, 6), round(t.diameter_in, 6)) for t in s.tools],
+        "tools": [(t.number, t.z_offset_in, t.diameter_in) for t in s.tools],
+        "program_units": s.program_units,
         "spindle_tool": s.tool,
-        "tlo": round(o.tool_length_in, 6),
-        "wcs": [[round(v, 6) for v in row] for row in o.wcs],
+        "tlo": o.tool_length_in,
+        "wcs": o.wcs,
         "active": o.active_index,
-        "g92": [round(v, 6) for v in o.g92],
-        "rotation": round(o.rotation_deg, 6),
-        "pose": [round(a.machine_in, 4) for a in s.axes],
+        "g92": o.g92,
+        "rotation": o.rotation_deg,
+        "pose": [a.machine_in for a in s.axes],
         "homed": [a.homed for a in s.axes],
     }
     return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
@@ -155,6 +156,7 @@ class ProgramGate:
         self._pending = None            # (generation, Identity, future)
         self.passed: Optional[Identity] = None
         self.outcome: Optional[Outcome] = None
+        self._checked_files = None
         self._was_active = False
         self._pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="gate-check")
         self._snap: Optional[MachineSnapshot] = None
@@ -177,6 +179,7 @@ class ProgramGate:
                         setup_revision(s, self.backend.controller_files()), self.profile)
 
     def invalidate(self) -> None:
+        self._checked_files = None
         self.generation += 1
         self._pending = None
         self.passed = None
@@ -207,6 +210,8 @@ class ProgramGate:
             return "not attached to LinuxCNC"
         if self.loaded is None:
             return "load a program first"
+        if s is not None and s.freshness is not Freshness.FRESH:
+            return f"machine data {s.freshness.value}: wait for a fresh snapshot"
         if self.identity(s) is None:
             return "the controller has another program loaded"
         if s.program_state in ACTIVE:
@@ -215,12 +220,52 @@ class ProgramGate:
             return "axes moving: check when they have stopped"
         return ""
 
+    def _snapshot_problem(self, *, capture=False) -> str:
+        """Read the staged file at decision boundaries, never on each display tick."""
+        loaded = self.loaded
+        if loaded is None:
+            return "no loaded snapshot"
+        digest = hashlib.sha256()
+        try:
+            with open(loaded.path, "rb") as stream:
+                for block in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(block)
+        except OSError:
+            return "snapshot unreadable: reload and check again"
+        if digest.hexdigest() != loaded.digest:
+            return "snapshot changed: reload and check again"
+        # The standalone interpreter also reads these paths. The status
+        # snapshot cannot detect an external edit with an unchanged mtime.
+        ini = self.backend.controller_files()
+        files = []
+        for key in ("ini_path", "tool_table", "parameter_file"):
+            path = getattr(ini, key, "")
+            if not path or not os.path.isfile(path):
+                return f"missing interpreter input {key}: check again"
+            digest = hashlib.sha256()
+            try:
+                with open(path, "rb") as stream:
+                    for block in iter(lambda: stream.read(1024 * 1024), b""):
+                        digest.update(block)
+            except OSError:
+                return f"cannot read interpreter input {key}: check again"
+            files.append((path, digest.digest()))
+        if capture:
+            self._checked_files = tuple(files)
+        elif self._checked_files != tuple(files):
+            return "interpreter setup files changed: reconcile and check again"
+        return ""
+
     def begin_check(self, s: MachineSnapshot) -> str:
         """Start a check of the loaded snapshot; '' or the reason it cannot."""
         why = self.check_block_reason(s)
         if why:
             return why
         self.invalidate()                         # an older result never survives
+        why = self._snapshot_problem(capture=True)
+        if why:
+            self.outcome = Outcome(ProgramCheck(True, ok=False, error=why), None)
+            return why
         ident = self.identity(s)
         L = self.loaded
         ini = self.backend.controller_files()
@@ -257,7 +302,10 @@ class ProgramGate:
         # (Not while a program runs: its own motion changes the pose, and the
         # end of the run invalidates the pass anyway.)
         expected = self._pending[1] if self._pending else self.passed
-        if not active and expected is not None and self.identity(s) != expected:
+        unusable = s.freshness is not Freshness.FRESH or not s.at_rest
+        if expected is not None and (
+                (not active and (unusable or self.identity(s) != expected))
+                or (active and self._pending is not None)):
             reason = ("setup changed during the check: check again" if self._pending
                       else "setup or program changed since the Check: check again")
             self.invalidate()
@@ -281,6 +329,10 @@ class ProgramGate:
             outcome = Outcome(ProgramCheck(True, ok=False,
                                            error="setup changed during the check: check again"),
                               None)
+        if outcome.passed:
+            why = self._snapshot_problem()
+            if why:
+                outcome = Outcome(ProgramCheck(True, ok=False, error=why), None)
         self.outcome = outcome
         if outcome.passed:
             self.passed = ident
@@ -289,10 +341,24 @@ class ProgramGate:
 
     # ----------------------------------------------------------- start
     def start_block_reason(self, s: MachineSnapshot) -> str:
+        why = self._start_state_reason(s)
+        if why or not self.enforced:
+            return why
+        why = self._snapshot_problem()
+        if why:
+            self.invalidate()
+            self.outcome = Outcome(ProgramCheck(True, ok=False, error=why), None)
+        return why
+
+    def _start_state_reason(self, s: MachineSnapshot) -> str:
         if not self.enforced:
             return ""
         if self.backend.mode is OperatingMode.LIVE:
             return "LIVE program starts are not released (P4.7)"
+        if s.freshness is not Freshness.FRESH:
+            return f"machine data {s.freshness.value}"
+        if s.program_state not in ACTIVE and not s.at_rest:
+            return "axes moving"
         ident = self.identity(s)
         if ident is None:
             return "the loaded program was not loaded through the GUI: load it again"
@@ -314,7 +380,7 @@ class ProgramGate:
         tag = f"{self.loaded.name} (snapshot {self.loaded.digest[:8]}, load #{self.loaded.load})"
         if self._pending is not None:
             return f"Checking {tag}...", "info"
-        why = self.start_block_reason(s) if s is not None else "no data"
+        why = self._start_state_reason(s) if s is not None else "no data"
         if not why:
-            return f"Check passed for {tag}: Start allowed", "ok"
+            return f"Check passed for {tag}: bytes rechecked at Start", "ok"
         return f"{tag}: {why}", "warn" if self.outcome is None else "error"

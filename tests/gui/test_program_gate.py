@@ -43,6 +43,10 @@ class FakeChecker:
 @pytest.fixture
 def staged(tmp_path, monkeypatch):
     monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    for key in ("ini_path", "tool_table", "parameter_file"):
+        path = tmp_path / key
+        path.write_bytes(b"fixture")
+        monkeypatch.setattr(INI, key, str(path), raising=False)
     return tmp_path
 
 

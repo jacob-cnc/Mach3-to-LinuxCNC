@@ -17,6 +17,8 @@ top (widgets in editor_widgets.py). Mill rules added:
 from __future__ import annotations
 
 import os
+import tempfile
+from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from typing import Optional
 
@@ -36,7 +38,7 @@ from gui.unit_state import UnitState
 from machine.cycle import ProgramState
 from machine.gcode_sim import detect_initial_units, path_polyline, read_program
 from machine.interface import CommandResult, MachineBackend, MachineSnapshot
-from gui.program_gate import Outcome, ProgramGate
+from gui.program_gate import Outcome, ProgramGate, stage_dir
 from machine.program_check import ProgramCheck, check_program, find_rs274, live_params
 
 PLANES = {"XY": (0, 1), "XZ": (0, 2), "YZ": (1, 2)}
@@ -172,6 +174,7 @@ class EditTab(QWidget):
         self.units = units
         self.path: Optional[str] = None
         self._saved_text = ""
+        self._saved_bytes = None
         self._loaded_path = ""
         self._loaded_text: Optional[str] = None
         self._preview_text: Optional[str] = None
@@ -277,11 +280,13 @@ class EditTab(QWidget):
 
     def open_file(self, path: str) -> bool:
         try:
-            content = read_text_file(path)
+            data = Path(path).read_bytes()
+            content = decode_text(data)
         except OSError as e:
             self.message.emit(f"Could not open {path}: {e}", "error")
             return False
         self.path = path
+        self._saved_bytes = data
         self._saved_text = content
         self.set_text(content)
         self.editor.document().clearUndoRedoStacks()
@@ -295,12 +300,40 @@ class EditTab(QWidget):
 
     def save_to(self, path: str) -> bool:
         try:
-            with open(path, "w", encoding="utf-8") as f:
-                f.write(self.text())
+            target = Path(path)
+            current = self.path and os.path.abspath(path) == os.path.abspath(self.path)
+            selected = self._snap.program_file if self._snap else None
+            loaded = self.gate.loaded
+            if (target.is_symlink() or Path(stage_dir()).resolve() in target.resolve().parents
+                    or any(p and target.resolve() == Path(p).resolve()
+                           for p in (selected, loaded.path if loaded else None))):
+                raise OSError("Protected program or link. Save As a new file")
+            data = self.text().replace("\n", os.linesep).encode("utf-8")
+            if current:
+                if not target.is_file() or target.read_bytes() != self._saved_bytes:
+                    raise OSError("Source changed or removed. Save As a new file or reload")
+                if not os.access(target, os.W_OK):
+                    raise PermissionError("Read-only source. Save As a new file")
+                out = tempfile.NamedTemporaryFile(dir=target.parent, delete=False)
+                temp = Path(out.name)
+                try:
+                    with out:
+                        out.write(data)
+                    temp.chmod(target.stat().st_mode & 0o777)
+                    if target.is_symlink() or target.read_bytes() != self._saved_bytes:
+                        raise OSError("Source changed during save. Save As a new file")
+                    os.replace(temp, target)
+                finally:
+                    temp.unlink(missing_ok=True)
+            else:
+                # Never truncate another job, even if it appeared after the dialog.
+                with target.open("xb") as f:
+                    f.write(data)
         except OSError as e:
             self.message.emit(f"Could not save {path}: {e}", "error")
             return False
         self.path = path
+        self._saved_bytes = data
         self._saved_text = self.text()
         self._refresh()
         self.message.emit(f"Saved {os.path.basename(path)}", "ok")
@@ -474,8 +507,8 @@ class EditTab(QWidget):
         except OSError as e:
             self.message.emit(f"Could not read {self.path}: {e}", "error")
             return None
-        if decode_text(data) != self._saved_text:
-            self.message.emit("The file on disk differs from the editor: reload or save first",
+        if data != self._saved_bytes or decode_text(data) != self._saved_text:
+            self.message.emit("The file on disk differs from the editor: reload or Save As a new file",
                               "error")
             return None
         r = self.gate.load(data, self.path)

@@ -29,6 +29,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Optional
 
+from machine.program_subset import forward_problem
 from machine.constants import TRAVEL_IN
 from machine.gcode_sim import _WORD, strip_comment
 from machine.interface import WCS_NAMES
@@ -171,6 +172,9 @@ def plan_resume(text: str, line: int, tools: dict, current_tool: int = 0,
         raise ResumeError(f"line must be 2-{len(lines)}")
     if not strip_comment(lines[line - 1]).strip():
         raise ResumeError(f"line {line} has no G-code: pick a line with a block")
+    why = forward_problem(text)
+    if why:
+        raise ResumeError(why)
     m = _scan(lines, line)
     if m.distance != "G90":
         raise ResumeError("incremental distance mode (G91) is active at that line")
@@ -206,7 +210,7 @@ def plan_resume(text: str, line: int, tools: dict, current_tool: int = 0,
         pre.append(f"T{tool} M6")
     pre.append(f"G43 H{tool}" if tlo == "G43" else "G49")
     pre.append(f"{m.wcs} {m.plane} {m.units} G90")
-    if m.spindle in ("M3", "M4") and m.rpm:
+    if m.spindle == "M3" and m.rpm:
         pre.append(f"S{_fmt(m.rpm)} {m.spindle}")
         pre.append(f"G4 P{_fmt(SPINUP_DWELL_S)}")
     if m.coolant in ("M7", "M8"):
@@ -226,7 +230,7 @@ def plan_resume(text: str, line: int, tools: dict, current_tool: int = 0,
         + ("" if m.tlo else " (as active now: the program does not set it)"),
         f"{m.wcs}, {m.plane}, {m.units}, absolute",
         (f"Spindle {m.spindle} at {_fmt(m.rpm)} rpm, {_fmt(SPINUP_DWELL_S)} s spin-up"
-         if m.spindle in ("M3", "M4") and m.rpm else "Spindle stays off (program had it off)"),
+         if m.spindle == "M3" and m.rpm else "Spindle stays off (program had it off)"),
         f"Rapid to X{_fmt(x)} Y{_fmt(y)} {u}, rapid to Z{_fmt(z + clear)}, "
         f"feed down to Z{_fmt(z)} at F{_fmt(feed)}",
         "Then the program continues from that line.",

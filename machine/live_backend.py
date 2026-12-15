@@ -30,6 +30,7 @@ from dataclasses import replace
 from typing import Optional
 
 from machine.constants import RAPID_SELECT_CODES
+from machine.program_subset import forward_problem, spindle_problem
 from machine.cycle import ProgramState
 from machine.interface import (
     AxisState, CommandResult, CommandStatus, Freshness, MachineBackend, MachineSnapshot,
@@ -39,7 +40,7 @@ from machine.interface import (
     tool_change_confirm_block_reason, HalPin,
 )
 from machine.linuxcnc_files import (
-    IniFiles, format_tool_table, parse_tool_table, parse_var_file, read_ini,
+    IniFiles, edit_tool_record, parse_tool_table, parse_var_file, read_ini,
     wcs_from_params, write_atomically,
 )
 from machine.jog import JogMode
@@ -112,6 +113,8 @@ class LiveBackend(MachineBackend):
         self._last_ok = -1e9
         self._seq = 0
         self._start_request = 0
+        self._start_counter = None
+        self._eligible_start = None
         self._jog_mode = JogMode.INCREMENTAL
         self._pending_jog_mode: Optional[JogMode] = None
         self._bound: set = set()
@@ -169,8 +172,9 @@ class LiveBackend(MachineBackend):
             signals = set()
         self._bound = set()
         for name, _typ, _dir in GUI_PINS:
-            if name in signals:
-                h.connect(f"{HAL_COMPONENT}.{name}", name)
+            # LinuxCNC v2.9.6 src/hal/halmodule.cc returns bool(hal_link != 0).
+            # Signal existence alone does not establish a successful link.
+            if name in signals and h.connect(f"{HAL_COMPONENT}.{name}", name) is False:
                 self._bound.add(name)
         return comp
 
@@ -201,7 +205,25 @@ class LiveBackend(MachineBackend):
     # -- polling -------------------------------------------------------------
     @property
     def snapshot(self) -> MachineSnapshot:
+        if not self._connected and self._snap.connected:
+            self._snap = replace(self._snap, connected=False, freshness=Freshness.MISSING,
+                                 messages=(), fault_reason=self._connect_error or "not connected")
+        if (self._snap.connected and self._snap.freshness is Freshness.FRESH
+                and self._clock() - self._last_ok > STALE_AFTER_S):
+            self._snap = replace(self._snap, freshness=Freshness.STALE)
         return self._snap
+
+    def _run(self, command, args, block, action, *, spindle_stop=False):
+        # Any intervening command invalidates a pending press. run_program
+        # has already taken its one-use copy before calling this method.
+        self._eligible_start = None
+        # A GUI timer can be delayed after painting a valid snapshot. Check
+        # elapsed time again even if nobody has requested a snapshot since.
+        if not self._connected:
+            block = "not connected"
+        elif command not in ("abort", "machine_off", "estop") and not spindle_stop:
+            block = link_block_reason(self.snapshot) or block
+        return super()._run(command, args, block, action)
 
     def poll(self) -> MachineSnapshot:
         now = self._clock()
@@ -212,19 +234,27 @@ class LiveBackend(MachineBackend):
             return self._snap
         try:
             self._stat.poll()
+            if self._clock() - now > STALE_AFTER_S:
+                # Retain the prior pose. No new HAL handshake or automatic
+                # mode change based on a delayed status read.
+                self._snap = replace(self._snap, connected=True, freshness=Freshness.STALE,
+                                     messages=())
+                return self._snap
+            previous = self.snapshot
+            previous_count = self._start_counter
             self._last_ok = now
             self._seq += 1
             self._snap = self._build(now)
-            self._return_to_manual_if_idle(now)
+            self._observe_start(previous, previous_count)
+            if self.snapshot.freshness is Freshness.FRESH:
+                self._return_to_manual_if_idle(now)
         except Exception as e:  # noqa: BLE001
             self._connected = False
             self._connect_error = f"connection lost: {e}"
             self._disarm_probe()
             self._snap = replace(self._snap, connected=False, freshness=Freshness.MISSING,
                                  messages=(), fault_reason=self._connect_error)
-        if self._connected and now - self._last_ok > STALE_AFTER_S:
-            self._snap = replace(self._snap, freshness=Freshness.STALE)
-        return self._snap
+        return self.snapshot
 
     def _get(self, name: str, default=None):
         """Value of a bound GUI pin; ``default`` when unbound (never permissive)."""
@@ -352,7 +382,9 @@ class LiveBackend(MachineBackend):
                 moving=abs(st.joint[i]["velocity"]) > 1e-9 if hasattr(st, "joint") else False,
             ))
         statuses = {sid: self._status_input(sid) for sid in MANDATORY_STATUS + OPTIONAL_STATUS}
-        self._start_request = int(self._get("mill-start-request", self._start_request))
+        self._start_counter = self._get("mill-start-request")
+        if self._start_counter is not None:
+            self._start_request = int(self._start_counter)
         at_rest = not any(a.moving for a in axes)
         self._apply_pending_jog_mode(at_rest)
         panel = self._panel(st, pstate)
@@ -497,6 +529,9 @@ class LiveBackend(MachineBackend):
 
     def mdi(self, command: str) -> CommandResult:
         def act():
+            why = forward_problem(command)
+            if why:
+                return why
             self._mode(self._lc.MODE_MDI)
             self._hold_mode()
             self._cmd.mdi(command)
@@ -510,13 +545,16 @@ class LiveBackend(MachineBackend):
 
     def spindle(self, direction: int, rpm: float) -> CommandResult:
         def act():
+            why = spindle_problem(direction, rpm)
+            if why:
+                return why
             if direction == 0:
                 self._cmd.spindle(self._lc.SPINDLE_OFF)
             else:
-                d = self._lc.SPINDLE_FORWARD if direction > 0 else self._lc.SPINDLE_REVERSE
-                self._cmd.spindle(d, rpm)
+                self._cmd.spindle(self._lc.SPINDLE_FORWARD, rpm)
         block = manual_block_reason(self._snap) if direction else ""
-        return self._run("spindle", f"dir={direction} rpm={rpm:g}", block, act)
+        return self._run("spindle", f"dir={direction} rpm={rpm:g}", block, act,
+                         spindle_stop=direction == 0)
 
     def load_program(self, path: str) -> CommandResult:
         def act():
@@ -528,9 +566,27 @@ class LiveBackend(MachineBackend):
             self._cmd.program_open(path)
         return self._run("load_program", path, link_block_reason(self._snap), act)
 
+    def _observe_start(self, previous, previous_count) -> None:
+        """A counter sample is a baseline until two usable polls agree on setup."""
+        current = self.snapshot
+        count = self._start_counter
+        if (previous_count is None or count is None or not current.program_file
+                or current.program_file != previous.program_file
+                or current.tool != previous.tool or current.tools != previous.tools
+                or current.offsets != previous.offsets
+                or current.program_units != previous.program_units
+                or manual_block_reason(previous) or manual_block_reason(current)
+                or not previous.all_homed or not current.all_homed):
+            self._eligible_start = None
+        elif count != previous_count:
+            self._eligible_start = count if count == previous_count + 1 and count > 0 else None
+
     def run_program(self, start_request: int) -> CommandResult:
+        # Consume before mode selection. An uncertain outcome cannot be retried.
+        eligible, self._eligible_start = self._eligible_start, None
+
         def act():
-            if start_request != self._start_request:
+            if eligible is None or start_request != eligible:
                 return "no fresh Cycle Start request"
             self._mode(self._lc.MODE_AUTO)
             self._hold_mode()
@@ -567,7 +623,7 @@ class LiveBackend(MachineBackend):
     def _to_program_units(self, value_in: float) -> float:
         return value_in * 25.4 if self._snap.program_units == "G21" else value_in
 
-    def _write_tools(self, entries: list) -> Optional[str]:
+    def _write_tools(self, number: int, entry: Optional[ToolEntry]) -> Optional[str]:
         """Rewrite the tool table from the controller's table and reload it."""
         if self._ini.linear_units not in ("inch", "in"):
             return f"machine units are {self._ini.linear_units or 'unknown'}, not inch"
@@ -592,8 +648,8 @@ class LiveBackend(MachineBackend):
         if controller != {n: (t.z_in, t.diameter_in) for n, t in previous.items()}:
             return "tool table and controller disagree: reconcile before editing"
         try:
-            write_atomically(path, format_tool_table(entries, previous))
-        except (OSError, UnicodeError) as exc:
+            write_atomically(path, edit_tool_record(text, number, entry))
+        except (OSError, ValueError) as exc:
             return f"tool table not saved: {exc}"
         self._file_cache.pop(path, None)
         # A failed acknowledgement cannot tell us whether the controller
@@ -617,8 +673,7 @@ class LiveBackend(MachineBackend):
             why = tool_entry_problem(entry)
             if why:
                 return why
-            entries = [t for t in self._snap.tools if t.number != entry.number] + [entry]
-            return self._write_tools(entries)
+            return self._write_tools(entry.number, entry)
         return self._run("set_tool", f"T{entry.number} Z{entry.z_offset_in:.4f} "
                          f"D{entry.diameter_in:.4f}", table_edit_block_reason(self._snap), act)
 
@@ -628,7 +683,7 @@ class LiveBackend(MachineBackend):
                 return "tool is in the spindle"
             if number not in {t.number for t in self._snap.tools}:
                 return f"T{number} not in the table"
-            return self._write_tools([t for t in self._snap.tools if t.number != number])
+            return self._write_tools(number, None)
         return self._run("delete_tool", f"T{number}", table_edit_block_reason(self._snap), act)
 
     def change_tool(self, number: int) -> CommandResult:

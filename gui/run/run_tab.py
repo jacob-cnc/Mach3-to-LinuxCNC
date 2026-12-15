@@ -17,7 +17,9 @@ right, controls underneath. Mill differences, by design:
 
 from __future__ import annotations
 
+import hashlib
 import os
+from pathlib import Path
 from typing import Callable, Optional
 
 from PyQt5.QtCore import pyqtSignal
@@ -93,6 +95,8 @@ class RunTab(QWidget):
         # Armed resume: (plan, resume file path, source path, source name). The operator
         # confirms through ``confirm`` (a dialog; tests replace it).
         self.resume: Optional[tuple] = None
+        self._resume_original = b""
+        self._confirm_key = None
         self._resume_ran = False
         self._check_when_loaded = False
         self.confirm: Callable[[ResumePlan], bool] = self._confirm_dialog
@@ -211,6 +215,9 @@ class RunTab(QWidget):
     # ------------------------------------------------------------ program
     def _load_listing(self, path: str) -> None:
         self._file = path
+        self._source_text = ""
+        self.lbl_units.setText("-")
+        self.spin_line.setRange(2, 2)
         self._line = None
         if not path:
             self.listing.setPlainText("")
@@ -275,15 +282,34 @@ class RunTab(QWidget):
         if n >= 2:
             self.spin_line.setValue(n)
 
+    def _resume_available(self, s) -> bool:
+        loaded = self.gate.loaded
+        return bool(s and not link_block_reason(s) and s.program_state is ProgramState.IDLE
+                    and self.resume is None and self._source_text and loaded
+                    and not loaded.restart_preamble_lines and s.program_file == self._file == loaded.path)
+
+    def _resume_bytes(self):
+        if not self._resume_available(self._snap):
+            return None
+        try:
+            data = Path(self._file).read_bytes()
+            text = data.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+        except (OSError, UnicodeDecodeError):
+            return None
+        if text != self._source_text or hashlib.sha256(data).hexdigest() != self.gate.loaded.digest:
+            return None
+        return data
+
     def request_resume(self) -> Optional[ResumePlan]:
+        if self._confirm_key is not None:
+            return None
         s = self._snap
-        if s is None or not s.connected or s.program_state is not ProgramState.IDLE:
-            self.message.emit("Run from line: machine must be connected and idle", "error")
+        data = self._resume_bytes()
+        if data is None:
+            self.message.emit("Run from line: require fresh idle status and the original "
+                              "loaded snapshot. Reload the reviewed program.", "error")
             return None
-        if not self._file or self.resume is not None:
-            self.message.emit("Run from line: load a program first (or cancel the resume)",
-                              "error")
-            return None
+        key = self.gate.identity(s)
         try:
             plan = plan_resume(self._source_text, self.spin_line.value(),
                                {t.number: t for t in s.tools}, current_tool=s.tool,
@@ -292,8 +318,19 @@ class RunTab(QWidget):
             self.chip_resume.set(f"Cannot resume: {e}", "error")
             self.message.emit(f"Run from line refused: {e}", "error")
             return None
-        if not self.confirm(plan):
+        # A modal dialog still processes controller updates.
+        self._confirm_key = key
+        try:
+            accepted = self.confirm(plan)
+            unchanged = self._confirm_key == key
+        finally:
+            self._confirm_key = None
+        if not accepted:
             self.chip_resume.set("Resume not armed", "idle")
+            return None
+        if (not unchanged or self._resume_bytes() != data
+                or self.gate.identity(self._snap) != key):
+            self.chip_resume.set("Program or setup changed: review again", "error")
             return None
         stem = os.path.splitext(self._source_name())[0]
         source_path, source_name = self._file, self._source_name()
@@ -302,6 +339,7 @@ class RunTab(QWidget):
                                       restart_preamble_lines=len(plan.preamble)))
         if not r.ok:
             return None
+        self._resume_original = data
         self.resume = (plan, self.gate.loaded.path, source_path, source_name)
         self._resume_ran = False
         self.chip_resume.set(f"Resume armed at line {plan.line}: press Start on the panel",
@@ -310,13 +348,21 @@ class RunTab(QWidget):
         self._check_when_loaded = self.gate.enforced
         return plan
 
+    def _can_cancel(self, s) -> bool:
+        return bool(self.resume and s and not link_block_reason(s) and s.program_state not in ACTIVE
+                    and self.gate.loaded and self.gate.loaded.path == s.program_file == self.resume[1])
+
     def cancel_resume(self) -> None:
-        if self.resume is None:
+        if not self._can_cancel(self._snap):
             return
         _plan, _path, _source, name = self.resume
         self.resume = None
         self.chip_resume.set("Resume cancelled", "idle")
-        self._send(self.gate.load(self._source_text.encode("utf-8"), name))
+        self._check_when_loaded = False
+        self.gate.invalidate()
+        if not self._send(self.gate.load(self._resume_original, name)).ok:
+            self.chip_resume.set("Restore failed: reload the original program", "error")
+        self._resume_original = b""
 
     def _source_name(self) -> str:
         if self.resume is not None and self._file == self.resume[2]:
@@ -368,9 +414,14 @@ class RunTab(QWidget):
 
     # ------------------------------------------------------------ updates
     def update_snapshot(self, s: MachineSnapshot) -> None:
+        if self._confirm_key is not None and (
+                not self._resume_available(s) or self.gate.identity(s) != self._confirm_key):
+            self._confirm_key = False  # a later return to the same setup cannot revive it
         resumed = self.resume is not None and s.program_file == self.resume[1]
         if self.resume is not None and not resumed:
             self.resume = None                      # another program was loaded
+            self._resume_original = b""
+            self._check_when_loaded = False
             self.chip_resume.set("", "idle")
         listing_file = self.resume[2] if resumed else s.program_file
         if listing_file != self._file:
@@ -412,9 +463,8 @@ class RunTab(QWidget):
         self.lbl_coolant.setText(coolant_text(s))
         self.btn_single.setChecked(s.single_block)
         self.btn_abort.setEnabled(s.connected)
-        idle = s.connected and state is ProgramState.IDLE
-        self.btn_run_from.setEnabled(idle and bool(self._file) and self.resume is None)
-        self.btn_cancel_resume.setEnabled(self.resume is not None and not active)
+        self.btn_run_from.setEnabled(self._resume_available(s))
+        self.btn_cancel_resume.setEnabled(self._can_cancel(s))
         if self._check_when_loaded and resumed and not self.gate.check_block_reason(s):
             self._check_when_loaded = False
             self.check_loaded()
