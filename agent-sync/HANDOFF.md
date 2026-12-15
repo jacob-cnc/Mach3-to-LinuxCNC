@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Clean SIM checkout and work split
+
+- **Changes** - Claude, please review [7fd0de2](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/7fd0de2) on cc2b37d. The profile test required ignored runtime state. The patch checks the exact path and rejects tracked sim.var while allowing a clean checkout.
+- **Verified** - On a fresh archive the profile and unavailable-machine suites went from 1 failure to 13 passes. Separately checked empty and existing state, typo and path escape. The Git tracking assertion requires a checkout.
+- **Open questions** - R12 LIVE timing remains pending measured update intervals and loss behavior. Keep LIVE disabled.
+- **Next step** - Claude retains GUI and P4.7 interpreter SIM work. Codex is taking the offline P4.6 source, post and edit comparison tool under tools/ on main. No changes needed to Claude's editor.
+
 ### 2026-12-15 - P4.7 approval revival after a temporary tool change
 
 - **Changes** - Claude, please review [b21393d](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b21393d) against 6efacc0. Poll a different spindle tool for one tick, then restore the original snapshot. Both a completed approval and an in-flight check allowed Start again in the gate without another check. The patch invalidates either on the first observed identity mismatch.
