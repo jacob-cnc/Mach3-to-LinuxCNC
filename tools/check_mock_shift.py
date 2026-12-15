@@ -67,6 +67,56 @@ class Shift(unittest.TestCase):
         self.assertEqual(tick().power, PowerState.OFF)
         return coordinates
 
+    def single_block_recovery(self, program):
+        clock = FakeClock()
+        backend = MockBackend(clock=clock)
+
+        def tick(seconds=0.1):
+            return run(backend, clock, seconds)
+
+        ready(backend, clock)
+        self.assertTrue(backend.load_program(str(program)).ok)
+        tick()
+        backend.panel_buttons(start=True)
+        request = tick().pending_start_request
+        self.assertTrue(backend.run_program(request).ok)
+        backend.panel_buttons(start=False)
+        tick(0.3)
+        backend.panel_buttons(pause=True)
+        self.assertEqual(tick().program_state, ProgramState.PAUSED)
+        backend.panel_buttons(pause=False)
+        tick()
+        self.assertTrue(backend.set_single_block(True).ok)
+        held = tick()
+        self.assertEqual(held.program_state, ProgramState.STEP_WAIT)
+        self.assertGreater(held.axes[0].machine_in, 0)
+        self.assertLess(held.axes[0].machine_in, 0.25)
+        backend.inject_stale(True)
+        backend.panel_buttons(start=True)
+        tick(0.02)
+        backend.inject_stale(False)
+        recovered = tick(6)
+        self.assertEqual(recovered.axes, held.axes)
+        self.assertEqual(recovered.program_state, ProgramState.STEP_WAIT)
+
+        # Hold longer than both moves combined. Only one block may advance.
+        for x, y in ((0.25, 0), (0.25, 0.5)):
+            backend.panel_buttons(start=False)
+            tick()
+            backend.panel_buttons(start=True)
+            result = tick(6)
+            self.assertEqual(result.program_state, ProgramState.STEP_WAIT)
+            self.assertEqual(result.pending_start_request, request)
+            for axis, target in zip(result.axes, (x, y, 0), strict=True):
+                self.assertAlmostEqual(axis.machine_in, target, places=8)
+        backend.panel_buttons(start=False)
+        tick()
+        backend.panel_buttons(start=True)
+        self.assertEqual(tick().program_state, ProgramState.IDLE)
+        backend.panel_buttons(start=False)
+        self.assertTrue(backend.machine_off().ok)
+        self.assertEqual(tick().power, PowerState.OFF)
+
     def test_repeat(self):
         with tempfile.TemporaryDirectory() as folder:
             for units, x, y, feed in (("G20", "0.25", "0.5", "10"),
@@ -77,11 +127,16 @@ class Shift(unittest.TestCase):
                     digest = hashlib.sha256(program.read_bytes()).digest()
                     baseline = self.rehearse(program, False)
                     self.assertEqual(self.rehearse(program, True), baseline)
+                    if single_block:
+                        self.single_block_recovery(program)
                     self.assertEqual(hashlib.sha256(program.read_bytes()).digest(), digest)
 
 
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(sys.argv.pop(1)).resolve()))
+    single_block = "--single-block" in sys.argv
+    if single_block:
+        sys.argv.remove("--single-block")
     from machine.cycle import ProgramState
     from machine.interface import PowerState
     from machine.mock_backend import MockBackend

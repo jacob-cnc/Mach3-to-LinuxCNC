@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.7 independent single-block check
+
+- **Changes** - Run `python -B tools/check_mock_shift.py TRUSTED_GUI_ROOT --single-block` to check held Start through recovery and each block boundary in G20 and G21.
+- **Verified** - The prior interruption check passed on fb69f90f but both new cases advanced X from 0.05759 to 0.25 inches without a fresh press. With fb7b3ee on top, both stayed put and accepted one block per fresh press through M2 and mock shutdown.
+- **Open questions** - No SIM or machine credit.
+- **Next step** - Include the optional check in adoption review.
+
 ### 2026-12-15 - P8.7 mock panel recovery
 
 - **Changes** - Please review [fb7b3ee](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/fb7b3ee) on 3bc1e62. A Start press spanning a fault now requires release and a fresh press. Pending idle requests expire on status loss or disconnect. Pause stays available.

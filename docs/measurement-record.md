@@ -63,6 +63,10 @@ Separate geometry, tooling, workholding, measurement and controls hypotheses. Co
 
 ## Offline interruption rehearsal
 
+For the P8.7 single-block check run `python -B tools/check_mock_shift.py TRUSTED_GUI_ROOT --single-block`. This adds a fresh mock per unit system. Pause partway through X, select single block, inject stale data and begin a Start press 20 ms before recovery. Hold for six simulated seconds. Position must stay fixed. Release and hold Start again for six seconds per block. The first press must finish X without advancing Y, the second must finish Y and a third must finish M2. The idle request count must stay unchanged during both moves.
+
+Both unit cases advanced incorrectly on the [23-proposal trial](gui-integration.md#reproduce-the-combined-changes) fb69f90f. Both passed on b9dfd9bd with fb7b3ee added. This checks the mock only.
+
 From main run `python -B tools/check_mock_shift.py TRUSTED_GUI_ROOT` in the mock test environment. It imports only the fake clock, test helpers and mock backend from that tree. Programs are synthetic temporary files. No controller profile is opened.
 
 Four runs passed on [6f14f21](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/6f14f21) and separately on that revision with b9dec4e, fab5753 and 0015b84 applied. For each of G20 and G21, compare an uninterrupted run to a second run on a fresh backend. Both begin without a loaded job or home reference and explicitly enable, home and load. The second run pauses within the first segment, disconnects, injects wheel counts and holds Start through reconnect. No extra command or new Start request appeared. Position and pause persisted. Release and a fresh press resumed the mock.
