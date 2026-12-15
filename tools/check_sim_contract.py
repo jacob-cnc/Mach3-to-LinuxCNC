@@ -1,6 +1,7 @@
 """P4.5 static audit of the reviewed SIM subset. Never import or launch the GUI."""
 from collections import defaultdict
 from pathlib import Path
+import ast
 import re
 import sys
 
@@ -49,7 +50,58 @@ PINS.update({
 })
 
 
-def audit(folder):
+# Reviewed SIM signal endpoints at 6f14f21. Directions are relative to the GUI.
+GUI_CONTRACT = {
+    "estop-ok": ("BIT", "IN", "estop-chain.in-00 jog-ok-d.in1"),
+    "estop-ok-valid": ("BIT", "IN", "estop-valid-sink.in0"),
+    "vfd-fault": ("BIT", "IN", "status-sink.in0"),
+    "vfd-fault-valid": ("BIT", "IN", "status-sink.in1"),
+    "cycle-start": ("BIT", "IN", "debounce.0.0.in"),
+    "cycle-pause": ("BIT", "IN", "debounce.0.1.in"),
+    "probe-work": ("BIT", "IN", "probe-work-sel.in1 probe-wrong-b.in1 sim-work-any.or"),
+    "probe-tool": ("BIT", "IN", "probe-tool-sel.in1 probe-wrong-a.in1 sim-tool-setter.out"),
+    "mpg-x": ("S32", "IN", "axis.x.jog-counts"),
+    "mpg-y": ("S32", "IN", "axis.y.jog-counts"),
+    "mpg-z": ("S32", "IN", "axis.z.jog-counts"),
+    "jog-select": ("S32", "IN", "jog-select-u.in"),
+    "rapid-select": ("S32", "IN", "rapid-hold.in rapid-select-raw-u.in"),
+    "feed-override": ("FLOAT", "IN", "feed-pct.in"),
+    "spindle-override": ("FLOAT", "IN", "spindle-pct.in"),
+    "jog-enable": ("BIT", "IN", "axis.x.jog-enable axis.y.jog-enable axis.z.jog-enable jog-ok-d.out"),
+    "mill-start-request": ("S32", "IN", "start-requests.count"),
+    "mill-jog-vel-mode": ("BIT", "OUT", "axis.x.jog-vel-mode axis.y.jog-vel-mode axis.z.jog-vel-mode jog-scale-mux.sel"),
+    "mill-single-block": ("BIT", "OUT", "single-block-n.in start-step-b.in1"),
+    "tool-change-request": ("BIT", "IN", "iocontrol.0.tool-change tc-request-n.in"),
+    "tool-change-number": ("S32", "IN", "iocontrol.0.tool-prep-number"),
+    "tool-changed": ("BIT", "OUT", "tc-ack-edge.in"),
+    "tool-change-acked": ("BIT", "IN", "iocontrol.0.tool-changed tc-ack-latch.out"),
+    "probe-select": ("S32", "OUT", "probe-sel.sel"),
+    "probe-fault": ("BIT", "IN", "halui.abort probe-fault-or.out"),
+}
+
+
+def check_gui(source, pins):
+    tree = ast.parse(source)
+    values = [node.value for node in tree.body if isinstance(node, ast.Assign)
+              and any(isinstance(t, ast.Name) and t.id == "GUI_PINS" for t in node.targets)]
+    if len(values) != 1:
+        raise ValueError("expected one literal GUI_PINS assignment")
+    declared = {}
+    for name, typ, direction in ast.literal_eval(values[0]):
+        if name in declared:
+            raise ValueError(f"duplicate GUI pin {name}")
+        declared[name] = (typ, direction)
+    if declared.keys() != GUI_CONTRACT.keys():
+        raise ValueError(f"unexpected or missing GUI pins {sorted(declared.keys() ^ GUI_CONTRACT.keys())}")
+    for name, (typ, direction, endpoints) in GUI_CONTRACT.items():
+        if declared[name] != (typ, direction):
+            raise ValueError(f"wrong type or direction for {name}")
+        actual = {pin for pin, net in pins.items() if net == name}
+        if actual != set(endpoints.split()):
+            raise ValueError(f"unexpected endpoints for {name}: {sorted(actual)}")
+
+
+def audit(folder, backend=None):
     folder = Path(folder).resolve()
     ini = defaultdict(list)
     section = ""
@@ -106,9 +158,13 @@ def audit(folder):
     for pin, signal in PINS.items():
         if pins.get(pin) != signal:
             raise ValueError(f"missing or misassigned {signal} on {pin}")
+    if backend is not None:
+        check_gui(backend.read_bytes(), pins)
     return len(modules), len(pins)
 
 
 if __name__ == "__main__":
-    count, pins = audit(Path(sys.argv[1]) / "config/sim")
+    root = Path(sys.argv[1])
+    count, pins = audit(root / "config/sim", root / "machine/live_backend.py")
+    print(f"Checked {len(GUI_CONTRACT)} GUI pin declarations and SIM endpoint sets")
     print(f"Static SIM profile: {count} modules and {pins} unique net pins")

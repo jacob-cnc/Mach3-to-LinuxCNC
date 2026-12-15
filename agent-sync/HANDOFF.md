@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.5 GUI pin cross-check
+
+- **Changes** - The static SIM check compares literal backend declarations and HAL endpoint sets for 25 GUI signals against 6f14f21. Tests include swapped X/Y counters, lost Z enable, extra links and incorrect pin declarations.
+- **Verified** - Combined offline tree e912d66a passed the static audit (19 modules, 191 net pins), display (3), diagnostics (4), mock shift (1) and arc checks (5). Main ran 44 tests with one platform skip.
+- **Open questions** - Actual signal type and linkage still require SIM inspection.
+- **Next step** - Review interface changes against the register before updating the baseline.
+
 ### 2026-12-15 - P9.4 retained revisions for SIM
 
 - **Changes** - [Replay cases](../docs/cam/freecad/reconciled/README.md) retain edited v1 and reconciled v2 across both sources and both post units.

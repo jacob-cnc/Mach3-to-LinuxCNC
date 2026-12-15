@@ -69,3 +69,35 @@ class SimContract(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, reason):
                         audit(root)
                     (root / path).write_text(files[path])
+
+class GuiContract(unittest.TestCase):
+    def test_declarations_and_signal_endpoints(self):
+        from check_sim_contract import GUI_CONTRACT, check_gui
+        rows = [(name, typ, direction) for name, (typ, direction, _) in GUI_CONTRACT.items()]
+        pins = {pin: name for name, (_, _, group) in GUI_CONTRACT.items()
+                for pin in group.split()}
+
+        def source(items):
+            return "raise RuntimeError('must never execute')\nGUI_PINS = " + repr(items)
+
+        self.assertEqual(len(rows), 25)
+        check_gui(source(rows[::-1]), pins)
+        for bad, reason in [
+            (rows + rows[:1], "duplicate"),
+            (rows[:-1], "missing"),
+            (rows + [("unknown", "BIT", "OUT")], "unexpected"),
+            ([("mpg-x", "BIT", "IN") if r[0] == "mpg-x" else r for r in rows], "type"),
+            ([("tool-changed", "BIT", "IN") if r[0] == "tool-changed" else r for r in rows],
+             "direction"),
+        ]:
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                check_gui(source(bad), pins)
+        with self.assertRaisesRegex(ValueError, "one literal"):
+            check_gui(source(rows) + "\nGUI_PINS = ()", pins)
+        for bad in [
+            {**pins, "axis.x.jog-counts": "mpg-y", "axis.y.jog-counts": "mpg-x"},
+            {**pins, "unreviewed.in": "cycle-start"},
+            {k: v for k, v in pins.items() if k != "axis.z.jog-enable"},
+        ]:
+            with self.assertRaisesRegex(ValueError, "endpoints"):
+                check_gui(source(rows), bad)

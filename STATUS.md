@@ -20,13 +20,13 @@ Checked against [Claude's GUI handoff at 6f14f21](https://github.com/jacob-cnc/M
 
 | Plan | Evidence | Remaining review |
 | --- | --- | --- |
-| P4.1 | [Reuse audit](docs/reuse-review.md) and launcher tests | Review 6eff936 and verify target environment |
+| P4.1 | [Reuse audit](docs/reuse-review.md) and launcher tests | Launcher patch adopted in 1506561. Verify target environment |
 | P4.2–3 | [Interface decisions](docs/software-interface.md) and separate mock and LinuxCNC SIM runs | Reconcile installed bindings after hardware survey |
-| P4.4 | Claude confirmed the display matrix in 6efacc0 and window unit checks in c9ba977 | Repeat on integrated GUI |
-| P4.5 | Unavailable command checks in cc2b37d. Static SIM audit covered 19 modules and 191 pins on 709f690 | Repeat static and runtime checks on final profile |
-| P4.6 | [Three CAM trials](docs/cam/README.md), 12 standalone interpreter passes and 12 mock editor round trips | Review [standalone FreeCAD proposal](docs/cam/decision.md) and editor patch |
+| P4.4 | Claude confirmed the display matrix in 6efacc0 and window unit checks in c9ba977 | Three offline display checks passed on e912d66a. Repeat in SIM |
+| P4.5 | Unavailable command checks in cc2b37d. Static SIM audit covered 19 modules, 191 net pins and all 25 GUI declarations and endpoint sets on e912d66a | Repeat static and runtime checks on final profile |
+| P4.6 | [Three CAM trials](docs/cam/README.md), 12 standalone interpreter passes and 12 mock editor round trips | Review [standalone FreeCAD proposal](docs/cam/decision.md) and confirm [retained revisions](docs/cam/freecad/reconciled/README.md) in SIM |
 | P4.7 | [Program handoff](docs/program-handoff.md), guided resume through tool change in SIM test 19 and setup invalidation in test 35 | Review actual setup and clearance assumptions separately |
-| P4.8 | Panel patch e8340b7 adopted. [Diagnostics matrix](docs/software-interface.md#p48-commissioning-display-acceptance) and offline reconnect checks | Stale rows fixed offline at a536b67. Verify failure feedback in SIM. R7 needs owner review |
+| P4.8 | Panel patch e8340b7 adopted. [Diagnostics matrix](docs/software-interface.md#p48-commissioning-display-acceptance) and offline reconnect checks | Review 5b00278 for stale commands and HAL readings. Verify failure feedback in SIM. R7 needs owner review |
 
 The [GUI integration queue](docs/gui-integration.md) lists proposals and targeted regression tests. The [manual setup rehearsal](docs/manual-states.md#manual-setup-without-measuring-devices) covers cancellation and retry.
 

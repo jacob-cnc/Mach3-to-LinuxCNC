@@ -68,6 +68,10 @@ try {
 }
 ~~~
 
+## Static SIM comparison
+
+The profile check parses the backend source without importing it. It compares the GUI pin names, types and directions and the exact HAL endpoint sets with the reviewed 6f14f21 profile. Check any differences against the signal register and proposed interface changes before accepting a new baseline. A match cannot establish runtime linkage, HAL signal types or physical wiring. In SIM compare the diagnostics table with independent HAL inspection.
+
 ## Rollback boundaries
 
 Compare the restored counts and exceptions with the exact revision's baseline. Preserve command output and report any discrepancy, unexpected access or missing dependency. Keep the previous accepted installation intact. The owner must identify a known-good version and authorize a rollback window. Without an accepted version, record the gap and keep release pending.
