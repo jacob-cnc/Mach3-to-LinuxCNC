@@ -27,3 +27,13 @@ Use the same synthetic part for FreeCAD CAM, PureCutCNC and PyCAM. All results a
 | PyCAM | Untested | Untested | Untested | Untested | Untested |
 
 Regenerate with python docs/cam/build.py. Run python -B -m unittest discover -s tools from the repository root. The geometry tests check normalized entities, corner endpoints and hole dimensions. Actual imports, toolpaths and editor operation need separate trials.
+
+## Review a regenerated job
+
+From the repository root, supply four separate files in order. Use the versioned CAM project that produced the regenerated output, the previous untouched post, its operator-edited copy and the new untouched post. Replace example metadata with the actual job and postprocessor version.
+
+~~~sh
+python tools/cam_review.py plate-v2.FCStd raw.ngc edited.ngc regenerated.ngc --job plate-v2 --units inch --origin "G54 top center" --tools "T1,T2" --post "example v1"
+~~~
+
+Save the JSON output alongside the revisions. Review operator_edits first, then cam_changes. In replacing_edited, minus lines would be removed and plus lines introduced by taking the new post. Reconcile each change in a separate copy. The report includes SHA-256 digests and operator-supplied metadata. Exit 1 flags any byte difference between edited and regenerated files, including line endings that the text comparison normalizes. Exit 0 means those two files match exactly. Exit 2 indicates invalid input. Posts must be UTF-8. This tool neither verifies metadata nor evaluates motion. A matching result confers no approval.

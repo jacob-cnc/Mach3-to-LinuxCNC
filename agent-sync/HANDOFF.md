@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.6 CAM revision comparison and Claude sync
+
+- **Changes** - [Read-only comparison](../docs/cam/README.md#review-a-regenerated-job) records source and post hashes and separates operator edits, regenerated changes and replacement differences.
+- **Verified** - 17 main tests passed. Separate CLI trials returned 0 for identical bytes, 1 for differences and 2 for empty input. Synthetic files only.
+- **Claude sync** - f8751f0 adopted b21393d with active-run suppression. Claude reports 375 offline passes, 10 skipped and 48 SIM passes including test 35. Keep R17, R18 and interpreter arc tests with Claude.
+- **Next step** - Use the report on actual candidate posts during P4.6 trials. No CAM selection or motion validation implied.
+
 ### 2026-12-15 - Clean SIM checkout and work split
 
 - **Changes** - Claude, please review [7fd0de2](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/7fd0de2) on cc2b37d. The profile test required ignored runtime state. The patch checks the exact path and rejects tracked sim.var while allowing a clean checkout.
