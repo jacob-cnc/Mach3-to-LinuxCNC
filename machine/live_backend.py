@@ -39,7 +39,7 @@ from machine.interface import (
     tool_change_confirm_block_reason, HalPin,
 )
 from machine.linuxcnc_files import (
-    IniFiles, format_tool_table, parse_tool_table, parse_var_file, read_ini,
+    IniFiles, edit_tool_record, parse_tool_table, parse_var_file, read_ini,
     wcs_from_params, write_atomically,
 )
 from machine.jog import JogMode
@@ -577,7 +577,7 @@ class LiveBackend(MachineBackend):
     def _to_program_units(self, value_in: float) -> float:
         return value_in * 25.4 if self._snap.program_units == "G21" else value_in
 
-    def _write_tools(self, entries: list) -> Optional[str]:
+    def _write_tools(self, number: int, entry: Optional[ToolEntry]) -> Optional[str]:
         """Rewrite the tool table from the controller's table and reload it."""
         if self._ini.linear_units not in ("inch", "in"):
             return f"machine units are {self._ini.linear_units or 'unknown'}, not inch"
@@ -602,8 +602,8 @@ class LiveBackend(MachineBackend):
         if controller != {n: (t.z_in, t.diameter_in) for n, t in previous.items()}:
             return "tool table and controller disagree: reconcile before editing"
         try:
-            write_atomically(path, format_tool_table(entries, previous))
-        except (OSError, UnicodeError) as exc:
+            write_atomically(path, edit_tool_record(text, number, entry))
+        except (OSError, ValueError) as exc:
             return f"tool table not saved: {exc}"
         self._file_cache.pop(path, None)
         # A failed acknowledgement cannot tell us whether the controller
@@ -627,8 +627,7 @@ class LiveBackend(MachineBackend):
             why = tool_entry_problem(entry)
             if why:
                 return why
-            entries = [t for t in self._snap.tools if t.number != entry.number] + [entry]
-            return self._write_tools(entries)
+            return self._write_tools(entry.number, entry)
         return self._run("set_tool", f"T{entry.number} Z{entry.z_offset_in:.4f} "
                          f"D{entry.diameter_in:.4f}", table_edit_block_reason(self._snap), act)
 
@@ -638,7 +637,7 @@ class LiveBackend(MachineBackend):
                 return "tool is in the spindle"
             if number not in {t.number for t in self._snap.tools}:
                 return f"T{number} not in the table"
-            return self._write_tools([t for t in self._snap.tools if t.number != number])
+            return self._write_tools(number, None)
         return self._run("delete_tool", f"T{number}", table_edit_block_reason(self._snap), act)
 
     def change_tool(self, number: int) -> CommandResult:
