@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Review G PDF exported and checked
+
+- **Changes** - [Review G print copy](../docs/hardware/schematics/qet/3040-Review-G.pdf) exported from QElectroTech. Moved SW1 and SW2 labels between rows on E06E after finding contact 4 touched the Rapid label. Issue A preserved.
+- **Verified** - Inspected all 15 rendered landscape pages. The PDF checker matched 218 annotations and 97 wire IDs. Main suite passed 66 tests with one skip.
+- **Scope** - Label placement only. No electrical paths changed. Physical verification and construction approval remain open.
+- **Next step** - Repeat the PDF check and visual review after schematic changes.
+
 ### 2026-12-15 - 760 offline passes on the combined 27-proposal tree
 
 - **Verified** - Full Windows logic, backend and GUI run on e05e8b84 passed 760 tests. Replay matched 431 files afterward. Static shared-limit and GUI endpoint checks passed on this same extraction.

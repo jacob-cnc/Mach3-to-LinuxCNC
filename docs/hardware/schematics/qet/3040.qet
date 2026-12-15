@@ -2050,7 +2050,7 @@
     <inputs>
       <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E06E Rapid and jog selectors  /  six positions&lt;/p&gt;" />
       <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;G   /   NOT FOR WIRING&lt;/p&gt;" />
-      <input x="68" y="273" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#183750&quot;&gt;SW1   /   Rapid   &lt;/p&gt;" />
+      <input x="68" y="253" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#183750&quot;&gt;SW1   /   Rapid   &lt;/p&gt;" />
       <input x="320" y="91" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT1.1 / C2 / Rapid   /   Common&lt;/p&gt;" />
       <input x="320" y="131" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT1.11 / C2 / Rapid   /   5%&lt;/p&gt;" />
       <input x="320" y="171" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT1.12 / C2 / Rapid   /   25%&lt;/p&gt;" />
@@ -2058,7 +2058,7 @@
       <input x="320" y="251" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT1.14 / C2 / Rapid   /   100%&lt;/p&gt;" />
       <input x="350" y="305" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;P05.5    HOLD    /    XT2.7 / C3 / Reserved / external pull-up TBD&lt;/p&gt;" />
       <input x="350" y="345" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;P05.6    HOLD    /    XT2.8 / C3 / Reserved / external pull-up TBD&lt;/p&gt;" />
-      <input x="68" y="553" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#183750&quot;&gt;SW2   /   Jog   &lt;/p&gt;" />
+      <input x="68" y="533" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#183750&quot;&gt;SW2   /   Jog   &lt;/p&gt;" />
       <input x="320" y="371" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT1.2 / C2 / Jog   /   Common&lt;/p&gt;" />
       <input x="320" y="411" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT1.15 / C2 / Jog   /   1&lt;/p&gt;" />
       <input x="320" y="451" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;XT1.16 / C2 / Jog   /   2&lt;/p&gt;" />

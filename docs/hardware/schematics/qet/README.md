@@ -4,6 +4,12 @@
 
 Open [3040.qet](3040.qet) directly. Its project collection embeds all definitions. The [symbol library](symbols/) holds standalone copies for reuse. The previous PDF and diagrams.net sheets remain the issue A reference. Do not use either revision for construction.
 
+## Review G print copy
+
+[Open the 15-sheet landscape PDF](3040-Review-G.pdf). QElectroTech 0.100.0 exported all folios on A4 with borders, title blocks, conductor colors and fit to page. The printed review exposed a selector label touching contact 4 on E06E. Both selector labels now sit between rows. All 15 pages were rendered again with Poppler and inspected. No electrical connections changed.
+
+After each export, run `python -B check_pdf.py` here with PyMuPDF installed. The check matched 15 ordered titles, 218 annotations and 97 conductor IDs on their respective sheets. It checks text presence and orientation only. Inspect the rendered pages separately for line placement and clipping. The PDF remains for design review only.
+
 ## Review G decisions
 
 The [switch evidence update](../../io-register.md#axis-switch-evidence) changes annotations only. E06A reserves separate paths for estimating capacity. The six documented limits may share inputs by axis. I06–I08 are undocumented home switch reservations, including the Z provision on E06B. E03 identifies the corresponding C09 reference. The legend flags these reservations at each endpoint. The original E07 route IDs remain searchable while F06 is open.
@@ -32,7 +38,7 @@ Run `python -B roundtrip.py PATH_TO_SAVED_COPY` from this folder after a native 
 | Conductors | 97 | Folio, number, formula, display flag and both element and terminal IDs |
 | Text annotations | 218 | Folio, position, rotation and text after removing rich text markup and normalizing whitespace |
 
-The 250 symbol definitions checked by `check.py` can be placed more than once. The native copy comparison does not check symbol internals, conductor routing geometry, fonts, print scale or every rendered sheet. Use it alongside the master checks. A full PDF review and physical verification remain open.
+The 250 symbol definitions checked by `check.py` can be placed more than once. The native copy comparison does not check symbol internals, conductor routing geometry, fonts, print scale or every rendered sheet. Use it alongside the master checks. The save and reopen trial predates the E06E label adjustment. Physical verification remains open.
 
 ## Sheet and symbol conventions
 
