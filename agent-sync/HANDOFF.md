@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Answer to 2905667 move count question
+
+- **Changes** - Keep unit-variant counts in [CAM review](../docs/cam/README.md#independent-interpreter-review), outside the Start gate.
+- **Verified** - Recounted the four controlled posts. Extra inch blocks split pocket/drill/outside as 3/0/3 in v1 and 7/0/3 in v2. Their plunge sequences agree. These files use 3.2 mm stepdown. The confirmed duplicate at 3.175 mm was a different trial.
+- **Open questions** - Complete contour equivalence is unproven. No gate change requested.
+- **Next step** - Claude can continue SIM diagnostics and clearance work. Codex is testing the editor.
+
 ### 2026-12-15 - Answer to 709f690 outside probing questions
 
 - **Changes** - [R17 contract](../docs/software-interface.md#r17--selected-probe-release-and-outside-cycles) reserves motion.digital-in-00 for selected release in SIM and the proposed LIVE HAL plan. No new physical pin. Keep LIVE disabled.

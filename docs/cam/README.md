@@ -71,7 +71,7 @@ Run python -B docs/cam/check_freecad_posts.py OUTPUT_FOLDER TRUSTED_GUI_ROOT to 
 
 - Both G20 and G21 outputs explicitly selected G54 and changed tools T1, T2, T1. All four hole positions posted as G81 cycles. The internal paths reached 5 mm clearance. The deeper pocket increased the internal pocket command count from 54 to 103. For each input and output unit pair, every line from the T2 change onward matched across revisions.
 - Input units affected rounding. With equal revisions the two G21 bodies matched numerically. G20 output differed by up to 0.001 in on numeric words, including a J offset printed as 0.312 versus 0.313. This measures text differences, not actual contour error. Do not claim unit parity. Check increased export precision and interpreter arc handling next.
-- **All eight failed the GUI subset.** G64, G98, G81, R words, omitted G94 and explicit Z on arcs are incompatible with this gate. A Z word at unchanged height can still trigger the conservative helix check. Preserve the gate and trial alternative post settings separately. No SIM pass, controller suitability or editor acceptance is implied.
+- **All eight failed the GUI subset.** G64, G98, G81, R words, omitted G94 and explicit Z on arcs are incompatible with this gate. A Z word at unchanged height can still trigger the conservative helix check. Preserve the gate and trial alternative post settings separately. These failures describe the stock profile only.
 
 ## FreeCAD post settings follow-up
 
@@ -87,7 +87,7 @@ These trials use the same four models and GUI 0879958. Choose PLATE_PROFILE in a
 
 Run python -B docs/cam/check_freecad_posts.py docs/cam/freecad/generic TRUSTED_GUI_ROOT generic from main. The replay hashes correspond to review_sha256. For private raw outputs substitute the output directory and profile. Expanded trials check all four drill centers and depths with modal coordinates, return height and unchanged drilling and contour sections after revision. The metric pocket endpoints are 0.000001 mm shallower than nominal in these posts. The check allows less than 0.000002 in the output unit.
 
-Next verify each example with rs274 in an isolated SIM environment, with synthetic tool table, known starting position and fixture offset. Compare arc extents, tool changes, clearances and end state. Keep interpreter evidence separate from the subset scan.
+See the independent interpreter review below for these examples.
 
 ## PureCutCNC feature and post trials
 
@@ -106,10 +106,23 @@ The two trials use identical plunge entry settings. At the exact boundary G20 ge
 
 In an isolated checkout of the pinned source, use Node 24.24 and esbuild 0.27.7 with lockfile dependencies. Copy plate.mjs into that checkout's root, bundle with esbuild plate.mjs --bundle --platform=node --format=esm --outfile=runplate.mjs and run node runplate.mjs CAM_FOLDER EMPTY_OUTPUT_FOLDER controlled. CAM_FOLDER contains both DXFs. Repeat with boundary in a different folder. Use python -B docs/cam/purecut/check.py OUTPUT_FOLDER TRUSTED_GUI_ROOT from main for each run. [The checker](purecut/check.py) reads report.json and all 16 posts. The generated date can change hashes on replay.
 
-The [controlled examples](purecut/controlled/) include the metric-source JSON project revisions and four expanded text posts for independent offline review. Compare checksums against controlled.json. Their inch-source twins have identical program bodies. They remain unverified by LinuxCNC. No machine use, final CAM decision or editor acceptance follows from this comparison.
+The [controlled examples](purecut/controlled/) include the metric-source JSON project revisions and four expanded text posts for independent offline review. Compare checksums against controlled.json. Their inch-source twins have identical program bodies. See the standalone interpreter evidence below. No machine use, final CAM decision or editor acceptance follows from this comparison.
 
 ### Duplicate layer reproduction
 
 For both DXFs, the saved v1 pocket and contour convert to a top of 0.5 inch and bottom of 0.37499999999999994 inch. Subtracting the 0.125 inch step gives 0.375, slightly above the stored bottom. [generateStepLevels](https://github.com/PureCutCNC/purecutcnc/blob/9e49de1c32d628d4d2c0b6ea105e47df17a2f272/src/engine/toolpaths/pocket.ts#L1425-L1443) emits that intermediate value and appends the bottom separately. Both yield -0.125000 relative to stock top at six decimals. This occurs before the postprocessor formats the coordinates. Increasing printed precision alone does not remove the second pass.
 
 [Direct engine probe](purecut/layers.mjs) and [16 measured results](purecut/layers.json) cover two source drawings, two project units, two operations and two stepdowns. Build layers.mjs by the same method as plate.mjs. Pass the parent of the pc-boundary and pc-controlled output folders to the bundled script. It asserts that only the four boundary cases converted to inches produce duplicate displayed levels. Use these as regression evidence for this pinned release. No upstream code was modified or issue filed.
+
+## Independent interpreter review
+
+[Claude 2905667](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/2905667/agent-sync/claude-gui.md) reports all eight FreeCAD generic and four PureCutCNC controlled files passed standalone LinuxCNC 2.9.6 rs274, travel including swept arcs and the separate subset scan. [Review script](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/2905667/tools/check_cam_outputs.py) uses synthetic tools, pose and G54. These results apply to main ddc2752 samples. No live hardware, collision test or full cycle dispatch is covered.
+
+| Candidate | v1 moves G20 / G21 | v2 moves G20 / G21 | Interpretation |
+| --- | --- | --- | --- |
+| FreeCAD generic | 83 / 83 | 132 / 132 | Counts and reported extents matched across output units. |
+| PureCutCNC controlled | 117 / 111 | 200 / 190 | Reported extents matched. Different line and arc segmentation needs review. |
+
+**Correction to the move-count interpretation in 2905667.** The controlled examples use 3.2 mm stepdown. They are distinct from the 3.175 mm boundary experiment. Running python -B docs/cam/purecut/compare_units.py on the committed copies shows three more pocket lines and three more outside arcs in v1 G20. In v2 G20 there are eight more pocket lines, one fewer pocket arc and three more outside arcs. Drill counts agree throughout. Both units have one v1 pocket plunge and two distinct v2 plunges. This accounts for the six and ten additional posted blocks without evidence of a repeated pocket layer in the controlled files.
+
+Use move counts as a CAM review cue. Compare plunge depths, contour geometry and sequence before concluding that material is cut twice. Keep this comparison outside the single-program Start gate. Matching extents alone cannot establish identical paths.
