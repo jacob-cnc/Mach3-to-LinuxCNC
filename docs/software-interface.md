@@ -16,7 +16,7 @@ Keep live changes blocked pending independent review of access, spindle coast, a
 | P03–P05 | Feed, spindle and rapid request plus applied value | Indicate invalid or stale selection. Use simulated ranges until approved. |
 | I09, I14–I17 | Separate status and validity | Missing, stale or faulted mandatory status blocks commands. Never infer a permissive from absent data. |
 | I12 / I13 | Optional device present, selected, active | Both absent is valid for manual operation. No probing when ambiguous or unavailable. |
-| M01–M06, S01–S02, O00–O05 | Read-only diagnostics for GUI | No widget drives a raw output. Report commanded and measured quantities separately. |
+| M01–M06, S01–S02, O00–O03 | Read-only diagnostics for GUI | No widget drives a raw output. Report commanded and measured quantities separately. |
 
 Each snapshot carries mode, freshness, sequence number, machine state and fault reason. Commands receive a unique request ID and explicit accepted, rejected or timed-out result. Never retry motion on reconnect. Mock is explicitly selected and cannot establish live outputs.
 
@@ -32,17 +32,6 @@ Use the [panel contract](hardware/panel-bom.md#decode-contract). The mock curren
 - [ ] Show missing probes without blocking manual setup. Keep editor work separate from controller state.
 - [ ] Document commands to run tests, limitations and requested interface changes in the Claude branch handoff.
 
-## Machining coolant · Review C
+## Manual coolant · Review D
 
-Use [LinuxCNC flood control](https://linuxcnc.org/docs/stable/html/gcode/m-code.html#mcode:m7-m8-m9) for the aquarium-style machining pump. M8 requests flood via iocontrol.0.coolant-flood and M9 clears it. M7 has no assigned actuator. Display requested state separately from proven flow. No flow feedback is installed by this proposal. Manual spindle cooling has no software command or permissive.
-
-| Offline test | Expected observation |
-| --- | --- |
-| Start up or reconnect with an old request | Output stays off until a fresh request |
-| M8 twice, then M9 twice | One on transition and one off transition |
-| M7 alone | No O05 demand |
-| Tool change with flood requested | No implicit M9 assumption |
-| Abort, disable, program end or communication loss | Verify off and no automatic restart before release |
-| Every case | O04 stays unused and I15 has no software role |
-
-K3 remains a proposed isolated interface. Confirm pump supply, running and starting load, compatibility with machining fluid, switching device motor rating, branch protection and loss-of-control behavior before enabling hardware. No pump power is drawn from Mesa outputs.
+Both pumps are operated manually. Do not bind flood or mist to hardware or show a pump as running from a program request. Operator prompts must distinguish manual action from controller status. O04, O05 and I15 are spare. Revisit automation only on owner request.

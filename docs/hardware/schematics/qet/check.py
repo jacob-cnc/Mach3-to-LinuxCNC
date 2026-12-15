@@ -2,6 +2,8 @@
 from pathlib import Path
 from collections import Counter
 import csv
+import subprocess
+import sys
 import xml.etree.ElementTree as ET
 
 root = Path(__file__).resolve().parent
@@ -65,9 +67,46 @@ assert len(by_id) == len(schedule)
 for key in ("I15", "O04", "O05", "AC6", "AC7", "SB1L", "SB2L",
             "P05.5", "P05.6", "P06.5", "P06.6"):
     assert by_id[key]["State"] == "HOLD", key
-for key in ("I15", "O04"):
+for key in ("I15", "O04", "O05"):
     assert "Spare" in by_id[key]["Function or contact"]
 assert "manual" in by_id["AC6"]["Function or contact"]
-assert "M8 on / M9 off" in by_id["O05"]["Function or contact"]
-assert all("K3" in by_id[key]["Function or contact"] for key in ("AC7", "O05"))
+assert "manual" in by_id["AC7"]["Function or contact"].lower()
+assert by_id["O05"]["Endpoint B"] == "Unassigned"
+assert "K3" not in ET.tostring(project.getroot(), encoding="unicode")
 assert len(project.findall(".//elements/element[@type='embed://import/selector_1P6T.elmt']")) == 2
+# A valid conductor number on the wrong row must also fail. Match the
+# printed single-port blocks and both sides of every series contact.
+def normalized(value):
+    return " ".join(value.split())
+
+for page in pages:
+    code = page.get("title").split()[0]
+    devices = {e.get("uuid"): e for e in page.findall("elements/element")}
+    wires = {w.get("num"): w for w in page.findall("conductors/conductor")}
+    for row in schedule:
+        if row["Sheet"] != code or row["State"] == "HOLD":
+            continue
+        key = row["Path"]
+        kind = row["Function or contact"].split()[-1]
+        if kind in ("NO", "NC"):
+            first, last = wires[key+"a"], wires[key+"b"]
+            middle = first.get("element2")
+            assert middle == last.get("element1"), key
+            assert devices[middle].get("type") == f"embed://import/contact_{kind}.elmt", key
+        else:
+            first = last = wires[key]
+        for side, wire, field in [("1", first, "Endpoint A"), ("2", last, "Endpoint B")]:
+            item = devices[wire.get("element"+side)]
+            definition = definitions[item.get("type")]
+            texts = definition.findall("description/text")
+            terminals = definition.findall("description/terminal")
+            expected_label = normalized(row[field])
+            if len(terminals) == 1:
+                assert [normalized(t.get("text")) for t in texts] == [expected_label], (key, field, expected_label, [t.get("text") for t in texts])
+            else:
+                assert side == "1" and code in ("E06D", "E06E", "E06F"), key
+                pin = next(t for t in terminals if t.get("uuid") == wire.get("terminal1"))
+                labels = [t.get("text") for t in texts if int(t.get("x")) == 135 and int(t.get("y")) == int(pin.get("y")) + 4]
+                assert labels == [expected_label.split(" ", 1)[1]], (key, labels)
+
+subprocess.run([sys.executable, str(root.parent / "legend.py")], check=True)

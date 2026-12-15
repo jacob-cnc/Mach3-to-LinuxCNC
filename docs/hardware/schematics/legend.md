@@ -1,0 +1,451 @@
+# 3040 wiring legend · Review D
+
+116 scheduled paths · [QElectroTech](qet/3040.qet) · [E07 schedule](connections.md) · [BOM](../panel-selections.md)
+
+Search a terminal such as **TB6.16** or follow a device link. Match the sheet and path at both ends. A contact splits a path into **a** before and **b** after the contact. The opposite endpoint can be beyond a switch, fuse or interface. A row does not imply a direct jumper.
+
+**HOLD** means unresolved or intentionally unused. Proposed routes are unverified. Trace only with hazardous energy isolated. Unlisted pins have no documented assignment here. Terminal numbers on distribution blocks await selection.
+
+[A1 Mesa 7I95T](#a1) · [A2 Mesa SPINX1A](#a2) · [A3 Mesa 7I73](#a3) · [SB1 Cycle Start · green](#sb1) · [SB2 Cycle Pause · red](#sb2) · [PS1 5 V logic supply](#ps1) · [X5 5 V wheel bus](#x5) · [0L Logic return](#0l) · [PS2 24 V field supply](#ps2) · [X24 24 V field bus and commons](#x24) · [HW1 X handwheel](#hw1) · [HW2 Y handwheel](#hw2) · [HW3 Z handwheel](#hw3) · [SW1 Rapid selector](#sw1) · [SW2 Jog selector](#sw2) · [RV1 Feed override](#rv1) · [RV2 Spindle override](#rv2) · [D1 X drive](#d1) · [D2 Y drive](#d2) · [D3 Z drive](#d3) · [VFD Spindle drive](#vfd) · [K1 Spindle run interface](#k1) · [PUMPS Manual pumps](#pumps) · [FIELD Field contacts and probes](#field) · [POWER Power and bonding](#power) · [STOP Stop and reset](#stop)
+
+## A1
+
+**Mesa 7I95T**
+
+L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare.
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| A1 P3.1 +5 V | PS1 +5 V | F1 / logic branch | E02 | L01 | Proposed |
+| A1 P3.2 GND | PS1 0 V logic | 0L / logic return | E02 | L02 | Proposed |
+| A1 TB3.2 STEP0- | D1 PUL- | X / step | E04 | M01 | Proposed |
+| A1 TB3.4 DIR0- | D1 DIR- | X / direction | E04 | M02 | Proposed |
+| A1 TB3.6 5VP | D1 +5 common | X / protected +5 V | E04 | VX | Proposed |
+| A1 TB3.8 STEP1- | D2 PUL- | Y / step | E04 | M03 | Proposed |
+| A1 TB3.10 DIR1- | D2 DIR- | Y / direction | E04 | M04 | Proposed |
+| A1 TB3.12 5VP | D2 +5 common | Y / protected +5 V | E04 | VY | Proposed |
+| A1 TB3.14 STEP2- | D3 PUL- | Z / step | E04 | M05 | Proposed |
+| A1 TB3.16 DIR2- | D3 DIR- | Z / direction | E04 | M06 | Proposed |
+| A1 TB3.18 5VP | D3 +5 common | Z / protected +5 V | E04 | VZ | Proposed |
+| A1 TB4.7 GND | A2 TB1.2 GND | Logic reference / review return path | E05A | S03 | Proposed |
+| A1 TB4.9 PWM0+ | A2 TB1.3 PWM | Active high | E05A | S01 | Proposed |
+| A1 TB4.11 DIR+ | A2 TB1.5 DIR | High = CW at converter | E05A | S02 | Proposed |
+| A1 TB4.13 GND | A3 J1.4 GND | Pair 3 / Return branch A | E06C | C1.4 | Proposed |
+| A1 TB4.13 GND | A3 J1.5 GND | Pair 3 / Return branch B | E06C | C1.5 | Proposed |
+| A1 TB4.14 RX0+ | A3 J1.6 TX+ | Pair 2 / Panel to controller | E06C | C1.6 | Proposed |
+| A1 TB4.15 RX0- | A3 J1.3 TX- | Pair 2 / Panel to controller | E06C | C1.3 | Proposed |
+| A1 TB4.16 TX0+ | A3 J1.2 RX+ | Pair 1 / Controller to panel | E06C | C1.2 | Proposed |
+| A1 TB4.17 TX0- | A3 J1.1 RX- | Pair 1 / Controller to panel | E06C | C1.1 | Proposed |
+| A1 TB4.18 | A3 J1.7 and J1.8 | Via E06C only | E02 | L07 | HOLD |
+| A1 TB4.18 5VP | A3 J1.7 +5 V | Pair 4 / Power branch A | E06C | C1.7 | HOLD |
+| A1 TB4.18 5VP | A3 J1.8 +5 V | Pair 4 / Power branch B | E06C | C1.8 | HOLD |
+| A1 TB5.1 IN16 | +24F | E04 drive fault interface | E03 | I16 | HOLD |
+| A1 TB5.2 IN17 | +24F | Optional ready contact NO | E03 | I17b | Proposed |
+| A1 TB5.3 COM16/17 | 0F | Shared field common | E03 | C17 | Proposed |
+| A1 TB5.13 OUT0- | 0L E02 | Switched return to logic domain | E05A | O00b | Proposed |
+| A1 TB5.14 OUT0+ | A2 TB1.4 ENABLE | Low enables converter | E05A | O00a | Proposed |
+| A1 TB5.15(-) / TB5.16(+) | D1 ENA pair | Optional enable interface | E04 | O01 | HOLD |
+| A1 TB5.17(-) / TB5.18(+) | D2 ENA pair | Optional enable interface | E04 | O02 | HOLD |
+| A1 TB5.19(-) / TB5.20(+) | D3 ENA pair | Optional enable interface | E04 | O03 | HOLD |
+| A1 TB5.21(-) / TB5.22(+) | Unassigned | Spare / no spindle cooling I/O | E05B | O04 | HOLD |
+| A1 TB5.23(-) / TB5.24(+) | Unassigned | Spare / no machining coolant I/O | E05B | O05 | HOLD |
+| A1 TB6.1 IN0 | +24F | X minimum NC | E06A | I00b | Proposed |
+| A1 TB6.2 IN1 | +24F | X maximum NC | E06A | I01b | Proposed |
+| A1 TB6.3 COM0/1 | 0F | Pair return | E06A | C01 | Proposed |
+| A1 TB6.4 IN2 | +24F | Y minimum NC | E06A | I02b | Proposed |
+| A1 TB6.5 IN3 | +24F | Y maximum NC | E06A | I03b | Proposed |
+| A1 TB6.6 COM2/3 | 0F | Pair return | E06A | C03 | Proposed |
+| A1 TB6.7 IN4 | +24F | Z minimum NC | E06A | I04b | Proposed |
+| A1 TB6.8 IN5 | +24F | Z maximum NC | E06A | I05b | Proposed |
+| A1 TB6.9 COM4/5 | 0F | Pair return | E06A | C05 | Proposed |
+| A1 TB6.10 IN6 | +24F | X home (optional) NC | E06A | I06b | Proposed |
+| A1 TB6.11 IN7 | +24F | Y home (optional) NC | E06A | I07b | Proposed |
+| A1 TB6.12 COM6/7 | 0F | Pair return | E06A | C07 | Proposed |
+| A1 TB6.13 IN8 | +24F | Z home (optional) NC | E06B | I08b | Proposed |
+| A1 TB6.14 IN9 | +24F | Healthy auxiliary / status only NO | E03 | I09b | Proposed |
+| A1 TB6.15 COM8/9 | 0F | Shared with Z home E06A | E03 | C09 | Proposed |
+| A1 TB6.16 IN10 | SB1 NO | SB1 C-NO Cycle Start NO | E06B | I10b | Proposed |
+| A1 TB6.17 IN11 | SB2 NO | SB2 C-NO Cycle Pause NO | E06B | I11b | Proposed |
+| A1 TB6.18 COM10/11 | 0F | Pair return | E06B | C11 | Proposed |
+| A1 TB6.19 IN12 | Work probe | Isolated sensing adapter | E06B | I12 | HOLD |
+| A1 TB6.20 IN13 | Tool setter | Isolated sensing adapter | E06B | I13 | HOLD |
+| A1 TB6.21 COM12/13 | Matched sensor return | Verify both sensor types | E06B | C13 | HOLD |
+| A1 TB6.22 IN14 | +24F | Prove isolated fault contact | E05B | I14 | HOLD |
+| A1 TB6.23 IN15 | Unassigned | Spare / no spindle cooling I/O | E05B | I15 | HOLD |
+| A1 TB6.24 COM14/15 | 0F | Shared return | E05B | C15 | Proposed |
+
+## A2
+
+**Mesa SPINX1A**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| A2 TB1.1 GND | PS1 0 V logic | 0L / converter return | E02 | L04 | Proposed |
+| A2 TB1.2 GND | A1 TB4.7 GND | Logic reference / review return path | E05A | S03 | Proposed |
+| A2 TB1.3 PWM | A1 TB4.9 PWM0+ | Active high | E05A | S01 | Proposed |
+| A2 TB1.4 ENABLE | A1 TB5.14 OUT0+ | Low enables converter | E05A | O00a | Proposed |
+| A2 TB1.5 DIR | A1 TB4.11 DIR+ | High = CW at converter | E05A | S02 | Proposed |
+| A2 TB1.6 +5 V | PS1 +5 V | F2 / converter branch | E02 | L03 | Proposed |
+| A2 TB2.1 SP- | VFD GND | Analog low | E05A | A01 | Proposed |
+| A2 TB2.2 SPV | VFD AI1 | Speed demand | E05A | A02 | Proposed |
+| A2 TB2.3 SP+ | VFD 10V | Reference supplied by VFD | E05A | A03 | Proposed |
+| A2 TB2.5(-) / TB2.6(+) ENA | K1 interface input | Isolated sensing stage | E05B | R01 | HOLD |
+| A2 TB2.7(-) / TB2.8(+) CW | No connection | Unallocated | E05B | R03 | HOLD |
+| A2 TB2.9(-) / TB2.10(+) CCW | No connection | Unallocated | E05B | R04 | HOLD |
+
+## A3
+
+**Mesa 7I73**
+
+P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| A3 J1.1 RX- | A1 TB4.17 TX0- | Pair 1 / Controller to panel | E06C | C1.1 | Proposed |
+| A3 J1.2 RX+ | A1 TB4.16 TX0+ | Pair 1 / Controller to panel | E06C | C1.2 | Proposed |
+| A3 J1.3 TX- | A1 TB4.15 RX0- | Pair 2 / Panel to controller | E06C | C1.3 | Proposed |
+| A3 J1.4 GND | A1 TB4.13 GND | Pair 3 / Return branch A | E06C | C1.4 | Proposed |
+| A3 J1.5 GND | A1 TB4.13 GND | Pair 3 / Return branch B | E06C | C1.5 | Proposed |
+| A3 J1.6 TX+ | A1 TB4.14 RX0+ | Pair 2 / Panel to controller | E06C | C1.6 | Proposed |
+| A3 J1.7 +5 V | A1 TB4.18 5VP | Pair 4 / Power branch A | E06C | C1.7 | HOLD |
+| A3 J1.7 and J1.8 | A1 TB4.18 | Via E06C only | E02 | L07 | HOLD |
+| A3 J1.8 +5 V | A1 TB4.18 5VP | Pair 4 / Power branch B | E06C | C1.8 | HOLD |
+| A3 P1.1 GND | SW1 C | Rapid / Common | E06E | P05.0 | Proposed |
+| A3 P1.2 GND | SW2 C | Jog / Common | E06E | P06.0 | Proposed |
+| A3 P1.11 IN16 | SW1 1 | Rapid / 5% | E06E | P05.1 | Proposed |
+| A3 P1.12 IN17 | SW1 2 | Rapid / 25% | E06E | P05.2 | Proposed |
+| A3 P1.13 IN18 | SW1 3 | Rapid / 50% | E06E | P05.3 | Proposed |
+| A3 P1.14 IN19 | SW1 4 | Rapid / 100% | E06E | P05.4 | Proposed |
+| A3 P1.15 IN20 | SW2 1 | Jog / 1 | E06E | P06.1 | Proposed |
+| A3 P1.16 IN21 | SW2 2 | Jog / 2 | E06E | P06.2 | Proposed |
+| A3 P1.17 IN22 | SW2 3 | Jog / 3 | E06E | P06.3 | Proposed |
+| A3 P1.18 IN23 | SW2 4 | Jog / 4 | E06E | P06.4 | Proposed |
+| A3 P2.1 GND | RV1 CCW | Feed / low | E06F | P03.1 | Proposed |
+| A3 P2.2 GND | RV2 CCW | Spindle / low | E06F | P04.1 | Proposed |
+| A3 P2.3 IN0 | RV1 Wiper | Feed / demand | E06F | P03.2 | Proposed |
+| A3 P2.4 IN1 | RV2 Wiper | Spindle / demand | E06F | P04.2 | Proposed |
+| A3 P2.7 IN4 | SW1 5 | Reserved / external pull-up TBD | E06E | P05.5 | HOLD |
+| A3 P2.8 IN5 | SW1 6 | Reserved / external pull-up TBD | E06E | P05.6 | HOLD |
+| A3 P2.9 IN6 | SW2 5 | Reserved / external pull-up TBD | E06E | P06.5 | HOLD |
+| A3 P2.10 IN7 | SW2 6 | Reserved / external pull-up TBD | E06E | P06.6 | HOLD |
+| A3 P2.11 AVDD | RV1 CW | Feed / high | E06F | P03.3 | Proposed |
+| A3 P2.12 AVDD | RV2 CW | Spindle / high | E06F | P04.3 | Proposed |
+| A3 P2.14 ENC0A | HW1 A | X wheel / A | E06D | P00.1 | Proposed |
+| A3 P2.15 ENC0B | HW1 B | X wheel / B | E06D | P00.2 | Proposed |
+| A3 P2.16 ENC1A | HW2 A | Y wheel / A | E06D | P01.1 | Proposed |
+| A3 P2.17 ENC1B | HW2 B | Y wheel / B | E06D | P01.2 | Proposed |
+| A3 P2.18 ENC2A | HW3 A | Z wheel / A | E06D | P02.1 | Proposed |
+| A3 P2.19 ENC2B | HW3 B | Z wheel / B | E06D | P02.2 | Proposed |
+
+## SB1
+
+**Cycle Start · green**
+
+Harness colors from listing only. Verify actual contact continuity and LED polarity. Red and black are separate leads.
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| C · green | +24F | SB1 C-NO Cycle Start NO | E06B | I10a | Proposed |
+| NC · white | Unused | Isolate separately | E06B | — | HOLD |
+| NO · yellow | A1 TB6.16 IN10 | SB1 C-NO Cycle Start NO | E06B | I10b | Proposed |
+| SB1 LED+ red | Unassigned | Ring lead · isolated | E06B | SB1L | HOLD |
+| SB1 LED- black | Unassigned | Ring lead · isolated | E06B | SB1L | HOLD |
+
+## SB2
+
+**Cycle Pause · red**
+
+Harness colors from listing only. Verify actual contact continuity and LED polarity. Red and black are separate leads.
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| C · green | +24F | SB2 C-NO Cycle Pause NO | E06B | I11a | Proposed |
+| NC · white | Unused | Isolate separately | E06B | — | HOLD |
+| NO · yellow | A1 TB6.17 IN11 | SB2 C-NO Cycle Pause NO | E06B | I11b | Proposed |
+| SB2 LED+ red | Unassigned | Ring lead · isolated | E06B | SB2L | HOLD |
+| SB2 LED- black | Unassigned | Ring lead · isolated | E06B | SB2L | HOLD |
+
+## PS1
+
+**5 V logic supply**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| PS1 +5 V | A1 P3.1 +5 V | F1 / logic branch | E02 | L01 | Proposed |
+| PS1 +5 V | A2 TB1.6 +5 V | F2 / converter branch | E02 | L03 | Proposed |
+| PS1 +5 V | X5 +5W to E06D | F3 / wheel branch | E02 | L05 | HOLD |
+| PS1 0 V logic | A1 P3.2 GND | 0L / logic return | E02 | L02 | Proposed |
+| PS1 0 V logic | A2 TB1.1 GND | 0L / converter return | E02 | L04 | Proposed |
+| PS1 0 V logic | X5 0W to E06D | Wheel return | E02 | L06 | Proposed |
+| PS1 logic E02 | Isolated distribution | Confirm input and branch rating | E01 | AC4 | HOLD |
+| Supply input TBD | Isolated distribution | Confirm input and branch rating | E01 | AC4 | HOLD |
+
+## X5
+
+**5 V wheel bus**
+
+F3 wheel branch only. Three pairs for HW1–3 and one spare. Keep A1 and A2 on their own PS1 branches.
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| X5 +5W | HW1 V+ | X wheel / V+ | E06D | P00.3 | HOLD |
+| X5 +5W | HW2 V+ | Y wheel / V+ | E06D | P01.3 | HOLD |
+| X5 +5W | HW3 V+ | Z wheel / V+ | E06D | P02.3 | HOLD |
+| X5 +5W to E06D | PS1 +5 V | F3 / wheel branch | E02 | L05 | HOLD |
+| X5 0W | HW1 0 V | X wheel / 0 V | E06D | P00.4 | Proposed |
+| X5 0W | HW2 0 V | Y wheel / 0 V | E06D | P01.4 | Proposed |
+| X5 0W | HW3 0 V | Z wheel / 0 V | E06D | P02.4 | Proposed |
+| X5 0W to E06D | PS1 0 V logic | Wheel return | E02 | L06 | Proposed |
+
+## 0L
+
+**Logic return**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| 0L | PS1 0 V logic / A1 P3.2 GND | 0L / logic return | E02 | L02 | Proposed |
+| 0L | PS1 0 V logic / A2 TB1.1 GND | 0L / converter return | E02 | L04 | Proposed |
+| 0L E02 | A1 TB5.13 OUT0- | Switched return to logic domain | E05A | O00b | Proposed |
+
+## PS2
+
+**24 V field supply**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| PS2 +24 V | X24A/B +24F | F4 / field contact branch | E02 | F01 | Proposed |
+| PS2 0 V field | X24A/B 0F | Field return only | E02 | F02 | Proposed |
+| PS2 field E02 | Isolated distribution | Confirm input and branch rating | E01 | AC5 | HOLD |
+| Supply input TBD | Isolated distribution | Confirm input and branch rating | E01 | AC5 | HOLD |
+
+## X24
+
+**24 V field bus and commons**
+
+X24A/B share the field domain. +24F and 0F are separate rails. Do not infer a logic return bond.
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| +24F | A1 TB6.14 IN9 | Healthy auxiliary / status only NO | E03 | I09a | Proposed |
+| +24F | A1 TB5.2 IN17 | Optional ready contact NO | E03 | I17a | Proposed |
+| +24F | A1 TB5.1 IN16 | E04 drive fault interface | E03 | I16 | HOLD |
+| +24F | A1 TB6.22 IN14 | Prove isolated fault contact | E05B | I14 | HOLD |
+| +24F | A1 TB6.1 IN0 | X minimum NC | E06A | I00a | Proposed |
+| +24F | A1 TB6.2 IN1 | X maximum NC | E06A | I01a | Proposed |
+| +24F | A1 TB6.4 IN2 | Y minimum NC | E06A | I02a | Proposed |
+| +24F | A1 TB6.5 IN3 | Y maximum NC | E06A | I03a | Proposed |
+| +24F | A1 TB6.7 IN4 | Z minimum NC | E06A | I04a | Proposed |
+| +24F | A1 TB6.8 IN5 | Z maximum NC | E06A | I05a | Proposed |
+| +24F | A1 TB6.10 IN6 | X home (optional) NC | E06A | I06a | Proposed |
+| +24F | A1 TB6.11 IN7 | Y home (optional) NC | E06A | I07a | Proposed |
+| +24F | A1 TB6.13 IN8 | Z home (optional) NC | E06B | I08a | Proposed |
+| +24F | SB1 C | SB1 C-NO Cycle Start NO | E06B | I10a | Proposed |
+| +24F | SB2 C | SB2 C-NO Cycle Pause NO | E06B | I11a | Proposed |
+| 0F | A1 TB6.15 COM8/9 | Shared with Z home E06A | E03 | C09 | Proposed |
+| 0F | A1 TB5.3 COM16/17 | Shared field common | E03 | C17 | Proposed |
+| 0F | A1 TB6.24 COM14/15 | Shared return | E05B | C15 | Proposed |
+| 0F | A1 TB6.3 COM0/1 | Pair return | E06A | C01 | Proposed |
+| 0F | A1 TB6.6 COM2/3 | Pair return | E06A | C03 | Proposed |
+| 0F | A1 TB6.9 COM4/5 | Pair return | E06A | C05 | Proposed |
+| 0F | A1 TB6.12 COM6/7 | Pair return | E06A | C07 | Proposed |
+| 0F | A1 TB6.18 COM10/11 | Pair return | E06B | C11 | Proposed |
+| X24A/B +24F | PS2 +24 V | F4 / field contact branch | E02 | F01 | Proposed |
+| X24A/B 0F | PS2 0 V field | Field return only | E02 | F02 | Proposed |
+
+## HW1
+
+**X handwheel**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| HW1 0 V | X5 0W | X wheel / 0 V | E06D | P00.4 | Proposed |
+| HW1 A | A3 P2.14 ENC0A | X wheel / A | E06D | P00.1 | Proposed |
+| HW1 B | A3 P2.15 ENC0B | X wheel / B | E06D | P00.2 | Proposed |
+| HW1 V+ | X5 +5W | X wheel / V+ | E06D | P00.3 | HOLD |
+
+## HW2
+
+**Y handwheel**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| HW2 0 V | X5 0W | Y wheel / 0 V | E06D | P01.4 | Proposed |
+| HW2 A | A3 P2.16 ENC1A | Y wheel / A | E06D | P01.1 | Proposed |
+| HW2 B | A3 P2.17 ENC1B | Y wheel / B | E06D | P01.2 | Proposed |
+| HW2 V+ | X5 +5W | Y wheel / V+ | E06D | P01.3 | HOLD |
+
+## HW3
+
+**Z handwheel**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| HW3 0 V | X5 0W | Z wheel / 0 V | E06D | P02.4 | Proposed |
+| HW3 A | A3 P2.18 ENC2A | Z wheel / A | E06D | P02.1 | Proposed |
+| HW3 B | A3 P2.19 ENC2B | Z wheel / B | E06D | P02.2 | Proposed |
+| HW3 V+ | X5 +5W | Z wheel / V+ | E06D | P02.3 | HOLD |
+
+## SW1
+
+**Rapid selector**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| SW1 1 | A3 P1.11 IN16 | Rapid / 5% | E06E | P05.1 | Proposed |
+| SW1 2 | A3 P1.12 IN17 | Rapid / 25% | E06E | P05.2 | Proposed |
+| SW1 3 | A3 P1.13 IN18 | Rapid / 50% | E06E | P05.3 | Proposed |
+| SW1 4 | A3 P1.14 IN19 | Rapid / 100% | E06E | P05.4 | Proposed |
+| SW1 5 | A3 P2.7 IN4 | Reserved / external pull-up TBD | E06E | P05.5 | HOLD |
+| SW1 6 | A3 P2.8 IN5 | Reserved / external pull-up TBD | E06E | P05.6 | HOLD |
+| SW1 C | A3 P1.1 GND | Rapid / Common | E06E | P05.0 | Proposed |
+
+## SW2
+
+**Jog selector**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| SW2 1 | A3 P1.15 IN20 | Jog / 1 | E06E | P06.1 | Proposed |
+| SW2 2 | A3 P1.16 IN21 | Jog / 2 | E06E | P06.2 | Proposed |
+| SW2 3 | A3 P1.17 IN22 | Jog / 3 | E06E | P06.3 | Proposed |
+| SW2 4 | A3 P1.18 IN23 | Jog / 4 | E06E | P06.4 | Proposed |
+| SW2 5 | A3 P2.9 IN6 | Reserved / external pull-up TBD | E06E | P06.5 | HOLD |
+| SW2 6 | A3 P2.10 IN7 | Reserved / external pull-up TBD | E06E | P06.6 | HOLD |
+| SW2 C | A3 P1.2 GND | Jog / Common | E06E | P06.0 | Proposed |
+
+## RV1
+
+**Feed override**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| RV1 CCW | A3 P2.1 GND | Feed / low | E06F | P03.1 | Proposed |
+| RV1 CW | A3 P2.11 AVDD | Feed / high | E06F | P03.3 | Proposed |
+| RV1 Wiper | A3 P2.3 IN0 | Feed / demand | E06F | P03.2 | Proposed |
+
+## RV2
+
+**Spindle override**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| RV2 CCW | A3 P2.2 GND | Spindle / low | E06F | P04.1 | Proposed |
+| RV2 CW | A3 P2.12 AVDD | Spindle / high | E06F | P04.3 | Proposed |
+| RV2 Wiper | A3 P2.4 IN1 | Spindle / demand | E06F | P04.2 | Proposed |
+
+## D1
+
+**X drive**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| D1 +5 common | A1 TB3.6 5VP | X / protected +5 V | E04 | VX | Proposed |
+| D1 DIR- | A1 TB3.4 DIR0- | X / direction | E04 | M02 | Proposed |
+| D1 ENA pair | A1 TB5.15(-) / TB5.16(+) | Optional enable interface | E04 | O01 | HOLD |
+| D1 PUL- | A1 TB3.2 STEP0- | X / step | E04 | M01 | Proposed |
+
+## D2
+
+**Y drive**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| D2 +5 common | A1 TB3.12 5VP | Y / protected +5 V | E04 | VY | Proposed |
+| D2 DIR- | A1 TB3.10 DIR1- | Y / direction | E04 | M04 | Proposed |
+| D2 ENA pair | A1 TB5.17(-) / TB5.18(+) | Optional enable interface | E04 | O02 | HOLD |
+| D2 PUL- | A1 TB3.8 STEP1- | Y / step | E04 | M03 | Proposed |
+
+## D3
+
+**Z drive**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| D3 +5 common | A1 TB3.18 5VP | Z / protected +5 V | E04 | VZ | Proposed |
+| D3 DIR- | A1 TB3.16 DIR2- | Z / direction | E04 | M06 | Proposed |
+| D3 ENA pair | A1 TB5.19(-) / TB5.20(+) | Optional enable interface | E04 | O03 | HOLD |
+| D3 PUL- | A1 TB3.14 STEP2- | Z / step | E04 | M05 | Proposed |
+
+## VFD
+
+**Spindle drive**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| VFD 10V | A2 TB2.3 SP+ | Reference supplied by VFD | E05A | A03 | Proposed |
+| VFD AI1 | A2 TB2.2 SPV | Speed demand | E05A | A02 | Proposed |
+| VFD GND | A2 TB2.1 SP- | Analog low | E05A | A01 | Proposed |
+| VFD X1 / COM | K1 isolated NO contact | Verify X1 mode and COM | E05B | R02 | HOLD |
+| VFD line input | Isolated distribution | Input rating and isolation | E01 | AC3 | HOLD |
+| VFD line input | Isolated distribution | Input rating and isolation | E01 | AC3 | HOLD |
+| VFD run / energy removal | Existing hardware stop | Trace actual interruption | E03 | ST2 | HOLD |
+
+## K1
+
+**Spindle run interface**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| K1 interface input | A2 TB2.5(-) / TB2.6(+) ENA | Isolated sensing stage | E05B | R01 | HOLD |
+| K1 isolated NO contact | VFD X1 / COM | Verify X1 mode and COM | E05B | R02 | HOLD |
+
+## PUMPS
+
+**Manual pumps**
+
+Both pumps are manual. AC6 and AC7 identify survey paths only. Neither has a Mesa connection.
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| Spindle cooling | Pump supply unknown | Existing manual switch / no Mesa control | E01 | AC6 | HOLD |
+| Tool coolant | Pump supply unknown | Manual switch / no Mesa control | E01 | AC7 | HOLD |
+
+## FIELD
+
+**Field contacts and probes**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| E04 drive fault interface | +24F / A1 TB5.1 IN16 | Trace both sides | E03 | I16 | HOLD |
+| Healthy auxiliary / status only NO | +24F / A1 TB6.14 IN9 | Trace both sides | E03 | I09 | Proposed |
+| Isolated sensing adapter | Work probe / A1 TB6.19 IN12 | Trace both sides | E06B | I12 | HOLD |
+| Isolated sensing adapter | Tool setter / A1 TB6.20 IN13 | Trace both sides | E06B | I13 | HOLD |
+| Optional ready contact NO | +24F / A1 TB5.2 IN17 | Trace both sides | E03 | I17 | Proposed |
+| Prove isolated fault contact | +24F / A1 TB6.22 IN14 | Trace both sides | E05B | I14 | HOLD |
+| X home (optional) NC | +24F / A1 TB6.10 IN6 | Trace both sides | E06A | I06 | Proposed |
+| X maximum NC | +24F / A1 TB6.2 IN1 | Trace both sides | E06A | I01 | Proposed |
+| X minimum NC | +24F / A1 TB6.1 IN0 | Trace both sides | E06A | I00 | Proposed |
+| Y home (optional) NC | +24F / A1 TB6.11 IN7 | Trace both sides | E06A | I07 | Proposed |
+| Y maximum NC | +24F / A1 TB6.5 IN3 | Trace both sides | E06A | I03 | Proposed |
+| Y minimum NC | +24F / A1 TB6.4 IN2 | Trace both sides | E06A | I02 | Proposed |
+| Z home (optional) NC | +24F / A1 TB6.13 IN8 | Trace both sides | E06B | I08 | Proposed |
+| Z maximum NC | +24F / A1 TB6.8 IN5 | Trace both sides | E06A | I05 | Proposed |
+| Z minimum NC | +24F / A1 TB6.7 IN4 | Trace both sides | E06A | I04 | Proposed |
+
+## POWER
+
+**Power and bonding**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| Incoming protective earth | Cabinet, door and machine | Inspect bond network | E01 | PE1 | HOLD |
+| Incoming supply | Main isolator | Identify source and protection | E01 | AC1 | HOLD |
+| Isolated distribution | Existing drive supply | Branch protection and stop review | E01 | AC2 | HOLD |
+| Isolated distribution | VFD line input | Input rating and isolation | E01 | AC3 | HOLD |
+| Isolated distribution | PS1 logic E02 | Confirm input and branch rating | E01 | AC4 | HOLD |
+| Isolated distribution | PS2 field E02 | Confirm input and branch rating | E01 | AC5 | HOLD |
+| Protective earth network | Drive, VFD and spindle | Identify equipment PE points | E01 | PE2 | HOLD |
+| Pump supply unknown | Spindle cooling | Existing manual switch / no Mesa control | E01 | AC6 | HOLD |
+| Pump supply unknown | Tool coolant | Manual switch / no Mesa control | E01 | AC7 | HOLD |
+
+## STOP
+
+**Stop and reset**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| Existing hardware stop | Axis power / inhibit | Trace actual interruption | E03 | ST1 | HOLD |
+| Existing hardware stop | VFD run / energy removal | Trace actual interruption | E03 | ST2 | HOLD |
+| Existing reset path | Machine permissive | Check restart prevention | E03 | ST3 | HOLD |
+
+Generated from E07. Run `python docs/hardware/schematics/legend.py --write` after changes, then run `python docs/hardware/schematics/qet/check.py`.

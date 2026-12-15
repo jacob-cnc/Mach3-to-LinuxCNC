@@ -5,7 +5,7 @@ E01,AC3,Isolated distribution,Input rating and isolation,VFD line input,HOLD
 E01,AC4,Isolated distribution,Confirm input and branch rating,PS1  logic   E02,HOLD
 E01,AC5,Isolated distribution,Confirm input and branch rating,PS2  field   E02,HOLD
 E01,AC6,Pump supply unknown,Existing manual switch / no Mesa control,Spindle cooling,HOLD
-E01,AC7,Pump supply unknown,K3 load contact / verify pump rating,Tool coolant,HOLD
+E01,AC7,Pump supply unknown,Manual switch / no Mesa control,Tool coolant,HOLD
 E01,PE1,Incoming protective earth,Inspect bond network,"Cabinet, door and machine",HOLD
 E01,PE2,Protective earth network,Identify equipment PE points,"Drive, VFD and spindle",HOLD
 E02,L01,PS1  +5 V,F1  /  logic branch,A1  P3.1   +5 V,Proposed
@@ -53,7 +53,7 @@ E05B,I14,+24F,Prove isolated fault contact,A1  TB6.22   IN14,HOLD
 E05B,I15,Unassigned,Spare / no spindle cooling I/O,A1  TB6.23   IN15,HOLD
 E05B,C15,0F,Shared return,A1  TB6.24   COM14/15,Proposed
 E05B,O04,A1  TB5.21(-) / 22(+),Spare / no spindle cooling I/O,Unassigned,HOLD
-E05B,O05,A1  TB5.23(-) / 24(+),K3 isolated driver / M8 on / M9 off,Machining pump via K3,HOLD
+E05B,O05,A1  TB5.23(-) / 24(+),Spare / no machining coolant I/O,Unassigned,HOLD
 E06A,I00,+24F,X minimum NC,A1  TB6.1   IN0,Proposed
 E06A,I01,+24F,X maximum NC,A1  TB6.2   IN1,Proposed
 E06A,C01,0F,Pair return,A1  TB6.3   COM0/1,Proposed

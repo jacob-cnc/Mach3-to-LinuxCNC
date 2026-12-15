@@ -2,7 +2,7 @@
 
 **Revision A · proposed electrical assignments.** The owner builds the enclosure and panel. This schedule defines electrical interfaces only. Device tags map to the [master register](io-register.md). Numbers following P1 or P2 are 7I73 header contacts. TB numbers belong to the 7I95T. Do not confuse header numbering with logical panel IDs P00–P06.
 
-Review C uses the [owner candidates](panel-selections.md) first. Schneider and Grayhill parts below are alternatives only.
+Review D uses the [owner candidates](panel-selections.md) first. Schneider and Grayhill parts below are alternatives only.
 
 ## Parts to evaluate
 
@@ -65,4 +65,4 @@ Select no keypad and no LCD, with software mode 1 as the candidate. This frees P
 
 Cross-check the [7I95T TB4 table](https://www.mesanet.com/pdf/parallel/7i95tman.pdf) against the 7I73 J1 table, actual cable orientation, voltage drop and jumper options. Choose one approved power path. Do not parallel supplies or attach J1 to a network switch.
 
-[Owner candidates and proposed six-position selectors](panel-selections.md) are included in review C.
+[Owner candidates and proposed six-position selectors](panel-selections.md) are included in review D.

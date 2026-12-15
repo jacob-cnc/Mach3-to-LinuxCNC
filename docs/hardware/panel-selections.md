@@ -1,6 +1,6 @@
-# Panel selections for review C
+# Panel selections for review D
 
-Review C supersedes B. This proposal uses the owner's listing screenshots and links. Verify delivered parts before revising terminal numbers. No live settings or purchase release.
+Review D supersedes B. This proposal uses the owner's listing screenshots and links. Verify delivered parts before revising terminal numbers. No live settings or purchase release.
 
 ## E06E selectors
 

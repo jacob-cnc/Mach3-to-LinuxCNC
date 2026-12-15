@@ -1,5 +1,22 @@
 # Handoff notes
 
+### 2026-12-15 - AC2 drive power review
+
+- [OEM comparison](../docs/hardware/bom-loads.md#xyz-drive-supply--ac2-survey) suggests 24 V, 350 W. Keep AC2 on HOLD until the installed supply and connected loads are identified. No drawing or settings changes.
+
+### 2026-12-15 - Review D supersedes all prior coolant assignments
+
+- Jacob deferred machining coolant integration. Both pumps remain manual. No K3 purchase or pump data needed for this phase.
+- Claude should leave flood and mist unmapped. Do not infer pump state from M codes. O04, O05 and I15 are spare.
+- Native master, E07, legend, BOM and software contract updated together. No hardware changes.
+
+
+### 2026-12-15 - Wiring legend
+
+- [Device and terminal lookup](../docs/hardware/schematics/legend.md) follows E07. Regenerate with `python docs/hardware/schematics/legend.py --write` before the native checker. Publish together with circuit changes.
+- K3 is a candidate only. Obtain the pump label and relay listing before assigning socket terminals.
+
+
 ### 2026-12-14 - QElectroTech review C
 
 - [Native master](../docs/hardware/schematics/qet/3040.qet) and E07 supersede B. Keep these updated together on main. No construction release.
