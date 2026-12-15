@@ -19,6 +19,21 @@ Keep this project, its embedded symbols, standalone library and both E07 schedul
 - Existing PDF and Draw.io pages cannot be used to interpret G.
 - The checker compares both endpoints on all 61 HOLD rows, including the specific open lug on a multi-terminal symbol. Run without Python optimization so the checks stay enabled. A matching drawing does not establish physical continuity.
 
+## Native save and reopen
+
+On 2026-12-15 QElectroTech on Windows opened a disposable copy of the [3cdebb9 master](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/3cdebb9/docs/hardware/schematics/qet/3040.qet). E00, E06A and E06B were inspected in the editor. The updated reservation notes fit below the terminal rows on E06A and E06B. Save As to a second file, close and reopen retained all 15 folios.
+
+Run `python -B roundtrip.py PATH_TO_SAVED_COPY` from this folder after a native Save As. The original master stays in the repository. The comparison matched these records on the saved copy.
+
+| Record | Count | Compared fields |
+| --- | ---: | --- |
+| Folios | 15 | Order and title |
+| Placed elements | 279 | Folio, UUID, symbol reference, position and orientation |
+| Conductors | 97 | Folio, number, formula, display flag and both element and terminal IDs |
+| Text annotations | 218 | Folio, position, rotation and text after removing rich text markup and normalizing whitespace |
+
+The 250 symbol definitions checked by `check.py` can be placed more than once. The native copy comparison does not check symbol internals, conductor routing geometry, fonts, print scale or every rendered sheet. Use it alongside the master checks. A full PDF review and physical verification remain open.
+
 ## Sheet and symbol conventions
 
 - Begin panel review on E06B (cycle contacts), then C (serial), D (wheels), E (selectors) and F (overrides). E01 through E06A cover the rest of the cabinet. E07 remains the [path schedule](../paths.csv).

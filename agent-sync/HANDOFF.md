@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Native Review G save and reopen
+
+- **Verified** - QElectroTech opened a disposable copy, saved a second file and reopened all 15 folios. E00 and both updated switch folios were inspected in the editor. The saved copy matched 279 element placements, 97 conductor endpoint pairs and 218 annotation records.
+- **Changes** - [Native comparison](../docs/hardware/schematics/qet/README.md#native-save-and-reopen) and mutation tests. Main passed 66 tests with one skip. No repository drawing was overwritten.
+- **Scope** - The comparison excludes symbol internals, routing geometry and rendering. Full PDF review and field acceptance remain open.
+- **Next step** - Retain Review G as the native master during print review.
+
 ### 2026-12-15 - Axis evidence in the schematic and wiring legend
 
 - **Changes** - Updated E03, E06A and E06B notes and all 27 legend references for I00–I08. The separate cabinet concept now shows manual pumps, spare outputs and a limit pair as its trace example. The local Mach3 install is excluded from the baseline.
