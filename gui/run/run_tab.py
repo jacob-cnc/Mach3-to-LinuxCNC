@@ -404,8 +404,11 @@ class RunTab(QWidget):
         lay.addWidget(caption("Check the part and the tool before arming. Nothing moves "
                               "until you press Start on the panel."))
         buttons = QDialogButtonBox()
-        buttons.addButton("Arm resume", QDialogButtonBox.AcceptRole)
-        buttons.addButton("Cancel", QDialogButtonBox.RejectRole)
+        arm = buttons.addButton("Arm resume", QDialogButtonBox.AcceptRole)
+        cancel = buttons.addButton("Cancel", QDialogButtonBox.RejectRole)
+        # Return from the line picker must never implicitly arm a new plan.
+        arm.setAutoDefault(False)
+        cancel.setDefault(True)
         buttons.accepted.connect(dlg.accept)
         buttons.rejected.connect(dlg.reject)
         lay.addWidget(buttons)
