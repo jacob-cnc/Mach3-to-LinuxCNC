@@ -139,8 +139,10 @@ cycle probes both X walls, moves to the X centre, probes both Y walls and stops 
 centre. The X diameter is only exact if you started on the Y centre: run it twice when
 the diameter matters. Apply sets both X and Y.</p>
 <p><b>Boss centre and corner</b> (from outside): enter the probing Z and a clearance Z for
-the probe tip in the active system. The clearance must clear the part, clamps and fixtures.
-For a boss enter its rough size and an approach margin; for a corner, which corner and how
+the probe tip in the active system, plus the highest point of stock, fixture or clamps
+anywhere the probe travels. The clearance must be above that height; the entry is for this
+session only and is wiped if the tool, its length, the active system or G92 changes. It
+checks height only: side clearance and holder fit are still yours to check. For a boss enter its rough size and an approach margin; for a corner, which corner and how
 far along each face to probe. The whole path is checked against travel first. Every move
 across happens at the clearance; at each approach point the probe goes down guarded, and a
 touch on the way down stops the cycle where it is. After each side it backs away and must

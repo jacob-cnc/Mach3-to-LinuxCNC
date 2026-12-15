@@ -1448,8 +1448,12 @@ def test_41_boss_and_corner_from_outside_under_the_clearance_rules(backend, unit
     (0.2): a 2.0 boss at (5.0, 4.3), top at gauge Z -1.0. T99 2.5 long, G54
     zero: tip work Z = gauge - 2.5. Clearance -3.0, probing -3.8 (tip)."""
     from machine.interface import ToolEntry
-    from machine.probing import (BOSS, CORNER, Outside, ProbeSettings, corner_point,
-                                 fit_boss)
+    from machine.probing import (BOSS, CORNER, Outside, ProbeSettings, confirm_obstruction,
+                                 corner_point, fit_boss)
+
+    def st(o, top=-3.5):
+        # the highest obstruction is the HAL block top (gauge -1.0 = tip -3.5)
+        return ProbeSettings(outside=confirm_obstruction(o, backend.poll(), top))
     ensure_on_and_homed(backend)
     poll_for(backend, 10, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
     ok(backend.set_tool(ToolEntry(99, 2.5, 0.2, "work probe")))
@@ -1466,7 +1470,30 @@ def test_41_boss_and_corner_from_outside_under_the_clearance_rules(backend, unit
     try:
         _block(3.9, 6.1, 3.2, 5.4, -1.0)
         poll_for(backend, 0.5)
-        r = backend.probe_cycle(BOSS, ProbeSettings(outside=Outside(2.0, 0.25, -3.8, -3.0)))
+        # Codex 176cf91 height rule, refused by the backend before any motion:
+        # missing, equal (also via a metric-typed value) and above the clearance.
+        before = [a.machine_in for a in backend.poll().axes]
+        boss = Outside(2.0, 0.25, -3.8, -3.0)
+        for o, text in ((ProbeSettings(outside=boss), "highest stock"),
+                        (st(boss, -3.0), "must be above"),
+                        (st(boss, -76.2 / 25.4), "must be above"),
+                        (st(boss, -2.0), "must be above")):
+            r = backend.probe_cycle(BOSS, o)
+            assert not r.ok and text in r.reason, (o, r)
+        # stale: entered, then the work frame changes (G92 Z)
+        stale = st(boss)
+        mdi_wait(backend, "G92.1")
+        mdi_wait(backend, "G20")
+        mdi_wait(backend, "G92 Z-0.1")
+        mdi_wait(backend, units)
+        poll_for(backend, 0.5)
+        r = backend.probe_cycle(BOSS, stale)
+        assert not r.ok and "enter it again" in r.reason, r
+        mdi_wait(backend, "G92.1")
+        poll_for(backend, 0.5)
+        assert [a.machine_in for a in backend.poll().axes] == pytest.approx(before, abs=1e-6)
+        assert gets("probe-select") == "0"
+        r = backend.probe_cycle(BOSS, st(boss))
         ok(r)
         s = _probe_settle(backend, 200)
         res = s.probe_result
@@ -1484,8 +1511,7 @@ def test_41_boss_and_corner_from_outside_under_the_clearance_rules(backend, unit
         mdi_wait(backend, units)
         _block(2.9, 9.0, 1.9, 9.0, -1.0)
         poll_for(backend, 0.5)
-        r = backend.probe_cycle(CORNER, ProbeSettings(outside=Outside(0.5, 0.25, -3.8, -3.0,
-                                                                      (1, 1))))
+        r = backend.probe_cycle(CORNER, st(Outside(0.5, 0.25, -3.8, -3.0, (1, 1))))
         ok(r)
         s = _probe_settle(backend, 200)
         assert s.probe_result.ok, s.probe_result
@@ -1499,7 +1525,7 @@ def test_41_boss_and_corner_from_outside_under_the_clearance_rules(backend, unit
         mdi_wait(backend, units)
         _block(3.7, 6.3, 3.0, 5.6, -1.0)
         poll_for(backend, 0.5)
-        r = backend.probe_cycle(BOSS, ProbeSettings(outside=Outside(2.0, 0.1, -3.8, -3.0)))
+        r = backend.probe_cycle(BOSS, st(Outside(2.0, 0.1, -3.8, -3.0)))
         ok(r)
         s = _probe_settle(backend, 200)
         assert not s.probe_result.ok and "obstructed" in s.probe_result.error.lower(), \
@@ -1512,6 +1538,7 @@ def test_41_boss_and_corner_from_outside_under_the_clearance_rules(backend, unit
         if backend.poll().probe_busy:
             backend.abort()
             _probe_settle(backend)
+        mdi_wait(backend, "G92.1")
         mdi_wait(backend, "G20")
         mdi_wait(backend, "G90")
         mdi_wait(backend, "G53 G0 Z0")

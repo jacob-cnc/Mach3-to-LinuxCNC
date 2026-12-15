@@ -506,6 +506,7 @@ BOSS, CORNER = "boss", "corner"
 OUTSIDE_KINDS = (BOSS, CORNER)
 OUTSIDE_SUBROUTINE = {BOSS: "mill_probe_boss", CORNER: "mill_probe_corner"}
 MARGIN_RANGE_IN = (0.05, 1.0)
+OBSTRUCTION_EPS_IN = 1e-6       # below any displayed digit in either unit
 CORNERS = {                       # label: direction toward the part in X, Y
     "front left": (1, 1), "front right": (-1, 1),
     "back left": (1, -1), "back right": (-1, -1),
@@ -519,6 +520,13 @@ class Outside:
     probe_z_in: float       # tip Z (active work system) for the side contacts
     clear_z_in: float       # tip Z (active work system) for every traverse
     dirs: tuple = (1, 1)    # corner: direction toward the part in X and Y
+    # Codex R17 (176cf91): the highest stock, fixture or clamp top in the
+    # traverse region, tip Z in the active work system, entered by the operator
+    # for this session only. ``setup_key`` is clearance_key() of the snapshot
+    # it was entered against; any later change of tool, compensation or work
+    # frame makes the entry stale.
+    obstruction_z_in: Optional[float] = None
+    setup_key: tuple = ()
 
     def problem(self, kind: str) -> str:
         vals = (self.size_in, self.margin_in, self.probe_z_in, self.clear_z_in)
@@ -532,9 +540,37 @@ class Outside:
             return f"approach margin must be {lo:g} to {hi:g} in"
         if self.clear_z_in <= self.probe_z_in:
             return "clearance Z must be above the probing Z"
+        h = self.obstruction_z_in
+        if h is None:
+            return "enter the highest stock, fixture or clamp top (Z) in the probing area"
+        if isinstance(h, bool) or not isinstance(h, (int, float)) or not math.isfinite(h):
+            return "the highest obstruction Z is not a number"
+        # Strictly above, beyond float noise: -76.2 mm typed is -3.0 in to within
+        # 1e-15, and that must count as equal, not as a margin.
+        if self.clear_z_in - h <= OBSTRUCTION_EPS_IN:
+            return (f"clearance Z ({self.clear_z_in:.4f} in) must be above the highest "
+                    f"obstruction ({h:.4f} in)")
         if kind == CORNER and self.dirs not in CORNERS.values():
             return "pick which corner"
         return ""
+
+
+def clearance_key(s: MachineSnapshot) -> tuple:
+    """What an obstruction height entry depends on: the tool in the spindle
+    and its table entry, length compensation, and the active work frame.
+    Display units are not part of it (the entry is held in inches)."""
+    o = s.offsets
+    r = lambda v: round(float(v), 6)                      # noqa: E731
+    entry = next(((r(t.z_offset_in), r(t.diameter_in)) for t in s.tools
+                  if t.number == s.tool), None)
+    return (s.tool, entry, r(o.tool_length_in), o.active_index,
+            tuple(r(v) for v in o.wcs[o.active_index]), tuple(r(v) for v in o.g92),
+            r(o.rotation_deg), tuple(a.homed for a in s.axes))
+
+
+def confirm_obstruction(o: Outside, s: MachineSnapshot, z_in: Optional[float]) -> Outside:
+    """The entry ``z_in`` bound to the setup in ``s``."""
+    return replace(o, obstruction_z_in=z_in, setup_key=clearance_key(s))
 
 
 def outside_search(kind: str, settings: ProbeSettings) -> float:
@@ -580,6 +616,9 @@ def outside_block_reason(s: MachineSnapshot, mode: OperatingMode, cfg: ProbeConf
     why = o.problem(kind)
     if why:
         return why
+    if o.setup_key != clearance_key(s):
+        return ("the tool, compensation or work frame changed since the highest "
+                "obstruction was entered: enter it again")
     if s.spindle_dir != 0 or s.spindle_rpm_cmd > 0:
         return "spindle is commanded on: stop it before probing"
     if abs(s.offsets.rotation_deg) > 1e-9:

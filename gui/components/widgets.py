@@ -124,11 +124,13 @@ class LengthEntry(QWidget):
     """
 
     committed = pyqtSignal(float)    # inches
+    cleared = pyqtSignal()           # optional entries only: emptied by the operator
 
-    def __init__(self, units: UnitState, value_in: float = 0.0,
-                 parent: Optional[QWidget] = None) -> None:
+    def __init__(self, units: UnitState, value_in: Optional[float] = 0.0,
+                 parent: Optional[QWidget] = None, optional: bool = False) -> None:
         super().__init__(parent)
         self._units = units
+        self._optional = optional
         self._value_in = value_in
         lay = QHBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
@@ -143,10 +145,11 @@ class LengthEntry(QWidget):
         units.changed.connect(lambda _u: self._render())
         self._render()
 
-    def value_in(self) -> float:
+    def value_in(self) -> Optional[float]:
+        """Inches; None only for an optional entry that is empty."""
         return self._value_in
 
-    def set_value_in(self, v: float) -> None:
+    def set_value_in(self, v: Optional[float]) -> None:
         self._value_in = v
         self._render()
 
@@ -159,6 +162,13 @@ class LengthEntry(QWidget):
             return None
 
     def _commit(self) -> None:
+        if self._optional and not self.edit.text().strip():
+            changed = self._value_in is not None
+            self._value_in = None
+            self._render()
+            if changed:
+                self.cleared.emit()
+            return
         v = self._parse()
         if v is None:
             self._render()
@@ -175,6 +185,8 @@ class LengthEntry(QWidget):
 
     def _render(self) -> None:
         d = 3 if self._units.is_metric else 4
-        self.edit.setText(f"{self._units.to_display(self._value_in):.{d}f}")
+        text = ("" if self._value_in is None
+                else f"{self._units.to_display(self._value_in):.{d}f}")
+        self.edit.setText(text)
         self.edit.setModified(False)
         self.suffix.setText(self._units.suffix)

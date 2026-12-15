@@ -24,10 +24,18 @@ from machine.interface import (
 )
 from machine.probing import (
     BORE, BOSS, CORNER, CORNERS, CYCLES, OUTSIDE_KINDS, TOOL_SETTER, WORK_PROBE, BoreFit,
-    Outside, ProbeSettings, corner_point, cycle_for, fit_bore, fit_boss,
+    Outside, ProbeSettings, clearance_key, corner_point, cycle_for, fit_bore, fit_boss,
     SETTER_CAL, measured_tool_length, proposed_setter_zero,
     probe_block_reason, proposed_work_offset, tip_diameter,
 )
+
+
+OBSTRUCTION_HELP = (
+    "Highest point of stock, fixture or clamps anywhere the probe travels, as tip Z in "
+    "the active work system. Clearance Z must be above it. This checks height only, not "
+    "side clearance or holder fit.")
+OBSTRUCTION_STALE = ("The tool, compensation or work frame changed: enter the highest "
+                     "stock, fixture or clamp Z again.")
 
 
 @dataclass(frozen=True)
@@ -392,23 +400,51 @@ class ProbingTab(QWidget):
             self.cmb_corner.addItem(label, dirs)
         self.lbl_margin = caption("Approach margin")
         self.lbl_corner = caption("Corner")
+        # Codex 176cf91: session-only, never pre-filled, cleared on any change of
+        # tool, compensation or work frame.
+        self.out_obstruction = LengthEntry(self.units, None, optional=True)
+        self.out_obstruction.edit.setPlaceholderText("required")
+        self._obstruction_key: tuple = ()
+        self.out_obstruction.committed.connect(self._obstruction_entered)
+        self.out_obstruction.cleared.connect(self._obstruction_entered)
         cells = ((self.lbl_size, self.out_size, self.lbl_margin, self.out_margin),
                  (caption("Probe at Z"), self.out_probe_z, caption("Clearance Z"),
                   self.out_clear_z),
-                 (self.lbl_corner, self.cmb_corner, None, None))
+                 (caption("Highest stock/clamp Z"), self.out_obstruction,
+                  self.lbl_corner, self.cmb_corner))
         for r, row in enumerate(cells):
             for c, item in enumerate(row):
                 if item is not None:
                     g.addWidget(item, r, c)
+        self.lbl_obstruction = caption(OBSTRUCTION_HELP)
+        self.lbl_obstruction.setWordWrap(True)
+        g.addWidget(self.lbl_obstruction, len(cells), 0, 1, 4)
         self.outside_box = w
         return w
+
+    def _obstruction_entered(self, *_a) -> None:
+        s = self._snap
+        has = self.out_obstruction.value_in() is not None
+        self._obstruction_key = clearance_key(s) if (has and s is not None) else ()
+        self.lbl_obstruction.setText(OBSTRUCTION_HELP)
+
+    def _expire_obstruction(self, s: MachineSnapshot) -> None:
+        if self.out_obstruction.value_in() is None:
+            return
+        if self._obstruction_key != clearance_key(s):
+            self.out_obstruction.set_value_in(None)
+            self._obstruction_key = ()
+            self.lbl_obstruction.setText(OBSTRUCTION_STALE)
 
     def outside(self) -> Outside:
         for e in (self.out_size, self.out_margin, self.out_probe_z, self.out_clear_z):
             e.resolve_before_unit_change()
+        self.out_obstruction.resolve_before_unit_change()
         return Outside(self.out_size.value_in(), self.out_margin.value_in(),
                        self.out_probe_z.value_in(), self.out_clear_z.value_in(),
-                       self.cmb_corner.currentData())
+                       self.cmb_corner.currentData(),
+                       obstruction_z_in=self.out_obstruction.value_in(),
+                       setup_key=self._obstruction_key)
 
     def cycle_settings(self) -> ProbeSettings:
         st = self.settings()
@@ -556,6 +592,7 @@ class ProbingTab(QWidget):
     # ------------------------------------------------------------- updates
     def update_snapshot(self, s: MachineSnapshot) -> None:
         self._snap = s
+        self._expire_obstruction(s)
         cfg = self.backend.probe_config()
         for sid, chip in self.device_chips.items():
             p = s.probes.get(sid)

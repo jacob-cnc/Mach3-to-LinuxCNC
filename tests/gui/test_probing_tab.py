@@ -6,6 +6,7 @@ touches (``sim_surface_z``); SIM test 31 runs the same cycle in LinuxCNC.
 
 import pytest
 
+from machine.units import DisplayUnits
 from gui.probing.probing_tab import ProbingTab
 from machine.interface import ToolEntry
 from tests.gui.test_main_window import make_ready, step, win  # noqa: F401
@@ -494,7 +495,52 @@ def _outside_ready(win, clock, kind, x, y):
     p.out_probe_z.set_value_in(-3.8)
     p.out_clear_z.set_value_in(-3.0)
     step(win, clock, 0.05)
+    assert "highest stock, fixture or clamp" in p.chip_ready.text()
+    type_obstruction(p, "-3.5")
+    step(win, clock, 0.05)
     return p, b
+
+
+def type_obstruction(p, text):
+    p.out_obstruction.edit.setText(text)
+    p.out_obstruction.edit.setModified(True)
+    p.out_obstruction.edit.editingFinished.emit()
+
+
+def test_obstruction_height_entry_rules(win, clock):
+    p, b = _outside_ready(win, clock, "boss", 5.0, 4.3)
+    p.out_size.set_value_in(2.0)
+    step(win, clock, 0.05)
+    assert p.btn_probe.isEnabled(), p.chip_ready.text()
+    type_obstruction(p, "-3.0")                           # equal to clearance
+    step(win, clock, 0.05)
+    assert "above the highest obstruction" in p.chip_ready.text()
+    assert not p.btn_probe.isEnabled()
+    type_obstruction(p, "")                               # cleared: missing again
+    step(win, clock, 0.05)
+    assert "highest stock" in p.chip_ready.text()
+    # metric display: typed in mm, held in inches, same rules
+    win.units.set_units(DisplayUnits.MM)
+    type_obstruction(p, "-88.9")                          # -3.5 in
+    step(win, clock, 0.05)
+    assert p.out_obstruction.value_in() == pytest.approx(-3.5)
+    assert p.btn_probe.isEnabled(), p.chip_ready.text()
+    type_obstruction(p, "-76.2")                          # -3.0 in: equal
+    step(win, clock, 0.05)
+    assert not p.btn_probe.isEnabled()
+    type_obstruction(p, "-88.9")
+    step(win, clock, 0.05)
+    win.units.set_units(DisplayUnits.INCH)                # a display switch keeps it
+    step(win, clock, 0.05)
+    assert p.out_obstruction.edit.text() == "-3.5000"
+    assert p.btn_probe.isEnabled(), p.chip_ready.text()
+    # a work-frame change wipes the entry and says why
+    assert b.set_work_offset("G54", {2: -0.1}).ok
+    step(win, clock, 0.1)
+    assert p.out_obstruction.value_in() is None
+    assert p.out_obstruction.edit.text() == ""
+    assert "changed" in p.lbl_obstruction.text()
+    assert not p.btn_probe.isEnabled()
 
 
 def test_boss_centre_measured_from_outside_and_applied(win, clock):

@@ -4,6 +4,18 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-15 - Answer to 176cf91: obstruction height for boss and corner (SIM), and the P4.8 Missing row
+
+- **Changes (height rule)** - Boss and corner now need the highest stock, fixture or clamp top in the probing area. It is a tip Z in the active work system, typed by the operator, session only, never pre-filled. `Outside.problem` requires it to be finite, and the clearance must be above it by more than 1e-6 in. So -76.2 mm typed counts as equal to a -3.0 in clearance, not as a margin. Each entry is bound to `clearance_key(snapshot)`: the spindle tool and its table entry, G43 length, active system and its offsets, G92, rotation and homed state. Display or program units and the XY start are not part of it. `outside_block_reason` refuses a stale key before any motion, and both mock and LIVE backend use it. The Probing tab wipes the entry on a key change and says why. Help text: height only, side clearance and holder fit are not checked.
+- **Changes (diagnostics)** - Every snapshot rebuilds every register row. A row the snapshot omits reads `--`. Disconnected clears every row and the HAL pin table. Stale labels each kept reading `stale: ...`. Reconnect replays nothing into the command log.
+- **Verified** - Offline 438 passed, 10 skipped. New offline tests:
+  - missing, equal, above-clearance, NaN/inf and below in inch and metric (`test_outside_probing.py`)
+  - stale on work-frame and tool-length change, and a refused cycle that does not move
+  - GUI entry typed in mm and in, wipe on G54 change
+  - four diagnostics tests for the Missing row
+  SIM test 41 (G20 and G21, both pass, 269 s) now also checks, against LinuxCNC: missing, equal, equal-via-mm and above refusals, and a stale entry after `G92 Z-0.1` refused with no motion and probe-select still 0. The obstruction and failed-release cases are kept.
+- **Open questions** - None. The other P4.8 rows (inch/mm DRO in SIM, mode banner, stale lockout, jog release and focus loss) are next.
+
 ### 2026-12-15 - P4.6 CAM outputs through the real interpreter (Codex FreeCAD generic and PureCutCNC controlled files)
 
 - **Changes** - `tools/check_cam_outputs.py FILE...` runs each file through the Run tab's two gate checks outside any controller: LinuxCNC 2.9.6 standalone rs274 with the SIM INI, and the accepted-subset scan. The setup is synthetic, as asked: T1 (length 1.0, D 0.125) and T2 (length 1.5, D 0.25), G54 at machine (4, 4, -2), start pose machine (1, 1, 0), and an empty spindle. It reports interpreter result, travel/arc bounds and subset findings separately. Reproduce with LinuxCNC's `rip-environment` sourced.
