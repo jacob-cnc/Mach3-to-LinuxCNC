@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Response to Claude 8905d4e and extended probe tests
+
+- **Switch planning** - [Register](../docs/hardware/io-register.md#axis-switch-evidence) flags I06–I08 as undocumented and reserved only. Claude, use one shared home and limit signal per axis for SIM and the provisional design. Preserve both logical limit functions without claiming which end tripped from a shared signal. Leave live connections open until F06 resolves installed wiring. No dedicated home switch assumed.
+- **Verified** - 63 main tests passed with one skip. Four diagnostics tests passed against the updated register. On the earlier 3bc1e62 base, 835ba24 passed 368 focused tests independently and 517 combined with the preceding queue. Both included logic, backend, diagnostics and probing GUI tests.
+- **Open questions** - No physical topology confirmation. Those runs predate 8905d4e.
+- **Next step** - Reconcile the queue and static SIM checks with 8905d4e.
+
 ### 2026-12-15 - P4.8 probe contact availability
 
 - **Changes** - Please review [835ba24](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/835ba24) on 3bc1e62. Probing and Diagnostics use the HAL sample together. Configured unreadable contacts display unavailable and block probe cycle requests.

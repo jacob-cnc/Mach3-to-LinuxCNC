@@ -4,6 +4,14 @@
 
 **Proposed reservations only. No wiring released.** Physical positions follow the [7I95T manual, TB3–TB6](https://www.mesanet.com/pdf/parallel/7i95tman.pdf). Firmware roles depend on the [audited candidate](../../PROJECT_PLAN.md#hardware-audit-reconciliation). Verify board revision, firmware readback and all field devices before binding pins. A terminal pair denotes a resource, not a connection instruction.
 
+## Axis switch evidence
+
+The [machine baseline](../machine-baseline.md) records two limit switches per axis on manual page 21. Pages 11, 14–15 and 20 give conflicting input examples. Distinguish switch count from independent input count.
+
+- **I00–I05** represent six limit functions. For planning, assume one shared home and limit signal per axis as in [SIM 8905d4e](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/8905d4e). The three pairs are I00/I01, I02/I03 and I04/I05. Shared feedback alone cannot identify which end tripped. Keep the six input reservations until F06 confirms the installed topology.
+- **I06–I08** have no documented dedicated switches. Leave these reservations unassigned. E06A optional home paths and NC labels are placeholders. Do not infer installed contacts or polarity from the drawing.
+- **F06 remains open** for the installed switch identities, contact type, grouping and independent input count by axis. Keep live bindings open pending that evidence. Do not transfer simulated positions or speeds to the machine.
+
 ## Capacity budget
 
 | Resource | Reserved | Remaining under this proposal |
@@ -39,9 +47,9 @@ Direction is relative to LinuxCNC. Names are proposed logical signals, not drive
 | I03 | E06 | Y LIMIT MAX | IN | IN3 TB6.5 COM 6 | y-limit-max | Trace contact and direction |
 | I04 | E06 | Z LIMIT MIN | IN | IN4 TB6.7 COM 9 | z-limit-min | Trace contact and direction |
 | I05 | E06 | Z LIMIT MAX | IN | IN5 TB6.8 COM 9 | z-limit-max | Trace contact and direction |
-| I06 | E06 | X HOME | IN | IN6 TB6.10 COM 12 | x-home | Optional separate home |
-| I07 | E06 | Y HOME | IN | IN7 TB6.11 COM 12 | y-home | Optional separate home |
-| I08 | E06 | Z HOME | IN | IN8 TB6.13 COM 15 | z-home | Optional separate home |
+| I06 | E06 | X HOME | IN | IN6 TB6.10 COM 12 | x-home | Undocumented separate home. Reserve only |
+| I07 | E06 | Y HOME | IN | IN7 TB6.11 COM 12 | y-home | Undocumented separate home. Reserve only |
+| I08 | E06 | Z HOME | IN | IN8 TB6.13 COM 15 | z-home | Undocumented separate home. Reserve only |
 | I09 | E03 | ESTOP OK | IN | IN9 TB6.14 COM 15 | estop-ok | Monitor only, independent stop |
 | I10 | E06 | CYCLE START | IN | IN10 TB6.16 COM 18 | cycle-start | Fresh edge, no restart |
 | I11 | E06 | CYCLE PAUSE | IN | IN11 TB6.17 COM 18 | cycle-pause | HAL hold, no resume |
