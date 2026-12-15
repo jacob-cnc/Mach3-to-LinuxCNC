@@ -10,6 +10,8 @@ Electrical review B · 14 December 2026 · No physical commissioning credited.
 | P4 offline | [Software interface](docs/software-interface.md) ready for review | Claude machine layer at b077fa6. Check [panel transfer functions](docs/hardware/panel-bom.md#decode-contract) before live work |
 | P5–P10 | Pending | No physical work released |
 
+**Runtime gate** · [Mill constraints](runtime/README.md) match the recorded lathe baseline. Target checks are pending. [Mesa reference archive](reference/README.md) is available offline.
+
 ## Decision log
 
 | ID | Decision | Reason and reopening condition |

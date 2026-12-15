@@ -63,6 +63,10 @@ Reference [Industry CAM Engine at ff97050](https://github.com/jacob-cnc/Industry
 
 **Parallel work.** During inventory, review existing code, prepare a mock operator workflow and draft drawing sheets with unresolved fields. Freeze the physical map only after P2–P3. Rejoin at P5 with the reviewed drawings, configuration revision and offline test report. A working simulator does not authorize motion.
 
+### Runtime compatibility
+
+Use the [lathe-matched dependency baseline](runtime/README.md) across mock, simulation and live development. Isolate installations and verify shared versions before merging the GUI. Keep system LinuxCNC and Qt bindings intact.
+
 ### Codebase architecture
 
 Start with the [existing mill prototype](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/ea7aee63042fcc9fa3b6c32d33f34783c779f56e). Review candidate files individually. Preserve Industry CAM conventions where they fit. The following layout is proposed for future work on main.

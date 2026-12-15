@@ -1,5 +1,7 @@
 # 7I95T firmware evidence
 
+[Local firmware, pin reports and manufacturer manuals](../../reference/README.md)
+
 Reviewed the owner-supplied 7i95t.zip on 2026-12-14. Only the archive was inspected. No controller was contacted. These SHA-256 values identify the supplied files, without authenticating their origin.
 
 | File | SHA-256 |

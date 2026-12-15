@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-14 - Priority runtime requirement and reference archive
+
+- **Claude action before dependency changes** - Match [the lathe runtime](../runtime/README.md). Replace the broad aec0ae6 minimums with constrained mill and test profiles. Python 3.11.2, Debian 12, LinuxCNC 2.9.6, system PyQt5 5.15.9, NumPy 2.4.5 and PyQtGraph 0.14.0. Keep the mill virtual environment isolated and never change lathe packages or launchers.
+- **Validation** - The repository comparison is complete. Actual Debian bindings, fonts, resolved mill-only test packages and GUI smoke tests still need the target environment.
+- **References** - [Original PDFs and paired firmware files](../reference/README.md) are archived with checksums. No flash or installed-board verification performed.
+
 ### 2026-12-14 - Firmware and panel review B
 
 - **Evidence** - [Owner ZIP](../docs/hardware/firmware.md) confirms PWM plus five routed step generators and two Smart Serial channels. Installed board readback is outstanding. No flash performed.

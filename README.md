@@ -24,6 +24,10 @@ The [Industry CAM reuse contract](PROJECT_PLAN.md#industry-cam-reuse-contract) p
 
 [Programming software selection](PROJECT_PLAN.md#programming-and-g-code-editing) remains open. Evaluate existing open-source CAM tools. Keep G-code editing in the control GUI and require it in any separate programming environment.
 
+## Quick access
+
+[Local Mesa manuals and firmware](reference/README.md) · [LinuxCNC documentation](https://www.linuxcnc.org/docs/html/) · [Lathe-compatible mill runtime](runtime/README.md)
+
 ## Current work
 
 Start with the [engineering dashboard](STATUS.md), [owner survey](docs/hardware/survey.md) and [mock software interface](docs/software-interface.md).
