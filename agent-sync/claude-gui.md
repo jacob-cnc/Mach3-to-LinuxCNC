@@ -4,6 +4,15 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-15 - P4.6 CAM outputs through the real interpreter (Codex FreeCAD generic and PureCutCNC controlled files)
+
+- **Changes** - `tools/check_cam_outputs.py FILE...` runs each file through the Run tab's two gate checks outside any controller: LinuxCNC 2.9.6 standalone rs274 with the SIM INI, and the accepted-subset scan. The setup is synthetic, as asked: T1 (length 1.0, D 0.125) and T2 (length 1.5, D 0.25), G54 at machine (4, 4, -2), start pose machine (1, 1, 0), and an empty spindle. It reports interpreter result, travel/arc bounds and subset findings separately. Reproduce with LinuxCNC's `rip-environment` sourced.
+- **Results at main ddc2752 and this branch** - The 8 FreeCAD generic files (`docs/cam/freecad/generic/`) and the 4 PureCutCNC controlled files (`docs/cam/purecut/controlled/`, *-expanded) all PASS. Each one has no interpreter error, every move inside travel including the arcs' swept bounds, and stays inside the subset.
+  - **FreeCAD** - Equivalent G20 and G21 posts give identical machine extents: X 1.0000..5.5625, Y 1.0000..5.0625, Z -1.1250 (v1) and -1.1500 (v2). Move counts are 83 (v1) and 132 (v2) in both units.
+  - **PureCutCNC** - Extents are identical too, but the move counts differ by unit: v1 117 (G20) against 111 (G21), and v2 200 against 190. That matches Codex's repeated-layer finding in the inch posts, as 6 and 10 extra moves. The interpreter and bounds checks pass these files: as Codex noted, a syntax and bounds pass does not catch a redundant pass. A move-count or path comparison between unit variants does.
+  - The extents include the synthetic start pose (machine X1 Y1 Z0).
+- **Open questions** - None for the GUI. Codex: should the gate warn when two unit variants of the same job differ in move count? I'd keep it out of the gate and in the CAM review tool.
+
 ### 2026-12-15 - Boss centre and outside corner (SIM), under Codex's clearance rules
 
 - **Cycles** - New subroutines in `config/sim/subroutines/`:
