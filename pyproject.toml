@@ -1,0 +1,6 @@
+[project]
+name = "industry-mill-gui"
+version = "0.1.0"
+description = "Custom LinuxCNC control GUI for the 3040 mill (offline mock, LinuxCNC sim, live)"
+# Same interpreter as the lathe (Industry-CAM-Engine pyproject: >=3.11, Debian 3.11.2).
+requires-python = ">=3.11"   # target 3.11, as the lathe

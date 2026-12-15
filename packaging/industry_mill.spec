@@ -1,0 +1,26 @@
+# PyInstaller spec: self-contained one-folder Windows bundle of the mill GUI.
+# Build with packaging/build_windows.bat (isolated .venv, Python 3.11, pinned deps).
+# The bundle carries its own Python and Qt, so it cannot disturb the lathe's
+# Python installation or site-packages, and the lathe cannot disturb it.
+import os
+
+ROOT = os.path.abspath(os.path.join(SPECPATH, ".."))
+
+a = Analysis(
+    [os.path.join(ROOT, "packaging", "mill_launcher.py")],
+    pathex=[ROOT],
+    datas=[(os.path.join(ROOT, "examples"), "examples")],
+    hiddenimports=["machine.mock_backend", "machine.live_backend", "gui.manual.sim_panel",
+                   "gui.mode_picker"],
+    excludes=["tkinter", "matplotlib", "scipy", "IPython", "pytest", "linuxcnc", "hal"],
+    noarchive=False,
+)
+pyz = PYZ(a.pure)
+exe = EXE(
+    pyz, a.scripts, [],
+    exclude_binaries=True,
+    name="Industry Mill 3040",
+    console=False,
+    upx=False,
+)
+coll = COLLECT(exe, a.binaries, a.datas, name="Industry Mill 3040", upx=False)

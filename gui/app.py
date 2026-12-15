@@ -2,6 +2,8 @@
 
 The mode is mandatory. There is no default and no automatic fallback.
 LIVE additionally requires --confirm-live, because it commands real axes.
+``--choose-mode`` (used by the Windows desktop bundle) asks the operator to
+pick Offline or LinuxCNC Sim in a dialog; Live is never offered there.
 """
 
 from __future__ import annotations
@@ -13,7 +15,7 @@ import sys
 
 def parse_args(argv=None):
     p = argparse.ArgumentParser(prog="industry-mill-gui")
-    p.add_argument("--mode", required=True, choices=["offline", "sim", "live"],
+    p.add_argument("--mode", choices=["offline", "sim", "live"],
                    help="offline = Python mock; sim = LinuxCNC simulation profile; "
                         "live = real machine")
     p.add_argument("--confirm-live", action="store_true",
@@ -22,7 +24,14 @@ def parse_args(argv=None):
                    help="render the window offscreen to PNG and exit (docs/tests)")
     p.add_argument("--demo", action="store_true",
                    help="offline only: home, load a demo program and jog before a screenshot")
-    return p.parse_args(argv)
+    p.add_argument("--choose-mode", action="store_true",
+                   help="pick offline or sim in a dialog (desktop launcher; never live)")
+    args = p.parse_args(argv)
+    if not args.mode and not args.choose_mode:
+        p.error("--mode is required (offline, sim or live)")
+    if args.mode and args.choose_mode:
+        p.error("use either --mode or --choose-mode")
+    return args
 
 
 def main(argv=None) -> int:
@@ -42,6 +51,11 @@ def main(argv=None) -> int:
 
     app = QApplication.instance() or QApplication(sys.argv[:1])
     apply_theme(app)
+    if args.choose_mode:
+        from gui.mode_picker import pick_mode
+        args.mode = pick_mode()
+        if args.mode is None:
+            return 0
     backend = create_backend(args.mode)
     win = MainWindow(backend, start_timer=not args.screenshot)
     if args.screenshot:

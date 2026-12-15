@@ -1,0 +1,3 @@
+-r requirements.txt
+# Windows desktop bundle only. Never installed on the LinuxCNC PC.
+pyinstaller==6.22.3

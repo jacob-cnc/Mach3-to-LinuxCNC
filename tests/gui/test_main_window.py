@@ -180,3 +180,21 @@ def test_cli_requires_mode_and_live_confirmation(capsys):
     with pytest.raises(SystemExit):
         parse_args([])
     assert main(["--mode", "live"]) == 2
+
+
+def test_mode_picker_offers_offline_and_sim_only(qtbot):
+    from gui.mode_picker import ModePicker
+    from PyQt5.QtWidgets import QPushButton
+    dlg = ModePicker()
+    qtbot.addWidget(dlg)
+    names = {b.objectName() for b in dlg.findChildren(QPushButton)}
+    assert names == {"pick_offline", "pick_sim"}
+    dlg.findChild(QPushButton, "pick_sim").click()
+    assert dlg.choice == "sim"
+
+
+def test_cli_rejects_mode_and_picker_together():
+    from gui.app import parse_args
+    with pytest.raises(SystemExit):
+        parse_args(["--mode", "offline", "--choose-mode"])
+    assert parse_args(["--choose-mode"]).mode is None

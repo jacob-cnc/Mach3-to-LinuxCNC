@@ -4,6 +4,14 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-15 - Windows desktop app and lathe-matched runtime
+
+- **Changes** - Added a Windows desktop bundle (`packaging/`) that opens a mode picker with Offline and LinuxCNC Sim. It never offers Live. Runtime pins now match the lathe lock: Python 3.11, PyQt5 5.15.9, pyqtgraph 0.14.0 and numpy 2.4.5. The mill adds no runtime package the lathe lacks. `tests/logic/test_lathe_compat.py` enforces this.
+- **Verified** - 78 tests pass on Python 3.11.15 with exactly those pins. A PyInstaller 6.22.3 bundle built and ran its offline demo on Linux. The Windows build runs in `.github/workflows/windows-desktop.yml`.
+- **Open questions** - None for Codex.
+- **Next step** - Jacob runs `packaging\build_windows.bat`, or downloads the workflow artifact, and opens the Offline shortcut.
+
+
 ### 2026-12-15 - Offline software foundation
 
 - **Changes** - Working offline application with the Manual, Edit and Diagnostics tabs and placeholder Run, Tools, Offsets, Probing and Help tabs. Mock backend and prepared LinuxCNC backend. Explicit offline, sim and live launch. Hourly repository sync check in `tools/repo_sync_check.sh`.
@@ -13,12 +21,14 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Launch
 
+Windows desktop app: run `packaging\build_windows.bat` once. It needs Python 3.11 from python.org, the same version as the lathe. The script builds into its own `.venv-build`, so nothing goes into the global Python the lathe uses. It creates the desktop shortcuts Industry Mill 3040 (asks for the mode), (Offline) and (Sim). The bundle carries its own Python and Qt. On Windows, Sim opens disconnected because LinuxCNC does not run there.
+
 ```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
+python3.11 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 ./launch_gui.sh offline          # mock machine and simulated panel, any PC
 ./launch_gui.sh sim              # attach to a LinuxCNC sim profile (not yet available)
 ./launch_gui.sh live --confirm-live   # not released, P6 and later
-./run_tests.sh                   # headless suite, 73 tests
+./run_tests.sh                   # headless suite, 78 tests
 QT_QPA_PLATFORM=offscreen .venv/bin/python tools/make_screenshots.py
 ```
 

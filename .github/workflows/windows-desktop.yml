@@ -1,0 +1,48 @@
+name: Windows desktop build
+
+# Builds the Industry Mill 3040 desktop bundle on Windows with Python 3.11 and
+# the lathe-matched pins, runs the offline test suite, and uploads the zip.
+on:
+  push:
+    branches: ["claude/mill-gui-foundation"]
+    paths: ["gui/**", "machine/**", "packaging/**", "examples/**", "tests/**",
+            "requirements*.txt", ".github/workflows/windows-desktop.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-build.txt -r requirements-dev.txt
+          python -m pip freeze
+      - name: Offline test suite
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m pytest -q
+      - name: Build bundle
+        run: python -m PyInstaller --noconfirm --clean --distpath dist --workpath build\pyinstaller packaging\industry_mill.spec
+      - name: Smoke test the exe
+        env:
+          QT_QPA_PLATFORM: offscreen
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "dist\Industry Mill 3040\Industry Mill 3040.exe" -ArgumentList "--mode offline --screenshot smoke.png --demo" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "exe exited $($p.ExitCode)" }
+          if (-not (Test-Path smoke.png)) { throw "no screenshot" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Industry-Mill-3040-windows
+          path: |
+            dist/Industry Mill 3040/
+            smoke.png
+          retention-days: 30
