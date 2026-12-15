@@ -34,7 +34,7 @@ from machine.cycle import ProgramState
 from machine.interface import (
     AxisState, CommandResult, CommandStatus, Freshness, MachineBackend, MachineSnapshot,
     OperatingMode, OverrideChannel, PanelState, PowerState, ProbeInput,
-    StatusInput, link_block_reason, manual_block_reason, touch_off_block_reason,
+    StatusInput, link_block_reason, manual_block_reason, mdi_block_reason, touch_off_block_reason,
     OffsetTable, ToolEntry, WCS_NAMES, table_edit_block_reason, tool_entry_problem,
     tool_change_confirm_block_reason, HalPin,
 )
@@ -500,7 +500,7 @@ class LiveBackend(MachineBackend):
             self._mode(self._lc.MODE_MDI)
             self._hold_mode()
             self._cmd.mdi(command)
-        return self._run("mdi", command, manual_block_reason(self._snap), act)
+        return self._run("mdi", command, mdi_block_reason(self._snap), act)
 
     def touch_off(self, axis: int, value_in: float) -> CommandResult:
         # G10 L20 interprets the value in the interpreter's active units.
@@ -635,7 +635,7 @@ class LiveBackend(MachineBackend):
         if number not in {t.number for t in self._snap.tools}:
             return self._finish("change_tool", f"T{number}", CommandStatus.REJECTED,
                                 f"T{number} not in the table")
-        return self._mdi_as("change_tool", f"M6 T{number} G43", manual_block_reason(self._snap))
+        return self._mdi_as("change_tool", f"M6 T{number} G43", mdi_block_reason(self._snap))
 
     def confirm_tool_change(self, expected: int) -> CommandResult:
         def act():
@@ -647,7 +647,7 @@ class LiveBackend(MachineBackend):
         if name not in WCS_NAMES:
             return self._finish("select_wcs", name, CommandStatus.REJECTED,
                                 f"unknown coordinate system {name}")
-        return self._mdi_as("select_wcs", name, manual_block_reason(self._snap))
+        return self._mdi_as("select_wcs", name, mdi_block_reason(self._snap))
 
     def set_work_offset(self, name: str, values_in: dict) -> CommandResult:
         if name not in WCS_NAMES or not values_in or any(a not in (0, 1, 2) for a in values_in):
@@ -656,10 +656,10 @@ class LiveBackend(MachineBackend):
         words = " ".join(f"{'XYZ'[a]}{self._to_program_units(v):.6f}"
                          for a, v in sorted(values_in.items()))
         return self._mdi_as("set_work_offset", f"G10 L2 P{WCS_NAMES.index(name) + 1} {words}",
-                            manual_block_reason(self._snap))
+                            mdi_block_reason(self._snap))
 
     def clear_g92(self) -> CommandResult:
-        return self._mdi_as("clear_g92", "G92.1", manual_block_reason(self._snap))
+        return self._mdi_as("clear_g92", "G92.1", mdi_block_reason(self._snap))
 
     # -- probing (machine/probing.py) -----------------------------------------
     def probe_config(self):

@@ -333,10 +333,20 @@ def manual_block_reason(s: MachineSnapshot) -> str:
     return ""
 
 
+def mdi_block_reason(s: MachineSnapshot) -> str:
+    """Require a referenced XYZ frame for MDI and its setup shortcuts."""
+    r = manual_block_reason(s)
+    if r:
+        return r
+    if len(s.axes) != 3 or not s.all_homed:
+        return "machine not homed"
+    return ""
+
+
 def touch_off_block_reason(s: MachineSnapshot) -> str:
     """Why a touch-off (G10 L20, relative to the current position) is refused.
     Found in SIM: accepted mid-move, it stored wherever the axes happened to be."""
-    r = manual_block_reason(s)
+    r = mdi_block_reason(s)
     if r:
         return r
     if not s.at_rest:

@@ -22,7 +22,7 @@ from machine.gcode_sim import Reader, detect_initial_units
 from machine.interface import (
     AxisState, CommandResult, Diagnostic, Freshness, MachineBackend,
     MachineSnapshot, OperatingMode, OverrideChannel, PanelState, PowerState,
-    ProbeInput, StatusInput, manual_block_reason, touch_off_block_reason, motion_block_reason,
+    ProbeInput, StatusInput, manual_block_reason, mdi_block_reason, touch_off_block_reason, motion_block_reason,
     link_block_reason, OffsetTable, ToolEntry, WCS_NAMES, table_edit_block_reason,
     tool_change_confirm_block_reason, tool_entry_problem,
 )
@@ -570,7 +570,7 @@ class MockBackend(MachineBackend):
             for mv in blk.moves:
                 for i, ax in enumerate(self._axes):
                     ax.target = ax.clamp(mv.end[i] + self._offset[i])
-        return self._run("mdi", command, manual_block_reason(self._live()), act)
+        return self._run("mdi", command, mdi_block_reason(self._live()), act)
 
     def _apply_coolant(self, blk) -> None:
         if blk.coolant is not None:
@@ -704,7 +704,7 @@ class MockBackend(MachineBackend):
             self._tc_g43 = True
             self._msg(f"Tool change: insert T{number}, then confirm")
         return self._run("change_tool", f"M6 T{number} G43",
-                         manual_block_reason(self._live()), act)
+                         mdi_block_reason(self._live()), act)
 
     def confirm_tool_change(self, expected: int) -> CommandResult:
         def act():
@@ -723,7 +723,7 @@ class MockBackend(MachineBackend):
                 return f"unknown coordinate system {name}"
             self._wcs_index = WCS_NAMES.index(name)
             self._recompute_offset()
-        return self._run("select_wcs", name, manual_block_reason(self._live()), act)
+        return self._run("select_wcs", name, mdi_block_reason(self._live()), act)
 
     def set_work_offset(self, name: str, values_in: dict) -> CommandResult:
         def act():
@@ -735,13 +735,13 @@ class MockBackend(MachineBackend):
                 self._wcs[WCS_NAMES.index(name)][a] = float(v)
             self._recompute_offset()
         args = name + " " + " ".join(f"{'XYZ'[a]}{v:.4f}" for a, v in sorted(values_in.items()))
-        return self._run("set_work_offset", args, manual_block_reason(self._live()), act)
+        return self._run("set_work_offset", args, mdi_block_reason(self._live()), act)
 
     def clear_g92(self) -> CommandResult:
         def act():
             self._g92 = [0.0, 0.0, 0.0]
             self._recompute_offset()
-        return self._run("clear_g92", "G92.1", manual_block_reason(self._live()), act)
+        return self._run("clear_g92", "G92.1", mdi_block_reason(self._live()), act)
 
     # ------------------------------------------------------------ probing
     def probe_config(self):
