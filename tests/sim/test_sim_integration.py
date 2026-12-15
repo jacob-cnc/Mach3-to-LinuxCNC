@@ -1238,7 +1238,11 @@ def test_37_setter_calibration_with_the_reference_tool_is_a_proposal(backend):
     assert r.status is CommandStatus.REJECTED and "T98" in r.reason
     _change_to(backend, 98)
     mdi_wait(backend, "G53 G0 Z-0.5")
-    poll_for(backend, 10, lambda s: s.at_rest)
+    # Wait for the position, not just rest: at_rest can read true before the
+    # rapid starts, and arming the setter mid-rapid trips it (seen once under load).
+    s = poll_for(backend, 10, lambda s: s.at_rest
+                 and abs(s.axes[2].machine_in + 0.5) < 1e-6)
+    assert s.axes[2].machine_in == pytest.approx(-0.5, abs=1e-6)
     before = backend.poll()
     with open(TOOL_TABLE) as f:
         table_before = f.read()
@@ -1600,3 +1604,34 @@ def test_42_command_log_with_a_controller_side_failure_and_unit_neutral_position
     assert s.axes[0].machine_in == pytest.approx(1.2345, abs=1e-6)   # the F0 move never ran
     seen.clear()
     backend._log_listeners.pop()
+
+
+def test_43_unhomed_machine_refuses_mdi_and_setup_but_allows_home_all(backend):
+    """Codex fab5753 in LinuxCNC: powered but unreferenced, every MDI and
+    coordinate-setup command is refused by the GUI before reaching the
+    controller; Home All stays available and lifts the block."""
+    ensure_on_and_homed(backend)
+    poll_for(backend, 10, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
+    lc = backend._lc
+    backend._cmd.mode(lc.MODE_MANUAL)
+    backend._cmd.wait_complete()
+    backend._cmd.teleop_enable(0)
+    backend._cmd.wait_complete()
+    backend._cmd.unhome(-1)
+    backend._cmd.wait_complete()
+    s = poll_for(backend, 5, lambda s: not any(a.homed for a in s.axes))
+    assert s.power is PowerState.ON and not any(a.homed for a in s.axes)
+    offsets = s.offsets
+    n = len(backend.command_log)
+    for r in (backend.mdi("G0 X1"), backend.set_work_offset("G54", {0: 1.0}),
+              backend.select_wcs("G55"), backend.clear_g92(),
+              backend.touch_off(0, 0.0), backend.change_tool(1)):
+        assert not r.ok and "not homed" in r.reason, r
+    assert len(backend.command_log) == n + 6
+    s = poll_for(backend, 0.5)
+    assert s.offsets == offsets and s.active_wcs == "G54"
+    ok(backend.home_all())
+    s = poll_for(backend, 15, lambda s: s.all_homed)
+    assert s.all_homed
+    poll_for(backend, 5, lambda s: s.at_rest)
+    mdi_wait(backend, "G20")

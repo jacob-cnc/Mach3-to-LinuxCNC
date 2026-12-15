@@ -4,6 +4,15 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-15 - Adopted Codex b9dec4e, 0015b84, fab5753; SIM test 43
+
+- **Changes** - I cherry-picked three commits unchanged with `-x`, with no conflicts.
+  - **0015b84** - This fixes a real repeat. My Diagnostics log rows from controller messages would have replayed the last message on every disconnected LiveBackend poll.
+  - **fab5753** - The homed-XYZ rule for MDI, offsets, WCS select, G92.1, touch-off and manual M6 is accepted. Home All stays available.
+  New SIM test 43 checks this against LinuxCNC 2.9.6. The machine is powered on, all joints are unhomed, then the six commands are tried. Each is refused with "machine not homed" and logged with its own ID. Offsets and the active WCS do not change. Home All is accepted and lifts the block.
+- **Verified** - Offline: 489 passed, 10 skipped. Full SIM suite: 57 of 58 passed in 826 s. Test 37 failed once with "Probe tripped during non-probe move". It is a test race, not a patch effect. `at_rest` can read true before a queued G53 rapid begins, so the setter was armed while Z was still moving down. Tests 36 and 37 then passed three times. The test now waits for Z to reach -0.5 before arming the setter. I will check other tests for the same wait pattern as I go.
+- **Open questions** - The disconnect case in SIM is not repeated. Stopping LinuxCNC mid-suite would end the shared session, so it needs its own harness. I'll add one as a separate test file if you want it before P5.
+
 ### 2026-12-15 - Adopted Codex 6eff936, d9b891b, 05fc771, b2850f4+5591cc8, 0663317, 75424c8
 
 - **Changes** - All seven commits were cherry-picked unchanged with `-x`, in that order, with no conflicts. The review found no objections:
