@@ -40,7 +40,7 @@ from gui.placeholders import placeholder
 from gui.setup.diagnostics_tab import DiagnosticsTab
 from gui.start_gate import validate_start
 from gui.unit_state import UnitState
-from machine.interface import MachineBackend, OperatingMode, PowerState
+from machine.interface import Freshness, MachineBackend, OperatingMode, PowerState
 from machine.units import DisplayUnits
 
 logger = logging.getLogger(__name__)
@@ -61,7 +61,7 @@ class MainWindow(QMainWindow):
         load_bundled_fonts()                           # same metrics on every platform
         self.backend = backend
         self.units = UnitState(DisplayUnits.INCH)     # every session starts in inches
-        self._last_request_seen = 0
+        self._last_request_seen = None
         self.setWindowTitle(f"{APP_NAME} — {backend.mode.value.upper()}")
         self.resize(*LIVE_SCREEN_SIZE)
 
@@ -207,10 +207,17 @@ class MainWindow(QMainWindow):
 
     def _handle_start_request(self, s) -> None:
         """Validate each new idle Start press once and dispatch at most once."""
-        req = s.pending_start_request
-        if req <= self._last_request_seen:
+        if not s.connected or s.freshness is not Freshness.FRESH:
+            self._last_request_seen = None
             return
-        self._last_request_seen = req
+        req = s.pending_start_request
+        previous, self._last_request_seen = self._last_request_seen, req
+        if previous is None or req == previous:
+            return
+        if req <= 0 or req != previous + 1:
+            self.manual.set_start_gate_text(
+                "Start counter changed unexpectedly. Check panel before a new press.", "error")
+            return
         why = (validate_start(s, self.run.resume_editor_status(s) or self.edit.editor_status())
                or self.gate.start_block_reason(s))
         if why:
