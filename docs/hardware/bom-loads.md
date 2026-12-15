@@ -6,7 +6,7 @@ Quantities are planning counts. No purchase is authorized by this table. Cross-r
 | --- | ---: | --- | --- |
 | 7I95T / SPINX1A / 7I73 | 1 each | Purchased / purchased / spare allocated | F07, firmware and cable power |
 | Axis drives and motors | 3 pairs | Retain provisionally | F03–04, exact pulse and current ratings |
-| VFD and spindle | 1 pair | Retain provisionally | F05, full variant and parameter record |
+| VFD and spindle | 1 pair | Retain provisionally | F05, VFD variant, settings and independent spindle documentation if available |
 | Spindle pump and tool coolant pump | 1 each expected | Verify OEM description | F05, individual load and switching ratings |
 | PC, dedicated NIC, Ethernet and panel link | 1 set | Inventory first | F07, real-time test and physical route |
 | Start / Pause buttons, MPG wheels | 2 / 3 | Specify after mockup | F08, contact and encoder compatibility |
@@ -16,6 +16,17 @@ Quantities are planning counts. No purchase is authorized by this table. Cross-r
 | Terminals, enclosure fittings, shields and labels | TBD | Take off from E07 | F01, endpoint and spare schedule |
 | Work probe / tool setter | 1 each optional | Reserve only | Separate interfaces and mounting clearance |
 | Added axis feedback | 0 initially | Defer | Baseline cutting performance |
+
+## Mean Well DIN rail candidates
+
+Use Mean Well DIN rail models for any new supplies. [HDR-30 series data sheet](https://www.meanwell.com/Upload/PDF/HDR-30/HDR-30-SPEC.PDF). These are alternatives to missing or unsuitable rails. No order released.
+
+| ID | Qty | Model | Rated output | Sizing disposition |
+| --- | --- | --- | --- | --- |
+| PS1 | 0–1 | HDR-30-5 | 5 V, 3 A, 15 W | 2.30 A gross remainder after 0.70 A boards. With a proposed 20% planning reserve, external allowance is 1.70 A before derating and branch limits. |
+| PS2 | 0–1 | HDR-30-24 | 24 V, 1.5 A, 36 W | 1.20 A planning allowance at the same reserve. Confirm sensors, coils, transient loads and field commons before selection. |
+
+Keep the drive supply separate pending inventory. Do not apply the field supply assumption to the motors. See the [operator BOM and endpoint schedule](panel-bom.md).
 
 ## Supply worksheet
 

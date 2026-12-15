@@ -1,0 +1,55 @@
+# E06 · Fixed operator panel BOM and connection schedule
+
+**Revision A · proposed electrical assignments.** The owner builds the enclosure and panel. This schedule defines electrical interfaces only. Device tags map to the [master register](io-register.md). Numbers following P1 or P2 are 7I73 header contacts. TB numbers belong to the 7I95T. Do not confuse header numbering with logical panel IDs P00–P06.
+
+## Parts to evaluate
+
+| Tag | Qty | Candidate or electrical specification | Ordering check |
+| --- | ---: | --- | --- |
+| SB1 | 1 | [Schneider Harmony XB5AA31](https://www.se.com/us/en/product/XB5AA31/) green momentary 1NO, Cycle Start | Verify contact markings and minimum switching load |
+| SB2 | 1 | [Schneider Harmony XB5AA41](https://www.se.com/uk/en/product/XB5AA41/) red momentary 1NO, Cycle Pause | Verify actuator profile and label PAUSE. Distinct from emergency stop |
+| HW1–3 | 3 | Wired 5 V incremental MPG, 100 tactile detents/rev, single-ended quadrature A/B, one decoded count per detent | Obtain exact datasheet, current and connector drawing. Reject 12/24 V signals and unreviewed differential outputs |
+| RV1–2 | 2 | 10 kΩ linear panel potentiometer with mechanical center detent, matching pointer knobs | Verify actual center resistance, bushing, shaft and reference loading. Use an explicit 100% midpoint calibration |
+| SW1–2 | 2 | Maintained single-pole four-throw rotary, non-shorting, four positive stops, low-level contacts, pointer knobs | Verify common and throw order by continuity. Do not substitute binary-coded switches without revising decode |
+| XP1 / XP2 | 1 each | Keyed 40-way and 34-way IDC breakouts with numbered terminals and matched ribbons | Confirm pitch, pin 1 and orientation against the actual board and breakout |
+| J1 link | 1 | Labeled powered Smart Serial harness, twisted pairs and strain relief | Verify pin mapping end to end. Keep separate from Ethernet |
+| Identification | 1 set | X/Y/Z, START, PAUSE, FEED, SPINDLE, RAPID and JOG labels | Use position numbers on jog selector until scales are qualified |
+
+Only the two button models are proposed exact panel SKUs. The remaining entries are procurement specifications. No color-based wire assumptions. Confirm each manufacturer's terminal drawing before purchase. Independent E-stop hardware selection belongs to E03 after hazard review.
+
+## Device-to-controller schedule
+
+| Tag / ID | Device endpoint | Controller endpoint | Interpretation |
+| --- | --- | --- | --- |
+| SB1 / I10 | NO pair 13–14, verify actual marking | 7I95T TB6.16 IN10, shared COM TB6.18 | Field supply and common polarity pending F02/F06. Fresh press only |
+| SB2 / I11 | NO pair 13–14, verify actual marking | 7I95T TB6.17 IN11, shared COM TB6.18 | Same field domain as SB1. HAL hold, never a toggle |
+| HW1 / P00 | X A / B | P2.14 / 15, ENC0 | Positive count verified against intended X direction |
+| HW2 / P01 | Y A / B | P2.16 / 17, ENC1 | Verify independently |
+| HW3 / P02 | Z A / B | P2.18 / 19, ENC2 | Verify independently |
+| HW1–3 power | V+ and 0 V per wheel | Proposed fused 5 V distribution and logic return, reference P2.22 GND | Size separately after MPG current review. Do not assume P2.32/34 can source all three |
+| RV1 / P03 | CCW end / wiper / CW end | P2.1 GND / P2.3 IN0 / P2.11 AVDD | Feed override |
+| RV2 / P04 | CCW end / wiper / CW end | P2.2 GND / P2.4 IN1 / P2.12 AVDD | Spindle override |
+| SW1 / P05 | Common / throws 1, 2, 3, 4 | P1.1 GND / P1.11, 12, 13, 14 | IN16–19, active low. Mock rapid 5 / 25 / 50 / 100% |
+| SW2 / P06 | Common / throws 1, 2, 3, 4 | P1.2 GND / P1.15, 16, 17, 18 | IN20–23, active low. Same physical detent in both jog modes |
+
+The [7I73 manual](https://www.mesanet.com/pdf/parallel/7i73man.pdf) identifies the analog header as P2 in the connector table and J2 in the reference-voltage prose. Verify AVDD on the actual board before connecting pots. Use only the analog reference for the pot high ends. IN0–3 analog range is 0–3.3 V. Never apply 5 V to these analog inputs. Two 10 kΩ pots draw about 0.66 mA together at 3.3 V.
+
+## Decode contract
+
+Select no keypad and no LCD, with software mode 1 as the candidate. This frees P1 KEY8–KEY15 as inputs with pull-ups. Both selectors consume all eight. A keypad would conflict. Keep P2.20/21 free for a potential fourth counter. Inspect emitted HAL pin names before binding.
+
+- For each selector accept exactly one stable low contact. Convert physical throws to logical codes 1–4. Suppress transitions and flag persistent open or multiple contacts. No invalid code may select maximum rapid or cause a jump. Inhibit wheel commands and rebase on an invalid jog state.
+- Map each pot through measured low, center and high points. A straight 0–150% feed mapping gives 75% at center, and 50–120% spindle gives 85%. Use two linear segments with 100% at center. Validate noise, deadband, loss of reference and broken wiper behavior. A floating input is not a reliable fault detector.
+- Mock branch b077fa6 uses 0.100 in/count at jog setting 4. At 100 counts/rev that requests 10 inches per turn. Keep this simulation-only pending review. Verify count decoding, 8-bit counter rollover in analog mode and no replay after link recovery.
+- Verify emergency-stop independence, held Start, Pause during GUI loss, disconnection, reconnect and both unit modes with motion inhibited before supervised motion tests.
+
+## Smart Serial channel 0 candidate
+
+| 7I95T TB4 | 7I73 J1 contact | Function relative to 7I73 |
+| --- | --- | --- |
+| 17 / 16 | 1 / 2 | RX− / RX+ |
+| 15 / 14 | 3 / 6 | TX− / TX+ |
+| 13 | 4 and 5 | Logic return |
+| 18 | 7 and 8 | Protected +5 V candidate, conditional on power budget |
+
+Cross-check the [7I95T TB4 table](https://www.mesanet.com/pdf/parallel/7i95tman.pdf) against the 7I73 J1 table, actual cable orientation, voltage drop and jumper options. Choose one approved power path. Do not parallel supplies or attach J1 to a network switch.

@@ -14,6 +14,10 @@
 
 Each snapshot carries mode, freshness, sequence number, machine state and fault reason. Commands receive a unique request ID and explicit accepted, rejected or timed-out result. Never retry motion on reconnect. Mock is explicitly selected and cannot establish live outputs.
 
+## Panel reconciliation with Claude b077fa6
+
+Use the [panel contract](hardware/panel-bom.md#decode-contract). The mock currently initializes feed at 2/3 travel and spindle at 5/7 for 100%. For proposed center-detent knobs map normalized 0, 0.5, 1 to feed 0%, 100%, 150% and spindle 50%, 100%, 120% in two segments. Update inverse mapping, startup and midpoint tests together. Ranges remain mock-only. Decode one-of-four contacts to logical detents 1–4 before passing to the backend. Keep the coarse jog setting simulation-only pending review.
+
 ## First demonstration
 
 - [ ] Start offline in inches. Show a persistent mock banner. Display 0.001 in as 0.0254 mm without changing stored scale or issuing a command.

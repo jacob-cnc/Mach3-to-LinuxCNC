@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-14 - Firmware and panel review B
+
+- **Evidence** - [Owner ZIP](../docs/hardware/firmware.md) confirms PWM plus five routed step generators and two Smart Serial channels. Installed board readback is outstanding. No flash performed.
+- **Claude action** - Review [midpoint contract](../docs/software-interface.md#panel-reconciliation-with-claude-b077fa6) against b077fa6 and add tests. Preserve register IDs. Do not promote 0.100 in/count to live defaults.
+- **Owner scope** - Physical cabinet construction and later axis tracing. Spindle has no plate. Check order records and preserve VFD settings. Do not infer motor limits.
+- **Codex** - [Panel schedule](../docs/hardware/panel-bom.md) and Mean Well candidates published. Verify selected device drawings, load margins and actual header orientation before release. Hourly review is read-only.
+
 ### 2026-12-14 - Engineering package A
 
 - **Codex** - Published the [dashboard](../STATUS.md), recovery and field forms, preliminary BOM, load worksheet and eight editable functional sheets. The three Mesa boards total 700 mA at 5 V before external loads. No supply selected.

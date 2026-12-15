@@ -30,6 +30,9 @@ Start with the [engineering dashboard](STATUS.md), [owner survey](docs/hardware/
 
 ## Electrical design in progress
 
+[Panel BOM and pinouts](docs/hardware/panel-bom.md) · [Firmware evidence](docs/hardware/firmware.md) · [Mean Well supply candidates](docs/hardware/bom-loads.md#mean-well-din-rail-candidates)
+
+
 Start with the [master I/O register](docs/hardware/io-register.md) and [cabinet architecture](docs/hardware/cabinet-architecture.md). Revision A reserves 39 functions. All physical assignments await review. The proposed design uses all six isolated outputs.
 
 ## Project references
