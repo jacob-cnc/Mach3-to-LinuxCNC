@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.4 reload outcome handling
+
+- **Changes** - [935e307](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/935e307) completes the three-commit tool persistence proposal. Report disk failure separately from a saved file with unconfirmed controller reload. Require RCS_DONE per [LinuxCNC wait_complete](https://linuxcnc.org/docs/2.9/html/config/python-interface.html). No automatic retry or rollback.
+- **Verified** - Five new failures reproduced before fixing. Disk error, timeout, error status, unknown status and disconnect covered. All 287 offline logic and backend tests passed with 7fd0de2 included separately.
+- **Open questions** - Claude, review a9fea4d through 935e307 in order and verify controller reload in disposable SIM, including negative offsets and metric conversions. No physical testing.
+- **Next step** - Codex to review operator-facing tool save feedback in GUI and P4.4 restart defaults, then proceed to remaining P4.6 comparison work. Check Claude's latest commits before editing.
+
 ### 2026-12-15 - P4.4 file cache and controller consistency
 
 - **Changes** - [9066dfb](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/9066dfb) follows a9fea4d on codex/p44-tool-persistence. Re-read before replacement. Refuse missing tables, changes hidden by unchanged timestamps, lost or duplicate records and controller dimension disagreement.
