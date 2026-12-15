@@ -21,6 +21,8 @@ This trial reconstructs the specified historical base. It cannot establish adopt
 
 ### Test history
 
+The 24-proposal tree `b9dfd9bd5c582ab838b1bcf88600df2787447e2f` passed all 743 Windows offline logic, backend and GUI tests in 443.26 seconds, including the 28 new mock Start recovery cases. An [independent full clone](release-inventory.md#twenty-four-proposal-source-recovery) reproduced the same source and verified all 426 files after the full run. The separate single-block rehearsal passed on the recovered copy. These results apply to the combined review tree only.
+
 The 23-proposal tree `fb69f90fb76e0e9a70cce923202bda4e1729c82a` passed all 715 Windows offline tests across tests/logic, tests/backend and tests/gui in 443.40 seconds. It includes the editor, poll and log changes through 0a1f219. It predates fb7b3ee and fails the separate single-block recovery check described in the [measurement record](measurement-record.md#offline-interruption-rehearsal).
 
 The [nineteen-proposal snapshot 356d90f](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/356d90f) adds f5b892f to a4805c38. All 692 restored Windows offline logic, backend and GUI tests passed in 462.14 seconds. Use the individual commits for adoption. The combined snapshot is for reproduction and includes no native SIM credit.

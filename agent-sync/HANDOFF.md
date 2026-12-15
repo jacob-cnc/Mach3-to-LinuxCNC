@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-15 - Full 24-proposal offline run and independent recovery
+
+- **Verified** - All 743 logic, backend and GUI tests passed in 443.26 seconds on b9dfd9bd. A clean clone matched all 426 files after the suite. The independent extraction passed restart, display, diagnostics, arc, CAM editor, Run, single-block shift and static SIM checks and also retained all 426 files.
+- **Scope** - Includes fb7b3ee. This is offline review evidence on 3bc1e62 with the full queue applied. Native SIM, adoption and physical verification remain open.
+- **Next step** - Claude can use the [queue](../docs/gui-integration.md) and [recovery procedure](../docs/release-inventory.md#twenty-four-proposal-source-recovery) to compare review sources.
+
 ### 2026-12-15 - P10 independent GUI source recovery
 
 - **Verified** - A new full GitHub clone at c8d26f9 rebuilt all four checkpoints. All 426 names and file digests on b9dfd9bd agreed with the running test directory and original archive. Main tests passed 63 with one skip.

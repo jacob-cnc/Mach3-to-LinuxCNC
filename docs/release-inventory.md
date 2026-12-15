@@ -38,6 +38,15 @@ An independent full GitHub clone at main c8d26f9 reproduced the [review queue](g
 
 From main, use `python -B tools/replay_gui.py --verify-copy PATH_TO_EXTRACTED_GUI` before and after the tests. Use the matching historical queue if more reviews have since been added. Keep virtual environments and logs outside the extraction. Use Python `-B` and pytest `-p no:cacheprovider` to avoid new cache files. Missing files, extra files, linked paths and changed bytes require investigation. The check does not compare empty directories, executable permissions or the installed runtime. It cannot verify recovery of machine data.
 
+An independent extraction of that clone's archive passed the following checks from main 9378c72 using the existing Windows test environment. The replay verifier still matched all 426 files afterward.
+
+| Check | Offline result |
+| --- | --- |
+| Tool data across process restart | Exact dimensions and notes persisted after acknowledgment and timeout |
+| Display, diagnostics and arc bounds | 3 display, 4 diagnostics and 5 arc tests passed |
+| CAM, Run and shift | 4 editor tests, the Run unit matrix and the shift with single-block recovery passed |
+| Static SIM contract | 25 GUI declarations, 19 modules and 191 unique net pins checked without starting LinuxCNC |
+
 ## Evidence index
 
 | Item | Evidence to retain | Acceptance boundary |
