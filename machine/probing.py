@@ -1,8 +1,9 @@
-"""Probing: Z surface with the work probe (register I12), SIM only for now.
+"""Probing with the work probe (register I12): Z surface and single X/Y
+edges, SIM only for now.
 
 The cycle itself runs inside LinuxCNC as one MDI call of the subroutine
-``mill_probe_z`` (config/sim/subroutines/mill_probe_z.ngc): fast search down,
-back off, slow measure, retract. One call means the interpreter sequences the
+``mill_probe`` (config/sim/subroutines/mill_probe.ngc): fast search along one
+axis, back off, slow measure, retract. One call means the interpreter sequences the
 moves, not GUI timing. It uses G38.3 and checks the result itself, so it can
 restore the modal state before it aborts on "no contact". Values are passed in
 the interpreter's current units; the subroutine does not change units.
@@ -30,7 +31,7 @@ from machine.interface import MachineSnapshot, OperatingMode, PowerState, ProbeR
 
 WORK_PROBE = "I12"
 TOOL_SETTER = "I13"
-SUBROUTINE = "mill_probe_z"
+SUBROUTINE = "mill_probe"
 
 
 @dataclass(frozen=True)
@@ -87,22 +88,59 @@ def read_probe_config(ini_path: str) -> ProbeConfig:
     return ProbeConfig(flag("WORK_PROBE"), flag("TOOL_SETTER"), tool)
 
 
-def call_line(settings: ProbeSettings, program_units: str) -> str:
+@dataclass(frozen=True)
+class Cycle:
+    key: str
+    label: str
+    axis: int                  # 0 X, 1 Y, 2 Z
+    direction: int             # +1 or -1: the direction of the search move
+
+    @property
+    def letter(self) -> str:
+        return "XYZ"[self.axis]
+
+
+CYCLES = {c.key: c for c in (
+    Cycle("z_down", "Z surface (down)", 2, -1),
+    Cycle("x_plus", "X edge, probing toward +X", 0, +1),
+    Cycle("x_minus", "X edge, probing toward -X", 0, -1),
+    Cycle("y_plus", "Y edge, probing toward +Y", 1, +1),
+    Cycle("y_minus", "Y edge, probing toward -Y", 1, -1),
+)}
+ALIASES = {"work": "z_down"}
+
+
+def cycle_for(kind: str) -> Optional[Cycle]:
+    return CYCLES.get(ALIASES.get(kind, kind))
+
+
+def call_line(settings: ProbeSettings, program_units: str, kind: str = "z_down") -> str:
     """The single MDI line that runs the cycle, in the interpreter's units."""
+    c = cycle_for(kind)
     k = 25.4 if program_units == "G21" else 1.0
     vals = (settings.search_in, settings.fast_in_min, settings.slow_in_min,
             settings.latch_in, settings.retract_in)
-    return f"o<{SUBROUTINE}> call " + " ".join(f"[{v * k:.4f}]" for v in vals)
+    return (f"o<{SUBROUTINE}> call [{c.axis}] [{c.direction}] "
+            + " ".join(f"[{v * k:.4f}]" for v in vals))
+
+
+def tip_diameter(s: MachineSnapshot, cfg: ProbeConfig) -> Optional[float]:
+    """The work probe's tip diameter from the tool table (uncalibrated)."""
+    for t in s.tools:
+        if t.number == cfg.work_probe_tool:
+            return t.diameter_in
+    return None
 
 
 def probe_block_reason(s: MachineSnapshot, mode: OperatingMode, cfg: ProbeConfig,
-                       settings: ProbeSettings, z_limits: Optional[tuple] = None,
-                       kind: str = "work") -> str:
-    """'' if a cycle may start, else why not. ``z_limits``: the INI
-    (min, max) for Z in machine inches, if known."""
+                       settings: ProbeSettings, limits: Optional[tuple] = None,
+                       kind: str = "z_down") -> str:
+    """'' if a cycle may start, else why not. ``limits``: the INI (min, max)
+    for X, Y, Z in machine inches, if known."""
     if kind == "tool":
         return "tool setter cycle is not built yet"
-    if kind != "work":
+    c = cycle_for(kind)
+    if c is None:
         return f"unknown probe cycle {kind!r}"
     if mode is OperatingMode.LIVE:
         return "probing on the machine is not released (PR1-PR5)"
@@ -133,21 +171,42 @@ def probe_block_reason(s: MachineSnapshot, mode: OperatingMode, cfg: ProbeConfig
         return f"load the work probe (T{cfg.work_probe_tool}) in the spindle first"
     if abs(s.offsets.tool_length_in) < 1e-12:
         return "tool length compensation (G43) is off: the probe length is not applied"
+    if c.axis != 2:
+        d = tip_diameter(s, cfg)
+        if not d or d <= 0:
+            return (f"T{cfg.work_probe_tool} has no diameter in the tool table: "
+                    "the tip radius is needed for an edge")
     why = settings.problem()
     if why:
         return why
-    z = s.axes[2].machine_in
-    zmin = z_limits[0] if z_limits else None
-    if zmin is not None and z - settings.search_in < zmin - 1e-9:
-        return (f"search would go below Z travel ({z - settings.search_in:.4f} < "
-                f"{zmin:.4f} in machine): jog up or shorten the search")
+    if limits and len(limits) > c.axis:
+        lo, hi = limits[c.axis]
+        pos = s.axes[c.axis].machine_in
+        end = pos + c.direction * settings.search_in
+        if end < lo - 1e-9 or end > hi + 1e-9:
+            return (f"search would leave {c.letter} travel ({end:.4f} in machine, "
+                    f"limits {lo:g} to {hi:g}): move back or shorten the search")
     return ""
+
+
+def proposed_work_offset(kind: str, trip_machine: float, tool_length_in: float,
+                         g92_in: float, value_in: float = 0.0,
+                         tip_diameter_in: float = 0.0) -> float:
+    """G5x value (machine, in) on the cycle's axis that makes the touched
+    feature read ``value_in``.
+
+    Z: work Z = machine Z - G5x Z - G92 Z - tool length, so G5x Z =
+    trip - tool length - G92 Z - v. X/Y: the tip centre stops one radius
+    short of the edge, so edge = trip + direction * radius and G5x = edge -
+    G92 - v (no tool length in X/Y)."""
+    c = cycle_for(kind)
+    if c.axis == 2:
+        return trip_machine - tool_length_in - g92_in - value_in
+    edge = trip_machine + c.direction * tip_diameter_in / 2.0
+    return edge - g92_in - value_in
 
 
 def proposed_work_z(trip_machine_z: float, tool_length_in: float, g92_z_in: float,
                     surface_value_in: float = 0.0) -> float:
-    """G5x Z (machine, in) that makes the touched surface read ``surface_value``.
-
-    work Z = machine Z - G5x Z - G92 Z - tool length, so for the surface to
-    read v: G5x Z = trip - tool length - G92 Z - v."""
-    return trip_machine_z - tool_length_in - g92_z_in - surface_value_in
+    return proposed_work_offset("z_down", trip_machine_z, tool_length_in, g92_z_in,
+                                surface_value_in)

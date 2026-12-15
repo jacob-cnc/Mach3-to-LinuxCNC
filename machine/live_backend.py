@@ -629,10 +629,10 @@ class LiveBackend(MachineBackend):
     def probe_cycle(self, kind: str, settings=None) -> CommandResult:
         from machine.probing import ProbeSettings, call_line, probe_block_reason  # noqa: PLC0415
         settings = settings or ProbeSettings()
-        z_limits = self._ini.limits[2] if len(self._ini.limits) > 2 else None
         block = manual_block_reason(self._snap) or probe_block_reason(
-            self._snap, self.mode, self.probe_config(), settings, z_limits, kind)
-        line = call_line(settings, self._snap.program_units)
+            self._snap, self.mode, self.probe_config(), settings,
+            self._ini.limits or None, kind)
+        line = call_line(settings, self._snap.program_units, kind) if not block else kind
 
         def act():
             self._mode(self._lc.MODE_MDI)

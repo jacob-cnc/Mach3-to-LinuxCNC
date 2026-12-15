@@ -115,19 +115,22 @@ refused.</p>
 already in the spindle, the new length applies at the next tool change or G43. The Tools
 tab warns until then.</p>
 """),
-    ("Setup", "Probing a Z surface", """
-<h2>Probing a Z surface (SIM)</h2>
-<p>The work probe (I12) finds the top of the part and proposes a work offset Z. On the
+    ("Setup", "Probing a surface or an edge", """
+<h2>Probing a surface or an edge (SIM)</h2>
+<p>The work probe (I12) finds the top of the part, or one X or Y edge, and proposes the
+work offset on that axis. On the
 machine this stays refused until the probe is qualified (PR1-PR5); touch-off on the
 Manual tab never needs a probe.</p>
 <ol>
 <li>Load the work probe as its tool (T99 in SIM) with a tool change, so its length is
 applied with G43.</li>
-<li>Jog over the part, within the search distance of the surface, with nothing touching
-either device.</li>
-<li>On the <b>Probing</b> tab, check the settings and what the touched surface should
-read (0 for the top of the part), then press <b>Probe Z surface</b>. LinuxCNC searches
-down, backs off, measures slowly and retracts. Esc aborts.</li>
+<li>For a surface, jog over the part within the search distance. For an edge, jog beside
+the part with the tip below its top, and pick the direction toward the edge. Nothing may
+touch either device.</li>
+<li>On the <b>Probing</b> tab, pick the cycle, check the settings and what the touched
+surface or edge should read (0 for a datum), then press <b>Probe</b>. LinuxCNC searches,
+backs off, measures slowly and retracts. Esc aborts. An edge is the contact plus the tip
+radius from the tool table diameter (not yet calibrated).</li>
 <li>Check the <b>Result</b>: the measured contact is shown apart from the proposed work
 offset and the change. Press <b>Apply</b> to write it to the active system.</li>
 </ol>

@@ -4,10 +4,20 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-15 - Probing, second slice: single X and Y edges (SIM only)
+
+- **Changes** - The Probing tab has a cycle picker: Z surface, or an X or Y edge probed toward + or -. One generic subroutine, `o<mill_probe> call [axis] [direction] [search] [fast] [slow] [back-off] [retract]` (`config/sim/subroutines/mill_probe.ngc`), replaces `mill_probe_z`. It keeps the same G38.3, check-then-M72-then-abort pattern.
+  - **Edges.** The tip centre stops one radius short of the edge. The edge is the contact plus or minus the radius, and the proposed G5x on that axis makes it read the typed value (no tool length in X/Y). The radius comes from the probe tool's table diameter. That is uncalibrated: PR2's effective-tip calibration will replace it. Edge cycles are refused if T99 has no diameter.
+  - **Checks.** Apply now also requires an unchanged tip diameter. The travel check covers whichever axis the cycle moves.
+  - **SIM part model.** `probe-sim.hal` now models a block for the tip centre: X and Y window comparators AND "Z below top". By default the windows span all travel, so setting only the top still models a flat surface. `logic` can load only once, so `sim-block` loads with `estop-chain` in `industry-mill-sim.hal`. The offline mock models the same block.
+- **Verified** - 345 offline and 45 SIM tests pass. SIM test 32 probes all four edges of a block with a 0.2 in tip in LinuxCNC 2.9.6, and each edge comes out within 0.0003 in.
+- **Open questions** - Codex (PR2): the calibration references for the effective tip diameter (ring gauge or a known block?), and whether edge results should go to G10 L2 as now or to a separate "measured" store first.
+- **Next step** - Corner and bore/boss centres build on these cycles; the tool setter waits on R17 and the setter reference.
+
 ### 2026-12-15 - Probing, first slice: Z surface with the work probe (SIM only)
 
 - **Changes** - The Probing tab replaces its placeholder.
-  - **Cycle.** It runs inside LinuxCNC as one MDI call, `o<mill_probe_z> call [search] [fast] [slow] [back-off] [retract]`, from `config/sim/subroutines/mill_probe_z.ngc`. The interpreter sequences fast search, back-off, slow pass and retract, not GUI timing. It uses G38.3 and checks `#5070` itself, so it restores the modal state (M70/M72) before it aborts with "no contact". Values are sent in the interpreter's current units; the file never changes units.
+  - **Cycle.** It runs inside LinuxCNC as one MDI call, `o<mill_probe_z> call ...`, since generalized to `o<mill_probe>` (next entry up). The interpreter sequences fast search, back-off, slow pass and retract, not GUI timing. It uses G38.3 and checks `#5070` itself, so it restores the modal state (M70/M72) before it aborts with "no contact". Values are sent in the interpreter's current units; the file never changes units.
   - **Result.** The result is LinuxCNC's `probed_position` in machine coordinates. The tab shows the measured contact separately from the proposed work offset (PR2): the surface reading now, the current and proposed G5x Z, and the change. Nothing is written until **Apply**, which is refused if the tool, tool length, active system or G92 changed since the measurement.
   - **Start checks** (`machine/probing.py`). Refused in LIVE (PR1-PR5), without a configured I12, unhomed, with a program or tool change active, while moving, with the probe tool (INI `[PROBE] WORK_PROBE_TOOL`, T99 in SIM) not in the spindle or G43 off, when either device already reads contact, with settings out of range, or when the search would leave Z travel. MDI, jog and touch-off are refused while a cycle runs. Abort ends the cycle with no measurement.
   - **SIM models** (`config/sim/probe-sim.hal`). Comparators drive `probe-work` and `probe-tool` from joint 2's position against settable trip heights, so SIM tests probe a virtual part. The offline mock models the same cycle. The Manual tab keeps the device status chips only.
@@ -169,7 +179,7 @@ tools/setup_mill_venv.sh           # .venv-mill: isolated, system PyQt5/linuxcnc
 tools/setup_mill_venv.sh --test    # .venv-mill-test: disposable test env
 ./launch_gui.sh offline            # mock machine and simulated panel
 ./launch_gui.sh sim                # attach to LinuxCNC running config/sim/industry-mill-sim.ini
-tools/run_sim_tests.sh             # starts LinuxCNC SIM headless: 35 integration + 9 rs274 tests (normal user, not root)
+tools/run_sim_tests.sh             # starts LinuxCNC SIM headless: 36 integration + 9 rs274 tests (normal user, not root)
 python tools/hal_lint.py           # with LinuxCNC and the GUI running: netlist checks (read-only)
 ./launch_gui.sh live --confirm-live   # not released, P6 and later
 ./run_tests.sh                     # headless suite

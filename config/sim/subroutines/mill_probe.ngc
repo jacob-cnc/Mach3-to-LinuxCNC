@@ -1,0 +1,47 @@
+(Mill GUI probing cycle: one axis, one direction. SIM profile.)
+(Called as one MDI line by the GUI:)
+(  o<mill_probe> call [axis 0 X 1 Y 2 Z] [direction +1 or -1] [search] [fast] [slow] [backoff] [retract])
+(Values in the interpreter's CURRENT units; this file never changes units.)
+(G38.3 does not error on a miss, so the cycle restores the modal state with M72)
+(before it aborts. The result is LinuxCNC's probed position of the slow pass.)
+o<mill_probe> sub
+  M70
+  G90
+  #<pos> = [#[5420 + #1]]
+  o110 if [#1 EQ 0]
+    G38.3 X[#<pos> + #2 * #3] F#4
+  o110 elseif [#1 EQ 1]
+    G38.3 Y[#<pos> + #2 * #3] F#4
+  o110 else
+    G38.3 Z[#<pos> + #2 * #3] F#4
+  o110 endif
+  o101 if [#5070 EQ 0]
+    M72
+    (abort, Probe: no contact within the search distance)
+  o101 endif
+  #<pos> = [#[5420 + #1]]
+  o120 if [#1 EQ 0]
+    G0 X[#<pos> - #2 * #6]
+    G38.3 X[#<pos> + #2 * #6] F#5
+  o120 elseif [#1 EQ 1]
+    G0 Y[#<pos> - #2 * #6]
+    G38.3 Y[#<pos> + #2 * #6] F#5
+  o120 else
+    G0 Z[#<pos> - #2 * #6]
+    G38.3 Z[#<pos> + #2 * #6] F#5
+  o120 endif
+  o102 if [#5070 EQ 0]
+    M72
+    (abort, Probe: no contact on the slow pass)
+  o102 endif
+  #<pos> = [#[5420 + #1]]
+  o130 if [#1 EQ 0]
+    G0 X[#<pos> - #2 * #7]
+  o130 elseif [#1 EQ 1]
+    G0 Y[#<pos> - #2 * #7]
+  o130 else
+    G0 Z[#<pos> - #2 * #7]
+  o130 endif
+  M72
+o<mill_probe> endsub
+M2

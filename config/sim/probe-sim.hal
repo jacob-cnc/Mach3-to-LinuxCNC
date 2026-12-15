@@ -1,19 +1,39 @@
 # SIM-only physical models of the optional measuring devices (register I12
 # work probe, I13 tool setter). On the machine the devices drive these
-# signals; here a comparator does: the device reads "contact" once the
-# spindle gauge line (joint 2 position, machine Z) is below the trip height.
+# signals; here comparators do, from the commanded joint positions (machine
+# inches, spindle gauge line / probe tip centre).
 #
-# Tests and tools set the trip heights (machine Z, inches) with
-#   halcmd setp sim-work-surface.in1 <z>    (work probe touches the part)
-#   halcmd setp sim-tool-setter.in1 <z>     (tool touches the setter)
-# The default -100 is far below travel: no contact.
+# Work probe: a rectangular block for the probe TIP CENTRE, i.e. the part
+# grown by the tip radius. Contact when X and Y are inside the windows and Z
+# is below the top:
+#   halcmd setp sim-block-x.min <x0>   sim-block-x.max <x1>
+#   halcmd setp sim-block-y.min <y0>   sim-block-y.max <y1>
+#   halcmd setp sim-work-surface.in1 <ztop>
+# By default the windows span all travel and the top is -100 (no contact), so
+# setting only the top models a flat surface everywhere.
+# Tool setter: contact once Z is below its trip height:
+#   halcmd setp sim-tool-setter.in1 <z>
 loadrt comp names=sim-work-surface,sim-tool-setter
+loadrt wcomp names=sim-block-x,sim-block-y
+# sim-block (logic, 3-input AND) is loaded with estop-chain in industry-mill-sim.hal.
+addf sim-block-x servo-thread
+addf sim-block-y servo-thread
 addf sim-work-surface servo-thread
+addf sim-block servo-thread
 addf sim-tool-setter servo-thread
+setp sim-block-x.min -100
+setp sim-block-x.max 100
+setp sim-block-y.min -100
+setp sim-block-y.max 100
 setp sim-work-surface.hyst 0.00001
 setp sim-tool-setter.hyst 0.00001
 setp sim-work-surface.in1 -100
 setp sim-tool-setter.in1 -100
+net x-pos-cmd => sim-block-x.in
+net y-pos-cmd => sim-block-y.in
 net z-pos-cmd => sim-work-surface.in0 sim-tool-setter.in0
-net probe-work <= sim-work-surface.out
+net sim-block-in-x sim-block-x.out => sim-block.in-00
+net sim-block-in-y sim-block-y.out => sim-block.in-01
+net sim-block-below-top sim-work-surface.out => sim-block.in-02
+net probe-work <= sim-block.and
 net probe-tool <= sim-tool-setter.out

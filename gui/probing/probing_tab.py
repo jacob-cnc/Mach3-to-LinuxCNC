@@ -1,10 +1,11 @@
-"""Probing tab: Z surface with the work probe (register I12). SIM only.
+"""Probing tab: Z surface and single X/Y edges with the work probe (I12). SIM only.
 
 The cycle runs inside LinuxCNC (machine/probing.py). This page shows the
 devices, the cycle settings, and then the MEASURED surface separately from the
 PROPOSED work offset (PROJECT_PLAN PR2). Only Apply writes the offset, and only
-while the setup the measurement depends on (tool, tool length, active system,
-G92) is the same as when it was taken. Manual touch-off on the Manual tab
+while the setup the measurement depends on (tool, tool length, tip diameter,
+active system, G92) is the same as when it was taken. Edges use the tip
+diameter from the tool table, uncalibrated until PR2's calibration exists. Manual touch-off on the Manual tab
 stays available without any device.
 """
 
@@ -14,33 +15,46 @@ from dataclasses import dataclass
 from typing import Optional
 
 from PyQt5.QtCore import pyqtSignal
-from PyQt5.QtWidgets import QGridLayout, QHBoxLayout, QVBoxLayout, QWidget
+from PyQt5.QtWidgets import QComboBox, QGridLayout, QHBoxLayout, QVBoxLayout, QWidget
 
 from gui.components.widgets import Chip, LengthEntry, Section, big_button, caption, value_label
 from gui.unit_state import UnitState
 from machine.interface import CommandResult, MachineBackend, MachineSnapshot
 from machine.probing import (
-    TOOL_SETTER, WORK_PROBE, ProbeSettings, probe_block_reason, proposed_work_z,
+    CYCLES, TOOL_SETTER, WORK_PROBE, ProbeSettings, cycle_for, probe_block_reason,
+    proposed_work_offset, tip_diameter,
 )
 
 
 @dataclass(frozen=True)
 class Measurement:
     request_id: str
-    trip_z: float               # machine Z (gauge line) at contact
+    kind: str
+    axis: int
+    trip: float                 # machine position on ``axis`` at contact (tip centre)
     tool: int
     tlo: float
+    tip_d: float
     wcs: str
-    g5x_z: float
-    g92_z: float
+    g5x: float                  # active system's offset on ``axis`` when measured
+    g92: float
 
-    def setup_key(self, s: MachineSnapshot) -> tuple:
-        return (s.tool, round(s.offsets.tool_length_in, 9), s.active_wcs,
-                round(s.offsets.g92[2], 9))
+    @staticmethod
+    def key(s: MachineSnapshot, axis: int, tip_d: float) -> tuple:
+        return (s.tool, round(s.offsets.tool_length_in, 9), round(tip_d, 9),
+                s.active_wcs, round(s.offsets.g92[axis], 9))
 
-    def same_setup(self, s: MachineSnapshot) -> bool:
-        return self.setup_key(s) == (self.tool, round(self.tlo, 9), self.wcs,
-                                     round(self.g92_z, 9))
+    def same_setup(self, s: MachineSnapshot, tip_d: float) -> bool:
+        return self.key(s, self.axis, tip_d) == (
+            self.tool, round(self.tlo, 9), round(self.tip_d, 9), self.wcs,
+            round(self.g92, 9))
+
+    def reading_now(self) -> float:
+        """What the touched feature reads in the active system now."""
+        if self.axis == 2:
+            return self.trip - self.g5x - self.g92 - self.tlo
+        c = cycle_for(self.kind)
+        return self.trip + c.direction * self.tip_d / 2 - self.g5x - self.g92
 
 
 class ProbingTab(QWidget):
@@ -53,8 +67,10 @@ class ProbingTab(QWidget):
         self.units = units
         self._snap: Optional[MachineSnapshot] = None
         self._request = ""                  # our cycle's request id
+        self._started_kind = "z_down"
         self.measurement: Optional[Measurement] = None
         self._build()
+        self._on_cycle_changed()
         units.changed.connect(lambda _u: self._render_result())
 
     # ------------------------------------------------------------------ UI
@@ -115,9 +131,18 @@ class ProbingTab(QWidget):
         return sec
 
     def _build_cycle(self) -> Section:
-        sec = Section("Z surface  (work probe in the spindle, straight down)")
+        sec = Section("Cycle  (work probe in the spindle)")
+        row0 = QHBoxLayout()
+        row0.addWidget(caption("Measure"))
+        self.cmb_cycle = QComboBox()
+        for c in CYCLES.values():
+            self.cmb_cycle.addItem(c.label, c.key)
+        self.cmb_cycle.currentIndexChanged.connect(lambda _i: self._on_cycle_changed())
+        row0.addWidget(self.cmb_cycle, 1)
+        sec.body.addLayout(row0)
         row = QHBoxLayout()
-        row.addWidget(caption("Touched surface should read"))
+        self.lbl_should = caption("Touched surface should read")
+        row.addWidget(self.lbl_should)
         self.surface = LengthEntry(self.units, 0.0)
         row.addWidget(self.surface)
         self.lbl_wcs = caption("")
@@ -126,13 +151,15 @@ class ProbingTab(QWidget):
         row2 = QHBoxLayout()
         self.chip_ready = Chip("", "idle")
         row2.addWidget(self.chip_ready, 1)
-        self.btn_probe = big_button("Probe Z surface")
+        self.btn_probe = big_button("Probe")
         self.btn_probe.clicked.connect(self.start_probe)
         row2.addWidget(self.btn_probe)
         sec.body.addLayout(row2)
-        how = caption("Fast search down, back off, slow measure, retract. The cycle stops "
-                      "at the first contact and aborts with a message if there is none "
-                      "within the search distance. Nothing is written until you Apply.")
+        how = caption("Fast search, back off, slow measure, retract, along one axis. The "
+                      "cycle stops at the first contact and aborts with a message if there "
+                      "is none within the search distance. For an edge, start beside the "
+                      "part with the tip below its top; the edge is the contact plus the "
+                      "tip radius. Nothing is written until you Apply.")
         how.setWordWrap(True)
         sec.body.addWidget(how)
         return sec
@@ -145,13 +172,12 @@ class ProbingTab(QWidget):
         self.lbl_current = value_label("-")
         self.lbl_proposed = value_label("-")
         self.lbl_change = value_label("-")
-        for r, (cap, lab) in enumerate((
-                ("Measured: contact at machine Z", self.lbl_trip),
-                ("Surface reads now (active system)", self.lbl_now),
-                ("Work offset Z now", self.lbl_current),
-                ("Proposed work offset Z", self.lbl_proposed),
-                ("Change", self.lbl_change))):
-            grid.addWidget(caption(cap), r, 0)
+        self.result_captions = []
+        for r, lab in enumerate((self.lbl_trip, self.lbl_now, self.lbl_current,
+                                 self.lbl_proposed, self.lbl_change)):
+            cap = caption("")
+            self.result_captions.append(cap)
+            grid.addWidget(cap, r, 0)
             grid.addWidget(lab, r, 1)
         sec.body.addLayout(grid)
         row = QHBoxLayout()
@@ -177,20 +203,34 @@ class ProbingTab(QWidget):
             e.resolve_before_unit_change()       # take what is typed, unfinished or not
         return ProbeSettings(**{k: e.value_in() for k, e in self.entries.items()})
 
+    @property
+    def kind(self) -> str:
+        return self.cmb_cycle.currentData()
+
+    def set_cycle(self, kind: str) -> None:
+        self.cmb_cycle.setCurrentIndex(self.cmb_cycle.findData(kind))
+
+    def _on_cycle_changed(self) -> None:
+        c = cycle_for(self.kind)
+        feature = "surface" if c.axis == 2 else f"{c.letter} edge"
+        self.lbl_should.setText(f"Touched {feature} should read")
+        self.btn_probe.setText(f"Probe {feature}")
+        self._render_result()
+
     def block_reason(self, s: Optional[MachineSnapshot]) -> str:
         if s is None:
             return "no data"
         ini = self.backend.controller_files()
-        limits = getattr(ini, "limits", ()) or ()
-        z_limits = limits[2] if len(limits) > 2 else None   # mock: checked on send
+        limits = getattr(ini, "limits", ()) or None    # mock: checked on send
         return probe_block_reason(s, self.backend.mode, self.backend.probe_config(),
-                                  self.settings(), z_limits)
+                                  self.settings(), limits, self.kind)
 
     def start_probe(self) -> Optional[CommandResult]:
         st = self.settings()
-        r = self._send(self.backend.probe_cycle("work", st))
+        r = self._send(self.backend.probe_cycle(self.kind, st))
         if r.ok:
             self._request = r.request_id
+            self._started_kind = self.kind
             self.measurement = None
             self.chip_result.set("Probing...", "info")
         return r
@@ -199,7 +239,11 @@ class ProbingTab(QWidget):
         m = self.measurement
         if m is None:
             return None
-        return proposed_work_z(m.trip_z, m.tlo, m.g92_z, self.surface.value_in())
+        return proposed_work_offset(m.kind, m.trip, m.tlo, m.g92, self.surface.value_in(),
+                                    m.tip_d)
+
+    def _tip_d(self, s: MachineSnapshot) -> float:
+        return tip_diameter(s, self.backend.probe_config()) or 0.0
 
     def apply_block_reason(self, s: Optional[MachineSnapshot]) -> str:
         m = self.measurement
@@ -207,8 +251,8 @@ class ProbingTab(QWidget):
             return "no measurement"
         if s is None or not s.connected:
             return "no link"
-        if not m.same_setup(s):
-            return "tool, tool length, work system or G92 changed: probe again"
+        if not m.same_setup(s, self._tip_d(s)):
+            return "tool, tool length, tip size, work system or G92 changed: probe again"
         if s.probe_busy or not s.at_rest:
             return "wait for the machine to stop"
         return ""
@@ -220,9 +264,10 @@ class ProbingTab(QWidget):
             self.message.emit(f"Apply refused: {why}", "error")
             return None
         z = self.proposed()
-        r = self._send(self.backend.set_work_offset(self.measurement.wcs, {2: z}))
+        m = self.measurement
+        r = self._send(self.backend.set_work_offset(m.wcs, {m.axis: z}))
         if r.ok:
-            self.chip_result.set(f"Applied: {self.measurement.wcs} Z = "
+            self.chip_result.set(f"Applied: {m.wcs} {'XYZ'[m.axis]} = "
                                  f"{self.units.length(z)} (machine)", "ok")
             self.measurement = None
         return r
@@ -246,11 +291,12 @@ class ProbingTab(QWidget):
         if self._request and res is not None and res.request_id == self._request \
                 and not s.probe_busy:
             self._request = ""
-            if res.ok and len(res.machine_in) == 3:
-                o = s.offsets
+            c = cycle_for(self._started_kind)
+            if res.ok and len(res.machine_in) == 3 and c is not None:
+                o, a = s.offsets, c.axis
                 self.measurement = Measurement(
-                    res.request_id, res.machine_in[2], s.tool, o.tool_length_in,
-                    s.active_wcs, o.wcs[o.active_index][2], o.g92[2])
+                    res.request_id, c.key, a, res.machine_in[a], s.tool, o.tool_length_in,
+                    self._tip_d(s), s.active_wcs, o.wcs[o.active_index][a], o.g92[a])
                 self.chip_result.set("Measured: check the values, then Apply", "info")
             else:
                 self.measurement = None
@@ -269,14 +315,23 @@ class ProbingTab(QWidget):
     def _render_result(self) -> None:
         m = self.measurement
         u = self.units
+        c = cycle_for(m.kind if m else self.kind)
+        L = c.letter
+        feature = "Surface" if c.axis == 2 else f"{L} edge"
+        for cap, text in zip(self.result_captions, (
+                f"Measured: contact at machine {L}" + ("" if c.axis == 2 else
+                                                        " (tip centre)"),
+                f"{feature} reads now (active system)", f"Work offset {L} now",
+                f"Proposed work offset {L}", "Change")):
+            cap.setText(text)
         if m is None:
             for lab in (self.lbl_trip, self.lbl_now, self.lbl_current, self.lbl_proposed,
                         self.lbl_change):
                 lab.setText("-")
             return
         z = self.proposed()
-        self.lbl_trip.setText(u.length(m.trip_z))
-        self.lbl_now.setText(u.length(m.trip_z - m.g5x_z - m.g92_z - m.tlo))
-        self.lbl_current.setText(f"{m.wcs}  {u.length(m.g5x_z)}")
+        self.lbl_trip.setText(u.length(m.trip))
+        self.lbl_now.setText(u.length(m.reading_now()))
+        self.lbl_current.setText(f"{m.wcs}  {u.length(m.g5x)}")
         self.lbl_proposed.setText(f"{m.wcs}  {u.length(z)}")
-        self.lbl_change.setText(u.length(z - m.g5x_z))
+        self.lbl_change.setText(u.length(z - m.g5x))

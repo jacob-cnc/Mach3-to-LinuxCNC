@@ -6,11 +6,11 @@ import pytest
 
 from machine.cycle import ProgramState
 from machine.interface import (
-    AxisState, MachineSnapshot, OffsetTable, OperatingMode, PowerState, ProbeInput,
+    AxisState, MachineSnapshot, OffsetTable, OperatingMode, PowerState, ProbeInput, ToolEntry,
 )
 from machine.probing import (
-    ProbeConfig, ProbeSettings, call_line, probe_block_reason, proposed_work_z,
-    read_probe_config,
+    ProbeConfig, ProbeSettings, call_line, probe_block_reason, proposed_work_offset,
+    proposed_work_z, read_probe_config,
 )
 
 CFG = ProbeConfig(work_probe=True, tool_setter=True, work_probe_tool=99)
@@ -26,9 +26,12 @@ def snap(**kw):
     return replace(base, **kw)
 
 
+LIMITS = ((0.0, 15.5), (0.0, 11.5), (-3.0, 0.0))
+
+
 def why(s=None, mode=OperatingMode.SIM, cfg=CFG, settings=ProbeSettings(),
-        z_limits=(-3.0, 0.0), kind="work"):
-    return probe_block_reason(s or snap(), mode, cfg, settings, z_limits, kind)
+        limits=LIMITS, kind="z_down"):
+    return probe_block_reason(s or snap(), mode, cfg, settings, limits, kind)
 
 
 def test_ready_snapshot_may_probe():
@@ -66,9 +69,14 @@ def test_live_tool_and_unknown_kinds_refuse():
     assert "WORK_PROBE_TOOL" in why(cfg=replace(CFG, work_probe_tool=None))
 
 
-def test_search_must_stay_inside_z_travel():
-    assert "below Z travel" in why(snap(axes=snap().axes[:2] + (AxisState(-2.5, homed=True),)))
-    assert why(z_limits=None) == ""
+def test_search_must_stay_inside_travel():
+    low = snap(axes=snap().axes[:2] + (AxisState(-2.5, homed=True),))
+    assert "leave Z travel" in why(low)
+    assert why(low, limits=None) == ""
+    edge = snap(axes=(AxisState(15.0, homed=True),) + snap().axes[1:],
+                tools=(ToolEntry(99, 2.5, 0.157),))
+    assert "leave X travel" in why(edge, kind="x_plus")
+    assert why(edge, kind="x_minus") == ""
 
 
 @pytest.mark.parametrize("bad", [
@@ -84,9 +92,25 @@ def test_settings_are_range_checked(bad):
 def test_call_line_is_one_subroutine_call_in_current_units():
     st = ProbeSettings(1.0, 10.0, 1.0, 0.05, 0.1)
     assert call_line(st, "G20") == \
-        "o<mill_probe_z> call [1.0000] [10.0000] [1.0000] [0.0500] [0.1000]"
-    assert call_line(st, "G21") == \
-        "o<mill_probe_z> call [25.4000] [254.0000] [25.4000] [1.2700] [2.5400]"
+        "o<mill_probe> call [2] [-1] [1.0000] [10.0000] [1.0000] [0.0500] [0.1000]"
+    assert call_line(st, "G21", "y_plus") == \
+        "o<mill_probe> call [1] [1] [25.4000] [254.0000] [25.4000] [1.2700] [2.5400]"
+    assert call_line(st, "G20", "work") == call_line(st, "G20", "z_down")
+
+
+def test_edges_need_the_tip_diameter():
+    assert "no diameter" in why(kind="x_minus")
+    s = snap(tools=(ToolEntry(99, 2.5, 0.157),))
+    assert why(s, kind="x_minus") == ""
+
+
+@pytest.mark.parametrize("kind, direction", [("x_plus", 1), ("x_minus", -1),
+                                             ("y_plus", 1), ("y_minus", -1)])
+def test_edge_is_the_contact_plus_the_tip_radius(kind, direction):
+    trip, d, g92 = 4.0, 0.2, 0.05
+    g5x = proposed_work_offset(kind, trip, 2.5, g92, 0.0, d)
+    assert g5x == pytest.approx(trip + direction * 0.1 - g92)     # no tool length in X/Y
+    assert proposed_work_offset(kind, trip, 2.5, g92, 1.0, d) == pytest.approx(g5x - 1.0)
 
 
 def test_proposed_offset_makes_the_surface_read_the_value():

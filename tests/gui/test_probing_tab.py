@@ -30,6 +30,14 @@ def ready_probe(win, clock, z=-0.5):
     return win.probing
 
 
+def settle(win, clock, limit=60.0):
+    t = 0.0
+    step(win, clock, 0.1)
+    while not win.backend.snapshot.at_rest and t < limit:
+        step(win, clock, 0.25)
+        t += 0.25
+
+
 def run_cycle(win, clock, limit=60.0):
     t = 0.0
     step(win, clock, 0.1)
@@ -60,7 +68,7 @@ def test_measures_then_apply_sets_the_work_offset(win, clock):
     assert p.start_probe().ok
     run_cycle(win, clock)
     m = p.measurement
-    assert m is not None and m.trip_z == pytest.approx(SURFACE, abs=1e-9)
+    assert m is not None and m.trip == pytest.approx(SURFACE, abs=1e-9)
     s = win.backend.snapshot
     assert s.axes[2].machine_in == pytest.approx(SURFACE + 0.10)   # retracted
     assert s.offsets.wcs[0][2] == pytest.approx(0.0)               # nothing written yet
@@ -134,3 +142,34 @@ def test_settings_follow_display_units(win, clock):
     e.edit.setText("12.7")
     e.edit.setModified(True)
     assert p.settings().search_in == pytest.approx(0.5)
+
+
+@pytest.mark.parametrize("kind, start, expect_edge", [
+    ("x_plus", (1.0, 3.0), 2.0), ("x_minus", (5.0, 3.0), 4.0),
+    ("y_plus", (3.0, 1.0), 2.0), ("y_minus", (3.0, 5.0), 4.0)])
+def test_edges_measure_and_apply(win, clock, kind, start, expect_edge):
+    """Block from X2..4, Y2..4 (part edges), top at machine Z -1.0; tip D 0.2.
+    The model is grown by the tip radius, so contact is at edge -/+ 0.1."""
+    p = ready_probe(win, clock, z=-0.5)
+    b = win.backend
+    assert b.set_tool(ToolEntry(99, PROBE_LEN, 0.2, "work probe")).ok
+    b.sim_surface_z = None
+    b.sim_block = (1.9, 4.1, 1.9, 4.1, -1.0)
+    assert b.mdi(f"G53 G0 X{start[0]} Y{start[1]}").ok
+    settle(win, clock)
+    assert b.mdi("G53 G0 Z-1.2").ok                  # tip below the top, beside the part
+    settle(win, clock)
+    p.set_cycle(kind)
+    p.surface.set_value_in(0.0)
+    assert p.btn_probe.text().startswith("Probe ") and "edge" in p.btn_probe.text()
+    assert p.start_probe().ok
+    run_cycle(win, clock)
+    m = p.measurement
+    assert m is not None, p.chip_result.text()
+    axis = "xy".index(kind[0])
+    assert m.reading_now() + m.g5x == pytest.approx(expect_edge, abs=1e-9)
+    assert p.apply().ok
+    step(win, clock, 0.1)
+    s = b.snapshot
+    assert s.offsets.wcs[0][axis] == pytest.approx(expect_edge, abs=1e-9)
+    assert p.result_captions[3].text() == f"Proposed work offset {'XY'[axis]}"

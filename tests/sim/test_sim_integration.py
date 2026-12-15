@@ -833,7 +833,7 @@ def test_31_z_surface_probe_cycle_measures_in_linuxcnc(backend):
         poll_for(backend, 1, lambda s: not s.probes["I12"].active)
         r = backend.probe_cycle("work", ProbeSettings())
         ok(r)
-        assert "o<mill_probe_z> call" in [a for _t, c, a in backend.command_log
+        assert "o<mill_probe> call [2] [-1]" in [a for _t, c, a in backend.command_log
                                           if c.request_id == r.request_id][0]
         s = _probe_settle(backend)
         res = s.probe_result
@@ -859,8 +859,63 @@ def test_31_z_surface_probe_cycle_measures_in_linuxcnc(backend):
         assert s.axes[0].work_in == pytest.approx(1.0, abs=1e-6)
     finally:
         halcmd("setp", "sim-work-surface.in1", "-100")
+        if backend.poll().probe_busy:
+            backend.abort()
+            _probe_settle(backend)
         mdi_wait(backend, "G53 G0 Z0")
         poll_for(backend, 10, lambda s: s.at_rest)
+        _request(backend, 1)
+        ok(backend.confirm_tool_change(1))
+        poll_for(backend, 5, lambda s: s.tool == 1)
+
+
+def test_32_x_and_y_edges_measure_contact_plus_tip_radius(backend):
+    """Probing slice 2: single edges. The HAL block is the part grown by the
+    tip radius (D 0.2 in): part X 3..5, Y 2..4, top Z -1.0 (machine). Each
+    edge cycle trips 0.1 in short of the edge; the edge reads trip +/- r."""
+    from machine.interface import ToolEntry
+    from machine.probing import ProbeSettings, proposed_work_offset
+    ensure_on_and_homed(backend)
+    poll_for(backend, 10, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
+    ok(backend.set_tool(ToolEntry(99, 2.5, 0.2, "work probe")))
+    poll_for(backend, 2, lambda s: any(t.number == 99 and t.diameter_in == 0.2
+                                       for t in s.tools))
+    _request(backend, 99)
+    ok(backend.confirm_tool_change(99))
+    poll_for(backend, 5, lambda s: s.tool == 99 and s.tool_change_request is None)
+    for pin, v in (("sim-block-x.min", 2.9), ("sim-block-x.max", 5.1),
+                   ("sim-block-y.min", 1.9), ("sim-block-y.max", 4.1),
+                   ("sim-work-surface.in1", -1.0)):
+        halcmd("setp", pin, str(v))
+    try:
+        cases = (("x_plus", (2.0, 3.0), 0, 3.0), ("x_minus", (6.0, 3.0), 0, 5.0),
+                 ("y_plus", (4.0, 1.0), 1, 2.0), ("y_minus", (4.0, 5.0), 1, 4.0))
+        for kind, (x, y), axis, edge in cases:
+            mdi_wait(backend, "G53 G0 Z-0.5")
+            poll_for(backend, 15, lambda s: s.at_rest)
+            mdi_wait(backend, f"G53 G0 X{x} Y{y}")
+            poll_for(backend, 30, lambda s: s.at_rest)
+            mdi_wait(backend, "G53 G0 Z-1.2")
+            s = poll_for(backend, 15, lambda s: s.at_rest)
+            assert not s.probes["I12"].active
+            r = backend.probe_cycle(kind, ProbeSettings())
+            ok(r)
+            s = _probe_settle(backend)
+            res = s.probe_result
+            assert res.request_id == r.request_id and res.ok, (kind, res)
+            g92 = s.offsets.g92[axis]
+            got = proposed_work_offset(kind, res.machine_in[axis], 2.5, g92, 0.0, 0.2)
+            assert got + g92 == pytest.approx(edge, abs=3e-4), kind
+    finally:
+        for pin, v in (("sim-block-x.min", -100), ("sim-block-x.max", 100),
+                       ("sim-block-y.min", -100), ("sim-block-y.max", 100),
+                       ("sim-work-surface.in1", -100)):
+            halcmd("setp", pin, str(v))
+        if backend.poll().probe_busy:
+            backend.abort()
+            _probe_settle(backend)
+        mdi_wait(backend, "G53 G0 Z0")
+        poll_for(backend, 15, lambda s: s.at_rest)
         _request(backend, 1)
         ok(backend.confirm_tool_change(1))
         poll_for(backend, 5, lambda s: s.tool == 1)

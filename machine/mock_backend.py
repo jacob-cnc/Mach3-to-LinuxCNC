@@ -126,6 +126,9 @@ class MockBackend(MachineBackend):
         # contact anywhere.
         self.sim_surface_z: Optional[float] = None
         self.sim_setter_z: Optional[float] = None
+        # Or a block: (xmin, xmax, ymin, ymax, ztop) in machine inches for the
+        # probe TIP CENTRE (the part grown by the tip radius). Contact inside it.
+        self.sim_block: Optional[tuple] = None
         self._probe_run: Optional[dict] = None
         self._probe_result = None
         # spindle / coolant / tool
@@ -241,7 +244,7 @@ class MockBackend(MachineBackend):
             self._advance_program(dt)
         else:
             for ax in self._axes:
-                ax.step(dt, self._probe_vlimit() if ax is self._axes[2] else None)
+                ax.step(dt, self._probe_vlimit(ax))
         self._probe_step()
         # Mandatory status lost while moving: stop everything.
         if status_lost(self._status) and any(a.moving for a in self._axes):
@@ -736,56 +739,76 @@ class MockBackend(MachineBackend):
                            tool_setter=self._probes["I13"].present,
                            work_probe_tool=C.WORK_PROBE_TOOL)
 
+    def _work_contact(self) -> bool:
+        if not self._probes["I12"].present:
+            return False
+        x, y, z = (a.pos for a in self._axes[:3])
+        if self.sim_block is not None:
+            x0, x1, y0, y1, top = self.sim_block
+            if x0 - 1e-12 <= x <= x1 + 1e-12 and y0 - 1e-12 <= y <= y1 + 1e-12 \
+                    and z <= top + 1e-12:
+                return True
+        return self.sim_surface_z is not None and z <= self.sim_surface_z + 1e-12
+
+    def _contact_point(self, axis: int, direction: int) -> Optional[float]:
+        """Where on ``axis`` the tip first touches, moving in ``direction``."""
+        if self.sim_block is not None:
+            x0, x1, y0, y1, top = self.sim_block
+            return ((x0, x1), (y0, y1), (top, top))[axis][0 if direction > 0 else 1]
+        return self.sim_surface_z
+
     def _probe_inputs(self) -> dict:
         z = self._axes[2].pos
-        out = {}
-        for sid, trip in (("I12", self.sim_surface_z), ("I13", self.sim_setter_z)):
-            p = self._probes[sid]
-            out[sid] = replace(p, active=bool(p.present and trip is not None
-                                              and z <= trip + 1e-12))
+        out = {"I12": replace(self._probes["I12"], active=self._work_contact())}
+        p = self._probes["I13"]
+        out["I13"] = replace(p, active=bool(p.present and self.sim_setter_z is not None
+                                            and z <= self.sim_setter_z + 1e-12))
         return out
 
     def probe_cycle(self, kind: str, settings=None) -> CommandResult:
-        from machine.probing import ProbeSettings, probe_block_reason
+        from machine.probing import ProbeSettings, cycle_for, probe_block_reason
         settings = settings or ProbeSettings()
         live = self._live()
         block = manual_block_reason(live) or probe_block_reason(
-            live, self.mode, self.probe_config(), settings, C.TRAVEL_IN[2], kind)
+            live, self.mode, self.probe_config(), settings, C.TRAVEL_IN, kind)
 
         def act():
-            z0 = self._axes[2].pos
-            self._probe_run = {"settings": settings, "phase": "search",
-                               "start": z0, "trip": None, "id": ""}
+            c = cycle_for(kind)
+            ax = self._axes[c.axis]
+            self._probe_run = {"settings": settings, "phase": "search", "cycle": c,
+                               "trip": None, "id": ""}
             self._probe_result = None
-            self._axes[2].target = self._axes[2].clamp(z0 - settings.search_in)
+            ax.target = ax.clamp(ax.pos + c.direction * settings.search_in)
         r = self._run("probe_cycle", kind, block, act)
         if r.ok:
             self._probe_run["id"] = r.request_id
         return r
 
-    def _probe_vlimit(self) -> Optional[float]:
+    def _probe_vlimit(self, ax) -> Optional[float]:
         run = self._probe_run
-        if run is None or run["phase"] not in ("search", "slow"):
+        if run is None or run["phase"] not in ("search", "slow") \
+                or ax is not self._axes[run["cycle"].axis]:
             return None
         st = run["settings"]
         return (st.fast_in_min if run["phase"] == "search" else st.slow_in_min) / 60.0
 
     def _probe_step(self) -> None:
-        """Advance the offline cycle: G38.3 down, back off, slow, retract."""
+        """Advance the offline cycle: G38.3, back off, slow pass, retract."""
         run = self._probe_run
         if run is None:
             return
-        ax, st = self._axes[2], run["settings"]
-        surface = self.sim_surface_z if self._probes["I12"].present else None
-        contact = surface is not None and ax.pos <= surface + 1e-12
+        c, st = run["cycle"], run["settings"]
+        ax = self._axes[c.axis]
         phase = run["phase"]
         if phase in ("search", "slow"):
-            if contact:
-                ax.pos = surface                   # stops at the contact
+            if self._work_contact():
+                hit = self._contact_point(c.axis, c.direction)
+                if hit is not None:
+                    ax.pos = hit                   # stops at the contact
                 ax.vel = 0.0
-                ax.target = ax.clamp(surface + st.latch_in) if phase == "search" \
-                    else ax.clamp(surface + st.retract_in)
-                run["trip"] = surface
+                back = st.latch_in if phase == "search" else st.retract_in
+                ax.target = ax.clamp(ax.pos - c.direction * back)
+                run["trip"] = ax.pos
                 run["phase"] = "back" if phase == "search" else "retract"
             elif not ax.moving:
                 self._probe_finish(False, "Probe: no contact within the search distance"
@@ -794,14 +817,17 @@ class MockBackend(MachineBackend):
         elif not ax.moving:
             if phase == "back":
                 run["phase"] = "slow"
-                ax.target = ax.clamp(ax.pos - 2 * st.latch_in)
+                ax.target = ax.clamp(ax.pos + c.direction * 2 * st.latch_in)
             else:
                 self._probe_finish(True, "")
 
     def _probe_finish(self, ok: bool, error: str) -> None:
         from machine.interface import ProbeResult
         run, self._probe_run = self._probe_run, None
-        pos = tuple(a.pos for a in self._axes[:2]) + (run["trip"] if ok else self._axes[2].pos,)
+        pos = [a.pos for a in self._axes[:3]]
+        if ok:
+            pos[run["cycle"].axis] = run["trip"]
+        pos = tuple(pos)
         self._probe_result = ProbeResult(run["id"], ok, pos if ok else (), error)
         if error:
             self._msg(error)
