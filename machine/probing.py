@@ -164,6 +164,10 @@ def probe_block_reason(s: MachineSnapshot, mode: OperatingMode, cfg: ProbeConfig
                        kind: str = "z_down") -> str:
     """'' if a cycle may start, else why not. ``limits``: the INI (min, max)
     for X, Y, Z in machine inches, if known."""
+    for sid in (WORK_PROBE, TOOL_SETTER):
+        device = s.probes.get(sid)
+        if device is not None and device.present and device.active is None:
+            return f"{sid} contact reading unavailable"
     if kind == "tool":
         return tool_block_reason(s, mode, cfg, settings, limits)
     if kind == SETTER_CAL:

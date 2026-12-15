@@ -97,7 +97,7 @@ class ProbeInput:
     """Optional measuring device (I12 work probe, I13 tool setter)."""
     present: bool = False
     selected: bool = False
-    active: bool = False
+    active: Optional[bool] = False  # None if configured but unreadable
 
 
 @dataclass(frozen=True)

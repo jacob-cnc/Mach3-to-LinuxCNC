@@ -598,6 +598,8 @@ class ProbingTab(QWidget):
             p = s.probes.get(sid)
             if p is None or not p.present:
                 chip.set("not installed", "idle")
+            elif p.active is None:
+                chip.set("unavailable", "warn")
             elif p.active:
                 chip.set("contact", "warn")
             else:
