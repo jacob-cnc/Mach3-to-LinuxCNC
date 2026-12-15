@@ -114,11 +114,8 @@ net cycle-pause-db => pause-edge.in
 net start-rise start-edge.out
 net pause-rise pause-edge.out
 
-loadrt not names=pause-held-n,single-block-n,rapid-invalid,tc-request-n
-addf pause-held-n servo-thread
+loadrt not names=single-block-n,rapid-invalid,tc-request-n
 addf single-block-n servo-thread
-net cycle-pause-db => pause-held-n.in
-net pause-not-held pause-held-n.out
 net mill-single-block => single-block-n.in
 net not-single-block single-block-n.out
 

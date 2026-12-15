@@ -717,3 +717,21 @@ def test_28_touch_off_refused_while_axes_move(backend):
     ok(backend.touch_off(0, 0.0))
     s = poll_for(backend, 3, lambda s: abs(s.offsets.wcs[0][0] - 6.0) < 1e-6)
     assert s.offsets.wcs[0][0] == pytest.approx(6.0)
+
+
+def test_29_hal_lint_is_clean_with_the_gui_attached(backend):
+    """P4.5: no duplicate writers, no unexpected writerless signals, every
+    GUI pin linked by name, required links present, coolant unlinked (D),
+    tool-change acknowledgement qualified (R15). No dead-end signals."""
+    import importlib.util
+    import sys
+    spec = importlib.util.spec_from_file_location(
+        "hal_lint", os.path.join(ROOT, "tools", "hal_lint.py"))
+    hal_lint = importlib.util.module_from_spec(spec)
+    sys.modules["hal_lint"] = hal_lint
+    spec.loader.exec_module(hal_lint)
+    backend.poll()
+    rep = hal_lint.lint(hal_lint.parse_signals(halcmd("-s", "show", "sig")),
+                        hal_lint.parse_pins(halcmd("-s", "show", "pin")))
+    assert rep.errors == [], rep.text()
+    assert rep.warnings == [], rep.text()

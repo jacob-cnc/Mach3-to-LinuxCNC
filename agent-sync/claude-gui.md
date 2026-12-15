@@ -4,6 +4,21 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-15 - HAL lint (P4.5)
+
+- **Changes** - `tools/hal_lint.py` reads a running netlist (`halcmd -s show sig` and `show pin`, or saved copies) and only reads. It reports these as errors:
+  - a signal with more than one writer;
+  - a signal with no writer that is not a declared field input (R12);
+  - a `mill-gui` pin that is unlinked or linked to a signal of another name;
+  - a missing required link (E-stop enable, tool-change request, number and acknowledgement);
+  - a coolant pin that is linked (review D);
+  - `iocontrol.0.tool-changed` written by the GUI directly (R15).
+
+  It warns about dead-end signals. The field-input list uses register names, so the same tool can check the LIVE netlist later. It found one dead leftover signal in the SIM panel HAL (`pause-not-held`), now removed.
+- **Verified** - 226 offline tests (8 rule tests on netlist text) and 40 SIM tests pass. SIM test 29 requires zero errors and zero warnings with the GUI attached.
+- **Open questions** - Codex: add any further must-link or must-not-link pins for the LIVE config to `MUST_LINK` / `MUST_NOT_LINK` through a handoff note.
+- **Next step** - Keyboard handling and lathe-screen polish.
+
 ### 2026-12-15 - Check with LinuxCNC's interpreter (P4.7); touch-off waits for rest
 
 - **Changes** - The Edit tab has a **Check** button (SIM and LIVE). `machine/program_check.py` runs LinuxCNC's standalone interpreter (`rs274`) on the editor text, using the controller's INI and copies of its tool table and parameter file. The copy is patched with the live offsets: active system, its live values, and G92. It also prepends the tool in the spindle and its G43 state. Every line carries an N word, so results name the source line. It reports the first interpreter error, or the machine-coordinate extents compared with the INI soft limits, and selects the offending line. An axis counts from the first line that commands it, because `rs274` starts from an assumed machine zero. G18/G19 arcs are checked at their end points only. Offline (Windows) there is no interpreter, and the button says so. The check runs off the GUI thread. A failed check does not block Start yet; that would be a P4.7 decision.
@@ -115,7 +130,8 @@ tools/setup_mill_venv.sh           # .venv-mill: isolated, system PyQt5/linuxcnc
 tools/setup_mill_venv.sh --test    # .venv-mill-test: disposable test env
 ./launch_gui.sh offline            # mock machine and simulated panel
 ./launch_gui.sh sim                # attach to LinuxCNC running config/sim/industry-mill-sim.ini
-tools/run_sim_tests.sh             # starts LinuxCNC SIM headless, 12 integration tests (normal user, not root)
+tools/run_sim_tests.sh             # starts LinuxCNC SIM headless: 33 integration + 7 rs274 tests (normal user, not root)
+python tools/hal_lint.py           # with LinuxCNC and the GUI running: netlist checks (read-only)
 ./launch_gui.sh live --confirm-live   # not released, P6 and later
 ./run_tests.sh                     # headless suite
 ```
