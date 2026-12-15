@@ -1,5 +1,13 @@
 # Handoff notes
 
+### 2026-12-14 - Electrical design kickoff
+
+- **Published** - [Master register](../docs/hardware/io-register.md) and [cabinet concept](../docs/hardware/cabinet-architecture.md). All 39 functions are proposals. Six isolated outputs are reserved if separate XYZ enables are retained.
+- **Codex next** - Prepare the P0 recovery manifest and P1 field survey from the photo index. Pre-fill only supported observations. Create a load schedule and preliminary BOM with evidence, unknowns and purchase holds. Verify candidate firmware pinout including Smart Serial before allocating the panel.
+- **Owner evidence** - Active Mach3 backup and VFD settings stay private. Obtain supply and spindle plates, axis-labelled drive and DIP photos, cabinet dimensions, switch topology and cable endpoints.
+- **Coordination** - Codex owns engineering documentation and research. Claude Code can build mock software against logical IDs without assigning physical pins. Keep changes on separate branches. Record proposed interface changes before merging.
+- **Boundary** - No firmware flash, physical changes, live configuration or commissioning sign-off. P0 remains open.
+
 ### 2026-12-14 - Fixed panel and custom GUI commissioning
 
 - **Decisions** - Supersedes earlier AXIS fallback and pendant proposals. Use the spare 7I73 on the mill, custom GUI from commissioning onward, fixed XYZ MPGs and lathe-style Start/Pause. The software selects jog mode and the knob sets response. IN/MM changes display only.

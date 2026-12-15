@@ -134,6 +134,8 @@ Use [Probe Basic's workflow guide](https://github.com/kcjengr/probe_basic/blob/8
 
 ### Mesa allocation worksheet
 
+Revision A is in the [master I/O register](docs/hardware/io-register.md). Use its IDs for drawings and simulation fixtures. The [cabinet concept](docs/hardware/cabinet-architecture.md) maps the proposed functions to E00–E07. Field verification remains open.
+
 **Planning reservations only.** The audit's candidate image is the starting point. Actual connector pins, polarity and available functions require the matching firmware report and board review. Do not derive wiring from resource numbers.
 
 | Function | Proposed reservation | Decision before assignment |

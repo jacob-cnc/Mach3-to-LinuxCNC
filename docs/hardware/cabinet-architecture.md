@@ -1,0 +1,54 @@
+# Control cabinet architecture · revision A
+
+**Concept for review.** This is a functional block diagram. It does not specify conductor sizes, protective devices, voltages, pin polarity or approved wiring. The [master register](io-register.md) owns proposed signal IDs. The [roadmap](../../PROJECT_PLAN.md#control-cabinet-drawing-set) owns acceptance criteria.
+
+```mermaid
+flowchart LR
+  PC["LinuxCNC PC and custom GUI"] <-->|Dedicated Ethernet| MC["7I95T"]
+  MC <-->|Smart Serial candidate| Panel["7I73 • XYZ handwheels and knobs"]
+  Buttons["Start and Pause"] -->|I10 and I11| MC
+  Sensors["Limits, homes and optional metrology"] -->|I00–I08 and I12–I13| MC
+  MC -->|M01–M06| Drives["XYZ drives"]
+  Drives --> Motors["XYZ motors"]
+  MC -->|S01–S02 and O00| Spin["SPINX1A"]
+  Spin -->|Reference and run interface| VFD["Existing VFD"]
+  VFD --> Spindle["Spindle"]
+  MC -->|O04 and O05| Loads["Separate pump interfaces"]
+  Stop["Independent stop and restart controls"] -->|Inhibit design pending| Drives
+  Stop -->|Inhibit design pending| VFD
+  Stop -.->|I09 status only| MC
+```
+
+## Drawing package and field survey
+
+| Sheet | Scope and register links | Evidence needed before drawing release |
+| --- | --- | --- |
+| E00 | Enclosure and operator station | Record usable dimensions, clearance, ventilation, cable entry, panel reach and service space. Locate noisy equipment away from feedback and analog routes. |
+| E01 | Incoming power and protective bonding | Document actual service, disconnect, protection, VFD and spindle plates, bonding points and existing distribution. Obtain qualified review. |
+| E02 | DC distribution | Inventory each supply, load, return and isolation boundary. Budget controller, panel, handwheels, interfaces and sensors including startup demand. Verify cable power capacity. |
+| E03 | Independent stop and restart, I09/I17 | Establish safe response for each hazard, including Z drop and spindle coast. Document feedback and deliberate reset. Software enables are operational controls only. |
+| E04 | Drives, M01–M06, O01–O03, I16 | Trace motors to axes and drive labels. Record switches, input common, existing inhibit and any fault outputs. Do not assume three separate enables are available or necessary. |
+| E05 | Spindle, S01–S02, O00/O04, I14/I15 | Record VFD settings, reference loading, run circuit, cooling sequence and fault contacts. Verify SPINX1A current margin and loss-of-command behavior. |
+| E06 | Field panel and sensing, I00–I08, I10–I13, P00–P06, O05 | Record contact topology, knob encoding, panel power, pump interface and two independent measurement provisions. Keep manual setup available. |
+| E07 | Terminal, cable and purchasing schedules | Cross-reference every register ID with terminal and conductor IDs. Include spares, removals, retained hardware and drawing revision. |
+
+## Decisions before purchases
+
+| Item | Working decision | Release condition |
+| --- | --- | --- |
+| 7I95T, SPINX1A and spare 7I73 | Owner-supplied | Confirm revisions and simultaneous PWM, XYZ and Smart Serial availability. |
+| Existing drives, VFD, motors and pumps | Retain provisionally | Verify ratings and behavior. Preserve the working Mach3 configuration first. |
+| Isolated outputs | Six reserved, none free | Determine whether individual drive enables are needed. Budget additional interfaces if the fault design or load schedule requires them. |
+| DC supplies and switching interfaces | Hold purchase | Compile measured load schedule and compare with verified ratings. Resolve VFD run current margin. |
+| Panel hardware | Prototype before ordering | Check wheel clearance, signal levels, selector codes, override range and detent feel. |
+| Probe, setter and feedback | Reserve space and field routes | First cuts can use manual offsets. Add axis feedback only after baseline cutting results. |
+
+## Fault review agenda
+
+- **Cold start or restored power** — verify default inhibit, no replay of wheel counts or held Start, and deliberate restart.
+- **GUI, host or Ethernet loss** — define and prove the response for each fault separately. Test the independent stop path without relying on the GUI.
+- **Panel loss** — invalidate jog commands and stale overrides. Define the supervised response during a cut before acceptance.
+- **VFD trip or loss of cooling** — define stop, alarm and cooling run-on requirements from the actual hardware.
+- **Probe fault** — reject invalid inputs and preserve offsets. Keep an absent optional device distinguishable from a failed active device.
+
+Next issue: capture the as-found cabinet and assign device tags. Produce editable drawings and review PDFs only after real endpoints are known. Maintain proposed and as-built issues separately.

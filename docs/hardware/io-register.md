@@ -1,0 +1,111 @@
+# Master I/O register · revision A
+
+**Proposed reservations only. No wiring released.** Physical positions follow the [7I95T manual, TB3–TB6](https://www.mesanet.com/pdf/parallel/7i95tman.pdf). Firmware roles depend on the [audited candidate](../../PROJECT_PLAN.md#hardware-audit-reconciliation). Verify board revision, firmware readback and all field devices before binding pins. A terminal pair denotes a resource, not a connection instruction.
+
+## Capacity budget
+
+| Resource | Reserved | Remaining under this proposal |
+| --- | --- | --- |
+| 7I95T isolated inputs | 18 of 24 including optional sensors | IN18–23, subject to common grouping |
+| Isolated outputs | 6 of 6 including three conditional drive enables | **Zero**. Review the enable design before adding any load. |
+| Routed step generators | 3 of 5 on candidate image | 3 and 4 spare. Position 5 is reserved for PWM and direction. |
+| Smart Serial | One channel requested for 7I73 | Verify channel availability in the selected image. Physical serial ports alone do not prove firmware support. |
+| 7I73 | Three wheel counters, two analog channels, two selector functions | One potential wheel counter. Final digital count depends on switch encoding and mode. |
+| Machine encoders | None installed by this plan | Reserve six for possible XYZ motor and scale feedback. Revisit before adding spindle feedback. |
+
+## Signal register
+
+Direction is relative to LinuxCNC. Names are proposed logical signals, not driver pin names. SG and PWM entries identify hardware functions. A plus/minus pair has two complementary legs. Match the actual receiving interface before selecting either. All rows start at **proposed**. Optional rows reserve capacity without asserting hardware exists.
+
+| ID | Sheet | Function | Direction | Candidate resource | Signal or role | Required check |
+| --- | --- | --- | --- | --- | --- | --- |
+| M01 | E04 | X step | OUT | SG0 step TB3.2/3 | x-step | Drive ID, polarity and timing |
+| M02 | E04 | X dir | OUT | SG0 dir TB3.4/5 | x-dir | Drive ID, polarity and timing |
+| M03 | E04 | Y step | OUT | SG1 step TB3.8/9 | y-step | Drive ID, polarity and timing |
+| M04 | E04 | Y dir | OUT | SG1 dir TB3.10/11 | y-dir | Drive ID, polarity and timing |
+| M05 | E04 | Z step | OUT | SG2 step TB3.14/15 | z-step | Drive ID, polarity and timing |
+| M06 | E04 | Z dir | OUT | SG2 dir TB3.16/17 | z-dir | Drive ID, polarity and timing |
+| S01 | E05 | Speed | OUT | PWM0 TB4.8/9 | spindle-pwm | Reference and scaling |
+| S02 | E05 | Direction | OUT | PWM0 DIR TB4.10/11 | spindle-dir | Defined forward state |
+| I00 | E06 | X LIMIT MIN | IN | IN0 TB6.1 COM 3 | x-limit-min | Trace contact and direction |
+| I01 | E06 | X LIMIT MAX | IN | IN1 TB6.2 COM 3 | x-limit-max | Trace contact and direction |
+| I02 | E06 | Y LIMIT MIN | IN | IN2 TB6.4 COM 6 | y-limit-min | Trace contact and direction |
+| I03 | E06 | Y LIMIT MAX | IN | IN3 TB6.5 COM 6 | y-limit-max | Trace contact and direction |
+| I04 | E06 | Z LIMIT MIN | IN | IN4 TB6.7 COM 9 | z-limit-min | Trace contact and direction |
+| I05 | E06 | Z LIMIT MAX | IN | IN5 TB6.8 COM 9 | z-limit-max | Trace contact and direction |
+| I06 | E06 | X HOME | IN | IN6 TB6.10 COM 12 | x-home | Optional separate home |
+| I07 | E06 | Y HOME | IN | IN7 TB6.11 COM 12 | y-home | Optional separate home |
+| I08 | E06 | Z HOME | IN | IN8 TB6.13 COM 15 | z-home | Optional separate home |
+| I09 | E03 | ESTOP OK | IN | IN9 TB6.14 COM 15 | estop-ok | Monitor only, independent stop |
+| I10 | E06 | CYCLE START | IN | IN10 TB6.16 COM 18 | cycle-start | Fresh edge, no restart |
+| I11 | E06 | CYCLE PAUSE | IN | IN11 TB6.17 COM 18 | cycle-pause | HAL hold, no resume |
+| I12 | E06 | PROBE WORK | IN | IN12 TB6.19 COM 21 | probe-work | Optional, select work only |
+| I13 | E06 | PROBE TOOL | IN | IN13 TB6.20 COM 21 | probe-tool | Optional, select tool only |
+| I14 | E05 | VFD FAULT | IN | IN14 TB6.22 COM 24 | vfd-fault | Verify fault state |
+| I15 | E05 | COOLING OK | IN | IN15 TB6.23 COM 24 | cooling-ok | Optional flow proof |
+| I16 | E04 | DRIVE FAULT | IN | IN16 TB5.1 COM 3 | drive-fault | Optional aggregate status |
+| I17 | E03 | MACHINE READY | IN | IN17 TB5.2 COM 3 | machine-ready | Optional permissive status |
+| O00 | E05 | SPINDLE ENABLE | OUT | OUT0 TB5.13/14 | spindle-enable | Verify disabled at boot and link loss |
+| O01 | E04 | X ENABLE | OUT | OUT1 TB5.15/16 | x-enable | Conditional drive interface |
+| O02 | E04 | Y ENABLE | OUT | OUT2 TB5.17/18 | y-enable | Conditional drive interface |
+| O03 | E04 | Z ENABLE | OUT | OUT3 TB5.19/20 | z-enable | Conditional, assess Z drop |
+| O04 | E05 | SPINDLE COOLING | OUT | OUT4 TB5.21/22 | spindle-cooling | Confirm cooling sequence |
+| O05 | E06 | TOOL COOLANT | OUT | OUT5 TB5.23/24 | tool-coolant | Confirm load interface |
+| P00 | E06 | MPG X | IN | 7I73 ENC0 | mpg-x | Direction and detent count |
+| P01 | E06 | MPG Y | IN | 7I73 ENC1 | mpg-y | Direction and detent count |
+| P02 | E06 | MPG Z | IN | 7I73 ENC2 | mpg-z | Direction and detent count |
+| P03 | E06 | FEED OVERRIDE | IN | 7I73 analog A | feed-override | 100% detent and limits |
+| P04 | E06 | SPINDLE OVERRIDE | IN | 7I73 analog B | spindle-override | 100% detent and limits |
+| P05 | E06 | RAPID SELECT | IN | 7I73 selector A | rapid-select | Code and invalid positions |
+| P06 | E06 | JOG SELECT | IN | 7I73 selector B | jog-select | Scale in both modes |
+
+## Verification and change control
+
+Use the row ID as the test key and cross-reference it on the [cabinet drawings](cabinet-architecture.md). For each row record the following in its field record as evidence becomes available. Unfilled fields mean unknown. Keep reserved and omitted devices explicit.
+
+| ID | Device and terminal | Cable/core | Cabinet terminal | Voltage and common | Active / fault state | Actual HAL pin | Evidence and test result | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| M01 | — | — | — | — | — | — | — | Proposed |
+| M02 | — | — | — | — | — | — | — | Proposed |
+| M03 | — | — | — | — | — | — | — | Proposed |
+| M04 | — | — | — | — | — | — | — | Proposed |
+| M05 | — | — | — | — | — | — | — | Proposed |
+| M06 | — | — | — | — | — | — | — | Proposed |
+| S01 | — | — | — | — | — | — | — | Proposed |
+| S02 | — | — | — | — | — | — | — | Proposed |
+| I00 | — | — | — | — | — | — | — | Proposed |
+| I01 | — | — | — | — | — | — | — | Proposed |
+| I02 | — | — | — | — | — | — | — | Proposed |
+| I03 | — | — | — | — | — | — | — | Proposed |
+| I04 | — | — | — | — | — | — | — | Proposed |
+| I05 | — | — | — | — | — | — | — | Proposed |
+| I06 | — | — | — | — | — | — | — | Proposed |
+| I07 | — | — | — | — | — | — | — | Proposed |
+| I08 | — | — | — | — | — | — | — | Proposed |
+| I09 | — | — | — | — | — | — | — | Proposed |
+| I10 | — | — | — | — | — | — | — | Proposed |
+| I11 | — | — | — | — | — | — | — | Proposed |
+| I12 | — | — | — | — | — | — | — | Proposed |
+| I13 | — | — | — | — | — | — | — | Proposed |
+| I14 | — | — | — | — | — | — | — | Proposed |
+| I15 | — | — | — | — | — | — | — | Proposed |
+| I16 | — | — | — | — | — | — | — | Proposed |
+| I17 | — | — | — | — | — | — | — | Proposed |
+| O00 | — | — | — | — | — | — | — | Proposed |
+| O01 | — | — | — | — | — | — | — | Proposed |
+| O02 | — | — | — | — | — | — | — | Proposed |
+| O03 | — | — | — | — | — | — | — | Proposed |
+| O04 | — | — | — | — | — | — | — | Proposed |
+| O05 | — | — | — | — | — | — | — | Proposed |
+| P00 | — | — | — | — | — | — | — | Proposed |
+| P01 | — | — | — | — | — | — | — | Proposed |
+| P02 | — | — | — | — | — | — | — | Proposed |
+| P03 | — | — | — | — | — | — | — | Proposed |
+| P04 | — | — | — | — | — | — | — | Proposed |
+| P05 | — | — | — | — | — | — | — | Proposed |
+| P06 | — | — | — | — | — | — | — | Proposed |
+
+1. **Trace** with hazardous energy isolated. Identify endpoints, labels and documentation. Paired inputs share a common. Review I08/I09, I12/I13 and I14/I15 in particular for incompatible domains. Reassign as needed.
+2. **Review** actual voltage, polarity, protection, current, input filtering, loading and fault response. Confirm every pin against the exact image. Keep the safety circuit independent of software.
+3. **Verify** each function with motion inhibited under the approved test procedure. Record date, reviewer, revision and observed normal, fault and recovery states. Signal status does not constitute authorization for motion.
+4. **Revise** related sheets, tests and interface records together. No silent ID reuse. Expand multi-contact selectors and any aggregate fault into individual conductors before wiring release.
