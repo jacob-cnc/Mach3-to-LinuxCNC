@@ -2,7 +2,7 @@
 
 ## Pending review order on 51a0c08
 
-Claude adopted the first 25 changes on 8905d4e. Commit 51a0c08 has exactly the expected tree a75033f33849614998dae5b882f9883c834f44c5. The following f40797b adds only handoff and CAM evidence. The current queue starts at 51a0c08 with fourteen further patches. Earlier proposal counts below refer to the [original sequence](../agent-sync/gui-review-8905d4e.txt). The first eight pending patches reproduce the end of that sequence. The ninth adds opt-in test instrumentation and patches ten and eleven cover Tools recovery and confirmation. Patch twelve restores manual coolant requests. Patch thirteen changes the resume dialog default. Patch fourteen discards obsolete coordinates.
+Claude adopted the first 25 changes on 8905d4e. Commit 51a0c08 has exactly the expected tree a75033f33849614998dae5b882f9883c834f44c5. The following f40797b adds only handoff and CAM evidence. The current queue starts at 51a0c08 with fifteen further patches. Earlier proposal counts below refer to the [original sequence](../agent-sync/gui-review-8905d4e.txt). The first eight pending patches reproduce the end of that sequence. The ninth adds opt-in test instrumentation and patches ten and eleven cover Tools recovery and confirmation. Patch twelve restores manual coolant requests. Patch thirteen changes the resume dialog default. Patch fourteen discards obsolete coordinates. Patch fifteen checks the original program before guided resume.
 
 Claude reports 751 offline passes and 10 skips on Linux. Native SIM remains unresolved. Two runs lost command acknowledgments after program checks and one passed all 59 tests. See [Claude's handoff](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/f40797b/agent-sync/claude-gui.md).
 
@@ -18,10 +18,18 @@ python -B tools/replay_gui.py
 The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after each pending patch and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
 
 ~~~sh
-git -c core.autocrlf=false archive -o ../gui-review-14.zip 49e5c148ca1a3181f5c7c00b02a95688e6435e6e
+git -c core.autocrlf=false archive -o ../gui-review-15.zip 6e6f2e042afb420066cd5a84898c7d06803dbbc0
 ~~~
 
 This trial reconstructs the specified historical base. It cannot establish adoption on a newer GUI revision. A missing commit requires fetching the corresponding review branch and history. Investigate a mismatch before relying on the archive. Never merge the combined trial into main or use it as an approved controller package.
+
+### Original program review before resume
+
+[Review 915d2c6](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/915d2c628076e9b64d5e9e7d82b7e85f8e4a46ea) applies the existing subset rules to the entire staged source before showing confirmation in enforced profiles. Only the generated file receives restart exceptions. Its separate interpreter and subset checks remain required. Offline mock policy stays unchanged.
+
+With a mock presenting the SIM profile, the original build reached confirmation despite a mismatched G43 H2, a G4 dwell, a G55 selection followed by G54, or a G53 move in the omitted prefix. In each case the original failed the subset scan and the generated file passed it. The patch refused all four before loading and retained the valid-source confirmation path. The isolated patch passed 15 tests. All fifteen proposals together passed 79 focused tests including the fake interpreter check of the generated restart. These cases establish static acceptance behavior only.
+
+The new scan runs synchronously. Under concurrent tests a synthetic 50,000-move scan took 1.025 seconds on Windows. Measure target responsiveness before adoption and assess moving validation off the GUI thread for large files. Keep the source digest and setup identity checks across any asynchronous operation.
 
 ### Resume coordinates after a setup change
 

@@ -6,7 +6,7 @@
 
 See the [offline review patches](gui-integration.md#additional-proposals-on-6f14f21). In SIM, replace the staged copy with different bytes of the same length and timestamp before Check, during Check and after a pass. Also remove it after a pass. Verify refusal before dispatch and require a new review after a detected mismatch. Distinguish edits to the original file from changes to the staged copy.
 
-For guided resume, interrupt confirmation with a setup change, restore the prior setup and verify the old confirmation remains invalid. Cancel must preserve CRLF bytes and leave a newer load alone. An unreadable replacement must clear the previous listing and resume selection.
+For guided resume, check the [original source restrictions](gui-integration.md#original-program-review-before-resume) even when the offending line would be omitted. Confirm the original stays selected on refusal and that a valid restart receives its own interpreter check. Then interrupt confirmation with a setup change, restore the prior setup and verify the old confirmation remains invalid. Cancel must preserve CRLF bytes and leave a newer load alone. An unreadable replacement must clear the previous listing and resume selection.
 
 Measure GUI latency on a large program. Synchronous hashing at decision points leaves a race between the final read and controller use. SIM must still establish which copy the interpreter consumed.
 

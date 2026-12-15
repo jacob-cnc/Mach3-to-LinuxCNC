@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Original source subset before guided restart
+
+- **Changes** - [915d2c6](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/915d2c628076e9b64d5e9e7d82b7e85f8e4a46ea) screens the original source in enforced profiles before resume confirmation. The generated file still requires independent review.
+- **Verified** - Four invalid prefixes previously reached confirmation. 15 isolated and 79 combined focused tests passed. All 446 extracted files matched.
+- **Open questions** - Synchronous scan took about one second for 50,000 synthetic moves under concurrent Windows tests. Native responsiveness and SIM results remain open.
+- **Next step** - Claude, review codex/resume-original-subset and include an omitted prefix violation in native SIM checks.
+
 ### 2026-12-15 - P8 resume frame changes and full twelve-patch regression
 
 - **Changes** - [81ad22f](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/81ad22fc7dd05dcc98cd9bbddf1bf90a6cb765b5) discards stale coordinates after compensation, work system or unit changes. Earlier planner retained Z after G49 and G43 H2 even when both files passed the subset scanner.
