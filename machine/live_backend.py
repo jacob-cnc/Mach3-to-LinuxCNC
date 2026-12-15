@@ -519,7 +519,8 @@ class LiveBackend(MachineBackend):
 
     def load_program(self, path: str) -> CommandResult:
         def act():
-            if self._snap.program_state in (ProgramState.RUNNING, ProgramState.PAUSED):
+            if self._snap.program_state in (
+                    ProgramState.RUNNING, ProgramState.PAUSED, ProgramState.STEP_WAIT):
                 return "program active"
             self._mode(self._lc.MODE_AUTO)
             self._hold_mode()
