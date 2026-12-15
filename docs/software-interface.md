@@ -1,4 +1,4 @@
-# Software interface Â· A Â· mock first
+# Software interface · A · mock first
 
 ## R14 | Manual change review, GUI 5c68fe7
 
@@ -11,18 +11,18 @@ Keep live changes blocked pending independent review of access, spindle coast, a
 | Source | Mock representation | Required behavior |
 | --- | --- | --- |
 | I10 / I11 | Debounced button states | One fresh Start edge after release. Idle requests validation, eligible pause resumes, single block advances once, running ignores. Pause requests hold. Future live HAL owns pause and resume, with no duplicate GUI dispatch. |
-| P00â€“P02 | Signed count per wheel, XYZ order | Preserve each count origin. Rebase on reconnect or re-enable. Reject motion outside eligible manual state. |
+| P00–P02 | Signed count per wheel, XYZ order | Preserve each count origin. Rebase on reconnect or re-enable. Reject motion outside eligible manual state. |
 | P06 and software mode | Detent ID and Incremental or Velocity | Select physical scale or sensitivity. Apply mode change at rest. No dialogs, no change of physical response on IN/MM. |
-| P03â€“P05 | Feed, spindle and rapid request plus applied value | Indicate invalid or stale selection. Use simulated ranges until approved. |
-| I09, I14, I16â€“I17 | Separate status and validity | Missing, stale or faulted mandatory status blocks commands. Never infer a permissive from absent data. |
+| P03–P05 | Feed, spindle and rapid request plus applied value | Indicate invalid or stale selection. Use simulated ranges until approved. |
+| I09, I14, I16–I17 | Separate status and validity | Missing, stale or faulted mandatory status blocks commands. Never infer a permissive from absent data. |
 | I12 / I13 | Optional device present, selected, active | Both absent is valid for manual operation. No probing when ambiguous or unavailable. |
-| M01â€“M06, S01â€“S02, O00â€“O03 | Read-only diagnostics for GUI | No widget drives a raw output. Report commanded and measured quantities separately. |
+| M01–M06, S01–S02, O00–O03 | Read-only diagnostics for GUI | No widget drives a raw output. Report commanded and measured quantities separately. |
 
 Each snapshot carries mode, freshness, sequence number, machine state and fault reason. Commands receive a unique request ID and explicit accepted, rejected or timed-out result. Never retry motion on reconnect. Mock is explicitly selected and cannot establish live outputs.
 
 ## Panel reconciliation with Claude b077fa6
 
-Use the [panel contract](hardware/panel-bom.md#decode-contract). The mock currently initializes feed at 2/3 travel and spindle at 5/7 for 100%. For proposed center-detent knobs map normalized 0, 0.5, 1 to feed 0%, 100%, 150% and spindle 50%, 100%, 120% in two segments. Update inverse mapping, startup and midpoint tests together. Ranges remain mock-only. Decode one-of-four contacts to logical detents 1â€“4 before passing to the backend. Keep the coarse jog setting simulation-only pending review.
+Use the [panel contract](hardware/panel-bom.md#decode-contract). The mock currently initializes feed at 2/3 travel and spindle at 5/7 for 100%. For proposed center-detent knobs map normalized 0, 0.5, 1 to feed 0%, 100%, 150% and spindle 50%, 100%, 120% in two segments. Update inverse mapping, startup and midpoint tests together. Ranges remain mock-only. Decode one-of-four contacts to logical detents 1–4 before passing to the backend. Keep the coarse jog setting simulation-only pending review.
 
 ## First demonstration
 
@@ -32,7 +32,7 @@ Use the [panel contract](hardware/panel-bom.md#decode-contract). The mock curren
 - [ ] Show missing probes without blocking manual setup. Keep editor work separate from controller state.
 - [ ] Document commands to run tests, limitations and requested interface changes in the Claude branch handoff.
 
-## Manual coolant Â· Review D
+## Manual coolant · Review D
 
 Both pumps are operated manually. Do not bind flood or mist to hardware or show a pump as running from a program request. Operator prompts must distinguish manual action from controller status. O04, O05 and I15 are spare. Revisit automation only on owner request.
 
