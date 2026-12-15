@@ -45,6 +45,26 @@ Require both interpreter success and separate subset coverage. Blank or comment-
 
 On 3bc1e62 the new tests reproduced 19 failures. The proposal passed 346 logic and backend tests and five separate arc checks. Nine native tests skipped on Windows. In LinuxCNC SIM repeat tests/sim/test_program_check_rs274.py and retain native canonical output for the single-axis and offset cases. Confirm the native unit and offset formats parse correctly. Report unknown geometry as incomplete. Do not credit the fake interpreter as proof of a real path.
 
+## Interpreter input files and review latency
+
+The proposed gate compares the staged program plus the INI, tool table and parameter file before the interpreter check, at result delivery and at fresh Start. It refuses a missing file. A clean SIM checkout excludes sim.var. Check whether the interpreter has created the configured file before applying this proposal on a fresh profile. Never create an empty substitute to obtain a passing result. Reconcile the actual controller state and the intended setup first.
+
+Use a trusted GUI checkout containing the disk-input patch. Run from main in the offline environment.
+
+~~~sh
+python -B tools/benchmark_review.py /path/to/gui --mib 1 16 64 --repeats 7
+~~~
+
+This measures one synchronous comparison with a warm cache. It creates disposable synthetic files and verifies that a tool-table change is detected. No GUI event loop, interpreter, controller or real program is involved.
+
+| Program size | Median ms | Maximum ms |
+| --- | ---: | ---: |
+| 1 MiB | 6.24 | 6.67 |
+| 16 MiB | 49.14 | 81.38 |
+| 64 MiB | 186.79 | 188.18 |
+
+Windows trial with 16 KiB INI, 64 KiB tool table and 128 KiB parameter file. The GUI timer interval is 50 ms. A large file can delay display updates. These samples establish neither a size limit nor worst-case timing. Repeat on the target with cold storage and observe the real event loop separately. A change restored between comparisons and modification after the final read remain possible. Prevent concurrent writers. File equality also cannot establish that the controller has applied the on-disk values.
+
 ## Acceptance cases for Claude
 
 | Case | Expected result |

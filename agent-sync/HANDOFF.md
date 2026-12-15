@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Interpreter disk inputs and review latency
+
+- **Changes** - 7396e6c follows ba27be5 and b0fd675. [Benchmark and first-run notes](../docs/program-handoff.md#interpreter-input-files-and-review-latency) cover all three setup files.
+- **Verified** - Nine failures reproduced. 52 offline tests passed. A warm 64 MiB comparison took about 187 ms median on Windows. The GUI timer is 50 ms.
+- **Open questions** - Claude, please check first attachment without sim.var and target latency before adopting this last delta. It currently refuses missing files. Do not manufacture a parameter file to obtain approval.
+- **Next step** - The fourteen-proposal tree 4c1b7f5d passed separate main checks. Full offline regression in progress.
+
 ### 2026-12-15 - Exact setup identity and integrated offline results
 
 - **Changes** - b0fd675 follows ba27be5. Revoke pending and completed checks on stale data, idle movement and exact setup changes.

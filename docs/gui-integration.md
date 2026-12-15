@@ -5,7 +5,7 @@
 | Area | Apply in listed order within each row |
 | --- | --- |
 | Guided resume | f485cb1 |
-| Staged bytes and exact setup | ba27be5 then [b0fd675](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b0fd675) |
+| Staged bytes and exact setup | ba27be5 then [b0fd675](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b0fd675) then [7396e6c](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/7396e6c) |
 | Diagnostics | 5b00278 then eed45b9 |
 | Editor revision | 111f233 |
 | Tool record preservation | 3f20921 |
@@ -19,6 +19,8 @@ The first ten changes combine as tree 9ecadbeaeb22b20e29fcd94ebdb6a6e14d933d81. 
 Adding 37e3e5b to that trial produced 4ab85f40617ace269e49e7587f078b45625ff2be. This eleven-proposal tree passed all 584 Windows offline backend, GUI and logic tests in 453.18 seconds. It excludes 154350e and b0fd675.
 
 The separate b0fd675 trial passed 43 offline gate tests. Seventeen cases reproduced unwanted acceptance before the patch. A stale sample, idle motion, unit change or even a small change to tool data, compensation, position or offsets invalidates a pending or completed approval. Verify idle repeatability of the exact pose comparison in SIM. A continuous change in reported pose can require another check.
+
+The interpreter file proposal 7396e6c passed 52 offline gate tests after nine failures reproduced on b0fd675. Review the [first-run and timing limitations](program-handoff.md#interpreter-input-files-and-review-latency) before adoption. All fourteen pending deltas combine as 4c1b7f5d65f0ba8492b25c158c5e3c7d49601543. Main's separate CAM editor, mock shift, arc, diagnostics, display unit and static SIM checks passed on that tree.
 
 ### HAL connection results
 
