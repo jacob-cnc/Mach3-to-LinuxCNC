@@ -53,6 +53,7 @@ class StatusRibbon(QWidget):
         super().__init__(parent)
         self._units = units
         self._snap: Optional[MachineSnapshot] = None
+        self._last_axes = None
         self.show_work = True
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -175,31 +176,39 @@ class StatusRibbon(QWidget):
         u = self._units
         # A position that is no longer arriving stays visible (the operator needs
         # the last known pose) but is dimmed and labelled, never shown as live.
-        old = ("NO LINK" if not s.connected else
-               "STALE" if s.freshness is not Freshness.FRESH else "")
+        old = "" if s.freshness is Freshness.FRESH else s.freshness.value.upper()
+        if not s.connected:
+            old = "NO LINK"
+        if not old:
+            self._last_axes = s.axes
         frame = "WORK" if self.show_work else "MACHINE"
-        self.dro_caption.setText(f"{frame} - {old}, last received" if old else frame)
-        for letter, ax in zip(AXIS_LETTERS, s.axes):
+        history = "last received" if self._last_axes else "no position"
+        self.dro_caption.setText(f"{frame} - {old}, {history}" if old else frame)
+        for letter, ax in zip(AXIS_LETTERS, self._last_axes or s.axes):
             v = ax.work_in if self.show_work else ax.machine_in
-            self.dro[letter].setText(u.length(v))
+            self.dro[letter].setText(u.length(v) if self._last_axes else "--")
             color = (COLORS["text_disabled"] if old else
                      COLORS["text_primary"] if ax.homed else COLORS["status_warning"])
             self.dro[letter].setStyleSheet(
                 f"color: {color}; font-family: {MONO}; font-size: {FONTS['dro_size']}pt;"
                 f" font-weight: bold;")
             self.dro[letter].setToolTip(
+                "No position received" if not self._last_axes else
                 f"Last received position ({old.lower()})" if old else
                 "" if ax.homed else "Not homed")
         power = {PowerState.ESTOP: ("E-STOP", "error"), PowerState.OFF: ("OFF", "warn"),
                  PowerState.ON: ("ON", "ok")}[s.power]
-        self.chip_power.set(*power)
+        self.chip_power.set(*(("UNKNOWN", "warn") if old else power))
         self.btn_power.setChecked(s.power is PowerState.ON)
         self.btn_power.setText("Machine Off" if s.power is PowerState.ON else "Machine On")
         level = {ProgramState.RUNNING: "ok", ProgramState.PAUSED: "warn",
                  ProgramState.STEP_WAIT: "info", ProgramState.FAULTED: "error"}
-        self.chip_state.set(s.program_state.value.replace("_", " ").upper(),
-                            level.get(s.program_state, "idle"))
-        self.chip_gunits.set(s.program_units, "idle")
+        if old:
+            self.chip_state.set("UNKNOWN", "warn")
+        else:
+            self.chip_state.set(s.program_state.value.replace("_", " ").upper(),
+                                level.get(s.program_state, "idle"))
+        self.chip_gunits.set("--" if old else s.program_units, "idle")
         # Rates are not kept once data stops: a stale speed reads as current.
         d = {1: "FWD", -1: "REV"}.get(s.spindle_dir, "")
         if old:
@@ -208,12 +217,12 @@ class StatusRibbon(QWidget):
         else:
             self.lbl_feed.setText(f"F  {u.feed(s.current_feed_in_min)}")
             self.lbl_rpm.setText(f"S  {s.spindle_rpm_cmd:5.0f} rpm cmd {d}")
-        self.lbl_tool.setText(f"T  {s.tool}")
+        self.lbl_tool.setText("T  --" if old else f"T  {s.tool}")
         self.chip_link.setToolTip(s.fault_reason)
         if not s.connected:
             self.chip_link.set("NO LINK", "error")
-        elif s.freshness is Freshness.STALE:
-            self.chip_link.set("STALE", "warn")
+        elif old:
+            self.chip_link.set(old, "warn")
         else:
             self.chip_link.set("LINK OK", "ok")
         self.lbl_seq.setText(f"seq {s.sequence}")
