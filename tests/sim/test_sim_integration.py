@@ -387,3 +387,30 @@ def test_17_offsets_set_in_g21_are_stored_in_inches(backend):
     assert s.axes[1].work_in == pytest.approx(0.5, abs=1e-6)
     ok(backend.mdi("G20"))
     poll_for(backend, 3, lambda s: s.program_units == "G20")
+
+
+def test_18_guided_resume_program_runs_and_ends_where_the_full_program_does(
+        backend, tmp_path_factory):
+    from machine.resume import plan_resume
+    ensure_on_and_homed(backend)
+    tmp = tmp_path_factory.mktemp("resume")
+    ok(backend.mdi("G53 G0 X3 Y3 Z-1.2"))
+    poll_for(backend, 10, lambda s: abs(s.axes[2].machine_in + 1.2) < 1e-6
+             and gets("mode-is-manual") == "TRUE")
+    ok(backend.touch_off(0, 0.0))
+    ok(backend.touch_off(1, 0.0))
+    ok(backend.touch_off(2, 0.0))
+    s = poll_for(backend, 3, lambda s: abs(s.axes[2].work_in) < 1e-6)
+    with open(DEMO) as f:
+        text = f.read()
+    full = run_file(backend, tmp, "full.ngc", text)
+    full_end = [a.machine_in for a in full.axes]
+    ok(backend.mdi("G53 G0 Z0"))
+    poll_for(backend, 10, lambda s: gets("mode-is-manual") == "TRUE" and s.at_rest)
+    tools = {t.number: t for t in backend.poll().tools}
+    s = backend.poll()
+    plan = plan_resume(text, 12, tools, current_tool=s.tool,
+                       tlo_active=abs(s.offsets.tool_length_in) > 1e-12)
+    resumed = run_file(backend, tmp, "resume.ngc", plan.text)
+    assert [a.machine_in for a in resumed.axes] == pytest.approx(full_end, abs=1e-6)
+    assert not resumed.messages or all("error" not in m.lower() for m in resumed.messages)
