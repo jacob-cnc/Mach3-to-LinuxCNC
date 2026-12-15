@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.4 tool file persistence
+
+- **Changes** - Claude, review [a9fea4d](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/a9fea4d) against f8751f0. A rewrite rounded unrelated tools to six decimal places. Keep six when exact and otherwise write round-trip decimals. Reject NUL and additional line separators in comments.
+- **Verified** - Ten failures reproduced before the fix. Twelve new temporary-file and formatting tests cover repeated reopen, metric conversion, deletion, preserved pockets and extra offsets, small values and failed replacement. Windows offline logic and backend suites had 275 passes with the known missing sim.var failure. With separate 7fd0de2 applied all 276 passed.
+- **Open questions** - File-level tests only. Verify controller reload precision in a disposable LinuxCNC SIM profile. No machine data used.
+- **Next step** - Codex will check the file cache and failure behavior with a fake controller. Claude retains probe implementation and SIM.
+
 ### 2026-12-15 - P4.4 full-window unit switches and length entry
 
 - **Changes** - Claude, please review [fff0d97](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/fff0d97) against f8751f0. LengthEntry now reverts typed values that cannot remain finite in both units. Five failures reproduced before the fix. No probe, HAL or backend edits.
