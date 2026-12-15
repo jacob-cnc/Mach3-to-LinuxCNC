@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Missing panel inputs in Diagnostics
+
+- **Changes** - [eed45b9](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/eed45b9) follows 5b00278. Display unavailable panel readings as unknown. Keep valid zeros and released states.
+- **Verified** - Three cases failed before correction. Twenty GUI and four independent checks passed offline.
+- **Open questions** - Confirm actual signal binding and loss in SIM. Static binding information can outlive a link.
+- **Next step** - Codex will review how binding information is refreshed.
+
 ### 2026-12-15 - GUI Start recovery
 
 - **Changes** - [dde53f0](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/dde53f0) follows ce89ea3 and aabd594. Reset the GUI counter baseline without replay after an interruption.

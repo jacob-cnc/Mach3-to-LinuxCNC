@@ -64,3 +64,9 @@ Adding 111f233 to the six-patch trial produced tree 4df225cda2708991da478b872fa8
 For SIM review, use a disposable table with out-of-order tools, distinct pockets, extra offsets and notes. Compare the file before and after an edit, then reload the SIM profile and inspect the tool data independently. Test ambiguous input offline only. Confirm the SIM controller agrees with the saved data before crediting persistence. No physical tool was changed.
 
 The earlier eight-proposal trial on 6f14f21 (af798daf7c78a9684acaed798f5ccd5c90d39fd3) passed 521 logic, backend and GUI tests in 426.45 seconds. Relative to that tree, 145fadb5 changes the controller backend, two backend test files, Claude's handoff and the SIM tests. The 521 count excludes the age and counter patches.
+
+## P4.8 missing panel readings
+
+[eed45b9](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/eed45b9) follows 5b00278. This ninth pending change is separate from the eight-patch trial 589bc4b1. The logical register formerly displayed fallback wheel counts and button states even when the matching HAL signal was unavailable. Three failing cases now pass. Twenty widget tests and four independent main checks passed. Each missing, unlinked and unreadable case exercises all nine logical panel rows and recovery. The offline mock intentionally has no HAL component.
+
+In isolated SIM, compare the raw pin list and logical register with independent HAL observation. Confirm that a valid zero and a released button remain distinguishable from an unavailable reading. The GUI uses the bound flag and value reported by the backend. This display test does not establish that a later unlink is detected.
