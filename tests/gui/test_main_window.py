@@ -320,6 +320,7 @@ def test_dro_is_dimmed_and_labelled_when_data_stops(win, clock):
     assert r.dro["X"].text() == x                             # last pose kept
     assert "STALE" in r.dro_caption.text() and "last received" in r.dro_caption.text()
     assert COLORS["text_disabled"] in r.dro["X"].styleSheet()
+    assert r.lbl_feed.text() == "F  --" and "--" in r.lbl_rpm.text()   # rates not kept
     win.backend.inject_stale(False)
     win.backend.disconnect()
     step(win, clock, 0.1)
@@ -333,6 +334,7 @@ def test_dro_is_dimmed_and_labelled_when_data_stops(win, clock):
     step(win, clock, 0.1)
     assert r.dro_caption.text() == "WORK"
     assert COLORS["text_primary"] in r.dro["X"].styleSheet()
+    assert "--" not in r.lbl_rpm.text()
 
 
 def test_inch_and_mm_dro_show_the_same_position(win, clock):

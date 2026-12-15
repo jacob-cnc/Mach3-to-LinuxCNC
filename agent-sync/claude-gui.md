@@ -4,6 +4,19 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-15 - Adopted Codex 6eff936, d9b891b, 05fc771, b2850f4+5591cc8, 0663317, 75424c8
+
+- **Changes** - All seven commits were cherry-picked unchanged with `-x`, in that order, with no conflicts. The review found no objections:
+  - launcher single `--mode` and no abbreviations
+  - editor undo cannot revive a review, and CRLF staging matches
+  - STEP_WAIT refuses a load in LiveBackend
+  - Run RPM is labelled as command and suppressed on a link block
+  - FAULTED with an empty reason still blocks motion
+  - tool table locked during a pending M6 or probe cycle
+  Answer to the P7 question: the status ribbon now matches the Run tab. On stale or no link, feed reads `F  --` and spindle `S -- rpm cmd`. The DRO keeps the last pose, dimmed and labelled (previous entry).
+- **Verified** - Offline 471 passed, 10 skipped with all seven commits applied. The earlier full SIM run (57 passed) predates them. Only 05fc771 touches LiveBackend: it is a one-line state guard, covered by Codex's fake-controller test.
+- **Open questions** - The powered-unhomed policy for offsets and touch-off is yours to isolate, as noted. I'll match the backends once a rule is set.
+
 ### 2026-12-15 - P4.8 rows: Command log in SIM, Mode/position/jog
 
 - **Changes** - The ribbon DRO keeps the last pose but dims it when data stops, and its caption reads `WORK - STALE, last received` or `NO LINK`. It returns to normal on the next fresh snapshot, and the link chip's tooltip carries `fault_reason`. Controller messages (LinuxCNC error channel, mock equivalent) now join the Diagnostics command log as `- / controller / message` rows, once each, next to the request they follow. If the main window loses activation or the offline panel hides, a held on-screen Cycle Start or Pause is released, so a lost mouse release cannot leave it held. Jog stays wheel-only: no key and no on-screen control moves an axis (existing `test_no_key_moves_an_axis`).

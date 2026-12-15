@@ -200,9 +200,14 @@ class StatusRibbon(QWidget):
         self.chip_state.set(s.program_state.value.replace("_", " ").upper(),
                             level.get(s.program_state, "idle"))
         self.chip_gunits.set(s.program_units, "idle")
-        self.lbl_feed.setText(f"F  {u.feed(s.current_feed_in_min)}")
+        # Rates are not kept once data stops: a stale speed reads as current.
         d = {1: "FWD", -1: "REV"}.get(s.spindle_dir, "")
-        self.lbl_rpm.setText(f"S  {s.spindle_rpm_cmd:5.0f} rpm cmd {d}")
+        if old:
+            self.lbl_feed.setText("F  --")
+            self.lbl_rpm.setText("S     -- rpm cmd")
+        else:
+            self.lbl_feed.setText(f"F  {u.feed(s.current_feed_in_min)}")
+            self.lbl_rpm.setText(f"S  {s.spindle_rpm_cmd:5.0f} rpm cmd {d}")
         self.lbl_tool.setText(f"T  {s.tool}")
         self.chip_link.setToolTip(s.fault_reason)
         if not s.connected:
