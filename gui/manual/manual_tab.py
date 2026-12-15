@@ -216,7 +216,7 @@ class ManualTab(QWidget):
         self.spin_rpm.setValue(12000)
         self.spin_rpm.setSuffix(" rpm")
         srow.addWidget(self.spin_rpm)
-        for text, d, color in (("FWD", 1, "btn_primary"), ("REV", -1, "btn_primary"),
+        for text, d, color in (("FWD", 1, "btn_primary"),
                                ("Stop", 0, "btn_danger")):
             b = big_button(text, color)
             b.clicked.connect(lambda _=False, d=d: self._send(

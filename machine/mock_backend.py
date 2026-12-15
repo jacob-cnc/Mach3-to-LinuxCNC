@@ -17,6 +17,7 @@ from dataclasses import replace
 from typing import Callable, Optional
 
 from machine import constants as C
+from machine.program_subset import forward_problem, spindle_problem
 from machine.cycle import CycleAction, CycleLogic, ProgramState
 from machine.gcode_sim import Reader, detect_initial_units
 from machine.interface import (
@@ -559,6 +560,9 @@ class MockBackend(MachineBackend):
 
     def mdi(self, command: str) -> CommandResult:
         def act():
+            why = forward_problem(command)
+            if why:
+                return why
             self._maybe_timeout()
             rd = Reader(tuple(a.pos - o for a, o in zip(self._axes, self._offset)),
                         self._units, self._offset, self._apply_modal)
@@ -616,6 +620,9 @@ class MockBackend(MachineBackend):
 
     def spindle(self, direction: int, rpm: float) -> CommandResult:
         def act():
+            why = spindle_problem(direction, rpm)
+            if why:
+                return why
             if direction and not (C.SPINDLE_MIN_RPM <= rpm <= C.SPINDLE_MAX_RPM):
                 return f"rpm outside {C.SPINDLE_MIN_RPM}-{C.SPINDLE_MAX_RPM}"
             self._spindle_dir = direction
@@ -646,6 +653,9 @@ class MockBackend(MachineBackend):
             self._consumed_request = start_request
             if not self._program_text:
                 return "no program loaded"
+            why = forward_problem("\n".join(self._program_text))
+            if why:
+                return why
             if not all(a.homed for a in self._axes):
                 return "machine not homed"
             if self._prog_state is not ProgramState.IDLE:

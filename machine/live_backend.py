@@ -30,6 +30,7 @@ from dataclasses import replace
 from typing import Optional
 
 from machine.constants import RAPID_SELECT_CODES
+from machine.program_subset import forward_problem, spindle_problem
 from machine.cycle import ProgramState
 from machine.interface import (
     AxisState, CommandResult, CommandStatus, Freshness, MachineBackend, MachineSnapshot,
@@ -538,6 +539,9 @@ class LiveBackend(MachineBackend):
 
     def mdi(self, command: str) -> CommandResult:
         def act():
+            why = forward_problem(command)
+            if why:
+                return why
             self._mode(self._lc.MODE_MDI)
             self._hold_mode()
             self._cmd.mdi(command)
@@ -551,11 +555,13 @@ class LiveBackend(MachineBackend):
 
     def spindle(self, direction: int, rpm: float) -> CommandResult:
         def act():
+            why = spindle_problem(direction, rpm)
+            if why:
+                return why
             if direction == 0:
                 self._cmd.spindle(self._lc.SPINDLE_OFF)
             else:
-                d = self._lc.SPINDLE_FORWARD if direction > 0 else self._lc.SPINDLE_REVERSE
-                self._cmd.spindle(d, rpm)
+                self._cmd.spindle(self._lc.SPINDLE_FORWARD, rpm)
         block = manual_block_reason(self._snap) if direction else ""
         return self._run("spindle", f"dir={direction} rpm={rpm:g}", block, act,
                          spindle_stop=direction == 0)
