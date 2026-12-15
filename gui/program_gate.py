@@ -215,12 +215,32 @@ class ProgramGate:
             return "axes moving: check when they have stopped"
         return ""
 
+    def _snapshot_problem(self) -> str:
+        """Read the staged file at decision boundaries, never on each display tick."""
+        loaded = self.loaded
+        if loaded is None:
+            return "no loaded snapshot"
+        digest = hashlib.sha256()
+        try:
+            with open(loaded.path, "rb") as stream:
+                for block in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(block)
+        except OSError:
+            return "snapshot unreadable: reload and check again"
+        if digest.hexdigest() != loaded.digest:
+            return "snapshot changed: reload and check again"
+        return ""
+
     def begin_check(self, s: MachineSnapshot) -> str:
         """Start a check of the loaded snapshot; '' or the reason it cannot."""
         why = self.check_block_reason(s)
         if why:
             return why
         self.invalidate()                         # an older result never survives
+        why = self._snapshot_problem()
+        if why:
+            self.outcome = Outcome(ProgramCheck(True, ok=False, error=why), None)
+            return why
         ident = self.identity(s)
         L = self.loaded
         ini = self.backend.controller_files()
@@ -281,6 +301,10 @@ class ProgramGate:
             outcome = Outcome(ProgramCheck(True, ok=False,
                                            error="setup changed during the check: check again"),
                               None)
+        if outcome.passed:
+            why = self._snapshot_problem()
+            if why:
+                outcome = Outcome(ProgramCheck(True, ok=False, error=why), None)
         self.outcome = outcome
         if outcome.passed:
             self.passed = ident
@@ -289,6 +313,16 @@ class ProgramGate:
 
     # ----------------------------------------------------------- start
     def start_block_reason(self, s: MachineSnapshot) -> str:
+        why = self._start_state_reason(s)
+        if why or not self.enforced:
+            return why
+        why = self._snapshot_problem()
+        if why:
+            self.invalidate()
+            self.outcome = Outcome(ProgramCheck(True, ok=False, error=why), None)
+        return why
+
+    def _start_state_reason(self, s: MachineSnapshot) -> str:
         if not self.enforced:
             return ""
         if self.backend.mode is OperatingMode.LIVE:
@@ -314,7 +348,7 @@ class ProgramGate:
         tag = f"{self.loaded.name} (snapshot {self.loaded.digest[:8]}, load #{self.loaded.load})"
         if self._pending is not None:
             return f"Checking {tag}...", "info"
-        why = self.start_block_reason(s) if s is not None else "no data"
+        why = self._start_state_reason(s) if s is not None else "no data"
         if not why:
-            return f"Check passed for {tag}: Start allowed", "ok"
+            return f"Check passed for {tag}: bytes rechecked at Start", "ok"
         return f"{tag}: {why}", "warn" if self.outcome is None else "error"
