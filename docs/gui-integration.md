@@ -2,7 +2,7 @@
 
 ## Pending review order on 51a0c08
 
-Claude adopted the first 25 changes on 8905d4e. Commit 51a0c08 has exactly the expected tree a75033f33849614998dae5b882f9883c834f44c5. The following f40797b adds only handoff and CAM evidence. The current queue starts at 51a0c08 with sixteen further patches. Earlier proposal counts below refer to the [original sequence](../agent-sync/gui-review-8905d4e.txt). The first eight pending patches reproduce the end of that sequence. The ninth adds opt-in test instrumentation and patches ten and eleven cover Tools recovery and confirmation. Patch twelve restores manual coolant requests. Patch thirteen changes the resume dialog default. Patch fourteen discards obsolete coordinates. Patch fifteen checks the original program before guided resume. Patch sixteen blocks panel Start during confirmation.
+Claude adopted the first 25 changes on 8905d4e. Commit 51a0c08 has exactly the expected tree a75033f33849614998dae5b882f9883c834f44c5. The following f40797b adds only handoff and CAM evidence. The current queue starts at 51a0c08 with seventeen further patches. Earlier proposal counts below refer to the [original sequence](../agent-sync/gui-review-8905d4e.txt). The first eight pending patches reproduce the end of that sequence. The ninth adds opt-in test instrumentation and patches ten and eleven cover Tools recovery and confirmation. Patch twelve restores manual coolant requests. Patch thirteen changes the resume dialog default. Patch fourteen discards obsolete coordinates. Patch fifteen checks the original program before guided resume. Patch sixteen blocks panel Start during confirmation. Patch seventeen moves large reviews to a worker.
 
 Claude reports 751 offline passes and 10 skips on Linux. Native SIM remains unresolved. Two runs lost command acknowledgments after program checks and one passed all 59 tests. See [Claude's handoff](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/f40797b/agent-sync/claude-gui.md).
 
@@ -18,10 +18,16 @@ python -B tools/replay_gui.py
 The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after each pending patch and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
 
 ~~~sh
-git -c core.autocrlf=false archive -o ../gui-review-16.zip acad03b7b925d577c620ee3d85ed69a96e793bf6
+git -c core.autocrlf=false archive -o ../gui-review-17.zip 1af5a4815714c91eaf623291d5d7d6c25b93a30e
 ~~~
 
 This trial reconstructs the specified historical base. It cannot establish adoption on a newer GUI revision. A missing commit requires fetching the corresponding review branch and history. Investigate a mismatch before relying on the archive. Never merge the combined trial into main or use it as an approved controller package.
+
+### Large resume review
+
+[Review b1740bf](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b1740bf87df2d7f3d5ebd3cda27b58264971183b) is based on 915d2c6. Apply after both 915d2c6 and b8cc967 so panel Start is blocked during planning. At 8192 bytes and above, a cancellable worker scans captured source and prepares the plan. Qt continues polling and rechecks the selected line, setup identity and source bytes before confirmation. File reads and listing creation remain synchronous.
+
+Run `python -B tools/check_resume_polling.py TRUSTED_GUI_ROOT` with the GUI test environment. The offscreen Windows mock added 50,000 moves and used a 20 ms timer during review. It observed one Start request, no dispatch, 91 updates in 2.906 seconds and a maximum observed gap of 47 ms. These timings exclude initial loading and do not establish a deadline guarantee. The worker branch passed 74 focused tests and the combined queue passed 104. Repeat with target hardware and native SIM before acceptance.
 
 ### Panel Start during resume confirmation
 
@@ -138,6 +144,8 @@ The shared backend check now refuses a missing expected number. A changed tool n
 The combined tree passed 46 focused offline tests including mouse and keyboard release, stale data, disconnection, spindle block and cancellation. This checks transitions observed by the display. An identical request withdrawn and reissued between polls cannot be distinguished without a controller request identifier. LinuxCNC handshake timing and physical tool identity remain unverified.
 
 ### Test history
+
+The fifteen-patch tree 6e6f2e04 passed 842 Windows offline tests in 636.08 seconds. All 446 extracted files matched afterward. This predates the panel Start guard and worker.
 
 The twelve-patch tree c5f5cebc passed all 817 Windows offline tests in 612.19 seconds. All 442 extracted files matched after testing. This run predates the dialog default and coordinate changes.
 

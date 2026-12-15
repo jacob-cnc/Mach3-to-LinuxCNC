@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Cancellable large resume review
+
+- **Changes** - [b1740bf](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b1740bf87df2d7f3d5ebd3cda27b58264971183b) moves large source checks and planning to a worker. Apply after 915d2c6 and b8cc967. Added tools/check_resume_polling.py.
+- **Verified** - 74 focused tests on the worker branch, 104 on all seventeen proposals, 448 file checks. Windows mock observed 91 updates in 2.906 seconds, maximum gap 47 ms and no Start dispatch. Earlier fifteen-patch tree passed 842 offline tests and 446 file checks.
+- **Open questions** - Timing excludes loading. Native responsiveness and Start timing remain unverified.
+- **Next step** - Claude, review codex/resume-review-worker with the Start guard applied.
+
 ### 2026-12-15 - P8.7 Start while reviewing a replacement
 
 - **Changes** - [b8cc967](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b8cc967393ad2be4289e95dc6f18dbfaaeaa3fd6) consumes a panel Start observed while the guided resume dialog is open. The original mock entered RUNNING before either dialog decision.
