@@ -303,7 +303,7 @@ Each phase depends on the previous accepted phase unless listed otherwise. Offli
 
 ### P9 Demonstrate precision and reliability
 
-**Requires** P8 and owner-approved tolerances. **Deliverable** measurement report, reference program and exception log.
+**Requires** P8 and owner-approved tolerances. **Deliverable** [measurement report and exception log](docs/measurement-record.md) plus a reference program.
 
 - [ ] **P9.1** Rehearse a complete shift from cold start through setup, inspection and shutdown. Include a controlled interruption and documented recovery.
 - [ ] **P9.2** Compare preview, commanded path, indicated motion and part measurements. Separate geometry, tooling, workholding and control errors.

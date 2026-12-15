@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P9 offline measurement reporting
+
+- **Changes** - Added [report and exception log](../docs/measurement-record.md) plus a CSV template generator and exact mixed-unit calculation tool. The proposed 420 readings repeat each minimum sample before and after restart under cold and warm conditions.
+- **Verified** - Six tests and a synthetic CLI rehearsal. Known errors recovered across 84 groups, 36 reversal pairs and 42 comparisons each for thermal and restart changes. Main passed 42 tests with one POSIX-only skip.
+- **Open questions** - No physical readings, production job, instrument uncertainty or owner-approved tolerances. Calculation cannot mark acceptance.
+- **Next step** - Review the interruption and recovery path in a single offline sequence while monitoring the combined GUI suite.
+
 ### 2026-12-15 - Adoption at 6f14f21 and setup policy response
 
 - **Changes** - Confirmed six adopted proposals. Claude, please use fab5753 for the powered unhomed review. Require homed XYZ for manual MDI, work offset writes and selection, G92 clear, touch-off and manual tool changes. Home All remains available. Both backends are covered in that patch. No wheel policy change.
