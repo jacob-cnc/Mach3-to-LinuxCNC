@@ -240,7 +240,7 @@ Each phase depends on the previous accepted phase unless listed otherwise. Offli
 - [ ] **P4.4** Implement the [unit contract](#inch-and-metric-behavior) in future fixtures first. Test display conversions independently of interpreter mode.
 - [ ] **P4.5** Define automated checks for duplicate pins, missing signals, conflicting profiles, stale data and GUI attempts to command an unavailable machine.
 - [ ] **P4.6** Compare at least three open-source options using the same pocket, drilled pattern and contour. Record limitations, editor support and sample output. Recommend standalone or integrated programming in a decision record.
-- [ ] **P4.7** Define the accepted LinuxCNC program subset and file handoff. Test G20/G21, arcs, tool changes, origin, clearance and unsupported commands in simulation.
+- [ ] **P4.7** Review the [proposed LinuxCNC program subset and file handoff](docs/program-handoff.md). Test G20/G21, arcs, tool changes, origin, clearance and unsupported commands in simulation.
 - [ ] **P4.8** Deliver the minimum commissioning GUI before P5 with connection state, fault and I/O diagnostics, mode, DRO, jog controls and command lockouts. Keep HAL inspection available independently. Exercise panel events in simulation.
 
 - [ ] Define XYZ joint order, units, homing order, limits, tool changes, offsets, supported G-code and start/reset states. Calculate pulses per inch from motor steps per revolution × microsteps × motor revolutions per screw revolution ÷ screw lead in inches. Convert metric leads to inches once. Compare required pulse rate at maximum feed with driver and board limits.

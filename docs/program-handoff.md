@@ -1,0 +1,42 @@
+# P4.7 · Program review and handoff
+
+**Proposed SIM acceptance contract.** Applies to a new cycle from the beginning. No live operation is released. The [GUI snapshot](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/e824b69) checks editor text and reports interpreter results. The following requirements go beyond that implementation.
+
+## Start decision
+
+Require a current passing check for a fresh Start in SIM. An editor preview is informational. Check the exact bytes loaded into the controller. If the backend cannot establish loaded identity, require a controlled reload of a verified snapshot. Use a content digest and a load generation, even for the same path. Keep the editor and loaded copy visibly distinct. Do not silently save or substitute editor text.
+
+1. Capture a unique check request, loaded identity, session, profile and relevant INI settings, tool table, tool and compensation state, all referenced work offsets, G92, interpreter defaults, starting pose and limits. Reject missing, stale or inconsistent inputs.
+2. Invalidate an older result when a new check begins. Reject a late completion from a different request or session. A disconnected backend, timeout, missing interpreter, parse error, incomplete extent analysis or out-of-bounds move is not a pass.
+3. Recompare the snapshot before dispatch. A blocked Start must be released and pressed again. A check completion never starts motion. A pass cannot override existing state, homing, panel or fault checks.
+4. Pause and single-block continuation remain separate state transitions. Abort, reconnect, reload or a changed setup invalidates the prior pass. Guided restart requires a separate decision and validation of the actual restart preamble and remainder. A full-file pass does not authorize restart.
+5. Mock can exercise simulated results with a visible mock label. Never promote a mock result into SIM or LIVE.
+
+## Initial SIM subset
+
+Use [LinuxCNC G-code definitions](https://linuxcnc.org/docs/stable/html/gcode/g-code.html) and [M-code definitions](https://linuxcnc.org/docs/stable/html/gcode/m-code.html). This narrow first set is for comparison fixtures. Expand only with interpreter and state-transition tests.
+
+| Group | Initial acceptance | Incomplete or excluded |
+| --- | --- | --- |
+| Setup | Explicit G20 or G21, G17, G90, G94 and G54 before motion. G40, G49 and G80 cancellation allowed. | Ambiguous units, mid-job unit changes, coordinate writes, other work systems, incremental motion |
+| Geometry | Literal XYZ G0/G1 with explicit positive feed before feed motion. G2/G3 in XY with G91.1 and I/J, known start and complete swept bounds. | G18/G19 arcs, unknown starting coordinates, radius format, helices, multi-turn arcs, cycles, probing, rotary axes |
+| Tools | T and M6 through the SIM handshake. G43 H with known matching tool data. | Unknown offsets, unsupported tool changes or unverified compensation |
+| Program | Comments, line numbers, literal values, M3 with positive S in SIM, M5, M2 or M30. M7/M8/M9 are manual prompts only. | Expressions, parameters, control flow, external files, remaps, unrecognized words and arbitrary I/O |
+
+Require both interpreter success and separate subset coverage. Blank or comment-only files fail. A geometry check cannot establish fixture clearance, stock clearance, spindle suitability or tool reach. Keep these as separate review items. Report the first failing source line and the reason. Never describe endpoint-only arc checks as full-path verification.
+
+## Acceptance cases for Claude
+
+| Case | Expected result |
+| --- | --- |
+| Equivalent G20 and G21 jobs in both display modes | Identical physical bounds. Display toggle alone preserves the result. |
+| Replaced file with identical path, size and timestamp | Content mismatch invalidates pass. |
+| Edited buffer differs from loaded copy | Preview cannot authorize the loaded program. Show both identities. |
+| Touch-off, tool edit, G92 change or motion during check | Discard late result. Recheck current setup. |
+| Held Start, overlapping checks, disconnect and reconnect | No automatic dispatch, no stale acceptance. |
+| XY arc with in-range endpoints and out-of-range interior | Reject on swept bounds. |
+| G18/G19 arc, unknown initial position or unsupported command | Incomplete or unsupported. Block fresh Start. |
+| Manual M6 and a held cycle button | Only explicit acknowledgement can complete the handshake. |
+| Coolant request | Manual prompt only. O04 and O05 remain unassigned. |
+
+Run the [offline state tests](../tools/test_program_handoff.py) with `python -B -m unittest discover -s tools`. They demonstrate result lifetime and identity only. The interpreter, GUI integration and SIM scenarios above require separate checks.

@@ -14,7 +14,7 @@ Keep live changes blocked pending independent review of access, spindle coast, a
 | P00–P02 | Signed count per wheel, XYZ order | Preserve each count origin. Rebase on reconnect or re-enable. Reject motion outside eligible manual state. |
 | P06 and software mode | Detent ID and Incremental or Velocity | Select physical scale or sensitivity. Apply mode change at rest. No dialogs, no change of physical response on IN/MM. |
 | P03–P05 | Feed, spindle and rapid request plus applied value | Indicate invalid or stale selection. Use simulated ranges until approved. |
-| I09, I14–I17 | Separate status and validity | Missing, stale or faulted mandatory status blocks commands. Never infer a permissive from absent data. |
+| I09, I14, I16–I17 | Separate status and validity | Missing, stale or faulted mandatory status blocks commands. Never infer a permissive from absent data. |
 | I12 / I13 | Optional device present, selected, active | Both absent is valid for manual operation. No probing when ambiguous or unavailable. |
 | M01–M06, S01–S02, O00–O03 | Read-only diagnostics for GUI | No widget drives a raw output. Report commanded and measured quantities separately. |
 
