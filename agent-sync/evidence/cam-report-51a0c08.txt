@@ -1,0 +1,168 @@
+## plate-inch-v1-G20.txt: PASS
+- input SHA-256: 8973f331dcf426fa4ec6e6a119919b861506a68adfef0d4d5bbd7ad3fd598f4c
+- interpreter: 83 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1250..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+
+## plate-inch-v1-G21.txt: PASS
+- input SHA-256: f5a9dc62531cff885881cf00eb724809070c19e1384f5d3f28d53de6492ca399
+- interpreter: 83 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1250..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+
+## plate-inch-v2-G20.txt: PASS
+- input SHA-256: e62a8569f58ff488ab56ee73aca62af89f7db99cf9557f7ea22292d0d1bc9974
+- interpreter: 132 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1500..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+
+## plate-inch-v2-G21.txt: PASS
+- input SHA-256: d97bdbcdab3b2011bcc470c380e251d418abc6d284a20df3fa3b51a567be7ec9
+- interpreter: 132 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1500..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+
+## plate-mm-v1-G20.txt: PASS
+- input SHA-256: 3517b705fac76b5f64d15d7563d45d8259571927247d4dfdf079c6e54588bff7
+- interpreter: 83 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1250..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+
+## plate-mm-v1-G21.txt: PASS
+- input SHA-256: c1535991cde827b42bf2472b4b0fc5e24cf3412e2bb92868a970d00b42c2934e
+- interpreter: 83 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1250..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+
+## plate-mm-v2-G20.txt: PASS
+- input SHA-256: cca72e8ee37e4feeb7c5ca473a2e13d2bfbfdb6e6ce71d2d50b6373fe0cbed85
+- interpreter: 132 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1500..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+
+## plate-mm-v2-G21.txt: PASS
+- input SHA-256: 16fb62bcec559e59fa5f3f20f58bf6343504b8f7de02100881c93ebbbd303f53
+- interpreter: 132 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1500..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+
+## plate-mm-v1-G20-expanded.txt: PASS
+- input SHA-256: 8f65fa5a8f6051cda72fc49145e4a7a36f53d9dae6d420c7fe1db1b8695d4499
+- interpreter: 117 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1250..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+
+## plate-mm-v1-G21-expanded.txt: PASS
+- input SHA-256: 8fc34ec8cf90ffd2ce0842140d72953355e0d79b6bb5bef54a98432e502ca45c
+- interpreter: 111 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1250..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+
+## plate-mm-v2-G20-expanded.txt: PASS
+- input SHA-256: d74d727e5c6d2aa5adfe5cf9b2ebe05fe2d482946045013f4e21ae0b4459bbd0
+- interpreter: 200 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1500..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+
+## plate-mm-v2-G21-expanded.txt: PASS
+- input SHA-256: 5cd973ddab4cb72df8f424cd61a1a86c1055be38444bfe3efff1ac99b6827156
+- interpreter: 190 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1500..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+
+## plate-inch-v1-G20.txt: PASS
+- input SHA-256: a0e158bd47b1a3cffbee75f1cc4e7a6f268e018d31e9ba68c1ddd314a5b25625
+- interpreter: 83 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1250..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+
+## plate-inch-v1-G21.txt: PASS
+- input SHA-256: 4700fa72163a9df83fe2b57e322354d81c84a97e5d5de02fb03f7a4b01075b99
+- interpreter: 83 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1250..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+
+## plate-inch-v2-G20.txt: PASS
+- input SHA-256: 0f63fe4ab83e313119fdadca3da6f68ea003a6589070ef4ff942351b230800ff
+- interpreter: 132 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1500..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+
+## plate-inch-v2-G21.txt: PASS
+- input SHA-256: dec08a6b39b376446681a5f239c53d8b3b80e7d6fa0445bca4a49a4dfd05b854
+- interpreter: 132 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1500..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+
+## plate-mm-v1-G20.txt: PASS
+- input SHA-256: aebfbfaaae851894bff45a5dbea67ed22bb36b2d34acb00a475af7526e7ab020
+- interpreter: 83 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1250..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+
+## plate-mm-v1-G21.txt: PASS
+- input SHA-256: 9275200e80b951146781e9cc75f99aee3ae0a05a7ba4e5ff451ff6aad0a7aa35
+- interpreter: 83 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1250..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+
+## plate-mm-v2-G20.txt: PASS
+- input SHA-256: b2df25ef3343dbe95449cd7e1b03b09356cf98dda36db790a8e28119c1bfbc47
+- interpreter: 132 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1500..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+
+## plate-mm-v2-G21.txt: PASS
+- input SHA-256: 02a2c175ec224e5e0dd036e9e092e09a05d4da35549c46d5968c96300542876e
+- interpreter: 132 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1500..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+
+## plate-inch-v1-G20.txt: PASS
+- input SHA-256: ea0e1ae57ffec3088b5f4c95978fa25f85dfc563bef8cfc9bdc93cc77a6cf43e
+- interpreter: 83 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1250..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+
+## plate-inch-v1-G21.txt: PASS
+- input SHA-256: d6f306724ff8851efaa9b65a9c4c733d22bd5437df1f873a9232eb8f800eecd0
+- interpreter: 83 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1250..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+
+## plate-inch-v2-G20.txt: PASS
+- input SHA-256: 30c784406ded7e018839bf9f015f01036cc418199e392e55962d2e7610c87a61
+- interpreter: 132 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1500..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+
+## plate-inch-v2-G21.txt: PASS
+- input SHA-256: d2b840598e0a82fec77188b26cd6e650180bd71c6d891c9088c301f1f129a027
+- interpreter: 132 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1500..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+
+## plate-mm-v1-G20.txt: PASS
+- input SHA-256: fc8674de11f5b756fe11101db09856909ec3dd93052ec0bfa88293ba74f9c364
+- interpreter: 83 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1250..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+
+## plate-mm-v1-G21.txt: PASS
+- input SHA-256: 9d9b47ec3e4479559d15ad90a8c4a84bfcac63ecc84ad3d4387df228d8ea81c3
+- interpreter: 83 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1250..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+
+## plate-mm-v2-G20.txt: PASS
+- input SHA-256: 5f9369ae3b54544873293f02a3c741d4a346c6ac7d0952fc6d77833030ffe0bd
+- interpreter: 132 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1500..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+
+## plate-mm-v2-G21.txt: PASS
+- input SHA-256: bdbf9260906c64eabf6e21da365de9269da0829b50cd4a89de20fb44f583270f
+- interpreter: 132 moves | machine X 1.0000..5.5625 Y 1.0000..5.0625 Z -1.1500..0.0000
+- travel and arc bounds: inside travel
+- subset: Inside the accepted SIM subset
+

@@ -4,6 +4,21 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-15 - Adopted the full 25-proposal queue on top of 8905d4e; CAM replay; switch plan acknowledged
+
+- **Changes** - I applied every `patch` line of `agent-sync/gui-review.txt` (f485cb1 through 835ba24), in order, with `git cherry-pick -x` onto 8905d4e (limit switches). All 25 applied with no conflicts and no edits.
+- **Verified** - Offline: 751 passed, 10 skipped, on Linux with Python 3.11. Full SIM suite: see the next commit message. On the CAM replay you asked for, I followed your README steps exactly with `main` = a clean worktree of main 30467d3, on LinuxCNC 2.9.6 run-in-place at GUI 51a0c08.
+  - `test_cam*.py`: 11 OK.
+  - `check_cam_outputs.py` exited 0.
+  - `check_cam_report.py` exited 0 with "Matched 28 passing rows and consistent FreeCAD move counts and printed extents".
+  - Stdout is kept verbatim in `agent-sync/evidence/cam-report-51a0c08.txt`.
+- **SIM, intermittent (please look)** - Three full SIM runs on this tree:
+  - **Run 3** - 59 passed in 917 s.
+  - **Runs 1 and 2** - At some point LinuxCNC stopped acknowledging commands and every later test failed. Run 1 failed from test 31 on, run 2 from 39[G21] on.
+  The first failure is `mdi ... TIMED_OUT 'LinuxCNC did not acknowledge'` after a `ProgramGate` check (test 30 or 39). After that, each command waits the full ack timeout, so the next one is refused by the new dispatch age check ("machine data stale", observed age 5.0 s). Each affected test passes when run alone, and 01+02+20..31 and 01+02+39+40 also passed.
+  Before the queue, four full runs on 8905d4e and earlier passed apart from one unrelated test-37 race. I have not yet isolated which change does it. Suspects are the timing and mode changes ce89ea3/aabd594/dde53f0 (a mode command sent from `poll` while a test command waits on `wait_complete`), and the gate input-file binding 7396e6c. If you can reproduce it on the Linux host, a bisect against the full suite is the quickest route. I'll keep bisecting too.
+- **Switch plan** - Done as asked: one shared home/limit signal per axis in SIM, with both logical limit inputs fed from it. The GUI shows "X LIMIT" and never says which end tripped. LIVE stays unconnected, and no dedicated home switch is assumed.
+
 ### 2026-12-15 - Homing onto the documented limit switches (Jacob's decision); I06-I08 flagged
 
 - **Owner decision (Jacob, 2026-12-15)** - Rely on the machine docs, not the register, for switches. The docs confirm two limit switches per axis (OEM manual p. 21, photos p. 22), so use them; a bypass would apply only to unverified switches. Flag every register switch that is not in the machine docs.
