@@ -235,6 +235,24 @@ class EditTab(QWidget):
         srow.addStretch(1)
         lay.addWidget(status)
 
+        # Nonmodal so the operator can still use the rest of the window.
+        self._replacement = None
+        self.draft_bar = QWidget()
+        choices = QHBoxLayout(self.draft_bar)
+        choices.setContentsMargins(8, 4, 8, 4)
+        self.draft_note = QLabel()
+        self.draft_note.setTextFormat(Qt.PlainText)
+        self.draft_note.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        self.keep_draft = big_button("Keep editing", "btn_primary")
+        self.discard_draft = big_button("Discard edits and open", "btn_danger")
+        choices.addWidget(self.draft_note, 1)
+        choices.addWidget(self.keep_draft)
+        choices.addWidget(self.discard_draft)
+        self.keep_draft.clicked.connect(self._cancel_replacement)
+        self.discard_draft.clicked.connect(self._discard_and_open)
+        self.draft_bar.hide()
+        lay.addWidget(self.draft_bar)
+
         split = QSplitter(Qt.Horizontal)
         left = QWidget()
         ll = QVBoxLayout(left)
@@ -254,7 +272,7 @@ class EditTab(QWidget):
         b["open"].clicked.connect(self._open_dialog)
         b["save"].clicked.connect(self.save)
         b["save_as"].clicked.connect(self._save_as_dialog)
-        b["reload"].clicked.connect(self.reload)
+        b["reload"].clicked.connect(lambda: self._request_open(self.path))
         b["undo"].clicked.connect(self.editor.undo)
         b["redo"].clicked.connect(self.editor.redo)
         b["find"].clicked.connect(self.find_bar.show_bar)
@@ -286,6 +304,7 @@ class EditTab(QWidget):
         except OSError as e:
             self.message.emit(f"Could not open {path}: {e}", "error")
             return False
+        self._cancel_replacement()
         self.path = path
         self._saved_bytes = data
         self._saved_text = content
@@ -338,6 +357,7 @@ class EditTab(QWidget):
             self.gate.invalidate()
             self._check_text = None
             self.chip_check.setToolTip("")
+        self._cancel_replacement()
         self.path = path
         self._saved_bytes = data
         self._saved_text = self.text()
@@ -349,11 +369,33 @@ class EditTab(QWidget):
         if self.path and os.path.isfile(self.path):
             self.open_file(self.path)
 
+    def _cancel_replacement(self) -> None:
+        self._replacement = None
+        self.draft_bar.hide()
+
+    def _request_open(self, path: str) -> None:
+        self._cancel_replacement()
+        if not path:
+            return
+        if self.text() == self._saved_text:
+            self.open_file(path)
+            return
+        self._replacement = path
+        self.draft_note.setText(f"Unsaved edits. Keep editing to save a copy before opening {os.path.basename(path)}.")
+        self.draft_note.setToolTip(path)
+        self.draft_bar.show()
+
+    def _discard_and_open(self) -> None:
+        target = self._replacement
+        self._cancel_replacement()
+        if target:
+            self.open_file(target)  # read successfully before replacing the buffer
+
     def _open_dialog(self) -> None:
+        self._cancel_replacement()
         path, _ = QFileDialog.getOpenFileName(
             self, "Open G-code", "", "G-code (*.ngc *.nc *.gcode *.tap);;All files (*)")
-        if path:
-            self.open_file(path)
+        self._request_open(path)
 
     def _save_as_dialog(self) -> bool:
         path, _ = QFileDialog.getSaveFileName(
@@ -546,6 +588,7 @@ class EditTab(QWidget):
 
     # ------------------------------------------------------------ updates
     def _on_text_changed(self) -> None:
+        self._cancel_replacement()
         # Undo can restore the characters, never the previous review.
         self._preview_text = None
         self._check_text = None
