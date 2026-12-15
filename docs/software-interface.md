@@ -35,3 +35,17 @@ Use the [panel contract](hardware/panel-bom.md#decode-contract). The mock curren
 ## Manual coolant · Review D
 
 Both pumps are operated manually. Do not bind flood or mist to hardware or show a pump as running from a program request. Operator prompts must distinguish manual action from controller status. O04, O05 and I15 are spare. Revisit automation only on owner request.
+
+## P4.8 commissioning display acceptance
+
+Run `python -B tools/check_diagnostics.py GUI_ROOT` from main in the GUI test environment with a trusted GUI checkout. It creates an offscreen diagnostics widget with mock snapshots only. Keep the two checkouts separate so the reference is main's current register.
+
+| Check | Evidence at GUI 6b450e3 | Remaining acceptance |
+| --- | --- | --- |
+| Logical I/O | All 39 IDs, names, functions and directions matched main including three spares. Register, HAL and log tables disable editing. | Independently compare the displayed HAL links to SIM and verify that no raw output control exists. |
+| Feedback | Injecting O00 commanded true and measured false displayed ON and off separately. An explicit unknown measurement displayed --. | Repeat on missing signals and interrupted snapshots. |
+| Missing row | **Open**. After the explicit unknown case, send a disconnected snapshot with an empty diagnostics map. The previous O00 command remains visible in the isolated widget. | Clear or label retained readings as stale. Check the full window and reconnect without replay. |
+| Command log | Pending | Exercise rejected, timed-out and accepted mock requests. Match IDs, arguments and reasons to the backend log. |
+| Mode, position and jog | Pending | Compare inch and metric DROs in mock and SIM. Check mode banner, fault indication, stale data lockout, jog release and loss of focus. |
+
+The missing-row case is synthetic. It does not demonstrate an actual controller disconnect or a command being sent. No physical acceptance is implied.

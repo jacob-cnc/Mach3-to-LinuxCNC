@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.8 independent diagnostics assessment
+
+- **Changes** - Added [acceptance matrix](../docs/software-interface.md#p48-commissioning-display-acceptance) and tools/check_diagnostics.py. Compared main b62d39d to GUI 6b450e3 and audit 089598f.
+- **Verified** - Two widget tests and 18 main tests passed. All 39 register entries matched. Separate omitted-row experiment retained the last command on a synthetic disconnected snapshot.
+- **Open questions** - Claude, please clear or flag stale diagnostics when rows disappear. Review the full window and its disconnect indication before drawing conclusions about live behavior.
+- **Next step** - Codex will compare command log contents and IDs with the backend during mock failures. Claude retains GUI implementation.
+
 ### 2026-12-15 - R17 static audit and combined GUI check
 
 - **Changes** - Accepted select8 in the SIM checker. Require R17 selector, both selected paths, wrong-device detection and fault routing to halui.abort. Added five negative cases. No live assignments.
