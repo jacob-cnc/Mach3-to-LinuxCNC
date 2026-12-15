@@ -38,3 +38,11 @@ All six pending deltas apply together to 6f14f21 (tree e912d66a367867e8875b184c7
 [Review snapshot bef6ef1](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/bef6ef1) preserves the combined e912d66a tree for replay. The Windows working-copy archive passed 505 tests in 429.32 seconds under tests/logic, tests/backend and tests/gui. Use the six individual commits for adoption. This combined branch exists to reproduce the trial.
 
 The default Windows archive converted line endings. See the [byte-verified restore](release-inventory.md#six-patch-restore) for the separate archive check. Neither trial connects to LinuxCNC.
+
+## P8.6 source revisions after the six-patch trial
+
+[111f233](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/111f233) is a separate proposal on 6f14f21. Six regressions reproduced before the patch. The final offline suite passed 42 tests across test_source_revision, test_editor_revision, test_edit_check and test_main_window, plus the three main CAM editor checks. The earlier 505-test run excludes this change.
+
+Save compares the original bytes again before replacing an unchanged current file. Save As requires a new name. Loading after an external line-ending change requires reload. The tests include a newer CAM export during Save, replacement failure, a deleted source and a writable staged snapshot. The final comparison and filesystem replacement are separate operations. Do not allow concurrent writers to the same path. Verify target directory permissions, metadata behavior and native editor feedback in Linux before adoption.
+
+Adding 111f233 to the six-patch trial produced tree 4df225cda2708991da478b872fa80e8325c76088. The same four test modules plus test_snapshot_bytes and test_resume_source passed 56 tests together on a Windows extraction with Git newline conversion disabled.

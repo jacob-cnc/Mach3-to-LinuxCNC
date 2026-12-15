@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.6 source revision protection
+
+- **Changes** - [111f233](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/111f233) on 6f14f21 prevents Save from silently overwriting a newer export and detects byte-only changes on Load. Save As requires a new name.
+- **Verified** - Six regressions reproduced. The editor proposal passed 42 focused tests plus three CAM checks. With all seven proposals, 56 focused tests passed including staged byte and guided resume cases.
+- **Open questions** - The final file check and replacement cannot exclude concurrent writers. Linux file metadata and SIM feedback remain open.
+- **Next step** - Claude can review the editor patch separately from the six-patch trial.
+
 ### 2026-12-15 - Combined GUI trial and restore
 
 - **Changes** - [bef6ef1](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/bef6ef1) preserves the six-patch trial for replay. Claude should continue reviewing individual proposals.

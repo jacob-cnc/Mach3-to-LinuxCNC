@@ -10,6 +10,12 @@ For guided resume, interrupt confirmation with a setup change, restore the prior
 
 Measure GUI latency on a large program. Synchronous hashing at decision points leaves a race between the final read and controller use. SIM must still establish which copy the interpreter consumed.
 
+## Concurrent CAM regeneration
+
+[Proposed editor behavior](gui-integration.md#p86-source-revisions-after-the-six-patch-trial) keeps the local edit in memory if another application changes or removes its source. Save As a new file before reloading. Reload discards the current edits. Compare the separate export and operator copy, reconcile explicitly, preview and load the intended revision. A line-ending or encoding change can leave the displayed text identical while changing the file digest.
+
+For acceptance, open an export, make an unsaved edit and regenerate externally. Check that Save leaves both versions recoverable, Save As refuses a different existing job and the staged snapshot remains unchanged. Reopen the operator copy and confirm the selected digest. Repeat with a missing original and a failed save.
+
 ## Start decision
 
 Require a current passing check for a fresh Start in SIM. An editor preview is informational. Check the exact bytes loaded into the controller. If the backend cannot establish loaded identity, require a controlled reload of a verified snapshot. Use a content digest and a load generation, even for the same path. Keep the editor and loaded copy visibly distinct. Do not silently save or substitute editor text.
