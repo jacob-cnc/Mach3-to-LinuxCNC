@@ -37,6 +37,7 @@ from gui.unit_state import UnitState
 from machine.cycle import ProgramState
 from machine.gcode_sim import detect_initial_units, line_segments, read_program
 from machine.interface import CommandResult, MachineBackend, MachineSnapshot, link_block_reason
+from machine.program_subset import scan
 from machine.resume import ResumeError, ResumePlan, plan_resume
 from gui.start_gate import EditorStatus
 
@@ -311,8 +312,15 @@ class RunTab(QWidget):
             return None
         key = self.gate.identity(s)
         try:
+            tools = {t.number: t for t in s.tools}
+            if self.gate.enforced:
+                # The generated file omits the prefix. Check the original
+                # without granting it generated-preamble exceptions.
+                source = scan(self._source_text, set(tools))
+                if not source.ok:
+                    raise ResumeError("original program: " + source.summary())
             plan = plan_resume(self._source_text, self.spin_line.value(),
-                               {t.number: t for t in s.tools}, current_tool=s.tool,
+                               tools, current_tool=s.tool,
                                tlo_active=abs(s.offsets.tool_length_in) > 1e-12)
         except ResumeError as e:
             self.chip_resume.set(f"Cannot resume: {e}", "error")
