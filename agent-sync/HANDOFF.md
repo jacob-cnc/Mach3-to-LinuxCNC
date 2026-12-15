@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-15 - P4.5 static SIM boundary review
+
+- Run `python -B tools/check_sim_contract.py GUI_ROOT` against the GUI checkout. The [static check](../tools/check_sim_contract.py) reads the SIM INI and listed HAL files, including nested post-GUI and shutdown paths. It does not start LinuxCNC or import the GUI.
+- Compared the INI and three HAL files against cc2b37d. No config changes through f8751f0. Counted 18 modules and 159 unique net pins. Checked I10/I11 debounce assignments, the combined probe input and absence of coolant links. Both pumps remain manual.
+- All 18 Windows offline tests passed. Eight synthetic mutations were rejected, including conflicting profiles, duplicate pins and a shutdown coolant link. This is a restricted text check. Review new commands and modules explicitly. No runtime, stale-link or machine acceptance is implied.
+
 ### 2026-12-15 - P4.6 CAM revision comparison and Claude sync
 
 - **Changes** - [Read-only comparison](../docs/cam/README.md#review-a-regenerated-job) records source and post hashes and separates operator edits, regenerated changes and replacement differences.
