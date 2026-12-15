@@ -23,6 +23,7 @@ from PyQt5.QtWidgets import (
     QApplication, QLabel, QMainWindow, QTabWidget, QVBoxLayout, QWidget,
 )
 
+from gui.fonts import load_bundled_fonts
 from gui.colors import COLORS, STYLESHEET
 from gui.components.status_ribbon import StatusRibbon
 from gui.edit.edit_tab import EditTab
@@ -49,6 +50,7 @@ class MainWindow(QMainWindow):
     def __init__(self, backend: MachineBackend, start_timer: bool = True,
                  parent: Optional[QWidget] = None) -> None:
         super().__init__(parent)
+        load_bundled_fonts()                           # same metrics on every platform
         self.backend = backend
         self.units = UnitState(DisplayUnits.INCH)     # every session starts in inches
         self._last_request_seen = 0
@@ -215,6 +217,7 @@ def show_at_lathe_size(window: QMainWindow) -> None:
 
 
 def apply_theme(app: QApplication) -> None:
+    load_bundled_fonts()
     pal = QPalette()
     for role, key in ((QPalette.Window, "bg_base"), (QPalette.WindowText, "text_primary"),
                       (QPalette.Base, "bg_panel"), (QPalette.AlternateBase, "bg_surface"),

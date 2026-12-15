@@ -9,7 +9,8 @@ ROOT = os.path.abspath(os.path.join(SPECPATH, ".."))
 a = Analysis(
     [os.path.join(ROOT, "packaging", "mill_launcher.py")],
     pathex=[ROOT],
-    datas=[(os.path.join(ROOT, "examples"), "examples")],
+    datas=[(os.path.join(ROOT, "examples"), "examples"),
+           (os.path.join(ROOT, "gui", "fonts"), os.path.join("gui", "fonts"))],
     hiddenimports=["machine.mock_backend", "machine.live_backend", "gui.manual.sim_panel",
                    "gui.mode_picker"],
     excludes=["tkinter", "matplotlib", "scipy", "IPython", "pytest", "linuxcnc", "hal"],

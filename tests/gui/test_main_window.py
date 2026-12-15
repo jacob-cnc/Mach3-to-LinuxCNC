@@ -265,3 +265,13 @@ def _width_report(win) -> str:
                   reverse=True)[:8]
     lines += [f"label {m}: {t!r}" for m, t in wide]
     return "\n".join(lines)
+
+
+def test_bundled_fonts_are_loaded(win):
+    from PyQt5.QtGui import QFontInfo
+    from gui.colors import FONTS
+    from gui.fonts import load_bundled_fonts
+    fams = load_bundled_fonts()
+    assert FONTS["ui_family"] in fams and FONTS["mono_family"] in fams
+    from PyQt5.QtGui import QFont
+    assert QFontInfo(QFont(FONTS["ui_family"])).family() == FONTS["ui_family"]
