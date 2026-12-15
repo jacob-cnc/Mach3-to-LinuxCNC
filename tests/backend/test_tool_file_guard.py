@@ -118,3 +118,28 @@ def test_setup_locks_tool_file(table, state):
     backend._snap = idle
     assert backend.set_tool(ToolEntry(1, 2, 0.25)).ok
     assert calls == ["reload"]
+
+
+@pytest.mark.parametrize("field", ["T2", "P5", "z-4", "d0.125", "x0.005"])
+def test_duplicate_word_is_not_silently_collapsed(table, field):
+    backend, path, calls = table
+    path.write_text(field + " " + path.read_text())
+    backend._file_cache.clear()
+    backend.poll()
+    before = path.read_bytes()
+    result = backend.set_tool(ToolEntry(1, 2, 0.25, "edited"))
+    assert not result.ok and "duplicate" in result.reason
+    assert path.read_bytes() == before and not calls
+
+
+def test_add_and_delete_preserve_unrelated_lines(table):
+    backend, path, calls = table
+    original = "; setup notes\n\n" + path.read_text() + "; keep P9 with T1\n"
+    path.write_text(original)
+    assert backend.set_tool(ToolEntry(2, 2, 0.125, "added")).ok
+    assert path.read_text().startswith(original)
+    backend._stat.tool_table.append(SimpleNamespace(id=2, zoffset=2.0, diameter=0.125))
+    backend.poll()
+    assert backend.delete_tool(2).ok
+    assert path.read_text() == original
+    assert calls == ["reload", "reload"]

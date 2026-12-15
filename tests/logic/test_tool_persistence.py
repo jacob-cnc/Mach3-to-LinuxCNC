@@ -51,3 +51,22 @@ def test_dimension_spelling_and_small_values():
     text = format_tool_table([ToolEntry(1, 1.0, 0.125), ToolEntry(2, -1e-8, 1e-7)], {})
     assert text.splitlines()[0] == "T1 P1 D0.125000 Z+1.000000"
     assert text.splitlines()[1] == "T2 P2 D0.0000001 Z-0.00000001"
+
+
+def test_edit_preserves_order_comments_and_other_spelling():
+    from machine.linuxcnc_files import edit_tool_record
+    start = "; T3 P9 reference\nT3  P9  D.25 Z1 ;kept\n\n"
+    tail = "; end of list"
+    source = start + "T1 P7 X.25 Z1 D.2 ;old\n" + tail
+    updated = edit_tool_record(source, 1, ToolEntry(1, 2, 0.25, "new"))
+    assert updated == start + "T1 P7 X.25 D0.250000 Z+2.000000 ;new\n" + tail
+    assert edit_tool_record(updated, 1, None) == start + tail
+    appended = edit_tool_record(source, 4, ToolEntry(4, 1, 0.25, "added"))
+    assert appended.startswith(source + "\nT4 P4 ")
+    assert set(parse_tool_table(appended)) == {1, 3, 4}
+
+
+def test_delete_refuses_ambiguous_unrelated_record():
+    from machine.linuxcnc_files import edit_tool_record
+    with pytest.raises(ValueError, match="duplicate"):
+        edit_tool_record("T1 P7\nT2 P1 p2\n", 1, None)

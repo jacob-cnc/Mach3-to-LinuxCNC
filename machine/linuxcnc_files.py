@@ -85,6 +85,35 @@ def format_tool_table(entries: list[ToolEntry], previous: dict[int, ToolLine]) -
     return "\n".join(lines) + "\n"
 
 
+def edit_tool_record(text: str, number: int, entry: Optional[ToolEntry]) -> str:
+    """Update one tool, keeping unrelated lines, order and standalone notes."""
+    if entry is not None and entry.number != number:
+        raise ValueError("tool table entry number mismatch")
+    output = []
+    seen = set()
+    for line in text.splitlines(keepends=True):
+        words = line.partition(";")[0].split()
+        if not words:
+            output.append(line)
+            continue
+        letters = [word[0].upper() for word in words]
+        if len(set(letters)) != len(letters):
+            raise ValueError("tool table has duplicate fields in one record")
+        record = parse_tool_table(line)
+        if not record or seen.intersection(record):
+            raise ValueError("tool table has duplicate or unreadable records")
+        seen.update(record)
+        if number not in record:
+            output.append(line)
+        elif entry is not None:
+            output.append(format_tool_table([entry], record))
+    if entry is not None and number not in seen:
+        if output and not output[-1].endswith("\n"):
+            output.append("\n")
+        output.append(format_tool_table([entry], {}))
+    return "".join(output)
+
+
 def write_atomically(path: str, text: str) -> None:
     """Replace ``path`` in one step, keeping its permission bits."""
     folder = os.path.dirname(os.path.abspath(path))
