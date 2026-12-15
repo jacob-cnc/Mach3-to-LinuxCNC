@@ -311,30 +311,51 @@ class ManualTab(QWidget):
         u = self.units
         p = s.panel
         block = manual_block_reason(s)
+        unavailable = link_block_reason(s)
+        for button in (self.btn_single, self.btn_incr, self.btn_vel):
+            button.setEnabled(not unavailable)
+            button.setToolTip(unavailable)
         # Jog mode and knob.
-        self.btn_incr.setChecked(p.jog_mode is JogMode.INCREMENTAL)
-        self.btn_vel.setChecked(p.jog_mode is JogMode.VELOCITY)
-        if p.pending_jog_mode is not None:
-            self.chip_pending.set(f"{p.pending_jog_mode.value} pending: axes moving", "warn")
+        travel = None
+        if unavailable:
+            group = self.btn_incr.group()
+            group.setExclusive(False)
+            self.btn_incr.setChecked(False)
+            self.btn_vel.setChecked(False)
+            group.setExclusive(True)
+            self.chip_pending.set("unavailable", "warn")
+            for lamp in self.knob_lamps.values():
+                lamp.set(False, "btn_primary")
+            self.lbl_per_count.setText("Wheel scale unavailable")
         else:
-            self.chip_pending.set("applied at rest", "idle")
-        for did, lamp in self.knob_lamps.items():
-            lamp.set(p.knob_detent == did, "btn_primary")
-        travel = per_count_travel_in(p.knob_detent, p.jog_mode)
-        if travel is None:
-            why = {"settling": "settling",
-                   "reserved": "on an unassigned position (5 or 6)"}.get(
-                p.knob_state, "invalid (open or two contacts)")
-            self.lbl_per_count.setText(f"knob {why}: wheels inhibited")
-        elif p.jog_mode is JogMode.INCREMENTAL:
-            self.lbl_per_count.setText(f"{u.increment(travel)} per count")
-        else:
-            self.lbl_per_count.setText(f"{u.increment(travel)} per count, stops with wheel")
+            self.btn_incr.setChecked(p.jog_mode is JogMode.INCREMENTAL)
+            self.btn_vel.setChecked(p.jog_mode is JogMode.VELOCITY)
+            if p.pending_jog_mode is not None:
+                self.chip_pending.set(f"{p.pending_jog_mode.value} pending: axes moving", "warn")
+            else:
+                self.chip_pending.set("applied at rest", "idle")
+            for did, lamp in self.knob_lamps.items():
+                lamp.set(p.knob_detent == did, "btn_primary")
+            travel = per_count_travel_in(p.knob_detent, p.jog_mode)
+            if travel is None:
+                why = {"settling": "settling",
+                       "reserved": "on an unassigned position (5 or 6)"}.get(
+                    p.knob_state, "invalid (open or two contacts)")
+                self.lbl_per_count.setText(f"knob {why}: wheels inhibited")
+            elif p.jog_mode is JogMode.INCREMENTAL:
+                self.lbl_per_count.setText(f"{u.increment(travel)} per count")
+            else:
+                self.lbl_per_count.setText(f"{u.increment(travel)} per count, stops with wheel")
         # Wheels: counts since the panel became eligible.
         eligible = not block and travel is not None
         if not eligible or self._wheel_origin is None:
             self._wheel_origin = p.wheel_counts
         for i in range(3):
+            if unavailable:
+                self.wheel_counts[i].setText("--")
+                self.wheel_vel[i].setText("--")
+                self.wheel_state[i].set("locked", "idle")
+                continue
             n = p.wheel_counts[i] - self._wheel_origin[i]
             self.wheel_counts[i].setText(f"{n:+d}")
             ax = s.axes[i]
@@ -351,6 +372,11 @@ class ManualTab(QWidget):
         # Overrides.
         for key, ch in (("feed", p.feed), ("spindle", p.spindle), ("rapid", p.rapid)):
             req, app, chip = self.ovr[key]
+            if unavailable:
+                req.setText("--")
+                app.setText("--")
+                chip.set("unavailable", "warn")
+                continue
             req.setText("--" if ch.requested is None else f"{ch.requested * 100:5.0f} %")
             app.setText(f"{ch.applied * 100:5.0f} %")
             if key == "rapid" and p.rapid_state == "settling":
@@ -364,19 +390,22 @@ class ManualTab(QWidget):
             else:
                 chip.set("ok", "ok")
         # Cycle.
-        self.lamp_start.set(p.start_pressed, "status_ok")
-        self.lamp_pause.set(p.pause_pressed, "status_warning")
+        self.lamp_start.set(not unavailable and p.start_pressed, "status_ok")
+        self.lamp_pause.set(not unavailable and p.pause_pressed, "status_warning")
         level = {ProgramState.RUNNING: "ok", ProgramState.PAUSED: "warn",
                  ProgramState.STEP_WAIT: "info", ProgramState.FAULTED: "error"}
-        self.chip_prog.set(s.program_state.value.replace("_", " ").upper(),
-                           level.get(s.program_state, "idle"))
-        if s.program_file:
-            self.lbl_program.setText(f"{s.program_file}  •  line {s.program_line}")
+        if unavailable:
+            self.chip_prog.set("UNKNOWN", "warn")
+            self.lbl_program.setText(f"Program unavailable ({unavailable})")
         else:
-            self.lbl_program.setText("No program loaded (Edit tab → Load to controller)")
-        self.btn_single.setChecked(s.single_block)
+            self.chip_prog.set(s.program_state.value.replace("_", " ").upper(),
+                               level.get(s.program_state, "idle"))
+            if s.program_file:
+                self.lbl_program.setText(f"{s.program_file}  •  line {s.program_line}")
+            else:
+                self.lbl_program.setText("No program loaded (Edit tab → Load to controller)")
+        self.btn_single.setChecked(not unavailable and s.single_block)
         # Homing.
-        unavailable = link_block_reason(s)
         for chip, ax, letter in zip(self.homed_chips, s.axes, AXIS_LETTERS):
             if unavailable:
                 chip.set(f"{letter} ?", "warn")
