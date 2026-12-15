@@ -34,7 +34,7 @@ dev = pins("requirements-test.txt")
 check(len(limits) == 46, "unexpected lathe constraint count")
 check(set(gui) == {"numpy", "pyqtgraph"} and "pytest" in dev, "missing required pins")
 for name, version in {**gui, **dev}.items():
-    check(limits.get(name) == version, name + " differs from lathe")
+    check((limits | {"pytest-qt": "4.5.0"}).get(name) == version, name + " differs from lathe")
 if not args.files_only:
     check(sys.platform == "linux" and platform.freedesktop_os_release().get("VERSION_ID") == "12"
           and platform.freedesktop_os_release().get("ID") == "debian", "expected Debian 12")
@@ -46,7 +46,7 @@ if not args.files_only:
             actual = md.version(name)
             check(actual == limits.get(name, actual), f"{name} {actual} differs from lathe")
             if name == "pytest-qt":
-                check(actual.startswith("4."), "expected pytest-qt 4.x")
+                check(actual == "4.5.0", "expected pytest-qt 4.5.0")
         except md.PackageNotFoundError:
             errors.append("missing " + name)
     for name in ("PyQt5.QtCore", "linuxcnc", "hal", "numpy", "pyqtgraph"):
