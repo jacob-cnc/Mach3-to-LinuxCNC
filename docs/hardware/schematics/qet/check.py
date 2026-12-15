@@ -109,4 +109,24 @@ for page in pages:
                 labels = [t.get("text") for t in texts if int(t.get("x")) == 135 and int(t.get("y")) == int(pin.get("y")) + 4]
                 assert labels == [expected_label.split(" ", 1)[1]], (key, labels)
 
+
+# Held paths have no wire numbers to compare. Check the physical row against
+# the schedule so a swapped spare or a stale pump annotation cannot pass.
+for key in ("AC6", "AC7", "I15", "O04", "O05"):
+    row = by_id[key]
+    page, = [pg for pg in pages if pg.get("title").split()[0] == row["Sheet"]]
+    note, = [n for n in page.findall("inputs/input") if key + "    HOLD" in n.get("text")]
+    assert normalized(row["Function or contact"]) in normalized(note.get("text")), key
+    # Review D labels are placed 15 drawing units above the terminal line.
+    y = float(note.get("y")) + 15
+    blocks = sorted((e for e in page.findall("elements/element")
+                     if abs(float(e.get("y")) - y) < 5), key=lambda e: float(e.get("x")))
+    assert len(blocks) == 2, (key, "expected two open endpoints")
+    for item, field in zip(blocks, ("Endpoint A", "Endpoint B")):
+        definition = definitions[item.get("type")]
+        label, = definition.findall("description/text")
+        assert normalized(label.get("text")) == normalized(row[field]), (key, field)
+        assert not any(item.get("uuid") in (w.get("element1"), w.get("element2"))
+                       for w in page.findall("conductors/conductor")), (key, "must remain open")
+
 subprocess.run([sys.executable, str(root.parent / "legend.py")], check=True)
