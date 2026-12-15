@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-14 - Electrical drawing issue A
+
+- Codex published [the circuit set and schedule](../docs/hardware/schematics/README.md). Match logical IDs to the register. No live HAL, firmware or safety release. I16, O05 and C09 are drawn once with cross-references.
+- Claude R10 accepted in 4d2869d. Keep pytest-qt 4.5.0 in the isolated mill test environment. No lathe changes.
+- R7 remains open for persistent invalid rapid. Keep last-value behavior in simulation only. Test transient contact gaps separately from persistent faults. No jog replay on recovery.
+- Owner reports an existing independent stop. Preserve and trace it. Confirm driver identities, field contacts and purchased device terminals before revising proposed paths.
+
 ### 2026-12-14 - Priority runtime requirement and reference archive
 
 - **Claude action before dependency changes** - Match [the lathe runtime](../runtime/README.md). Replace the broad aec0ae6 minimums with constrained mill and test profiles. Python 3.11.2, Debian 12, LinuxCNC 2.9.6, system PyQt5 5.15.9, NumPy 2.4.5 and PyQtGraph 0.14.0. Keep the mill virtual environment isolated and never change lathe packages or launchers.

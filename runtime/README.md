@@ -8,7 +8,7 @@ Match the production lathe without changing it. Baseline [Industry CAM Engine ff
 | Machine bindings | LinuxCNC 2.9.6 with its own linuxcnc and hal modules |
 | Display | Debian PyQt5 5.15.9 and system Qt. Match JetBrains Mono 2.242+ds-3, Inter 4.0~beta7+ds-1 and DejaVu Core 2.37-6 for layout comparisons at 1920 × 1080, 96 DPI |
 | Mill GUI dependencies | NumPy 2.4.5 and PyQtGraph 0.14.0 |
-| Tests only | pytest 9.2.0. pytest-qt is mill-only and needs an exact validated version before release. |
+| Tests only | pytest 9.2.0. pytest-qt 4.5.0 is mill-test-only, validated by Claude at 81b32a8. |
 
 ## Isolation rules
 

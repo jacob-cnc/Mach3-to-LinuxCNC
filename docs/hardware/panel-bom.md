@@ -15,7 +15,16 @@
 | J1 link | 1 | Labeled powered Smart Serial harness, twisted pairs and strain relief | Verify pin mapping end to end. Keep separate from Ethernet |
 | Identification | 1 set | X/Y/Z, START, PAUSE, FEED, SPINDLE, RAPID and JOG labels | Use position numbers on jog selector until scales are qualified |
 
-Only the two button models are proposed exact panel SKUs. The remaining entries are procurement specifications. No color-based wire assumptions. Confirm each manufacturer's terminal drawing before purchase. Independent E-stop hardware selection belongs to E03 after hazard review.
+### Component shortlist
+
+| Tags | Candidate | Fit and unresolved checks |
+| --- | --- | --- |
+| RV1, RV2 | [Alps Alpine RK09L1120036](https://tech.alpsalpine.com/e/products/detail/RK09L1120036/) | 10 kΩ, 1B taper, center detent, screw bushing, 15 mm flat shaft. Horizontal PCB terminals require lead support or a carrier. Confirm pointer knob fit, panel thickness and contamination protection. |
+| SW1, SW2 | [Grayhill 71BDF30-01-1-AJN](https://grayhill.com/products/rotational-controls/rotary-switches/multi-deck-rotary-switch/71/71bdf30-01-1-ajn/) | Adjustable non-shorting selector candidate. Require exactly four accessible positions, one pole and reliable switching at the 7I73 pull-up current. Verify the order drawing because the product page also shows alternate ordering codes. No panel seal assumed. |
+
+At the 7I73's 10 kΩ pull-up, selector contact current is only about 0.33 mA for a 3.3 V pull-up. Confirm the actual pull-up voltage and low-level contact suitability. A high maximum contact rating alone is insufficient.
+
+These are evaluation parts. Handwheel selection still needs a model-specific drawing and current rating. No color-based wire assumptions. Confirm each manufacturer's terminal drawing before purchase. Preserve the existing hardware stop pending E03 review. See [E06 panel circuits](schematics/README.md).
 
 ## Device-to-controller schedule
 

@@ -1,0 +1,111 @@
+Sheet,Path,Endpoint A,Function or contact,Endpoint B,State
+E01,AC1,Incoming supply,Identify source and protection,Main isolator,HOLD
+E01,AC2,Isolated distribution,Branch protection and stop review,Existing drive supply,HOLD
+E01,AC3,Isolated distribution,Input rating and isolation,VFD line input,HOLD
+E01,AC4,Isolated distribution,Confirm input and branch rating,PS1  logic   E02,HOLD
+E01,AC5,Isolated distribution,Confirm input and branch rating,PS2  field   E02,HOLD
+E01,AC6,Pump supply unknown,Trace K2 load path   E05B,Spindle cooling,HOLD
+E01,AC7,Pump supply unknown,Trace K3 load path   E05B,Tool coolant,HOLD
+E01,PE1,Incoming protective earth,Inspect bond network,"Cabinet, door and machine",HOLD
+E01,PE2,Protective earth network,Identify equipment PE points,"Drive, VFD and spindle",HOLD
+E02,L01,PS1  +5 V,F1  /  logic branch,A1  P3.1   +5 V,Proposed
+E02,L02,PS1  0 V logic,0L  /  logic return,A1  P3.2   GND,Proposed
+E02,L03,PS1  +5 V,F2  /  converter branch,A2  TB1.6   +5 V,Proposed
+E02,L04,PS1  0 V logic,0L  /  converter return,A2  TB1.1   GND,Proposed
+E02,L05,PS1  +5 V,F3  /  wheel branch,X5  +5W   to E06D,HOLD
+E02,L06,PS1  0 V logic,Wheel return,X5  0W   to E06D,Proposed
+E02,F01,PS2  +24 V,F4  /  field contact branch,X24  +24F,Proposed
+E02,F02,PS2  0 V field,Field return only,X24  0F,Proposed
+E02,L07,A1  TB4.18,Via E06C only,A3  J1.7 and J1.8,HOLD
+E03,ST1,Existing hardware stop,Trace actual interruption,Axis power / inhibit,HOLD
+E03,ST2,Existing hardware stop,Trace actual interruption,VFD run / energy removal,HOLD
+E03,ST3,Existing reset path,Check restart prevention,Machine permissive,HOLD
+E03,I09,+24F,Healthy auxiliary  /  status only NO,A1  TB6.14   IN9,Proposed
+E03,C09,0F,Shared with Z home E06A,A1  TB6.15   COM8/9,Proposed
+E03,I17,+24F,Optional ready contact NO,A1  TB5.2   IN17,Proposed
+E03,I16,+24F,E04 drive fault interface,A1  TB5.1   IN16,HOLD
+E03,C17,0F,Shared field common,A1  TB5.3   COM16/17,Proposed
+E04,M01,A1  TB3.2   STEP0-,X   /   step,D1   PUL-,Proposed
+E04,M02,A1  TB3.4   DIR0-,X   /   direction,D1   DIR-,Proposed
+E04,VX,A1  TB3.6   5VP,X   /   protected +5 V,D1   +5 common,Proposed
+E04,O01,A1  TB5.15(-) / 16(+),Optional enable interface,D1   ENA pair,HOLD
+E04,M03,A1  TB3.8   STEP1-,Y   /   step,D2   PUL-,Proposed
+E04,M04,A1  TB3.10   DIR1-,Y   /   direction,D2   DIR-,Proposed
+E04,VY,A1  TB3.12   5VP,Y   /   protected +5 V,D2   +5 common,Proposed
+E04,O02,A1  TB5.17(-) / 18(+),Optional enable interface,D2   ENA pair,HOLD
+E04,M05,A1  TB3.14   STEP2-,Z   /   step,D3   PUL-,Proposed
+E04,M06,A1  TB3.16   DIR2-,Z   /   direction,D3   DIR-,Proposed
+E04,VZ,A1  TB3.18   5VP,Z   /   protected +5 V,D3   +5 common,Proposed
+E04,O03,A1  TB5.19(-) / 20(+),Optional enable interface,D3   ENA pair,HOLD
+E05A,S01,A1  TB4.9   PWM0+,Active high,A2  TB1.3   PWM,Proposed
+E05A,S02,A1  TB4.11   DIR+,High = CW at converter,A2  TB1.5   DIR,Proposed
+E05A,S03,A1  TB4.7   GND,Logic reference  /  review return path,A2  TB1.2   GND,Proposed
+E05A,O00a,A2  TB1.4   ENABLE,Low enables converter,A1  TB5.14   OUT0+,Proposed
+E05A,O00b,A1  TB5.13   OUT0-,Switched return to logic domain,0L   E02,Proposed
+E05A,A01,A2  TB2.1   SP-,Analog low,VFD  GND,Proposed
+E05A,A02,A2  TB2.2   SPV,Speed demand,VFD  AI1,Proposed
+E05A,A03,A2  TB2.3   SP+,Reference supplied by VFD,VFD  10V,Proposed
+E05B,R01,A2  TB2.5(-) / 6(+)   ENA,Isolated sensing stage,K1   interface input,HOLD
+E05B,R02,K1   isolated NO contact,Verify X1 mode and COM,VFD   X1 / COM,HOLD
+E05B,R03,A2  TB2.7(-) / 8(+)   CW,Unallocated,No connection,HOLD
+E05B,R04,A2  TB2.9(-) / 10(+)   CCW,Unallocated,No connection,HOLD
+E05B,I14,+24F,Prove isolated fault contact,A1  TB6.22   IN14,HOLD
+E05B,I15,+24F,Optional flow switch NO,A1  TB6.23   IN15,Proposed
+E05B,C15,0F,Shared return,A1  TB6.24   COM14/15,Proposed
+E05B,O04,A1  TB5.21(-) / 22(+),K2  /  protected interface,Spindle cooling pump,HOLD
+E05B,O05,A1  TB5.23(-) / 24(+),K3  /  protected interface,Tool coolant pump  E06,HOLD
+E06A,I00,+24F,X minimum NC,A1  TB6.1   IN0,Proposed
+E06A,I01,+24F,X maximum NC,A1  TB6.2   IN1,Proposed
+E06A,C01,0F,Pair return,A1  TB6.3   COM0/1,Proposed
+E06A,I02,+24F,Y minimum NC,A1  TB6.4   IN2,Proposed
+E06A,I03,+24F,Y maximum NC,A1  TB6.5   IN3,Proposed
+E06A,C03,0F,Pair return,A1  TB6.6   COM2/3,Proposed
+E06A,I04,+24F,Z minimum NC,A1  TB6.7   IN4,Proposed
+E06A,I05,+24F,Z maximum NC,A1  TB6.8   IN5,Proposed
+E06A,C05,0F,Pair return,A1  TB6.9   COM4/5,Proposed
+E06A,I06,+24F,X home (optional) NC,A1  TB6.10   IN6,Proposed
+E06A,I07,+24F,Y home (optional) NC,A1  TB6.11   IN7,Proposed
+E06A,C07,0F,Pair return,A1  TB6.12   COM6/7,Proposed
+E06B,I08,+24F,Z home (optional) NC,A1  TB6.13   IN8,Proposed
+E06B,I10,+24F,SB1   13-14   Cycle Start NO,A1  TB6.16   IN10,Proposed
+E06B,I11,+24F,SB2   13-14   Cycle Pause NO,A1  TB6.17   IN11,Proposed
+E06B,C11,0F,Pair return,A1  TB6.18   COM10/11,Proposed
+E06B,I12,Work probe,Isolated sensing adapter,A1  TB6.19   IN12,HOLD
+E06B,I13,Tool setter,Isolated sensing adapter,A1  TB6.20   IN13,HOLD
+E06B,C13,Matched sensor return,Verify both sensor types,A1  TB6.21   COM12/13,HOLD
+E06C,C1.1,A1  TB4.17   TX0-,Pair 1   /   Controller to panel,A3  J1.1   RX-,Proposed
+E06C,C1.2,A1  TB4.16   TX0+,Pair 1   /   Controller to panel,A3  J1.2   RX+,Proposed
+E06C,C1.3,A1  TB4.15   RX0-,Pair 2   /   Panel to controller,A3  J1.3   TX-,Proposed
+E06C,C1.6,A1  TB4.14   RX0+,Pair 2   /   Panel to controller,A3  J1.6   TX+,Proposed
+E06C,C1.4,A1  TB4.13   GND,Pair 3   /   Return branch A,A3  J1.4   GND,Proposed
+E06C,C1.5,A1  TB4.13   GND,Pair 3   /   Return branch B,A3  J1.5   GND,Proposed
+E06C,C1.7,A1  TB4.18   5VP,Pair 4   /   Power branch A,A3  J1.7   +5 V,HOLD
+E06C,C1.8,A1  TB4.18   5VP,Pair 4   /   Power branch B,A3  J1.8   +5 V,HOLD
+E06D,P00.1,HW1   A,X wheel   /   A,A3  P2.14   ENC0A,Proposed
+E06D,P00.2,HW1   B,X wheel   /   B,A3  P2.15   ENC0B,Proposed
+E06D,P00.3,HW1   V+,X wheel   /   V+,X5   +5W,HOLD
+E06D,P00.4,HW1   0 V,X wheel   /   0 V,X5   0W,Proposed
+E06D,P01.1,HW2   A,Y wheel   /   A,A3  P2.16   ENC1A,Proposed
+E06D,P01.2,HW2   B,Y wheel   /   B,A3  P2.17   ENC1B,Proposed
+E06D,P01.3,HW2   V+,Y wheel   /   V+,X5   +5W,HOLD
+E06D,P01.4,HW2   0 V,Y wheel   /   0 V,X5   0W,Proposed
+E06D,P02.1,HW3   A,Z wheel   /   A,A3  P2.18   ENC2A,Proposed
+E06D,P02.2,HW3   B,Z wheel   /   B,A3  P2.19   ENC2B,Proposed
+E06D,P02.3,HW3   V+,Z wheel   /   V+,X5   +5W,HOLD
+E06D,P02.4,HW3   0 V,Z wheel   /   0 V,X5   0W,Proposed
+E06E,P05.0,SW1   C,Rapid   /   Common,A3  P1.1   GND,Proposed
+E06E,P05.1,SW1   1,Rapid   /   5%,A3  P1.11   IN16,Proposed
+E06E,P05.2,SW1   2,Rapid   /   25%,A3  P1.12   IN17,Proposed
+E06E,P05.3,SW1   3,Rapid   /   50%,A3  P1.13   IN18,Proposed
+E06E,P05.4,SW1   4,Rapid   /   100%,A3  P1.14   IN19,Proposed
+E06E,P06.0,SW2   C,Jog   /   Common,A3  P1.2   GND,Proposed
+E06E,P06.1,SW2   1,Jog   /   1,A3  P1.15   IN20,Proposed
+E06E,P06.2,SW2   2,Jog   /   2,A3  P1.16   IN21,Proposed
+E06E,P06.3,SW2   3,Jog   /   3,A3  P1.17   IN22,Proposed
+E06E,P06.4,SW2   4,Jog   /   4,A3  P1.18   IN23,Proposed
+E06F,P03.1,RV1   CCW,Feed   /   low,A3  P2.1   GND,Proposed
+E06F,P03.2,RV1   Wiper,Feed   /   demand,A3  P2.3   IN0,Proposed
+E06F,P03.3,RV1   CW,Feed   /   high,A3  P2.11   AVDD,Proposed
+E06F,P04.1,RV2   CCW,Spindle   /   low,A3  P2.2   GND,Proposed
+E06F,P04.2,RV2   Wiper,Spindle   /   demand,A3  P2.4   IN1,Proposed
+E06F,P04.3,RV2   CW,Spindle   /   high,A3  P2.12   AVDD,Proposed

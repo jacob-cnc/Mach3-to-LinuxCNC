@@ -53,4 +53,4 @@ flowchart LR
 - **VFD trip or loss of cooling** — define stop, alarm and cooling run-on requirements from the actual hardware.
 - **Probe fault** — reject invalid inputs and preserve offsets. Keep an absent optional device distinguishable from a failed active device.
 
-The owner handles physical cabinet fabrication and placement. Codex owns electrical selection, circuit documentation and interface tracing. See [panel details](panel-bom.md) and [firmware review](firmware.md). Next issue: record electrical endpoints and assign device tags. Produce editable drawings and review PDFs only after real endpoints are known. Maintain proposed and as-built issues separately.
+The owner handles physical cabinet fabrication and placement. Codex owns electrical selection, circuit documentation and interface tracing. See [panel details](panel-bom.md) and [firmware review](firmware.md). See [the proposed circuit drawings](schematics/README.md). Keep verified as-built drawings separate.

@@ -1,5 +1,7 @@
 # Engineering status
 
+**Drawing issue A** — [E01–E07](docs/hardware/schematics/README.md) covers survey boundaries, DC, status, motion, spindle and panel. Field verification and safety release remain open. Claude R10 test pin adopted. R7 persistent invalid rapid behavior remains simulation-only.
+
 Electrical review B · 14 December 2026 · No physical commissioning credited.
 
 | Area | Current evidence | Next gate |

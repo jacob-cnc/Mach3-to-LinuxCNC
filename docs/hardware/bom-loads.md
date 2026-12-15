@@ -1,5 +1,7 @@
 # Preliminary BOM and load schedule · A
 
+Existing hardware E-stop reported by owner. Retain pending [E03 status and interruption survey](schematics/connections.md). No replacement ordered or assumed.
+
 Quantities are planning counts. No purchase is authorized by this table. Cross-reference the [survey](survey.md) before assigning part numbers.
 
 | Group | Qty | Disposition | Evidence needed |
