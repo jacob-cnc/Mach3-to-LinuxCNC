@@ -112,6 +112,8 @@ class LiveBackend(MachineBackend):
         self._last_ok = -1e9
         self._seq = 0
         self._start_request = 0
+        self._start_counter = None
+        self._eligible_start = None
         self._jog_mode = JogMode.INCREMENTAL
         self._pending_jog_mode: Optional[JogMode] = None
         self._bound: set = set()
@@ -210,6 +212,9 @@ class LiveBackend(MachineBackend):
         return self._snap
 
     def _run(self, command, args, block, action, *, spindle_stop=False):
+        # Any intervening command invalidates a pending press. run_program
+        # has already taken its one-use copy before calling this method.
+        self._eligible_start = None
         # A GUI timer can be delayed after painting a valid snapshot. Check
         # elapsed time again even if nobody has requested a snapshot since.
         if not self._connected:
@@ -233,9 +238,12 @@ class LiveBackend(MachineBackend):
                 self._snap = replace(self._snap, connected=True, freshness=Freshness.STALE,
                                      messages=())
                 return self._snap
+            previous = self.snapshot
+            previous_count = self._start_counter
             self._last_ok = now
             self._seq += 1
             self._snap = self._build(now)
+            self._observe_start(previous, previous_count)
             if self.snapshot.freshness is Freshness.FRESH:
                 self._return_to_manual_if_idle(now)
         except Exception as e:  # noqa: BLE001
@@ -374,7 +382,9 @@ class LiveBackend(MachineBackend):
                           if hasattr(st, "joint") else None),
             ))
         statuses = {sid: self._status_input(sid) for sid in MANDATORY_STATUS + OPTIONAL_STATUS}
-        self._start_request = int(self._get("mill-start-request", self._start_request))
+        self._start_counter = self._get("mill-start-request")
+        if self._start_counter is not None:
+            self._start_request = int(self._start_counter)
         at_rest = not any(a.moving for a in axes)
         self._apply_pending_jog_mode(at_rest)
         panel = self._panel(st, pstate)
@@ -559,9 +569,27 @@ class LiveBackend(MachineBackend):
             self._cmd.program_open(path)
         return self._run("load_program", path, link_block_reason(self._snap), act)
 
+    def _observe_start(self, previous, previous_count) -> None:
+        """A counter sample is a baseline until two usable polls agree on setup."""
+        current = self.snapshot
+        count = self._start_counter
+        if (previous_count is None or count is None or not current.program_file
+                or current.program_file != previous.program_file
+                or current.tool != previous.tool or current.tools != previous.tools
+                or current.offsets != previous.offsets
+                or current.program_units != previous.program_units
+                or manual_block_reason(previous) or manual_block_reason(current)
+                or not previous.all_homed or not current.all_homed):
+            self._eligible_start = None
+        elif count != previous_count:
+            self._eligible_start = count if count == previous_count + 1 and count > 0 else None
+
     def run_program(self, start_request: int) -> CommandResult:
+        # Consume before mode selection. An uncertain outcome cannot be retried.
+        eligible, self._eligible_start = self._eligible_start, None
+
         def act():
-            if start_request != self._start_request:
+            if eligible is None or start_request != eligible:
                 return "no fresh Cycle Start request"
             self._mode(self._lc.MODE_AUTO)
             self._hold_mode()
