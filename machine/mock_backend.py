@@ -121,6 +121,13 @@ class MockBackend(MachineBackend):
         self._status = {sid: StatusInput(True, True, True) for sid in MANDATORY_STATUS}
         self._status.update({sid: StatusInput(False, False, None) for sid in OPTIONAL_STATUS})
         self._probes = {"I12": ProbeInput(), "I13": ProbeInput()}
+        # Offline probing model: machine Z (gauge line) at which the work probe
+        # touches the part, and at which a tool touches the setter. None = no
+        # contact anywhere.
+        self.sim_surface_z: Optional[float] = None
+        self.sim_setter_z: Optional[float] = None
+        self._probe_run: Optional[dict] = None
+        self._probe_result = None
         # spindle / coolant / tool
         self._spindle_dir = 0
         self._rpm = 0.0
@@ -234,7 +241,8 @@ class MockBackend(MachineBackend):
             self._advance_program(dt)
         else:
             for ax in self._axes:
-                ax.step(dt)
+                ax.step(dt, self._probe_vlimit() if ax is self._axes[2] else None)
+        self._probe_step()
         # Mandatory status lost while moving: stop everything.
         if status_lost(self._status) and any(a.moving for a in self._axes):
             for ax in self._axes:
@@ -455,7 +463,9 @@ class MockBackend(MachineBackend):
                 source_note="Offline mock: every system is simulated in memory"),
             active_wcs=WCS_NAMES[self._wcs_index],
             statuses=dict(self._status),
-            probes=dict(self._probes),
+            probes=self._probe_inputs(),
+            probe_busy=self._probe_run is not None,
+            probe_result=self._probe_result,
             panel=panel,
             diagnostics=diag,
             pending_start_request=self._start_request,
@@ -719,15 +729,82 @@ class MockBackend(MachineBackend):
             self._recompute_offset()
         return self._run("clear_g92", "G92.1", manual_block_reason(self._live()), act)
 
-    def probe_cycle(self, kind: str) -> CommandResult:
-        dev = "I13" if kind == "tool" else "I12"
+    # ------------------------------------------------------------ probing
+    def probe_config(self):
+        from machine.probing import ProbeConfig
+        return ProbeConfig(work_probe=self._probes["I12"].present,
+                           tool_setter=self._probes["I13"].present,
+                           work_probe_tool=C.WORK_PROBE_TOOL)
+
+    def _probe_inputs(self) -> dict:
+        z = self._axes[2].pos
+        out = {}
+        for sid, trip in (("I12", self.sim_surface_z), ("I13", self.sim_setter_z)):
+            p = self._probes[sid]
+            out[sid] = replace(p, active=bool(p.present and trip is not None
+                                              and z <= trip + 1e-12))
+        return out
+
+    def probe_cycle(self, kind: str, settings=None) -> CommandResult:
+        from machine.probing import ProbeSettings, probe_block_reason
+        settings = settings or ProbeSettings()
+        live = self._live()
+        block = manual_block_reason(live) or probe_block_reason(
+            live, self.mode, self.probe_config(), settings, C.TRAVEL_IN[2], kind)
 
         def act():
-            p = self._probes[dev]
-            if not p.present:
-                return f"{dev} not installed"
-            return "probing not qualified (PROJECT_PLAN PR1-PR5)"
-        return self._run("probe_cycle", kind, manual_block_reason(self._live()), act)
+            z0 = self._axes[2].pos
+            self._probe_run = {"settings": settings, "phase": "search",
+                               "start": z0, "trip": None, "id": ""}
+            self._probe_result = None
+            self._axes[2].target = self._axes[2].clamp(z0 - settings.search_in)
+        r = self._run("probe_cycle", kind, block, act)
+        if r.ok:
+            self._probe_run["id"] = r.request_id
+        return r
+
+    def _probe_vlimit(self) -> Optional[float]:
+        run = self._probe_run
+        if run is None or run["phase"] not in ("search", "slow"):
+            return None
+        st = run["settings"]
+        return (st.fast_in_min if run["phase"] == "search" else st.slow_in_min) / 60.0
+
+    def _probe_step(self) -> None:
+        """Advance the offline cycle: G38.3 down, back off, slow, retract."""
+        run = self._probe_run
+        if run is None:
+            return
+        ax, st = self._axes[2], run["settings"]
+        surface = self.sim_surface_z if self._probes["I12"].present else None
+        contact = surface is not None and ax.pos <= surface + 1e-12
+        phase = run["phase"]
+        if phase in ("search", "slow"):
+            if contact:
+                ax.pos = surface                   # stops at the contact
+                ax.vel = 0.0
+                ax.target = ax.clamp(surface + st.latch_in) if phase == "search" \
+                    else ax.clamp(surface + st.retract_in)
+                run["trip"] = surface
+                run["phase"] = "back" if phase == "search" else "retract"
+            elif not ax.moving:
+                self._probe_finish(False, "Probe: no contact within the search distance"
+                                   if phase == "search" else
+                                   "Probe: no contact on the slow pass")
+        elif not ax.moving:
+            if phase == "back":
+                run["phase"] = "slow"
+                ax.target = ax.clamp(ax.pos - 2 * st.latch_in)
+            else:
+                self._probe_finish(True, "")
+
+    def _probe_finish(self, ok: bool, error: str) -> None:
+        from machine.interface import ProbeResult
+        run, self._probe_run = self._probe_run, None
+        pos = tuple(a.pos for a in self._axes[:2]) + (run["trip"] if ok else self._axes[2].pos,)
+        self._probe_result = ProbeResult(run["id"], ok, pos if ok else (), error)
+        if error:
+            self._msg(error)
 
     def _halt_all(self) -> None:
         if self._prog_state in (ProgramState.RUNNING, ProgramState.PAUSED,
@@ -740,6 +817,8 @@ class MockBackend(MachineBackend):
         self._homing_until = None
         self._coolant_off()
         self._spindle_dir = 0
+        if self._probe_run is not None:
+            self._probe_finish(False, "Probe cycle aborted")
         for ax in self._axes:
             ax.stop()
 

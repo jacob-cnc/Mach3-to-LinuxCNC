@@ -31,6 +31,7 @@ from gui.help.help_tab import HelpTab
 from gui.components.tool_change_banner import ToolChangeBanner
 from gui.tools.tools_tab import ToolsTab
 from gui.offsets.offsets_tab import OffsetsTab
+from gui.probing.probing_tab import ProbingTab
 from gui.colors import COLORS, STYLESHEET
 from gui.components.status_ribbon import StatusRibbon
 from gui.edit.edit_tab import EditTab
@@ -93,10 +94,11 @@ class MainWindow(QMainWindow):
         self.run = RunTab(backend, self.units, gate=self.gate)
         self.tools = ToolsTab(backend, self.units)
         self.offsets = OffsetsTab(backend, self.units)
+        self.probing = ProbingTab(backend, self.units)
         self.help = HelpTab()
         self.diagnostics = DiagnosticsTab()
         pages = {"Manual": self.manual, "Run": self.run, "Edit": self.edit,
-                 "Tools": self.tools, "Offsets": self.offsets, "Help": self.help, "Diagnostics": self.diagnostics}
+                 "Tools": self.tools, "Offsets": self.offsets, "Probing": self.probing, "Help": self.help, "Diagnostics": self.diagnostics}
         for title in TAB_ORDER:
             self.tabs.addTab(pages.get(title) or placeholder(title), title)
         lay.addWidget(self.tabs, 1)
@@ -110,6 +112,7 @@ class MainWindow(QMainWindow):
         self.run.message.connect(self.show_message)
         self.tools.message.connect(self.show_message)
         self.offsets.message.connect(self.show_message)
+        self.probing.message.connect(self.show_message)
         self.tool_change.message.connect(self.show_message)
         backend.add_log_listener(self.diagnostics.add_command)
         self.shortcuts = keyboard.install(self)
@@ -185,6 +188,7 @@ class MainWindow(QMainWindow):
         self.run.update_snapshot(s)
         self.tools.update_snapshot(s)
         self.offsets.update_snapshot(s)
+        self.probing.update_snapshot(s)
         self.tool_change.update_snapshot(s)
         self.diagnostics.update_snapshot(s)
         for m in s.messages:

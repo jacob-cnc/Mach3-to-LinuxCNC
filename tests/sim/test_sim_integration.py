@@ -792,3 +792,75 @@ def test_30_start_needs_a_current_interpreter_check_of_the_loaded_bytes(
         assert "not released" in gate.start_block_reason(s)
     finally:
         backend.mode = OperatingMode.SIM
+
+
+def _probe_settle(backend, seconds=40.0):
+    return poll_for(backend, seconds, lambda s: not s.probe_busy and s.at_rest
+                    and gets("mode-is-manual") == "TRUE")
+
+
+def test_31_z_surface_probe_cycle_measures_in_linuxcnc(backend):
+    """Probing slice 1: one MDI call of o<mill_probe_z> runs fast search,
+    back-off, slow pass and retract inside LinuxCNC. The result is LinuxCNC's
+    probed position in machine coordinates; nothing is written to an offset.
+    A miss aborts with a message and leaves the modal state restored."""
+    from machine.interface import ToolEntry
+    from machine.probing import ProbeSettings
+    ensure_on_and_homed(backend)
+    poll_for(backend, 10, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
+    halcmd("setp", "sim-work-surface.in1", "-100")
+    s = backend.poll()
+    assert s.probes["I12"].present and not s.probes["I12"].active
+    r = backend.probe_cycle("work", ProbeSettings())
+    assert r.status is CommandStatus.REJECTED and "T99" in r.reason
+    ok(backend.set_tool(ToolEntry(99, 2.5, 0.157, "work probe")))
+    poll_for(backend, 2, lambda s: any(t.number == 99 for t in s.tools))
+    _request(backend, 99)
+    ok(backend.confirm_tool_change(99))
+    s = poll_for(backend, 5, lambda s: s.tool == 99 and s.tool_change_request is None)
+    assert s.offsets.tool_length_in == pytest.approx(2.5)
+    mdi_wait(backend, "G53 G0 Z-0.5")
+    poll_for(backend, 10, lambda s: s.at_rest)
+    g54_before = backend.poll().offsets.wcs[0]
+    try:
+        # contact present before the start: refused
+        halcmd("setp", "sim-work-surface.in1", "-0.4")
+        s = poll_for(backend, 1, lambda s: s.probes["I12"].active)
+        r = backend.probe_cycle("work", ProbeSettings())
+        assert r.status is CommandStatus.REJECTED and "already reads contact" in r.reason
+        # a part 0.7345 in below: measured where the comparator trips
+        halcmd("setp", "sim-work-surface.in1", "-1.2345")
+        poll_for(backend, 1, lambda s: not s.probes["I12"].active)
+        r = backend.probe_cycle("work", ProbeSettings())
+        ok(r)
+        assert "o<mill_probe_z> call" in [a for _t, c, a in backend.command_log
+                                          if c.request_id == r.request_id][0]
+        s = _probe_settle(backend)
+        res = s.probe_result
+        assert res is not None and res.request_id == r.request_id, res
+        assert res.ok, res
+        assert res.machine_in[2] == pytest.approx(-1.2345, abs=2e-4)   # slow pass
+        assert s.axes[2].machine_in == pytest.approx(res.machine_in[2] + 0.10, abs=2e-3)
+        assert s.offsets.wcs[0] == pytest.approx(g54_before)            # nothing written
+        # a miss: no part within the 1 in search
+        mdi_wait(backend, "G53 G0 Z-0.5")
+        poll_for(backend, 10, lambda s: s.at_rest)
+        halcmd("setp", "sim-work-surface.in1", "-100")
+        r = backend.probe_cycle("work", ProbeSettings())
+        ok(r)
+        s = _probe_settle(backend)
+        res = s.probe_result
+        assert res.request_id == r.request_id and not res.ok
+        assert "no contact" in res.error.lower(), res
+        assert s.axes[2].machine_in == pytest.approx(-1.5, abs=1e-3)
+        # modal state restored: an absolute move goes where it says
+        mdi_wait(backend, "G0 X1 Y1")
+        s = poll_for(backend, 10, lambda s: s.at_rest)
+        assert s.axes[0].work_in == pytest.approx(1.0, abs=1e-6)
+    finally:
+        halcmd("setp", "sim-work-surface.in1", "-100")
+        mdi_wait(backend, "G53 G0 Z0")
+        poll_for(backend, 10, lambda s: s.at_rest)
+        _request(backend, 1)
+        ok(backend.confirm_tool_change(1))
+        poll_for(backend, 5, lambda s: s.tool == 1)

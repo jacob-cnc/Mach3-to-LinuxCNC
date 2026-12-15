@@ -266,14 +266,10 @@ class ManualTab(QWidget):
             row.addWidget(caption(label))
             chip = Chip("", "idle")
             row.addWidget(chip, 1)
-            btn = big_button("Measure" if kind == "tool" else "Probe")
-            btn.setObjectName(f"probe_{kind}")
-            btn.clicked.connect(lambda _=False, k=kind: self._send(self.backend.probe_cycle(k)))
-            row.addWidget(btn)
             sec.body.addLayout(row)
-            self.probe_rows[sid] = (chip, btn)
-        note = caption("Optional for first cuts. Routines are placeholders until PR1-PR5 "
-                       "qualification. Manual touch-off stays available without either device.")
+            self.probe_rows[sid] = chip
+        note = caption("Optional. Probing cycles are on the Probing tab (SIM only until "
+                       "PR1-PR5). Manual touch-off stays available without either device.")
         note.setWordWrap(True)
         sec.body.addWidget(note)
         return sec
@@ -376,15 +372,14 @@ class ManualTab(QWidget):
         for chip, ax, letter in zip(self.homed_chips, s.axes, AXIS_LETTERS):
             chip.set(letter, "ok" if ax.homed else "warn")
         # Measuring devices.
-        for sid, (chip, btn) in self.probe_rows.items():
+        for sid, chip in self.probe_rows.items():
             pr = s.probes.get(sid)
             if pr is None or not pr.present:
                 chip.set("not installed", "idle")
             elif pr.active:
-                chip.set("triggered", "warn")
+                chip.set("contact", "warn")
             else:
-                chip.set("present, not qualified", "info")
-            btn.setEnabled(bool(pr and pr.present))
+                chip.set("ready, no contact", "info")
 
     def set_start_gate_text(self, text: str, level: str = "idle") -> None:
         color = {"error": COLORS["status_warning"], "ok": COLORS["status_ok"]}.get(

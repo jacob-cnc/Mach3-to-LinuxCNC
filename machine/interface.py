@@ -100,6 +100,15 @@ class ProbeInput:
 
 
 @dataclass(frozen=True)
+class ProbeResult:
+    """Outcome of the last probe cycle (machine/probing.py)."""
+    request_id: str
+    ok: bool                       # the slow pass touched
+    machine_in: tuple = ()         # LinuxCNC probed position, machine inches
+    error: str = ""
+
+
+@dataclass(frozen=True)
 class OverrideChannel:
     """Panel override: what the operator asked for and what is applied."""
     requested: Optional[float] = None   # fraction, None if no valid reading
@@ -230,6 +239,8 @@ class MachineSnapshot:
     hal_pins: tuple = ()                # HalPin; empty when there is no HAL (offline)
     statuses: dict = field(default_factory=dict)      # ID -> StatusInput
     probes: dict = field(default_factory=dict)        # "I12"/"I13" -> ProbeInput
+    probe_busy: bool = False                           # a probe cycle is running
+    probe_result: Optional[ProbeResult] = None         # the last finished cycle
     panel: PanelState = field(default_factory=PanelState)
     diagnostics: dict = field(default_factory=dict)   # ID -> Diagnostic
     pending_start_request: int = 0      # increments on each idle Start press
@@ -311,6 +322,8 @@ def manual_block_reason(s: MachineSnapshot) -> str:
         return "program active"
     if s.tool_change_request is not None:
         return f"tool change to T{s.tool_change_request} waiting for the operator"
+    if s.probe_busy:
+        return "probe cycle running"
     return ""
 
 
@@ -414,7 +427,14 @@ class MachineBackend(ABC):
     @abstractmethod
     def set_single_block(self, on: bool) -> CommandResult: ...
     @abstractmethod
-    def probe_cycle(self, kind: str) -> CommandResult: ...
+    def probe_cycle(self, kind: str, settings=None) -> CommandResult:
+        """Run a probing cycle (machine/probing.py). ``kind``: "work" is the
+        Z-surface cycle with the work probe; "tool" (setter) is not built."""
+
+    def probe_config(self):
+        """The optional measuring devices this controller has (ProbeConfig)."""
+        from machine.probing import ProbeConfig
+        return ProbeConfig()
 
     # -- tools and offsets ---------------------------------------------------
     @abstractmethod

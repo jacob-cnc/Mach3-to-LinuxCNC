@@ -8,10 +8,7 @@ from PyQt5.QtWidgets import QLabel, QVBoxLayout, QWidget
 
 from gui.colors import COLORS
 
-PLANNED = {
-    "Probing": ("Work probe routines (edge, corner, bore/boss, Z surface) and tool "
-                "height measurement. Reserved I12/I13; routines after PR1-PR5", "PR1-PR5"),
-}
+PLANNED: dict = {}     # every planned tab is built; kept for future stubs
 
 
 def placeholder(title: str) -> QWidget:

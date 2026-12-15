@@ -26,6 +26,10 @@ from machine.panel_decode import RESERVED_CODES, SELECTOR_THROWS, code_contacts
 DIAL_STEPS = 100        # one revolution of the on-screen dial = 100 counts
 
 
+# Offline: machine Z (gauge line) at which the work probe touches the part.
+SIM_PART_TOP_Z = -1.5
+
+
 class WheelDial(QWidget):
     """Wrapping dial: each step is one wheel count, like a detented MPG."""
 
@@ -175,3 +179,5 @@ class SimPanel(QWidget):
             b.disconnect() if on else b.reconnect()
         elif key in ("I12", "I13"):
             b.set_probe(key, ProbeInput(present=on))
+            if key == "I12" and b.sim_surface_z is None:
+                b.sim_surface_z = SIM_PART_TOP_Z     # a part for the probe to find

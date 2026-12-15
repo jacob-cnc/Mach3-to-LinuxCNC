@@ -1,0 +1,19 @@
+# SIM-only physical models of the optional measuring devices (register I12
+# work probe, I13 tool setter). On the machine the devices drive these
+# signals; here a comparator does: the device reads "contact" once the
+# spindle gauge line (joint 2 position, machine Z) is below the trip height.
+#
+# Tests and tools set the trip heights (machine Z, inches) with
+#   halcmd setp sim-work-surface.in1 <z>    (work probe touches the part)
+#   halcmd setp sim-tool-setter.in1 <z>     (tool touches the setter)
+# The default -100 is far below travel: no contact.
+loadrt comp names=sim-work-surface,sim-tool-setter
+addf sim-work-surface servo-thread
+addf sim-tool-setter servo-thread
+setp sim-work-surface.hyst 0.00001
+setp sim-tool-setter.hyst 0.00001
+setp sim-work-surface.in1 -100
+setp sim-tool-setter.in1 -100
+net z-pos-cmd => sim-work-surface.in0 sim-tool-setter.in0
+net probe-work <= sim-work-surface.out
+net probe-tool <= sim-tool-setter.out

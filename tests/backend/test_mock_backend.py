@@ -277,10 +277,10 @@ def test_missing_probes_do_not_block_manual_setup(mock, clock):
     assert mock.touch_off(0, 0.0).ok
     assert mock.mdi("G0 X1").ok
     r = mock.probe_cycle("work")
-    assert r.status is CommandStatus.REJECTED and "not installed" in r.reason
+    assert r.status is CommandStatus.REJECTED and "no work probe" in r.reason
     mock.set_probe("I13", ProbeInput(present=True))
     r = mock.probe_cycle("tool")
-    assert "not qualified" in r.reason
+    assert "not built" in r.reason
 
 
 def test_overrides_requested_vs_applied_and_invalid(mock, clock):

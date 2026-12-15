@@ -144,13 +144,13 @@ def test_length_entry_resolves_edit_before_unit_switch(win):
     assert entry.edit.text() == "38.100"
 
 
-def test_probe_buttons_disabled_when_absent(win, clock):
+def test_probe_status_follows_the_device(win, clock):
     step(win, clock, 0.05)
-    chip, btn = win.manual.probe_rows["I12"]
-    assert chip.text() == "not installed" and not btn.isEnabled()
+    chip = win.manual.probe_rows["I12"]
+    assert chip.text() == "not installed"
     win.sim_panel.chk["I12"].setChecked(True)
     step(win, clock, 0.05)
-    assert btn.isEnabled()
+    assert chip.text() == "ready, no contact"
 
 
 def test_disconnect_shows_lock(win, clock):

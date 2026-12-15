@@ -87,6 +87,10 @@ def ini_profile(ini_path: str) -> Optional[str]:
     return read_ini(ini_path).profile
 
 
+PROBE_START_TIMEOUT_S = 3.0
+PROBE_MESSAGE_GRACE_S = 0.5
+
+
 class LiveBackend(MachineBackend):
     def __init__(self, mode: OperatingMode, linuxcnc_module=None, hal_module=None,
                  clock=time.monotonic) -> None:
@@ -108,6 +112,9 @@ class LiveBackend(MachineBackend):
         self._connect_error = ""
         self._manual_hold_until = -1e9
         self._ini = IniFiles()
+        self._probe_cfg = None              # machine.probing.ProbeConfig from the INI
+        self._probe_run: Optional[dict] = None
+        self._probe_result = None
         self._file_cache: dict = {}         # path -> (mtime, parsed)
         self._snap = MachineSnapshot(mode=mode, fault_reason="not connected")
         self._connect()
@@ -126,6 +133,8 @@ class LiveBackend(MachineBackend):
                                        f"{self.mode.value!r}: refusing to attach")
                 return
             self._ini = read_ini(getattr(stat, "ini_filename", "") or "")
+            from machine.probing import read_probe_config  # noqa: PLC0415
+            self._probe_cfg = read_probe_config(getattr(stat, "ini_filename", "") or "")
             self._stat, self._cmd = stat, self._lc.command()
             self._err = self._lc.error_channel()
             self._comp = self._make_component()
@@ -360,7 +369,9 @@ class LiveBackend(MachineBackend):
             tool=st.tool_in_spindle, statuses=statuses,
             single_block=single,
             panel=panel,
-            probes={sid: ProbeInput(present=False) for sid in ("I12", "I13")},
+            probes=self._probe_inputs(),
+            probe_busy=self._probe_track(now, msgs),
+            probe_result=self._probe_result,
             pending_start_request=self._start_request, messages=tuple(msgs),
             tools=self._tools(st), offsets=offsets, hal_pins=self._hal_pins(), active_wcs=WCS_NAMES[offsets.active_index],
         )
@@ -514,6 +525,11 @@ class LiveBackend(MachineBackend):
     def abort(self) -> CommandResult:
         def act():
             self._cmd.abort()
+            if self._probe_run is not None:     # a cut-short cycle measured nothing
+                from machine.interface import ProbeResult  # noqa: PLC0415
+                self._probe_result = ProbeResult(self._probe_run["id"], False, (),
+                                                 "Probe cycle aborted")
+                self._probe_run = None
         return self._run("abort", "", "" if self._connected else "not connected", act)
 
     def set_single_block(self, on: bool) -> CommandResult:
@@ -596,9 +612,68 @@ class LiveBackend(MachineBackend):
     def clear_g92(self) -> CommandResult:
         return self._mdi_as("clear_g92", "G92.1", manual_block_reason(self._snap))
 
-    def probe_cycle(self, kind: str) -> CommandResult:
-        return self._finish("probe_cycle", kind, *_rejected(
-            "probing not qualified (PROJECT_PLAN PR1-PR5)"))
+    # -- probing (machine/probing.py) -----------------------------------------
+    def probe_config(self):
+        from machine.probing import ProbeConfig  # noqa: PLC0415
+        return self._probe_cfg or ProbeConfig()
+
+    def _probe_inputs(self) -> dict:
+        cfg = self.probe_config()
+        out = {}
+        for sid, pin, present in (("I12", "probe-work", cfg.work_probe),
+                                  ("I13", "probe-tool", cfg.tool_setter)):
+            out[sid] = ProbeInput(present=present and pin in self._bound,
+                                  active=bool(self._get(pin, False)) if present else False)
+        return out
+
+    def probe_cycle(self, kind: str, settings=None) -> CommandResult:
+        from machine.probing import ProbeSettings, call_line, probe_block_reason  # noqa: PLC0415
+        settings = settings or ProbeSettings()
+        z_limits = self._ini.limits[2] if len(self._ini.limits) > 2 else None
+        block = manual_block_reason(self._snap) or probe_block_reason(
+            self._snap, self.mode, self.probe_config(), settings, z_limits, kind)
+        line = call_line(settings, self._snap.program_units)
+
+        def act():
+            self._mode(self._lc.MODE_MDI)
+            self._hold_mode()
+            self._cmd.mdi(line)
+            self._probe_run = {"t0": self._clock(), "started": False, "id": ""}
+            self._probe_result = None
+        r = self._run("probe_cycle", line, block, act)
+        if r.ok:
+            self._probe_run["id"] = r.request_id
+        return r
+
+    def _probe_track(self, now: float, msgs: list) -> bool:
+        """Follow the running cycle; when the interpreter is idle again, read
+        LinuxCNC's own probe result. Returns whether a cycle is running."""
+        run = self._probe_run
+        if run is None:
+            return False
+        lc, st = self._lc, self._stat
+        run.setdefault("errors", []).extend(
+            m for m in msgs if "probe" in m.lower() or "abort" in m.lower())
+        busy = st.interp_state != lc.INTERP_IDLE or st.queue > 0 or not st.inpos
+        if busy:
+            run["started"] = True
+            run["idle_at"] = None
+            return True
+        if not run["started"] and now - run["t0"] < PROBE_START_TIMEOUT_S:
+            return True                       # not picked up yet
+        tripped = bool(getattr(st, "probe_tripped", False)) and run["started"]
+        if not tripped and not run["errors"]:
+            # The operator message can arrive a poll after the interpreter idles.
+            run["idle_at"] = run.get("idle_at") or now
+            if now - run["idle_at"] < PROBE_MESSAGE_GRACE_S:
+                return True
+        from machine.interface import ProbeResult  # noqa: PLC0415
+        pos = tuple(st.probed_position[:3]) if tripped else ()
+        error = "" if tripped else (run["errors"][-1] if run["errors"] else
+                                    "probe cycle ended without a contact")
+        self._probe_result = ProbeResult(run["id"], tripped, pos, error)
+        self._probe_run = None
+        return False
 
 
 def _rejected(reason: str):
