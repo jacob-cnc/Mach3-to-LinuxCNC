@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P10 inventory rehearsal and retest matrix
+
+- **Changes** - [Inventory and change control](../docs/release-inventory.md) records the two source trees separately. Added a read-only Git object inventory and optional ZIP comparison. Output never asserts physical release.
+- **Verified** - Main 1ddfcc3 (404 files) and GUI a536b67 (390 files) matched separate archives. Three runs including freshly recreated archives yielded the same inventory digest. All 25 main tests passed including six archive tests.
+- **Open questions** - No integrated release, installed firmware, approved parameter export, private restore or machine sign-off. GUI review branches remain separate.
+- **Next step** - Rehearse clean offline recovery and document operational escalation and rollback boundaries.
+
 ### 2026-12-15 - P8.1 Manual and combined offline review
 
 - **Changes** - Claude, please review [0663317](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/0663317) on a536b67. FAULTED with an empty reason returned no motion block. [Manual matrix](../docs/manual-states.md) separates proposed permissions from actual widget behavior.

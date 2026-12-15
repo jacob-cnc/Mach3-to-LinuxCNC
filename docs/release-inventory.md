@@ -1,0 +1,44 @@
+# Engineering inventory and change control
+
+**Review only.** P9, an integrated release revision, approved parameters, installed firmware evidence, a clean restore regression and owner sign-off are outstanding. Neither archive is an installation package. Keep the two trees separate. The GUI branch contains an older copy of the hardware documents.
+
+## Reproduce the inventory
+
+From the repository root, with both commits available, use a fresh empty output directory outside the checkout. The example uses PowerShell. Substitute the intended full commit IDs for a new review. The generator reads committed Git objects only. Uncommitted changes, local runtime data and unmerged review branches are excluded.
+
+~~~powershell
+$main = '1ddfcc3394aee7790336186cfc62a543b7fc64bd'
+$gui = 'a536b671d3877aaae9a8ad2e5695d79b07eacfc8'
+$out = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))
+git -c core.autocrlf=false archive -o "$out/main.zip" $main
+git -c core.autocrlf=false archive -o "$out/gui.zip" $gui
+python -B tools/release_inventory.py $main $gui --archives "$out/main.zip" "$out/gui.zip" --output "$out/inventory.json"
+Get-FileHash "$out/inventory.json"
+~~~
+
+Two runs against these commits returned the same inventory SHA-256, `6b73524df6d9c5a16842826a1c25879682c86292adcdf56352cbb58b9146f3b3`. Main contained 404 files and GUI 390. The verifier compared names, sizes and SHA-256 of uncompressed file bytes. Git modes are recorded. Extraction permissions, empty directories, executable behavior and dependency availability are outside this check. Omitting both archives leaves archive_bytes_verified false. Output must be a new file. On any error, discard incomplete output and repeat in a new directory.
+
+## Evidence index
+
+| Item | Evidence to retain | Acceptance boundary |
+| --- | --- | --- |
+| Electrical | [QElectroTech](hardware/schematics/qet/3040.qet), [legend](hardware/schematics/legend.md), [paths](hardware/schematics/paths.csv), [register](hardware/io-register.md) | Reconcile actual revisions, terminal numbering and point checks at P5 |
+| Firmware | [Candidate routing](hardware/firmware.md) and [reference checksums](../reference/mesa/SHA256SUMS) | Record observed installed identity and pin report independently |
+| Software | Both commit IDs and file inventories, [runtime constraints](../runtime/README.md), [GUI handoff](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/a536b67/agent-sync/claude-gui.md) | Identify integrated commit, target package versions and actual load list before approval |
+| Parameters | [Survey](hardware/survey.md) and approved parameter export held privately | SIM configuration and tool table are fixtures only. Record reviewer and approved export digest |
+| Tests and limitations | [Status](../STATUS.md), [handoff](../agent-sync/HANDOFF.md), [commissioning checklist](../commissioning/README.md) | Link each run to exact commits, mode, date, environment, results, exceptions and reviewer. Never credit an overlay run to an unmodified branch |
+
+## P10.3 change ownership and retest
+
+Proposed roles pending owner confirmation. Jacob controls machine release and rollback. The change author records affected IDs, old and new digests, rationale and evidence. A reviewer checks the diff and verifies the affected gates before sign-off. For changes spanning categories, combine rows.
+
+| Change | Responsible reviewer | Minimum evidence to renew |
+| --- | --- | --- |
+| Firmware or pin allocation | Controls reviewer | P2 pin ownership and resource review, P4 signal audit, P5 physical point record, P6 affected axis checks |
+| Electrical, panel or supply | Qualified electrical reviewer | P3 drawing, legend and load review, P5 point and inhibit records, affected P6/P7 checks |
+| Motion, units, homing or limits | Motion reviewer | P4 unit and travel fixtures, P6 axis records, P8 display checks and P9 reference comparison |
+| Launcher, UI or backend | Software reviewer | P4 mode isolation, fault, reconnect, command lockouts and SIM regressions, P8 operator workflow |
+| Tooling, offsets or CAM post | Setup reviewer | P4 revision and subset checks, P8 tool persistence and cancellation, P9 exact program digest and measurement comparison |
+| Runtime or packaging | Maintainer | Isolated restore, dependency report, executable permissions, offline suite, SIM startup and shutdown |
+
+For each proposed release, retrieve both copies independently into isolated locations. Verify against trusted commit IDs, run the documented offline and SIM suites from clean environments and compare results to the recorded baseline. Keep private backups separate. Escalate mismatches to the owner and retain the last accepted revision. A matching inventory alone cannot release a machine.
