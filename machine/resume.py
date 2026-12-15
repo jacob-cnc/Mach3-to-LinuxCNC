@@ -85,9 +85,11 @@ def _fmt(v: float) -> str:
     return f"{v:.4f}".rstrip("0").rstrip(".") if v != int(v) else f"{int(v)}"
 
 
-def _scan(lines: list[str], upto: int) -> Modal:
+def _scan(lines: list[str], upto: int, checkpoint=None) -> Modal:
     m = Modal()
     for n, raw in enumerate(lines[:upto - 1], 1):
+        if checkpoint and n % 128 == 0:
+            checkpoint()
         code = strip_comment(raw).upper()
         if not code:
             continue
@@ -180,7 +182,7 @@ def _scan(lines: list[str], upto: int) -> Modal:
 
 
 def plan_resume(text: str, line: int, tools: dict, current_tool: int = 0,
-                tlo_active: bool = False) -> ResumePlan:
+                tlo_active: bool = False, *, checkpoint=None) -> ResumePlan:
     """Plan a resume at 1-based ``line``. ``tools`` maps tool number -> entry.
 
     ``tlo_active`` is whether tool length compensation is on in the
@@ -192,10 +194,10 @@ def plan_resume(text: str, line: int, tools: dict, current_tool: int = 0,
         raise ResumeError(f"line must be 2-{len(lines)}")
     if not strip_comment(lines[line - 1]).strip():
         raise ResumeError(f"line {line} has no G-code: pick a line with a block")
-    why = forward_problem(text)
+    why = forward_problem(text, checkpoint=checkpoint)
     if why:
         raise ResumeError(why)
-    m = _scan(lines, line)
+    m = _scan(lines, line, checkpoint)
     if m.distance != "G90":
         raise ResumeError("incremental distance mode (G91) is active at that line")
     if m.comp != "G40":

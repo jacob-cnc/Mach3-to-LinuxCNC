@@ -17,12 +17,15 @@ right, controls underneath. Mill differences, by design:
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import os
+from threading import Event
+from time import sleep
 from pathlib import Path
 from typing import Callable, Optional
 
-from PyQt5.QtCore import pyqtSignal
+from PyQt5.QtCore import QTimer, pyqtSignal
 from PyQt5.QtGui import QColor, QTextCursor
 from PyQt5.QtWidgets import (
     QDialog, QDialogButtonBox, QGridLayout, QHBoxLayout, QLabel, QPlainTextEdit,
@@ -44,6 +47,18 @@ from gui.start_gate import EditorStatus
 # Above this many lines the listing is shown but no preview is built (the
 # rough reader runs in the GUI thread).
 PREVIEW_MAX_LINES = 50_000
+RESUME_WORKER_BYTES = 8192
+_resume_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="resume-review")
+
+
+def _plan_source(text, line, tools, current_tool, tlo_active, enforced, checkpoint=None):
+    """Pure review of captured inputs. No Qt objects or controller calls."""
+    if enforced:
+        source = scan(text, set(tools), checkpoint=checkpoint)
+        if not source.ok:
+            raise ResumeError("original program: " + source.summary())
+    return plan_resume(text, line, tools, current_tool=current_tool, tlo_active=tlo_active,
+                       checkpoint=checkpoint)
 
 STATE_CHIPS = {
     ProgramState.IDLE: ("Idle", "idle"),
@@ -301,6 +316,48 @@ class RunTab(QWidget):
             return None
         return data
 
+    def _wait_for_plan(self, inputs):
+        progress = QDialog(self)
+        progress.setWindowTitle("Run from line")
+        layout = QVBoxLayout(progress)
+        layout.addWidget(QLabel("Checking the original program and preparing the resume plan…"))
+        buttons = QDialogButtonBox(QDialogButtonBox.Cancel)
+        buttons.rejected.connect(progress.reject)
+        layout.addWidget(buttons)
+        timer = QTimer(progress)
+        stopped = Event()
+        future = None
+
+        def checkpoint():
+            # Yield the GIL to Qt and stop cancelled work between batches.
+            sleep(.0005)
+            if stopped.is_set():
+                raise ResumeError("review cancelled")
+
+        def check():
+            nonlocal future
+            if self._confirm_key is False:
+                progress.reject()
+            elif future is None:
+                future = _resume_pool.submit(_plan_source, *inputs, checkpoint)
+            elif future.done():
+                progress.accept()
+
+        timer.timeout.connect(check)
+        timer.start(25)
+        try:
+            if progress.exec_() != QDialog.Accepted or future is None or not future.done():
+                if self._confirm_key is False:
+                    raise ResumeError("program or setup changed during review")
+                raise ResumeError("review cancelled")
+            return future.result()
+        finally:
+            timer.stop()
+            stopped.set()
+            if future is not None:
+                future.cancel()
+            progress.deleteLater()
+
     def request_resume(self) -> Optional[ResumePlan]:
         if self._confirm_key is not None:
             return None
@@ -311,26 +368,25 @@ class RunTab(QWidget):
                               "loaded snapshot. Reload the reviewed program.", "error")
             return None
         key = self.gate.identity(s)
-        try:
-            tools = {t.number: t for t in s.tools}
-            if self.gate.enforced:
-                # The generated file omits the prefix. Check the original
-                # without granting it generated-preamble exceptions.
-                source = scan(self._source_text, set(tools))
-                if not source.ok:
-                    raise ResumeError("original program: " + source.summary())
-            plan = plan_resume(self._source_text, self.spin_line.value(),
-                               tools, current_tool=s.tool,
-                               tlo_active=abs(s.offsets.tool_length_in) > 1e-12)
-        except ResumeError as e:
-            self.chip_resume.set(f"Cannot resume: {e}", "error")
-            self.message.emit(f"Run from line refused: {e}", "error")
-            return None
-        # A modal dialog still processes controller updates.
+        line = self.spin_line.value()
+        inputs = (self._source_text, line, {t.number: t for t in s.tools}, s.tool,
+                  abs(s.offsets.tool_length_in) > 1e-12, self.gate.enforced)
+        # Both dialogs process controller updates. Keep Start blocked throughout.
         self._confirm_key = key
         try:
+            try:
+                plan = (self._wait_for_plan(inputs) if len(data) >= RESUME_WORKER_BYTES
+                        else _plan_source(*inputs))
+                if (self._confirm_key != key or self.spin_line.value() != line
+                        or self._resume_bytes() != data or self.gate.identity(self._snap) != key):
+                    raise ResumeError("program or setup changed during review")
+            except Exception as exc:
+                why = str(exc) if isinstance(exc, ResumeError) else "program review failed"
+                self.chip_resume.set(f"Cannot resume: {why}", "error")
+                self.message.emit(f"Run from line refused: {why}", "error")
+                return None
             accepted = self.confirm(plan)
-            unchanged = self._confirm_key == key
+            unchanged = self._confirm_key == key and self.spin_line.value() == line
         finally:
             self._confirm_key = None
         if not accepted:
