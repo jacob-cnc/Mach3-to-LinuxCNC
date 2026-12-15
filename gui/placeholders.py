@@ -11,7 +11,6 @@ from gui.colors import COLORS
 PLANNED = {
     "Probing": ("Work probe routines (edge, corner, bore/boss, Z surface) and tool "
                 "height measurement. Reserved I12/I13; routines after PR1-PR5", "PR1-PR5"),
-    "Help": ("Operator help and G-code reference (mill subset)", "P10"),
 }
 
 

@@ -25,6 +25,7 @@ from PyQt5.QtWidgets import (
 
 from gui.fonts import load_bundled_fonts
 from gui.run.run_tab import RunTab
+from gui.help.help_tab import HelpTab
 from gui.components.tool_change_banner import ToolChangeBanner
 from gui.tools.tools_tab import ToolsTab
 from gui.offsets.offsets_tab import OffsetsTab
@@ -88,9 +89,10 @@ class MainWindow(QMainWindow):
         self.run = RunTab(backend, self.units)
         self.tools = ToolsTab(backend, self.units)
         self.offsets = OffsetsTab(backend, self.units)
+        self.help = HelpTab()
         self.diagnostics = DiagnosticsTab()
         pages = {"Manual": self.manual, "Run": self.run, "Edit": self.edit,
-                 "Tools": self.tools, "Offsets": self.offsets, "Diagnostics": self.diagnostics}
+                 "Tools": self.tools, "Offsets": self.offsets, "Help": self.help, "Diagnostics": self.diagnostics}
         for title in TAB_ORDER:
             self.tabs.addTab(pages.get(title) or placeholder(title), title)
         lay.addWidget(self.tabs, 1)

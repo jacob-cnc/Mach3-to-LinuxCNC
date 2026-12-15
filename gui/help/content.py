@@ -1,0 +1,143 @@
+"""Operator help topics for the mill GUI (HTML for QTextBrowser).
+
+Describes what THIS software does. Hardware facts (wiring, drive settings,
+limits) belong to Codex's documents and are not restated here; values the
+GUI shows as placeholders are called placeholders.
+"""
+
+from __future__ import annotations
+
+TOPICS: list[tuple[str, str, str]] = [
+    # (category, title, html)
+    ("Getting started", "Modes and the banner", """
+<h2>Modes and the banner</h2>
+<p>The GUI always starts in one explicit mode, shown in the coloured banner at the top.
+There is no automatic fallback between modes.</p>
+<table border="1" cellpadding="6" cellspacing="0">
+<tr><th>Banner</th><th>Mode</th><th>What moves</th></tr>
+<tr><td>OFFLINE MOCK (purple)</td><td>offline</td><td>Nothing. A simulated machine and
+simulated panel inside the GUI.</td></tr>
+<tr><td>LINUXCNC SIMULATION (blue)</td><td>sim</td><td>Nothing physical. LinuxCNC runs the
+<code>config/sim</code> profile with motion looped back in software.</td></tr>
+<tr><td>LIVE (red)</td><td>live</td><td>The machine. Not released until the
+commissioning gates are closed.</td></tr>
+</table>
+<p>SIM and LIVE attach only to a LinuxCNC whose INI declares the same profile
+(<code>[MILL_GUI] PROFILE</code>). A failed attach leaves the window open with every
+command locked and the reason in the status line.</p>
+"""),
+    ("Getting started", "Cold start", """
+<h2>Cold start</h2>
+<ol>
+<li>Release the physical E-stop. The ribbon's E-STOP state must clear.</li>
+<li>Press <b>Reset</b>, then <b>Machine On</b>.</li>
+<li>Press <b>Home All</b> on the Manual tab. The homing order comes from the machine's INI
+(the SIM profile homes Z first, then X and Y).</li>
+<li>Check the DRO in Machine view, then switch back to Work view.</li>
+</ol>
+<p>Jogging, MDI and programs are refused until every axis is homed. The refusal reason
+appears in the status line in the tab row.</p>
+"""),
+    ("Panel", "Handwheels and the knob", """
+<h2>Handwheels and the knob</h2>
+<p>Each axis has its own handwheel (P00 X, P01 Y, P02 Z). The shared knob (P06) selects
+the scale. The Manual tab shows the travel per count for the current knob position and
+jog mode.</p>
+<ul>
+<li><b>Incremental</b>: each count moves a fixed distance.</li>
+<li><b>Velocity</b>: turning speed sets jog speed.</li>
+<li>A change between Incremental and Velocity waits until all axes are at rest.</li>
+<li>The wheels work only when the machine is on, homed, in manual mode, with no program
+active, no tool change waiting and a valid knob position. Counts turned while the wheels
+are locked are discarded, never replayed.</li>
+</ul>
+<p>Knob scales are placeholders until the panel is qualified.</p>
+"""),
+    ("Panel", "Overrides", """
+<h2>Overrides</h2>
+<p>Feed (P03) and spindle (P04) overrides are potentiometers with 100 % at the centre
+detent. The Manual tab shows the requested and the applied value. Rapid select (P05) is a
+four-position switch. Between positions the last valid value is held.</p>
+<p>Ranges are placeholders until the ergonomic and spindle tests.</p>
+"""),
+    ("Panel", "Cycle Start and Pause", """
+<h2>Cycle Start and Pause</h2>
+<p>Start (I10) and Pause (I11) are the panel buttons. They count only after a clean
+release, so a button held during power-up does nothing.</p>
+<table border="1" cellpadding="6" cellspacing="0">
+<tr><th>State</th><th>Start</th><th>Pause</th></tr>
+<tr><td>Idle</td><td>Asks the GUI to validate the loaded program, then runs it from line
+one</td><td>Nothing</td></tr>
+<tr><td>Running</td><td>Nothing</td><td>Feed hold</td></tr>
+<tr><td>Paused</td><td>Resumes</td><td>Nothing (never toggles)</td></tr>
+<tr><td>Single block, paused</td><td>Runs the next line</td><td>Nothing</td></tr>
+</table>
+<p>There is no on-screen Start. Abort and Single Block are on the Manual and Run tabs.</p>
+"""),
+    ("Setup", "Work zero and offsets", """
+<h2>Work zero and offsets</h2>
+<p><b>Touch-off</b> (Manual tab) sets the active work system so that the current tool
+position reads the value you enter (G10 L20). Use it with the tool that will cut.</p>
+<p>The <b>Offsets</b> tab shows G54 to G59.3, G92 and the active tool length. Values
+there are the machine position of each work zero (G10 L2). <b>Make active</b> selects a
+system. A G92 shift adds to every system: the tab warns while one is active and
+<b>Clear G92</b> removes it.</p>
+<p>In SIM and LIVE the active system is read live from LinuxCNC. The others come from the
+parameter file and each row says which source it shows.</p>
+"""),
+    ("Setup", "Tools and tool changes", """
+<h2>Tools and tool changes</h2>
+<p>The <b>Tools</b> tab shows the controller's tool table: number, diameter, length
+offset and comment. Edits are refused while a program is active.</p>
+<p><b>Change to this tool</b> issues <code>M6 T&lt;n&gt; G43</code>. LinuxCNC stops the
+spindle (unless the INI sets TOOL_CHANGE_WITH_SPINDLE_ON) and waits. An orange banner names the tool. Fit the tool, then press
+<b>Tool is in: continue</b>. Confirm is refused while the spindle is commanded on.
+<b>Cancel (abort)</b> abandons the change. While a change waits, jogging and MDI are
+refused.</p>
+<p>A program's own M6 raises the same banner. If you edit the length of the tool that is
+already in the spindle, the new length applies at the next tool change or G43. The Tools
+tab warns until then.</p>
+"""),
+    ("Running", "Running a program", """
+<h2>Running a program</h2>
+<ol>
+<li>Open the file on the <b>Edit</b> tab and <b>Preview</b> it. The preview is a rough
+guide, not the LinuxCNC interpreter.</li>
+<li><b>Save</b>, then <b>Load to controller</b>.</li>
+<li>Press Start on the panel. The GUI checks the run first (see Troubleshooting).</li>
+<li>Follow the run on the <b>Run</b> tab: the listing tracks the executing line and the
+preview shows the tool.</li>
+</ol>
+<p>The Run tab always shows the file the controller has loaded, not the editor text.
+Editing after loading blocks the next Start until you save and load again.</p>
+"""),
+    ("Running", "Units", """
+<h2>Units</h2>
+<p>The machine is inch-native. The IN and MM buttons change only how numbers are shown and
+entered, using exactly 25.4 mm per inch. They never send a command and never change the
+interpreter's G20/G21, which the ribbon shows separately.</p>
+<p>MDI text is sent literally, so it follows the interpreter's G20/G21. Programs must
+declare G20 or G21 before their first move, or Start is refused.</p>
+"""),
+    ("Help", "Troubleshooting", """
+<h2>Troubleshooting</h2>
+<table border="1" cellpadding="6" cellspacing="0">
+<tr><th>Message</th><th>Meaning</th></tr>
+<tr><td>not connected / machine data stale</td><td>No fresh status from the controller.
+Every command is locked until it returns.</td></tr>
+<tr><td>I09 stale / I09 missing / I14 ...</td><td>A mandatory status input (E-stop chain,
+VFD fault) is not reported valid and healthy. Motion is refused.</td></tr>
+<tr><td>machine not homed</td><td>Home All first.</td></tr>
+<tr><td>program active</td><td>Not allowed while a program runs, is paused or waits in
+single block.</td></tr>
+<tr><td>tool change to Tn waiting for the operator</td><td>Answer the orange banner.</td></tr>
+<tr><td>Start refused: no program loaded</td><td>Load a file from the Edit tab.</td></tr>
+<tr><td>Start refused: unsaved or unloaded edits</td><td>Save, then Load to controller.</td></tr>
+<tr><td>Start refused: program does not declare G20/G21</td><td>Add G20 or G21 before the
+first move.</td></tr>
+<tr><td>spindle is commanded on</td><td>Stop the spindle before confirming a tool
+change.</td></tr>
+</table>
+<p>The Diagnostics tab lists every command with its result and reason.</p>
+"""),
+]

@@ -75,6 +75,8 @@ def main():
     shot(win, "tools.png", "Tools")
     win.offsets.table.selectRow(1)
     shot(win, "offsets.png", "Offsets")
+    win.help.search.setText("tool change")
+    shot(win, "help.png", "Help")
     win.sim_panel.chk["I14"].setChecked(True)
     b.panel_turn(0, 30)
     settle(win, 0.3)
