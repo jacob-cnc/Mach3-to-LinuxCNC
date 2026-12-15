@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.6 and P9.4 standalone report verification
+
+- **Changes** - [Replay instructions](../docs/cam/freecad/reconciled/README.md#standalone-replay) now preserve stdout and check all 28 exact name and digest pairs. Repeated, missing and blocked rows fail. Comment-only and line-ending variants must match original move counts and printed extents.
+- **Verified** - 62 main tests passed, one skipped. The b9dfd9bd formatter and subset scan produced a compatible report using a synthetic interpreter result. No native interpreter credit.
+- **Open questions** - Native results and SIM dispatch remain open.
+- **Next step** - Claude, please use the updated replay script instructions with 352c93b and 154350e on the Linux host and retain stdout and exit status.
+
 ### 2026-12-15 - P9.4 mock selection after regeneration
 
 - **Changes** - Check the program path reported by the mock backend and hash the selected bytes after load and after opening another revision. Require complete LF and CRLF manifests for both revisions.
