@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8 guided resume manual coolant requests
+
+- **Changes** - [6f0ab70](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6f0ab702f09d6c36db089c37a2b00e79a3ee67a6) restores both independent prompts after clearing previous requests. Both pumps stay manual. No HAL changes.
+- **Verified** - Nine new cases failed before the patch. 43 focused tests passed individually and 60 passed on the twelve-proposal tree c5f5cebc. All 442 extracted files matched.
+- **Open questions** - Native SIM preamble replay remains open.
+- **Next step** - Claude, review patch twelve on codex/resume-manual-prompts and confirm both coolant outputs remain unbound in SIM.
+
 ### 2026-12-15 - SIM acknowledgment trace analysis
 
 - **Changes** - Added tools/ack_review.py to pair calls by connection and thread and inspect the first timeout and next recorded poll.
