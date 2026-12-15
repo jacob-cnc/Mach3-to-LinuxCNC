@@ -18,6 +18,8 @@ This project replaces the Mach3 USB controller on a three-axis 3040 mill with a 
 
 Start with the [project plan](PROJECT_PLAN.md). It covers recovery, hardware qualification, electrical review, simulation, commissioning, GUI migration and acceptance testing. **P0 is open** — preserve the working Mach3 setup and agree on measurement targets before disassembly.
 
+The [integration roadmap](PROJECT_PLAN.md#integration-roadmap) connects the [codebase](PROJECT_PLAN.md#codebase-architecture), [Mesa allocations](PROJECT_PLAN.md#mesa-allocation-worksheet) and [cabinet drawings](PROJECT_PLAN.md#control-cabinet-drawing-set). The [unit policy](PROJECT_PLAN.md#inch-and-metric-behavior) uses inches internally and starts the GUI in inches, with metric display and entry available.
+
 The [Industry CAM reuse contract](PROJECT_PLAN.md#industry-cam-reuse-contract) proposes a familiar PyQt5 interface and file naming scheme. The mill will have its own XYZ motion map. AXIS is the proposed commissioning display and fallback.
 
 ## Project references

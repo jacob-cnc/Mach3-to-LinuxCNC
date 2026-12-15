@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-14 - Integration roadmap and inch-first controls
+
+- **Changes** - Expanded [P0–P10](../PROJECT_PLAN.md#execution-rules) with software boundaries, Mesa reservations, cabinet sheets E00–E07 and full operator workflow tests.
+- **Decision** - Default the GUI to inches and support metric display and entry. Use inch-native backends and profiles. Keep program units independent of display mode.
+- **Verified** - The older mill prototype already has gui/unit_state.py, an inch-based simulator, machine/ backends and Manual tab tests. Review these selectively. Its older Mesa assumptions remain superseded.
+- **Next step** - Begin P0 inventory and identify a reference job. In parallel, review the prototype and define the [unit tests](../PROJECT_PLAN.md#inch-and-metric-behavior). No pin map, drawing or implementation has been released.
+
 ### 2026-12-14 - Hardware audit reconciliation - after 9d14933
 
 - **Changes** - [Reconciled the audit](../PROJECT_PLAN.md#hardware-audit-reconciliation) from Claude's separate branch. The purchased Mesa pair supersedes the November 7I96S/7I85S decision.
