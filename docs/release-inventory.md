@@ -24,6 +24,12 @@ Repeat the inventory commands with main d55febb124279b07631e4b043a26de2a04849838
 
 Using the existing isolated Windows mock environment, main passed 43 tests with one platform skip. The restored pair passed static SIM checks, four diagnostics, three display, one interruption, five arc and three editor tests. The restored GUI passed 505 tests in 436.71 seconds across tests/logic, tests/backend and tests/gui with extended temporary paths. These results cover a source restore using an existing interpreter. Target installation and owner approval remain outstanding.
 
+## Nineteen-proposal source restore
+
+The Windows trial used main `472d3874253ad4459f4ff123c23c33bb5faf8d3a` and [GUI 356d90f](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/356d90fd9300982fd9fb2af0a6c19f6b3c39e845). The inventory digest was `4fdfd74390cc54c4c0e68f32967a5b65a5bcb51c5602b18b31b80ef0edce15cc`. Run [the recovery procedure](offline-recovery.md#maintainer-rehearsal) from a trusted main checkout containing restore_sources.py. This helper was developed after the archived main revision.
+
+Both the initial extraction and an independent restore using the helper matched 446 main and 421 GUI files. A fresh CPython 3.11.9 environment installed the restored Windows lock from a local wheel cache with hashes required and no index. Dependency checks passed. The restored main suite passed 52 tests with one POSIX skip. Both tool restart cases, three display, three editor, one mock shift, four diagnostics and five arc tests passed. Static SIM comparison covered 19 modules, 191 net pins and 25 GUI declarations. All 867 source files still matched afterward. This Windows trial leaves POSIX permission recovery and native startup open.
+
 ## Evidence index
 
 | Item | Evidence to retain | Acceptance boundary |

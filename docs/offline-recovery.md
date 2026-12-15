@@ -27,10 +27,9 @@ py -3.11 -m pip download --only-binary=:all: --require-hashes -r $lock -d "$src/
 With the cache prepared, the following steps need no package index. Use trusted archives only. Keep test output and the environment outside the two source directories. Confirm the file check before running code from either tree.
 
 ~~~powershell
-$dst = (New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewGuid().ToString()))).FullName
-py -3.11 -m zipfile -e "$src/main.zip" "$dst/main"
-py -3.11 -m zipfile -e "$src/gui.zip" "$dst/gui"
-py -3.11 -B tools/check_restore.py "$src/inventory.json" "$dst/main" "$dst/gui"
+$dst = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+$digest = Read-Host 'Independently retained inventory SHA-256'
+py -3.11 -B tools/restore_sources.py "$src/inventory.json" "$src/main.zip" "$src/gui.zip" $dst --sha256 $digest
 if ($LASTEXITCODE) { throw 'Restore verification failed' }
 py -3.11 -m venv "$dst/env"
 if ($LASTEXITCODE) { throw 'Environment creation failed' }
@@ -41,7 +40,7 @@ if ($LASTEXITCODE) { throw 'Package installation failed' }
 if ($LASTEXITCODE) { throw 'Package check failed' }
 ~~~
 
-The restore check rejects links, unexpected files, missing files and byte changes. It compares executable flags on POSIX. Windows ZIP extraction does not establish Linux permissions. Run it before pytest creates caches. For a controller recovery, verify the target independently against the approved deployment record, including ownership and modes.
+The restore tool checks the inventory digest and both ZIPs before creating a fresh destination. It copies only inventory files, applies Git file modes on POSIX and verifies both restored trees. On error preserve any partial evidence and retry with a new destination. Windows results cannot establish Linux permissions. For a controller recovery, verify the target independently against the approved deployment record, including ownership and modes.
 
 ~~~powershell
 $env:QT_QPA_PLATFORM = 'offscreen'
@@ -61,11 +60,13 @@ if ($LASTEXITCODE) { throw 'Diagnostics failed' }
 if ($LASTEXITCODE) { throw 'Static profile check failed' }
 Push-Location "$dst/gui"
 try {
-    & $python -B -m pytest tests/logic tests/backend tests/gui -q
+    & $python -B -m pytest tests/logic tests/backend tests/gui -q -p no:cacheprovider
     if ($LASTEXITCODE) { throw 'GUI tests failed' }
 } finally {
     Pop-Location
 }
+& $python -B tools/check_restore.py "$src/inventory.json" "$dst/main" "$dst/gui"
+if ($LASTEXITCODE) { throw 'Source files changed during rehearsal' }
 ~~~
 
 ## Static SIM comparison

@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P10 paired source recovery and offline tests
+
+- **Changes** - [Paired restore](../docs/offline-recovery.md#maintainer-rehearsal) verifies the inventory digest and both archives before creating a new destination. POSIX modes come from the trusted inventory.
+- **Verified** - 684 full offline tests on a4805c38, 57 focused tests on f5b892f. Fresh Windows environment and [867-file source restore](../docs/release-inventory.md#nineteen-proposal-source-restore) passed independent checks using 356d90f. Current main tools passed 57 with one POSIX skip.
+- **Open questions** - POSIX extraction and LinuxCNC checks remain open. The complete 356d90f suite is running separately.
+- **Next step** - Keep using the individual review commits for adoption and the snapshot for reproduction only.
+
 ### 2026-12-15 - P4.4 and P8.5 Return key precision and restart
 
 - **Changes** - [f5b892f](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/f5b892f) prevents untouched rounded values from replacing exact lengths. Main adds a [fresh-process tool replay](../docs/gui-integration.md#p85-tool-record-preservation).
