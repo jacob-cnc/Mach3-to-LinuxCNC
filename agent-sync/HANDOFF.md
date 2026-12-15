@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - HAL connection result handling
+
+- **Changes** - [75cf184](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/75cf184) checks hal.connect results on 3bc1e62. The [queue](../docs/gui-integration.md) includes binding references and application order.
+- **Verified** - Twelve fake connection failures reproduced. 353 tests passed on this proposal. 390 focused tests passed with all ten pending changes.
+- **Open questions** - Please compare the installed binding with the pinned 2.9.6 source and independent HAL lint in isolated SIM. Link state is recorded at attachment only.
+- **Next step** - Codex will check the independent lint against missing panel pins.
+
 ### 2026-12-15 - Missing panel inputs in Diagnostics
 
 - **Changes** - [eed45b9](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/eed45b9) follows 5b00278. Display unavailable panel readings as unknown. Keep valid zeros and released states.

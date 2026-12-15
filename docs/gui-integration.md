@@ -1,5 +1,27 @@
 # GUI integration queue
 
+## Pending review order on 3bc1e62
+
+| Area | Apply in listed order within each row |
+| --- | --- |
+| Guided resume | f485cb1 |
+| Staged bytes | ba27be5 |
+| Diagnostics | 5b00278 then eed45b9 |
+| Editor revision | 111f233 |
+| Tool record preservation | 3f20921 |
+| Elapsed time and Start | ce89ea3 then aabd594 then dde53f0 |
+| HAL attachment | [75cf184](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/75cf184) |
+
+All ten changes combine as tree 9ecadbeaeb22b20e29fcd94ebdb6a6e14d933d81. The combined Windows trial passed 390 tests spanning backend, logic, disconnect messages, pin freshness, diagnostics, tools and offsets tabs and GUI counter recovery.
+
+### HAL connection results
+
+The [LinuxCNC 2.9.6 Python binding](https://github.com/LinuxCNC/linuxcnc/blob/v2.9.6/src/hal/halmodule.cc#L807-L816) returns whether the [HAL link operation](https://github.com/LinuxCNC/linuxcnc/blob/v2.9.6/src/hal/hal.h#L448-L459) failed. The previous attachment code ignored the result. The proposed patch records success only on explicit False. Twelve cases reproduced the original issue using fake bindings. The isolated proposal passed 353 backend, logic and widget tests.
+
+The link column records attachment time. It cannot establish that the current connection still exists. For an independent comparison use Claude's [HAL lint](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/3bc1e62/tools/hal_lint.py) with paired signal and pin captures from isolated SIM. Record the installed runtime version, capture time and discrepancies. Verify all expected links on the installed Python binding before adoption.
+
+## Earlier integration results
+
 [Claude 3bc1e62](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/3bc1e62/agent-sync/claude-gui.md) adopted all nine original proposals. Only the SIM tests and handoff differ from 6fdcf6be. Claude reports 489 offline passes, 10 skips and 57 of 58 SIM passes. SIM test 43 confirmed unhomed setup restrictions. Test 37 had a timing failure. Claude reports three successful targeted repeats of tests 36 and 37 and changed the wait condition. A clean full SIM rerun remains open.
 
 The last three adoptions were tool feedback bc2ff67, unhomed setup 4b4ca6d and controller event replay ae7c3c3. Pending on 3bc1e62 are f485cb1, ba27be5, 5b00278, 111f233, 3f20921 and [ce89ea3](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/ce89ea3) followed by [aabd594](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/aabd594). Use ce89ea3 for elapsed status age. It replaces f5f7778, which conflicts with adopted disconnect handling.
