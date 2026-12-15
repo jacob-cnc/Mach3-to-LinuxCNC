@@ -383,3 +383,99 @@ def test_calibration_needs_the_reference_tool(win, clock):
                                  p.settings())
     assert "load the reference tool (T98)" in why
     assert win.backend.probe_cycle(SETTER_CAL).status.value == "rejected"
+
+
+# -- PR2 work probe calibration -------------------------------------------------
+
+def _in_ring(win, clock, true_tip=0.157, table_tip=0.2, ring=1.0):
+    """Mock ring gauge at machine (5.0, 4.3): tip-centre radius = (ID - tip) / 2."""
+    p = ready_probe(win, clock, z=-0.5)
+    b = win.backend
+    assert b.set_tool(ToolEntry(99, PROBE_LEN, table_tip, "work probe")).ok
+    b.sim_surface_z = None
+    assert b.mdi("G53 G0 X4.95 Y4.33").ok                     # roughly central
+    settle(win, clock)
+    b.sim_bore = (5.0, 4.3, (ring - true_tip) / 2)
+    p.entries["search_in"].set_value_in(0.8)
+    p.cal.ring_id.set_value_in(ring)
+    step(win, clock, 0.05)
+    return p, b
+
+
+def run_calibration(win, clock, limit=600.0):
+    t = 0.0
+    step(win, clock, 0.1)
+    while (win.backend.snapshot.probe_busy or win.probing.cal._request) and t < limit:
+        step(win, clock, 0.25)
+        t += 0.25
+    step(win, clock, 0.05)
+
+
+def test_tip_calibration_on_a_ring_proposes_then_applies_the_diameter(win, clock):
+    p, b = _in_ring(win, clock)
+    cal = p.cal
+    assert cal.btn_tip.isEnabled(), cal.tip_block_reason(b.snapshot)
+    assert cal.start_tip().ok
+    run_calibration(win, clock)
+    assert cal.tip is not None, cal.chip.text()
+    assert len(cal.tip.spans) == 3 and len(cal.tip.estimates) == 4
+    assert cal.tip.proposed == pytest.approx(0.157, abs=1e-9)
+    assert cal.tip.spread == pytest.approx(0.0, abs=1e-9)
+    t99 = next(t for t in b.snapshot.tools if t.number == 99)
+    assert t99.diameter_in == pytest.approx(0.2)                      # nothing written yet
+    assert "Proposed tip diameter" in cal.caps[1].text()
+    assert cal.btn_apply.isEnabled()
+    assert cal.apply().ok
+    step(win, clock, 0.1)
+    t99 = next(t for t in b.snapshot.tools if t.number == 99)
+    assert t99.diameter_in == pytest.approx(0.157) and t99.z_offset_in == pytest.approx(PROBE_LEN)
+    assert cal.tip is None and "tip diameter set" in cal.chip.text()
+
+
+def test_a_failed_pass_or_a_setup_change_discards_the_calibration(win, clock):
+    p, b = _in_ring(win, clock)
+    cal = p.cal
+    assert cal.start_tip().ok
+    step(win, clock, 1.0)
+    assert b.abort().ok                                           # abort mid-sequence
+    run_calibration(win, clock)
+    assert cal.tip is None and "discarded" in cal.chip.text()
+    assert not cal.btn_apply.isEnabled()
+    assert cal.start_tip().ok
+    run_calibration(win, clock)
+    assert cal.tip is not None
+    assert b.set_work_offset("G54", {0: 0.1}).ok                  # context change
+    step(win, clock, 0.2)
+    assert cal.tip is None and "changed" in cal.chip.text()
+    assert cal.apply() is None
+
+
+def test_length_calibration_on_a_known_plane(win, clock):
+    p = ready_probe(win, clock, z=-0.5)
+    b = win.backend
+    assert b.set_work_offset("G54", {2: -3.0}).ok                 # G54 Z at machine -3
+    step(win, clock, 0.1)
+    true_len = 2.2                                                # trips at Z -0.55
+    b.sim_surface_z = -3 + 0.25 + true_len                        # plane at work Z 0.25
+    p.cal.plane.set_value_in(0.25)
+    step(win, clock, 0.05)
+    assert p.cal.start_length().ok
+    run_calibration(win, clock)
+    trip, plane, length = p.cal.length
+    assert length == pytest.approx(true_len, abs=1e-9) and plane == 0.25
+    assert next(t for t in b.snapshot.tools if t.number == 99).z_offset_in == \
+        pytest.approx(PROBE_LEN)                                  # nothing written yet
+    assert p.cal.apply().ok
+    step(win, clock, 0.1)
+    s = b.snapshot
+    assert next(t for t in s.tools if t.number == 99).z_offset_in == pytest.approx(true_len)
+    assert s.offsets.tool_length_in == pytest.approx(true_len)    # G43 re-applied
+    assert s.offsets.wcs[0][2] == pytest.approx(-3.0)             # work zero kept
+
+
+def test_ring_size_is_checked(win, clock):
+    p, b = _in_ring(win, clock)
+    p.cal.ring_id.set_value_in(0.1)
+    step(win, clock, 0.05)
+    assert "ring ID" in p.cal.tip_block_reason(b.snapshot)
+    assert not p.cal.btn_tip.isEnabled()

@@ -424,3 +424,67 @@ def release_fault(select: int, work: bool, tool: bool) -> str:
     if select == SELECT_TOOL and tool:
         return "The tool setter (I13) did not release after the retract"
     return ""
+
+
+# -- work probe calibration (PR2, Codex decision 2026-12-15) ------------------
+# Tip: a ring gauge of known inside diameter, probed as a bore several times.
+# The first pass only centres the tip; the later, centred passes measure. The
+# effective tip diameter is the ring ID minus the tip-centre span, per axis.
+# Length: a plane at a known Z in the active work system. Measured values are
+# kept apart from the proposal; nothing is written until an explicit Apply.
+CAL_PASSES = 3
+RING_ID_RANGE_IN = (0.25, 4.0)
+TIP_REPEAT_LIMIT_IN = 0.0005          # spread of the centred estimates
+
+
+@dataclass(frozen=True)
+class TipCalibration:
+    ring_id_in: float
+    spans: tuple                  # ((x span, y span), ...) of tip centres, per pass
+
+    @property
+    def estimates(self) -> tuple:
+        """Effective tip diameters from the centred passes, X and Y of each."""
+        return tuple(self.ring_id_in - v for p in self.spans[1:] for v in p)
+
+    @property
+    def proposed(self) -> float:
+        e = self.estimates
+        return sum(e) / len(e)
+
+    @property
+    def spread(self) -> float:
+        e = self.estimates
+        return max(e) - min(e)
+
+    def problem(self) -> str:
+        if len(self.spans) < 2:
+            return "not enough centred passes"
+        if self.proposed <= 0:
+            return "the ring measures larger than its ID: check the ring and its size"
+        if self.spread > TIP_REPEAT_LIMIT_IN:
+            return (f"passes disagree by {self.spread:.5f} in (limit "
+                    f"{TIP_REPEAT_LIMIT_IN:.4f}): clean the ring and tip, then repeat")
+        return ""
+
+
+def tip_calibration(ring_id_in: float, contacts_per_pass) -> TipCalibration:
+    """``contacts_per_pass``: the bore cycle's (+X, -X, +Y, -Y) tip-centre
+    contacts of each pass, in order."""
+    return TipCalibration(ring_id_in, tuple((xp - xm, yp - ym)
+                                            for xp, xm, yp, ym in contacts_per_pass))
+
+
+def ring_id_problem(ring_id_in: float) -> str:
+    lo, hi = RING_ID_RANGE_IN
+    if not lo <= ring_id_in <= hi:
+        return f"ring ID must be {lo:g}-{hi:g} in"
+    return ""
+
+
+def probe_length_from_plane(trip_machine_z: float, plane_work_z: float, g5x_z: float,
+                            g92_z: float) -> float:
+    """Work probe length (gauge line to tip) from a contact on a plane that
+    reads ``plane_work_z`` in the active system: the tip was at machine
+    plane_work_z + G5x Z + G92 Z when the gauge line was at the trip."""
+    return trip_machine_z - (plane_work_z + g5x_z + g92_z)

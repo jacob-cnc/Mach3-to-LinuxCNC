@@ -1359,3 +1359,75 @@ def test_39_swept_arc_bounds_from_real_interpreter_output(
     assert good.passed, good.summary()
     assert why == ""
     mdi_wait(backend, "G20")
+
+
+def test_40_probe_calibration_on_a_ring_and_a_plane(backend):
+    """PR2 (Codex decision): three bore passes in a ring of known ID (SIM
+    pocket: tip-centre windows of ring 1.000 minus a true tip of 0.157); the
+    first centres, the centred two give the effective tip diameter, agreeing
+    within the repeat limit. Then the length from a plane at a known work Z.
+    Nothing is written by measuring."""
+    from machine.interface import ToolEntry
+    from machine.probing import (CAL_PASSES, ProbeSettings, TIP_REPEAT_LIMIT_IN,
+                                 probe_length_from_plane, tip_calibration)
+    ensure_on_and_homed(backend)
+    poll_for(backend, 10, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
+    ok(backend.set_tool(ToolEntry(99, 2.5, 0.2, "work probe")))
+    poll_for(backend, 2, lambda s: any(t.number == 99 for t in s.tools))
+    _change_to(backend, 99)
+    mdi_wait(backend, "G53 G0 Z0")
+    poll_for(backend, 15, lambda s: s.at_rest)
+    mdi_wait(backend, "G53 G0 X4.95 Y4.33")
+    poll_for(backend, 30, lambda s: s.at_rest)
+    ring, tip = 1.0, 0.157
+    r = (ring - tip) / 2
+    for pin, v in (("sim-pocket-x.min", 5.0 - r), ("sim-pocket-x.max", 5.0 + r),
+                   ("sim-pocket-y.min", 4.3 - r), ("sim-pocket-y.max", 4.3 + r),
+                   ("sim-pocket-top.in1", -0.8)):
+        halcmd("setp", pin, str(v))
+    tools_before = {t.number: (t.z_offset_in, t.diameter_in) for t in backend.poll().tools}
+    try:
+        mdi_wait(backend, "G53 G0 Z-1.0")
+        poll_for(backend, 15, lambda s: s.at_rest)
+        passes = []
+        for _ in range(CAL_PASSES):
+            rq = backend.probe_cycle("bore", ProbeSettings(search_in=0.8))
+            ok(rq)
+            s = _probe_settle(backend, 120)
+            assert s.probe_result.request_id == rq.request_id and s.probe_result.ok, \
+                s.probe_result
+            passes.append(s.probe_result.contacts)
+        cal = tip_calibration(ring, passes)
+        assert cal.proposed == pytest.approx(tip, abs=3e-4)
+        assert cal.spread <= TIP_REPEAT_LIMIT_IN and cal.problem() == "", cal
+        # length: G54 Z at machine -3, a plane that reads work Z 0.25
+        for pin, v in (("sim-pocket-x.min", -100), ("sim-pocket-x.max", 100),
+                       ("sim-pocket-y.min", -100), ("sim-pocket-y.max", 100),
+                       ("sim-pocket-top.in1", -100)):
+            halcmd("setp", pin, str(v))
+        mdi_wait(backend, "G53 G0 Z-0.5")
+        poll_for(backend, 15, lambda s: s.at_rest)
+        mdi_wait(backend, "G10 L2 P1 Z-3")
+        true_len = 2.2
+        halcmd("setp", "sim-work-surface.in1", str(-3 + 0.25 + true_len))   # -0.55
+        poll_for(backend, 0.5)
+        rq = backend.probe_cycle("z_down", ProbeSettings())
+        ok(rq)
+        s = _probe_settle(backend)
+        assert s.probe_result.ok, s.probe_result
+        o = s.offsets
+        length = probe_length_from_plane(s.probe_result.machine_in[2], 0.25,
+                                         o.wcs[o.active_index][2], o.g92[2])
+        assert length == pytest.approx(true_len, abs=2e-4)
+        assert {t.number: (t.z_offset_in, t.diameter_in) for t in s.tools} == tools_before
+    finally:
+        for pin, v in (("sim-pocket-x.min", -100), ("sim-pocket-x.max", 100),
+                       ("sim-pocket-y.min", -100), ("sim-pocket-y.max", 100),
+                       ("sim-pocket-top.in1", -100), ("sim-work-surface.in1", -100)):
+            halcmd("setp", pin, str(v))
+        if backend.poll().probe_busy:
+            backend.abort()
+            _probe_settle(backend)
+        mdi_wait(backend, "G53 G0 Z0")
+        poll_for(backend, 15, lambda s: s.at_rest)
+        _change_to(backend, 1)

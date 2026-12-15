@@ -145,6 +145,15 @@ probe again.</p>
 probe only, a tool measurement to the tool setter only. A touch on the other device during
 the cycle aborts it at once and measures nothing, and so does a probe that still reads
 contact after the retract. Check the device and its cable before trying again.</p>
+<p><b>Calibrating the work probe</b> (bottom right). <i>Tip</i>: put the probe in a ring
+gauge with its tip below the top, enter the ring's inside diameter and press Calibrate tip.
+Three bore passes run; the first only centres, the other two measure. The effective tip
+diameter is shown for X and Y of each pass with their spread; passes that disagree by more
+than 0.0005 in cannot be applied. <i>Length</i>: over a plane whose Z in the active system
+you know (for example one touched off with a cutter), enter that Z and press Calibrate
+length. Both only propose a value: Apply to probe writes it to the probe's tool table entry
+(and re-applies G43 for a length). An abort, a failed pass or any change of tool, length,
+work system or G92 discards the calibration.</p>
 """),
     ("Running", "Running a program", """
 <h2>Running a program</h2>

@@ -229,3 +229,28 @@ def test_setter_reference_is_read_from_the_ini(tmp_path):
     cfg = read_probe_config(str(ini))
     assert cfg.setter_ref_tool is None and cfg.setter_ref_length is None
     assert ProbeConfig().setter_ref_tool is None
+
+
+def test_tip_calibration_uses_only_centred_passes():
+    from machine.probing import TIP_REPEAT_LIMIT_IN, tip_calibration
+    ring, tip = 1.0, 0.157
+    r = (ring - tip) / 2
+    off = ((5.1 + r, 5.1 - r - 0.2, 4.3 + 0.9, 4.3 - 0.7),     # pass 1: off centre
+           (5.0 + r, 5.0 - r, 4.3 + r, 4.3 - r),
+           (5.0 + r, 5.0 - r, 4.3 + r + 0.0001, 4.3 - r))
+    cal = tip_calibration(ring, off)
+    assert len(cal.estimates) == 4
+    assert cal.proposed == pytest.approx(tip - 0.000025, abs=1e-9)
+    assert cal.spread == pytest.approx(0.0001) and cal.problem() == ""
+    noisy = tip_calibration(ring, off[:2] + ((5.0 + r + TIP_REPEAT_LIMIT_IN * 2, 5.0 - r,
+                                              4.3 + r, 4.3 - r),))
+    assert "disagree" in noisy.problem()
+    assert "not enough" in tip_calibration(ring, off[:1]).problem()
+
+
+def test_probe_length_from_a_known_plane():
+    from machine.probing import probe_length_from_plane, ring_id_problem
+    # G54 Z -3 machine, plane reads Z 0.25, probe gauge line tripped at -0.25
+    assert probe_length_from_plane(-0.25, 0.25, -3.0, 0.0) == pytest.approx(2.5)
+    assert probe_length_from_plane(-0.25, 0.25, -3.1, 0.1) == pytest.approx(2.5)
+    assert ring_id_problem(1.0) == "" and ring_id_problem(0.1) and ring_id_problem(5)

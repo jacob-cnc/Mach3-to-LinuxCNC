@@ -98,6 +98,9 @@ class ProbingTab(QWidget):
         # R18: (trip Z, proposed SETTER_ZERO_Z, INI value now): a proposal only.
         self.calibration: Optional[tuple] = None
         self.measurement: Optional[Measurement] = None
+        from gui.probing.calibration import CalibrationPanel  # noqa: PLC0415
+        self.cal = CalibrationPanel(backend, units, self.settings)
+        self.cal.message.connect(self.message)
         self._build()
         self._on_cycle_changed()
         units.changed.connect(lambda _u: self._render_result())
@@ -117,6 +120,7 @@ class ProbingTab(QWidget):
         right.setSpacing(10)
         right.addWidget(self._build_cycle())
         right.addWidget(self._build_result())
+        right.addWidget(self.cal.section)
         right.addStretch(1)
         for lay, stretch in ((left, 2), (right, 3)):
             w = QWidget()
@@ -535,6 +539,7 @@ class ProbingTab(QWidget):
             self.chip_result.set(apply_why, "error")
         self._render_result()
         self._update_setter(s)
+        self.cal.update_snapshot(s)
 
     def _render_result(self) -> None:
         m = self.measurement

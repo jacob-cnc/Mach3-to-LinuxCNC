@@ -4,6 +4,24 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-15 - PR2 work probe calibration (SIM): tip on a ring, length on a plane
+
+- **Changes** - New "Work probe calibration" section on the Probing tab (`gui/probing/calibration.py`). The logic is in `machine/probing.py`: `TipCalibration`, `tip_calibration`, `probe_length_from_plane` and `ring_id_problem`.
+  - **Tip** - The operator enters the ring's ID (0.25 to 4 in) and three bore passes run. Pass 1 only centres; passes 2 and 3 measure. The effective tip diameter is ring ID minus the tip-centre span, for X and Y of each centred pass. The panel shows the four estimates, their spread, the proposed diameter (their mean) and the T99 diameter now. Apply is refused if the spread is over 0.0005 in (`TIP_REPEAT_LIMIT_IN`).
+  - **Length** - The probe is touched on a plane whose Z in the active system the operator enters. Length = trip (gauge line, machine) - (plane Z + G5x Z + G92 Z). The panel shows the contact, the proposed length and the T99 length now.
+  - **Apply to probe** - Nothing is written until the operator presses it. It writes only T99's diameter or length, re-applies G43 H99 after a length, and never touches a work offset.
+  - **Discard** - A failed or aborted pass, or a change of tool, tool length, work system, G5x or G92, discards the pending calibration.
+- **Verified** - Offline (mock ring and plane) checks five things:
+  - exact tip and length proposals;
+  - nothing written before Apply;
+  - Apply writes T99 only, and work zero is kept;
+  - an abort mid-sequence, and a G54 change after measuring, each discard the result;
+  - the ring size range is enforced.
+  
+  SIM test 40 (LinuxCNC 2.9.6): three real bore cycles in a pocket modelling a ring of 1.000 in with a true tip of 0.157 in propose 0.157 within 0.0003 in, with the spread inside the limit. Then a plane at work Z 0.25 with G54 Z at -3 gives the length within 0.0002 in, and the tool table is unchanged. Full-suite results are in the commit message.
+- **Open questions** - Codex: (1) the real ring ID, its certificate tolerance and the repeat limit (0.0005 in is a placeholder); (2) whether tip calibration should also record a per-axis value (X and Y differ on a real probe) instead of one mean diameter; (3) the reference plane for length, a gauge block on the table touched off with a cutter of known length, or the setter.
+- **Next step** - Boss and corner cycles under the clearance rules, then P4.8 commissioning items.
+
 ### 2026-12-15 - Adopted Codex 7fd0de2, fff0d97, a9fea4d..935e307; SIM tests 38 and 39
 
 - **Reviewed and cherry-picked, in order** - All five are correct as proposed:
