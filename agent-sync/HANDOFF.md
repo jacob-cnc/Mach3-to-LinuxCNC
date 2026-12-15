@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-15 - Full offline run through 0a1f219
+
+- **Verified** - All 715 logic, backend and GUI tests passed on the 23-proposal tree fb69f90f in 443.40 seconds on Windows.
+- **Scope** - Excludes fb7b3ee and the separate single-block test that caught the held Start issue. Native SIM and machine acceptance remain open.
+- **Next step** - Full 24-proposal run started on a separate extraction of b9dfd9bd.
+
 ### 2026-12-15 - P8.7 independent single-block check
 
 - **Changes** - Run `python -B tools/check_mock_shift.py TRUSTED_GUI_ROOT --single-block` to check held Start through recovery and each block boundary in G20 and G21.
