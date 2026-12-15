@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Review G open endpoints
+
+- **Changes** - Check both endpoint labels and open terminals on all 61 held paths. Drawing and assignments unchanged.
+- **Verified** - 47 tool tests passed, one skipped. Eight in-memory swaps rejected. E07 legend, 15 folios, 250 symbols, 97 conductors and Issue A cross-check passed. Optimized Python refused.
+- **Open questions** - Physical verification remains open.
+- **Next step** - Recheck the native file and legend together after each revision.
+
 ### 2026-12-15 - Interpreter disk inputs and review latency
 
 - **Changes** - 7396e6c follows ba27be5 and b0fd675. [Benchmark and first-run notes](../docs/program-handoff.md#interpreter-input-files-and-review-latency) cover all three setup files.

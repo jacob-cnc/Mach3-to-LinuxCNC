@@ -2,7 +2,7 @@
 
 [Wiring legend by device, pin and bus](legend.md)
 
-[Native QElectroTech master](qet/3040.qet) · [Review instructions](qet/README.md). E07 tracks F. See [power allocations](power.md). PDF and Draw.io remain frozen at A.
+[Native QElectroTech master](qet/3040.qet) · [Review instructions](qet/README.md). E07 tracks G. See [power allocations](power.md). PDF and Draw.io remain frozen at A.
 
 ## Archived Issue A
 

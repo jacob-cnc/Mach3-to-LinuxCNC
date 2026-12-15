@@ -14,7 +14,8 @@ Keep this project, its embedded symbols, standalone library and both E07 schedul
 
 - Both pumps are manual. AC6 and AC7 are survey references. O04, O05 and I15 are spare.
 - E02 and E06 use the [owner candidates](../../panel-selections.md). Two LED rings and four reserved selector contacts remain open. The four live candidate throws retain their existing functions.
-- Existing PDF and Draw.io pages cannot be used to interpret F.
+- Existing PDF and Draw.io pages cannot be used to interpret G.
+- The checker compares both endpoints on all 61 HOLD rows, including the specific open lug on a multi-terminal symbol. Run without Python optimization so the checks stay enabled. A matching drawing does not establish physical continuity.
 
 ## Sheet and symbol conventions
 

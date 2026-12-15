@@ -6,6 +6,9 @@ import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
+if not __debug__:
+    raise SystemExit("Run without -O so electrical drawing assertions are enabled")
+
 root = Path(__file__).resolve().parent
 project = ET.parse(root / "3040.qet")
 definitions = {}
@@ -54,7 +57,6 @@ for page in pages:
         for suffix in ("a", "b") if split else ("",):
             expected[code, path + suffix] += 1
 assert actual == expected, (actual - expected, expected - actual)
-print(len(pages), "folios,", len(definitions), "symbols,", sum(actual.values()), "conductors,", sum(r["State"]=="HOLD" for r in schedule), "holds")
 
 # Match both E07 formats and keep open interfaces from acquiring conductors.
 markdown = (root.parent / "connections.md").read_text(encoding="utf8")
@@ -121,22 +123,41 @@ for page in pages:
 
 # Held paths have no wire numbers to compare. Check the physical row against
 # the schedule so a swapped spare or a stale pump annotation cannot pass.
-for key in [k for k, r in by_id.items() if r["State"] == "HOLD"
-            and (r["Sheet"] in ("E01", "E01B", "E02B", "E02") or
-                 k in ("I15", "O04", "O05", "I16", "I14"))]:
+for key in [k for k, r in by_id.items() if r["State"] == "HOLD"]:
     row = by_id[key]
     page, = [pg for pg in pages if pg.get("title").split()[0] == row["Sheet"]]
     note, = [n for n in page.findall("inputs/input") if key + "    HOLD" in n.get("text")]
     assert normalized(row["Function or contact"]) in normalized(note.get("text")), key
-    # Review D labels are placed 15 drawing units above the terminal line.
+    # The HOLD label is 15 drawing units above its terminal row.
     y = float(note.get("y")) + 15
     blocks = sorted((e for e in page.findall("elements/element")
                      if abs(float(e.get("y")) - y) < 5), key=lambda e: float(e.get("x")))
+    if row["Sheet"] in ("E06D", "E06E"):
+        # These multi-port devices have wired and reserved pins on the same
+        # symbol. Identify the body by the wired first channel on this device.
+        first_id = key.split(".")[0] + ".1"
+        first, = [w for w in page.findall("conductors/conductor") if w.get("num") == first_id]
+        body, = [e for e in page.findall("elements/element")
+                 if e.get("uuid") == first.get("element1")]
+        symbol = definitions[body.get("type")]
+        tag, label = normalized(row["Endpoint A"]).split(" ", 1)
+        assert normalized(by_id[first_id]["Endpoint A"]).split()[0] == tag, key
+        pin, = [t for t in symbol.findall("description/terminal")
+                if float(body.get("y")) + float(t.get("y")) == y]
+        labels = [t.get("text") for t in symbol.findall("description/text")
+                  if int(t.get("x")) == 135 and int(t.get("y")) == int(pin.get("y")) + 4]
+        assert labels == [label], (key, labels)
+        assert not any(w.get("element"+i) == body.get("uuid") and
+                       w.get("terminal"+i) == pin.get("uuid")
+                       for w in page.findall("conductors/conductor") for i in "12"), key
+        fields = ("Endpoint B",)
+    else:
+        fields = ("Endpoint A", "Endpoint B")
     if row["Function or contact"].startswith("QF"):
         assert len(blocks) == 3 and blocks[1].get("type") == "embed://import/din_breaker.elmt", key
         blocks.pop(1)
-    assert len(blocks) == 2, (key, "expected two open endpoints")
-    for item, field in zip(blocks, ("Endpoint A", "Endpoint B")):
+    assert len(blocks) == len(fields), (key, "unexpected open endpoint count")
+    for item, field in zip(blocks, fields):
         definition = definitions[item.get("type")]
         label, = definition.findall("description/text")
         assert normalized(label.get("text")) == normalized(row[field]), (key, field)
@@ -157,3 +178,5 @@ for row in schedule:
                normalized(note.get("text")) for note in page.findall("inputs/input")), endpoint
 
 subprocess.run([sys.executable, "-B", str(root.parent / "legend.py")], check=True)
+print(len(pages), "folios,", len(definitions), "symbols,", sum(actual.values()), "conductors,",
+      sum(r["State"] == "HOLD" for r in schedule), "open paths checked at both ends")
