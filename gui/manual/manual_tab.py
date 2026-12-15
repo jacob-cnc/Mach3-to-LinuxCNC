@@ -19,7 +19,7 @@ from typing import Optional
 from PyQt5.QtCore import Qt, pyqtSignal
 from PyQt5.QtWidgets import (
     QButtonGroup, QCompleter, QGridLayout, QHBoxLayout, QLabel, QLineEdit,
-    QListWidget, QPushButton, QScrollArea, QSpinBox, QVBoxLayout, QWidget,
+    QListWidget, QPushButton, QScrollArea, QSizePolicy, QSpinBox, QVBoxLayout, QWidget,
 )
 
 from gui.colors import COLORS
@@ -71,8 +71,9 @@ class ManualTab(QWidget):
             scroll = QScrollArea()
             scroll.setWidgetResizable(True)
             scroll.setWidget(sim_panel)
-            scroll.setMinimumWidth(330)
-            scroll.setMaximumWidth(380)
+            scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+            scroll.setMinimumWidth(sim_panel.minimumSizeHint().width() + 24)
+            scroll.setMaximumWidth(sim_panel.minimumSizeHint().width() + 24)
             root.addWidget(scroll, 0)
         units.changed.connect(lambda _u: self._snap and self.update_snapshot(self._snap))
 
@@ -92,8 +93,8 @@ class ManualTab(QWidget):
         self.btn_incr.clicked.connect(lambda: self._send(self.backend.set_jog_mode(JogMode.INCREMENTAL)))
         self.btn_vel.clicked.connect(lambda: self._send(self.backend.set_jog_mode(JogMode.VELOCITY)))
         self.chip_pending = Chip("", "idle")
-        mode_row.addWidget(self.chip_pending)
-        mode_row.addStretch(1)
+        self.chip_pending.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        mode_row.addWidget(self.chip_pending, 1)
         sec.body.addLayout(mode_row)
 
         knob_row = QHBoxLayout()
@@ -104,11 +105,13 @@ class ManualTab(QWidget):
             lamp.setMinimumWidth(44)
             self.knob_lamps[d.id] = lamp
             knob_row.addWidget(lamp)
+        knob_row.addStretch(1)
+        sec.body.addLayout(knob_row)
         self.lbl_per_count = value_label("", 14)
         self.lbl_per_count.setObjectName("perCount")
-        knob_row.addSpacing(12)
-        knob_row.addWidget(self.lbl_per_count, 1)
-        sec.body.addLayout(knob_row)
+        self.lbl_per_count.setWordWrap(True)
+        self.lbl_per_count.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        sec.body.addWidget(self.lbl_per_count)
 
         grid = QGridLayout()
         grid.addWidget(caption("Axis"), 0, 0)
@@ -167,6 +170,7 @@ class ManualTab(QWidget):
         sec.body.addLayout(row)
         self.lbl_program = caption("No program loaded")
         self.lbl_program.setWordWrap(True)
+        self.lbl_program.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         sec.body.addWidget(self.lbl_program)
         self.lbl_start_gate = caption("")
         self.lbl_start_gate.setObjectName("startGate")

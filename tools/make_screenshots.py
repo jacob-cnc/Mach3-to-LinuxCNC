@@ -9,6 +9,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+os.environ.setdefault("QT_FONT_DPI", "96")          # the lathe screen DPI
 
 from PyQt5.QtWidgets import QApplication  # noqa: E402
 
@@ -38,6 +39,7 @@ def main():
     win.resize(1920, 1080)
     win.show()
     run_demo(win)
+    assert (win.width(), win.height()) == (1920, 1080), win.size()   # fits the lathe screen
     shot(win, "manual-inch.png")
     win.units.set_units(DisplayUnits.MM)
     shot(win, "manual-metric.png")

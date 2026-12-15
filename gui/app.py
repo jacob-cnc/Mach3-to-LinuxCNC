@@ -46,9 +46,10 @@ def main(argv=None) -> int:
         return 2
 
     from PyQt5.QtWidgets import QApplication
-    from gui.main_window import MainWindow, apply_theme
+    from gui.main_window import MainWindow, apply_theme, enable_lathe_dpi, show_at_lathe_size
     from machine.factory import create_backend
 
+    enable_lathe_dpi()                       # before QApplication, as on the lathe
     app = QApplication.instance() or QApplication(sys.argv[:1])
     apply_theme(app)
     if args.choose_mode:
@@ -62,7 +63,7 @@ def main(argv=None) -> int:
         from gui.screenshot import capture
         capture(win, args.screenshot, demo=args.demo)
         return 0
-    win.showMaximized()
+    show_at_lathe_size(win)
     return app.exec_()
 
 

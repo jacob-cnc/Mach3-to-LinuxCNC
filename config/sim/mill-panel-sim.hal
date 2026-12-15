@@ -1,0 +1,147 @@
+# Simulated fixed-panel chain (register P00-P06, I10, I11) and status inputs.
+# Signals are named by the register "Signal or role" column. In SIM nothing
+# physical drives them: tests and tools write them with `halcmd sets`.
+# The mill GUI binds its mill-gui.* pins to these signals by name at start-up.
+# Pause, resume and single-block stepping happen HERE, not in the GUI.
+
+# ---- status inputs with separate validity (interface request R1) ---------
+net estop-ok-valid
+net vfd-fault
+net vfd-fault-valid
+sets estop-ok-valid 1
+sets vfd-fault 0
+sets vfd-fault-valid 1
+
+# ---- wheels: P00-P02 counts straight into motion ---------------------------
+net mpg-x => axis.x.jog-counts
+net mpg-y => axis.y.jog-counts
+net mpg-z => axis.z.jog-counts
+
+# ---- P06 jog select (decoded logical code, 0 = invalid) -> scale -----------
+# SIMULATION-ONLY scales from machine/jog.py; code 4 = 0.1 in/count is not a
+# live default (panel contract B).
+loadrt mux_generic config="ff5,ff5,bb5"
+addf mux-gen.00 servo-thread
+addf mux-gen.01 servo-thread
+addf mux-gen.02 servo-thread
+setp mux-gen.00.in-float-00 0.0
+setp mux-gen.00.in-float-01 0.0001
+setp mux-gen.00.in-float-02 0.001
+setp mux-gen.00.in-float-03 0.01
+setp mux-gen.00.in-float-04 0.1
+setp mux-gen.01.in-float-00 0.0
+setp mux-gen.01.in-float-01 0.0005
+setp mux-gen.01.in-float-02 0.002
+setp mux-gen.01.in-float-03 0.01
+setp mux-gen.01.in-float-04 0.04
+setp mux-gen.02.in-bit-00 0
+setp mux-gen.02.in-bit-01 1
+setp mux-gen.02.in-bit-02 1
+setp mux-gen.02.in-bit-03 1
+setp mux-gen.02.in-bit-04 1
+net jog-select => mux-gen.00.sel-int mux-gen.01.sel-int mux-gen.02.sel-int
+sets jog-select 2
+
+loadrt mux2 names=jog-scale-mux
+addf jog-scale-mux servo-thread
+net jog-scale-incr mux-gen.00.out-float => jog-scale-mux.in0
+net jog-scale-vel  mux-gen.01.out-float => jog-scale-mux.in1
+net mill-jog-vel-mode => jog-scale-mux.sel axis.x.jog-vel-mode axis.y.jog-vel-mode axis.z.jog-vel-mode
+net jog-scale jog-scale-mux.out => axis.x.jog-scale axis.y.jog-scale axis.z.jog-scale
+
+# Wheels enabled only: machine on, manual mode, program idle, knob valid,
+# E-stop chain OK. Disabled counts are discarded by motion (no replay).
+loadrt and2 names=jog-ok-a,jog-ok-b,jog-ok-c,jog-ok-d,start-idle,start-resume-a,start-resume-b,start-step-a,start-step-b,pause-hold
+addf jog-ok-a servo-thread
+addf jog-ok-b servo-thread
+addf jog-ok-c servo-thread
+addf jog-ok-d servo-thread
+net machine-is-on halui.machine.is-on => jog-ok-a.in0
+net mode-is-manual halui.mode.is-manual => jog-ok-a.in1
+net jog-ok-1 jog-ok-a.out => jog-ok-b.in0
+net program-is-idle halui.program.is-idle => jog-ok-b.in1 start-idle.in1
+net jog-ok-2 jog-ok-b.out => jog-ok-c.in0
+net jog-select-valid mux-gen.02.out-bit => jog-ok-c.in1
+net jog-ok-3 jog-ok-c.out => jog-ok-d.in0
+net estop-ok => jog-ok-d.in1
+net jog-enable jog-ok-d.out => axis.x.jog-enable axis.y.jog-enable axis.z.jog-enable
+
+# ---- I10 / I11 lathe-style cycle buttons -----------------------------------
+loadrt debounce cfg=2
+addf debounce.0 servo-thread
+setp debounce.0.delay 30
+net cycle-start => debounce.0.0.in
+net cycle-pause => debounce.0.1.in
+net cycle-start-db debounce.0.0.out
+net cycle-pause-db debounce.0.1.out
+
+loadrt edge names=start-edge,pause-edge
+addf start-edge servo-thread
+addf pause-edge servo-thread
+setp start-edge.in-edge 0
+setp pause-edge.in-edge 0
+net cycle-start-db => start-edge.in
+net cycle-pause-db => pause-edge.in
+net start-rise start-edge.out
+net pause-rise pause-edge.out
+
+loadrt not names=pause-held-n,single-block-n
+addf pause-held-n servo-thread
+addf single-block-n servo-thread
+net cycle-pause-db => pause-held-n.in
+net pause-not-held pause-held-n.out
+net mill-single-block => single-block-n.in
+net not-single-block single-block-n.out
+
+addf start-idle servo-thread
+addf start-resume-a servo-thread
+addf start-resume-b servo-thread
+addf start-step-a servo-thread
+addf start-step-b servo-thread
+addf pause-hold servo-thread
+
+# Idle: count a start REQUEST; the GUI validates it and dispatches the run.
+loadrt updown names=start-requests
+addf start-requests servo-thread
+net start-rise => start-idle.in0
+net start-idle-req start-idle.out => start-requests.countup
+net mill-start-request start-requests.count
+
+# Paused: resume (single block off) or step one block (single block on).
+net program-is-paused halui.program.is-paused => start-resume-a.in1 start-step-a.in1
+net start-rise => start-resume-a.in0 start-step-a.in0
+net start-paused-1 start-resume-a.out => start-resume-b.in0
+net not-single-block => start-resume-b.in1
+net cycle-resume start-resume-b.out => halui.program.resume
+net start-paused-2 start-step-a.out => start-step-b.in0
+net mill-single-block => start-step-b.in1
+net cycle-step start-step-b.out => halui.program.step
+
+# Pause: feed hold while running. Never a toggle.
+net pause-rise => pause-hold.in0
+net program-is-running halui.program.is-running => pause-hold.in1
+net cycle-hold pause-hold.out => halui.program.pause
+
+# ---- overrides (decoded fractions, simulated) ------------------------------
+loadrt scale names=feed-pct,spindle-pct
+loadrt conv_float_s32 names=feed-counts,spindle-counts
+addf feed-pct servo-thread
+addf spindle-pct servo-thread
+addf feed-counts servo-thread
+addf spindle-counts servo-thread
+setp feed-pct.gain 100
+setp spindle-pct.gain 100
+net feed-override => feed-pct.in
+net spindle-override => spindle-pct.in
+net feed-pct-f feed-pct.out => feed-counts.in
+net spindle-pct-f spindle-pct.out => spindle-counts.in
+net feed-ovr-counts feed-counts.out => halui.feed-override.counts
+net spindle-ovr-counts spindle-counts.out => halui.spindle.0.override.counts
+setp halui.feed-override.direct-value 1
+setp halui.feed-override.count-enable 1
+setp halui.feed-override.scale 0.01
+setp halui.spindle.0.override.direct-value 1
+setp halui.spindle.0.override.count-enable 1
+setp halui.spindle.0.override.scale 0.01
+sets feed-override 1.0
+sets spindle-override 1.0

@@ -14,7 +14,10 @@ from __future__ import annotations
 import logging
 from typing import Optional
 
-from PyQt5.QtCore import QTimer
+import os
+import sys
+
+from PyQt5.QtCore import QEvent, QPoint, QTimer
 from PyQt5.QtGui import QColor, QPalette
 from PyQt5.QtWidgets import (
     QApplication, QLabel, QMainWindow, QTabWidget, QVBoxLayout, QWidget,
@@ -35,7 +38,10 @@ logger = logging.getLogger(__name__)
 
 APP_NAME = "Industry Mill 3040"
 POLL_MS = 50
+# Same display as the lathe GUI (Industry CAM gui/main_window.py, ff97050):
+# 15.6" FHD panel, 1920x1080 (16:9), Linux/X11 at 96 DPI, window maximized.
 LIVE_SCREEN_SIZE = (1920, 1080)
+LATHE_DPI = 96
 TAB_ORDER = ("Manual", "Run", "Edit", "Tools", "Offsets", "Probing", "Diagnostics", "Help")
 
 
@@ -55,15 +61,15 @@ class MainWindow(QMainWindow):
         lay.setSpacing(0)
         self.ribbon = StatusRibbon(backend.mode, self.units)
         lay.addWidget(self.ribbon)
-        self.message_label = QLabel("")
-        self.message_label.setObjectName("messageLine")
-        self.message_label.setStyleSheet(
-            f"background: {COLORS['bg_status_bar']}; color: {COLORS['text_secondary']};"
-            f" padding: 4px 10px;")
-        lay.addWidget(self.message_label)
-
         self.tabs = QTabWidget()
         self.tabs.setDocumentMode(True)
+        # Messages sit in the empty right side of the tab row, as on the lathe,
+        # so they cost no vertical space on the 1080-line screen.
+        self.message_label = QLabel("", self.tabs)
+        self.message_label.setObjectName("messageLine")
+        self._style_message(COLORS["text_secondary"])
+        self.tabs.installEventFilter(self)
+        self.tabs.tabBar().installEventFilter(self)
         sim_panel = None
         if backend.mode is OperatingMode.OFFLINE:
             from gui.manual.sim_panel import SimPanel   # offline only, by design
@@ -100,12 +106,37 @@ class MainWindow(QMainWindow):
         self._show(self.backend.machine_on() if on else self.backend.machine_off())
         self.tick()
 
+    def _style_message(self, color: str) -> None:
+        self.message_label.setStyleSheet(
+            f"background: {COLORS['bg_status_bar']}; color: {color}; padding: 4px 10px;"
+            f" border-radius: 4px;")
+
     def show_message(self, text: str, level: str = "info") -> None:
         color = {"error": COLORS["status_warning"], "ok": COLORS["status_ok"]}.get(
             level, COLORS["text_secondary"])
-        self.message_label.setStyleSheet(
-            f"background: {COLORS['bg_status_bar']}; color: {color}; padding: 4px 10px;")
+        self._style_message(color)
         self.message_label.setText(text)
+        self.message_label.setToolTip(text)
+
+    def eventFilter(self, obj, event):  # noqa: N802 (Qt naming)
+        if obj in (getattr(self, "tabs", None), getattr(getattr(self, "tabs", None), "tabBar",
+                                                         lambda: None)()) and \
+                event.type() in (QEvent.Resize, QEvent.Show, QEvent.LayoutRequest):
+            self._place_message()
+        return super().eventFilter(obj, event)
+
+    def _place_message(self) -> None:
+        """Fill the tab row from the last tab to the window edge (lathe layout)."""
+        bar = self.tabs.tabBar()
+        if bar.count() == 0:
+            return
+        last = bar.tabRect(bar.count() - 1)
+        left = bar.mapTo(self.tabs, last.topRight()).x() + 17
+        top = bar.mapTo(self.tabs, bar.rect().topLeft()).y()
+        height = min(40, max(0, bar.height() - 8))
+        self.message_label.setGeometry(left, top + (bar.height() - height) // 2,
+                                       max(0, self.tabs.width() - left - 8), height)
+        self.message_label.raise_()
 
     # ------------------------------------------------------------------
     def tick(self) -> None:
@@ -144,6 +175,45 @@ class MainWindow(QMainWindow):
             "ok" if r.ok else "error")
 
 
+def enable_lathe_dpi() -> None:
+    """Windows only, before QApplication exists: draw text at 96 DPI like the
+    lathe, so Windows display scaling cannot change the layout (lathe
+    _enable_live_dpi_emulation). Set QT_FONT_DPI yourself to override."""
+    if sys.platform == "win32":
+        os.environ.setdefault("QT_FONT_DPI", str(LATHE_DPI))
+
+
+def lathe_window_plan(avail_w: int, avail_h: int) -> str:
+    """'maximize' on a screen no larger than the lathe's, else 'pinned'."""
+    tw, th = LIVE_SCREEN_SIZE
+    return "maximize" if avail_w <= tw or avail_h <= th else "pinned"
+
+
+def show_at_lathe_size(window: QMainWindow) -> None:
+    """Show exactly like the lathe GUI, but PINNED (owner, 2026-12-15).
+
+    On a 1920x1080 screen: maximized, as on the lathe. On a larger screen:
+    the outer frame is fixed at 1920x1080 (16:9) and centred, and cannot be
+    resized, so the layout always matches the machine screen pixel for pixel.
+    """
+    screen = window.screen() or QApplication.primaryScreen()
+    avail = screen.availableGeometry()
+    if lathe_window_plan(avail.width(), avail.height()) == "maximize":
+        window.showMaximized()
+        return
+    window.move(avail.topLeft() + QPoint(20, 20))   # open on the target screen first
+    window.show()
+    tw, th = LIVE_SCREEN_SIZE
+    extra_w = window.frameGeometry().width() - window.width()
+    extra_h = window.frameGeometry().height() - window.height()
+    window.setFixedSize(tw - extra_w, th - extra_h)
+    frame = window.frameGeometry()
+    frame.moveCenter(avail.center())
+    window.move(frame.topLeft())
+    logger.info("Window pinned to the lathe's %dx%d (screen %dx%d)",
+                tw, th, avail.width(), avail.height())
+
+
 def apply_theme(app: QApplication) -> None:
     pal = QPalette()
     for role, key in ((QPalette.Window, "bg_base"), (QPalette.WindowText, "text_primary"),
@@ -157,4 +227,4 @@ def apply_theme(app: QApplication) -> None:
     app.setStyleSheet(STYLESHEET)
 
 
-__all__ = ["MainWindow", "apply_theme", "PowerState"]
+__all__ = ["MainWindow", "apply_theme", "enable_lathe_dpi", "show_at_lathe_size", "PowerState"]

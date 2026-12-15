@@ -11,10 +11,12 @@ in a LinuxCNC simulation profile in P4. Rules it enforces:
 * Connection loss locks every command and reports the loss. Nothing is
   replayed on reconnect; wheel origins are rebased by HAL.
 * Panel signals (P00-P06, I10, I11) and status inputs (I09, I12-I17) are read
-  through a GUI HAL component whose pins are named by register ID, e.g.
-  ``mill-gui.i09-estop-ok``. Board pins are bound in reviewed HAL files, never
-  here. Pause/resume/step are owned by HAL (lathe pattern); the GUI only
-  dispatches the validated idle start.
+  through the ``mill-gui`` HAL component. Its pins carry the register signal
+  names (I09 -> ``mill-gui.estop-ok``) and are bound by name to HAL signals
+  that the reviewed HAL files create. Board pins are bound in those files,
+  never here. Pause/resume/step are owned by HAL (lathe pattern); the GUI only
+  dispatches the validated idle start and writes two settings
+  (``mill-jog-vel-mode``, ``mill-single-block``).
 * No widget drives a raw output. M/S/O rows are read for diagnostics only.
 
 Requested interface items are listed in agent-sync/claude-gui.md.
@@ -30,8 +32,8 @@ from typing import Optional
 from machine.cycle import ProgramState
 from machine.interface import (
     AxisState, CommandResult, Freshness, MachineBackend, MachineSnapshot,
-    OperatingMode, PanelState, PowerState, StatusInput, link_block_reason,
-    manual_block_reason,
+    OperatingMode, OverrideChannel, PanelState, PowerState, ProbeInput,
+    StatusInput, link_block_reason, manual_block_reason,
 )
 from machine.jog import JogMode
 from machine.signals import BY_ID, MANDATORY_STATUS, OPTIONAL_STATUS
@@ -42,8 +44,24 @@ HAL_COMPONENT = "mill-gui"
 
 
 def hal_pin_name(signal_id: str) -> str:
-    """Logical GUI component pin for a register row, e.g. i09-estop-ok."""
-    return f"{signal_id.lower()}-{BY_ID[signal_id].name}"
+    """GUI component pin for a register row: the register signal name,
+    e.g. I09 -> estop-ok. The pin is bound to the HAL signal of that name."""
+    return BY_ID[signal_id].name
+
+
+# (pin, type, direction) of the GUI component. Every pin is bound by name to a
+# HAL signal created by the reviewed HAL files (config/sim/mill-panel-sim.hal).
+GUI_PINS = (
+    ("estop-ok", "BIT", "IN"), ("estop-ok-valid", "BIT", "IN"),
+    ("vfd-fault", "BIT", "IN"), ("vfd-fault-valid", "BIT", "IN"),
+    ("cycle-start", "BIT", "IN"), ("cycle-pause", "BIT", "IN"),
+    ("probe-work", "BIT", "IN"), ("probe-tool", "BIT", "IN"),
+    ("mpg-x", "S32", "IN"), ("mpg-y", "S32", "IN"), ("mpg-z", "S32", "IN"),
+    ("jog-select", "S32", "IN"), ("rapid-select", "S32", "IN"),
+    ("feed-override", "FLOAT", "IN"), ("spindle-override", "FLOAT", "IN"),
+    ("jog-enable", "BIT", "IN"), ("mill-start-request", "S32", "IN"),
+    ("mill-jog-vel-mode", "BIT", "OUT"), ("mill-single-block", "BIT", "OUT"),
+)
 
 
 def ini_profile(ini_path: str) -> Optional[str]:
@@ -70,6 +88,9 @@ class LiveBackend(MachineBackend):
         self._last_ok = -1e9
         self._seq = 0
         self._start_request = 0
+        self._jog_mode = JogMode.INCREMENTAL
+        self._pending_jog_mode: Optional[JogMode] = None
+        self._bound: set = set()
         self._connect_error = ""
         self._snap = MachineSnapshot(mode=mode, fault_reason="not connected")
         self._connect()
@@ -104,17 +125,20 @@ class LiveBackend(MachineBackend):
                 self._hal = hal
             except ImportError:
                 return None
-        comp = self._hal.component(HAL_COMPONENT)
-        for sid in MANDATORY_STATUS + OPTIONAL_STATUS + ("I10", "I11", "I12", "I13"):
-            comp.newpin(hal_pin_name(sid), self._hal.HAL_BIT, self._hal.HAL_IN)
-            comp.newpin(hal_pin_name(sid) + "-valid", self._hal.HAL_BIT, self._hal.HAL_IN)
-        for sid in ("P00", "P01", "P02", "P05", "P06"):
-            comp.newpin(hal_pin_name(sid), self._hal.HAL_S32, self._hal.HAL_IN)
-        for sid in ("P03", "P04"):
-            comp.newpin(hal_pin_name(sid), self._hal.HAL_FLOAT, self._hal.HAL_IN)
-        comp.newpin("jog-velocity-mode", self._hal.HAL_BIT, self._hal.HAL_OUT)
-        comp.newpin("start-request", self._hal.HAL_S32, self._hal.HAL_IN)
+        h = self._hal
+        comp = h.component(HAL_COMPONENT)
+        for name, typ, direction in GUI_PINS:
+            comp.newpin(name, getattr(h, f"HAL_{typ}"), getattr(h, f"HAL_{direction}"))
         comp.ready()
+        try:
+            signals = {sig["NAME"] for sig in h.get_info_signals()}
+        except Exception:  # noqa: BLE001
+            signals = set()
+        self._bound = set()
+        for name, _typ, _dir in GUI_PINS:
+            if name in signals:
+                h.connect(f"{HAL_COMPONENT}.{name}", name)
+                self._bound.add(name)
         return comp
 
     @property
@@ -146,21 +170,21 @@ class LiveBackend(MachineBackend):
             self._snap = replace(self._snap, freshness=Freshness.STALE)
         return self._snap
 
-    def _pin(self, sid: str, suffix: str = "", default=None):
-        if self._comp is None:
+    def _get(self, name: str, default=None):
+        """Value of a bound GUI pin; ``default`` when unbound (never permissive)."""
+        if self._comp is None or name not in getattr(self, "_bound", ()):
             return default
         try:
-            return self._comp[hal_pin_name(sid) + suffix]
+            return self._comp[name]
         except Exception:  # noqa: BLE001
             return default
 
     def _status_input(self, sid: str) -> StatusInput:
-        if self._comp is None:
-            return StatusInput(False, False, None)
-        valid = bool(self._pin(sid, "-valid", False))
-        raw = self._pin(sid)
+        name = hal_pin_name(sid)
+        raw = self._get(name)
         if raw is None:
             return StatusInput(False, False, None)
+        valid = bool(self._get(name + "-valid", False))
         healthy = (not raw) if sid in ("I14", "I16") else bool(raw)   # fault inputs
         return StatusInput(True, valid, healthy if valid else None)
 
@@ -192,11 +216,13 @@ class LiveBackend(MachineBackend):
                 moving=abs(st.joint[i]["velocity"]) > 1e-9 if hasattr(st, "joint") else False,
             ))
         statuses = {sid: self._status_input(sid) for sid in MANDATORY_STATUS + OPTIONAL_STATUS}
-        if self._comp is not None:
-            try:
-                self._start_request = int(self._comp["start-request"])
-            except Exception:  # noqa: BLE001
-                pass
+        self._start_request = int(self._get("mill-start-request", self._start_request))
+        at_rest = not any(a.moving for a in axes)
+        self._apply_pending_jog_mode(at_rest)
+        panel = self._panel(st, pstate)
+        single = bool(self._get("mill-single-block", False))
+        if single and pstate is ProgramState.PAUSED:
+            pstate = ProgramState.STEP_WAIT
         units = "G21" if "G21" in " ".join(f"G{g/10:g}" for g in st.gcodes if g > 0) else "G20"
         msgs = []
         while self._err is not None:
@@ -212,10 +238,39 @@ class LiveBackend(MachineBackend):
             current_feed_in_min=st.current_vel * 60.0,
             spindle_rpm_cmd=st.spindle[0]["speed"] if st.spindle else 0.0,
             tool=st.tool_in_spindle, statuses=statuses,
-            panel=PanelState(connected=self._comp is not None,
-                             jog_mode=self._snap.panel.jog_mode),
+            single_block=single,
+            panel=panel,
+            probes={sid: ProbeInput(present=False) for sid in ("I12", "I13")},
             pending_start_request=self._start_request, messages=tuple(msgs),
         )
+
+    def _panel(self, st, pstate) -> PanelState:
+        code = self._get("jog-select")
+        knob = code if code in (1, 2, 3, 4) else None
+        rcode = self._get("rapid-select")
+        feed_req = self._get("feed-override")
+        sp_req = self._get("spindle-override")
+        spindle_ovr = st.spindle[0].get("override", 1.0) if st.spindle else 1.0
+        jog_enabled = bool(self._get("jog-enable", False))
+        return PanelState(
+            wheel_counts=tuple(int(self._get(n, 0)) for n in ("mpg-x", "mpg-y", "mpg-z")),
+            knob_detent=knob, knob_state="ok" if knob else "invalid",
+            jog_mode=self._jog_mode, pending_jog_mode=self._pending_jog_mode,
+            jog_block_reason="" if jog_enabled else "HAL jog-enable off",
+            feed=OverrideChannel(feed_req, st.feedrate, feed_req is not None),
+            spindle=OverrideChannel(sp_req, spindle_ovr, sp_req is not None),
+            rapid=OverrideChannel(None, st.rapidrate, rcode in (1, 2, 3, 4)),
+            rapid_code=rcode, rapid_state="ok" if rcode in (1, 2, 3, 4) else "invalid",
+            start_pressed=bool(self._get("cycle-start", False)),
+            pause_pressed=bool(self._get("cycle-pause", False)),
+            connected=bool(getattr(self, "_bound", ())),
+        )
+
+    def _apply_pending_jog_mode(self, at_rest: bool) -> None:
+        if self._pending_jog_mode is not None and at_rest and self._comp is not None:
+            self._jog_mode = self._pending_jog_mode
+            self._pending_jog_mode = None
+            self._comp["mill-jog-vel-mode"] = self._jog_mode is JogMode.VELOCITY
 
     # -- commands --------------------------------------------------------------
     def _wait(self) -> None:
@@ -258,10 +313,10 @@ class LiveBackend(MachineBackend):
 
     def set_jog_mode(self, mode: JogMode) -> CommandResult:
         def act():
-            if self._comp is None:
-                return "GUI HAL component unavailable"
-            self._comp["jog-velocity-mode"] = mode is JogMode.VELOCITY
-            self._snap = replace(self._snap, panel=replace(self._snap.panel, jog_mode=mode))
+            if "mill-jog-vel-mode" not in getattr(self, "_bound", ()):
+                return "HAL signal mill-jog-vel-mode not available"
+            self._pending_jog_mode = None if mode is self._jog_mode else mode
+            self._apply_pending_jog_mode(self._snap.at_rest)
         return self._run("set_jog_mode", mode.value, link_block_reason(self._snap), act)
 
     def mdi(self, command: str) -> CommandResult:
@@ -308,8 +363,11 @@ class LiveBackend(MachineBackend):
         return self._run("abort", "", "" if self._connected else "not connected", act)
 
     def set_single_block(self, on: bool) -> CommandResult:
-        return self._finish("set_single_block", str(on), *_rejected(
-            "single block is owned by HAL in SIM/LIVE (interface request R4)"))
+        def act():
+            if "mill-single-block" not in getattr(self, "_bound", ()):
+                return "HAL signal mill-single-block not available"
+            self._comp["mill-single-block"] = bool(on)
+        return self._run("set_single_block", str(on), link_block_reason(self._snap), act)
 
     def probe_cycle(self, kind: str) -> CommandResult:
         return self._finish("probe_cycle", kind, *_rejected(

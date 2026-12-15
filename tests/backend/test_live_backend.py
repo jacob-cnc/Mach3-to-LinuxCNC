@@ -32,6 +32,8 @@ class FakeStat:
         self.current_vel = 0.0
         self.spindle = [{"speed": 0.0}]
         self.tool_in_spindle = 0
+        self.feedrate = 1.0
+        self.rapidrate = 1.0
 
     def poll(self):
         if self.fail:
@@ -115,5 +117,5 @@ def test_connection_loss_locks_commands_without_retry(tmp_path):
 
 
 def test_hal_pin_names_are_logical():
-    assert hal_pin_name("I09") == "i09-estop-ok"
-    assert hal_pin_name("P00") == "p00-mpg-x"
+    assert hal_pin_name("I09") == "estop-ok"        # register signal name
+    assert hal_pin_name("P00") == "mpg-x"

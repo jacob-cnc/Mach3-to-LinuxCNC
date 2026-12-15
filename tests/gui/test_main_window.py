@@ -199,3 +199,51 @@ def test_cli_rejects_mode_and_picker_together():
     with pytest.raises(SystemExit):
         parse_args(["--mode", "offline", "--choose-mode"])
     assert parse_args(["--choose-mode"]).mode is None
+
+
+def test_window_matches_lathe_screen():
+    from gui.main_window import LIVE_SCREEN_SIZE, lathe_window_plan
+    assert LIVE_SCREEN_SIZE == (1920, 1080)                 # lathe 16:9 FHD
+    assert lathe_window_plan(1920, 1040) == "maximize"      # lathe panel
+    assert lathe_window_plan(1366, 768) == "maximize"
+    assert lathe_window_plan(2560, 1400) == "pinned"
+    assert lathe_window_plan(3840, 2100) == "pinned"
+
+
+def test_pinned_window_is_fixed_1920x1080(qtbot, monkeypatch):
+    from PyQt5.QtCore import QRect
+    from gui import main_window as mw
+    w = MainWindow(MockBackend(), start_timer=False)
+    qtbot.addWidget(w)
+
+    class FakeScreen:
+        def availableGeometry(self):
+            return QRect(0, 0, 2560, 1400)
+    monkeypatch.setattr(w, "screen", lambda: FakeScreen())
+    mw.show_at_lathe_size(w)
+    fg = w.frameGeometry()
+    assert (fg.width(), fg.height()) == (1920, 1080)
+    assert w.minimumSize() == w.maximumSize()               # cannot be resized
+
+
+def test_every_tab_fits_the_lathe_screen(win, clock, tmp_path):
+    """No page or state may push the window past 1920x1080 (lathe screen)."""
+    from gui.main_window import LIVE_SCREEN_SIZE
+    long = tmp_path / ("very_long_directory_name_" * 8)
+    long.mkdir()
+    p = long / "a_program_with_a_long_name.ngc"
+    p.write_text("G20\nG1 X1 F10\n")
+    make_ready(win, clock)
+    win.edit.open_file(str(p))
+    win.edit.load_to_controller()
+    step(win, clock, 0.1)
+    from PyQt5.QtWidgets import QApplication
+    w, h = LIVE_SCREEN_SIZE
+    win.resize(w, h)
+    win.show()
+    for i in range(win.tabs.count()):           # polish every page at real style
+        win.tabs.setCurrentIndex(i)
+        QApplication.processEvents()
+        step(win, clock, 0.05)
+    QApplication.processEvents()
+    assert (win.width(), win.height()) == (w, h), win.size()

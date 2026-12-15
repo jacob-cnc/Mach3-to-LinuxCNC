@@ -23,7 +23,7 @@ import pyqtgraph as pg
 from PyQt5.QtCore import Qt, pyqtSignal
 from PyQt5.QtGui import QTextCursor
 from PyQt5.QtWidgets import (
-    QComboBox, QFileDialog, QHBoxLayout, QLabel, QShortcut,
+    QComboBox, QFileDialog, QHBoxLayout, QLabel, QShortcut, QSizePolicy,
     QSplitter, QVBoxLayout, QWidget,
 )
 
@@ -139,6 +139,8 @@ class EditTab(QWidget):
         row.addStretch(1)
         self.file_label = QLabel("untitled")
         self.file_label.setStyleSheet(f"color: {COLORS['text_subtle']};")
+        # A long path must never widen the window past the lathe's 1920 px.
+        self.file_label.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         row.addWidget(self.file_label)
         lay.addWidget(bar)
 
@@ -295,6 +297,7 @@ class EditTab(QWidget):
     def _refresh(self) -> None:
         name = os.path.basename(self.path) if self.path else "untitled"
         self.file_label.setText(self.path or "untitled")
+        self.file_label.setToolTip(self.path or "")
         unsaved = self.text() != self._saved_text
         self.chip_saved.set(f"{name}: unsaved changes" if unsaved else f"{name}: saved",
                             "warn" if unsaved else "ok")

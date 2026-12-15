@@ -4,6 +4,13 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-15 - Window pinned to the lathe screen
+
+- **Changes** - Same display contract as the lathe (Industry CAM `main_window.py`, ff97050): 1920 × 1080, 16:9, 96 DPI. The window is maximized on a 1920 × 1080 screen. On a larger screen it is fixed at 1920 × 1080 and centred, and it cannot be resized (owner request). On Windows, `QT_FONT_DPI=96` is set before Qt starts. Messages moved into the free right side of the tab row, as on the lathe. Long labels can no longer widen the window.
+- **Verified** - At 96 DPI the window stays 1920 × 1080 on every tab, including with a long program path (`test_every_tab_fits_the_lathe_screen`, `test_pinned_window_is_fixed_1920x1080`). Screenshots were regenerated at 96 DPI.
+- **Next step** - LinuxCNC simulation profile (`config/sim/`, in progress).
+
+
 ### 2026-12-15 - Runtime agreement and panel contract B adopted
 
 - **Changes** - Merged main 47bec87. Root `requirements*.txt` are removed, and the mill now uses Codex's `runtime/` profiles. `tools/setup_mill_venv.sh` builds `.venv-mill` and `.venv-mill-test` from `/usr/bin/python3` with system site packages and `PYTHONNOUSERSITE=1`. The launchers clear `PYTHONPATH` and the Qt plugin overrides. The Windows bundle has its own pins in `packaging/requirements-windows*.txt`, constrained by `runtime/lathe-constraints.txt`. `machine/panel_decode.py` implements the decode contract. Feed and spindle pots now use two segments with 100 % at the center detent and calibrated low, center and high points. Selectors take exactly one stable contact. Rapid holds its last value between throws, and the jog selector inhibits and rebases. The mock starts at the center detents. Detent 4 is marked simulation-only.
