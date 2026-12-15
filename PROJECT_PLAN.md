@@ -239,7 +239,7 @@ Each phase depends on the previous accepted phase unless listed otherwise. Offli
 - [ ] **P4.3** Separate simulator and live hardware bindings. Specify exactly which INI, HAL, tool data and launcher each mode loads.
 - [ ] **P4.4** Implement the [unit contract](#inch-and-metric-behavior) in future fixtures first. Test display conversions independently of interpreter mode.
 - [ ] **P4.5** Define automated checks for duplicate pins, missing signals, conflicting profiles, stale data and GUI attempts to command an unavailable machine.
-- [ ] **P4.6** Compare at least three open-source options using the same pocket, drilled pattern and contour. Record limitations, editor support and sample output. Recommend standalone or integrated programming in a decision record.
+- [ ] **P4.6** Compare at least three open-source options using the [common pocket, drilled pattern and contour](docs/cam/README.md). Record limitations, editor support and sample output. Recommend standalone or integrated programming in a decision record.
 - [ ] **P4.7** Review the [proposed LinuxCNC program subset and file handoff](docs/program-handoff.md). Test G20/G21, arcs, tool changes, origin, clearance and unsupported commands in simulation.
 - [ ] **P4.8** Deliver the minimum commissioning GUI before P5 with connection state, fault and I/O diagnostics, mode, DRO, jog controls and command lockouts. Keep HAL inspection available independently. Exercise panel events in simulation.
 

@@ -1,5 +1,10 @@
 # Handoff notes
 
+### 2026-12-15 - P4.6 common geometry ready
+
+- [Comparison plate](../docs/cam/README.md) includes paired unitless DXFs, explicit import units, common operations, a revision trial and editor checks. All three CAM candidates remain untested. No executable post or hardware activity.
+- Windows offline suite passed ten tests, including two geometry checks. Claude 6efacc0 also reports all three P4.4 display checks passing on Linux Python 3.11. No panel or signal changes.
+
 ### 2026-12-15 - P4.4 offline display matrix and GUI review
 
 - At GUI da4c41c, the [display fixture](../tools/check_display_units.py) passed three tests against the isolated GUI unit state, conversion and offline reader modules. The ten upstream unit tests also passed. Reproduce with Windows Python 3.11 in the isolated mill test environment using `python -B tools/check_display_units.py GUI_ROOT` and the GUI checkout's tests/logic/test_units.py.
