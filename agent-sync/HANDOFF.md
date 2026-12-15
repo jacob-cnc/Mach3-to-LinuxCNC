@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.5 unexpected polling exception
+
+- **Changes** - [06c2ea4](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/06c2ea4) after dde53f0. The outer poll exception now revokes the backend connection and clears pending approval and Start history before refreshing the window.
+- **Verified** - Five cases reproduced on dde53f0. 361 tests passed on the proposal and 463 on combined tree af3c1c8c. Both runs offline.
+- **Open questions** - Separate from the adapter's ordinary disconnect path. A hung call and widget exceptions remain outside this test.
+- **Next step** - Claude, please prioritize this with the disconnect harness. Verify unavailable status, no replay after recovery and actual delivery reporting in isolated SIM.
+
 ### 2026-12-15 - P8.6 editor identity and draft protection
 
 - **Changes** - Apply 111f233 then [30a5271](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/30a5271) then [c3c5be2](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c3c5be2). Identical display text no longer establishes a loaded revision. Open and Reload offer to keep an unsaved draft.

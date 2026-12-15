@@ -28,6 +28,15 @@ Separate P10 restore check on Windows used Git ZIPs with `core.autocrlf=false`. 
 | Preserve unedited length precision (separate) | [f5b892f](#p85-tool-record-preservation) |
 | Editor source identity after the nineteen-proposal trial | [30a5271](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/30a5271) after 111f233 |
 | Unsaved editor drafts | [c3c5be2](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c3c5be2) after 30a5271 |
+| Unexpected poll failure | [06c2ea4](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/06c2ea4) after dde53f0 |
+
+### Unexpected poll failure
+
+The normal LinuxCNC status exception already disconnects the adapter. A separate outer exception handler in the window previously reported a command lock while leaving the last valid sample active. Five injected cases failed on dde53f0, including mock MDI and tool writes accepted during the reported lock.
+
+06c2ea4 calls the backend's new poll_failed method, clears the Start counter history, invalidates pending and passed reviews and paints the unavailable state. The fake adapter and mock reject the unavailable-command matrix immediately and after another poll. The mock requires deliberate reconnect. The adapter remains disconnected. A missing connection cannot confirm an abort, machine-off request or actual motion state.
+
+The proposal passed 361 offline tests. Adding it to 21820d42 produced af3c1c8c and passed 463 logic, backend and selected GUI tests. These runs use fake bindings and a mock clock. They do not cover a polling call that never returns, failure inside a widget update or native controller recovery.
 
 ab9dc81 passed 339 logic and backend tests on 3bc1e62. Its clean merge with c631a2e produced tree `796481dd45f48aa3c8f19959dde74687965443af` and passed 421 logic and backend tests. Both Windows trials skipped the LinuxCNC integration module. The GUI suite count above applies to c631a2e only.
 
