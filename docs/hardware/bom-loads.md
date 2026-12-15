@@ -30,6 +30,20 @@ Use Mean Well DIN rail models for any new supplies. [HDR-30 series data sheet](h
 
 Keep the drive supply separate pending inventory. Do not apply the field supply assumption to the motors. See the [operator BOM and endpoint schedule](panel-bom.md).
 
+## XYZ drive supply · AC2 survey
+
+**Retain the existing drive supply if verified serviceable and compatible.** The [ChinaCNCzone steel 3040 specification](https://www.chinacnczone.com/en/powerful-cnc3040-desktop-small-cnc-machine-for-metal-engraving-milling-drilling_l391_p215.html) pairs an integrated 24 V, 350 W supply with a separate 2.2 kW spindle converter. That is 350 / 24 = 14.58 A capacity for the machine supply. It does not establish the actual three-axis draw, per-axis current or which other loads share the rail. The page lists inconsistent motor dimensions. Treat this as a model-family comparison only.
+
+| Evidence | Decision |
+| --- | --- |
+| [Three drives](photos/steppers/driver-labels.jpeg) appear to be FYDM504T-YHY. [Switch banks](photos/steppers/driver-dip-switches.jpeg) differ. | No confirmed YHY input limits or current table. Do not substitute a related model's voltage range or change switch positions. |
+| [One FOYO FY56EL300B-8P](photos/steppers/fy56el300b-8p-nameplate.png) shows model and lot but no current. | Confirm all motor plates, winding connections and drive peak versus RMS settings. Motor phase amps cannot simply be summed as DC input amps. See [stepper supply principles](https://www.geckodrive.com/support/power-supply-basics/). |
+| E01 AC2 is unresolved. E04 5VP is for signal inputs. PS2 is the field supply. | Keep motor power separate from PS1 and PS2. No extra motor load in the 1.5 A field estimate. |
+
+F02 first needs the installed drive PSU label showing output voltage, AC/DC, current and wattage, plus identification of its loads. F03/F04 need a readable drive side chart and axis mapping. Check simultaneous acceleration demand, deceleration overvoltage, supply protection behavior, input and temperature derating before replacing the supply.
+
+If 24 VDC and the 350 W comparison are confirmed, a 15 A / 360 W unit matches nominal capacity. A [Mean Well NDR-480-24](https://www.meanwell.com/Upload/PDF/NDR-480/NDR-480-SPEC.PDF) is a 20 A DIN rail comparison option with 384 W at the project 80% planning limit before derating. Neither is approved for ordering. Do not infer a 350 W continuous load or increase drive voltage from this comparison.
+
 ## Supply worksheet
 
 | Domain | Load | Published allowance | Source or action |

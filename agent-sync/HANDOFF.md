@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-15 - AC2 drive power review
+
+- [OEM comparison](../docs/hardware/bom-loads.md#xyz-drive-supply--ac2-survey) suggests 24 V, 350 W. Keep AC2 on HOLD until the installed supply and connected loads are identified. No drawing or settings changes.
+
 ### 2026-12-15 - Review D supersedes all prior coolant assignments
 
 - Jacob deferred machining coolant integration. Both pumps remain manual. No K3 purchase or pump data needed for this phase.
