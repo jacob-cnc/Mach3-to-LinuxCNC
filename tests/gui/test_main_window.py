@@ -290,7 +290,7 @@ def test_reserved_selector_throws_in_the_gui(win, clock):
     assert p.knob_state == "reserved" and p.rapid_state == "reserved"
     assert "unassigned position" in win.manual.lbl_per_count.text()
     assert win.manual.ovr["rapid"][2].text() == "unassigned position: Start blocked"
-    ed = EditorStatus(loaded_path="", dirty=False, preview_current=True, units_declared=True)
+    ed = EditorStatus(loaded_path="x.ngc", dirty=False, preview_current=True, units_declared=True)
     s = win.backend.snapshot
     assert "rapid selector on an unassigned position" in validate_start(
         s.__class__(**{**s.__dict__, "program_file": "x.ngc"}), ed)
