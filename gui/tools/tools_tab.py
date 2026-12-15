@@ -11,6 +11,7 @@ orientation, X offsets or nose radius (lathe tooling is not imported).
 
 from __future__ import annotations
 
+from math import isfinite
 from typing import Optional
 
 from PyQt5.QtCore import Qt, pyqtSignal
@@ -26,7 +27,8 @@ from gui.components.widgets import (
 )
 from gui.unit_state import UnitState
 from machine.interface import (
-    table_edit_block_reason, TOOL_NUMBER_MAX, CommandResult, MachineBackend, MachineSnapshot, ToolEntry,
+    link_block_reason, mdi_block_reason, table_edit_block_reason, TOOL_NUMBER_MAX,
+    CommandResult, MachineBackend, MachineSnapshot, ToolEntry,
 )
 
 COLUMNS = ("Tool", "Diameter", "Length offset (Z)", "Comment", "")
@@ -41,13 +43,32 @@ class ToolsTab(QWidget):
         self.backend = backend
         self.units = units
         self._edit_block = "Waiting for controller data"
+        self._unavailable = self._edit_block
+        self._change_block = self._edit_block
+        self._active_length = None
         self._tools: tuple = ()
         self._in_spindle = 0
         self._baseline: Optional[ToolEntry] = None
         self._initialized = False
         self._awaiting_refresh = False
         self._build()
-        units.changed.connect(lambda _u: self._fill_table(force=True))
+        units.changed.connect(self._units_changed)
+
+    def _units_changed(self, _units) -> None:
+        self._fill_table(force=True)
+        self.lbl_tlo.setText("--" if self._active_length is None else
+                             self.units.length(self._active_length))
+
+    @staticmethod
+    def _problem(s: MachineSnapshot) -> str:
+        reason = link_block_reason(s)
+        if reason:
+            return reason
+        if len({t.number for t in s.tools}) != len(s.tools):
+            return "duplicate tool numbers"
+        if any(not isfinite(v) for t in s.tools for v in (t.z_offset_in, t.diameter_in)):
+            return "invalid tool dimensions"
+        return ""
 
     # ------------------------------------------------------------------ UI
     def _build(self) -> None:
@@ -190,18 +211,21 @@ class ToolsTab(QWidget):
                                "ok" if exists else "idle")
         self.btn_reload.setVisible(bool(conflict) and not self._awaiting_refresh)
         self.btn_reload.setEnabled(not self._edit_block)
+        self.btn_reload.setToolTip(self._edit_block)
         block = self._edit_block or conflict
         self.btn_save.setEnabled(not block)
         self.btn_delete.setEnabled(not block and exists and n != self._in_spindle)
         self.btn_save.setToolTip(block)
         self.btn_delete.setToolTip(block)
-        self.btn_change.setEnabled(exists and not conflict)
+        self.btn_change.setEnabled(exists and not conflict and not self._change_block)
+        self.btn_change.setToolTip(self._change_block or conflict)
 
     # ------------------------------------------------------------ actions
     def _refuse_conflict(self) -> bool:
-        conflict = self._conflict()
+        snapshot = self.backend.snapshot
+        conflict = self._unavailable or self._problem(snapshot) or self._conflict()
         n = self.spin_number.value()
-        latest = next((t for t in self.backend.snapshot.tools if t.number == n), None)
+        latest = next((t for t in snapshot.tools if t.number == n), None)
         if not conflict and latest != self._baseline:
             conflict = f"T{n} changed. Wait for the table to refresh."
         if conflict:
@@ -256,6 +280,10 @@ class ToolsTab(QWidget):
         self.table.setHorizontalHeaderLabels(
             ("Tool", f"Diameter ({u})", f"Length offset Z ({u})", "Comment", ""))
         self.table.blockSignals(True)
+        if self._unavailable:
+            self.table.setRowCount(0)
+            self.table.blockSignals(False)
+            return
         self.table.setRowCount(len(self._tools))
         for r, t in enumerate(self._tools):
             cells = (f"T{t.number}", self.units.length(t.diameter_in, sign=False),
@@ -275,9 +303,31 @@ class ToolsTab(QWidget):
         self.table.blockSignals(False)
 
     def update_snapshot(self, s: MachineSnapshot) -> None:
-        changed = s.tools != self._tools or s.tool != self._in_spindle
+        problem = self._problem(s)
+        transition = problem != self._unavailable
+        self._unavailable = problem
+        if transition:
+            for widget in (self.table, self.spin_number, self.entry_dia,
+                           self.entry_z, self.edit_comment):
+                widget.setEnabled(not problem)
+        if problem:
+            self._active_length = None
+            self._edit_block = self._change_block = problem
+            if transition:
+                self._fill_table()
+            self.lbl_spindle_tool.setText("--")
+            self.lbl_tlo.setText("--")
+            self.chip_tlo.set(f"Compensation unavailable: {problem}", "warn")
+            self.chip_edit.set("Tool table unavailable", "warn")
+            for button in (self.btn_change, self.btn_reload, self.btn_save, self.btn_delete):
+                button.setEnabled(False)
+                button.setToolTip(problem)
+            return
+        changed = transition or s.tools != self._tools or s.tool != self._in_spindle
         block = table_edit_block_reason(s)
-        lock_changed = block != self._edit_block
+        change_block = mdi_block_reason(s)
+        lock_changed = block != self._edit_block or change_block != self._change_block
+        self._change_block = change_block
         self._edit_block = block
         self._tools = s.tools
         self._in_spindle = s.tool
@@ -291,9 +341,14 @@ class ToolsTab(QWidget):
             self._refresh_editor_state()
         self.lbl_spindle_tool.setText(f"T{s.tool}" if s.tool else "none")
         tlo = s.offsets.tool_length_in
-        self.lbl_tlo.setText(self.units.length(tlo))
+        self._active_length = tlo if isfinite(tlo) else None
+        self.lbl_tlo.setText(self.units.length(tlo) if isfinite(tlo) else "--")
         current = self._tool(s.tool)
-        if s.tool and current and abs(current.z_offset_in - tlo) > 1e-9:
+        if not isfinite(tlo):
+            self.chip_tlo.set("Active length unavailable", "warn")
+        elif s.tool and current is None:
+            self.chip_tlo.set(f"Compensation unavailable: T{s.tool} missing from table", "warn")
+        elif s.tool and abs(current.z_offset_in - tlo) > 1e-9:
             self.chip_tlo.set("Table length differs from the active offset: change tool or "
                               "G43 to apply", "warn")
         elif s.tool:
