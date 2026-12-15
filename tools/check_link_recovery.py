@@ -4,9 +4,33 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from dataclasses import replace
+from unittest.mock import patch
 
 
 class Recovery(unittest.TestCase):
+    def test_no_first_sample(self):
+        backend = MockBackend(clock=FakeClock())
+        missing = replace(backend.snapshot, connected=True, freshness=Freshness.MISSING)
+        with patch.object(backend, "poll", return_value=missing):
+            win = MainWindow(backend, start_timer=False)
+            self.addCleanup(win.close)
+            win.units.toggle()
+            win.tick()
+            self.assertEqual(win.ribbon.chip_link.text(), "MISSING")
+            self.assertTrue(all(label.text() == "--" for label in win.ribbon.dro.values()))
+            self.assertIn("Commands locked", win.manual.lbl_start_gate.text())
+            self.assertEqual(win.run.lbl_feed.text(), "--")
+            diag = win.diagnostics
+            self.assertIn("missing", diag.link_note.text().lower())
+            for row in diag._row.values():
+                self.assertEqual(diag.table.item(row, 4).text(), "")
+                self.assertEqual(diag.table.item(row, 5).text(), "--")
+        win.tick()
+        self.assertEqual(win.ribbon.chip_link.text(), "LINK OK")
+        self.assertTrue(all(label.text() != "--" for label in win.ribbon.dro.values()))
+        self.assertFalse(backend.command_log)
+
     def test_attach_existing_program(self):
         clock = FakeClock()
         backend = MockBackend(clock=clock)
@@ -111,7 +135,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(sys.argv.pop(1)).resolve()))
     from PyQt5.QtWidgets import QApplication
     from gui.main_window import MainWindow
-    from machine.interface import ProbeInput
+    from machine.interface import Freshness, ProbeInput
     from machine.mock_backend import MockBackend
     from tests.conftest import FakeClock
 

@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.8 diagnostics before first sample
+
+- **Changes** - [Review 88774d6](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/88774d68d2a0ffc5e174aad78d383d384f4b93b7) follows 5b00278. Suppress default or retained readings when connected with MISSING data. Preserve labeled STALE readings.
+- **Verified** - Two reproductions passed after the patch. Tree 3c842998 matched all 436 files and passed 23 focused and three full-window tests, including recovery from missing data without a command.
+- **Open questions** - Synthetic snapshots only. Pending adoption and native SIM. Full 30-patch suite excludes the two latest changes.
+- **Next step** - Review shared tool and offset readouts during unavailable samples.
+
 ### 2026-12-15 - P4.8 position history on missing data
 
 - **Changes** - [Review 33ee911](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/33ee91116d10764613739d57507f4cebb7d41e6b) on 8905d4e separates first attachment with no position from a dimmed last fresh sample. A missing sample no longer shows LINK OK.
