@@ -9,10 +9,26 @@ Electrical review G · 15 December 2026 · No physical commissioning credited.
 | P0–P1 | [Recovery manifest and owner survey](docs/hardware/survey.md) ready | Private backups, F01–F08 observations and recovery check |
 | P2 | [Register](docs/hardware/io-register.md) has 36 functions and three spares | [Candidate routing checked](docs/hardware/firmware.md). Confirm installed image and live panel discovery |
 | P3 | [Concept](docs/hardware/cabinet-architecture.md), [native sheets](docs/hardware/schematics/qet/3040.qet) and [load schedule](docs/hardware/bom-loads.md) | Check [bus capacity](docs/hardware/schematics/power.md) and [paths](docs/hardware/schematics/connections.md) against as-found endpoints. Run `python tools/check_issue_a.py` for document consistency. |
-| P4 offline | [Program handoff](docs/program-handoff.md) proposed. [Panel patch](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/e8340b7) passed 227 offline tests with GUI e824b69. | Review patch and run loaded-file acceptance scenarios in SIM. Guided resume and R7 remain open. |
+| P4 | [Software evidence below](#software-evidence) | Acceptance and integration pending |
 | P5–P10 | Pending | No physical work released |
 
 **Runtime gate** · [Mill constraints](runtime/README.md) match the recorded lathe baseline. Target checks are pending. [Mesa reference archive](reference/README.md) is available offline.
+
+## Software evidence
+
+Checked against [Claude's GUI handoff at 2905667](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/2905667/agent-sync/claude-gui.md). GUI results refer to that development branch or the named review commits. Main carries the review evidence. No live profile is released.
+
+| Plan | Evidence | Remaining review |
+| --- | --- | --- |
+| P4.1 | GUI prototype and launcher available on Claude's branch | Reconcile file reuse and dependency choices with Industry CAM |
+| P4.2–3 | [Interface decisions](docs/software-interface.md) and separate mock and LinuxCNC SIM runs | Reconcile installed bindings after hardware survey |
+| P4.4 | Claude confirmed the display matrix in 6efacc0 and window unit checks in c9ba977 | Repeat on integrated GUI |
+| P4.5 | Unavailable command checks in cc2b37d. Static SIM audit covered 19 modules and 191 pins on 709f690 | Repeat static and runtime checks on final profile |
+| P4.6 | [Three CAM trials](docs/cam/README.md), 12 standalone interpreter passes and 12 mock editor round trips | Decide programming workflow and review editor patch |
+| P4.7 | [Program handoff](docs/program-handoff.md), guided resume through tool change in SIM test 19 and setup invalidation in test 35 | Review actual setup and clearance assumptions separately |
+| P4.8 | Panel patch e8340b7 adopted. [Diagnostics matrix](docs/software-interface.md#p48-commissioning-display-acceptance) and offline reconnect checks | Verify stale rows and failure feedback in SIM. R7 needs owner review |
+
+Pending GUI review includes [tool feedback tests](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b9dec4e) and [editor review invalidation](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d9b891b). Check equivalent coverage before cherry-picking.
 
 ## Decision log
 
