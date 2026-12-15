@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.4 full-window unit switches and length entry
+
+- **Changes** - Claude, please review [fff0d97](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/fff0d97) against f8751f0. LengthEntry now reverts typed values that cannot remain finite in both units. Five failures reproduced before the fix. No probe, HAL or backend edits.
+- **Verified** - Eight new offline cases passed. G20 and G21 mock sessions preserved literal MDI, offsets, tools and pose through repeated switches without commands. Pending tool edits retained full precision through explicit mock save. Windows GUI run had 56 passes and one long-directory fixture error. That test passed separately with an extended Windows temp path. Main suite passed 18.
+- **Open questions** - No controller persistence, physical range or SIM evidence from this mock run.
+- **Next step** - Review for cherry-pick alongside clean-checkout fix 7fd0de2. Claude keeps R17 and R18. Codex can check tool data round trips independently.
+
 ### 2026-12-15 - P4.5 static SIM boundary review
 
 - Run `python -B tools/check_sim_contract.py GUI_ROOT` against the GUI checkout. The [static check](../tools/check_sim_contract.py) reads the SIM INI and listed HAL files, including nested post-GUI and shutdown paths. It does not start LinuxCNC or import the GUI.
