@@ -15,6 +15,7 @@ SIM profile loops motion back in software.
 from __future__ import annotations
 
 import os
+from pathlib import Path
 import shutil
 import subprocess
 import tempfile
@@ -32,6 +33,8 @@ if os.geteuid() == 0:
 from machine.cycle import ProgramState  # noqa: E402
 from machine.interface import CommandStatus, OperatingMode, PowerState  # noqa: E402
 from machine.live_backend import LiveBackend  # noqa: E402
+
+from tests.sim_session import headless, prepare_profile, record_profile  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 INI = os.path.join(ROOT, "config", "sim", "industry-mill-sim.ini")
@@ -56,56 +59,29 @@ def getp(pin: str) -> str:
     return halcmd("getp", pin)
 
 
-TOOL_TABLE = os.path.join(ROOT, "config", "sim", "tool.tbl")
-VAR_FILE = os.path.join(ROOT, "config", "sim", "sim.var")
-
-
 @pytest.fixture(scope="module")
 def sim():
-    """Start LinuxCNC headless with the SIM profile; stop it afterwards.
-
-    The tool table is tracked in git and the tests edit it, so it and the
-    parameter file are restored afterwards.
-    """
-    saved = {}
-    for path in (TOOL_TABLE, VAR_FILE):
-        if os.path.exists(path):
-            with open(path) as f:
-                saved[path] = f.read()
-    stop = os.path.join(tempfile.mkdtemp(prefix="mill-sim-"), "stop")
-    env = dict(os.environ, MILL_HEADLESS="1", MILL_HEADLESS_STOP=stop)
-    log = open(os.path.join(os.path.dirname(stop), "linuxcnc.log"), "w")
-    # Own session: LinuxCNC's shutdown signals its process group, which
-    # would otherwise interrupt pytest before the files are restored.
-    proc = subprocess.Popen(["linuxcnc", INI], cwd=os.path.dirname(INI), env=env,
-                            stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
-    deadline = time.monotonic() + 40
-    while time.monotonic() < deadline:
-        if proc.poll() is not None:
-            pytest.fail(f"LinuxCNC exited early, see {log.name}")
-        try:
-            if "mill-start-request" in halcmd("show", "sig", "mill-start-request"):
-                st = linuxcnc.stat()
-                st.poll()
-                if st.ini_filename:          # milltask is up, not just HAL
-                    break
-        except (subprocess.CalledProcessError, linuxcnc.error):
-            pass
-        time.sleep(0.5)
-    else:
-        proc.terminate()
-        pytest.fail("LinuxCNC SIM did not come up within 40 s")
-    yield proc
-    open(stop, "w").close()
-    try:
-        proc.wait(timeout=30)
-    except subprocess.TimeoutExpired:
-        proc.terminate()
-        proc.wait(timeout=10)
-    log.close()
-    for path, text in saved.items():
-        with open(path, "w") as f:
-            f.write(text)
+    """Start an isolated SIM session. Retain the private run for inspection."""
+    run = Path(tempfile.mkdtemp(prefix="mill-sim-")).resolve()
+    print(f"SIM evidence directory {run}")
+    ini = prepare_profile(Path(INI).parent, run, os.environ.get("MILL_SIM_RESTART_VAR", ""))
+    with headless(ini) as proc:
+        deadline = time.monotonic() + 40
+        while time.monotonic() < deadline:
+            if proc.poll() is not None:
+                pytest.fail(f"LinuxCNC exited early, see {run / 'linuxcnc.log'}")
+            try:
+                if "mill-start-request" in halcmd("show", "sig", "mill-start-request"):
+                    st = linuxcnc.stat()
+                    st.poll()
+                    if st.ini_filename and os.path.samefile(st.ini_filename, ini):
+                        break
+            except (subprocess.CalledProcessError, linuxcnc.error, OSError):
+                pass
+            time.sleep(0.5)
+        else:
+            pytest.fail(f"LinuxCNC SIM did not come up within 40 s, see {run}")
+        yield ini
 
 
 @pytest.fixture(scope="module")
@@ -288,7 +264,7 @@ def ensure_on_and_homed(b):
         poll_for(b, 10, lambda s: s.all_homed)
 
 
-def test_13_tool_table_add_edit_delete_through_the_file(backend):
+def test_13_tool_table_add_edit_delete_through_the_file(sim, backend):
     from machine.interface import ToolEntry
     ensure_on_and_homed(backend)
     ok(backend.set_tool(ToolEntry(3, 1.75, 0.125, "1/8 flat")))
@@ -300,7 +276,7 @@ def test_13_tool_table_add_edit_delete_through_the_file(backend):
     s = poll_for(backend, 2, lambda s: any(t.number == 1 and abs(t.z_offset_in - 1.1) < 1e-9
                                            for t in s.tools))
     assert [t.z_offset_in for t in s.tools if t.number == 1] == [pytest.approx(1.1)]
-    with open(TOOL_TABLE) as f:
+    with open(sim.parent / "tool.tbl") as f:
         text = f.read()
     assert "T3 P3" in text and ";1/8 flat" in text
     ok(backend.delete_tool(3))
@@ -731,8 +707,9 @@ def test_29_hal_lint_is_clean_with_the_gui_attached(backend):
     sys.modules["hal_lint"] = hal_lint
     spec.loader.exec_module(hal_lint)
     backend.poll()
-    rep = hal_lint.lint(hal_lint.parse_signals(halcmd("-s", "show", "sig")),
-                        hal_lint.parse_pins(halcmd("-s", "show", "pin")))
+    from tests.sim_capture import capture_pair
+    signals, pins = capture_pair(halcmd, os.environ.get("MILL_SIM_HAL_CAPTURE", ""))
+    rep = hal_lint.lint(hal_lint.parse_signals(signals), hal_lint.parse_pins(pins))
     assert rep.errors == [], rep.text()
     assert rep.warnings == [], rep.text()
 
@@ -749,7 +726,7 @@ def _gate_settle(gate, b, seconds=25.0):
 
 
 def test_30_start_needs_a_current_interpreter_check_of_the_loaded_bytes(
-        backend, tmp_path_factory, monkeypatch):
+        sim, backend, tmp_path_factory, monkeypatch):
     """P4.7: the controller loads a read-only snapshot of the exact bytes; a
     fresh Start in SIM needs a passing check (real rs274 + subset scan) of
     that snapshot under the current setup. A touch-off, a reload, a failing
@@ -769,6 +746,7 @@ def test_30_start_needs_a_current_interpreter_check_of_the_loaded_bytes(
     assert open(gate.loaded.path, "rb").read() == good
     assert not os.access(gate.loaded.path, os.W_OK)
     assert "press Check" in gate.start_block_reason(s)
+    record_profile(sim, "before-check")
     assert gate.begin_check(s) == ""
     s = _gate_settle(gate, backend)
     assert gate.start_block_reason(s) == "", gate.outcome.summary()
@@ -1216,7 +1194,7 @@ def test_36_probe_select_passes_only_the_selected_device(backend):
         _change_to(backend, 1)
 
 
-def test_37_setter_calibration_with_the_reference_tool_is_a_proposal(backend):
+def test_37_setter_calibration_with_the_reference_tool_is_a_proposal(sim, backend):
     """R18 (accepted): the reference tool (INI SETTER_REF_TOOL 98, length 3.0)
     is measured with the setter cycle; the GUI proposes SETTER_ZERO_Z = trip -
     3.0 and writes nothing (INI, tool table, offsets). A second known tool then
@@ -1244,7 +1222,7 @@ def test_37_setter_calibration_with_the_reference_tool_is_a_proposal(backend):
                  and abs(s.axes[2].machine_in + 0.5) < 1e-6)
     assert s.axes[2].machine_in == pytest.approx(-0.5, abs=1e-6)
     before = backend.poll()
-    with open(TOOL_TABLE) as f:
+    with open(sim.parent / "tool.tbl") as f:
         table_before = f.read()
     try:
         halcmd("setp", "sim-tool-setter.in1", "-0.4")        # 0.1 in above the INI zero
@@ -1258,7 +1236,7 @@ def test_37_setter_calibration_with_the_reference_tool_is_a_proposal(backend):
         assert s.axes[2].machine_in == pytest.approx(0.0, abs=1e-6)   # back at the top
         assert open(ini_path, "rb").read() == ini_before              # no INI write
         assert backend.probe_config().setter_zero_z == -3.5
-        with open(TOOL_TABLE) as f:
+        with open(sim.parent / "tool.tbl") as f:
             assert f.read() == table_before
         assert s.offsets.wcs == before.offsets.wcs                    # work zero kept
         # repeatability: T1 (table length) against the proposed zero
@@ -1281,7 +1259,7 @@ def test_37_setter_calibration_with_the_reference_tool_is_a_proposal(backend):
         _change_to(backend, 1)
 
 
-def test_38_tool_rewrite_keeps_full_precision_through_the_controller(backend):
+def test_38_tool_rewrite_keeps_full_precision_through_the_controller(sim, backend):
     """Codex a9fea4d..935e307 in LinuxCNC: a length from a metric entry and a
     negative offset are written with round-trip decimals, the controller reads
     back exactly those values, and the next edit is not refused as a
@@ -1304,7 +1282,7 @@ def test_38_tool_rewrite_keeps_full_precision_through_the_controller(backend):
         s = poll_for(backend, 3, lambda s: any(t.number == 5 for t in s.tools))
         t5 = next(t for t in s.tools if t.number == 5)
         assert t5.z_offset_in == negative
-        with open(TOOL_TABLE) as f:
+        with open(sim.parent / "tool.tbl") as f:
             text = f.read()
         numbers = [line.split()[0] for line in text.splitlines() if line.strip()]
         assert len(numbers) == len(set(numbers)), text             # one line per tool
