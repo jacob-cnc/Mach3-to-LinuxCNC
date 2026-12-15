@@ -50,7 +50,7 @@ for page in pages:
         if row["State"] == "HOLD":
             assert path + "    HOLD" in labels, path
             continue
-        split = row["Function or contact"].endswith((" NO", " NC"))
+        split = row["Function or contact"].endswith((" NO", " NC")) or "inline fuse" in row["Function or contact"]
         for suffix in ("a", "b") if split else ("",):
             expected[code, path + suffix] += 1
 assert actual == expected, (actual - expected, expected - actual)
@@ -91,11 +91,17 @@ for page in pages:
             continue
         key = row["Path"]
         kind = row["Function or contact"].split()[-1]
-        if kind in ("NO", "NC"):
+        fuse = "inline fuse" in row["Function or contact"]
+        if fuse or kind in ("NO", "NC"):
             first, last = wires[key+"a"], wires[key+"b"]
             middle = first.get("element2")
             assert middle == last.get("element1"), key
-            assert devices[middle].get("type") == f"embed://import/contact_{kind}.elmt", key
+            symbol = "inline_fuse" if fuse else "contact_" + kind
+            assert devices[middle].get("type") == f"embed://import/{symbol}.elmt", key
+            if fuse:
+                assert any(row["Function or contact"] in n.get("text") and
+                           int(n.get("y")) + 36 == int(devices[middle].get("y"))
+                           for n in page.findall("inputs/input")), key
         else:
             first = last = wires[key]
         for side, wire, field in [("1", first, "Endpoint A"), ("2", last, "Endpoint B")]:
@@ -126,6 +132,9 @@ for key in [k for k, r in by_id.items() if r["State"] == "HOLD"
     y = float(note.get("y")) + 15
     blocks = sorted((e for e in page.findall("elements/element")
                      if abs(float(e.get("y")) - y) < 5), key=lambda e: float(e.get("x")))
+    if row["Function or contact"].startswith("QF"):
+        assert len(blocks) == 3 and blocks[1].get("type") == "embed://import/din_breaker.elmt", key
+        blocks.pop(1)
     assert len(blocks) == 2, (key, "expected two open endpoints")
     for item, field in zip(blocks, ("Endpoint A", "Endpoint B")):
         definition = definitions[item.get("type")]

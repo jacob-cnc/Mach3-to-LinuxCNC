@@ -1,8 +1,24 @@
-# Cabinet power distribution · Review F
+# Cabinet power distribution · Review G
 
 [Native overview E00](qet/3040.qet) · [Terminal legend](legend.md) · [Connection schedule](connections.md)
 
 The owner reports a 120 V cabinet inlet with EMI filtering. E00 shows the proposed topology. E01, E01B, E02 and E02B identify the actual review points. Device families, terminal locations, inlet protection order, feeder capacity, filter rating and wire sizes still require confirmation. **No mains or drive branch is released for construction.**
+
+## Protection schedule
+
+Five enclosed inline DC fuse holders are planned. F1 covers A1, F3 the X5 accessory feed, F2 the SPINX1A downstream of F3, and F4A and F4B the two 24 V field blocks. Verify the fuse and holder DC ratings, wire ampacity, clearing behavior with current-limited supplies, F2/F3 coordination and voltage drop at the board. No cartridge ratings are released. The drive bus is a separate decision even if it proves to be 24 V.
+
+Reserve four DIN rail branch breaker positions and one possible main position. [Legend](legend.md#qf0). The AC symbols stay disconnected on E01 until reviewed. Terminal designations are functional only. QF0 does not by itself establish a suitable disconnect.
+
+| DIN position | Circuit | Typical AC input at 115 V | Typical startup at 115 V | Selection |
+| --- | --- | ---: | ---: | --- |
+| QF0 | Cabinet inlet | Unknown | Unknown | Confirm feeder, upstream protection, inlet, filter, disconnect and total simultaneous load |
+| QF1 | PS1 HDR-60-5 | 1.2 A series figure | 30 A | Confirm conductor size and time-current curve |
+| QF2 | PS2 HDR-60-24 | 1.2 A series figure | 30 A | Confirm conductor size and time-current curve |
+| QF3 | PS3 NDR-480-24 placeholder | 4.8 A | 20 A | Replace estimate with installed drive supply data |
+| QF4 | Spindle VFD | Unknown | Unknown | Confirm exact input range, rated input current and manufacturer protection requirements. Check whether fuses are required. |
+
+The [HDR-60](https://www.meanwell.com/Upload/PDF/HDR-60/HDR-60-SPEC.PDF#page=2) and [NDR-480](https://www.meanwell.com/Upload/PDF/NDR-480/NDR-480-SPEC.PDF#page=2) figures sum to 7.2 A before the VFD. These are comparison data, not breaker ratings. Check [startup characteristics](https://www.meanwell.com/newsInfo.aspx?c=5&i=765) against the selected trip curves. For US branch protection specify [UL 489 branch breakers rather than UL 1077 supplementary devices alone](https://code-authorities.ul.com/wp-content/uploads/2014/04/ul_OvercurrentProtectionSupplementary.pdf). Check available fault current and cabinet short-circuit rating. The combined load may require a different supply architecture.
 
 ## Distribution blocks to allow for
 

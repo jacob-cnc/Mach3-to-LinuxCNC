@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-15 - Review G protection hardware
+
+- Updated E00 to E02 and the wiring legend for inline control fuses and DIN rail AC breakers. [Ratings and holds](../docs/hardware/schematics/power.md#protection-schedule). No change to pump or software allocations.
+- Confirm VFD voltage range, input amperage and required protection, feeder and filter labels, conductor limits and PS3 before selecting breaker ratings.
+
+
 ### 2026-12-15 - P4.5 terminal allocation checks
 
 - [Register checker](../tools/check_issue_a.py) now reserves both A1 pair legs, checks the 18 input/common assignments across TB6 and TB5, and rejects repeated A3 header contacts even when the panel BOM and E07 agree on the same mistake. Review F passes without pin changes.

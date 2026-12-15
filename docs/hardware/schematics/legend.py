@@ -9,6 +9,8 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent
 NAMES = {
+    **{tag: "Inline control fuse" for tag in power.FUSES.values()},
+    **{tag: "DIN breaker provision" for tag in power.BREAKERS.values()},
     "A1": "Mesa 7I95T", "A2": "Mesa SPINX1A", "A3": "Mesa 7I73",
     "XT1": "40-pin breakout · C2", "XT2": "34-pin breakout · C3",
     "SB1": "Cycle Start · green", "SB2": "Cycle Pause · red",
@@ -82,6 +84,17 @@ def build():
             for lead in (a, b):
                 add(group(lead), lead, "Unassigned", "Ring lead · isolated")
             continue
+        if path in power.FUSES:
+            tag = power.FUSES[path]
+            add(group(a), a, tag + " input", suffix="a")
+            add(tag, "Input", a, suffix="a")
+            add(tag, "Output", b, suffix="b")
+            add(group(b), b, tag + " output", suffix="b")
+            continue
+        if path in power.BREAKERS:
+            tag = power.BREAKERS[path]
+            add(tag, "Line side TBD", a)
+            add(tag, "Load side TBD", b)
         if sheet in ("E01", "E01B"):
             add("POWER", a, b)
         if sheet == "E03" and path.startswith("ST"):
@@ -110,7 +123,7 @@ def build():
     rev = ET.parse(ROOT / "qet/3040.qet").find("diagram").get("indexrev")
     lines = [f"# 3040 wiring legend · Review {rev}", "",
              f"{len(rows)} scheduled paths · [QElectroTech](qet/3040.qet) · [E07 schedule](connections.md) · [BOM](../panel-selections.md)", "",
-             "Search a terminal such as **TB6.16** or follow a device link. Match the sheet and path at both ends. A contact splits a path into **a** before and **b** after the contact. The opposite endpoint can be beyond a switch, fuse or interface. A row does not imply a direct jumper.", "",
+             "Search a terminal such as **TB6.16** or follow a device link. Match the sheet and path at both ends. A contact or inline fuse splits a path into **a** before and **b** after the contact. The opposite endpoint can be beyond a switch, fuse or interface. A row does not imply a direct jumper.", "",
              "**HOLD** means unresolved or intentionally unused. Proposed routes are unverified. Trace only with hazardous energy isolated. Unlisted pins have no documented assignment here. See the [power map](power.md). Bus numbers are placeholders. 00 is the feed. P and R are positive and return.", "",
              " · ".join(f"[{tag} {name}](#{tag.lower()})" for tag,name in NAMES.items()), ""]
     notes = {

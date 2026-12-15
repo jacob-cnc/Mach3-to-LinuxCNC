@@ -1,4 +1,4 @@
-"""Review F document consistency only. No device access or commissioning credit."""
+"""Review G document consistency only. No device access or commissioning credit."""
 from collections import Counter
 from pathlib import Path
 import re
@@ -77,7 +77,7 @@ def check(register, schedule, panel):
             expected_input = f"IN{index} {bank}.{base + 1 + index % 2} COM {base + 3}"
             if value != expected_input:
                 errors.append("input or shared common mismatch " + key)
-        # Review F uses the negative motion pin and positive spindle signal.
+        # Review G uses the negative motion pin and positive spindle signal.
         if key == "O00":
             for suffix, pin in [("a", second), ("b", first)]:
                 if re.findall(r"A1\s+(TB\d+\.\d+)", paths.get(key + suffix, "")) != [f"{block}.{pin}"]:
@@ -128,4 +128,4 @@ if __name__ == "__main__":
     problems = check(*documents())
     if problems:
         raise SystemExit("\n".join(problems))
-    print("Review F: 39 reservations, 65 required paths and 26 panel contacts consistent.")
+    print("Review G: 39 reservations, 65 required paths and 26 panel contacts consistent.")

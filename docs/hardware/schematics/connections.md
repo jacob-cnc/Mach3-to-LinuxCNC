@@ -1,22 +1,22 @@
 # E07 | Connection schedule
 
-Revision F. Review only. Each row is a proposed path. HOLD rows reserve interfaces only. Repeated rail names identify distribution nodes. Contact paths use suffix a before and b after the contact. Pin numbers on field devices require inspection.
+Revision G. Review only. Each row is a proposed path. HOLD rows reserve interfaces only. Repeated rail names identify distribution nodes. Contact and inline fuse paths use suffix a before and b after the contact. Pin numbers on field devices require inspection.
 
 ## E01 / 120 VAC  /  filtered distribution
 
 | Path | Endpoint A | Function or contact | Endpoint B | State |
 |---|---|---|---|---|
-| AC1 | Inlet L | 120 VAC / main protection + disconnect TBD | EMI1 LINE L | HOLD |
+| AC1 | Inlet L | QF0 DIN main provision / disconnect TBD | EMI1 LINE L | HOLD |
 | AC1N | Inlet N | Neutral / disconnect review | EMI1 LINE N | HOLD |
 | AC0 | EMI1 LOAD L | Filtered line | XAC L00 | HOLD |
 | AC0N | EMI1 LOAD N | Filtered neutral | XAC N00 | HOLD |
-| AC4 | XAC L01 | QF1 branch / rating TBD | PS1 5 L | HOLD |
+| AC4 | XAC L01 | QF1 DIN breaker / PS1 | PS1 5 L | HOLD |
 | AC4N | XAC N01 | Matched neutral | PS1 6 N | HOLD |
-| AC5 | XAC L02 | QF2 branch / rating TBD | PS2 5 L | HOLD |
+| AC5 | XAC L02 | QF2 DIN breaker / PS2 | PS2 5 L | HOLD |
 | AC5N | XAC N02 | Matched neutral | PS2 6 N | HOLD |
-| AC2 | XAC L03 | QF3 branch / rating TBD | PS3 TB1.3 L | HOLD |
+| AC2 | XAC L03 | QF3 DIN breaker / PS3 | PS3 TB1.3 L | HOLD |
 | AC2N | XAC N03 | Matched neutral | PS3 TB1.2 N | HOLD |
-| AC3 | XAC L04 | QF4 / VFD input voltage unresolved | VFD L TBD | HOLD |
+| AC3 | XAC L04 | QF4 DIN breaker / verify VFD rating | VFD L TBD | HOLD |
 | AC3N | XAC N04 | Matched neutral | VFD N TBD | HOLD |
 
 ## E01B / Protective earth and manual pump survey
@@ -39,15 +39,15 @@ Revision F. Review only. Each row is a proposed path. HOLD rows reserve interfac
 
 | Path | Endpoint A | Function or contact | Endpoint B | State |
 |---|---|---|---|---|
-| L01 | PS1 3 +5V | F1 / dedicated logic feed | A1  P3.1   +5 V | Proposed |
+| L01 | PS1 3 +5V | F1 inline fuse / 7I95T | A1  P3.1   +5 V | Proposed |
 | L02 | PS1 1 0L | Dedicated logic return | A1  P3.2   GND | Proposed |
-| L05 | PS1 4 +5V | F3 / auxiliary rail | X5 P00 | Proposed |
+| L05 | PS1 4 +5V | F3 inline fuse / X5 | X5 P00 | Proposed |
 | L06 | PS1 2 0L | Auxiliary return | X5 R00 | Proposed |
-| L03 | X5 P01 | F2 / converter branch | A2  TB1.6   +5 V | Proposed |
+| L03 | X5 P01 | F2 inline fuse / SPINX1A | A2  TB1.6   +5 V | Proposed |
 | L04 | X5 R01 | Converter return | A2  TB1.1   GND | Proposed |
-| F01 | PS2 3 +24V | F4A / field branch | X24A P00 | Proposed |
+| F01 | PS2 3 +24V | F4A inline fuse / X24A | X24A P00 | Proposed |
 | F02 | PS2 1 0F | Field return | X24A R00 | Proposed |
-| F03 | PS2 4 +24V | F4B / field branch | X24B P00 | Proposed |
+| F03 | PS2 4 +24V | F4B inline fuse / X24B | X24B P00 | Proposed |
 | F04 | PS2 2 0F | Field return | X24B R00 | Proposed |
 | L07 | A1  TB4.18 | Via E06C only | A3  J1.7 and J1.8 | HOLD |
 

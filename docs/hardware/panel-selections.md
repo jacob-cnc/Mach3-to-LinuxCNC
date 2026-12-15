@@ -1,6 +1,6 @@
-# Panel selections for review F
+# Panel selections for review G
 
-Review F supersedes B. This proposal uses the owner's listing screenshots and links. Verify delivered parts before revising terminal numbers. No live settings or purchase release.
+Review G supersedes B. This proposal uses the owner's listing screenshots and links. Verify delivered parts before revising terminal numbers. No live settings or purchase release.
 
 ## E06E selectors
 
@@ -27,4 +27,4 @@ Retain HDR-30 alternatives. At 115 VAC and before derating, applying the project
 | [PS1](https://www.amazon.com/dp/B0779Q3NWD) [HDR-60-5](https://www.meanwell.com/Upload/PDF/HDR-60/HDR-60-SPEC.PDF) | 5 V 6.5 A | 5.20 A total, 4.50 A after preliminary board loads |
 | [PS2](https://www.amazon.com/dp/B0CLGPNF4N) [HDR-150-24](https://www.meanwell.com/Upload/PDF/HDR-150/HDR-150-SPEC.pdf) | 24 V 5.31 A | 4.248 A total before loads |
 
-The listed HDR-150 is an alternative only. [Review F power map](schematics/power.md) supersedes the earlier bus layout. Use HDR-60-24 as the PS2 terminal template. The ANMBEST-style block is a preference for low-voltage circuits pending ratings.
+The listed HDR-150 is an alternative only. [Review G power map](schematics/power.md) supersedes the earlier bus layout. Use HDR-60-24 as the PS2 terminal template. The ANMBEST-style block is a preference for low-voltage circuits pending ratings.

@@ -1,4 +1,4 @@
-"""Review F power positions. Each dictionary is indexed by physical landing."""
+"""Review G power positions. Each dictionary is indexed by physical landing."""
 BUSES = {
     "XAC": ("LN", 5), "XPE": (" ", 9), "X5": ("PR", 6),
     "X24A": ("PR", 10), "X24B": ("PR", 10), "XDRV": ("PR", 4),
@@ -20,6 +20,10 @@ ALLOCATED = {
 }
 
 
+FUSES = {"L01": "F1", "L03": "F2", "L05": "F3", "F01": "F4A", "F03": "F4B"}
+BREAKERS = {"AC1": "QF0", "AC4": "QF1", "AC5": "QF2", "AC2": "QF3", "AC3": "QF4"}
+
+
 def check(rows):
     expected = {(tag, pin): path for tag, pins in PSU.items() for pin, path in pins.items()}
     for tag, (rails, count) in BUSES.items():
@@ -30,6 +34,10 @@ def check(rows):
             for i in range(count + 1):
                 pin = f"{rail.strip()}{i:02}"
                 expected[tag, pin] = paths[i] if i < len(paths) else None
+    for tags, description in ((FUSES, "inline fuse"), (BREAKERS, "DIN")):
+        assigned = {row[1]: row[3].split()[0] for row in rows if description in row[3]}
+        if assigned != tags:
+            raise ValueError(f"Check {description} path assignments")
     seen = {}
     for sheet, path, a, via, b, state in rows:
         if sheet in ("E01", "E01B", "E02B") and state != "HOLD":

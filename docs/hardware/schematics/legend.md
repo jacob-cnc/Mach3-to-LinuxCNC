@@ -1,12 +1,102 @@
-# 3040 wiring legend · Review F
+# 3040 wiring legend · Review G
 
 140 scheduled paths · [QElectroTech](qet/3040.qet) · [E07 schedule](connections.md) · [BOM](../panel-selections.md)
 
-Search a terminal such as **TB6.16** or follow a device link. Match the sheet and path at both ends. A contact splits a path into **a** before and **b** after the contact. The opposite endpoint can be beyond a switch, fuse or interface. A row does not imply a direct jumper.
+Search a terminal such as **TB6.16** or follow a device link. Match the sheet and path at both ends. A contact or inline fuse splits a path into **a** before and **b** after the contact. The opposite endpoint can be beyond a switch, fuse or interface. A row does not imply a direct jumper.
 
 **HOLD** means unresolved or intentionally unused. Proposed routes are unverified. Trace only with hazardous energy isolated. Unlisted pins have no documented assignment here. See the [power map](power.md). Bus numbers are placeholders. 00 is the feed. P and R are positive and return.
 
-[A1 Mesa 7I95T](#a1) · [A2 Mesa SPINX1A](#a2) · [A3 Mesa 7I73](#a3) · [XT1 40-pin breakout · C2](#xt1) · [XT2 34-pin breakout · C3](#xt2) · [SB1 Cycle Start · green](#sb1) · [SB2 Cycle Pause · red](#sb2) · [PS1 5 V logic supply](#ps1) · [X5 5 V auxiliary bus](#x5) · [PS2 24 V field supply](#ps2) · [X24A Limits and homes](#x24a) · [X24B Field contacts and status](#x24b) · [PS3 Drive supply candidate](#ps3) · [XDRV Drive bus](#xdrv) · [EMI1 Inlet filter](#emi1) · [XAC 120 VAC distribution](#xac) · [XPE Protective earth](#xpe) · [HW1 X handwheel](#hw1) · [HW2 Y handwheel](#hw2) · [HW3 Z handwheel](#hw3) · [SW1 Rapid selector](#sw1) · [SW2 Jog selector](#sw2) · [RV1 Feed override](#rv1) · [RV2 Spindle override](#rv2) · [D1 X drive](#d1) · [D2 Y drive](#d2) · [D3 Z drive](#d3) · [VFD Spindle drive](#vfd) · [K1 Spindle run interface](#k1) · [PUMPS Manual pumps](#pumps) · [FIELD Field contacts and probes](#field) · [POWER Power and bonding](#power) · [STOP Stop and reset](#stop)
+[F1 Inline control fuse](#f1) · [F2 Inline control fuse](#f2) · [F3 Inline control fuse](#f3) · [F4A Inline control fuse](#f4a) · [F4B Inline control fuse](#f4b) · [QF0 DIN breaker provision](#qf0) · [QF1 DIN breaker provision](#qf1) · [QF2 DIN breaker provision](#qf2) · [QF3 DIN breaker provision](#qf3) · [QF4 DIN breaker provision](#qf4) · [A1 Mesa 7I95T](#a1) · [A2 Mesa SPINX1A](#a2) · [A3 Mesa 7I73](#a3) · [XT1 40-pin breakout · C2](#xt1) · [XT2 34-pin breakout · C3](#xt2) · [SB1 Cycle Start · green](#sb1) · [SB2 Cycle Pause · red](#sb2) · [PS1 5 V logic supply](#ps1) · [X5 5 V auxiliary bus](#x5) · [PS2 24 V field supply](#ps2) · [X24A Limits and homes](#x24a) · [X24B Field contacts and status](#x24b) · [PS3 Drive supply candidate](#ps3) · [XDRV Drive bus](#xdrv) · [EMI1 Inlet filter](#emi1) · [XAC 120 VAC distribution](#xac) · [XPE Protective earth](#xpe) · [HW1 X handwheel](#hw1) · [HW2 Y handwheel](#hw2) · [HW3 Z handwheel](#hw3) · [SW1 Rapid selector](#sw1) · [SW2 Jog selector](#sw2) · [RV1 Feed override](#rv1) · [RV2 Spindle override](#rv2) · [D1 X drive](#d1) · [D2 Y drive](#d2) · [D3 Z drive](#d3) · [VFD Spindle drive](#vfd) · [K1 Spindle run interface](#k1) · [PUMPS Manual pumps](#pumps) · [FIELD Field contacts and probes](#field) · [POWER Power and bonding](#power) · [STOP Stop and reset](#stop)
+
+## F1
+
+**Inline control fuse**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| Input | PS1 3 +5V | F1 inline fuse / 7I95T | E02 | L01a | Proposed |
+| Output | A1 P3.1 +5 V | F1 inline fuse / 7I95T | E02 | L01b | Proposed |
+
+## F2
+
+**Inline control fuse**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| Input | X5 P01 | F2 inline fuse / SPINX1A | E02 | L03a | Proposed |
+| Output | A2 TB1.6 +5 V | F2 inline fuse / SPINX1A | E02 | L03b | Proposed |
+
+## F3
+
+**Inline control fuse**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| Input | PS1 4 +5V | F3 inline fuse / X5 | E02 | L05a | Proposed |
+| Output | X5 P00 | F3 inline fuse / X5 | E02 | L05b | Proposed |
+
+## F4A
+
+**Inline control fuse**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| Input | PS2 3 +24V | F4A inline fuse / X24A | E02 | F01a | Proposed |
+| Output | X24A P00 | F4A inline fuse / X24A | E02 | F01b | Proposed |
+
+## F4B
+
+**Inline control fuse**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| Input | PS2 4 +24V | F4B inline fuse / X24B | E02 | F03a | Proposed |
+| Output | X24B P00 | F4B inline fuse / X24B | E02 | F03b | Proposed |
+
+## QF0
+
+**DIN breaker provision**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| Line side TBD | Inlet L | QF0 DIN main provision / disconnect TBD | E01 | AC1 | HOLD |
+| Load side TBD | EMI1 LINE L | QF0 DIN main provision / disconnect TBD | E01 | AC1 | HOLD |
+
+## QF1
+
+**DIN breaker provision**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| Line side TBD | XAC L01 | QF1 DIN breaker / PS1 | E01 | AC4 | HOLD |
+| Load side TBD | PS1 5 L | QF1 DIN breaker / PS1 | E01 | AC4 | HOLD |
+
+## QF2
+
+**DIN breaker provision**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| Line side TBD | XAC L02 | QF2 DIN breaker / PS2 | E01 | AC5 | HOLD |
+| Load side TBD | PS2 5 L | QF2 DIN breaker / PS2 | E01 | AC5 | HOLD |
+
+## QF3
+
+**DIN breaker provision**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| Line side TBD | XAC L03 | QF3 DIN breaker / PS3 | E01 | AC2 | HOLD |
+| Load side TBD | PS3 TB1.3 L | QF3 DIN breaker / PS3 | E01 | AC2 | HOLD |
+
+## QF4
+
+**DIN breaker provision**
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| Line side TBD | XAC L04 | QF4 DIN breaker / verify VFD rating | E01 | AC3 | HOLD |
+| Load side TBD | VFD L TBD | QF4 DIN breaker / verify VFD rating | E01 | AC3 | HOLD |
 
 ## A1
 
@@ -16,7 +106,7 @@ L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a
 
 | Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
 |---|---|---|---|---|---|
-| A1 P3.1 +5 V | PS1 3 +5V | F1 / dedicated logic feed | E02 | L01 | Proposed |
+| A1 P3.1 +5 V | F1 output | F1 inline fuse / 7I95T | E02 | L01b | Proposed |
 | A1 P3.2 GND | PS1 1 0L | Dedicated logic return | E02 | L02 | Proposed |
 | A1 TB3.2 STEP0- | D1 PUL- | X / step | E04 | M01 | Proposed |
 | A1 TB3.4 DIR0- | D1 DIR- | X / direction | E04 | M02 | Proposed |
@@ -85,7 +175,7 @@ L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a
 | A2 TB1.3 PWM | A1 TB4.9 PWM0+ | Active high | E05A | S01 | Proposed |
 | A2 TB1.4 ENABLE | A1 TB5.14 OUT0+ | Low enables converter | E05A | O00a | Proposed |
 | A2 TB1.5 DIR | A1 TB4.11 DIR+ | High = CW at converter | E05A | S02 | Proposed |
-| A2 TB1.6 +5 V | X5 P01 | F2 / converter branch | E02 | L03 | Proposed |
+| A2 TB1.6 +5 V | F2 output | F2 inline fuse / SPINX1A | E02 | L03b | Proposed |
 | A2 TB2.1 SP- | VFD GND | Analog low | E05A | A01 | Proposed |
 | A2 TB2.2 SPV | VFD AI1 | Speed demand | E05A | A02 | Proposed |
 | A2 TB2.3 SP+ | VFD 10V | Reference supplied by VFD | E05A | A03 | Proposed |
@@ -265,9 +355,9 @@ Harness colors from listing only. Verify actual contact continuity and LED polar
 |---|---|---|---|---|---|
 | PS1 1 0L | A1 P3.2 GND | Dedicated logic return | E02 | L02 | Proposed |
 | PS1 2 0L | X5 R00 | Auxiliary return | E02 | L06 | Proposed |
-| PS1 3 +5V | A1 P3.1 +5 V | F1 / dedicated logic feed | E02 | L01 | Proposed |
-| PS1 4 +5V | X5 P00 | F3 / auxiliary rail | E02 | L05 | Proposed |
-| PS1 5 L | XAC L01 | QF1 branch / rating TBD | E01 | AC4 | HOLD |
+| PS1 3 +5V | F1 input | F1 inline fuse / 7I95T | E02 | L01a | Proposed |
+| PS1 4 +5V | F3 input | F3 inline fuse / X5 | E02 | L05a | Proposed |
+| PS1 5 L | XAC L01 | QF1 DIN breaker / PS1 | E01 | AC4 | HOLD |
 | PS1 6 N | XAC N01 | Matched neutral | E01 | AC4N | HOLD |
 
 ## X5
@@ -278,8 +368,8 @@ F3 auxiliary branch. P01/R01 serve A2, 02–04 serve the wheels and R05 returns 
 
 | Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
 |---|---|---|---|---|---|
-| X5 P00 | PS1 4 +5V | F3 / auxiliary rail | E02 | L05 | Proposed |
-| X5 P01 | A2 TB1.6 +5 V | F2 / converter branch | E02 | L03 | Proposed |
+| X5 P00 | F3 output | F3 inline fuse / X5 | E02 | L05b | Proposed |
+| X5 P01 | F2 input | F2 inline fuse / SPINX1A | E02 | L03a | Proposed |
 | X5 P02 | HW1 V+ | X wheel / V+ | E06D | P00.3 | HOLD |
 | X5 P03 | HW2 V+ | Y wheel / V+ | E06D | P01.3 | HOLD |
 | X5 P04 | HW3 V+ | Z wheel / V+ | E06D | P02.3 | HOLD |
@@ -301,9 +391,9 @@ F3 auxiliary branch. P01/R01 serve A2, 02–04 serve the wheels and R05 returns 
 |---|---|---|---|---|---|
 | PS2 1 0F | X24A R00 | Field return | E02 | F02 | Proposed |
 | PS2 2 0F | X24B R00 | Field return | E02 | F04 | Proposed |
-| PS2 3 +24V | X24A P00 | F4A / field branch | E02 | F01 | Proposed |
-| PS2 4 +24V | X24B P00 | F4B / field branch | E02 | F03 | Proposed |
-| PS2 5 L | XAC L02 | QF2 branch / rating TBD | E01 | AC5 | HOLD |
+| PS2 3 +24V | F4A input | F4A inline fuse / X24A | E02 | F01a | Proposed |
+| PS2 4 +24V | F4B input | F4B inline fuse / X24B | E02 | F03a | Proposed |
+| PS2 5 L | XAC L02 | QF2 DIN breaker / PS2 | E01 | AC5 | HOLD |
 | PS2 6 N | XAC N02 | Matched neutral | E01 | AC5N | HOLD |
 
 ## X24A
@@ -314,7 +404,7 @@ Same PS2 source as X24B. P and R are separate rails.
 
 | Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
 |---|---|---|---|---|---|
-| X24A P00 | PS2 3 +24V | F4A / field branch | E02 | F01 | Proposed |
+| X24A P00 | F4A output | F4A inline fuse / X24A | E02 | F01b | Proposed |
 | X24A P01 | A1 TB6.1 IN0 | X minimum NC | E06A | I00a | Proposed |
 | X24A P02 | A1 TB6.2 IN1 | X maximum NC | E06A | I01a | Proposed |
 | X24A P03 | A1 TB6.4 IN2 | Y minimum NC | E06A | I02a | Proposed |
@@ -345,7 +435,7 @@ Shares PS2 with X24A. The status and button returns are shared per Mesa input pa
 
 | Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
 |---|---|---|---|---|---|
-| X24B P00 | PS2 4 +24V | F4B / field branch | E02 | F03 | Proposed |
+| X24B P00 | F4B output | F4B inline fuse / X24B | E02 | F03b | Proposed |
 | X24B P01 | A1 TB6.13 IN8 | Z home (optional) NC | E06B | I08a | Proposed |
 | X24B P02 | A1 TB6.14 IN9 | Healthy auxiliary / status only NO | E03 | I09a | Proposed |
 | X24B P03 | SB1 C | SB1 C-NO Cycle Start NO | E06B | I10a | Proposed |
@@ -378,7 +468,7 @@ NDR-480-24 footprint only. TB2.2 and TB2.4 are spare, potentially energized term
 |---|---|---|---|---|---|
 | PS3 TB1.1 FG | XPE 05 | Bond provision / verify hardware | E01B | PE6 | HOLD |
 | PS3 TB1.2 N | XAC N03 | Matched neutral | E01 | AC2N | HOLD |
-| PS3 TB1.3 L | XAC L03 | QF3 branch / rating TBD | E01 | AC2 | HOLD |
+| PS3 TB1.3 L | XAC L03 | QF3 DIN breaker / PS3 | E01 | AC2 | HOLD |
 | PS3 TB2.1 +V | XDRV P00 | Drive feed / verify terminal capacity | E02B | DV1 | HOLD |
 | PS3 TB2.2 | No wire | Unallocated landing | — | — | Spare |
 | PS3 TB2.3 -V | XDRV R00 | Drive return / verify terminal capacity | E02B | DV2 | HOLD |
@@ -407,7 +497,7 @@ NDR-480-24 footprint only. TB2.2 and TB2.4 are spare, potentially energized term
 
 | Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
 |---|---|---|---|---|---|
-| EMI1 LINE L | Inlet L | 120 VAC / main protection + disconnect TBD | E01 | AC1 | HOLD |
+| EMI1 LINE L | Inlet L | QF0 DIN main provision / disconnect TBD | E01 | AC1 | HOLD |
 | EMI1 LINE N | Inlet N | Neutral / disconnect review | E01 | AC1N | HOLD |
 | EMI1 LOAD L | XAC L00 | Filtered line | E01 | AC0 | HOLD |
 | EMI1 LOAD N | XAC N00 | Filtered neutral | E01 | AC0N | HOLD |
@@ -422,10 +512,10 @@ Filter load side. Separate line and neutral rails. Confirm VFD input rating befo
 | Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
 |---|---|---|---|---|---|
 | XAC L00 | EMI1 LOAD L | Filtered line | E01 | AC0 | HOLD |
-| XAC L01 | PS1 5 L | QF1 branch / rating TBD | E01 | AC4 | HOLD |
-| XAC L02 | PS2 5 L | QF2 branch / rating TBD | E01 | AC5 | HOLD |
-| XAC L03 | PS3 TB1.3 L | QF3 branch / rating TBD | E01 | AC2 | HOLD |
-| XAC L04 | VFD L TBD | QF4 / VFD input voltage unresolved | E01 | AC3 | HOLD |
+| XAC L01 | PS1 5 L | QF1 DIN breaker / PS1 | E01 | AC4 | HOLD |
+| XAC L02 | PS2 5 L | QF2 DIN breaker / PS2 | E01 | AC5 | HOLD |
+| XAC L03 | PS3 TB1.3 L | QF3 DIN breaker / PS3 | E01 | AC2 | HOLD |
+| XAC L04 | VFD L TBD | QF4 DIN breaker / verify VFD rating | E01 | AC3 | HOLD |
 | XAC L05 | No wire | Unallocated landing | — | — | Spare |
 | XAC N00 | EMI1 LOAD N | Filtered neutral | E01 | AC0N | HOLD |
 | XAC N01 | PS1 6 N | Matched neutral | E01 | AC4N | HOLD |
@@ -580,7 +670,7 @@ Filter load side. Separate line and neutral rails. Confirm VFD input rating befo
 | VFD 10V | A2 TB2.3 SP+ | Reference supplied by VFD | E05A | A03 | Proposed |
 | VFD AI1 | A2 TB2.2 SPV | Speed demand | E05A | A02 | Proposed |
 | VFD GND | A2 TB2.1 SP- | Analog low | E05A | A01 | Proposed |
-| VFD L TBD | XAC L04 | QF4 / VFD input voltage unresolved | E01 | AC3 | HOLD |
+| VFD L TBD | XAC L04 | QF4 DIN breaker / verify VFD rating | E01 | AC3 | HOLD |
 | VFD N TBD | XAC N04 | Matched neutral | E01 | AC3N | HOLD |
 | VFD PE | XPE 06 | Bond provision / verify hardware | E01B | PE7 | HOLD |
 | VFD X1 / COM | K1 isolated NO contact | Verify X1 mode and COM | E05B | R02 | HOLD |
@@ -637,16 +727,16 @@ Both pumps are manual. AC6 and AC7 identify survey paths only. Neither has a Mes
 |---|---|---|---|---|---|
 | EMI1 LOAD L | XAC L00 | Filtered line | E01 | AC0 | HOLD |
 | EMI1 LOAD N | XAC N00 | Filtered neutral | E01 | AC0N | HOLD |
-| Inlet L | EMI1 LINE L | 120 VAC / main protection + disconnect TBD | E01 | AC1 | HOLD |
+| Inlet L | EMI1 LINE L | QF0 DIN main provision / disconnect TBD | E01 | AC1 | HOLD |
 | Inlet N | EMI1 LINE N | Neutral / disconnect review | E01 | AC1N | HOLD |
 | Inlet PE | XPE 00 | Protective earth entry | E01B | PE1 | HOLD |
 | Pump supply unknown | Spindle cooling | Existing manual switch / no Mesa control | E01B | AC6 | HOLD |
 | Pump supply unknown | Tool coolant | Manual switch / no Mesa control | E01B | AC7 | HOLD |
 | VFD motor PE TBD | Spindle frame PE | Verify motor cable protective conductor | E01B | PE9 | HOLD |
-| XAC L01 | PS1 5 L | QF1 branch / rating TBD | E01 | AC4 | HOLD |
-| XAC L02 | PS2 5 L | QF2 branch / rating TBD | E01 | AC5 | HOLD |
-| XAC L03 | PS3 TB1.3 L | QF3 branch / rating TBD | E01 | AC2 | HOLD |
-| XAC L04 | VFD L TBD | QF4 / VFD input voltage unresolved | E01 | AC3 | HOLD |
+| XAC L01 | PS1 5 L | QF1 DIN breaker / PS1 | E01 | AC4 | HOLD |
+| XAC L02 | PS2 5 L | QF2 DIN breaker / PS2 | E01 | AC5 | HOLD |
+| XAC L03 | PS3 TB1.3 L | QF3 DIN breaker / PS3 | E01 | AC2 | HOLD |
+| XAC L04 | VFD L TBD | QF4 DIN breaker / verify VFD rating | E01 | AC3 | HOLD |
 | XAC N01 | PS1 6 N | Matched neutral | E01 | AC4N | HOLD |
 | XAC N02 | PS2 6 N | Matched neutral | E01 | AC5N | HOLD |
 | XAC N03 | PS3 TB1.2 N | Matched neutral | E01 | AC2N | HOLD |

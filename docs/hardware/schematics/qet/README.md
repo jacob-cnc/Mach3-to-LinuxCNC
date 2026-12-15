@@ -1,10 +1,12 @@
-# QElectroTech | 3040 review F
+# QElectroTech | 3040 review G
 
 [Wiring legend by device, pin and bus](../legend.md)
 
 Open [3040.qet](3040.qet) directly. Its project collection embeds all definitions. The [symbol library](symbols/) holds standalone copies for reuse. The previous PDF and diagrams.net sheets remain the issue A reference. Do not use either revision for construction.
 
-## Review F decisions
+## Review G decisions
+
+[Protection schedule](../power.md#protection-schedule) covers QF0–4 DIN provisions on E01 and five inline fuse symbols on E02. The fuse path suffixes a and b mean source and load respectively. AC gaps are intentional. No drive DC protection choice is implied.
 
 [Power map](../power.md) covers E00, E01, E01B, E02 and E02B. The first folio is a functional overview symbol with no netlist connections. Orange gaps preserve pending mains and drive decisions. Keep the overview and power.py allocation table aligned with E07 when editing.
 

@@ -1,15 +1,15 @@
 Sheet,Path,Endpoint A,Function or contact,Endpoint B,State
-E01,AC1,Inlet L,120 VAC / main protection + disconnect TBD,EMI1 LINE L,HOLD
+E01,AC1,Inlet L,QF0 DIN main provision / disconnect TBD,EMI1 LINE L,HOLD
 E01,AC1N,Inlet N,Neutral / disconnect review,EMI1 LINE N,HOLD
 E01,AC0,EMI1 LOAD L,Filtered line,XAC L00,HOLD
 E01,AC0N,EMI1 LOAD N,Filtered neutral,XAC N00,HOLD
-E01,AC4,XAC L01,QF1 branch / rating TBD,PS1 5 L,HOLD
+E01,AC4,XAC L01,QF1 DIN breaker / PS1,PS1 5 L,HOLD
 E01,AC4N,XAC N01,Matched neutral,PS1 6 N,HOLD
-E01,AC5,XAC L02,QF2 branch / rating TBD,PS2 5 L,HOLD
+E01,AC5,XAC L02,QF2 DIN breaker / PS2,PS2 5 L,HOLD
 E01,AC5N,XAC N02,Matched neutral,PS2 6 N,HOLD
-E01,AC2,XAC L03,QF3 branch / rating TBD,PS3 TB1.3 L,HOLD
+E01,AC2,XAC L03,QF3 DIN breaker / PS3,PS3 TB1.3 L,HOLD
 E01,AC2N,XAC N03,Matched neutral,PS3 TB1.2 N,HOLD
-E01,AC3,XAC L04,QF4 / VFD input voltage unresolved,VFD L TBD,HOLD
+E01,AC3,XAC L04,QF4 DIN breaker / verify VFD rating,VFD L TBD,HOLD
 E01,AC3N,XAC N04,Matched neutral,VFD N TBD,HOLD
 E01B,PE1,Inlet PE,Protective earth entry,XPE 00,HOLD
 E01B,PE2,XPE 01,Bond provision / verify hardware,EMI1 PE,HOLD
@@ -22,15 +22,15 @@ E01B,PE8,XPE 07,Bond provision / verify hardware,Machine frame,HOLD
 E01B,PE9,VFD motor PE TBD,Verify motor cable protective conductor,Spindle frame PE,HOLD
 E01B,AC6,Pump supply unknown,Existing manual switch / no Mesa control,Spindle cooling,HOLD
 E01B,AC7,Pump supply unknown,Manual switch / no Mesa control,Tool coolant,HOLD
-E02,L01,PS1 3 +5V,F1 / dedicated logic feed,A1  P3.1   +5 V,Proposed
+E02,L01,PS1 3 +5V,F1 inline fuse / 7I95T,A1  P3.1   +5 V,Proposed
 E02,L02,PS1 1 0L,Dedicated logic return,A1  P3.2   GND,Proposed
-E02,L05,PS1 4 +5V,F3 / auxiliary rail,X5 P00,Proposed
+E02,L05,PS1 4 +5V,F3 inline fuse / X5,X5 P00,Proposed
 E02,L06,PS1 2 0L,Auxiliary return,X5 R00,Proposed
-E02,L03,X5 P01,F2 / converter branch,A2  TB1.6   +5 V,Proposed
+E02,L03,X5 P01,F2 inline fuse / SPINX1A,A2  TB1.6   +5 V,Proposed
 E02,L04,X5 R01,Converter return,A2  TB1.1   GND,Proposed
-E02,F01,PS2 3 +24V,F4A / field branch,X24A P00,Proposed
+E02,F01,PS2 3 +24V,F4A inline fuse / X24A,X24A P00,Proposed
 E02,F02,PS2 1 0F,Field return,X24A R00,Proposed
-E02,F03,PS2 4 +24V,F4B / field branch,X24B P00,Proposed
+E02,F03,PS2 4 +24V,F4B inline fuse / X24B,X24B P00,Proposed
 E02,F04,PS2 2 0F,Field return,X24B R00,Proposed
 E02,L07,A1  TB4.18,Via E06C only,A3  J1.7 and J1.8,HOLD
 E02B,DV1,PS3 TB2.1 +V,Drive feed / verify terminal capacity,XDRV P00,HOLD

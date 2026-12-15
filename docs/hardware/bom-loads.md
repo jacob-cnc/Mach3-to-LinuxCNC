@@ -19,9 +19,13 @@ Quantities are planning counts. No purchase is authorized by this table. Cross-r
 | Work probe / tool setter | 1 each optional | Reserve only | Separate interfaces and mounting clearance |
 | Added axis feedback | 0 initially | Defer | Baseline cutting performance |
 
+## Protection hardware
+
+[Selection worksheet](schematics/power.md#protection-schedule). Allow five inline DC fuse holders and four DIN rail AC branch breakers. Reserve space for a possible main breaker separately. Confirm ratings before ordering.
+
 ## Mean Well DIN rail candidates
 
-See [Review F power distribution](schematics/power.md) for the six bus sets and model drawings. These are layout placeholders. No order released.
+See [Review G power distribution](schematics/power.md) for the six bus sets and model drawings. These are layout placeholders. No order released.
 
 | ID | Qty | Candidate | Rated output | Allocation |
 | --- | --- | --- | --- | --- |

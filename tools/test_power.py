@@ -1,4 +1,4 @@
-"""Regression tests for the Review F E07 distribution schedule."""
+"""Regression tests for the Review G E07 distribution schedule."""
 import csv
 import importlib.util
 from pathlib import Path
@@ -24,6 +24,7 @@ class PowerTest(unittest.TestCase):
     def test_reject_changed_assignments(self):
         for path, column, value in (("L05", 2, "PS1 3 +5V"), ("I10", 2, "X24B P11"),
                                     ("AC3", 5, "Proposed"), ("AC4N", 2, "XAC L01"),
+                                    ("AC4", 3, "QF2 DIN breaker"), ("L03", 3, "F1 inline fuse"),
                                     ("DV1", 3, None), ("L06", 4, "X5 P00")):
             with self.subTest(path=path):
                 rows = [row[:] for row in self.rows]

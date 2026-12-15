@@ -2,7 +2,7 @@
 
 **Revision A · proposed electrical assignments.** The owner builds the enclosure and panel. This schedule defines electrical interfaces only. Device tags map to the [master register](io-register.md). Numbers following P1 or P2 are 7I73 header contacts. TB numbers belong to the 7I95T. Do not confuse header numbering with logical panel IDs P00–P06.
 
-Review F uses the [owner candidates](panel-selections.md) first. Schneider and Grayhill parts below are alternatives only.
+Review G uses the [owner candidates](panel-selections.md) first. Schneider and Grayhill parts below are alternatives only.
 
 ## Parts to evaluate
 
@@ -65,11 +65,11 @@ Select no keypad and no LCD, with software mode 1 as the candidate. This frees P
 
 Cross-check the [7I95T TB4 table](https://www.mesanet.com/pdf/parallel/7i95tman.pdf) against the 7I73 J1 table, actual cable orientation, voltage drop and jumper options. Choose one approved power path. Do not parallel supplies or attach J1 to a network switch.
 
-[Owner candidates and proposed six-position selectors](panel-selections.md) are included in review F.
+[Owner candidates and proposed six-position selectors](panel-selections.md) are included in review G.
 
 ## Ribbon breakouts
 
-Review F uses one of each item below. The owner screenshots identify the selected variants. Verify delivered parts against the [Mesa connector tables](https://www.mesanet.com/pdf/parallel/7i73man.pdf). The ribbon and adapter are passive extensions in E06D–F. The drawing labels identify the intermediate screw terminal and cable, not additional electrical nodes in the CAD netlist.
+Review G uses one of each item below. The owner screenshots identify the selected variants. Verify delivered parts against the [Mesa connector tables](https://www.mesanet.com/pdf/parallel/7i73man.pdf). The ribbon and adapter are passive extensions in E06D–F. The drawing labels identify the intermediate screw terminal and cable, not additional electrical nodes in the CAD netlist.
 
 | Tag | Candidate | Route and evidence |
 | --- | --- | --- |
