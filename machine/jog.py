@@ -172,7 +172,7 @@ class JogController:
         detent = DETENT_BY_ID.get(detent_id) if detent_id is not None else None
         if detent is None:
             self.rebase_all(raw_counts)
-            self.last_reject_reason = "jog knob position invalid"
+            self.last_reject_reason = "jog knob not on throws 1-4"
             return []
         self.last_reject_reason = ""
         scale = (detent.increment_in if self._mode is JogMode.INCREMENTAL

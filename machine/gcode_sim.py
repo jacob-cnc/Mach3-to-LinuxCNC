@@ -24,7 +24,7 @@ _PAREN = re.compile(r"\([^)]*\)")
 SUPPORTED_G = {0, 1, 2, 3, 4, 17, 20, 21, 40, 43, 49, 53, 54, 55, 56, 57, 58, 59,
                59.1, 59.2, 59.3, 80, 90, 91, 94}
 WCS_CODES = (54, 55, 56, 57, 58, 59, 59.1, 59.2, 59.3)
-SUPPORTED_M = {0, 1, 2, 3, 4, 5, 6, 8, 9, 30}
+SUPPORTED_M = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 30}
 
 
 @dataclass
@@ -43,7 +43,8 @@ class Block:
     moves: list = field(default_factory=list)
     spindle: Optional[int] = None   # -1/0/1 when the block changes it
     rpm: Optional[float] = None
-    coolant: Optional[bool] = None
+    coolant: Optional[bool] = None    # flood: M8 True, M9 False
+    mist: Optional[bool] = None       # M7 True, M9 False
     units: Optional[str] = None     # "G20"/"G21" when changed
     end_program: bool = False
     unsupported: list = field(default_factory=list)
@@ -127,10 +128,13 @@ class Reader:
                     blk.spindle = -1
                 elif m == 5:
                     blk.spindle = 0
+                elif m == 7:
+                    blk.mist = True
                 elif m == 8:
                     blk.coolant = True
                 elif m == 9:
                     blk.coolant = False
+                    blk.mist = False
                 elif m in (2, 30):
                     blk.end_program = True
                 elif m == 6:

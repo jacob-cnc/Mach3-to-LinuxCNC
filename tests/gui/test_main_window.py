@@ -275,3 +275,22 @@ def test_bundled_fonts_are_loaded(win):
     assert FONTS["ui_family"] in fams and FONTS["mono_family"] in fams
     from PyQt5.QtGui import QFont
     assert QFontInfo(QFont(FONTS["ui_family"])).family() == FONTS["ui_family"]
+
+
+def test_reserved_selector_throws_in_the_gui(win, clock):
+    """Review C: blank throws 5-6 lock the wheels and block a new Start."""
+    from gui.start_gate import validate_start
+    from gui.edit.edit_tab import EditorStatus
+    make_ready(win, clock)
+    sp = win.sim_panel
+    sp.knob.setCurrentIndex(sp.knob.findText("Throw 5 (unassigned)"))
+    sp.rapid.setCurrentIndex(sp.rapid.findText("Throw 6 (unassigned)"))
+    step(win, clock, 0.5)
+    p = win.backend.snapshot.panel
+    assert p.knob_state == "reserved" and p.rapid_state == "reserved"
+    assert "unassigned position" in win.manual.lbl_per_count.text()
+    assert win.manual.ovr["rapid"][2].text() == "unassigned position: Start blocked"
+    ed = EditorStatus(loaded_path="", dirty=False, preview_current=True, units_declared=True)
+    s = win.backend.snapshot
+    assert "rapid selector on an unassigned position" in validate_start(
+        s.__class__(**{**s.__dict__, "program_file": "x.ngc"}), ed)

@@ -315,7 +315,7 @@ def test_14_tool_change_applies_length(backend):
     assert s.tool_change_request == 1                  # iocontrol waits for the operator
     poll_for(backend, 0.5)
     assert backend.poll().tool != 1                    # nothing completes by itself
-    ok(backend.confirm_tool_change())
+    ok(backend.confirm_tool_change(1))
     s = poll_for(backend, 5, lambda s: s.tool == 1 and gets("mode-is-manual") == "TRUE")
     assert s.tool == 1 and s.tool_change_request is None
     assert gets("tool-changed") == "FALSE"             # handshake released
@@ -438,7 +438,7 @@ def run_file_confirming(backend, tmp_path, name, text, limit_s=60.0):
             assert s.program_state is ProgramState.RUNNING   # held, not finished
             assert s.spindle_dir == 0                         # M6 stopped the spindle
             changes.append(s.tool_change_request)
-            ok(backend.confirm_tool_change())
+            ok(backend.confirm_tool_change(s.tool_change_request))
             poll_for(backend, 3, lambda s: s.tool_change_request is None)
         if s.program_state is ProgramState.IDLE and gets("mode-is-manual") == "TRUE":
             assert not [m for m in log if "limit" in m or "invalid" in m], log
@@ -458,7 +458,7 @@ def test_19_resume_changes_tool_through_the_handshake(backend, tmp_path_factory)
     if backend.poll().tool != 1:
         ok(backend.change_tool(1))
         poll_for(backend, 5, lambda s: s.tool_change_request == 1)
-        ok(backend.confirm_tool_change())
+        ok(backend.confirm_tool_change(1))
         poll_for(backend, 5, lambda s: s.tool == 1 and gets("mode-is-manual") == "TRUE")
     ok(backend.mdi("G53 G0 X3 Y3 Z-1.2"))
     poll_for(backend, 10, lambda s: abs(s.axes[2].machine_in + 1.2) < 1e-6
@@ -476,7 +476,7 @@ def test_19_resume_changes_tool_through_the_handshake(backend, tmp_path_factory)
     poll_for(backend, 10, lambda s: gets("mode-is-manual") == "TRUE" and s.at_rest)
     ok(backend.change_tool(2))
     poll_for(backend, 5, lambda s: s.tool_change_request == 2)
-    ok(backend.confirm_tool_change())
+    ok(backend.confirm_tool_change(2))
     s = poll_for(backend, 5, lambda s: s.tool == 2 and gets("mode-is-manual") == "TRUE")
     assert s.offsets.tool_length_in == pytest.approx(1.5)
     plan = plan_resume(text, 12, {t.number: t for t in s.tools}, current_tool=s.tool,
@@ -489,3 +489,229 @@ def test_19_resume_changes_tool_through_the_handshake(backend, tmp_path_factory)
     assert resumed.offsets.tool_length_in == pytest.approx(
         [t.z_offset_in for t in resumed.tools if t.number == 1][0])
     ok(backend.delete_tool(2))
+
+
+# ---------------------------------------------------------------- review C
+def test_20_reserved_and_out_of_range_selector_codes_never_select_maximum(backend):
+    """Throws 5-6 (and any larger code) disable the wheels and hold rapid.
+    mux_generic clamps an out-of-range selection to its last entry, so the
+    HAL's last entries must be the invalid ones."""
+    ensure_on_and_homed(backend)
+    sets("jog-select", 2)
+    sets("rapid-select", 2)
+    poll_for(backend, 0.3)
+    assert float(getp("halui.rapid-override.value")) == pytest.approx(0.25)
+    for code in (5, 6, 7, 100):
+        sets("jog-select", code)
+        sets("rapid-select", code)
+        s = poll_for(backend, 0.3)
+        assert gets("jog-enable") == "FALSE", code
+        assert float(getp("halui.rapid-override.value")) == pytest.approx(0.25), code
+        assert s.panel.knob_detent is None and not s.panel.rapid.valid
+        if code in (5, 6):
+            assert s.panel.knob_state == "reserved" and s.panel.rapid_state == "reserved"
+        x0 = s.axes[0].machine_in
+        sets("mpg-x", int(gets("mpg-x")) + 50)
+        assert poll_for(backend, 0.3).axes[0].machine_in == pytest.approx(x0, abs=1e-9)
+    sets("jog-select", 2)
+    sets("rapid-select", 4)
+    s = poll_for(backend, 0.3)
+    assert gets("jog-enable") == "TRUE" and s.panel.rapid_state == "ok"
+    assert s.axes[0].machine_in == pytest.approx(x0, abs=1e-9)        # no replay
+
+
+def flood():
+    return gets("tool-coolant") == "TRUE"
+
+
+def mdi_wait(backend, text):
+    ok(backend.mdi(text))
+    poll_for(backend, 3, lambda s: gets("mode-is-manual") == "TRUE")
+
+
+def test_21_flood_on_o05_follows_m8_m9_only(backend):
+    """Coolant table in docs/software-interface.md (review C)."""
+    ensure_on_and_homed(backend)
+    assert not flood()                                      # fresh start: off
+    mdi_wait(backend, "M7")
+    s = backend.poll()
+    assert s.mist_requested and not s.flood_requested and not flood()   # M7: no O05
+    mdi_wait(backend, "M9")
+    mdi_wait(backend, "M8")
+    mdi_wait(backend, "M8")
+    assert flood() and backend.poll().flood_requested
+    mdi_wait(backend, "M9")
+    mdi_wait(backend, "M9")
+    assert not flood()
+    # Tool change with flood requested: no implicit M9.
+    _tools_1_and_2(backend)
+    mdi_wait(backend, "M8")
+    t = 2 if backend.poll().tool != 2 else 1
+    ok(backend.change_tool(t))
+    poll_for(backend, 5, lambda s: s.tool_change_request == t)
+    assert flood()
+    ok(backend.confirm_tool_change(t))
+    poll_for(backend, 5, lambda s: s.tool == t and gets("mode-is-manual") == "TRUE")
+    assert flood()
+
+
+@pytest.mark.parametrize("how", ["abort", "machine_off", "estop", "end"])
+def test_22_flood_goes_off_and_stays_off(backend, tmp_path_factory, how):
+    ensure_on_and_homed(backend)
+    if how == "end":
+        tmp = tmp_path_factory.mktemp("flood")
+        run_file(backend, tmp, "flood.ngc", "G20 G90\nM8\nG4 P0.2\nM2\n")
+    else:
+        mdi_wait(backend, "M8")
+        assert flood()
+        ok(getattr(backend, how)())
+    # The output drops first; LinuxCNC's status follows a cycle later.
+    s = poll_for(backend, 2, lambda s: not flood() and not s.flood_requested)
+    assert not flood() and not s.flood_requested, how
+    ensure_on_and_homed(backend)
+    poll_for(backend, 0.5)
+    assert not flood() and not backend.poll().flood_requested, how   # no auto restart
+
+
+# ------------------------------------------------- R14 review (Codex, review B)
+def _tools_1_and_2(backend):
+    from machine.interface import ToolEntry
+    tools = {t.number for t in backend.poll().tools}
+    if 2 not in tools:
+        ok(backend.set_tool(ToolEntry(2, 1.5, 0.125, "R14 test")))
+        poll_for(backend, 2, lambda s: any(t.number == 2 for t in s.tools))
+
+
+def _request(backend, number):
+    ok(backend.change_tool(number))
+    s = poll_for(backend, 5, lambda s: s.tool_change_request == number)
+    assert s.tool_change_request == number
+    return s
+
+
+def test_23_back_to_back_m6_needs_a_confirm_for_each(backend, tmp_path_factory):
+    """No change completes on a stale acknowledgement of the previous one."""
+    ensure_on_and_homed(backend)
+    _tools_1_and_2(backend)
+    start_tool = backend.poll().tool
+    first, second = (2, 1) if start_tool != 2 else (1, 2)
+    tmp = tmp_path_factory.mktemp("r14")
+    p = tmp / "two.ngc"
+    p.write_text(f"G20 G90\nT{first} M6\nT{second} M6\nM2\n")
+    os.chmod(p, 0o644)
+    ok(backend.load_program(str(p)))
+    poll_for(backend, 0.5)
+    press("cycle-start", backend)
+    s = poll_for(backend, 0.5)
+    ok(backend.run_program(s.pending_start_request))
+    poll_for(backend, 5, lambda s: s.tool_change_request == first)
+    ok(backend.confirm_tool_change(first))
+    s = poll_for(backend, 3, lambda s: s.tool_change_request == second
+                 or s.program_state is ProgramState.IDLE)
+    poll_for(backend, 1.0)
+    s = backend.poll()
+    assert s.tool == first, "second change completed without a confirm"
+    assert s.tool_change_request == second
+    assert s.program_state is ProgramState.RUNNING
+    ok(backend.confirm_tool_change(second))
+    s = poll_for(backend, 5, lambda s: s.program_state is ProgramState.IDLE
+                 and gets("mode-is-manual") == "TRUE")
+    assert s.tool == second
+
+
+def test_24_start_and_pause_never_acknowledge(backend):
+    ensure_on_and_homed(backend)
+    _tools_1_and_2(backend)
+    t = 2 if backend.poll().tool != 2 else 1
+    before = backend.poll().tool
+    _request(backend, t)
+    sets("cycle-start", 1)                                  # held Start
+    poll_for(backend, 0.5)
+    press("cycle-pause", backend)
+    sets("cycle-start", 0)
+    s = poll_for(backend, 0.5)
+    assert s.tool == before and s.tool_change_request == t
+    assert gets("tool-changed") == "FALSE"
+    ok(backend.abort())
+    poll_for(backend, 3, lambda s: s.tool_change_request is None)
+
+
+@pytest.mark.parametrize("how", ["abort", "estop"])
+def test_25_abort_or_estop_cancels_and_nothing_completes_later(backend, how):
+    ensure_on_and_homed(backend)
+    _tools_1_and_2(backend)
+    before = backend.poll().tool
+    t = 2 if before != 2 else 1
+    _request(backend, t)
+    ok(getattr(backend, how)())
+    s = poll_for(backend, 3, lambda s: s.tool_change_request is None)
+    assert s.tool_change_request is None and s.tool == before
+    r = backend.confirm_tool_change(t)                      # stale acknowledgement
+    assert r.status is CommandStatus.REJECTED
+    ensure_on_and_homed(backend)
+    s = poll_for(backend, 1.0)
+    assert s.tool == before and s.tool_change_request is None
+    assert gets("tool-changed") == "FALSE"
+
+
+def test_26_confirm_must_name_the_requested_tool(backend):
+    """A prompt that changed underneath the operator is not acknowledged."""
+    ensure_on_and_homed(backend)
+    _tools_1_and_2(backend)
+    before = backend.poll().tool
+    t = 2 if before != 2 else 1
+    other = 1 if t == 2 else 2
+    _request(backend, t)
+    r = backend.confirm_tool_change(other)
+    assert r.status is CommandStatus.REJECTED and "requested" in r.reason
+    assert backend.poll().tool == before
+    ok(backend.confirm_tool_change(t))
+    s = poll_for(backend, 5, lambda s: s.tool == t and gets("mode-is-manual") == "TRUE")
+    assert s.tool == t
+
+
+def test_27_gui_loss_and_reconnect_never_complete_a_change(backend):
+    """GUI gone while M6 waits, and right after a confirm: nothing completes
+    by itself, and the reattached GUI prompts again."""
+    ensure_on_and_homed(backend)
+    _tools_1_and_2(backend)
+    before = backend.poll().tool
+    t = 2 if before != 2 else 1
+    _request(backend, t)
+    backend.close()                                         # GUI lost while waiting
+    time.sleep(1.0)
+    st = linuxcnc.stat()
+    st.poll()
+    assert st.tool_in_spindle == before
+    backend.__init__(OperatingMode.SIM)                     # GUI restarted
+    assert backend.connect_error == ""
+    s = poll_for(backend, 2, lambda s: s.tool_change_request == t)
+    assert s.tool_change_request == t and s.tool == before  # prompts again
+    ok(backend.confirm_tool_change(t))
+    s = poll_for(backend, 5, lambda s: s.tool == t and gets("mode-is-manual") == "TRUE")
+    # GUI lost right after a confirm, before it releases the acknowledgement:
+    # the next M6 must still wait for a fresh confirm.
+    ok(backend.change_tool(before if before else (1 if t == 2 else 2)))
+    nxt = before if before else (1 if t == 2 else 2)
+    poll_for(backend, 5, lambda s: s.tool_change_request == nxt)
+    ok(backend.confirm_tool_change(nxt))
+    backend._comp["tool-changed"] = True                    # freeze the ack high
+    backend.close()
+    poll_for_stat = time.monotonic() + 3
+    while time.monotonic() < poll_for_stat:
+        st.poll()
+        if st.tool_in_spindle == nxt and st.task_mode == linuxcnc.MODE_MANUAL:
+            break
+        time.sleep(0.05)
+    c = linuxcnc.command()
+    c.mode(linuxcnc.MODE_MDI)
+    c.wait_complete()
+    c.mdi(f"T{t} M6")
+    time.sleep(1.5)
+    st.poll()
+    assert st.tool_in_spindle == nxt, "a change completed on a stale acknowledgement"
+    c.abort()
+    c.wait_complete()
+    backend.__init__(OperatingMode.SIM)
+    assert backend.connect_error == ""
+    poll_for(backend, 1.0)

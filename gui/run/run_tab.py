@@ -54,6 +54,16 @@ STATE_CHIPS = {
 ACTIVE = (ProgramState.RUNNING, ProgramState.PAUSED, ProgramState.STEP_WAIT)
 
 
+def coolant_text(s: MachineSnapshot) -> str:
+    """Requested coolant only: there is no flow feedback (review C)."""
+    parts = []
+    if s.flood_requested:
+        parts.append("Flood requested (flow not sensed)")
+    if s.mist_requested:
+        parts.append("M7 mist: no actuator")
+    return ", ".join(parts) or "Off"
+
+
 def format_elapsed(seconds: float) -> str:
     seconds = max(0, int(seconds))
     h, rem = divmod(seconds, 3600)
@@ -127,10 +137,14 @@ class RunTab(QWidget):
         self.lbl_feed = value_label("-")
         self.lbl_rpm = value_label("-")
         self.lbl_ovr = value_label("-")
+        self.lbl_coolant = value_label("-")
+        self.lbl_coolant.setToolTip("What the program requested. No flow sensor is fitted, "
+                                    "so the GUI cannot show actual flow.")
         for i, (cap, lab) in enumerate((("Line", self.lbl_line), ("Run time", self.lbl_elapsed),
                                         ("Program units", self.lbl_units),
                                         ("Feed", self.lbl_feed), ("Spindle", self.lbl_rpm),
-                                        ("Overrides F / S / R", self.lbl_ovr))):
+                                        ("Overrides F / S / R", self.lbl_ovr),
+                                        ("Coolant", self.lbl_coolant))):
             grid.addWidget(caption(cap), i // 2, (i % 2) * 2)
             grid.addWidget(lab, i // 2, (i % 2) * 2 + 1)
         sec.body.addLayout(grid)
@@ -366,6 +380,7 @@ class RunTab(QWidget):
             return f"{ch.applied * 100:.0f}%" if ch.applied is not None else "--"
         self.lbl_ovr.setText(f"{pct(p.feed)} / {pct(p.spindle)} / {pct(p.rapid)}")
         self.lbl_rpm.setText(f"{s.spindle_rpm_cmd:.0f} rpm")
+        self.lbl_coolant.setText(coolant_text(s))
         self.btn_single.setChecked(s.single_block)
         self.btn_abort.setEnabled(s.connected)
         idle = s.connected and state is ProgramState.IDLE

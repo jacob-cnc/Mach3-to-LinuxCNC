@@ -46,7 +46,7 @@ def run_to_end(win, clock, limit_s=60.0):
     t = 0.0
     while b.snapshot.program_state is not ProgramState.IDLE and t < limit_s:
         if b.snapshot.tool_change_request is not None:
-            assert b.confirm_tool_change().ok
+            assert b.confirm_tool_change(b.snapshot.tool_change_request).ok
         step(win, clock, 0.5)
         t += 0.5
     assert b.snapshot.program_state is ProgramState.IDLE
@@ -65,7 +65,7 @@ def ready_with_program(win, clock, path):
     make_ready(win, clock)
     assert b.change_tool(1).ok                     # T1 in, its length applied
     step(win, clock, 0.05)
-    assert b.confirm_tool_change().ok
+    assert b.confirm_tool_change(b.snapshot.tool_change_request).ok
     assert b.mdi("G0 X2 Y2 Z-2").ok
     step(win, clock, 8.0)
     for axis in range(3):                          # work zero touched with T1
@@ -173,7 +173,7 @@ def test_resume_runs_through_tool_change_and_ends_like_the_full_run(win, clock, 
     assert b.snapshot.program_state is ProgramState.RUNNING
     assert b.snapshot.spindle_dir == 0
     assert run.listing.toPlainText().startswith("(resume test program)")
-    assert b.confirm_tool_change().ok
+    assert b.confirm_tool_change(b.snapshot.tool_change_request).ok
     seen_lines = set()
     t = 0.0
     while b.snapshot.program_state is not ProgramState.IDLE and t < 60:

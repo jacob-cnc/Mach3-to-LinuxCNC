@@ -382,7 +382,7 @@ def test_program_m6_waits_for_the_operator_and_g43_applies_length(mock, clock, t
     assert manual_block_reason(s)                   # manual control stays blocked
     s = run(mock, clock, 1.0)
     assert s.program_line == 3                      # held at the M6 line
-    assert mock.confirm_tool_change().ok
+    assert mock.confirm_tool_change(1).ok
     s = run(mock, clock, 0.2)
     assert s.tool == 1
     assert s.offsets.tool_length_in == 0.0          # M6 alone applies no length
@@ -403,3 +403,27 @@ def test_program_m6_to_unknown_tool_stops_the_program(mock, clock, tmp_path):
     s = run(mock, clock, 0.3)
     assert s.program_state is ProgramState.IDLE
     assert s.tool_change_request is None
+
+
+def test_reserved_throws_inhibit_wheels_and_hold_rapid(mock, clock):
+    """Review C: throws 5-6 are blank. Jog: wheels inhibited, counts discarded,
+    rebase on a valid throw. Rapid: holds the last value, never maximum."""
+    ready(mock, clock)
+    mock.panel_set_rapid(2)
+    run(mock, clock, 0.4)
+    for t in (5, 6):
+        mock.panel_set_rapid(t)
+        s = run(mock, clock, 0.4)
+        assert s.panel.rapid_state == "reserved" and s.panel.rapid_code is None
+        assert s.panel.rapid.applied == pytest.approx(0.25)
+        assert not s.panel.rapid.valid
+    for t in (5, 6):
+        mock.panel_set_knob(t)
+        s = run(mock, clock, 0.4)
+        assert s.panel.knob_state == "reserved" and s.panel.knob_detent is None
+        mock.panel_turn(0, 25)
+        run(mock, clock, 0.3)
+    mock.panel_set_knob(3)
+    s = run(mock, clock, 1.0)
+    assert s.panel.knob_state == "ok"
+    assert s.axes[0].machine_in == pytest.approx(0.0)          # nothing replayed

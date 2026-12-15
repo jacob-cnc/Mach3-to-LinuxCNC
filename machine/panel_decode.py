@@ -7,12 +7,14 @@ uses:
 * Override pots (P03 feed, P04 spindle): raw volts -> normalized 0..1 through
   measured low / center / high points, then TWO linear segments with 100 % at
   the center detent. Straight 0-150 % would give 75 % at center.
-* Selectors (P05 rapid, P06 jog): one-of-four contacts (active low on the
-  panel; here True = contact closed). Exactly one stable closed contact gives
-  logical code 1-4. Brief transitions between throws are suppressed (the last
-  valid code is held). Persistent open or multiple contacts are flagged
-  invalid. An invalid code never selects maximum rapid and never causes a
-  jump; for P06 it inhibits wheel commands and forces a rebase.
+* Selectors (P05 rapid, P06 jog): one-of-six contacts (review C, 1P6T; active
+  low on the panel; here True = contact closed). Exactly one stable closed
+  contact on throws 1-4 gives logical code 1-4. Throws 5 and 6 are sensed but
+  reserved: state "reserved", no code. Brief transitions between throws are
+  suppressed (the last valid code is held). Persistent open or multiple
+  contacts are flagged invalid. Neither ever selects maximum rapid or causes
+  a jump; for P06 it inhibits wheel commands and forces a rebase, for P05 the
+  GUI blocks a new Start.
 """
 
 from __future__ import annotations
@@ -26,6 +28,9 @@ FEED_RANGE = (0.0, 1.0, 1.5)
 SPINDLE_RANGE = (0.5, 1.0, 1.2)
 
 SELECTOR_SETTLE_S = 0.25       # contacts must be stable this long
+SELECTOR_THROWS = 6            # review C: 1P6T, throws 5-6 sensed but blank
+ASSIGNED_CODES = (1, 2, 3, 4)
+RESERVED_CODES = (5, 6)
 CENTER_DEADBAND = 0.02         # normalized half-width snapped to exactly 100 %
 
 
@@ -77,15 +82,16 @@ def contacts_code(contacts: tuple) -> Optional[int]:
     return closed[0] + 1 if len(closed) == 1 else None
 
 
-def code_contacts(code: Optional[int], n: int = 4) -> tuple:
+def code_contacts(code: Optional[int], n: int = SELECTOR_THROWS) -> tuple:
     return tuple(code == i + 1 for i in range(n))
 
 
 class SelectorDecoder:
     """One-of-N selector with transition suppression.
 
-    state: "ok", "settling" (holding last valid during a transition) or
-    "invalid" (persistent open / multiple contacts).
+    state: "ok", "settling" (holding last valid during a transition),
+    "reserved" (stable on throw 5 or 6) or "invalid" (persistent open /
+    multiple contacts). ``raw_code`` is the stable single throw, if any.
     """
 
     def __init__(self, settle_s: float = SELECTOR_SETTLE_S) -> None:
@@ -93,6 +99,7 @@ class SelectorDecoder:
         self._raw: Optional[tuple] = None
         self._since = 0.0
         self.code: Optional[int] = None        # last stable valid code
+        self.raw_code: Optional[int] = None
         self.state = "invalid"
 
     def update(self, contacts: tuple, now: float) -> Optional[int]:
@@ -103,8 +110,12 @@ class SelectorDecoder:
         stable = now - self._since >= self.settle_s
         raw_code = contacts_code(contacts)
         if stable:
+            self.raw_code = raw_code
             if raw_code is None:
                 self.state = "invalid"
+                self.code = None
+            elif raw_code not in ASSIGNED_CODES:
+                self.state = "reserved"
                 self.code = None
             else:
                 self.state = "ok"
@@ -112,3 +123,12 @@ class SelectorDecoder:
         elif self.code is not None:
             self.state = "settling"
         return self.code
+
+
+def selector_state(code: Optional[int]) -> str:
+    """State of an already-decoded logical code (HAL side): ok/reserved/invalid."""
+    if code in ASSIGNED_CODES:
+        return "ok"
+    if code in RESERVED_CODES:
+        return "reserved"
+    return "invalid"

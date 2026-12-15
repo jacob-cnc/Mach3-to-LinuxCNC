@@ -313,7 +313,9 @@ class ManualTab(QWidget):
             lamp.set(p.knob_detent == did, "btn_primary")
         travel = per_count_travel_in(p.knob_detent, p.jog_mode)
         if travel is None:
-            why = "settling" if p.knob_state == "settling" else "invalid (open or two contacts)"
+            why = {"settling": "settling",
+                   "reserved": "on an unassigned position (5 or 6)"}.get(
+                p.knob_state, "invalid (open or two contacts)")
             self.lbl_per_count.setText(f"knob {why}: wheels inhibited")
         elif p.jog_mode is JogMode.INCREMENTAL:
             self.lbl_per_count.setText(f"{u.increment(travel)} per count")
@@ -344,6 +346,8 @@ class ManualTab(QWidget):
             app.setText(f"{ch.applied * 100:5.0f} %")
             if key == "rapid" and p.rapid_state == "settling":
                 chip.set("settling: holding last", "warn")
+            elif key == "rapid" and p.rapid_state == "reserved":
+                chip.set("unassigned position: Start blocked", "error")
             elif ch.stale:
                 chip.set("stale", "warn")
             elif not ch.valid:

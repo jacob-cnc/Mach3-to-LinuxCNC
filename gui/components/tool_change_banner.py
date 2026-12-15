@@ -51,6 +51,7 @@ class ToolChangeBanner(QWidget):
         lay.addWidget(self.lbl_block, 2)
         lay.addWidget(self.btn_confirm)
         lay.addWidget(self.btn_cancel)
+        self.shown = None
         self.hide()
 
     def _send(self, r: CommandResult) -> CommandResult:
@@ -59,13 +60,16 @@ class ToolChangeBanner(QWidget):
         return r
 
     def confirm(self) -> CommandResult:
-        return self._send(self.backend.confirm_tool_change())
+        # Confirm the tool the operator was shown: if the request changed
+        # underneath the prompt, the backend refuses (R14 review).
+        return self._send(self.backend.confirm_tool_change(self.shown))
 
     def cancel(self) -> CommandResult:
         return self._send(self.backend.abort())
 
     def update_snapshot(self, s: MachineSnapshot) -> None:
         n = s.tool_change_request
+        self.shown = n
         if n is None:
             self.hide()
             return

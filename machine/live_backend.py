@@ -43,6 +43,7 @@ from machine.linuxcnc_files import (
     wcs_from_params, write_atomically,
 )
 from machine.jog import JogMode
+from machine.panel_decode import selector_state
 from machine.signals import BY_ID, MANDATORY_STATUS, OPTIONAL_STATUS
 
 STALE_AFTER_S = 0.5
@@ -74,8 +75,12 @@ GUI_PINS = (
     ("mill-jog-vel-mode", "BIT", "OUT"), ("mill-single-block", "BIT", "OUT"),
     # Manual tool change handshake (interface request R14, proposed).
     ("tool-change-request", "BIT", "IN"), ("tool-change-number", "S32", "IN"),
-    ("tool-changed", "BIT", "OUT"),
+    ("tool-changed", "BIT", "OUT"), ("tool-change-acked", "BIT", "IN"),
 )
+
+
+TOOL_CHANGE_PINS = frozenset({"tool-change-request", "tool-change-number", "tool-changed",
+                              "tool-change-acked"})
 
 
 def ini_profile(ini_path: str) -> Optional[str]:
@@ -277,16 +282,20 @@ class LiveBackend(MachineBackend):
     def _tool_change_handshake(self) -> Optional[int]:
         """Requested tool while iocontrol waits, else None.
 
-        iocontrol raises tool-change and waits for tool-changed; once it
-        drops the request the GUI drops tool-changed (four-phase handshake).
-        Without the pins bound no change can complete, which is the safe side.
+        iocontrol raises tool-change and waits for tool-changed. The GUI's
+        confirm raises its tool-changed output; HAL latches that rising edge
+        as tool-change-acked (the only thing iocontrol sees) and clears it
+        when the request drops. The GUI releases its output as soon as the
+        latch has it, so the output is never left high for a later request.
+        Without all pins bound no change can complete, the safe side.
         """
-        if not {"tool-change-request", "tool-changed"} <= self._bound:
+        if not TOOL_CHANGE_PINS <= self._bound:
             return None
         requested = bool(self._get("tool-change-request", False))
-        if not requested and self._comp["tool-changed"]:
+        acked = bool(self._get("tool-change-acked", False))
+        if self._comp["tool-changed"] and (acked or not requested):
             self._comp["tool-changed"] = False
-        if requested and not self._comp["tool-changed"]:
+        if requested and not acked and not self._comp["tool-changed"]:
             return int(self._get("tool-change-number", 0))
         return None
 
@@ -343,6 +352,8 @@ class LiveBackend(MachineBackend):
             spindle_rpm_cmd=st.spindle[0]["speed"] if st.spindle else 0.0,
             spindle_dir=int(st.spindle[0].get("direction", 0)) if st.spindle else 0,
             tool_change_request=tc_request,
+            flood_requested=bool(getattr(st, "flood", 0)),
+            mist_requested=bool(getattr(st, "mist", 0)),
             tool=st.tool_in_spindle, statuses=statuses,
             single_block=single,
             panel=panel,
@@ -361,14 +372,15 @@ class LiveBackend(MachineBackend):
         jog_enabled = bool(self._get("jog-enable", False))
         return PanelState(
             wheel_counts=tuple(int(self._get(n, 0)) for n in ("mpg-x", "mpg-y", "mpg-z")),
-            knob_detent=knob, knob_state="ok" if knob else "invalid",
+            knob_detent=knob, knob_state=selector_state(code),
             jog_mode=self._jog_mode, pending_jog_mode=self._pending_jog_mode,
             jog_block_reason="" if jog_enabled else "HAL jog-enable off",
             feed=OverrideChannel(feed_req, st.feedrate, feed_req is not None),
             spindle=OverrideChannel(sp_req, spindle_ovr, sp_req is not None),
             rapid=OverrideChannel(RAPID_SELECT_CODES.get(rcode), st.rapidrate,
                                   rcode in RAPID_SELECT_CODES),
-            rapid_code=rcode, rapid_state="ok" if rcode in RAPID_SELECT_CODES else "invalid",
+            rapid_code=rcode,
+            rapid_state="ok" if rcode in RAPID_SELECT_CODES else selector_state(rcode),
             start_pressed=bool(self._get("cycle-start", False)),
             pause_pressed=bool(self._get("cycle-pause", False)),
             connected=bool(getattr(self, "_bound", ())),
@@ -556,11 +568,11 @@ class LiveBackend(MachineBackend):
                                 f"T{number} not in the table")
         return self._mdi_as("change_tool", f"M6 T{number} G43", manual_block_reason(self._snap))
 
-    def confirm_tool_change(self) -> CommandResult:
+    def confirm_tool_change(self, expected: int) -> CommandResult:
         def act():
             self._comp["tool-changed"] = True
-        return self._run("confirm_tool_change", f"T{self._snap.tool_change_request}",
-                         tool_change_confirm_block_reason(self._snap), act)
+        return self._run("confirm_tool_change", f"T{expected}",
+                         tool_change_confirm_block_reason(self._snap, expected), act)
 
     def select_wcs(self, name: str) -> CommandResult:
         if name not in WCS_NAMES:

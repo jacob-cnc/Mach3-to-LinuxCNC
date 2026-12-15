@@ -21,7 +21,7 @@ from machine.constants import RAPID_SELECT_CODES
 from machine.interface import ProbeInput, StatusInput
 from machine.jog import KNOB_DETENTS
 from machine.mock_backend import MockBackend
-from machine.panel_decode import code_contacts
+from machine.panel_decode import RESERVED_CODES, SELECTOR_THROWS, code_contacts
 
 DIAL_STEPS = 100        # one revolution of the on-screen dial = 100 counts
 
@@ -84,8 +84,10 @@ class SimPanel(QWidget):
         self.knob = QComboBox()
         for d in KNOB_DETENTS:
             self.knob.addItem(f"Throw {d.id}", code_contacts(d.id))
-        self.knob.addItem("Open (between throws)", (False,) * 4)
-        self.knob.addItem("Two contacts closed", (True, True, False, False))
+        for t in RESERVED_CODES:
+            self.knob.addItem(f"Throw {t} (unassigned)", code_contacts(t))
+        self.knob.addItem("Open (between throws)", code_contacts(None))
+        self.knob.addItem("Two contacts closed", (True, True) + (False,) * (SELECTOR_THROWS - 2))
         self.knob.setCurrentIndex(1)
         self.knob.currentIndexChanged.connect(
             lambda i: backend.panel_set_knob_contacts(self.knob.itemData(i)))
@@ -103,8 +105,11 @@ class SimPanel(QWidget):
         self.rapid = QComboBox()
         for code, frac in RAPID_SELECT_CODES.items():
             self.rapid.addItem(f"Throw {code}: {frac * 100:.0f} %", code_contacts(code))
-        self.rapid.addItem("Open (between throws)", (False,) * 4)
-        self.rapid.addItem("Two contacts closed", (False, False, True, True))
+        for t in RESERVED_CODES:
+            self.rapid.addItem(f"Throw {t} (unassigned)", code_contacts(t))
+        self.rapid.addItem("Open (between throws)", code_contacts(None))
+        self.rapid.addItem("Two contacts closed",
+                           (False, False, True, True) + (False,) * (SELECTOR_THROWS - 4))
         self.rapid.setCurrentIndex(len(RAPID_SELECT_CODES) - 1)
         self.rapid.currentIndexChanged.connect(
             lambda i: backend.panel_set_rapid_contacts(self.rapid.itemData(i)))

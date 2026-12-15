@@ -48,16 +48,18 @@ jog mode.</p>
 <li><b>Velocity</b>: turning speed sets jog speed.</li>
 <li>A change between Incremental and Velocity waits until all axes are at rest.</li>
 <li>The wheels work only when the machine is on, homed, in manual mode, with no program
-active, no tool change waiting and a valid knob position. Counts turned while the wheels
-are locked are discarded, never replayed.</li>
+active, no tool change waiting and the knob on positions 1-4. Positions 5 and 6 are
+blank: they lock the wheels. Counts turned while the wheels are locked are discarded,
+never replayed.</li>
 </ul>
 <p>Knob scales are placeholders until the panel is qualified.</p>
 """),
     ("Panel", "Overrides", """
 <h2>Overrides</h2>
 <p>Feed (P03) and spindle (P04) overrides are potentiometers with 100 % at the centre
-detent. The Manual tab shows the requested and the applied value. Rapid select (P05) is a
-four-position switch. Between positions the last valid value is held.</p>
+detent. The Manual tab shows the requested and the applied value. Rapid select (P05) uses
+positions 1-4. Between positions, and on the blank positions 5 and 6, the last valid value
+is held and a new Start is refused until the switch is back on 1-4.</p>
 <p>Ranges are placeholders until the ergonomic and spindle tests.</p>
 """),
     ("Panel", "Cycle Start and Pause", """
@@ -127,6 +129,15 @@ program. A resume runs once; load the program again for a full run.</p>
 <p>The GUI refuses lines it cannot resume safely: inside subroutines, after G92/G52 or
 G53 moves, in incremental mode, with cutter compensation or a canned cycle active, with
 no tool selected or no feed set. Restart from an earlier line instead.</p>
+"""),
+    ("Running", "Coolant", """
+<h2>Coolant</h2>
+<p><b>M8</b> turns the machining flood pump on and <b>M9</b> turns it off. The Run tab
+shows what the program requested. There is no flow sensor, so check the flow yourself.
+<b>M7</b> (mist) has no pump on this mill: the request is shown and nothing turns on.</p>
+<p>Abort, E-stop, Machine Off and program end turn the flood off. It never comes back on
+by itself: the program or MDI must send M8 again. The spindle cooling pump is manual and
+the GUI does not control it.</p>
 """),
     ("Running", "Units", """
 <h2>Units</h2>

@@ -121,3 +121,18 @@ def test_format_elapsed():
     assert format_elapsed(0) == "0:00"
     assert format_elapsed(75) == "1:15"
     assert format_elapsed(3725) == "1:02:05"
+
+
+def test_coolant_shows_the_request_not_flow(win, clock):
+    make_ready(win, clock)
+    step(win, clock, 0.05)
+    assert win.run.lbl_coolant.text() == "Off"
+    assert win.backend.mdi("M8").ok
+    step(win, clock, 0.05)
+    assert win.run.lbl_coolant.text() == "Flood requested (flow not sensed)"
+    assert win.backend.mdi("M7").ok
+    step(win, clock, 0.05)
+    assert "M7 mist: no actuator" in win.run.lbl_coolant.text()
+    assert win.backend.mdi("M9").ok
+    step(win, clock, 0.05)
+    assert win.run.lbl_coolant.text() == "Off"

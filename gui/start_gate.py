@@ -38,4 +38,10 @@ def validate_start(s: MachineSnapshot, ed: EditorStatus) -> str:
         return "program does not declare G20/G21 before its first move"
     if not s.all_homed:
         return "machine not homed"
+    rs = s.panel.rapid_state
+    if rs != "ok":
+        # Review C: a blank (5/6), open or doubled rapid selector never starts a cycle.
+        what = {"reserved": "on an unassigned position",
+                "settling": "still settling"}.get(rs, "invalid (open or two contacts)")
+        return f"rapid selector {what}: turn it to 1-4"
     return ""

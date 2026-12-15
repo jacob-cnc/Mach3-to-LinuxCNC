@@ -32,7 +32,10 @@ net mpg-z => axis.z.jog-counts
 # ---- P06 jog select (decoded logical code, 0 = invalid) -> scale -----------
 # SIMULATION-ONLY scales from machine/jog.py; code 4 = 0.1 in/count is not a
 # live default (panel contract B).
-loadrt mux_generic config="ff5,ff5,bb5,ff5,bb5"
+# Seven entries per mux: code 0 (invalid), 1-4 (assigned throws), 5-6
+# (reserved throws, review C). mux_generic clamps an out-of-range selection to
+# its LAST entry, so the last entries must be the invalid ones, never 100 %.
+loadrt mux_generic config="ff7,ff7,bb7,ff7,bb7"
 addf mux-gen.00 servo-thread
 addf mux-gen.01 servo-thread
 addf mux-gen.02 servo-thread
@@ -44,16 +47,22 @@ setp mux-gen.00.in-float-01 0.0001
 setp mux-gen.00.in-float-02 0.001
 setp mux-gen.00.in-float-03 0.01
 setp mux-gen.00.in-float-04 0.1
+setp mux-gen.00.in-float-05 0.0
+setp mux-gen.00.in-float-06 0.0
 setp mux-gen.01.in-float-00 0.0
 setp mux-gen.01.in-float-01 0.0005
 setp mux-gen.01.in-float-02 0.002
 setp mux-gen.01.in-float-03 0.01
 setp mux-gen.01.in-float-04 0.04
+setp mux-gen.01.in-float-05 0.0
+setp mux-gen.01.in-float-06 0.0
 setp mux-gen.02.in-bit-00 0
 setp mux-gen.02.in-bit-01 1
 setp mux-gen.02.in-bit-02 1
 setp mux-gen.02.in-bit-03 1
 setp mux-gen.02.in-bit-04 1
+setp mux-gen.02.in-bit-05 0
+setp mux-gen.02.in-bit-06 0
 net jog-select => jog-select-u.in
 net jog-select-code jog-select-u.out => mux-gen.00.sel-int mux-gen.01.sel-int mux-gen.02.sel-int
 sets jog-select 2
@@ -91,7 +100,7 @@ net cycle-pause => debounce.0.1.in
 net cycle-start-db debounce.0.0.out
 net cycle-pause-db debounce.0.1.out
 
-loadrt edge names=start-edge,pause-edge
+loadrt edge names=start-edge,pause-edge,tc-ack-edge
 addf start-edge servo-thread
 addf pause-edge servo-thread
 setp start-edge.in-edge 0
@@ -105,7 +114,7 @@ net cycle-pause-db => pause-edge.in
 net start-rise start-edge.out
 net pause-rise pause-edge.out
 
-loadrt not names=pause-held-n,single-block-n,rapid-invalid
+loadrt not names=pause-held-n,single-block-n,rapid-invalid,tc-request-n
 addf pause-held-n servo-thread
 addf single-block-n servo-thread
 net cycle-pause-db => pause-held-n.in
@@ -170,17 +179,22 @@ sets spindle-override 1.0
 
 # ---- P05 rapid select (decoded code, 0 = invalid) -> rapid override --------
 # Codes 1-4 = 5/25/50/100 % (machine/constants.py RAPID_SELECT_CODES). An
-# invalid code (open or two contacts) holds the last valid value.
+# invalid code (open, two contacts, or reserved throw 5/6) holds the last
+# valid value; the GUI blocks a new Start while it is not valid.
 setp mux-gen.03.in-float-00 1.0
 setp mux-gen.03.in-float-01 0.05
 setp mux-gen.03.in-float-02 0.25
 setp mux-gen.03.in-float-03 0.5
 setp mux-gen.03.in-float-04 1.0
+setp mux-gen.03.in-float-05 0.05
+setp mux-gen.03.in-float-06 0.05
 setp mux-gen.04.in-bit-00 0
 setp mux-gen.04.in-bit-01 1
 setp mux-gen.04.in-bit-02 1
 setp mux-gen.04.in-bit-03 1
 setp mux-gen.04.in-bit-04 1
+setp mux-gen.04.in-bit-05 0
+setp mux-gen.04.in-bit-06 0
 loadrt sample_hold names=rapid-hold
 addf rapid-select-raw-u servo-thread
 addf mux-gen.04 servo-thread
@@ -202,3 +216,23 @@ setp halui.rapid-override.direct-value 1
 setp halui.rapid-override.count-enable 1
 setp halui.rapid-override.scale 0.01
 sets rapid-select 4
+
+# ---- R14: qualified tool-change acknowledgement ----------------------------
+# iocontrol completes a change whenever tool-changed is high while it asks,
+# so a GUI acknowledgement left high (GUI lost after a confirm, or a second
+# M6 arriving before the GUI releases it) would complete the next change by
+# itself. Here only a rising edge of the GUI's tool-changed while the request
+# is up sets the latch, and the latch is forced clear while there is no
+# request (reset overrides set). The GUI reads tool-change-acked and releases
+# its output once the latch has it.
+loadrt flipflop names=tc-ack-latch
+addf tc-request-n servo-thread
+addf tc-ack-edge servo-thread
+addf tc-ack-latch servo-thread
+setp tc-ack-edge.in-edge 0                     # rising edge
+setp tc-ack-edge.both 0
+net tool-change-request => tc-request-n.in
+net tc-no-request tc-request-n.out => tc-ack-latch.reset
+net tool-changed => tc-ack-edge.in
+net tc-ack-pulse tc-ack-edge.out => tc-ack-latch.set
+net tool-change-acked tc-ack-latch.out => iocontrol.0.tool-changed

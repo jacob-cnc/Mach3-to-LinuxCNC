@@ -32,6 +32,8 @@ class FakeStat:
         self.current_vel = 0.0
         self.spindle = [{"speed": 0.0}]
         self.tool_in_spindle = 0
+        self.flood = 0
+        self.mist = 0
         self.feedrate = 1.0
         self.rapidrate = 1.0
 
@@ -152,7 +154,8 @@ def test_tool_change_handshake_is_four_phase(tmp_path):
     mod, st, _ = fake_linuxcnc(write_ini(tmp_path, "sim"))
     b = LiveBackend(OperatingMode.SIM, linuxcnc_module=mod)
     comp = FakeComp({"tool-change-request": False, "tool-change-number": 0,
-                     "tool-changed": False, "estop-ok": True, "estop-ok-valid": True,
+                     "tool-changed": False, "tool-change-acked": False,
+                     "estop-ok": True, "estop-ok-valid": True,
                      "vfd-fault": False, "vfd-fault-valid": True})
     b._comp = comp
     b._bound = set(comp)
@@ -160,19 +163,55 @@ def test_tool_change_handshake_is_four_phase(tmp_path):
     comp["tool-change-request"], comp["tool-change-number"] = True, 3
     s = b.poll()
     assert s.tool_change_request == 3
-    assert b.confirm_tool_change().ok
+    assert b.confirm_tool_change(4).status is CommandStatus.REJECTED   # not the prompt
+    assert b.confirm_tool_change(3).ok
     assert comp["tool-changed"] is True
-    assert b.poll().tool_change_request is None        # confirmed, iocontrol not yet done
-    comp["tool-change-request"] = False                 # iocontrol completes
+    assert b.poll().tool_change_request is None        # confirmed, HAL not latched yet
+    comp["tool-change-acked"] = True                   # HAL latched the rising edge
     b.poll()
-    assert comp["tool-changed"] is False                # GUI drops its acknowledge
+    assert comp["tool-changed"] is False               # GUI releases at once (a pulse)
+    assert b.poll().tool_change_request is None        # latched: no second prompt
+    # A new request before iocontrol even dropped the old one is never
+    # acknowledged by a level left high: the GUI output is already low.
+    comp["tool-change-request"], comp["tool-change-acked"] = False, False
+    b.poll()
+    comp["tool-change-request"], comp["tool-change-number"] = True, 5
+    assert b.poll().tool_change_request == 5 and comp["tool-changed"] is False
+
+
+def test_tool_change_releases_when_request_drops_before_the_latch(tmp_path):
+    mod, _, _ = fake_linuxcnc(write_ini(tmp_path, "sim"))
+    b = LiveBackend(OperatingMode.SIM, linuxcnc_module=mod)
+    comp = FakeComp({"tool-change-request": True, "tool-change-number": 2,
+                     "tool-changed": False, "tool-change-acked": False,
+                     "estop-ok": True, "estop-ok-valid": True,
+                     "vfd-fault": False, "vfd-fault-valid": True})
+    b._comp = comp
+    b._bound = set(comp)
+    assert b.poll().tool_change_request == 2
+    assert b.confirm_tool_change(2).ok
+    comp["tool-change-request"] = False                # aborted meanwhile
+    b.poll()
+    assert comp["tool-changed"] is False
+
+
+def test_tool_change_needs_every_handshake_pin(tmp_path):
+    mod, _, _ = fake_linuxcnc(write_ini(tmp_path, "sim"))
+    b = LiveBackend(OperatingMode.SIM, linuxcnc_module=mod)
+    comp = FakeComp({"tool-change-request": True, "tool-change-number": 2,
+                     "tool-changed": False,
+                     "estop-ok": True, "estop-ok-valid": True,
+                     "vfd-fault": False, "vfd-fault-valid": True})
+    b._comp = comp
+    b._bound = set(comp)                               # no tool-change-acked
+    assert b.poll().tool_change_request is None        # never prompts
 
 
 def test_tool_change_needs_bound_pins(tmp_path):
     mod, _, _ = fake_linuxcnc(write_ini(tmp_path, "sim"))
     b = LiveBackend(OperatingMode.SIM, linuxcnc_module=mod)
     assert b.poll().tool_change_request is None
-    assert b.confirm_tool_change().status is CommandStatus.REJECTED
+    assert b.confirm_tool_change(1).status is CommandStatus.REJECTED
 
 
 def test_hal_pins_reported_with_binding(tmp_path):

@@ -219,6 +219,10 @@ class MachineSnapshot:
     current_feed_in_min: float = 0.0
     spindle_rpm_cmd: float = 0.0
     spindle_dir: int = 0                # -1 rev, 0 stop, 1 fwd
+    # Coolant as requested by the interpreter (M7/M8/M9). Requested only: no
+    # flow feedback is installed (review C), so nothing here proves flow.
+    flood_requested: bool = False       # M8 -> O05 TOOL COOLANT
+    mist_requested: bool = False        # M7: no actuator assigned
     tool: int = 0
     tools: tuple = ()                   # ToolEntry, sorted by number
     tool_change_request: Optional[int] = None   # tool LinuxCNC waits for (M6), else None
@@ -270,13 +274,17 @@ def motion_block_reason(s: MachineSnapshot) -> str:
             or (s.fault_reason if s.program_state is ProgramState.FAULTED else ""))
 
 
-def tool_change_confirm_block_reason(s: MachineSnapshot) -> str:
+def tool_change_confirm_block_reason(s: MachineSnapshot,
+                                     expected: Optional[int] = None) -> str:
     """Why a tool change may not be confirmed now ('' = permitted)."""
     r = link_block_reason(s) or status_block_reason(s)
     if r:
         return r
     if s.tool_change_request is None:
         return "no tool change requested"
+    if expected is not None and expected != s.tool_change_request:
+        return (f"T{s.tool_change_request} is requested now, not T{expected}: "
+                "check the prompt again")
     if s.spindle_dir != 0:
         return "spindle is commanded on: stop it before changing the tool"
     return ""
@@ -401,8 +409,9 @@ class MachineBackend(ABC):
     def change_tool(self, number: int) -> CommandResult:
         """Manual tool change: M6 T<n> then G43 (length compensation on)."""
     @abstractmethod
-    def confirm_tool_change(self) -> CommandResult:
-        """Operator confirms the requested tool is in the spindle."""
+    def confirm_tool_change(self, expected: int) -> CommandResult:
+        """Operator confirms tool ``expected`` is in the spindle. Refused
+        unless that is the tool being requested now (R14 review)."""
     @abstractmethod
     def select_wcs(self, name: str) -> CommandResult: ...
     @abstractmethod

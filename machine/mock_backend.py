@@ -124,7 +124,10 @@ class MockBackend(MachineBackend):
         # spindle / coolant / tool
         self._spindle_dir = 0
         self._rpm = 0.0
-        self._coolant = False
+        self._coolant = False          # flood requested (M8)
+        self._mist = False             # M7 requested: no actuator (review C)
+        self._o05 = False              # last O05 output, for transition counting
+        self.o05_transitions: list[bool] = []   # each O05 edge, for tests
         self._tool = 0
         # Same placeholder as config/sim/tool.tbl.
         self._tools = {1: ToolEntry(1, 1.0, 0.25, "sim end mill placeholder")}
@@ -323,8 +326,7 @@ class MockBackend(MachineBackend):
                 self._spindle_dir = blk.spindle
             if blk.rpm is not None:
                 self._rpm = blk.rpm
-            if blk.coolant is not None:
-                self._coolant = blk.coolant
+            self._apply_coolant(blk)
             if blk.unsupported:
                 self._msg(f"Line {blk.line}: not simulated by mock: {', '.join(blk.unsupported)}")
             if blk.end_program:
@@ -365,6 +367,7 @@ class MockBackend(MachineBackend):
         self._prog_state = ProgramState.IDLE
         self._current_line = 0
         self._spindle_dir = 0
+        self._coolant_off()                 # M2/M30 end: coolant off, as LinuxCNC
         self._msg("Program complete")
         return False
 
@@ -403,6 +406,10 @@ class MockBackend(MachineBackend):
         running_spindle = self._spindle_dir != 0 and self._power is PowerState.ON
         rpm_cmd = self._rpm * self._applied["spindle"] if running_spindle else 0.0
         on = self._power is PowerState.ON
+        o05 = self._coolant and on and self._connected
+        if o05 != self._o05:
+            self._o05 = o05
+            self.o05_transitions.append(o05)
         diag = {
             "M01": Diagnostic(round(self._axes[0].pos, 6), None, "in cmd"),
             "M03": Diagnostic(round(self._axes[1].pos, 6), None, "in cmd"),
@@ -413,8 +420,9 @@ class MockBackend(MachineBackend):
             "O01": Diagnostic(on, None, ""),
             "O02": Diagnostic(on, None, ""),
             "O03": Diagnostic(on, None, ""),
-            "O04": Diagnostic(running_spindle, None, ""),
-            "O05": Diagnostic(self._coolant and on, None, ""),
+            "O04": Diagnostic(None, None, "spare"),
+            "O05": Diagnostic(o05, None, "flow not monitored"),
+            "I15": Diagnostic(None, None, "spare"),
         }
         for sid in ("I00", "I01", "I02", "I03", "I04", "I05"):
             diag[sid] = Diagnostic(None, False, "")
@@ -441,6 +449,7 @@ class MockBackend(MachineBackend):
             current_feed_in_min=feed_now,
             spindle_rpm_cmd=rpm_cmd,
             spindle_dir=self._spindle_dir if running_spindle else 0,
+            flood_requested=self._coolant, mist_requested=self._mist,
             tool=self._tool,
             tools=tuple(self._tools[n] for n in sorted(self._tools)),
             tool_change_request=self._tc_request,
@@ -540,12 +549,22 @@ class MockBackend(MachineBackend):
                 self._spindle_dir = blk.spindle
             if blk.rpm is not None:
                 self._rpm = blk.rpm
-            if blk.coolant is not None:
-                self._coolant = blk.coolant
+            self._apply_coolant(blk)
             for mv in blk.moves:
                 for i, ax in enumerate(self._axes):
                     ax.target = ax.clamp(mv.end[i] + self._offset[i])
         return self._run("mdi", command, manual_block_reason(self._live()), act)
+
+    def _apply_coolant(self, blk) -> None:
+        if blk.coolant is not None:
+            self._coolant = blk.coolant
+        if blk.mist is not None:
+            if blk.mist and not self._mist:
+                self._msg("M7 mist requested: no actuator is assigned")
+            self._mist = blk.mist
+
+    def _coolant_off(self) -> None:
+        self._coolant = self._mist = False
 
     def _apply_modal(self, blk) -> list:
         """Reader hook: G54..G59.3 and G43 H/G49 take effect before motion."""
@@ -671,7 +690,7 @@ class MockBackend(MachineBackend):
         return self._run("change_tool", f"M6 T{number} G43",
                          manual_block_reason(self._live()), act)
 
-    def confirm_tool_change(self) -> CommandResult:
+    def confirm_tool_change(self, expected: int) -> CommandResult:
         def act():
             n = self._tc_request
             self._tc_request = None
@@ -679,8 +698,8 @@ class MockBackend(MachineBackend):
             if self._tc_g43:
                 self._tlo = self._tools[n].z_offset_in if n in self._tools else 0.0
                 self._recompute_offset()
-        return self._run("confirm_tool_change", f"T{self._tc_request}",
-                         tool_change_confirm_block_reason(self._live()), act)
+        return self._run("confirm_tool_change", f"T{expected}",
+                         tool_change_confirm_block_reason(self._live(), expected), act)
 
     def select_wcs(self, name: str) -> CommandResult:
         def act():
@@ -727,6 +746,7 @@ class MockBackend(MachineBackend):
         self._dwell_until = None
         self._current_line = 0
         self._homing_until = None
+        self._coolant_off()
         self._spindle_dir = 0
         for ax in self._axes:
             ax.stop()
@@ -812,6 +832,7 @@ class MockBackend(MachineBackend):
         self._connected = False
         self._jog.disable()
         self._cycle.reset()
+        self._coolant_off()      # no request survives link loss: needs a fresh M8
         for ax in self._axes:
             if ax.vel_mode or self._prog_state is not ProgramState.RUNNING:
                 ax.stop()
