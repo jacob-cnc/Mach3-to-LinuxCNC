@@ -1275,3 +1275,87 @@ def test_37_setter_calibration_with_the_reference_tool_is_a_proposal(backend):
             backend.abort()
             _probe_settle(backend)
         _change_to(backend, 1)
+
+
+def test_38_tool_rewrite_keeps_full_precision_through_the_controller(backend):
+    """Codex a9fea4d..935e307 in LinuxCNC: a length from a metric entry and a
+    negative offset are written with round-trip decimals, the controller reads
+    back exactly those values, and the next edit is not refused as a
+    disagreement. Other tools keep their dimensions."""
+    from machine.interface import ToolEntry
+    ensure_on_and_homed(backend)
+    poll_for(backend, 10, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
+    _tools_1_and_2(backend)
+    _change_to(backend, 1)                 # the loaded tool also sits in entry 0
+    metric = 12.3456 / 25.4                         # 0.48604724409448817... in
+    negative = -1.23456789012345
+    others = {t.number: (t.z_offset_in, t.diameter_in) for t in backend.poll().tools
+              if t.number not in (4, 5)}
+    try:
+        ok(backend.set_tool(ToolEntry(4, metric, 6.35 / 25.4, "metric entry")))
+        s = poll_for(backend, 3, lambda s: any(t.number == 4 for t in s.tools))
+        t4 = next(t for t in s.tools if t.number == 4)
+        assert t4.z_offset_in == metric and t4.diameter_in == 6.35 / 25.4   # exact
+        ok(backend.set_tool(ToolEntry(5, negative, 0.0625, "negative")))
+        s = poll_for(backend, 3, lambda s: any(t.number == 5 for t in s.tools))
+        t5 = next(t for t in s.tools if t.number == 5)
+        assert t5.z_offset_in == negative
+        with open(TOOL_TABLE) as f:
+            text = f.read()
+        numbers = [line.split()[0] for line in text.splitlines() if line.strip()]
+        assert len(numbers) == len(set(numbers)), text             # one line per tool
+        assert repr(metric)[:14] in text, text                     # not rounded to 6 places
+        assert {t.number: (t.z_offset_in, t.diameter_in) for t in s.tools
+                if t.number not in (4, 5)} == others
+        # a further edit is accepted: file, cache and controller agree
+        ok(backend.set_tool(ToolEntry(4, metric, 6.35 / 25.4, "metric entry, edited")))
+        s = poll_for(backend, 3, lambda s: any(t.comment == "metric entry, edited"
+                                               for t in s.tools))
+        assert next(t for t in s.tools if t.number == 4).z_offset_in == metric
+    finally:
+        for n in (4, 5):
+            if any(t.number == n for t in backend.poll().tools):
+                backend.delete_tool(n)
+                poll_for(backend, 3, lambda s, n=n: all(t.number != n for t in s.tools))
+
+
+@pytest.mark.parametrize("units", ["G20", "G21"])
+def test_39_swept_arc_bounds_from_real_interpreter_output(
+        backend, tmp_path_factory, monkeypatch, units):
+    """P4.7 (Codex 581ebbf asked for it in SIM): an XY arc whose end points are
+    inside travel but whose sweep leaves it is rejected on the arc's own source
+    line, and a fresh Start stays blocked. The mirrored arc that sweeps the
+    other way, inside travel, passes. G54 = (1, 1, -2) machine; travel Y 0..11.5,
+    so the CCW arc's bottom at work Y -1.5 (machine -0.5) is out of travel."""
+    from gui.program_gate import ProgramGate
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path_factory.mktemp("arc" + units)))
+    ensure_on_and_homed(backend)
+    poll_for(backend, 10, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
+    mdi_wait(backend, "G20")
+    mdi_wait(backend, "G10 L2 P1 X1 Y1 Z-2")     # Z0 + tool length stays below the top
+    mdi_wait(backend, "G54")
+    k = 25.4 if units == "G21" else 1.0
+
+    def prog(word):
+        v = lambda x: f"{x * k:.4f}"            # noqa: E731
+        return (f"{units} G17 G90 G94 G54 G91.1\nG0 X{v(1)} Y{v(0.5)} Z0\n"
+                f"{word} X{v(5)} Y{v(0.5)} I{v(2)} J0 F{v(20)}\nG0 Z0\nM2\n").encode()
+
+    gate = ProgramGate(backend)
+    gate.poll(backend.poll())
+    results = {}
+    for word in ("G3", "G2"):                 # G3: CCW through the bottom; G2: the top
+        ok(gate.load(prog(word), f"arc-{units}-{word}.ngc"))
+        s = poll_for(backend, 3, lambda s: s.program_file == gate.loaded.path)
+        gate.poll(s)
+        assert gate.begin_check(s) == ""
+        s = _gate_settle(gate, backend)
+        results[word] = (gate.outcome, gate.start_block_reason(s))
+    bad, why = results["G3"]
+    assert bad.check.ok and bad.check.complete, bad.summary()
+    assert [(a, n) for a, n, _ in bad.check.limit_problems] == [("Y", 3)], bad.summary()
+    assert "Beyond travel" in why and "line 3" in why
+    good, why = results["G2"]
+    assert good.passed, good.summary()
+    assert why == ""
+    mdi_wait(backend, "G20")

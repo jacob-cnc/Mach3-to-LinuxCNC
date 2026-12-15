@@ -223,3 +223,13 @@ def test_hal_pins_reported_with_binding(tmp_path):
     pins = {p.name: p for p in b.poll().hal_pins}
     assert pins["estop-ok"].bound and pins["estop-ok"].value is True
     assert not pins["mpg-x"].bound and pins["mpg-x"].value is None
+
+
+def test_spindle_entry_does_not_duplicate_the_loaded_tool(tmp_path):
+    mod, st, _ = fake_linuxcnc(write_ini(tmp_path, "sim"))
+    b = LiveBackend(OperatingMode.SIM, linuxcnc_module=mod)
+    T = types.SimpleNamespace
+    # LinuxCNC 2.9 non-random changer: entry 0 is the spindle, a copy of T1.
+    st.tool_table = (T(id=1, zoffset=1.1, diameter=0.25), T(id=1, zoffset=1.1, diameter=0.25),
+                     T(id=2, zoffset=1.5, diameter=0.125), T(id=-1, zoffset=0.0, diameter=0.0))
+    assert [t.number for t in b._tools(st)] == [1, 2]

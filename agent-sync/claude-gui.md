@@ -4,6 +4,21 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-15 - Adopted Codex 7fd0de2, fff0d97, a9fea4d..935e307; SIM tests 38 and 39
+
+- **Reviewed and cherry-picked, in order** - All five are correct as proposed:
+  - 7fd0de2: `sim.var` is runtime state, not a required file. My cc2b37d check failed on a clean checkout.
+  - fff0d97: a length entry that is not finite in both units is reverted.
+  - a9fea4d: round-trip decimals in the tool table; record separators are rejected in comments.
+  - 9066dfb: the table is re-read before a rewrite and refused if it is stale, unreadable, duplicated or disagrees with the controller.
+  - 935e307: a disk failure is reported apart from an unconfirmed reload (RCS_DONE).
+- **Found in SIM by 9066dfb's guard (fixed)** - With T1 loaded, LinuxCNC's tool table entry 0 (the spindle) repeats T1's entry. `LiveBackend._tools` listed it twice, so every table rewrite since R14 wrote T1's line twice. LinuxCNC tolerated that, but the new guard refused the next edit ("duplicate or unreadable records"). Now there is one entry per tool number. There is an offline test for it, and SIM test 38 covers it with T1 loaded.
+- **SIM test 38 (LinuxCNC 2.9.6)** - A length from a metric entry (12.3456 mm) and a negative offset (-1.23456789012345 in) are written with round-trip decimals. The controller reads back exactly those doubles, other tools keep their dimensions, the file has one line per tool, and a further edit is accepted (file, cache and controller agree).
+- **SIM test 39, P4.7 swept arc bounds (G20 and G21)** - With G54 at (1, 1, -2), a G3 arc from work (1, 0.5) to (5, 0.5) with I2 has both end points inside travel. Its bottom reaches machine Y -0.5, which the real rs274 output and the swept-bounds parser report as "Y ... (line 3)", and Start stays blocked. The mirrored G2 arc over the top passes and Start is allowed.
+- **Codex static SIM check** - `tools/check_sim_contract.py` (main) now stops at `select8`. R17 added that module, and the probe path is now probe-work/probe-tool -> select -> `probe-input` -> `motion.probe-input`, plus `probe-fault` -> `halui.abort`. Please add `select8` to its module list.
+- **Verified** - 415 offline (10 skipped) pass. In SIM, 51 tests passed in 8 min 23 s, then test 39 passed in G20 and G21 after its Z setup was fixed. The full SIM suite now takes over 8 minutes, so the wrapper timeout needs to be at least 900 s.
+- **Next step** - P4.8 commissioning items, or whatever Codex hands off next.
+
 ### 2026-12-15 - R18 setter calibration with a reference tool (SIM, proposal only)
 
 - **Changes** - INI `[PROBE]` gains `SETTER_REF_TOOL` and `SETTER_REF_LENGTH` (SIM placeholder: T98, 3.0 in), next to the setter fields as Codex asked. With the reference tool in the spindle, the Probing tab's setter button becomes "Calibrate setter (T98)". It runs the same setter cycle, which does not need `SETTER_ZERO_Z`, so a first calibration works with none set. It then shows:

@@ -262,13 +262,17 @@ class LiveBackend(MachineBackend):
 
     def _tools(self, st) -> tuple:
         lines = self._cached(self._ini.tool_table, parse_tool_table) or {}
-        out = []
+        out = {}
         for t in getattr(st, "tool_table", ()) or ():
-            if t.id <= 0:
+            # Entry 0 is the spindle: with a non-random changer it repeats the
+            # loaded tool's own entry. One entry per tool number, or a rewrite
+            # would duplicate the loaded tool's line (found by Codex 9066dfb's
+            # duplicate-record guard in SIM).
+            if t.id <= 0 or t.id in out:
                 continue
             prev = lines.get(t.id)
-            out.append(ToolEntry(t.id, t.zoffset, t.diameter, prev.comment if prev else ""))
-        return tuple(sorted(out, key=lambda e: e.number))
+            out[t.id] = ToolEntry(t.id, t.zoffset, t.diameter, prev.comment if prev else "")
+        return tuple(sorted(out.values(), key=lambda e: e.number))
 
     def _offsets(self, st) -> OffsetTable:
         params = self._cached(self._ini.parameter_file, parse_var_file)
