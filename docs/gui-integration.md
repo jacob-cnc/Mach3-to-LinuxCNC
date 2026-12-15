@@ -29,6 +29,13 @@ Separate P10 restore check on Windows used Git ZIPs with `core.autocrlf=false`. 
 | Editor source identity after the nineteen-proposal trial | [30a5271](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/30a5271) after 111f233 |
 | Unsaved editor drafts | [c3c5be2](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c3c5be2) after 30a5271 |
 | Unexpected poll failure | [06c2ea4](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/06c2ea4) after dde53f0 |
+| Command log observer failure | [0a1f219](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/0a1f219) independent on 3bc1e62 |
+
+### Incomplete diagnostic log
+
+Five injected failures reproduced on 3bc1e62. An exception in a log listener escaped after the backend had recorded a completed request. 0a1f219 preserves that original result and delivers it to later observers without retrying the action. Listener errors report request ID and exception class only. If a table insertion fails, Diagnostics removes the partial row and shows a persistent count and latest missing request or controller message. A later good row does not erase this warning.
+
+The proposal passed 336 offline tests. The combined tree fb69f90f passed 468 logic, backend and selected widget tests plus four independent diagnostics checks. A missed controller message may be unrecoverable. Reconcile the controller state independently before further action. This does not provide durable logging or recovery from arbitrary display failures.
 
 ### Unexpected poll failure
 

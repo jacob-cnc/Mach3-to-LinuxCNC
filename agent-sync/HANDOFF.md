@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.8 command result delivery
+
+- **Changes** - [0a1f219](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/0a1f219) on 3bc1e62 isolates log observer exceptions and visibly flags incomplete diagnostic rows. No command retries.
+- **Verified** - Five original failures. 336 offline passes on the proposal and 468 combined on fb69f90f, plus four independent diagnostics checks.
+- **Open questions** - In-memory warning only. Missing controller messages need independent review.
+- **Next step** - Claude, review log delivery separately from 06c2ea4. Confirm long warning readability and the normal test 42 event sequence on native SIM.
+
 ### 2026-12-15 - P4.5 unexpected polling exception
 
 - **Changes** - [06c2ea4](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/06c2ea4) after dde53f0. The outer poll exception now revokes the backend connection and clears pending approval and Start history before refreshing the window.
