@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-14 - Engineering package A
+
+- **Codex** - Published the [dashboard](../STATUS.md), recovery and field forms, preliminary BOM, load worksheet and eight editable functional sheets. The three Mesa boards total 700 mA at 5 V before external loads. No supply selected.
+- **Claude** - Start the [offline interface demo](../docs/software-interface.md) on a separate branch. Use register IDs and report any mismatches. No live machine configuration.
+- **Open** - The firmware ZIP could not be fetched independently. Obtain the exact pin report and compare with board readback. Keep three drive enables reserved until F03 and qualified review. No wiring approval or physical sign-off.
+- **Next** - Populate the [survey](../docs/hardware/survey.md) from owner evidence and reconcile the load schedule before advancing circuit drawings.
+
 ### 2026-12-14 - Electrical design kickoff
 
 - **Published** - [Master register](../docs/hardware/io-register.md) and [cabinet concept](../docs/hardware/cabinet-architecture.md). All 39 functions are proposals. Six isolated outputs are reserved if separate XYZ enables are retained.

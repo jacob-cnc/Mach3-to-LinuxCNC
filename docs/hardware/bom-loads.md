@@ -1,0 +1,47 @@
+# Preliminary BOM and load schedule · A
+
+Quantities are planning counts. No purchase is authorized by this table. Cross-reference the [survey](survey.md) before assigning part numbers.
+
+| Group | Qty | Disposition | Evidence needed |
+| --- | ---: | --- | --- |
+| 7I95T / SPINX1A / 7I73 | 1 each | Purchased / purchased / spare allocated | F07, firmware and cable power |
+| Axis drives and motors | 3 pairs | Retain provisionally | F03–04, exact pulse and current ratings |
+| VFD and spindle | 1 pair | Retain provisionally | F05, full variant and parameter record |
+| Spindle pump and tool coolant pump | 1 each expected | Verify OEM description | F05, individual load and switching ratings |
+| PC, dedicated NIC, Ethernet and panel link | 1 set | Inventory first | F07, real-time test and physical route |
+| Start / Pause buttons, MPG wheels | 2 / 3 | Specify after mockup | F08, contact and encoder compatibility |
+| Feed / spindle pots, rapid / jog selectors | 2 / 2 | Prototype | Analog range, coding and detents |
+| Logic and field supplies | TBD | Hold | F02, demand and derating below |
+| Isolation, switching, stop and protective devices | TBD | Qualified design review | Fault study, load type, protection and Z behavior |
+| Terminals, enclosure fittings, shields and labels | TBD | Take off from E07 | F01, endpoint and spare schedule |
+| Work probe / tool setter | 1 each optional | Reserve only | Separate interfaces and mounting clearance |
+| Added axis feedback | 0 initially | Defer | Baseline cutting performance |
+
+## Supply worksheet
+
+| Domain | Load | Published allowance | Source or action |
+| --- | --- | ---: | --- |
+| 5 V | 7I95T without external load | 500 mA | [Mesa electrical specifications](https://www.mesanet.com/pdf/parallel/7i95tman.pdf) |
+| 5 V | 7I73 without external load | 150 mA | [Mesa electrical specifications](https://www.mesanet.com/pdf/parallel/7i73man.pdf) |
+| 5 V | SPINX1A logic | 50 mA | [Mesa electrical specifications](https://www.mesanet.com/pdf/adapter/spinx1aman.pdf) |
+| 5 V | Board subtotal | **700 mA / 3.5 W** | Excludes every external load. Count the panel board once if powered through the controller. |
+| Panel | Three MPGs, lamps, knobs and cable drop | Unknown | Capture rated current and supply domain for each. Check link protection and voltage at the panel independently. |
+| VFD reference | SPINX1A analog side | 3 mA plus other loads | Separate from logic. Verify available reference current and other consumers. |
+| Field DC | Contacts, sensors, interface coils, feedback | Unknown | Check which rail exists, simultaneous load and transients. |
+| Drive DC | XYZ drives | Unknown | Document existing supply and duty before changing it. |
+| AC | VFD, pumps, PC and supply inputs | Unknown | Use actual input plates and startup requirements. Do not size from spindle output power. |
+
+For each rail record continuous total, peak duration, simultaneous peak, usable capacity after derating, cable loss and residual margin. Unknown values block selection. Do not add currents across unlike voltages.
+
+## Output capacity decision
+
+Keep O00 spindle enable, O04 spindle cooling and O05 tool coolant distinct. Reserve O01–O03 until F03 and the stop review show which operational enables are actually needed.
+
+| Verified need | Used / six | Free | Decision |
+| --- | --- | --- | --- |
+| Three independent drive enables | 6 | 0 | Fits initial scope. No extra output purchase solely for spare capacity. |
+| One common operational enable approved by review | 4 | 2 | Release two reservations only after verifying electrical loading and fault behavior. |
+| No software-controlled drive enable required | 3 | 3 | Release three only after independent inhibit is proven. |
+| More than six mandatory functions | Over capacity | 0 | Review compatible expansion before committing terminals. |
+
+Default to the first case. Do not combine signals to gain capacity. No operational output replaces independent hazard controls. Hold direct VFD run switching until current margin is demonstrated.

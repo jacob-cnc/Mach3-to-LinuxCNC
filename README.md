@@ -24,6 +24,10 @@ The [Industry CAM reuse contract](PROJECT_PLAN.md#industry-cam-reuse-contract) p
 
 [Programming software selection](PROJECT_PLAN.md#programming-and-g-code-editing) remains open. Evaluate existing open-source CAM tools. Keep G-code editing in the control GUI and require it in any separate programming environment.
 
+## Current work
+
+Start with the [engineering dashboard](STATUS.md), [owner survey](docs/hardware/survey.md) and [mock software interface](docs/software-interface.md).
+
 ## Electrical design in progress
 
 Start with the [master I/O register](docs/hardware/io-register.md) and [cabinet architecture](docs/hardware/cabinet-architecture.md). Revision A reserves 39 functions. All physical assignments await review. The proposed design uses all six isolated outputs.

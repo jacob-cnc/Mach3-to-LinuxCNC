@@ -19,6 +19,8 @@ flowchart LR
   Stop -.->|I09 status only| MC
 ```
 
+[Download editable E00–E07 concepts](cabinet.drawio) and open in diagrams.net. Read alongside the [survey](survey.md) and [BOM and load schedule](bom-loads.md). These functional sketches precede circuit schematics.
+
 ## Drawing package and field survey
 
 | Sheet | Scope and register links | Evidence needed before drawing release |

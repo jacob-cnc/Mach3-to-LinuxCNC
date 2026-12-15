@@ -13,6 +13,10 @@
 | 7I73 | Three wheel counters, two analog channels, two selector functions | One potential wheel counter. Final digital count depends on switch encoding and mode. |
 | Machine encoders | None installed by this plan | Reserve six for possible XYZ motor and scale feedback. Revisit before adding spindle feedback. |
 
+### Desk review
+
+Checked the proposed TB3, TB4, TB5 and TB6 positions against the 7I95T manual. Controller connector labels alone cannot confirm firmware routing. The [candidate audit](../../PROJECT_PLAN.md#hardware-audit-reconciliation) remains the source for PWM allocation. Obtain the matching pin report and board readback before approval. Verify one Smart Serial channel with the panel and PWM operating together. Test [7I73 mode 1](https://www.mesanet.com/pdf/parallel/7i73man.pdf) for encoder plus analog data. Check 8-bit counter deltas at the actual service interval and maximum wheel speed. See the [output decision](bom-loads.md#output-capacity-decision).
+
 ## Signal register
 
 Direction is relative to LinuxCNC. Names are proposed logical signals, not driver pin names. SG and PWM entries identify hardware functions. A plus/minus pair has two complementary legs. Match the actual receiving interface before selecting either. All rows start at **proposed**. Optional rows reserve capacity without asserting hardware exists.

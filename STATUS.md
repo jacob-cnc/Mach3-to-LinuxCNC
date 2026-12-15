@@ -1,0 +1,22 @@
+# Engineering status
+
+Baseline 333e5af · 14 December 2026 · No physical commissioning credited.
+
+| Area | Current evidence | Next gate |
+| --- | --- | --- |
+| P0–P1 | [Recovery manifest and owner survey](docs/hardware/survey.md) ready | Private backups, F01–F08 observations and recovery check |
+| P2 | [Register](docs/hardware/io-register.md) has 39 proposed functions | Confirm image, PWM and Smart Serial together on the target |
+| P3 | [Concept](docs/hardware/cabinet-architecture.md), [editable E00–E07 sheets](docs/hardware/cabinet.drawio) and [load schedule](docs/hardware/bom-loads.md) | Electrical review and as-found endpoints before circuit drawings |
+| P4 offline | [Software interface](docs/software-interface.md) ready for review | Claude branch demo and test log |
+| P5–P10 | Pending | No physical work released |
+
+## Decision log
+
+| ID | Decision | Reason and reopening condition |
+| --- | --- | --- |
+| D01 | 7I95T, SPINX1A and allocated 7I73 | Owner selection supersedes older 7I96S design. Revisit only for documented incompatibility. |
+| D02 | Custom GUI from commissioning, explicit mock mode | Preserve shop workflow. Independent HAL diagnostics remain available. |
+| D03 | Inch-native, display-only unit switch | Preserve wheel feel and program semantics. Changes require owner review. |
+| D04 | Retain three enable reservations | Zero spare outputs in the full case. Reopen after drive inspection and stop review. |
+| D05 | Manual first cuts supported | Probe and setter optional. Evaluate feedback after baseline measurements. |
+| D06 | Reuse existing CAM | Compare candidates before selecting. Retain G-code editing in both workflows if separate. |

@@ -1,0 +1,23 @@
+# Software interface · A · mock first
+
+[Register](hardware/io-register.md) IDs identify logical functions. Use a translation layer in machine/ so GUI code never addresses Mesa pins. This is a proposed contract for Claude's first branch. Do not merge the old board profile.
+
+| Source | Mock representation | Required behavior |
+| --- | --- | --- |
+| I10 / I11 | Debounced button states | One fresh Start edge after release. Idle requests validation, eligible pause resumes, single block advances once, running ignores. Pause requests hold. Future live HAL owns pause and resume, with no duplicate GUI dispatch. |
+| P00–P02 | Signed count per wheel, XYZ order | Preserve each count origin. Rebase on reconnect or re-enable. Reject motion outside eligible manual state. |
+| P06 and software mode | Detent ID and Incremental or Velocity | Select physical scale or sensitivity. Apply mode change at rest. No dialogs, no change of physical response on IN/MM. |
+| P03–P05 | Feed, spindle and rapid request plus applied value | Indicate invalid or stale selection. Use simulated ranges until approved. |
+| I09, I14–I17 | Separate status and validity | Missing, stale or faulted mandatory status blocks commands. Never infer a permissive from absent data. |
+| I12 / I13 | Optional device present, selected, active | Both absent is valid for manual operation. No probing when ambiguous or unavailable. |
+| M01–M06, S01–S02, O00–O05 | Read-only diagnostics for GUI | No widget drives a raw output. Report commanded and measured quantities separately. |
+
+Each snapshot carries mode, freshness, sequence number, machine state and fault reason. Commands receive a unique request ID and explicit accepted, rejected or timed-out result. Never retry motion on reconnect. Mock is explicitly selected and cannot establish live outputs.
+
+## First demonstration
+
+- [ ] Start offline in inches. Show a persistent mock banner. Display 0.001 in as 0.0254 mm without changing stored scale or issuing a command.
+- [ ] Exercise each wheel, mode and knob position. Confirm no deferred counts after re-enable.
+- [ ] Exercise a held Start, pause, single block, stale data and reconnection. Record the mock command log.
+- [ ] Show missing probes without blocking manual setup. Keep editor work separate from controller state.
+- [ ] Document commands to run tests, limitations and requested interface changes in the Claude branch handoff.
