@@ -35,7 +35,7 @@ import tempfile
 from dataclasses import dataclass, field
 from typing import Optional
 
-from machine.linuxcnc_files import IniFiles, parse_var_file, wcs_params
+from machine.linuxcnc_files import IniFiles, _dimension, parse_var_file, wcs_params
 from machine.units import MM_PER_INCH
 
 TIMEOUT_S = 20.0
@@ -62,7 +62,7 @@ class Extents:
 
     @property
     def empty(self) -> bool:
-        return self.lo[0] == math.inf
+        return all(v == math.inf for v in self.lo)
 
 
 @dataclass
@@ -138,6 +138,22 @@ def axis_words(text: str) -> dict:
     return out
 
 
+_MIN_FIELDS = {**dict.fromkeys(MOVES, 3), "ARC_FEED": 6, "SET_G5X_OFFSET": 4,
+               "SET_G92_OFFSET": 3, "USE_TOOL_LENGTH_OFFSET": 3, "SET_XY_ROTATION": 1}
+
+
+def _invalid_geometry(call, args, values):
+    if call == "USE_LENGTH_UNITS":
+        return args.strip() not in ("MM", "INCHES", "CANON_UNITS_MM", "CANON_UNITS_INCHES")
+    if call not in _MIN_FIELDS:
+        return False
+    if (len(values) < _MIN_FIELDS[call] or not all(map(math.isfinite, values))
+            or any(not part.strip() for part in args.split(","))
+            or any(not _NUM.fullmatch(field) for field in args.replace(",", " ").split())):
+        return True
+    return call == "ARC_FEED" and (not values[4].is_integer() or values[4] == 0)
+
+
 def parse_canon(output: str, limits: tuple = (), commanded: Optional[dict] = None) -> ProgramCheck:
     """Read rs274 output (see module docstring).
 
@@ -177,6 +193,10 @@ def parse_canon(output: str, limits: tuple = (), commanded: Optional[dict] = Non
         if n.isdigit():
             last_line = int(n)
         v = _nums(args)
+        if _invalid_geometry(call, args, v):
+            res.complete = False
+            res.notes.append(f"line {last_line}: malformed {call} data")
+            break
         if call == "USE_LENGTH_UNITS":
             scale = 1.0 if "INCHES" in args else 1.0 / MM_PER_INCH
         elif call == "SET_G5X_OFFSET" and len(v) >= 4:
@@ -193,6 +213,7 @@ def parse_canon(output: str, limits: tuple = (), commanded: Optional[dict] = Non
         elif call == "CHANGE_TOOL" and v:
             res.tools.append(int(v[0]))
         elif call in MOVES and len(v) >= 3:
+            xy_known = known[0] and known[1]
             if commanded is not None:
                 for a in commanded.get(last_line, ()):
                     known["XYZ".index(a)] = True
@@ -207,6 +228,9 @@ def parse_canon(output: str, limits: tuple = (), commanded: Optional[dict] = Non
                 if note not in res.notes:
                     res.notes.append(note)
             elif call == "ARC_FEED":
+                if pos is None or not xy_known:
+                    res.complete = False
+                    res.notes.append(f"line {last_line}: arc has no known start")
                 end, pts = _arc_points(v, scale, pos)
             else:
                 end = [x * scale for x in v[0:3]]
@@ -215,7 +239,14 @@ def parse_canon(output: str, limits: tuple = (), commanded: Optional[dict] = Non
                 res.extents.add([p[k] + off[k] for k in range(3)], last_line, known)
             pos = end
             res.moves += 1
-    if limits and not res.extents.empty:
+    if res.extents.empty:
+        res.complete = False
+        res.notes.append("no measured XYZ extents in interpreter output")
+    if len(limits) != 3 or any(len(pair) != 2 or not all(map(math.isfinite, pair))
+                               or pair[0] >= pair[1] for pair in limits):
+        res.complete = False
+        res.notes.append("missing or invalid XYZ travel limits")
+    elif not res.extents.empty:
         for k, axis in enumerate("XYZ"):
             lo, hi = limits[k]
             if res.extents.lo[k] < lo - 1e-6:
@@ -283,7 +314,7 @@ def _write_var(src: str, dst: str, overrides: dict) -> None:
             params = parse_var_file(f.read())
     params.update(overrides)
     with open(dst, "w") as f:
-        f.writelines(f"{k}\t{v:.6f}\n" for k, v in sorted(params.items()))
+        f.writelines(f"{k}\t{_dimension(v)}\n" for k, v in sorted(params.items()))
 
 
 def check_program(text: str, ini: IniFiles, tool: int = 0, tlo_active: bool = False,
@@ -304,7 +335,7 @@ def check_program(text: str, ini: IniFiles, tool: int = 0, tlo_active: bool = Fa
     preamble = (f"T{tool} M6", f"G43 H{tool}") if tool > 0 and tlo_active else \
         ((f"T{tool} M6",) if tool > 0 else ())
     if pose_in is not None:
-        preamble = ("G20 G53 G0 " + " ".join(f"{a}{v:.6f}" for a, v in zip("XYZ", pose_in)),) \
+        preamble = ("G20 G53 G0 " + " ".join(f"{a}{_dimension(v)}" for a, v in zip("XYZ", pose_in)),) \
             + preamble
     with tempfile.TemporaryDirectory(prefix="mill-check-") as tmp:
         tbl = os.path.join(tmp, "tool.tbl")
