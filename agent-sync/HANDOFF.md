@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.6 FreeCAD post compatibility
+
+- **Changes** - [Eight raw post comparisons](../docs/cam/README.md#freecad-cam-and-linuxcnc-post-trial) across input units, revision and output units. Source retained locally because headers include workstation paths.
+- **Verified** - All eight blocked by 0879958 subset. Drilling and outside sections remained unchanged across revisions. G20 differed by up to 0.001 in across equivalent source drawings. Scanner replay matched archived results. Main tests passed 18.
+- **Open questions** - No software contract change requested. Do not relax the gate for stock output. Actual controller interpretation remains untested.
+- **Next step** - Codex to trial higher precision and compatible post settings, then compare PureCutCNC.
+
 ### 2026-12-15 - P4.6 native plate models
 
 - **Changes** - [FreeCAD feature trials](../docs/cam/README.md#freecad-feature-and-revision-trial) include a parametric depth revision in both source units and four saved models.

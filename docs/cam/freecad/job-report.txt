@@ -1,0 +1,17 @@
+plate-mm-v1 TrialPocket 54 BoundBox (-17.4625, -7.9375, -3.175, 17.4625, 7.9375, 5)
+plate-mm-v1 Holes 10 BoundBox (-28.575, -15.875, -6.35, 28.575, 15.875, 5)
+plate-mm-v1 Outside 16 BoundBox (-39.6875, -26.9875, -3.175, 39.6875, 26.9875, 5)
+plate-mm-v1 2.003
+plate-mm-v2 TrialPocket 103 BoundBox (-17.4625, -7.9375, -3.81, 17.4625, 7.9375, 5)
+plate-mm-v2 Holes 10 BoundBox (-28.575, -15.875, -6.35, 28.575, 15.875, 5)
+plate-mm-v2 Outside 16 BoundBox (-39.6875, -26.9875, -3.175, 39.6875, 26.9875, 5)
+plate-mm-v2 0.937
+plate-inch-v1 TrialPocket 54 BoundBox (-17.4625, -7.9375, -3.175, 17.4625, 7.9375, 5)
+plate-inch-v1 Holes 10 BoundBox (-28.575, -15.875, -6.35, 28.575, 15.875, 5)
+plate-inch-v1 Outside 16 BoundBox (-39.6875, -26.9875, -3.175, 39.6875, 26.9875, 5)
+plate-inch-v1 0.866
+plate-inch-v2 TrialPocket 103 BoundBox (-17.4625, -7.9375, -3.81, 17.4625, 7.9375, 5)
+plate-inch-v2 Holes 10 BoundBox (-28.575, -15.875, -6.35, 28.575, 15.875, 5)
+plate-inch-v2 Outside 16 BoundBox (-39.6875, -26.9875, -3.175, 39.6875, 26.9875, 5)
+plate-inch-v2 0.936
+PASS

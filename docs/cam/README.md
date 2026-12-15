@@ -22,7 +22,7 @@ Use the same synthetic part for FreeCAD CAM, PureCutCNC and PyCAM. The first imp
 
 | Candidate | Import and scale | Features and revision | Editor round trip | Posts and time | SIM gaps |
 | --- | --- | --- | --- | --- | --- |
-| FreeCAD CAM | Pass with explicit scale | CAD revision verified, CAM pending | Untested | Untested | Untested |
+| FreeCAD CAM | Pass with explicit scale | CAD and three operations verified | Untested | 8 raw posts reviewed | All blocked by subset |
 | PureCutCNC | Pass with source units | Untested | Untested | Untested | Untested |
 | PyCAM | Fail on Python 3.11.9 | Untested | Untested | Untested | Untested |
 
@@ -60,3 +60,15 @@ Run python -B docs/cam/import_bounds.py to verify the [archived measurements](im
 | inch | 0.569 s | 1.329 s | 66060.918347 | 65605.527007 |
 
 These are single scripted runs on Windows, excluding application startup. Each reopened model passed one-solid validity, independent volume calculation, four hole-center checks on both sides of the endpoint, and pocket and slot depth checks. The models contain no controller program or CAM job.
+
+## FreeCAD CAM and LinuxCNC post trial
+
+FreeCAD 26.3 generated four jobs and eight text posts from the native models. [Operation bounds and timings](freecad/job-report.txt) and [raw output hashes and scanner findings](freecad/post-review.json) are archived. The raw posts include local paths and remain in the private trial folder. All values are synthetic. No program was sent to a controller.
+
+Run [freecad_job.py](freecad_job.py) with the same isolated FreeCADCmd setup as above. It uses the bundled linuxcnc post and its three-axis test configuration, with zero stock extensions. Each job is rebuilt from the corresponding saved shape. Times from 0.866 to 2.003 seconds include open, toolpath generation, job save and both exports. They exclude application startup and manual work. These trials use the post factory directly, including its internal machine property.
+
+Run python -B docs/cam/check_freecad_posts.py OUTPUT_FOLDER TRUSTED_GUI_ROOT to repeat the [comparison](check_freecad_posts.py). GUI 0879958 was used for the original run.
+
+- Both G20 and G21 outputs explicitly selected G54 and changed tools T1, T2, T1. All four hole positions posted as G81 cycles. The internal paths reached 5 mm clearance. The deeper pocket increased the internal pocket command count from 54 to 103. For each input and output unit pair, every line from the T2 change onward matched across revisions.
+- Input units affected rounding. With equal revisions the two G21 bodies matched numerically. G20 output differed by up to 0.001 in on numeric words, including a J offset printed as 0.312 versus 0.313. This measures text differences, not actual contour error. Do not claim unit parity. Check increased export precision and interpreter arc handling next.
+- **All eight failed the GUI subset.** G64, G98, G81, R words, omitted G94 and explicit Z on arcs are incompatible with this gate. A Z word at unchanged height can still trigger the conservative helix check. Preserve the gate and trial alternative post settings separately. No SIM pass, controller suitability or editor acceptance is implied.

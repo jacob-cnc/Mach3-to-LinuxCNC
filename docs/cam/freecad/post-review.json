@@ -1,0 +1,114 @@
+{
+  "plate-mm-v1-G20.txt": {
+    "sha256": "c08c1c54b07950607c29e8175a80320f8ee14c03063b2ccf98063996fcc73f3a",
+    "lines": 108,
+    "subset_ok": false,
+    "max_word_delta_vs_mm_source": 0.0,
+    "reasons": [
+      "G64 is outside the subset",
+      "G81 is outside the subset",
+      "G98 is outside the subset",
+      "R word (radius arcs, helices, cycles and loops are excluded)",
+      "before the first move the program must set G17, G90, G94",
+      "helical arc (Z on G2/G3) is excluded"
+    ]
+  },
+  "plate-mm-v2-G20.txt": {
+    "sha256": "ad046fe584870c081f5ed6834d33fe978d56d0b6b25445c83e884d986c109551",
+    "lines": 157,
+    "subset_ok": false,
+    "max_word_delta_vs_mm_source": 0.0,
+    "reasons": [
+      "G64 is outside the subset",
+      "G81 is outside the subset",
+      "G98 is outside the subset",
+      "R word (radius arcs, helices, cycles and loops are excluded)",
+      "before the first move the program must set G17, G90, G94",
+      "helical arc (Z on G2/G3) is excluded"
+    ]
+  },
+  "plate-inch-v1-G20.txt": {
+    "sha256": "c7acb6c67eca44b2e2e023fec30d2d527544885bfacd7fc4c0acd7b7938cd74c",
+    "lines": 108,
+    "subset_ok": false,
+    "max_word_delta_vs_mm_source": 0.001,
+    "reasons": [
+      "G64 is outside the subset",
+      "G81 is outside the subset",
+      "G98 is outside the subset",
+      "R word (radius arcs, helices, cycles and loops are excluded)",
+      "before the first move the program must set G17, G90, G94",
+      "helical arc (Z on G2/G3) is excluded"
+    ]
+  },
+  "plate-inch-v2-G20.txt": {
+    "sha256": "e6a476bb3bebe9f63faa188ee9b72e5f754795ed8bedbebdf4f6f261f9f708c3",
+    "lines": 157,
+    "subset_ok": false,
+    "max_word_delta_vs_mm_source": 0.001,
+    "reasons": [
+      "G64 is outside the subset",
+      "G81 is outside the subset",
+      "G98 is outside the subset",
+      "R word (radius arcs, helices, cycles and loops are excluded)",
+      "before the first move the program must set G17, G90, G94",
+      "helical arc (Z on G2/G3) is excluded"
+    ]
+  },
+  "plate-mm-v1-G21.txt": {
+    "sha256": "3700ceffb700a5637e63370b6096e657c69b555c329055698d2f6bb43b156296",
+    "lines": 108,
+    "subset_ok": false,
+    "max_word_delta_vs_mm_source": 0.0,
+    "reasons": [
+      "G64 is outside the subset",
+      "G81 is outside the subset",
+      "G98 is outside the subset",
+      "R word (radius arcs, helices, cycles and loops are excluded)",
+      "before the first move the program must set G17, G90, G94",
+      "helical arc (Z on G2/G3) is excluded"
+    ]
+  },
+  "plate-mm-v2-G21.txt": {
+    "sha256": "223f085a5c3ea8a82d684930e9dd77c30a1158f998c9a2c48fab8456c90c8be4",
+    "lines": 157,
+    "subset_ok": false,
+    "max_word_delta_vs_mm_source": 0.0,
+    "reasons": [
+      "G64 is outside the subset",
+      "G81 is outside the subset",
+      "G98 is outside the subset",
+      "R word (radius arcs, helices, cycles and loops are excluded)",
+      "before the first move the program must set G17, G90, G94",
+      "helical arc (Z on G2/G3) is excluded"
+    ]
+  },
+  "plate-inch-v1-G21.txt": {
+    "sha256": "36dc38f44f1ad654327f5a8aeda56db1839aec658467f778f1e5276e4f3dc016",
+    "lines": 108,
+    "subset_ok": false,
+    "max_word_delta_vs_mm_source": 0.0,
+    "reasons": [
+      "G64 is outside the subset",
+      "G81 is outside the subset",
+      "G98 is outside the subset",
+      "R word (radius arcs, helices, cycles and loops are excluded)",
+      "before the first move the program must set G17, G90, G94",
+      "helical arc (Z on G2/G3) is excluded"
+    ]
+  },
+  "plate-inch-v2-G21.txt": {
+    "sha256": "f8212275c939fb8bc2ff9a4601ae1c9b64cbfa21877eb7aa594bc330e714e9cb",
+    "lines": 157,
+    "subset_ok": false,
+    "max_word_delta_vs_mm_source": 0.0,
+    "reasons": [
+      "G64 is outside the subset",
+      "G81 is outside the subset",
+      "G98 is outside the subset",
+      "R word (radius arcs, helices, cycles and loops are excluded)",
+      "before the first move the program must set G17, G90, G94",
+      "helical arc (Z on G2/G3) is excluded"
+    ]
+  }
+}
