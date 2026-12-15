@@ -45,33 +45,38 @@ The restore tool checks the inventory digest and both ZIPs before creating a fre
 ~~~powershell
 $env:QT_QPA_PLATFORM = 'offscreen'
 $env:PYTEST_QT_API = 'pyqt5'
-# The long filename fixture exceeds the legacy Windows path limit.
-if ($env:TEMP -match '^[A-Za-z]:') {
-    $env:TMPDIR = '\\?\' + $env:TEMP
-    $env:TEMP = $env:TMPDIR
-    $env:TMP = $env:TMPDIR
-}
 $env:PYTHONNOUSERSITE = '1'
 & $python -B -m unittest discover -s "$dst/main/tools"
 if ($LASTEXITCODE) { throw 'Main tests failed' }
 & $python -B "$dst/main/tools/check_diagnostics.py" "$dst/gui"
 if ($LASTEXITCODE) { throw 'Diagnostics failed' }
-& $python -B "$dst/main/tools/check_sim_contract.py" "$dst/gui"
+& $python -B "$dst/main/tools/check_sim_contract.py" "$dst/gui" --shared-limits
 if ($LASTEXITCODE) { throw 'Static profile check failed' }
+$oldTemp = $env:TEMP
+$oldTmp = $env:TMP
+$oldTmpDir = $env:TMPDIR
 Push-Location "$dst/gui"
 try {
+    if ($oldTemp -match '^[A-Za-z]:\\') {
+        $env:TMPDIR = '\\?\' + $oldTemp
+        $env:TEMP = $env:TMPDIR
+        $env:TMP = $env:TMPDIR
+    }
     & $python -B -m pytest tests/logic tests/backend tests/gui -q -p no:cacheprovider
     if ($LASTEXITCODE) { throw 'GUI tests failed' }
 } finally {
+    $env:TEMP = $oldTemp
+    $env:TMP = $oldTmp
+    $env:TMPDIR = $oldTmpDir
     Pop-Location
 }
-& $python -B tools/check_restore.py "$src/inventory.json" "$dst/main" "$dst/gui"
+& $python -B "$dst/main/tools/check_restore.py" "$src/inventory.json" "$dst/main" "$dst/gui"
 if ($LASTEXITCODE) { throw 'Source files changed during rehearsal' }
 ~~~
 
 ## Static SIM comparison
 
-The profile check parses the backend source without importing it. It compares the GUI pin names, types and directions and the exact HAL endpoint sets with the reviewed 6f14f21 profile. Check any differences against the signal register and proposed interface changes before accepting a new baseline. A match cannot establish runtime linkage, HAL signal types or physical wiring. In SIM compare the diagnostics table with independent HAL inspection.
+For the shared switch profile on 8905d4e and its descendants, use the shared limit option above. For an older profile without that design, omit the option and document the earlier baseline. The profile check parses the backend source without importing it. It compares the GUI pin names, types and directions and the exact HAL endpoint sets with the reviewed interface. The shared limit option also checks switch destinations, function order and the homing sequence. Check any differences against the signal register and proposed interface changes before accepting a new baseline. A match cannot establish runtime linkage, HAL signal types or physical wiring. In SIM compare the diagnostics table with independent HAL inspection.
 
 ## Rollback boundaries
 
@@ -80,6 +85,12 @@ Compare the restored counts and exceptions with the exact revision's baseline. P
 Before any later target release, the maintainer must separately reconcile private [survey and backup records](hardware/survey.md), actual machine configuration, controller packages, offsets, tools and calibration. Use the [change-specific retest matrix](release-inventory.md#p103-change-ownership-and-retest). Record a named reviewer and owner decision. No legacy installation on the development PC is a recovery baseline.
 
 ## Windows rehearsal evidence
+
+For [main d2ffd95](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/d2ffd95) and [GUI f40797b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/f40797b), the generated inventory SHA-256 was `bd2bbb4d918e96ca9f8ef1fc86f1feba1beb5a42b0e34056d35b8ce5c2afbabd`. Both extracted trees matched (466 main and 430 GUI files). The fresh Python 3.11.9 environment installed 13 hash-checked packages from the offline cache and passed pip check. This was a local rehearsal using a newly generated digest, without an independently held backup.
+
+On that main revision, applying the GUI long-path workaround before main tests made Git reject the temporary index. Both source trees still matched after failure. Running main with ordinary temporary paths passed 70 tests with one platform skip. Four diagnostic tests passed. The shared limit audit passed with 19 modules, 221 pins and 25 GUI declarations. The guide now limits the workaround to pytest and restores all three environment variables on exit. The updated replay tool also handles extended drive paths after verifying directory identity.
+
+### Earlier baseline
 
 The [main archive](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/64a55de) restored 407 files and the [GUI archive](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/a536b67) restored 390. A second extraction passed the strict directory check. The [Windows lock](../runtime/windows-mock.lock) records SHA-256 values from the 13 downloaded wheels. It reproduces those artifacts and does not independently certify their origin.
 

@@ -12,6 +12,16 @@ from replay_gui import parse, replay, verify_copy
 
 
 class ReplayTest(unittest.TestCase):
+    @unittest.skipUnless(os.name == "nt", "Windows extended drive paths")
+    def test_extended_temporary_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            if tmp.startswith("\\\\?\\"):
+                tmp = tmp[4:]
+            if not os.path.splitdrive(tmp)[0].endswith(":"):
+                self.skipTest("Needs a drive-backed temporary directory")
+            with patch_env.object(tempfile, "tempdir", "\\\\?\\" + tmp):
+                self.test_replay_preserves_active_index_and_files()
+
     def test_linked_archive_entry_is_not_a_regular_copy(self):
         archive = io.BytesIO()
         with zipfile.ZipFile(archive, "w") as z:

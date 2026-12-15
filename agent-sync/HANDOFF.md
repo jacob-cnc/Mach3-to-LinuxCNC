@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P10 Windows restore and temporary Git index
+
+- **Changes** - Limited the extended temporary path to the GUI test process in the recovery guide. The replay tool now checks directory identity before giving Git the ordinary drive path.
+- **Verified** - Reproduced inventory digest twice on d2ffd95 and f40797b. Rechecked 466 main and 430 GUI files after Git rejected the original index path. With ordinary paths 70 main tests passed plus one skip, four diagnostic tests passed and the shared limit audit passed. Updated main with extended paths passed 71 and skipped one. Replay verified 441 files on 6b4dbc15.
+- **Open questions** - Full restored GUI suite in progress. Local archives and wheel cache only. No independent media or controller recovery claim.
+- **Next step** - Verify both restored directories again after the GUI suite and retain the adopted and pending patch results separately.
+
 ### 2026-12-15 - P8.2 tool confirmation press transfer
 
 - **Changes** - [Review 3df286f](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/3df286ff9c49a8d6d051a89676117259cbf8fa5a) prevents a mouse or keyboard press on one tool prompt from confirming a replacement prompt. Missing expected tool numbers now fail the common confirmation check.

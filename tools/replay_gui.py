@@ -65,6 +65,12 @@ def verify_copy(folder, archive):
 def replay(root, text, verify=None):
     rows = parse(text)
     with tempfile.TemporaryDirectory() as tmp:
+        # Git for Windows rejects the extended drive prefix in GIT_INDEX_FILE.
+        # Only shorten it when both spellings identify our private directory.
+        if os.name == "nt" and re.match(r"^\\\\\?\\[A-Za-z]:\\", tmp):
+            if not os.path.samefile(tmp, tmp[4:]):
+                raise ValueError("Ambiguous temporary Git directory")
+            tmp = tmp[4:]
         env = dict(os.environ, GIT_INDEX_FILE=str(Path(tmp) / "index"))
 
         def git(*args, data=None):
