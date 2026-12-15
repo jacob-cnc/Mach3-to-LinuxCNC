@@ -63,6 +63,11 @@ class Recovery(unittest.TestCase):
             run = win.run
             self.assertEqual(run.preview._tool is None, link != "LINK OK")
             self.assertEqual(run.btn_single.isEnabled(), link == "LINK OK")
+            self.assertEqual(manual.btn_single.isEnabled(), run.btn_single.isEnabled())
+            self.assertEqual(manual.btn_single.isChecked(), run.btn_single.isChecked())
+            self.assertEqual(manual.chip_prog.text() == "UNKNOWN", link != "LINK OK")
+            for _, applied, _ in manual.ovr.values():
+                self.assertEqual(applied.text() == "--", link != "LINK OK")
             self.assertEqual(run.chip_resume.isHidden(), link != "LINK OK")
             if link != "LINK OK":
                 self.assertEqual(run.lbl_feed.text(), "--")

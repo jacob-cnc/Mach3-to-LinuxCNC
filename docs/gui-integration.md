@@ -11,10 +11,10 @@ git fetch origin
 python -B tools/replay_gui.py
 ~~~
 
-The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after each checkpoint from 25 through 29 proposals and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
+The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after each checkpoint from 25 through 30 proposals and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
 
 ~~~sh
-git -c core.autocrlf=false archive -o ../gui-review-29.zip 72f84cf00bc60b788db4b34debfdf32ad9558ce0
+git -c core.autocrlf=false archive -o ../gui-review-30.zip 801e129ce6dea9593cdf16715e0b7fcbe3e8fdfb
 ~~~
 
 This trial reconstructs the specified historical base. It cannot establish adoption on a newer GUI revision. A missing commit requires fetching the corresponding review branch and history. Investigate a mismatch before relying on the archive. Never merge the combined trial into main or use it as an approved controller package.
@@ -43,9 +43,15 @@ The patch passed 26 focused tests independently on 8905d4e and again in the comb
 
 [Review db5e2e8](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/db5e2e8f37f0b59de5e5c2e476626deff139f835) suppresses stale running, pause and step prompts, line highlighting, tool marker, elapsed time, feed, spindle command, overrides and coolant request. Both pumps remain manual. Single Block is disabled until fresh data returns. Abort remains available while connected. The listing remains available for reference.
 
-All six injected stale and disconnected cases failed on 8905d4e. The patch passed 21 focused Run tests alone and 22 with the previous proposals, including display unit changes while unavailable. The expanded full-window link recovery check passed on 72f84cf0, including marker and resume chip visibility. These are mock results only. Review Manual tab cycle status separately.
+All six injected stale and disconnected cases failed on 8905d4e. The patch passed 21 focused Run tests alone and 22 with the previous proposals, including display unit changes while unavailable. The expanded full-window link recovery check passed on 72f84cf0, including marker and resume chip visibility. These are mock results only. The Manual tab follow-up is below.
+
+### P8.5 Manual tab telemetry
+
+[Review b5d0ba2](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b5d0ba2a17689b5bfde271e5131c96cc416c3a86) builds on 1cd3f9f. Apply that earlier reading-status change first. Both stale and disconnected samples left the old program and line visible on the parent. The patch marks program, overrides and wheel values unavailable and clears mode selections and panel lamps. Single Block and both jog mode buttons are disabled until the link recovers. Unit toggles during the outage cannot bring back the old values. Both new cases passed and the 30-proposal tree passed 35 focused window and panel tests.
 
 ### Test history
+
+The [28-proposal queue](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/e3817a3/agent-sync/gui-review.txt) produced tree `71663976e1f6bbdfc6f4f668b7bbbbe4c9ce1c1d`. All 762 Windows offline logic, backend and GUI tests passed in 456.47 seconds. This covers the preloaded program change. The two telemetry changes came later.
 
 The [27-proposal queue](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/57eb24a/agent-sync/gui-review.txt) on 8905d4e produced tree `e05e8b848f8065cd29fe156262c0f25237e02a61`. All 760 Windows offline logic, backend and GUI tests passed in 501.23 seconds. Afterward the replay matched all 431 files. Static checks covered shared limits, 25 GUI declarations, 19 modules and 221 unique net pins. This includes both display follow-ups. Native SIM remains open on the combined source.
 

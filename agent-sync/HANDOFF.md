@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.5 Manual panel recovery and 28-patch full result
+
+- **Changes** - [Review b5d0ba2](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b5d0ba2a17689b5bfde271e5131c96cc416c3a86) follows 1cd3f9f. The Manual tab marks stale cycle, override and wheel data unavailable. The full-window fixture checks Single Block consistency across both tabs.
+- **Verified** - All 762 offline tests passed in 456.47 seconds on 71663976 (28 proposals). On 801e129c (30 proposals), 35 focused cases and both window checks passed. Replay matched 434 files.
+- **Open questions** - Full 30-proposal run in progress. Adoption and native SIM verification pending.
+- **Next step** - Check remaining status ribbon behavior against the same transitions.
+
 ### 2026-12-15 - P8.5 Run tab telemetry recovery
 
 - **Changes** - [Review db5e2e8](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/db5e2e8f37f0b59de5e5c2e476626deff139f835) removes misleading Start prompts and old readouts during stale or disconnected samples on Run. Both pumps remain manual.
