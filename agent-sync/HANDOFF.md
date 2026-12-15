@@ -91,3 +91,7 @@
 - **Next step** - Compare the 7I95T firmware pinout with the [Mesa manuals](../README.md#project-references). Record the firmware filename, PWM channel, connector pins and three available step generators. Label the mapping as proposed until checked against the actual board.
 
 Before changing hardware, preserve the working Mach3 profile and VFD settings. Track physical checks in the [commissioning checklist](../commissioning/README.md).
+
+### 2026-12-15 - Panel candidates
+
+See [selection review](../docs/hardware/panel-selections.md). Owner allows two blank positions. Proposed explicit sensing needs mock tests and E06E revision. Review B remains unchanged. GUI bee0bae, main eb66508, audit 089598f.

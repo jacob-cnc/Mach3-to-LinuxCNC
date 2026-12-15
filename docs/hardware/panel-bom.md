@@ -62,3 +62,5 @@ Select no keypad and no LCD, with software mode 1 as the candidate. This frees P
 | 18 | 7 and 8 | Protected +5 V candidate, conditional on power budget |
 
 Cross-check the [7I95T TB4 table](https://www.mesanet.com/pdf/parallel/7i95tman.pdf) against the 7I73 J1 table, actual cable orientation, voltage drop and jumper options. Choose one approved power path. Do not parallel supplies or attach J1 to a network switch.
+
+[Owner candidates and proposed six-position selectors](panel-selections.md) remain pending Review B changes.

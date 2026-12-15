@@ -58,3 +58,5 @@ Keep O00 spindle enable, O04 spindle cooling and O05 tool coolant distinct. Rese
 | More than six mandatory functions | Over capacity | 0 | Review compatible expansion before committing terminals. |
 
 Default to the first case. Do not combine signals to gain capacity. No operational output replaces independent hazard controls. Hold direct VFD run switching until current margin is demonstrated.
+
+[Additional supply candidates and X5/X24 sizing](panel-selections.md#e02-supply-and-distribution-allowances)
