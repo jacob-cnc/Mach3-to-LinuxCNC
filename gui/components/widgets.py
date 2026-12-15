@@ -162,6 +162,10 @@ class LengthEntry(QWidget):
             return None
 
     def _commit(self) -> None:
+        # Return emits editingFinished even on unedited, rounded display text.
+        # Retyping that same text intentionally still sets the modified flag.
+        if not self.edit.isModified():
+            return
         if self._optional and not self.edit.text().strip():
             changed = self._value_in is not None
             self._value_in = None
