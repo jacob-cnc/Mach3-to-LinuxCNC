@@ -34,6 +34,8 @@ def validate_start(s: MachineSnapshot, ed: EditorStatus) -> str:
         return "controller program differs from the editor's loaded file"
     if ed.dirty:
         return "unsaved or unloaded edits: save and load the program first"
+    if not ed.loaded_path:
+        return "load and review the controller program in Edit for this session"
     if not ed.units_declared:
         return "program does not declare G20/G21 before its first move"
     if not s.all_homed:
