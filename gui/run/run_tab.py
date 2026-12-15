@@ -55,13 +55,13 @@ ACTIVE = (ProgramState.RUNNING, ProgramState.PAUSED, ProgramState.STEP_WAIT)
 
 
 def coolant_text(s: MachineSnapshot) -> str:
-    """Requested coolant only: there is no flow feedback (review C)."""
-    parts = []
-    if s.flood_requested:
-        parts.append("Flood requested (flow not sensed)")
-    if s.mist_requested:
-        parts.append("M7 mist: no actuator")
-    return ", ".join(parts) or "Off"
+    """What the program asks for. Review D: both pumps are manual, so this is
+    an operator prompt, never pump status."""
+    codes = [c for c, on in (("M8 flood", s.flood_requested), ("M7 mist", s.mist_requested))
+             if on]
+    if not codes:
+        return "No request (pumps are manual)"
+    return f"Program asks for {' + '.join(codes)}: pumps are manual"
 
 
 def format_elapsed(seconds: float) -> str:
@@ -138,8 +138,9 @@ class RunTab(QWidget):
         self.lbl_rpm = value_label("-")
         self.lbl_ovr = value_label("-")
         self.lbl_coolant = value_label("-")
-        self.lbl_coolant.setToolTip("What the program requested. No flow sensor is fitted, "
-                                    "so the GUI cannot show actual flow.")
+        self.lbl_coolant.setToolTip("What the program asks for. Both coolant pumps are "
+                                    "switched by hand; the controller does not run them "
+                                    "and cannot see whether they are on.")
         for i, (cap, lab) in enumerate((("Line", self.lbl_line), ("Run time", self.lbl_elapsed),
                                         ("Program units", self.lbl_units),
                                         ("Feed", self.lbl_feed), ("Spindle", self.lbl_rpm),

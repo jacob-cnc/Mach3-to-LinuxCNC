@@ -23,9 +23,8 @@ net tool-prep-loop iocontrol.0.tool-prepare iocontrol.0.tool-prepared
 net tool-change-request iocontrol.0.tool-change
 net tool-change-number iocontrol.0.tool-prep-number
 
-# O05 TOOL COOLANT (review C): machining flood follows M8/M9 only. M7 mist
-# has no actuator. Nothing here proves flow.
-net tool-coolant iocontrol.0.coolant-flood
+# Coolant (review D): both pumps are manual. iocontrol.0.coolant-flood and
+# coolant-mist are deliberately left unlinked; O04, O05 and I15 are spare.
 
 # I09 estop-ok (register name) gates LinuxCNC's enable. Simulated healthy;
 # tests open it with:  halcmd sets estop-ok 0

@@ -124,10 +124,8 @@ class MockBackend(MachineBackend):
         # spindle / coolant / tool
         self._spindle_dir = 0
         self._rpm = 0.0
-        self._coolant = False          # flood requested (M8)
-        self._mist = False             # M7 requested: no actuator (review C)
-        self._o05 = False              # last O05 output, for transition counting
-        self.o05_transitions: list[bool] = []   # each O05 edge, for tests
+        self._coolant = False          # flood requested by the program (M8)
+        self._mist = False             # M7 requested (review D: pumps are manual)
         self._tool = 0
         # Same placeholder as config/sim/tool.tbl.
         self._tools = {1: ToolEntry(1, 1.0, 0.25, "sim end mill placeholder")}
@@ -406,10 +404,6 @@ class MockBackend(MachineBackend):
         running_spindle = self._spindle_dir != 0 and self._power is PowerState.ON
         rpm_cmd = self._rpm * self._applied["spindle"] if running_spindle else 0.0
         on = self._power is PowerState.ON
-        o05 = self._coolant and on and self._connected
-        if o05 != self._o05:
-            self._o05 = o05
-            self.o05_transitions.append(o05)
         diag = {
             "M01": Diagnostic(round(self._axes[0].pos, 6), None, "in cmd"),
             "M03": Diagnostic(round(self._axes[1].pos, 6), None, "in cmd"),
@@ -421,7 +415,7 @@ class MockBackend(MachineBackend):
             "O02": Diagnostic(on, None, ""),
             "O03": Diagnostic(on, None, ""),
             "O04": Diagnostic(None, None, "spare"),
-            "O05": Diagnostic(o05, None, "flow not monitored"),
+            "O05": Diagnostic(None, None, "spare"),
             "I15": Diagnostic(None, None, "spare"),
         }
         for sid in ("I00", "I01", "I02", "I03", "I04", "I05"):
@@ -559,8 +553,6 @@ class MockBackend(MachineBackend):
         if blk.coolant is not None:
             self._coolant = blk.coolant
         if blk.mist is not None:
-            if blk.mist and not self._mist:
-                self._msg("M7 mist requested: no actuator is assigned")
             self._mist = blk.mist
 
     def _coolant_off(self) -> None:

@@ -59,9 +59,9 @@ CODES: list[tuple[str, str, str, str]] = [
     ("M4", "Spindle", "Spindle reverse", "M4"),
     ("M5", "Spindle", "Spindle stop", "M5"),
     ("M6", "Tool", "Manual tool change to T (prompt on screen)", "T3 M6 G43"),
-    ("M7", "Coolant", "Mist: no actuator on this mill (request shown only)", "M7"),
-    ("M8", "Coolant", "Flood pump on (O05). Request only: flow is not sensed", "M8"),
-    ("M9", "Coolant", "Flood and mist off", "M9"),
+    ("M7", "Coolant", "Mist request. Shown as a prompt only: pumps are manual", "M7"),
+    ("M8", "Coolant", "Flood request. Shown as a prompt only: pumps are manual", "M8"),
+    ("M9", "Coolant", "Clears the coolant request", "M9"),
     ("M30", "Program", "Program end and rewind", "M30"),
 ]
 

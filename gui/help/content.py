@@ -132,12 +132,12 @@ no tool selected or no feed set. Restart from an earlier line instead.</p>
 """),
     ("Running", "Coolant", """
 <h2>Coolant</h2>
-<p><b>M8</b> turns the machining flood pump on and <b>M9</b> turns it off. The Run tab
-shows what the program requested. There is no flow sensor, so check the flow yourself.
-<b>M7</b> (mist) has no pump on this mill: the request is shown and nothing turns on.</p>
-<p>Abort, E-stop, Machine Off and program end turn the flood off. It never comes back on
-by itself: the program or MDI must send M8 again. The spindle cooling pump is manual and
-the GUI does not control it.</p>
+<p>Both coolant pumps, for machining and for the spindle, are switched <b>by hand</b>.
+The controller does not run them and cannot tell whether they are on.</p>
+<p>If a program contains <b>M8</b> (flood) or <b>M7</b> (mist), the Run tab says
+"Program asks for ... : pumps are manual". That is a reminder to switch the pump yourself,
+not a sign that it is running. <b>M9</b>, abort, E-stop, Machine Off and program end clear
+the reminder.</p>
 """),
     ("Running", "Units", """
 <h2>Units</h2>

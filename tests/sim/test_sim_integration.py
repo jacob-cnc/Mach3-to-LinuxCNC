@@ -520,57 +520,40 @@ def test_20_reserved_and_out_of_range_selector_codes_never_select_maximum(backen
     assert s.axes[0].machine_in == pytest.approx(x0, abs=1e-9)        # no replay
 
 
-def flood():
-    return gets("tool-coolant") == "TRUE"
-
-
 def mdi_wait(backend, text):
     ok(backend.mdi(text))
     poll_for(backend, 3, lambda s: gets("mode-is-manual") == "TRUE")
 
 
-def test_21_flood_on_o05_follows_m8_m9_only(backend):
-    """Coolant table in docs/software-interface.md (review C)."""
+def test_21_coolant_pins_are_unmapped_and_requests_are_prompts_only(backend):
+    """Review D: both pumps manual; flood and mist bound to nothing."""
     ensure_on_and_homed(backend)
-    assert not flood()                                      # fresh start: off
+    for pin in ("iocontrol.0.coolant-flood", "iocontrol.0.coolant-mist"):
+        line = halcmd("show", "pin", pin)
+        assert "==>" not in line and "<==" not in line, line     # no signal linked
+    mdi_wait(backend, "M8")
     mdi_wait(backend, "M7")
     s = backend.poll()
-    assert s.mist_requested and not s.flood_requested and not flood()   # M7: no O05
+    assert s.flood_requested and s.mist_requested
     mdi_wait(backend, "M9")
-    mdi_wait(backend, "M8")
-    mdi_wait(backend, "M8")
-    assert flood() and backend.poll().flood_requested
-    mdi_wait(backend, "M9")
-    mdi_wait(backend, "M9")
-    assert not flood()
-    # Tool change with flood requested: no implicit M9.
-    _tools_1_and_2(backend)
-    mdi_wait(backend, "M8")
-    t = 2 if backend.poll().tool != 2 else 1
-    ok(backend.change_tool(t))
-    poll_for(backend, 5, lambda s: s.tool_change_request == t)
-    assert flood()
-    ok(backend.confirm_tool_change(t))
-    poll_for(backend, 5, lambda s: s.tool == t and gets("mode-is-manual") == "TRUE")
-    assert flood()
+    s = poll_for(backend, 1, lambda s: not s.flood_requested and not s.mist_requested)
+    assert not s.flood_requested and not s.mist_requested
 
 
 @pytest.mark.parametrize("how", ["abort", "machine_off", "estop", "end"])
-def test_22_flood_goes_off_and_stays_off(backend, tmp_path_factory, how):
+def test_22_coolant_request_clears_and_stays_clear(backend, tmp_path_factory, how):
     ensure_on_and_homed(backend)
     if how == "end":
         tmp = tmp_path_factory.mktemp("flood")
         run_file(backend, tmp, "flood.ngc", "G20 G90\nM8\nG4 P0.2\nM2\n")
     else:
         mdi_wait(backend, "M8")
-        assert flood()
+        assert backend.poll().flood_requested
         ok(getattr(backend, how)())
-    # The output drops first; LinuxCNC's status follows a cycle later.
-    s = poll_for(backend, 2, lambda s: not flood() and not s.flood_requested)
-    assert not flood() and not s.flood_requested, how
+    s = poll_for(backend, 2, lambda s: not s.flood_requested)
+    assert not s.flood_requested, how
     ensure_on_and_homed(backend)
-    poll_for(backend, 0.5)
-    assert not flood() and not backend.poll().flood_requested, how   # no auto restart
+    assert not poll_for(backend, 0.5).flood_requested, how
 
 
 # ------------------------------------------------- R14 review (Codex, review B)

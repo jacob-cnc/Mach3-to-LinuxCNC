@@ -219,10 +219,10 @@ class MachineSnapshot:
     current_feed_in_min: float = 0.0
     spindle_rpm_cmd: float = 0.0
     spindle_dir: int = 0                # -1 rev, 0 stop, 1 fwd
-    # Coolant as requested by the interpreter (M7/M8/M9). Requested only: no
-    # flow feedback is installed (review C), so nothing here proves flow.
-    flood_requested: bool = False       # M8 -> O05 TOOL COOLANT
-    mist_requested: bool = False        # M7: no actuator assigned
+    # Coolant the interpreter has been asked for (M7/M8/M9). Review D: both
+    # pumps are manual and nothing is wired, so this is never pump state.
+    flood_requested: bool = False       # M8
+    mist_requested: bool = False        # M7
     tool: int = 0
     tools: tuple = ()                   # ToolEntry, sorted by number
     tool_change_request: Optional[int] = None   # tool LinuxCNC waits for (M6), else None

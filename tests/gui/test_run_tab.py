@@ -123,16 +123,19 @@ def test_format_elapsed():
     assert format_elapsed(3725) == "1:02:05"
 
 
-def test_coolant_shows_the_request_not_flow(win, clock):
+def test_coolant_is_a_manual_prompt_never_pump_status(win, clock):
     make_ready(win, clock)
     step(win, clock, 0.05)
-    assert win.run.lbl_coolant.text() == "Off"
+    lbl = win.run.lbl_coolant
+    assert lbl.text() == "No request (pumps are manual)"
     assert win.backend.mdi("M8").ok
     step(win, clock, 0.05)
-    assert win.run.lbl_coolant.text() == "Flood requested (flow not sensed)"
+    assert lbl.text() == "Program asks for M8 flood: pumps are manual"
     assert win.backend.mdi("M7").ok
     step(win, clock, 0.05)
-    assert "M7 mist: no actuator" in win.run.lbl_coolant.text()
+    assert lbl.text() == "Program asks for M8 flood + M7 mist: pumps are manual"
+    for word in ("on", "running", "flowing"):
+        assert f" {word}" not in lbl.text().lower().replace("pumps are manual", "")
     assert win.backend.mdi("M9").ok
     step(win, clock, 0.05)
-    assert win.run.lbl_coolant.text() == "Off"
+    assert lbl.text() == "No request (pumps are manual)"

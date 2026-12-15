@@ -71,7 +71,7 @@ SIGNALS: tuple[Signal, ...] = (
     _S("I12", "PROBE WORK", _I, "probe-work", Role.PROBE, optional=True),
     _S("I13", "PROBE TOOL", _I, "probe-tool", Role.PROBE, optional=True),
     _S("I14", "VFD FAULT", _I, "vfd-fault", Role.SAFETY_STATUS),
-    # Review C: manual spindle pump, so I15 has no software role.
+    # Review C/D: manual spindle pump, so I15 has no software role.
     _S("I15", "SPARE", _I, "unassigned", Role.SPARE),
     _S("I16", "DRIVE FAULT", _I, "drive-fault", Role.SAFETY_STATUS, optional=True),
     _S("I17", "MACHINE READY", _I, "machine-ready", Role.SAFETY_STATUS, optional=True),
@@ -79,9 +79,9 @@ SIGNALS: tuple[Signal, ...] = (
     _S("O01", "X ENABLE", _O, "x-enable", Role.OUTPUT),
     _S("O02", "Y ENABLE", _O, "y-enable", Role.OUTPUT),
     _S("O03", "Z ENABLE", _O, "z-enable", Role.OUTPUT),
+    # Review D: both pumps are manual. Flood and mist stay unmapped.
     _S("O04", "SPARE", _O, "unassigned", Role.SPARE),
-    # Machining flood: M8 requests, M9 clears (iocontrol.0.coolant-flood).
-    _S("O05", "TOOL COOLANT", _O, "tool-coolant", Role.OUTPUT),
+    _S("O05", "SPARE", _O, "unassigned", Role.SPARE),
     _S("P00", "MPG X", _I, "mpg-x", Role.PANEL_ANALOG),
     _S("P01", "MPG Y", _I, "mpg-y", Role.PANEL_ANALOG),
     _S("P02", "MPG Z", _I, "mpg-z", Role.PANEL_ANALOG),

@@ -48,5 +48,8 @@ def test_no_physical_pin_names_in_signal_table():
 
 
 def test_outputs_are_read_only():
-    for sid in ("O00", "O05", "M01", "S01"):
+    # software-interface.md (review D): M01-M06, S01-S02, O00-O03.
+    for sid in ("O00", "O03", "M01", "M06", "S01", "S02"):
         assert sid in READ_ONLY_DIAGNOSTICS
+    for sid in ("O04", "O05"):                 # spare: not even displayed as outputs
+        assert sid not in READ_ONLY_DIAGNOSTICS
