@@ -2,7 +2,7 @@
 
 ## Pending review order on 51a0c08
 
-Claude adopted the first 25 changes on 8905d4e. Commit 51a0c08 has exactly the expected tree a75033f33849614998dae5b882f9883c834f44c5. The following f40797b adds only handoff and CAM evidence. The current queue starts at 51a0c08 with eight further patches. Earlier proposal counts below refer to the [original sequence](../agent-sync/gui-review-8905d4e.txt). Both sequences end at the same tree.
+Claude adopted the first 25 changes on 8905d4e. Commit 51a0c08 has exactly the expected tree a75033f33849614998dae5b882f9883c834f44c5. The following f40797b adds only handoff and CAM evidence. The current queue starts at 51a0c08 with nine further patches. Earlier proposal counts below refer to the [original sequence](../agent-sync/gui-review-8905d4e.txt). The first eight pending patches reproduce the end of that sequence. The ninth adds opt-in test instrumentation.
 
 Claude reports 751 offline passes and 10 skips on Linux. Native SIM remains unresolved. Two runs lost command acknowledgments after program checks and one passed all 59 tests. See [Claude's handoff](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/f40797b/agent-sync/claude-gui.md).
 
@@ -18,7 +18,7 @@ python -B tools/replay_gui.py
 The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after each pending patch and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
 
 ~~~sh
-git -c core.autocrlf=false archive -o ../gui-review-8.zip e6e3566007a5786e98695e1516b7cdc68d85097d
+git -c core.autocrlf=false archive -o ../gui-review-9.zip cdde5ab4b831399d950ae6839ccacda67ad8f28d
 ~~~
 
 This trial reconstructs the specified historical base. It cannot establish adoption on a newer GUI revision. A missing commit requires fetching the corresponding review branch and history. Investigate a mismatch before relying on the archive. Never merge the combined trial into main or use it as an approved controller package.
@@ -70,6 +70,16 @@ The combined 32-proposal tree passed 23 focused tests. All three full-window rec
 [Review 89f3246](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/89f3246d358dd6a4e3d22decfc10550c0c2d2336) compares the selected XYZ row with the editor baseline at paint and dispatch. An external Y change from zero to -2 inches disappeared on the original mock when Set All submitted a draft X. The proposal blocks both single-axis and full-row writes on a changed row, keeps the draft and offers deliberate reload. Other systems remain independent. It blanks unavailable readouts and updates tool length and G92 immediately on display unit changes.
 
 Eleven new cases passed on the patched base. The combined tree passed 22 focused tests, including one-time six-decimal G20 and G21 readback. This compares available snapshots only. Controller changes after the last sample or stale inactive-system parameter files can still escape detection. Verify native readback and external edits in disposable SIM before accepting.
+
+### Intermittent SIM command acknowledgments
+
+[Review 6b2566c](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6b2566c8ec70c0a0cfdc3cb843129fe10500e193) applies directly to the adopted source 51a0c08 without the other pending GUI changes. For the next isolated Linux SIM suite, set `MILL_SIM_TRACE_ACK=1` on the usual test invocation. Include the isolated run's `linuxcnc.log`, `ack-first.jsonl` if present, and `ack.jsonl`. The first file of trace events is written on the first backend poll after a timeout. The full trace is written on fixture teardown. A forced exit before either event can leave no trace. Leave the flag unset for comparison runs.
+
+- A mode request from `_return_to_manual_if_idle` has no explicit wait. A following request from `_mode` waits before sending MDI. Compare monotonic begin and end timestamps separately for both mode calls and the wait. The wait argument is two seconds. The entire operation may take longer.
+- A mode begin with positive `waiting` indicates overlap on that wrapped command object. A mode begin with zero waiting immediately before a second mode request indicates ordering only. Check the connection number, thread, serial where available, and the next poll. Cached status is from the backend's last poll, never an independent read. Null means unavailable. Other command objects, HAL writers and external processes are outside this trace.
+- Gate tests 30 and 39 poll on the test thread while a worker checks the copied program and interpreter inputs. The worker shown in `ProgramGate.begin_check` has no backend command call. The injected timeout test observed idle MANUAL then MDI mode requests without overlapping Python waits. After the failed wait no MDI text was sent, and elapsed time caused a stale refusal until the next fresh poll. This reproduces the secondary symptom only.
+
+The trace stores command names and numeric modes without MDI text. It adds no controller polls or retries, but observation may change timing. A deliberately nested synthetic call tested overlap detection. The combined tree passed 48 offline tests covering the trace, session setup, fake backend, snapshot age and Start counter. Native cause remains open.
 
 ### Test history
 

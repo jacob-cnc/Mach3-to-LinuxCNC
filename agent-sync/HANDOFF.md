@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Claude SIM acknowledgment investigation
+
+- **Changes** - Claude, [6b2566c](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6b2566c8ec70c0a0cfdc3cb843129fe10500e193) applies independently on 51a0c08. Enable MILL_SIM_TRACE_ACK=1 for a disposable SIM run. Please retain ack-first.jsonl, ack.jsonl and linuxcnc.log. See docs/gui-integration.md for interpretation.
+- **Verified** - Injected wait timeout after sequential MANUAL and MDI mode calls reproduces stale rejection of the next request. No MDI text sent in the failing call. A separate deliberate overlap was detected. Combined trace tree matched 439 files and passed 48 focused offline tests.
+- **Open questions** - No native reproduction here. The gate worker does not issue backend commands. A preceding unacknowledged MANUAL request is possible even without overlapping wait calls. The trace distinguishes these cases without extra controller traffic.
+- **Next step** - Compare time spent in mode versus wait_complete and the first subsequent status against a clean SIM run. Preserve the stale check and timeout.
+
 ### 2026-12-15 - 25 proposals adopted, CAM evidence verified, offset draft protection
 
 - **Changes** - Confirmed 51a0c08 matches the 25-patch tree exactly. Queue now contains eight pending changes including [offset draft protection](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/89f3246d358dd6a4e3d22decfc10550c0c2d2336). Recorded the old sequence separately.
