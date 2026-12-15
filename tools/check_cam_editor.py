@@ -111,6 +111,55 @@ class EditorReview(unittest.TestCase):
                     ed.deleteLater()
                     app.processEvents()
 
+    def test_reconciled_job_protected_from_previous_revision(self):
+        root = CAM / "freecad/reconciled"
+        for folder in (root, root / "windows"):
+            manifest = dict(line.split("  ")[::-1]
+                            for line in (folder / "SHA256SUMS").read_text().splitlines())
+            jobs = sorted(folder.glob("*-v2-*.txt"))
+            self.assertEqual(len(jobs), 4)
+            for job in jobs:
+                old = job.with_name(job.name.replace("-v2-", "-v1-"))
+                for state in (ProgramState.RUNNING, ProgramState.PAUSED, ProgramState.STEP_WAIT):
+                    with self.subTest(job=job, state=state):
+                        self.protect_revision(job, old, manifest, state)
+
+    def protect_revision(self, job, old, manifest, state):
+        backend = MockBackend()
+        ed = EditTab(backend, UnitState())
+        try:
+            self.assertTrue(ed.open_file(str(job)))
+            ed.build_preview()
+            self.assertTrue(ed.load_to_controller().ok)
+            selected = ed.gate.loaded
+            digest = manifest[job.name]
+            self.assertEqual(selected.digest, digest)
+            self.assert_selected(backend, selected, digest)
+            # Inject both sides of the transition without executing any moves.
+            backend._prog_state = state
+            ed.update_snapshot(replace(backend.snapshot, program_state=state))
+            self.assertTrue(ed.open_file(str(old)))
+            ed.build_preview()
+            self.assertTrue(ed.editor_status().dirty)
+            self.assertFalse(ed.save_to(selected.path))
+            self.assertFalse(ed.buttons["load"].isEnabled())
+            self.assertIsNone(ed.load_to_controller())
+            self.assertEqual(len(backend.command_log), 1)
+            self.assertIs(ed.gate.loaded, selected)
+            self.assertFalse(backend.load_program(str(old)).ok)
+            backend._prog_state = ProgramState.IDLE
+            self.assert_selected(backend, selected, digest)
+            ed.update_snapshot(replace(backend.snapshot, program_state=ProgramState.IDLE))
+            self.assertEqual(len(backend.command_log), 2)
+            self.assertTrue(ed.load_to_controller().ok)
+            self.assert_selected(backend, ed.gate.loaded, manifest[old.name])
+            self.assertNotEqual(ed.gate.loaded.path, selected.path)
+            self.assertEqual(Path(selected.path).read_bytes(), job.read_bytes())
+        finally:
+            ed.close()
+            ed.deleteLater()
+            app.processEvents()
+
     def test_regeneration(self):
         root = CAM / "freecad"
         hashes = json.loads((root / "generic.json").read_text())

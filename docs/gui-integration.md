@@ -97,6 +97,8 @@ The combined tree passed 46 focused offline tests including mouse and keyboard r
 
 ### Test history
 
+Tree 0f963384 passed 798 offline Windows tests in 491.77 seconds. The post-test check matched all 440 files against a Git archive with core.autocrlf=false. This includes the acknowledgment trace tests and Tools recovery, before the confirmation press change.
+
 Tree e6e35660 passed 786 offline Windows tests in 464.30 seconds. This includes the offset draft protection and precedes the acknowledgment trace and Tools recovery changes.
 
 Tree 801e129c passed all 770 offline Windows tests in 457.85 seconds. This includes Run and Manual telemetry, before the ribbon, missing sample and offset draft changes.

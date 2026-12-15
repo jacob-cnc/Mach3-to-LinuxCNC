@@ -17,6 +17,10 @@ The current Windows editor saves CRLF. Its exact saved and mock-loaded copies ar
 
 No SIM result or physical release is implied. The edit here is a comment only. A changed machining command needs its own review.
 
+## Active revision rehearsal
+
+The Windows mock editor check passed on adopted GUI f40797b and combined review tree 6b4dbc15. For each of eight retained v2 files the fixture injects running, paused and single-block wait into both editor and mock backend. Each of these 24 cases opens the corresponding v1 and rebuilds its preview. The test checks that Save As cannot overwrite the selected v2 snapshot, the editor sends no load, the backend independently refuses a direct load and the selected v2 path and SHA-256 survive. After returning to idle, only explicit loading selects the v1 digest. The original v2 bytes must still match. These tests do not run the program or observe a native controller.
+
 The cross-platform editor test opens each LF v1 and v2 job followed by its CRLF counterpart. It requires the original staged bytes to survive both opening and explicitly loading the second revision. Use [30a5271 after 111f233](../../../gui-integration.md#p86-source-revisions-after-the-six-patch-trial) for this check. The earlier combined snapshot 356d90f predates the source identity fix and failed the original four v2 pairs.
 
 ## Standalone replay

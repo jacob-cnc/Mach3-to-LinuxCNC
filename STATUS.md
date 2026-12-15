@@ -1,6 +1,8 @@
 # Engineering status
 
-**GUI review** — [27 proposals on 8905d4e](docs/gui-integration.md) passed 760 combined offline tests. All 431 source files matched afterward. The static shared-limit check passed. Claude review, clean-start SIM and machine acceptance remain open.
+**GUI review** — Claude adopted 25 changes in [51a0c08](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/51a0c08). The [review queue](docs/gui-integration.md) contains 11 further proposals. The first ten together passed 798 Windows offline tests and matched all 440 files after testing. The remaining tool confirmation patch passed 46 focused tests in the combined build.
+
+**Simulation gate** — [Claude's Linux report](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/f40797b/agent-sync/claude-gui.md) records one 59-test pass and two runs with command acknowledgment timeouts. An [optional diagnostic trace](docs/gui-integration.md#intermittent-sim-command-acknowledgments) is available. The initiating failure remains unresolved. Keep native SIM acceptance open.
 
 **QElectroTech review G** — [E00–E07](docs/hardware/schematics/README.md) covers survey boundaries, DC, status, motion, spindle and panel. Field verification and safety release remain open. Claude R10 test pin adopted. R7 persistent invalid rapid behavior remains simulation-only.
 
@@ -18,19 +20,19 @@ Electrical review G · 15 December 2026 · No physical commissioning credited.
 
 ## Software evidence
 
-Checked against [Claude's GUI handoff at 3bc1e62](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/3bc1e62/agent-sync/claude-gui.md). GUI results refer to that development branch or the named review commits. Main carries the review evidence. No live profile is released.
+Checked against [Claude's GUI handoff at f40797b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/f40797b/agent-sync/claude-gui.md). GUI results refer to that development branch or the named review commits. Main carries the review evidence. No live profile is released.
 
 | Plan | Evidence | Remaining review |
 | --- | --- | --- |
 | P4.1 | [Reuse audit](docs/reuse-review.md) and launcher tests | Launcher patch adopted in 1506561. Verify target environment |
 | P4.2–3 | [Interface decisions](docs/software-interface.md) and separate mock and LinuxCNC SIM runs | Reconcile installed bindings after hardware survey |
 | P4.4 | Claude confirmed the display matrix in 6efacc0 and window unit checks in c9ba977. [Four full-window mock cases](docs/software-interface.md#p84-running-and-paused-display-units) passed on 3bc1e62 and 356d90f | Repeat in SIM |
-| P4.5 | Unavailable command checks in cc2b37d. [Unexpected poll exception](docs/gui-integration.md#unexpected-poll-failure) reproduced offline. Static SIM audit covered 19 modules, 191 net pins and all 25 GUI declarations and endpoint sets on 356d90f | Review 06c2ea4 and repeat checks on the integrated profile |
-| P4.6 | [Three CAM trials](docs/cam/README.md), 12 standalone interpreter passes and 12 mock editor round trips | Review [standalone FreeCAD proposal](docs/cam/decision.md) and confirm [retained revisions](docs/cam/freecad/reconciled/README.md) in SIM |
+| P4.5 | Unavailable command checks in cc2b37d. [Unexpected poll exception](docs/gui-integration.md#unexpected-poll-failure) reproduced offline. Poll exception fix adopted as a0c83da. Static shared-limit audit on f40797b covered 19 modules, 221 net pins and all 25 GUI declarations | Verify runtime linkage and resolve the SIM timeouts |
+| P4.6 | [Three CAM trials](docs/cam/README.md), [28 verified interpreter report rows](docs/cam/README.md#independent-interpreter-review) and 12 mock editor round trips | Review [standalone FreeCAD proposal](docs/cam/decision.md) and confirm [retained revisions](docs/cam/freecad/reconciled/README.md) in SIM |
 | P4.7 | [Program handoff](docs/program-handoff.md), guided resume through tool change in SIM test 19 and setup invalidation in test 35 | Review actual setup and clearance assumptions separately |
-| P4.8 | Panel patch e8340b7 adopted. [Diagnostics matrix](docs/software-interface.md#p48-commissioning-display-acceptance) and offline reconnect checks | Review 5b00278 for stale commands and HAL readings. Verify failure feedback in SIM. R7 needs owner review |
+| P4.8 | Panel patch e8340b7 adopted. [Diagnostics matrix](docs/software-interface.md#p48-commissioning-display-acceptance) and offline reconnect checks | Stale reading fix adopted as 367a24d. Verify remaining display changes in SIM. R7 needs owner review |
 
-The [GUI integration queue](docs/gui-integration.md) lists proposals and targeted regression tests. The [manual setup rehearsal](docs/manual-states.md#manual-setup-without-measuring-devices) covers cancellation and retry.
+The [Windows restore rehearsal](docs/offline-recovery.md#windows-rehearsal-evidence) uses separately archived main and GUI sources. The [GUI integration queue](docs/gui-integration.md) lists proposals and targeted regression tests. The [manual setup rehearsal](docs/manual-states.md#manual-setup-without-measuring-devices) covers cancellation and retry.
 
 ## Decision log
 

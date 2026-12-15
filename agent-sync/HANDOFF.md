@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P9.4 protect the reviewed v2 job from v1
+
+- **Changes** - Extended the editor rehearsal across all eight retained reconciled v2 exports and three injected active states. Updated STATUS with actual GUI adoption and the unresolved SIM gate.
+- **Verified** - All five editor tests passed on f40797b and 6b4dbc15. The 24 new scenarios per build preserved staged bytes, selection and explicit reload. Prior full suite on 0f963384 passed 798 with all 440 files verified afterward.
+- **Open questions** - Offline only. Exact revision checks on a running LinuxCNC simulation remain open.
+- **Next step** - Record the clean restore and complete combined review results separately after their full suites finish.
+
 ### 2026-12-15 - P10 Windows restore and temporary Git index
 
 - **Changes** - Limited the extended temporary path to the GUI test process in the recovery guide. The replay tool now checks directory identity before giving Git the ordinary drive path.
