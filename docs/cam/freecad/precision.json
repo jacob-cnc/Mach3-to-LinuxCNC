@@ -1,0 +1,82 @@
+{
+  "plate-mm-v1-G20.txt": {
+    "sha256": "5608853ade2dd7f27569d28a93b85d1a8b13bdf3d8f3eed761c00f922e5e4d20",
+    "lines": 113,
+    "subset_ok": false,
+    "max_word_delta_vs_mm_source": 0.0,
+    "reasons": [
+      "G64 is outside the subset",
+      "before the first move the program must set G17, G90, G94"
+    ]
+  },
+  "plate-mm-v2-G20.txt": {
+    "sha256": "5a154a3d8f8c013c6d1d2f1a2ada0b650bd0579efec8b122fe3d398101af94dc",
+    "lines": 162,
+    "subset_ok": false,
+    "max_word_delta_vs_mm_source": 0.0,
+    "reasons": [
+      "G64 is outside the subset",
+      "before the first move the program must set G17, G90, G94"
+    ]
+  },
+  "plate-inch-v1-G20.txt": {
+    "sha256": "b3184ab01ff5b9924761787c3f907af18671b36dcf0238e8befd72735120c2a5",
+    "lines": 113,
+    "subset_ok": false,
+    "max_word_delta_vs_mm_source": 0.0,
+    "reasons": [
+      "G64 is outside the subset",
+      "before the first move the program must set G17, G90, G94"
+    ]
+  },
+  "plate-inch-v2-G20.txt": {
+    "sha256": "79981b017276955fccf5a7e9c4cb0cbc3e3b938cc3656d8d5588abfcee41b96d",
+    "lines": 162,
+    "subset_ok": false,
+    "max_word_delta_vs_mm_source": 0.0,
+    "reasons": [
+      "G64 is outside the subset",
+      "before the first move the program must set G17, G90, G94"
+    ]
+  },
+  "plate-mm-v1-G21.txt": {
+    "sha256": "9d94d543eda9dabb511e61b96e479308aa95f1285142052c5a1d3be054930364",
+    "lines": 113,
+    "subset_ok": false,
+    "max_word_delta_vs_mm_source": 0.0,
+    "reasons": [
+      "G64 is outside the subset",
+      "before the first move the program must set G17, G90, G94"
+    ]
+  },
+  "plate-mm-v2-G21.txt": {
+    "sha256": "650298e8ce345d3daf2430112bdeb1e32233ed1e431682f6890e732944513ba5",
+    "lines": 162,
+    "subset_ok": false,
+    "max_word_delta_vs_mm_source": 0.0,
+    "reasons": [
+      "G64 is outside the subset",
+      "before the first move the program must set G17, G90, G94"
+    ]
+  },
+  "plate-inch-v1-G21.txt": {
+    "sha256": "e8959a09e1ab1822f935e88e6bb9ac229e610bc0bf1c59049bf9b2624dfbba0a",
+    "lines": 113,
+    "subset_ok": false,
+    "max_word_delta_vs_mm_source": 0.0,
+    "reasons": [
+      "G64 is outside the subset",
+      "before the first move the program must set G17, G90, G94"
+    ]
+  },
+  "plate-inch-v2-G21.txt": {
+    "sha256": "f161df12d17722bca7c32797a7eac2550e14c02314d9572fcc6a01772aa699c6",
+    "lines": 162,
+    "subset_ok": false,
+    "max_word_delta_vs_mm_source": 0.0,
+    "reasons": [
+      "G64 is outside the subset",
+      "before the first move the program must set G17, G90, G94"
+    ]
+  }
+}

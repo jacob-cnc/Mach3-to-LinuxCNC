@@ -1,0 +1,66 @@
+{
+  "plate-mm-v1-G20.txt": {
+    "sha256": "71ddae66a957cde9108dc7151941f56064f0c0c53e6d44a1a87444ff2dbcebbb",
+    "lines": 114,
+    "subset_ok": true,
+    "max_word_delta_vs_mm_source": 0.0,
+    "reasons": [],
+    "review_sha256": "3517b705fac76b5f64d15d7563d45d8259571927247d4dfdf079c6e54588bff7"
+  },
+  "plate-mm-v2-G20.txt": {
+    "sha256": "dd2e3ef26be95ee15a0790d96908ebef4223f80204d9c879a1dd6f992d98b1d9",
+    "lines": 163,
+    "subset_ok": true,
+    "max_word_delta_vs_mm_source": 0.0,
+    "reasons": [],
+    "review_sha256": "cca72e8ee37e4feeb7c5ca473a2e13d2bfbfdb6e6ce71d2d50b6373fe0cbed85"
+  },
+  "plate-inch-v1-G20.txt": {
+    "sha256": "df23fb4596fe5523498f29397aa25c2f61a4cd826cb5c35360be820583294ec3",
+    "lines": 114,
+    "subset_ok": true,
+    "max_word_delta_vs_mm_source": 0.0,
+    "reasons": [],
+    "review_sha256": "8973f331dcf426fa4ec6e6a119919b861506a68adfef0d4d5bbd7ad3fd598f4c"
+  },
+  "plate-inch-v2-G20.txt": {
+    "sha256": "484db6014da6c9ea9fdf9a4a7fc24aba8758a0641521d36706d76595de90ab6e",
+    "lines": 163,
+    "subset_ok": true,
+    "max_word_delta_vs_mm_source": 0.0,
+    "reasons": [],
+    "review_sha256": "e62a8569f58ff488ab56ee73aca62af89f7db99cf9557f7ea22292d0d1bc9974"
+  },
+  "plate-mm-v1-G21.txt": {
+    "sha256": "f08701eeae16f8c87c742b8f82f0f0dcaf07a025528afa67944df98f2c1d2b37",
+    "lines": 114,
+    "subset_ok": true,
+    "max_word_delta_vs_mm_source": 0.0,
+    "reasons": [],
+    "review_sha256": "c1535991cde827b42bf2472b4b0fc5e24cf3412e2bb92868a970d00b42c2934e"
+  },
+  "plate-mm-v2-G21.txt": {
+    "sha256": "0c9b0415a966089373319cca9ea91e6c56cd1971d558de71c8e13239f276d2c1",
+    "lines": 163,
+    "subset_ok": true,
+    "max_word_delta_vs_mm_source": 0.0,
+    "reasons": [],
+    "review_sha256": "16fb62bcec559e59fa5f3f20f58bf6343504b8f7de02100881c93ebbbd303f53"
+  },
+  "plate-inch-v1-G21.txt": {
+    "sha256": "aa7d07b37b2537ecfaf7474cb9c905f2cbcaf0f29b0c69ce14b3d8e4e8e1ee66",
+    "lines": 114,
+    "subset_ok": true,
+    "max_word_delta_vs_mm_source": 0.0,
+    "reasons": [],
+    "review_sha256": "f5a9dc62531cff885881cf00eb724809070c19e1384f5d3f28d53de6492ca399"
+  },
+  "plate-inch-v2-G21.txt": {
+    "sha256": "f4761d2c67e26a92cfeb58087b0b4024a977e6911667596dfda66c72fa96a002",
+    "lines": 163,
+    "subset_ok": true,
+    "max_word_delta_vs_mm_source": 0.0,
+    "reasons": [],
+    "review_sha256": "d97bdbcdab3b2011bcc470c380e251d418abc6d284a20df3fa3b51a567be7ec9"
+  }
+}

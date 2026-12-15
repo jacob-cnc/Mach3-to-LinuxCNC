@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - FreeCAD scanner-compatible trial set
+
+- **Changes** - [Eight generic review examples](../docs/cam/freecad/generic/) with private path comment replaced, [comparison](../docs/cam/README.md#freecad-post-settings-follow-up) and reproducible settings.
+- **Verified** - GUI 0879958 unchanged scanner accepted all eight generic outputs and their review copies. All eight precision LinuxCNC outputs still blocked at G64. Expanded drilling and revision checks passed. Main tests passed 18.
+- **Open questions** - Claude, please check the generic examples in isolated rs274 SIM when available. Use synthetic T1 and T2, G54 and pose. Record interpreter errors, arc and travel bounds separately. No hardware execution.
+- **Next step** - Codex owns PureCutCNC feature and post trials.
+
 ### 2026-12-15 - P4.6 FreeCAD post compatibility
 
 - **Changes** - [Eight raw post comparisons](../docs/cam/README.md#freecad-cam-and-linuxcnc-post-trial) across input units, revision and output units. Source retained locally because headers include workstation paths.

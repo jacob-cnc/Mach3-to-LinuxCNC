@@ -14,6 +14,9 @@ from Machine.models.machine import Machine, OutputUnits
 from Path.Post.Processor import PostProcessorFactory
 from Path.Tool.toolbit import ToolBit
 
+PROFILE = os.environ.get("PLATE_PROFILE", "stock")
+if PROFILE not in ("stock", "precision", "generic"):
+    raise ValueError("unknown trial profile")
 OUT = File(os.environ["PLATE_OUT"])
 SRC = File(os.environ["PLATE_DIR"]) / "freecad"
 
@@ -73,9 +76,19 @@ def build(unit, version, report):
         print(stem, op.Name, len(op.Path.Commands), op.Path.BoundBox, file=report)
     doc.saveAs(str(OUT / (stem + "-job.FCStd")))
     for code, units in (("G21", OutputUnits.METRIC), ("G20", OutputUnits.IMPERIAL)):
-        post = PostProcessorFactory.get_post_processor(job, "linuxcnc")
+        processor = "generic" if PROFILE == "generic" else "linuxcnc"
+        post = PostProcessorFactory.get_post_processor(job, processor)
         post._machine = Machine.create_3axis_config()
         post._machine.output.units = units
+        if PROFILE != "stock":
+            post.apply_configuration_bundle()
+            post._bundle_applied = True
+            post.values.update(AXIS_PRECISION=6, FEED_PRECISION=5,
+                               TRANSLATE_DRILL_CYCLES=True, OUTPUT_DOUBLES=False)
+            post.values["PREAMBLE"] = post.values["PREAMBLE"].strip() + " G94"
+        if PROFILE == "generic":
+            post.values.update(PREAMBLE="G17 G54 G40 G49 G80 G90 G91.1 G94",
+                               PRE_TOOL_CHANGE="M5", POSTAMBLE="M5\nM2")
         [(name, text)] = post.export2()
         if code not in text.splitlines():
             raise ValueError("unit mismatch")

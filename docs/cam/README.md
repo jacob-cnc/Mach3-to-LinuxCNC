@@ -22,7 +22,7 @@ Use the same synthetic part for FreeCAD CAM, PureCutCNC and PyCAM. The first imp
 
 | Candidate | Import and scale | Features and revision | Editor round trip | Posts and time | SIM gaps |
 | --- | --- | --- | --- | --- | --- |
-| FreeCAD CAM | Pass with explicit scale | CAD and three operations verified | Untested | 8 raw posts reviewed | All blocked by subset |
+| FreeCAD CAM | Pass with explicit scale | CAD and three operations verified | Untested | 8 raw posts reviewed | Stock blocked, generic scanner pass |
 | PureCutCNC | Pass with source units | Untested | Untested | Untested | Untested |
 | PyCAM | Fail on Python 3.11.9 | Untested | Untested | Untested | Untested |
 
@@ -72,3 +72,19 @@ Run python -B docs/cam/check_freecad_posts.py OUTPUT_FOLDER TRUSTED_GUI_ROOT to 
 - Both G20 and G21 outputs explicitly selected G54 and changed tools T1, T2, T1. All four hole positions posted as G81 cycles. The internal paths reached 5 mm clearance. The deeper pocket increased the internal pocket command count from 54 to 103. For each input and output unit pair, every line from the T2 change onward matched across revisions.
 - Input units affected rounding. With equal revisions the two G21 bodies matched numerically. G20 output differed by up to 0.001 in on numeric words, including a J offset printed as 0.312 versus 0.313. This measures text differences, not actual contour error. Do not claim unit parity. Check increased export precision and interpreter arc handling next.
 - **All eight failed the GUI subset.** G64, G98, G81, R words, omitted G94 and explicit Z on arcs are incompatible with this gate. A Z word at unchanged height can still trigger the conservative helix check. Preserve the gate and trial alternative post settings separately. No SIM pass, controller suitability or editor acceptance is implied.
+
+## FreeCAD post settings follow-up
+
+These trials use the same four models and GUI 0879958. Choose PLATE_PROFILE in a fresh output directory for each run. The script uses FreeCAD 26.3 internal configuration APIs, including marking the configuration bundle applied so export does not overwrite the trial settings. The original default trial is preserved.
+
+| PLATE_PROFILE | GUI subset | Maximum numeric difference between equivalent source drawings | Observations |
+| --- | --- | --- | --- |
+| stock | 0 of 8 | 0.001 inch in G20 | Bundled LinuxCNC defaults |
+| [precision](freecad/precision.json) | 0 of 8 | 0 | Six axis decimals, five feed decimals, G94, expanded drilling, repeated axes suppressed. The LinuxCNC post still appends G64. The scanner rejects that whole block and later reports missing setup. |
+| [generic](freecad/generic.json) | 8 of 8 | 0 | Same precision and cycle settings, generic post with explicit setup, M5 before each change and M5 then M2 at end |
+
+[Generic review files](freecad/generic/) are synthetic offline test inputs only. The project path comment was replaced for privacy. The report records both raw and review hashes. These files have no controller approval. Names identify source drawing units, pocket revision and output units. The numeric comparison pairs like output units and compares motion words from the pocket onward. It does not prove physical accuracy or identical G20 and G21 interpreter behavior.
+
+Run python -B docs/cam/check_freecad_posts.py docs/cam/freecad/generic TRUSTED_GUI_ROOT generic from main. The replay hashes correspond to review_sha256. For private raw outputs substitute the output directory and profile. Expanded trials check all four drill centers and depths with modal coordinates, return height and unchanged drilling and contour sections after revision. The metric pocket endpoints are 0.000001 mm shallower than nominal in these posts. The check allows less than 0.000002 in the output unit.
+
+Next verify each example with rs274 in an isolated SIM environment, with synthetic tool table, known starting position and fixture offset. Compare arc extents, tool changes, clearances and end state. Keep interpreter evidence separate from the subset scan.
