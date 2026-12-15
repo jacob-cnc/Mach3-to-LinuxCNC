@@ -5,9 +5,21 @@
 # Pause, resume and single-block stepping happen HERE, not in the GUI.
 
 # ---- status inputs with separate validity (interface request R1) ---------
-net estop-ok-valid
-net vfd-fault
-net vfd-fault-valid
+# HAL rule: a signal with no writer takes the value of the FIRST pin linked to
+# it. These signals get a HAL reader here so the GUI's input pins never are the
+# first, or attaching the GUI would reset them to 0. On the machine the panel
+# and status hardware are the writers.
+loadrt or2 names=status-sink,estop-valid-sink,probe-any
+addf status-sink servo-thread
+addf probe-any servo-thread
+net vfd-fault => status-sink.in0
+net vfd-fault-valid => status-sink.in1
+addf estop-valid-sink servo-thread
+net estop-ok-valid => estop-valid-sink.in0
+# Either probe (I12 work, I13 tool) reaches motion's single probe input in SIM.
+net probe-work => probe-any.in0
+net probe-tool => probe-any.in1
+net probe-input probe-any.out => motion.probe-input
 sets estop-ok-valid 1
 sets vfd-fault 0
 sets vfd-fault-valid 1
@@ -20,10 +32,13 @@ net mpg-z => axis.z.jog-counts
 # ---- P06 jog select (decoded logical code, 0 = invalid) -> scale -----------
 # SIMULATION-ONLY scales from machine/jog.py; code 4 = 0.1 in/count is not a
 # live default (panel contract B).
-loadrt mux_generic config="ff5,ff5,bb5"
+loadrt mux_generic config="ff5,ff5,bb5,ff5,bb5"
 addf mux-gen.00 servo-thread
 addf mux-gen.01 servo-thread
 addf mux-gen.02 servo-thread
+# The register carries jog-select as a signed logical code; the mux wants u32.
+loadrt conv_s32_u32 names=jog-select-u,rapid-select-raw-u,rapid-select-u
+addf jog-select-u servo-thread
 setp mux-gen.00.in-float-00 0.0
 setp mux-gen.00.in-float-01 0.0001
 setp mux-gen.00.in-float-02 0.001
@@ -39,7 +54,8 @@ setp mux-gen.02.in-bit-01 1
 setp mux-gen.02.in-bit-02 1
 setp mux-gen.02.in-bit-03 1
 setp mux-gen.02.in-bit-04 1
-net jog-select => mux-gen.00.sel-int mux-gen.01.sel-int mux-gen.02.sel-int
+net jog-select => jog-select-u.in
+net jog-select-code jog-select-u.out => mux-gen.00.sel-int mux-gen.01.sel-int mux-gen.02.sel-int
 sets jog-select 2
 
 loadrt mux2 names=jog-scale-mux
@@ -80,12 +96,16 @@ addf start-edge servo-thread
 addf pause-edge servo-thread
 setp start-edge.in-edge 0
 setp pause-edge.in-edge 0
+# halui is a userspace poller: a one-servo-period pulse can be missed, so the
+# edges are stretched to 100 ms. Every consumer acts on the rising edge only.
+setp start-edge.out-width-ns 100000000
+setp pause-edge.out-width-ns 100000000
 net cycle-start-db => start-edge.in
 net cycle-pause-db => pause-edge.in
 net start-rise start-edge.out
 net pause-rise pause-edge.out
 
-loadrt not names=pause-held-n,single-block-n
+loadrt not names=pause-held-n,single-block-n,rapid-invalid
 addf pause-held-n servo-thread
 addf single-block-n servo-thread
 net cycle-pause-db => pause-held-n.in
@@ -123,8 +143,10 @@ net program-is-running halui.program.is-running => pause-hold.in1
 net cycle-hold pause-hold.out => halui.program.pause
 
 # ---- overrides (decoded fractions, simulated) ------------------------------
-loadrt scale names=feed-pct,spindle-pct
-loadrt conv_float_s32 names=feed-counts,spindle-counts
+loadrt scale names=feed-pct,spindle-pct,rapid-pct
+loadrt conv_float_s32 names=feed-counts,spindle-counts,rapid-counts
+addf rapid-pct servo-thread
+addf rapid-counts servo-thread
 addf feed-pct servo-thread
 addf spindle-pct servo-thread
 addf feed-counts servo-thread
@@ -145,3 +167,38 @@ setp halui.spindle.0.override.count-enable 1
 setp halui.spindle.0.override.scale 0.01
 sets feed-override 1.0
 sets spindle-override 1.0
+
+# ---- P05 rapid select (decoded code, 0 = invalid) -> rapid override --------
+# Codes 1-4 = 5/25/50/100 % (machine/constants.py RAPID_SELECT_CODES). An
+# invalid code (open or two contacts) holds the last valid value.
+setp mux-gen.03.in-float-00 1.0
+setp mux-gen.03.in-float-01 0.05
+setp mux-gen.03.in-float-02 0.25
+setp mux-gen.03.in-float-03 0.5
+setp mux-gen.03.in-float-04 1.0
+setp mux-gen.04.in-bit-00 0
+setp mux-gen.04.in-bit-01 1
+setp mux-gen.04.in-bit-02 1
+setp mux-gen.04.in-bit-03 1
+setp mux-gen.04.in-bit-04 1
+loadrt sample_hold names=rapid-hold
+addf rapid-select-raw-u servo-thread
+addf mux-gen.04 servo-thread
+addf mux-gen.03 servo-thread
+addf rapid-invalid servo-thread
+addf rapid-hold servo-thread
+addf rapid-select-u servo-thread
+net rapid-select => rapid-select-raw-u.in rapid-hold.in
+net rapid-select-raw rapid-select-raw-u.out => mux-gen.04.sel-int
+net rapid-select-valid mux-gen.04.out-bit => rapid-invalid.in
+net rapid-select-hold rapid-invalid.out => rapid-hold.hold
+net rapid-select-held rapid-hold.out => rapid-select-u.in
+net rapid-select-code rapid-select-u.out => mux-gen.03.sel-int
+net rapid-fraction mux-gen.03.out-float => rapid-pct.in
+net rapid-pct-f rapid-pct.out => rapid-counts.in
+net rapid-ovr-counts rapid-counts.out => halui.rapid-override.counts
+setp rapid-pct.gain 100
+setp halui.rapid-override.direct-value 1
+setp halui.rapid-override.count-enable 1
+setp halui.rapid-override.scale 0.01
+sets rapid-select 4

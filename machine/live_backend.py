@@ -29,6 +29,7 @@ import time
 from dataclasses import replace
 from typing import Optional
 
+from machine.constants import RAPID_SELECT_CODES
 from machine.cycle import ProgramState
 from machine.interface import (
     AxisState, CommandResult, Freshness, MachineBackend, MachineSnapshot,
@@ -40,6 +41,10 @@ from machine.signals import BY_ID, MANDATORY_STATUS, OPTIONAL_STATUS
 
 STALE_AFTER_S = 0.5
 ACK_TIMEOUT_S = 2.0
+# After MDI, a program load or a run, wait this long before the backend may
+# return the task to MANUAL (the interpreter can still read idle just after
+# the command is queued).
+MANUAL_RETURN_HOLD_S = 0.5
 HAL_COMPONENT = "mill-gui"
 
 
@@ -92,6 +97,7 @@ class LiveBackend(MachineBackend):
         self._pending_jog_mode: Optional[JogMode] = None
         self._bound: set = set()
         self._connect_error = ""
+        self._manual_hold_until = -1e9
         self._snap = MachineSnapshot(mode=mode, fault_reason="not connected")
         self._connect()
 
@@ -161,6 +167,7 @@ class LiveBackend(MachineBackend):
             self._last_ok = now
             self._seq += 1
             self._snap = self._build(now)
+            self._return_to_manual_if_idle(now)
         except Exception as e:  # noqa: BLE001
             self._connected = False
             self._connect_error = f"connection lost: {e}"
@@ -259,8 +266,9 @@ class LiveBackend(MachineBackend):
             jog_block_reason="" if jog_enabled else "HAL jog-enable off",
             feed=OverrideChannel(feed_req, st.feedrate, feed_req is not None),
             spindle=OverrideChannel(sp_req, spindle_ovr, sp_req is not None),
-            rapid=OverrideChannel(None, st.rapidrate, rcode in (1, 2, 3, 4)),
-            rapid_code=rcode, rapid_state="ok" if rcode in (1, 2, 3, 4) else "invalid",
+            rapid=OverrideChannel(RAPID_SELECT_CODES.get(rcode), st.rapidrate,
+                                  rcode in RAPID_SELECT_CODES),
+            rapid_code=rcode, rapid_state="ok" if rcode in RAPID_SELECT_CODES else "invalid",
             start_pressed=bool(self._get("cycle-start", False)),
             pause_pressed=bool(self._get("cycle-pause", False)),
             connected=bool(getattr(self, "_bound", ())),
@@ -273,6 +281,28 @@ class LiveBackend(MachineBackend):
             self._comp["mill-jog-vel-mode"] = self._jog_mode is JogMode.VELOCITY
 
     # -- commands --------------------------------------------------------------
+    def _return_to_manual_if_idle(self, now: float) -> None:
+        """Put the task back in MANUAL once MDI or a program has finished.
+
+        The panel wheels are enabled only in manual mode (sim HAL jog-enable
+        chain, halui.mode.is-manual), so leaving the task in MDI or AUTO after
+        a command would silently disable them. Paused or running programs are
+        never touched.
+        """
+        lc, st = self._lc, self._stat
+        if (now < self._manual_hold_until
+                or st.task_state != lc.STATE_ON
+                or st.task_mode == lc.MODE_MANUAL
+                or st.interp_state != lc.INTERP_IDLE
+                or st.paused
+                or getattr(st, "state", None) == getattr(lc, "RCS_EXEC", object())):
+            return
+        self._cmd.mode(lc.MODE_MANUAL)
+        self._manual_hold_until = now + MANUAL_RETURN_HOLD_S
+
+    def _hold_mode(self) -> None:
+        self._manual_hold_until = self._clock() + MANUAL_RETURN_HOLD_S
+
     def _wait(self) -> None:
         if self._cmd.wait_complete(ACK_TIMEOUT_S) == -1:
             raise TimeoutError("LinuxCNC did not acknowledge")
@@ -289,6 +319,11 @@ class LiveBackend(MachineBackend):
 
     def estop_reset(self) -> CommandResult:
         def act():
+            i09 = self._snap.statuses.get("I09")
+            if i09 is None or not i09.permits:
+                # Same rule as the mock: no reset while the E-stop chain is not
+                # reported healthy (LinuxCNC would refuse it too, silently).
+                return f"I09 {i09.describe() if i09 else 'missing'}"
             self._cmd.state(self._lc.STATE_ESTOP_RESET)
             self._wait()
         return self._run("estop_reset", "", link_block_reason(self._snap), act)
@@ -322,6 +357,7 @@ class LiveBackend(MachineBackend):
     def mdi(self, command: str) -> CommandResult:
         def act():
             self._mode(self._lc.MODE_MDI)
+            self._hold_mode()
             self._cmd.mdi(command)
         return self._run("mdi", command, manual_block_reason(self._snap), act)
 
@@ -345,6 +381,7 @@ class LiveBackend(MachineBackend):
             if self._snap.program_state in (ProgramState.RUNNING, ProgramState.PAUSED):
                 return "program active"
             self._mode(self._lc.MODE_AUTO)
+            self._hold_mode()
             self._cmd.program_open(path)
         return self._run("load_program", path, link_block_reason(self._snap), act)
 
@@ -353,6 +390,7 @@ class LiveBackend(MachineBackend):
             if start_request != self._start_request:
                 return "no fresh Cycle Start request"
             self._mode(self._lc.MODE_AUTO)
+            self._hold_mode()
             self._cmd.auto(self._lc.AUTO_RUN, 0)
         return self._run("run_program", f"request={start_request}",
                          manual_block_reason(self._snap), act)

@@ -119,3 +119,12 @@ def test_connection_loss_locks_commands_without_retry(tmp_path):
 def test_hal_pin_names_are_logical():
     assert hal_pin_name("I09") == "estop-ok"        # register signal name
     assert hal_pin_name("P00") == "mpg-x"
+
+
+def test_estop_reset_refused_without_healthy_estop_chain(tmp_path):
+    mod, _, cmds = fake_linuxcnc(write_ini(tmp_path, "sim"))
+    b = LiveBackend(OperatingMode.SIM, linuxcnc_module=mod)
+    b.poll()
+    r = b.estop_reset()
+    assert r.status is CommandStatus.REJECTED and r.reason == "I09 missing"
+    assert cmds == []

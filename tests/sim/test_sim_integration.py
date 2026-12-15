@@ -1,0 +1,256 @@
+"""LiveBackend against a real LinuxCNC running the SIM profile (config/sim).
+
+Skipped unless the ``linuxcnc`` and ``hal`` Python modules and the
+``linuxcnc`` launcher are available (a LinuxCNC 2.9 install or a
+run-in-place build with ``scripts/rip-environment`` sourced). LinuxCNC
+refuses to run as root, so run these as a normal user:
+
+    tools/run_sim_tests.sh
+
+The panel is driven with ``halcmd sets`` on the register signals, exactly
+as the physical panel would drive them. Nothing here talks to hardware: the
+SIM profile loops motion back in software.
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import tempfile
+import time
+
+import pytest
+
+linuxcnc = pytest.importorskip("linuxcnc")
+pytest.importorskip("hal")
+if shutil.which("linuxcnc") is None or shutil.which("halcmd") is None:
+    pytest.skip("LinuxCNC launcher not on PATH", allow_module_level=True)
+if os.geteuid() == 0:
+    pytest.skip("LinuxCNC refuses to run as root", allow_module_level=True)
+
+from machine.cycle import ProgramState  # noqa: E402
+from machine.interface import CommandStatus, OperatingMode, PowerState  # noqa: E402
+from machine.live_backend import LiveBackend  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+INI = os.path.join(ROOT, "config", "sim", "industry-mill-sim.ini")
+DEMO = os.path.join(ROOT, "examples", "demo_pocket_outline.ngc")
+
+
+def halcmd(*args: str) -> str:
+    return subprocess.run(["halcmd", *args], capture_output=True, text=True,
+                          check=True).stdout.strip()
+
+
+def sets(sig: str, value) -> None:
+    halcmd("sets", sig, str(value))
+
+
+def gets(sig: str) -> str:
+    return halcmd("gets", sig)
+
+
+def getp(pin: str) -> str:
+    return halcmd("getp", pin)
+
+
+@pytest.fixture(scope="module")
+def sim():
+    """Start LinuxCNC headless with the SIM profile; stop it afterwards."""
+    stop = os.path.join(tempfile.mkdtemp(prefix="mill-sim-"), "stop")
+    env = dict(os.environ, MILL_HEADLESS="1", MILL_HEADLESS_STOP=stop)
+    log = open(os.path.join(os.path.dirname(stop), "linuxcnc.log"), "w")
+    proc = subprocess.Popen(["linuxcnc", INI], cwd=os.path.dirname(INI), env=env,
+                            stdout=log, stderr=subprocess.STDOUT)
+    deadline = time.monotonic() + 40
+    while time.monotonic() < deadline:
+        if proc.poll() is not None:
+            pytest.fail(f"LinuxCNC exited early, see {log.name}")
+        try:
+            if "mill-start-request" in halcmd("show", "sig", "mill-start-request"):
+                st = linuxcnc.stat()
+                st.poll()
+                if st.ini_filename:          # milltask is up, not just HAL
+                    break
+        except (subprocess.CalledProcessError, linuxcnc.error):
+            pass
+        time.sleep(0.5)
+    else:
+        proc.terminate()
+        pytest.fail("LinuxCNC SIM did not come up within 40 s")
+    yield proc
+    open(stop, "w").close()
+    try:
+        proc.wait(timeout=30)
+    except subprocess.TimeoutExpired:
+        proc.terminate()
+        proc.wait(timeout=10)
+    log.close()
+
+
+@pytest.fixture(scope="module")
+def backend(sim):
+    b = LiveBackend(OperatingMode.SIM)
+    assert b.connect_error == ""
+    return b
+
+
+def poll_for(b, seconds: float, until=None):
+    end = time.monotonic() + seconds
+    s = b.poll()
+    while time.monotonic() < end:
+        s = b.poll()
+        if until is not None and until(s):
+            return s
+        time.sleep(0.05)
+    return s
+
+
+def press(sig: str, b) -> None:
+    """Press and release a debounced panel button (debounce is 30 ms)."""
+    sets(sig, 1)
+    poll_for(b, 0.15)
+    sets(sig, 0)
+    poll_for(b, 0.15)
+
+
+def ok(result) -> None:
+    assert result.status is CommandStatus.ACCEPTED, result
+
+
+def test_01_binds_every_gui_pin_without_disturbing_signals(backend):
+    s = backend.poll()
+    assert s.connected
+    assert len(backend._bound) == 19
+    # Attaching must not reset signals that only the sim (or panel) writes.
+    assert gets("estop-ok-valid") == "TRUE"
+    assert s.statuses["I09"].healthy is True
+    assert s.statuses["I14"].healthy is True
+
+
+def test_02_estop_reset_power_and_home(backend):
+    ok(backend.estop_reset())
+    ok(backend.machine_on())
+    assert poll_for(backend, 1, lambda s: s.power is PowerState.ON).power is PowerState.ON
+    ok(backend.home_all())
+    s = poll_for(backend, 10, lambda s: all(a.homed for a in s.axes))
+    assert all(a.homed for a in s.axes)
+
+
+def test_03_wheel_jogs_by_knob_scale(backend):
+    s = poll_for(backend, 0.3)
+    assert gets("jog-enable") == "TRUE"
+    x0 = s.axes[0].machine_in
+    sets("jog-select", 2)                      # 0.001 in per count
+    sets("mpg-x", int(gets("mpg-x")) + 100)
+    s = poll_for(backend, 2, lambda s: abs(s.axes[0].machine_in - x0 - 0.1) < 1e-6)
+    assert s.axes[0].machine_in - x0 == pytest.approx(0.1, abs=1e-6)
+
+
+def test_04_invalid_knob_disables_wheels(backend):
+    sets("jog-select", 0)
+    poll_for(backend, 0.2)
+    assert gets("jog-enable") == "FALSE"
+    x0 = backend.poll().axes[0].machine_in
+    sets("mpg-x", int(gets("mpg-x")) + 100)
+    s = poll_for(backend, 0.5)
+    assert s.axes[0].machine_in == pytest.approx(x0, abs=1e-9)
+    sets("jog-select", 2)
+    poll_for(backend, 0.2)
+    # Counts turned while disabled are not replayed on re-enable.
+    assert backend.poll().axes[0].machine_in == pytest.approx(x0, abs=1e-9)
+
+
+def test_05_mdi_returns_to_manual_so_wheels_work(backend):
+    ok(backend.mdi("G53 G0 X2 Y2 Z-1"))
+    s = poll_for(backend, 15, lambda s: abs(s.axes[2].machine_in + 1) < 1e-6
+                 and gets("mode-is-manual") == "TRUE")
+    assert s.axes[2].machine_in == pytest.approx(-1.0, abs=1e-6)
+    assert gets("jog-enable") == "TRUE"
+    ok(backend.touch_off(2, 0.0))
+    s = poll_for(backend, 3, lambda s: abs(s.axes[2].work_in) < 1e-6)
+    assert s.axes[2].work_in == pytest.approx(0.0, abs=1e-6)
+
+
+def test_06_start_is_a_request_the_gui_dispatches(backend):
+    ok(backend.load_program(DEMO))
+    s = poll_for(backend, 1)
+    before = s.pending_start_request
+    # A run without a fresh panel request is refused.
+    r = backend.run_program(before + 1)
+    assert r.status is CommandStatus.REJECTED
+    press("cycle-start", backend)
+    s = poll_for(backend, 0.5)
+    assert s.pending_start_request == before + 1
+    ok(backend.run_program(s.pending_start_request))
+    s = poll_for(backend, 3, lambda s: s.program_state is ProgramState.RUNNING)
+    assert s.program_state is ProgramState.RUNNING
+
+
+def test_07_pause_holds_and_start_resumes(backend):
+    press("cycle-pause", backend)
+    s = poll_for(backend, 2, lambda s: s.program_state is ProgramState.PAUSED)
+    assert s.program_state is ProgramState.PAUSED
+    held = [a.machine_in for a in poll_for(backend, 0.5).axes]
+    assert [a.machine_in for a in poll_for(backend, 0.5).axes] == pytest.approx(held, abs=1e-9)
+    press("cycle-start", backend)
+    s = poll_for(backend, 2, lambda s: s.program_state is ProgramState.RUNNING)
+    assert s.program_state is ProgramState.RUNNING
+
+
+def test_08_single_block_steps_one_line_per_press(backend):
+    ok(backend.set_single_block(True))
+    press("cycle-pause", backend)
+    s = poll_for(backend, 2, lambda s: s.program_state is ProgramState.STEP_WAIT)
+    assert s.program_state is ProgramState.STEP_WAIT
+    line = s.program_line
+    press("cycle-start", backend)
+    s = poll_for(backend, 5, lambda s: s.program_state is ProgramState.STEP_WAIT
+                 and s.program_line != line)
+    assert s.program_line > line
+
+
+def test_09_overrides_and_rapid_select_reach_halui(backend):
+    sets("feed-override", 0.5)
+    sets("rapid-select", 2)
+    s = poll_for(backend, 0.3)
+    assert s.panel.rapid.requested == pytest.approx(0.25)
+    assert s.panel.feed.requested == pytest.approx(0.5)
+    assert float(getp("halui.feed-override.value")) == pytest.approx(0.5)
+    assert float(getp("halui.rapid-override.value")) == pytest.approx(0.25)
+    sets("rapid-select", 0)                    # open selector holds last value
+    poll_for(backend, 0.3)
+    assert float(getp("halui.rapid-override.value")) == pytest.approx(0.25)
+    sets("feed-override", 1.0)
+    sets("rapid-select", 4)
+
+
+def test_10_abort_then_idle_in_manual(backend):
+    ok(backend.set_single_block(False))
+    ok(backend.abort())
+    s = poll_for(backend, 3, lambda s: s.program_state is ProgramState.IDLE
+                 and gets("mode-is-manual") == "TRUE")
+    assert s.program_state is ProgramState.IDLE
+    assert gets("jog-enable") == "TRUE"
+
+
+def test_11_estop_locks_motion(backend):
+    ok(backend.estop())
+    s = poll_for(backend, 1, lambda s: s.power is PowerState.ESTOP)
+    assert s.power is PowerState.ESTOP
+    assert backend.mdi("G0 X1").status is CommandStatus.REJECTED
+
+
+def test_12_open_estop_chain_forces_estop_and_blocks_reset(backend):
+    ok(backend.estop_reset())
+    ok(backend.machine_on())
+    assert poll_for(backend, 1, lambda s: s.power is PowerState.ON).power is PowerState.ON
+    sets("estop-ok", 0)
+    s = poll_for(backend, 1, lambda s: s.power is PowerState.ESTOP)
+    assert s.power is PowerState.ESTOP
+    assert s.statuses["I09"].healthy is False
+    assert backend.estop_reset().status is CommandStatus.REJECTED
+    sets("estop-ok", 1)
+    s = poll_for(backend, 0.5)
+    assert s.statuses["I09"].healthy is True
