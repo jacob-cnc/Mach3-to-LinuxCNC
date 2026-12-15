@@ -4080,7 +4080,7 @@
             <line x1="180" y1="100" x2="230" y2="100" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
             <text x="135" y="104" text="V+" font="Arial,8,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
             <line x1="180" y1="150" x2="230" y2="150" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
-            <text x="135" y="154" text="V" font="Arial,8,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <text x="135" y="154" text="0 V" font="Arial,8,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
             <line x1="24" y1="6" x2="40" y2="6" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
             <line x1="40" y1="-6" x2="56" y2="-6" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
             <line x1="56" y1="6" x2="72" y2="6" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
