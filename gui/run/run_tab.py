@@ -34,7 +34,7 @@ from gui.edit.editor_widgets import GCodeEditor
 from gui.unit_state import UnitState
 from machine.cycle import ProgramState
 from machine.gcode_sim import detect_initial_units, line_segments, read_program
-from machine.interface import CommandResult, MachineBackend, MachineSnapshot
+from machine.interface import CommandResult, MachineBackend, MachineSnapshot, link_block_reason
 from machine.resume import ResumeError, ResumePlan, plan_resume
 from gui.start_gate import EditorStatus
 
@@ -150,6 +150,7 @@ class RunTab(QWidget):
         self.lbl_units = value_label("-")
         self.lbl_feed = value_label("-")
         self.lbl_rpm = value_label("-")
+        self.lbl_rpm.setToolTip("Commanded speed only. Actual spindle speed is not measured.")
         self.lbl_ovr = value_label("-")
         self.lbl_coolant = value_label("-")
         self.lbl_coolant.setToolTip("What the program asks for. Both coolant pumps are "
@@ -347,7 +348,7 @@ class RunTab(QWidget):
         dlg.setWindowTitle("Confirm run from line")
         lay = QVBoxLayout(dlg)
         for line in plan.summary:
-            lab = QLabel("•  " + line)
+            lab = QLabel("â€¢  " + line)
             lab.setWordWrap(True)
             lay.addWidget(lab)
         lay.addWidget(caption("Preamble that runs first:"))
@@ -407,7 +408,7 @@ class RunTab(QWidget):
         def pct(ch):
             return f"{ch.applied * 100:.0f}%" if ch.applied is not None else "--"
         self.lbl_ovr.setText(f"{pct(p.feed)} / {pct(p.spindle)} / {pct(p.rapid)}")
-        self.lbl_rpm.setText(f"{s.spindle_rpm_cmd:.0f} rpm")
+        self.lbl_rpm.setText("--" if link_block_reason(s) else f"{s.spindle_rpm_cmd:.0f} rpm cmd")
         self.lbl_coolant.setText(coolant_text(s))
         self.btn_single.setChecked(s.single_block)
         self.btn_abort.setEnabled(s.connected)
