@@ -1,5 +1,7 @@
 # Engineering status
 
+**GUI review** — [14 proposals on 3bc1e62](docs/gui-integration.md) passed 630 combined offline tests. The source restore matched 859 files. Claude review, clean-start SIM and machine acceptance remain open.
+
 **QElectroTech review G** — [E00–E07](docs/hardware/schematics/README.md) covers survey boundaries, DC, status, motion, spindle and panel. Field verification and safety release remain open. Claude R10 test pin adopted. R7 persistent invalid rapid behavior remains simulation-only.
 
 Electrical review G · 15 December 2026 · No physical commissioning credited.

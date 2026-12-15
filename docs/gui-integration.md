@@ -2,6 +2,10 @@
 
 ## Pending review order on 3bc1e62
 
+The [fourteen-proposal review snapshot](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c631a2e) passed all 630 Windows offline tests in 424.97 seconds across `tests/logic tests/backend tests/gui`. Use this snapshot for reproduction only. Adopt individual commits below. See the [first-run SIM comparison](program-handoff.md#first-run-sim-comparison-for-7396e6c) before adopting the interpreter file gate.
+
+Separate P10 restore check on Windows used Git ZIPs with `core.autocrlf=false`. The inventory and clean extracted copies matched all 445 files from main b1c1055 and 414 from c631a2e. This checks source contents only. Native execution, permissions and private configuration recovery remain open.
+
 | Area | Apply in listed order within each row |
 | --- | --- |
 | Guided resume | f485cb1 |

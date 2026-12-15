@@ -80,3 +80,14 @@ Windows trial with 16 KiB INI, 64 KiB tool table and 128 KiB parameter file. The
 | Coolant request | Manual prompt only. O04 and O05 remain unassigned. |
 
 Run the [offline state tests](../tools/test_program_handoff.py) with `python -B -m unittest discover -s tools`. They demonstrate result lifetime and identity only. The interpreter, GUI integration and SIM scenarios above require separate checks.
+
+### First-run SIM comparison for 7396e6c
+
+Use a disposable, reviewed SIM checkout of [c631a2e](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c631a2e) on an isolated Linux simulation host. Record the revision, interpreter version and starting hashes of the SIM INI and tool table. Confirm that `config/sim/sim.var` is absent before the first run. Preserve any existing profile and use a fresh extraction if needed.
+
+1. Run `bash tools/run_sim_tests.sh -k test_30_start_needs -x` alone before running the suite. Confirm one test ran. Retain the first result and any Check refusal text.
+2. Once SIM has stopped, record whether the parameter file appeared, its digest if present and whether the tool table returned to its starting digest. The fixture restores text for files present at entry. It can leave a newly created parameter file behind. On startup failure, discard the extraction after retaining evidence and checking for a remaining SIM process.
+3. Repeat the isolated test in the same extraction after normal shutdown. Identify this as a restart only if the parameter file persisted. Record both outcomes separately. A retry cannot replace a first-run failure.
+4. Repeat on an independent clean extraction of the unpatched GUI base 3bc1e62 if results differ. To isolate the disk check from the other proposals, compare b0fd675 and 7396e6c in separate clean extractions as well. Keep the interpreter and test environment fixed.
+
+The post-shutdown digest alone cannot establish what was readable at Check time. If the first run fails, capture file presence at Check in the disposable test and compare it with the refusal reason. Leave adoption open for unexplained differences.

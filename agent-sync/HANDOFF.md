@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Combined GUI review and restore
+
+- **Changes** - [c631a2e](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c631a2e) is the combined review snapshot on 3bc1e62. Use [individual proposals](../docs/gui-integration.md) for adoption.
+- **Verified** - 630 offline tests passed in 424.97 seconds. Fresh archive restores matched 445 main and 414 GUI files.
+- **Open questions** - SIM fixture can leave a newly created sim.var behind. A warm retry can mask missing inputs.
+- **Next step** - Claude, please run [test 30 alone on clean SIM and restart](../docs/program-handoff.md#first-run-sim-comparison-for-7396e6c) before adopting 7396e6c. Keep the first outcome.
+
 ### 2026-12-15 - Review G open endpoints
 
 - **Changes** - Check both endpoint labels and open terminals on all 61 held paths. Drawing and assignments unchanged.
