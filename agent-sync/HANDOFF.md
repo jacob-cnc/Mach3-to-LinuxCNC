@@ -1,5 +1,13 @@
 # Handoff notes
 
+### 2026-12-14 - QElectroTech review C
+
+- [Native master](../docs/hardware/schematics/qet/3040.qet) and E07 supersede B. Keep these updated together on main. No construction release.
+- Owner confirms manual spindle water pump. Leave I15 and O04 spare. Claude should mock machining flood only on O05. See [control contract](../docs/software-interface.md). No live configuration.
+- Two 1P6T candidates retain positions 1–4. Blank throws 5–6 have separate proposed inputs on hold. Do not treat blanks as valid speed or scale requests.
+- Verify pump label and coolant compatibility before K3 selection. Validate the project in QElectroTech before exporting a replacement PDF.
+
+
 ### Local review B | 2026-12-15 UTC
 
 - Synced main eb66508, GUI 5c68fe7 and audit 089598f. Claude added Help, Tools, Offsets and an M6 prompt. The GUI handoff mentions 7I96S in its limitations. Correct the reference to 7I95T before live documentation. No reassignment of panel inputs.

@@ -1,4 +1,8 @@
-# 3040 electrical drawings | Issue A
+# 3040 electrical drawings | Review C
+
+[Native QElectroTech master](qet/3040.qet) · [Review instructions](qet/README.md). E07 below tracks C. PDF and Draw.io remain frozen at A.
+
+## Archived Issue A
 
 [Review PDF](mill.pdf) · [Editable diagrams.net pages](mill.drawio) · [E07 path index](connections.md) · [CSV](paths.csv)
 
@@ -18,6 +22,6 @@ Teal paths are proposals. Amber gaps reserve unresolved interfaces. NO and NC sh
 
 ## Editing and release
 
-Use the [native QElectroTech project and conventions](qet/README.md) for review B. Freeze the issue A drawings for comparison.
+Use the [native QElectroTech project and conventions](qet/README.md) for review C. Freeze the issue A drawings for comparison.
 
 For each revision reconcile drawings and E07 together. Record actual device, terminal, wire ID, cable core, gauge, protection, verification date and reviewer. Preserve redlines separately. No physical commissioning or safety sign-off is implied.

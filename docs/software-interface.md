@@ -31,3 +31,18 @@ Use the [panel contract](hardware/panel-bom.md#decode-contract). The mock curren
 - [ ] Exercise a held Start, pause, single block, stale data and reconnection. Record the mock command log.
 - [ ] Show missing probes without blocking manual setup. Keep editor work separate from controller state.
 - [ ] Document commands to run tests, limitations and requested interface changes in the Claude branch handoff.
+
+## Machining coolant · Review C
+
+Use [LinuxCNC flood control](https://linuxcnc.org/docs/stable/html/gcode/m-code.html#mcode:m7-m8-m9) for the aquarium-style machining pump. M8 requests flood via iocontrol.0.coolant-flood and M9 clears it. M7 has no assigned actuator. Display requested state separately from proven flow. No flow feedback is installed by this proposal. Manual spindle cooling has no software command or permissive.
+
+| Offline test | Expected observation |
+| --- | --- |
+| Start up or reconnect with an old request | Output stays off until a fresh request |
+| M8 twice, then M9 twice | One on transition and one off transition |
+| M7 alone | No O05 demand |
+| Tool change with flood requested | No implicit M9 assumption |
+| Abort, disable, program end or communication loss | Verify off and no automatic restart before release |
+| Every case | O04 stays unused and I15 has no software role |
+
+K3 remains a proposed isolated interface. Confirm pump supply, running and starting load, compatibility with machining fluid, switching device motor rating, branch protection and loss-of-control behavior before enabling hardware. No pump power is drawn from Mesa outputs.

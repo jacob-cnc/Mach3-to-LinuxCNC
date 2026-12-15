@@ -9,7 +9,7 @@ Quantities are planning counts. No purchase is authorized by this table. Cross-r
 | 7I95T / SPINX1A / 7I73 | 1 each | Purchased / purchased / spare allocated | F07, firmware and cable power |
 | Axis drives and motors | 3 pairs | Retain provisionally | F03–04, exact pulse and current ratings |
 | VFD and spindle | 1 pair | Retain provisionally | F05, VFD variant, settings and independent spindle documentation if available |
-| Spindle pump and tool coolant pump | 1 each expected | Verify OEM description | F05, individual load and switching ratings |
+| Spindle pump and tool coolant pump | 1 each | Manual spindle pump and LinuxCNC machining pump | F05, individual load and switching ratings |
 | PC, dedicated NIC, Ethernet and panel link | 1 set | Inventory first | F07, real-time test and physical route |
 | Start / Pause buttons, MPG wheels | 2 / 3 | Specify after mockup | F08, contact and encoder compatibility |
 | Feed / spindle pots, rapid / jog selectors | 2 / 2 | Prototype | Analog range, coding and detents |
@@ -48,13 +48,13 @@ For each rail record continuous total, peak duration, simultaneous peak, usable 
 
 ## Output capacity decision
 
-Keep O00 spindle enable, O04 spindle cooling and O05 tool coolant distinct. Reserve O01–O03 until F03 and the stop review show which operational enables are actually needed.
+Spindle cooling is manual. O04 is spare. Keep O00 spindle enable and O05 machining coolant separate. Include K3 control current in the appropriate supply budget once selected. Reserve O01–O03 until F03 and the stop review show which operational enables are actually needed.
 
 | Verified need | Used / six | Free | Decision |
 | --- | --- | --- | --- |
-| Three independent drive enables | 6 | 0 | Fits initial scope. No extra output purchase solely for spare capacity. |
-| One common operational enable approved by review | 4 | 2 | Release two reservations only after verifying electrical loading and fault behavior. |
-| No software-controlled drive enable required | 3 | 3 | Release three only after independent inhibit is proven. |
+| Three independent drive enables | 5 | 1 | Fits initial scope. No extra output purchase solely for spare capacity. |
+| One common operational enable approved by review | 3 | 3 | Release two reservations only after verifying electrical loading and fault behavior. |
+| No software-controlled drive enable required | 2 | 4 | Release three only after independent inhibit is proven. |
 | More than six mandatory functions | Over capacity | 0 | Review compatible expansion before committing terminals. |
 
 Default to the first case. Do not combine signals to gain capacity. No operational output replaces independent hazard controls. Hold direct VFD run switching until current margin is demonstrated.

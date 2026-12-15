@@ -1,4 +1,4 @@
-"""Issue A document consistency only. No device access or commissioning credit."""
+"""Review C document consistency only. No device access or commissioning credit."""
 from collections import Counter
 from pathlib import Path
 import re
@@ -37,7 +37,7 @@ def check(register, schedule, panel):
     required = expected - {"O00"} - {k for k in expected if k.startswith("P")}
     required.update(["O00a", "O00b"])
     for i in range(7):
-        numbers = range(1, 5) if i < 3 else range(1, 4) if i < 5 else range(5)
+        numbers = range(1, 5) if i < 3 else range(1, 4) if i < 5 else range(7)
         required.update(f"P0{i}.{n}" for n in numbers)
     for key in sorted((paths.keys() - {"S03"}) ^ required):
         errors.append("unexpected or missing path " + key)
@@ -50,7 +50,7 @@ def check(register, schedule, panel):
             errors.append("missing terminal " + key)
             continue
         block, first, second = match.groups()
-        # Issue A uses the negative motion pin and positive spindle signal.
+        # Review C uses the negative motion pin and positive spindle signal.
         if key == "O00":
             for suffix, pin in [("a", second), ("b", first)]:
                 if re.findall(r"A1\s+(TB\d+\.\d+)", paths.get(key + suffix, "")) != [f"{block}.{pin}"]:
@@ -65,6 +65,9 @@ def check(register, schedule, panel):
         if key.startswith("I") and value.split()[0] not in actual.split():
             errors.append("input mismatch " + key)
 
+    for key, pin in {"P05.5": 7, "P05.6": 8, "P06.5": 9, "P06.6": 10}.items():
+        if not paths.get(key, "").endswith(f"P2.{pin}   IN{pin-3}"):
+            errors.append("reserved selector mismatch " + key)
     seen = Counter()
     for row in rows(panel):
         match = re.fullmatch(r"(\w+) / (P0[0-6])", row[0])
@@ -98,4 +101,4 @@ if __name__ == "__main__":
     problems = check(*documents())
     if problems:
         raise SystemExit("\n".join(problems))
-    print("Issue A: 39 reservations, 61 required paths and 22 panel contacts consistent.")
+    print("Review C: 39 reservations, 65 required paths and 26 panel contacts consistent.")

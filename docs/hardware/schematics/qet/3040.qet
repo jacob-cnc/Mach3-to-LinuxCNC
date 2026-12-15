@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
-<project version="0.100.0" title="3040 | Control cabinet | B - REVIEW ONLY">
-  <diagram version="0.100.0" order="1" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E01 Incoming power  /  survey boundaries" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="B" date="null">
+<project version="0.100.0" title="3040 | Control cabinet | C - REVIEW ONLY">
+  <diagram version="0.100.0" order="1" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E01 Incoming power  /  survey boundaries" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="C" date="null">
     <elements>
       <element type="embed://import/out_Incoming_supply.elmt" uuid="{8573908c-1e6c-5aea-b06b-f6fe3f24c52f}" orientation="0" x="60" y="120" z="10">
         <terminals>
@@ -114,23 +114,21 @@
     <conductors />
     <inputs>
       <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E01 Incoming power  /  survey boundaries&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;B   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;C   /   NOT FOR WIRING&lt;/p&gt;" />
       <input x="350" y="105" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;AC1    HOLD    /    Identify source and protection&lt;/p&gt;" />
       <input x="350" y="175" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;AC2    HOLD    /    Branch protection and stop review&lt;/p&gt;" />
       <input x="350" y="245" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;AC3    HOLD    /    Input rating and isolation&lt;/p&gt;" />
       <input x="350" y="315" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;AC4    HOLD    /    Confirm input and branch rating&lt;/p&gt;" />
       <input x="350" y="385" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;AC5    HOLD    /    Confirm input and branch rating&lt;/p&gt;" />
-      <input x="350" y="455" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;AC6    HOLD    /    Trace K2 load path   E05B&lt;/p&gt;" />
-      <input x="350" y="525" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;AC7    HOLD    /    Trace K3 load path   E05B&lt;/p&gt;" />
+      <input x="350" y="455" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;AC6    HOLD    /    Existing manual switch / no Mesa control&lt;/p&gt;" />
+      <input x="350" y="525" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;AC7    HOLD    /    K3 load contact / verify pump rating&lt;/p&gt;" />
       <input x="350" y="595" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;PE1    HOLD    /    Inspect bond network&lt;/p&gt;" />
       <input x="350" y="665" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;PE2    HOLD    /    Identify equipment PE points&lt;/p&gt;" />
-      <input x="52" y="760" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Survey map only. Gaps indicate missing evidence, never instructions to disconnect protective earth. No AC topology assumed.&lt;/p&gt;" />
-      <input x="52" y="786" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Record supply, protective devices, conductor sizes, bonding continuity, isolation points and stored-energy hazards before redesign.&lt;/p&gt;" />
-      <input x="52" y="812" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Trace the existing independent stop on E03. Establish which circuits must remain energized for cooling or controlled stopping.&lt;/p&gt;" />
-      <input x="52" y="838" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Release requires a qualified review of the actual installation. Keep the original cabinet photos and redlines with the survey.&lt;/p&gt;" />
+      <input x="52" y="760" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;AC6   Manual spindle water circulation only. Verify supply separately.&lt;/p&gt;" />
+      <input x="52" y="786" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;AC7   Aquarium-style cutting coolant pump. Confirm AC or DC and starting current.&lt;/p&gt;" />
     </inputs>
   </diagram>
-  <diagram version="0.100.0" order="2" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E02 DC distribution and reference domains" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="B" date="null">
+  <diagram version="0.100.0" order="2" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E02 DC distribution and reference domains" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="C" date="null">
     <elements>
       <element type="embed://import/out_PS1_5_V_pos.elmt" uuid="{7399464e-b3df-57a7-a13e-702197082087}" orientation="0" x="60" y="120" z="10">
         <terminals>
@@ -210,7 +208,7 @@
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/in_X24_24F_pos.elmt" uuid="{d8804ed8-fa70-5c47-a231-6892696bc8ee}" orientation="0" x="1180" y="540" z="10">
+      <element type="embed://import/in_X24A_B_24F_pos.elmt" uuid="{d8804ed8-fa70-5c47-a231-6892696bc8ee}" orientation="0" x="1180" y="540" z="10">
         <terminals>
           <terminal x="-230" y="0" orientation="3" id="13" />
         </terminals>
@@ -222,7 +220,7 @@
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/in_X24_0F.elmt" uuid="{4a2fd19c-9cb3-5ea6-ab18-52b81161dd3e}" orientation="0" x="1180" y="610" z="10">
+      <element type="embed://import/in_X24A_B_0F.elmt" uuid="{4a2fd19c-9cb3-5ea6-ab18-52b81161dd3e}" orientation="0" x="1180" y="610" z="10">
         <terminals>
           <terminal x="-230" y="0" orientation="3" id="15" />
         </terminals>
@@ -247,12 +245,12 @@
       <conductor element1="{e96f3b9a-c3bc-5a00-aefd-98bd34e4c251}" terminal1="{85199e05-fec4-50e8-9f69-b1c6d8613117}" element2="{ac74bd4c-1178-5545-a406-1ff76331ce17}" terminal2="{ec42b3a4-51f8-59c4-9c00-96c470f9dca3}" type="multi" num="L03" formula="L03" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
       <conductor element1="{5bc2c273-a28c-5424-8bf4-3e17ab9bbd6d}" terminal1="{d43f2a52-7c6d-5cfc-8b58-fa4835b1724a}" element2="{18c24457-165e-502b-a37e-4292d6419de8}" terminal2="{936d1590-391d-5149-8431-05ff1e407fe6}" type="multi" num="L04" formula="L04" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
       <conductor element1="{4be60f45-785b-54e5-95e3-43f10ab322ab}" terminal1="{d43f2a52-7c6d-5cfc-8b58-fa4835b1724a}" element2="{3dd88ba7-8213-5598-aaf2-64d9e3d974f0}" terminal2="{f9755b3d-10b4-53e4-a9b8-c557db2f51bd}" type="multi" num="L06" formula="L06" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-      <conductor element1="{f0922911-ad49-5dcd-8990-d2b65d83b1b0}" terminal1="{86675b36-d323-5326-b6e3-fa6b54dd6a28}" element2="{d8804ed8-fa70-5c47-a231-6892696bc8ee}" terminal2="{38f659e7-759b-5185-ae67-dfd3d360fe42}" type="multi" num="F01" formula="F01" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-      <conductor element1="{3146bc10-d341-548c-b769-c37ec7c981a1}" terminal1="{41d5a641-cee9-5f00-b1f7-1abcdbfcf464}" element2="{4a2fd19c-9cb3-5ea6-ab18-52b81161dd3e}" terminal2="{1eb7edd7-551c-5e9a-a2a9-4774c75a7355}" type="multi" num="F02" formula="F02" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+      <conductor element1="{f0922911-ad49-5dcd-8990-d2b65d83b1b0}" terminal1="{86675b36-d323-5326-b6e3-fa6b54dd6a28}" element2="{d8804ed8-fa70-5c47-a231-6892696bc8ee}" terminal2="{cf56fa7d-3d43-5520-8549-fdb0603ffec2}" type="multi" num="F01" formula="F01" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+      <conductor element1="{3146bc10-d341-548c-b769-c37ec7c981a1}" terminal1="{41d5a641-cee9-5f00-b1f7-1abcdbfcf464}" element2="{4a2fd19c-9cb3-5ea6-ab18-52b81161dd3e}" terminal2="{53033467-c409-5455-bad0-1acc98e6af05}" type="multi" num="F02" formula="F02" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
     </conductors>
     <inputs>
       <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E02 DC distribution and reference domains&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;B   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;C   /   NOT FOR WIRING&lt;/p&gt;" />
       <input x="320" y="91" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;F1  /  logic branch&lt;/p&gt;" />
       <input x="320" y="161" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;0L  /  logic return&lt;/p&gt;" />
       <input x="320" y="231" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;F2  /  converter branch&lt;/p&gt;" />
@@ -262,13 +260,12 @@
       <input x="320" y="511" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;F4  /  field contact branch&lt;/p&gt;" />
       <input x="320" y="581" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Field return only&lt;/p&gt;" />
       <input x="350" y="665" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;L07    HOLD    /    Via E06C only&lt;/p&gt;" />
-      <input x="52" y="760" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;A1 = 7I95T     /     A2 = SPINX1A     /     A3 = 7I73.  Verify P3.1 square pad. Do not parallel board power feeds.&lt;/p&gt;" />
-      <input x="52" y="786" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Conditional Mean Well HDR-30-5 (3 A) and HDR-30-24 (1.5 A). Verify existing rails first. F1-F4 are unselected protection positions.&lt;/p&gt;" />
-      <input x="52" y="812" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Keep 0F, 0L, VFD analog GND, VFD COM and protective earth distinct pending bonding review. L07 cross-references the same cable.&lt;/p&gt;" />
-      <input x="52" y="838" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;AC entry, disconnect, bonding, wire sizes and protection ratings require the installed equipment survey. See bom-loads.md.&lt;/p&gt;" />
+      <input x="52" y="760" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;PS1   HDR-60-5  /  5 V     X5   4 outgoing pairs after F3, three wheels and one spare.&lt;/p&gt;" />
+      <input x="52" y="786" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;PS2   HDR-150-24  /  24 V     X24A and X24B   10 outgoing pairs each after F4. Separate field returns from logic.&lt;/p&gt;" />
+      <input x="52" y="812" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;ANMBEST-style distribution only. Verify bus ratings, conductor sizes, branch protection and voltage drop.&lt;/p&gt;" />
     </inputs>
   </diagram>
-  <diagram version="0.100.0" order="3" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E03 Existing stop circuit and status contacts" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="B" date="null">
+  <diagram version="0.100.0" order="3" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E03 Existing stop circuit and status contacts" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="C" date="null">
     <elements>
       <element type="embed://import/out_Existing_hardware_stop.elmt" uuid="{11ee1a5c-d1ee-52b5-a661-24f7c167743d}" orientation="0" x="60" y="120" z="10">
         <terminals>
@@ -391,7 +388,7 @@
     </conductors>
     <inputs>
       <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E03 Existing stop circuit and status contacts&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;B   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;C   /   NOT FOR WIRING&lt;/p&gt;" />
       <input x="350" y="105" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;ST1    HOLD    /    Trace actual interruption&lt;/p&gt;" />
       <input x="350" y="185" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;ST2    HOLD    /    Trace actual interruption&lt;/p&gt;" />
       <input x="350" y="265" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;ST3    HOLD    /    Check restart prevention&lt;/p&gt;" />
@@ -406,7 +403,7 @@
       <input x="52" y="838" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Require qualified review and documented test results before motion. I16 and I17 must use compatible field domains.&lt;/p&gt;" />
     </inputs>
   </diagram>
-  <diagram version="0.100.0" order="4" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E04 Axis drives  /  common-positive candidate" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="B" date="null">
+  <diagram version="0.100.0" order="4" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E04 Axis drives  /  common-positive candidate" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="C" date="null">
     <elements>
       <element type="embed://import/out_A1_TB3_2_STEP0_neg.elmt" uuid="{9f8a60fc-d818-5cd4-8830-6e4c7edc5d61}" orientation="0" x="60" y="120" z="10">
         <terminals>
@@ -566,7 +563,7 @@
     </conductors>
     <inputs>
       <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E04 Axis drives  /  common-positive candidate&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;B   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;C   /   NOT FOR WIRING&lt;/p&gt;" />
       <input x="320" y="91" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;X   /   step&lt;/p&gt;" />
       <input x="320" y="141" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;X   /   direction&lt;/p&gt;" />
       <input x="320" y="191" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;X   /   protected +5 V&lt;/p&gt;" />
@@ -585,7 +582,7 @@
       <input x="52" y="838" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Do not infer enable behavior. Resolve Z drop risk before any disable test. Aggregate fault I16 is on E03.&lt;/p&gt;" />
     </inputs>
   </diagram>
-  <diagram version="0.100.0" order="5" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E05A Spindle  /  PWM and isolated speed reference" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="B" date="null">
+  <diagram version="0.100.0" order="5" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E05A Spindle  /  PWM and isolated speed reference" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="C" date="null">
     <elements>
       <element type="embed://import/out_A1_TB4_9_PWM0_pos.elmt" uuid="{96410027-dd5a-5e3f-9278-01470c8e8e2a}" orientation="0" x="60" y="120" z="10">
         <terminals>
@@ -696,7 +693,7 @@
     </conductors>
     <inputs>
       <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E05A Spindle  /  PWM and isolated speed reference&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;B   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;C   /   NOT FOR WIRING&lt;/p&gt;" />
       <input x="320" y="91" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Active high&lt;/p&gt;" />
       <input x="320" y="171" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;High = CW at converter&lt;/p&gt;" />
       <input x="320" y="251" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Logic reference  /  review return path&lt;/p&gt;" />
@@ -711,7 +708,7 @@
       <input x="52" y="838" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Forward-only proposal. Do not infer actual rotation from DIR. No reverse command or run authorization on this sheet.&lt;/p&gt;" />
     </inputs>
   </diagram>
-  <diagram version="0.100.0" order="6" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E05B Spindle  /  run boundary and cooling" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="B" date="null">
+  <diagram version="0.100.0" order="6" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E05B Spindle  /  run boundary and cooling" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="C" date="null">
     <elements>
       <element type="embed://import/out_A2_TB2_5_6_ENA_neg.elmt" uuid="{11d1155d-5be6-5d89-93ab-a86c80b9eeae}" orientation="0" x="60" y="120" z="10">
         <terminals>
@@ -773,7 +770,7 @@
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/out_24F_pos.elmt" uuid="{c9fdc6ce-e907-5eb2-aebd-d3b5f40128d1}" orientation="0" x="60" y="470" z="10">
+      <element type="embed://import/out_Unassigned.elmt" uuid="{c9fdc6ce-e907-5eb2-aebd-d3b5f40128d1}" orientation="0" x="60" y="470" z="10">
         <terminals>
           <terminal x="230" y="0" orientation="1" id="10" />
         </terminals>
@@ -785,74 +782,64 @@
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/contact_NO.elmt" uuid="{2acb8a7b-f717-527e-a7ff-7b0cef342ab5}" orientation="0" x="620" y="470" z="10">
+      <element type="embed://import/out_0F.elmt" uuid="{2acb8a7b-f717-527e-a7ff-7b0cef342ab5}" orientation="0" x="60" y="540" z="10">
         <terminals>
-          <terminal x="-40" y="0" orientation="3" id="12" />
-          <terminal x="40" y="0" orientation="1" id="13" />
+          <terminal x="230" y="0" orientation="1" id="12" />
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/out_0F.elmt" uuid="{d37a78eb-1afe-59e0-9425-08a41a013b20}" orientation="0" x="60" y="540" z="10">
+      <element type="embed://import/in_A1_TB6_24_COM14_15.elmt" uuid="{d1b2af4f-fa4c-5313-bc41-e31b7360889d}" orientation="0" x="1180" y="540" z="10">
+        <terminals>
+          <terminal x="-230" y="0" orientation="3" id="13" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/out_A1_TB5_21_22_neg.elmt" uuid="{d37a78eb-1afe-59e0-9425-08a41a013b20}" orientation="0" x="60" y="610" z="10">
         <terminals>
           <terminal x="230" y="0" orientation="1" id="14" />
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/in_A1_TB6_24_COM14_15.elmt" uuid="{c4daeb82-1b49-5d38-af83-50e57161e050}" orientation="0" x="1180" y="540" z="10">
+      <element type="embed://import/in_Unassigned.elmt" uuid="{c4daeb82-1b49-5d38-af83-50e57161e050}" orientation="0" x="1180" y="610" z="10">
         <terminals>
           <terminal x="-230" y="0" orientation="3" id="15" />
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/out_A1_TB5_21_22_neg.elmt" uuid="{4b63cc11-6b4e-5694-943c-295b3b5ba7aa}" orientation="0" x="60" y="610" z="10">
+      <element type="embed://import/out_A1_TB5_23_24_neg.elmt" uuid="{4b63cc11-6b4e-5694-943c-295b3b5ba7aa}" orientation="0" x="60" y="680" z="10">
         <terminals>
           <terminal x="230" y="0" orientation="1" id="16" />
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/in_Spindle_cooling_pump.elmt" uuid="{a3458ee8-0dbf-5dcc-b929-c9e77f635043}" orientation="0" x="1180" y="610" z="10">
+      <element type="embed://import/in_Machining_pump_via_K3.elmt" uuid="{a3458ee8-0dbf-5dcc-b929-c9e77f635043}" orientation="0" x="1180" y="680" z="10">
         <terminals>
           <terminal x="-230" y="0" orientation="3" id="17" />
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/out_A1_TB5_23_24_neg.elmt" uuid="{aedba2b5-0d1c-59df-949c-55a8a4da4bc1}" orientation="0" x="60" y="680" z="10">
-        <terminals>
-          <terminal x="230" y="0" orientation="1" id="18" />
-        </terminals>
-        <inputs />
-      </element>
-      <element type="embed://import/in_Tool_coolant_pump_E06.elmt" uuid="{eaa818bd-7095-57a4-be34-921ccbaee056}" orientation="0" x="1180" y="680" z="10">
-        <terminals>
-          <terminal x="-230" y="0" orientation="3" id="19" />
-        </terminals>
-        <inputs />
-      </element>
     </elements>
     <conductors>
-      <conductor element1="{c9fdc6ce-e907-5eb2-aebd-d3b5f40128d1}" terminal1="{67c22d4b-c638-5d1c-9016-719fd28455e7}" element2="{2acb8a7b-f717-527e-a7ff-7b0cef342ab5}" terminal2="{81161a35-9c1e-53ea-8906-98d4f890f944}" type="multi" num="I15a" formula="I15a" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-      <conductor element1="{2acb8a7b-f717-527e-a7ff-7b0cef342ab5}" terminal1="{5b2ce743-29cd-5a96-a8b6-4d15dce40680}" element2="{c9de311b-e124-5713-95a4-02acc0ac6eee}" terminal2="{9600304a-b772-500f-9fb8-29dda479d1d9}" type="multi" num="I15b" formula="I15b" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-      <conductor element1="{d37a78eb-1afe-59e0-9425-08a41a013b20}" terminal1="{0641786a-4e7d-5e35-aeb2-7809131a3557}" element2="{c4daeb82-1b49-5d38-af83-50e57161e050}" terminal2="{f803b105-c334-5313-841c-4755a92b85ed}" type="multi" num="C15" formula="C15" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+      <conductor element1="{2acb8a7b-f717-527e-a7ff-7b0cef342ab5}" terminal1="{0641786a-4e7d-5e35-aeb2-7809131a3557}" element2="{d1b2af4f-fa4c-5313-bc41-e31b7360889d}" terminal2="{f803b105-c334-5313-841c-4755a92b85ed}" type="multi" num="C15" formula="C15" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
     </conductors>
     <inputs>
       <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E05B Spindle  /  run boundary and cooling&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;B   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;C   /   NOT FOR WIRING&lt;/p&gt;" />
       <input x="350" y="105" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;R01    HOLD    /    Isolated sensing stage&lt;/p&gt;" />
       <input x="350" y="175" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;R02    HOLD    /    Verify X1 mode and COM&lt;/p&gt;" />
       <input x="350" y="245" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;R03    HOLD    /    Unallocated&lt;/p&gt;" />
       <input x="350" y="315" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;R04    HOLD    /    Unallocated&lt;/p&gt;" />
       <input x="350" y="385" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;I14    HOLD    /    Prove isolated fault contact&lt;/p&gt;" />
-      <input x="510" y="436" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Optional flow switch NO&lt;/p&gt;" />
+      <input x="350" y="455" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;I15    HOLD    /    Spare / no spindle cooling I/O&lt;/p&gt;" />
       <input x="320" y="511" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Shared return&lt;/p&gt;" />
-      <input x="350" y="595" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;O04    HOLD    /    K2  /  protected interface&lt;/p&gt;" />
-      <input x="350" y="665" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;O05    HOLD    /    K3  /  protected interface&lt;/p&gt;" />
-      <input x="52" y="760" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Do not drive X1 or a coil directly from A2. Resolve 10 versus 50 mA documentation conflict and measured VFD input demand.&lt;/p&gt;" />
-      <input x="52" y="786" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;K1-K3 are functions only. Specify isolation, voltage, inrush, suppression, overload protection and fail state after load survey.&lt;/p&gt;" />
-      <input x="52" y="812" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Verify cooling before run, loss-of-flow response and post-run cooling. Owner reports water-cooled spindle without nameplate.&lt;/p&gt;" />
-      <input x="52" y="838" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Retain independent stop path E03. Prove run drops and cannot restart after a fault, reset, reconnect or power cycle.&lt;/p&gt;" />
+      <input x="350" y="595" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;O04    HOLD    /    Spare / no spindle cooling I/O&lt;/p&gt;" />
+      <input x="350" y="665" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;O05    HOLD    /    K3 isolated driver / M8 on / M9 off&lt;/p&gt;" />
+      <input x="52" y="760" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;O05   LinuxCNC flood request to K3 interface. Power path AC7. No direct pump load on A1.&lt;/p&gt;" />
+      <input x="52" y="786" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Hold K3 until pump nameplate, load type, duty, protection and power-loss behavior are verified.&lt;/p&gt;" />
+      <input x="52" y="812" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;AC6   Spindle cooling is manually switched. I15 and O04 remain spare.&lt;/p&gt;" />
     </inputs>
   </diagram>
-  <diagram version="0.100.0" order="7" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06A Travel limits and optional homes" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="B" date="null">
+  <diagram version="0.100.0" order="7" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06A Travel limits and optional homes" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="C" date="null">
     <elements>
       <element type="embed://import/out_24F_pos.elmt" uuid="{e9e16598-ed09-5eda-818b-b3cd689105c3}" orientation="0" x="60" y="120" z="10">
         <terminals>
@@ -1079,7 +1066,7 @@
     </conductors>
     <inputs>
       <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E06A Travel limits and optional homes&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;B   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;C   /   NOT FOR WIRING&lt;/p&gt;" />
       <input x="510" y="86" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;X minimum NC&lt;/p&gt;" />
       <input x="510" y="136" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;X maximum NC&lt;/p&gt;" />
       <input x="320" y="191" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Pair return&lt;/p&gt;" />
@@ -1097,7 +1084,7 @@
       <input x="52" y="812" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;These are control inputs. Mechanical overtravel and independent safety provisions require separate review.&lt;/p&gt;" />
     </inputs>
   </diagram>
-  <diagram version="0.100.0" order="8" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06B Cycle controls and measurement inputs" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="B" date="null">
+  <diagram version="0.100.0" order="8" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06B Cycle controls and measurement inputs" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="C" date="null">
     <elements>
       <element type="embed://import/out_24F_pos.elmt" uuid="{9a0b28a1-e53d-5d7d-b0f4-89ed385cc773}" orientation="0" x="60" y="120" z="10">
         <terminals>
@@ -1118,89 +1105,113 @@
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/out_24F_pos.elmt" uuid="{582f01b4-23d2-5e4c-a017-a01e52cd9b77}" orientation="0" x="60" y="200" z="10">
+      <element type="embed://import/out_24F_pos.elmt" uuid="{582f01b4-23d2-5e4c-a017-a01e52cd9b77}" orientation="0" x="60" y="190" z="10">
         <terminals>
           <terminal x="230" y="0" orientation="1" id="4" />
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/in_A1_TB6_16_IN10.elmt" uuid="{1616a76d-aef9-5c70-a642-b61b11011574}" orientation="0" x="1180" y="200" z="10">
+      <element type="embed://import/in_A1_TB6_16_IN10.elmt" uuid="{1616a76d-aef9-5c70-a642-b61b11011574}" orientation="0" x="1180" y="190" z="10">
         <terminals>
           <terminal x="-230" y="0" orientation="3" id="5" />
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/contact_NO.elmt" uuid="{9435e005-d71c-56ca-bed3-54bddfc97014}" orientation="0" x="620" y="200" z="10">
+      <element type="embed://import/contact_NO.elmt" uuid="{9435e005-d71c-56ca-bed3-54bddfc97014}" orientation="0" x="620" y="190" z="10">
         <terminals>
           <terminal x="-40" y="0" orientation="3" id="6" />
           <terminal x="40" y="0" orientation="1" id="7" />
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/out_24F_pos.elmt" uuid="{f2c05fec-347f-5f19-a1b4-24b6f6acb587}" orientation="0" x="60" y="280" z="10">
+      <element type="embed://import/out_SB1_LED_red_pos.elmt" uuid="{f2c05fec-347f-5f19-a1b4-24b6f6acb587}" orientation="0" x="60" y="260" z="10">
         <terminals>
           <terminal x="230" y="0" orientation="1" id="8" />
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/in_A1_TB6_17_IN11.elmt" uuid="{35af3b99-d87e-5251-95c7-a1f4d02b03c5}" orientation="0" x="1180" y="280" z="10">
+      <element type="embed://import/in_SB1_LED_black_neg.elmt" uuid="{35af3b99-d87e-5251-95c7-a1f4d02b03c5}" orientation="0" x="1180" y="260" z="10">
         <terminals>
           <terminal x="-230" y="0" orientation="3" id="9" />
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/contact_NO.elmt" uuid="{9f695053-ebd9-5666-ae13-9849acb256e1}" orientation="0" x="620" y="280" z="10">
+      <element type="embed://import/out_24F_pos.elmt" uuid="{9f695053-ebd9-5666-ae13-9849acb256e1}" orientation="0" x="60" y="330" z="10">
         <terminals>
-          <terminal x="-40" y="0" orientation="3" id="10" />
-          <terminal x="40" y="0" orientation="1" id="11" />
+          <terminal x="230" y="0" orientation="1" id="10" />
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/out_0F.elmt" uuid="{71b97ae6-9140-58ac-8efa-c2b361ad17a3}" orientation="0" x="60" y="360" z="10">
+      <element type="embed://import/in_A1_TB6_17_IN11.elmt" uuid="{88981079-0196-5e6c-ba2b-9f19afaa41d8}" orientation="0" x="1180" y="330" z="10">
         <terminals>
-          <terminal x="230" y="0" orientation="1" id="12" />
+          <terminal x="-230" y="0" orientation="3" id="11" />
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/in_A1_TB6_18_COM10_11.elmt" uuid="{69896788-4b8d-5ac5-96c6-e2b419f6708d}" orientation="0" x="1180" y="360" z="10">
+      <element type="embed://import/contact_NO.elmt" uuid="{71b97ae6-9140-58ac-8efa-c2b361ad17a3}" orientation="0" x="620" y="330" z="10">
         <terminals>
-          <terminal x="-230" y="0" orientation="3" id="13" />
+          <terminal x="-40" y="0" orientation="3" id="12" />
+          <terminal x="40" y="0" orientation="1" id="13" />
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/out_Work_probe.elmt" uuid="{c2c52bc0-5633-52d5-aecb-f0abc5a9713f}" orientation="0" x="60" y="440" z="10">
+      <element type="embed://import/out_SB2_LED_red_pos.elmt" uuid="{c2c52bc0-5633-52d5-aecb-f0abc5a9713f}" orientation="0" x="60" y="400" z="10">
         <terminals>
           <terminal x="230" y="0" orientation="1" id="14" />
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/in_A1_TB6_19_IN12.elmt" uuid="{769022e0-2e32-55cd-b98c-28de31178363}" orientation="0" x="1180" y="440" z="10">
+      <element type="embed://import/in_SB2_LED_black_neg.elmt" uuid="{769022e0-2e32-55cd-b98c-28de31178363}" orientation="0" x="1180" y="400" z="10">
         <terminals>
           <terminal x="-230" y="0" orientation="3" id="15" />
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/out_Tool_setter.elmt" uuid="{2527a482-9c8c-5f44-8f85-9e2560d276ee}" orientation="0" x="60" y="520" z="10">
+      <element type="embed://import/out_0F.elmt" uuid="{2527a482-9c8c-5f44-8f85-9e2560d276ee}" orientation="0" x="60" y="470" z="10">
         <terminals>
           <terminal x="230" y="0" orientation="1" id="16" />
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/in_A1_TB6_20_IN13.elmt" uuid="{63f3a1a0-90ae-5ffd-b8cc-643831221278}" orientation="0" x="1180" y="520" z="10">
+      <element type="embed://import/in_A1_TB6_18_COM10_11.elmt" uuid="{63f3a1a0-90ae-5ffd-b8cc-643831221278}" orientation="0" x="1180" y="470" z="10">
         <terminals>
           <terminal x="-230" y="0" orientation="3" id="17" />
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/out_Matched_sensor_return.elmt" uuid="{2df20c8a-35c1-531c-9209-98252b9a9f03}" orientation="0" x="60" y="600" z="10">
+      <element type="embed://import/out_Work_probe.elmt" uuid="{2df20c8a-35c1-531c-9209-98252b9a9f03}" orientation="0" x="60" y="540" z="10">
         <terminals>
           <terminal x="230" y="0" orientation="1" id="18" />
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/in_A1_TB6_21_COM12_13.elmt" uuid="{85e34934-aeac-543b-b5ce-5259a15d5c20}" orientation="0" x="1180" y="600" z="10">
+      <element type="embed://import/in_A1_TB6_19_IN12.elmt" uuid="{85e34934-aeac-543b-b5ce-5259a15d5c20}" orientation="0" x="1180" y="540" z="10">
         <terminals>
           <terminal x="-230" y="0" orientation="3" id="19" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/out_Tool_setter.elmt" uuid="{8a1859b7-110c-582d-aab1-def3853945cc}" orientation="0" x="60" y="610" z="10">
+        <terminals>
+          <terminal x="230" y="0" orientation="1" id="20" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/in_A1_TB6_20_IN13.elmt" uuid="{8dd3741b-7ff1-5296-a3e1-f508a97573c2}" orientation="0" x="1180" y="610" z="10">
+        <terminals>
+          <terminal x="-230" y="0" orientation="3" id="21" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/out_Matched_sensor_return.elmt" uuid="{cab71c3b-5815-508c-a737-8db57476b535}" orientation="0" x="60" y="680" z="10">
+        <terminals>
+          <terminal x="230" y="0" orientation="1" id="22" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/in_A1_TB6_21_COM12_13.elmt" uuid="{7632128f-b3d9-5e9e-93c2-c656c79f6650}" orientation="0" x="1180" y="680" z="10">
+        <terminals>
+          <terminal x="-230" y="0" orientation="3" id="23" />
         </terminals>
         <inputs />
       </element>
@@ -1210,27 +1221,27 @@
       <conductor element1="{9a88d21d-a760-57e6-a275-727a4b376d2b}" terminal1="{c2b22266-75ed-5273-914b-71c45a83bff2}" element2="{844df2ab-2a55-55a8-af7e-60b451e176bd}" terminal2="{6b2076fc-1da8-504b-969c-533e6dee255f}" type="multi" num="I08b" formula="I08b" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
       <conductor element1="{582f01b4-23d2-5e4c-a017-a01e52cd9b77}" terminal1="{67c22d4b-c638-5d1c-9016-719fd28455e7}" element2="{9435e005-d71c-56ca-bed3-54bddfc97014}" terminal2="{81161a35-9c1e-53ea-8906-98d4f890f944}" type="multi" num="I10a" formula="I10a" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
       <conductor element1="{9435e005-d71c-56ca-bed3-54bddfc97014}" terminal1="{5b2ce743-29cd-5a96-a8b6-4d15dce40680}" element2="{1616a76d-aef9-5c70-a642-b61b11011574}" terminal2="{7c4d94e5-edc9-56cf-8f38-a7801d1f50c5}" type="multi" num="I10b" formula="I10b" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-      <conductor element1="{f2c05fec-347f-5f19-a1b4-24b6f6acb587}" terminal1="{67c22d4b-c638-5d1c-9016-719fd28455e7}" element2="{9f695053-ebd9-5666-ae13-9849acb256e1}" terminal2="{81161a35-9c1e-53ea-8906-98d4f890f944}" type="multi" num="I11a" formula="I11a" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-      <conductor element1="{9f695053-ebd9-5666-ae13-9849acb256e1}" terminal1="{5b2ce743-29cd-5a96-a8b6-4d15dce40680}" element2="{35af3b99-d87e-5251-95c7-a1f4d02b03c5}" terminal2="{e4052386-0a7d-5d94-9c30-0041677fc0ae}" type="multi" num="I11b" formula="I11b" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-      <conductor element1="{71b97ae6-9140-58ac-8efa-c2b361ad17a3}" terminal1="{0641786a-4e7d-5e35-aeb2-7809131a3557}" element2="{69896788-4b8d-5ac5-96c6-e2b419f6708d}" terminal2="{ab364d0d-91c2-56ba-a7c1-af04b971de35}" type="multi" num="C11" formula="C11" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+      <conductor element1="{9f695053-ebd9-5666-ae13-9849acb256e1}" terminal1="{67c22d4b-c638-5d1c-9016-719fd28455e7}" element2="{71b97ae6-9140-58ac-8efa-c2b361ad17a3}" terminal2="{81161a35-9c1e-53ea-8906-98d4f890f944}" type="multi" num="I11a" formula="I11a" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+      <conductor element1="{71b97ae6-9140-58ac-8efa-c2b361ad17a3}" terminal1="{5b2ce743-29cd-5a96-a8b6-4d15dce40680}" element2="{88981079-0196-5e6c-ba2b-9f19afaa41d8}" terminal2="{e4052386-0a7d-5d94-9c30-0041677fc0ae}" type="multi" num="I11b" formula="I11b" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+      <conductor element1="{2527a482-9c8c-5f44-8f85-9e2560d276ee}" terminal1="{0641786a-4e7d-5e35-aeb2-7809131a3557}" element2="{63f3a1a0-90ae-5ffd-b8cc-643831221278}" terminal2="{ab364d0d-91c2-56ba-a7c1-af04b971de35}" type="multi" num="C11" formula="C11" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
     </conductors>
     <inputs>
       <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E06B Cycle controls and measurement inputs&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;B   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;C   /   NOT FOR WIRING&lt;/p&gt;" />
       <input x="510" y="86" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Z home (optional) NC&lt;/p&gt;" />
-      <input x="510" y="166" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;SB1   13-14   Cycle Start NO&lt;/p&gt;" />
-      <input x="510" y="246" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;SB2   13-14   Cycle Pause NO&lt;/p&gt;" />
-      <input x="320" y="331" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Pair return&lt;/p&gt;" />
-      <input x="350" y="425" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;I12    HOLD    /    Isolated sensing adapter&lt;/p&gt;" />
-      <input x="350" y="505" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;I13    HOLD    /    Isolated sensing adapter&lt;/p&gt;" />
-      <input x="350" y="585" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;C13    HOLD    /    Verify both sensor types&lt;/p&gt;" />
-      <input x="52" y="760" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;SB1 Schneider XB5AA31 and SB2 XB5AA41 candidates. Check actual NO markings and minimum load. Z home shares C09 on E03.&lt;/p&gt;" />
-      <input x="52" y="786" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Start requires a fresh edge. Pause requests hold only. Neither is an E-stop. Verify held-button, GUI loss and restart behavior.&lt;/p&gt;" />
-      <input x="52" y="812" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Select one probe source at a time. Verify initial state, broken cable response, polarity, filtering and stopping distance.&lt;/p&gt;" />
-      <input x="52" y="838" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Tool coolant O05 appears with pump interfaces on E05B.&lt;/p&gt;" />
+      <input x="510" y="156" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;SB1   C-NO   Cycle Start NO&lt;/p&gt;" />
+      <input x="350" y="245" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;SB1L    HOLD    /    Ring current and indication TBD&lt;/p&gt;" />
+      <input x="510" y="296" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;SB2   C-NO   Cycle Pause NO&lt;/p&gt;" />
+      <input x="350" y="385" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;SB2L    HOLD    /    Ring current and indication TBD&lt;/p&gt;" />
+      <input x="320" y="441" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Pair return&lt;/p&gt;" />
+      <input x="350" y="525" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;I12    HOLD    /    Isolated sensing adapter&lt;/p&gt;" />
+      <input x="350" y="595" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;I13    HOLD    /    Isolated sensing adapter&lt;/p&gt;" />
+      <input x="350" y="665" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;C13    HOLD    /    Verify both sensor types&lt;/p&gt;" />
+      <input x="52" y="760" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Gebildet 19 mm momentary pair. SB1 green START, SB2 red PAUSE. Verify sockets before use.&lt;/p&gt;" />
+      <input x="52" y="786" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Listing only   green common, yellow NO, white NC unused. Both 12-24 V LED rings remain isolated.&lt;/p&gt;" />
     </inputs>
   </diagram>
-  <diagram version="0.100.0" order="9" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06C Smart Serial  /  panel cable C1" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="B" date="null">
+  <diagram version="0.100.0" order="9" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06C Smart Serial  /  panel cable C1" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="C" date="null">
     <elements>
       <element type="embed://import/out_A1_TB4_17_TX0_neg.elmt" uuid="{586572e2-7547-5e47-afa2-edb1ad43f86d}" orientation="0" x="60" y="120" z="10">
         <terminals>
@@ -1339,7 +1350,7 @@
     </conductors>
     <inputs>
       <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E06C Smart Serial  /  panel cable C1&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;B   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;C   /   NOT FOR WIRING&lt;/p&gt;" />
       <input x="320" y="91" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Pair 1   /   Controller to panel&lt;/p&gt;" />
       <input x="320" y="171" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Pair 1   /   Controller to panel&lt;/p&gt;" />
       <input x="320" y="251" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Pair 2   /   Panel to controller&lt;/p&gt;" />
@@ -1353,7 +1364,7 @@
       <input x="52" y="812" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Verify channel 0 enumeration, analog mode 1, no keypad or LCD, and concurrent PWM. Inhibit jog on link loss and rebase counts.&lt;/p&gt;" />
     </inputs>
   </diagram>
-  <diagram version="0.100.0" order="10" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06D Three independent MPG handwheels" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="B" date="null">
+  <diagram version="0.100.0" order="10" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06D Three independent MPG handwheels" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="C" date="null">
     <elements>
       <element type="embed://import/wheel_AB.elmt" uuid="{8711d798-86af-52f8-9cbe-c3690c62670c}" orientation="0" x="60" y="120" z="10">
         <terminals>
@@ -1468,7 +1479,7 @@
     </conductors>
     <inputs>
       <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E06D Three independent MPG handwheels&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;B   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;C   /   NOT FOR WIRING&lt;/p&gt;" />
       <input x="57" y="206" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#183750&quot;&gt;HW1   /   X wheel   &lt;/p&gt;" />
       <input x="320" y="91" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;X wheel   /   A&lt;/p&gt;" />
       <input x="320" y="141" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;X wheel   /   B&lt;/p&gt;" />
@@ -1484,128 +1495,157 @@
       <input x="320" y="541" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Z wheel   /   B&lt;/p&gt;" />
       <input x="350" y="605" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;P02.3    HOLD    /    Z wheel   /   V+&lt;/p&gt;" />
       <input x="320" y="641" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Z wheel   /   0 V&lt;/p&gt;" />
-      <input x="52" y="760" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Candidate single-ended A/B handwheels. Verify actual output voltage, type, supply, current and pinout. No wire colors assumed.&lt;/p&gt;" />
-      <input x="52" y="786" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;0W returns to 0L on E02. Verify reference to A3 P2.22 via C1. Avoid unintended return paths. Reserve P2.20/21.&lt;/p&gt;" />
-      <input x="52" y="812" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Confirm sign, counts per detent, maximum count rate and 8-bit wrap handling. No queued motion after mode or connection changes.&lt;/p&gt;" />
+      <input x="52" y="760" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;HW1 / HW2 / HW3   60 mm, 5 V, 100 PPR candidates. Verify A/B levels, current and detents.&lt;/p&gt;" />
+      <input x="52" y="786" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Leave complementary outputs isolated. X5 is separate from the 7I73 header supply.&lt;/p&gt;" />
     </inputs>
   </diagram>
-  <diagram version="0.100.0" order="11" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06E Rapid and jog selectors  /  one of four" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="B" date="null">
+  <diagram version="0.100.0" order="11" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06E Rapid and jog selectors  /  six positions" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="C" date="null">
     <elements>
-      <element type="embed://import/selector_1P4T.elmt" uuid="{355eb135-5028-5a62-a7f1-5e6a0628d3f9}" orientation="0" x="60" y="120" z="10">
+      <element type="embed://import/selector_1P6T.elmt" uuid="{355eb135-5028-5a62-a7f1-5e6a0628d3f9}" orientation="0" x="60" y="120" z="10">
         <terminals>
           <terminal x="230" y="0" orientation="1" id="0" />
-          <terminal x="230" y="60" orientation="1" id="1" />
-          <terminal x="230" y="120" orientation="1" id="2" />
-          <terminal x="230" y="180" orientation="1" id="3" />
-          <terminal x="230" y="240" orientation="1" id="4" />
+          <terminal x="230" y="40" orientation="1" id="1" />
+          <terminal x="230" y="80" orientation="1" id="2" />
+          <terminal x="230" y="120" orientation="1" id="3" />
+          <terminal x="230" y="160" orientation="1" id="4" />
+          <terminal x="230" y="200" orientation="1" id="5" />
+          <terminal x="230" y="240" orientation="1" id="6" />
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/in_A3_P1_1_GND.elmt" uuid="{b1b7c75e-fa48-5ea2-9a28-b01cb6e996e7}" orientation="0" x="1180" y="120" z="10">
-        <terminals>
-          <terminal x="-230" y="0" orientation="3" id="5" />
-        </terminals>
-        <inputs />
-      </element>
-      <element type="embed://import/in_A3_P1_11_IN16.elmt" uuid="{d6254caa-7a57-506b-85fa-7f55f92ca927}" orientation="0" x="1180" y="180" z="10">
-        <terminals>
-          <terminal x="-230" y="0" orientation="3" id="6" />
-        </terminals>
-        <inputs />
-      </element>
-      <element type="embed://import/in_A3_P1_12_IN17.elmt" uuid="{fcd36e1d-680b-5a2f-96bc-d6f7a794b068}" orientation="0" x="1180" y="240" z="10">
+      <element type="embed://import/in_A3_P1_1_GND.elmt" uuid="{fcd36e1d-680b-5a2f-96bc-d6f7a794b068}" orientation="0" x="1180" y="120" z="10">
         <terminals>
           <terminal x="-230" y="0" orientation="3" id="7" />
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/in_A3_P1_13_IN18.elmt" uuid="{58f28da1-4667-50d4-a8ff-ce518a7fa277}" orientation="0" x="1180" y="300" z="10">
+      <element type="embed://import/in_A3_P1_11_IN16.elmt" uuid="{58f28da1-4667-50d4-a8ff-ce518a7fa277}" orientation="0" x="1180" y="160" z="10">
         <terminals>
           <terminal x="-230" y="0" orientation="3" id="8" />
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/in_A3_P1_14_IN19.elmt" uuid="{798b11c5-3b0f-5c25-b413-42122ef1017d}" orientation="0" x="1180" y="360" z="10">
+      <element type="embed://import/in_A3_P1_12_IN17.elmt" uuid="{798b11c5-3b0f-5c25-b413-42122ef1017d}" orientation="0" x="1180" y="200" z="10">
         <terminals>
           <terminal x="-230" y="0" orientation="3" id="9" />
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/selector_1P4T.elmt" uuid="{3d8b2d78-d37c-51f3-b158-26c4cc9e9f0b}" orientation="0" x="60" y="420" z="10">
+      <element type="embed://import/in_A3_P1_13_IN18.elmt" uuid="{3d8b2d78-d37c-51f3-b158-26c4cc9e9f0b}" orientation="0" x="1180" y="240" z="10">
         <terminals>
-          <terminal x="230" y="0" orientation="1" id="10" />
-          <terminal x="230" y="60" orientation="1" id="11" />
-          <terminal x="230" y="120" orientation="1" id="12" />
-          <terminal x="230" y="180" orientation="1" id="13" />
-          <terminal x="230" y="240" orientation="1" id="14" />
+          <terminal x="-230" y="0" orientation="3" id="10" />
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/in_A3_P1_2_GND.elmt" uuid="{73e22a4d-5e65-5b0b-b913-f3f797ceafc0}" orientation="0" x="1180" y="420" z="10">
+      <element type="embed://import/in_A3_P1_14_IN19.elmt" uuid="{b2903b7f-08cd-5a3a-a46b-fb1085e8552c}" orientation="0" x="1180" y="280" z="10">
         <terminals>
-          <terminal x="-230" y="0" orientation="3" id="15" />
+          <terminal x="-230" y="0" orientation="3" id="11" />
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/in_A3_P1_15_IN20.elmt" uuid="{8f8467cd-fe49-5536-81c6-f0769d63d0e0}" orientation="0" x="1180" y="480" z="10">
+      <element type="embed://import/in_A3_P2_7_IN4.elmt" uuid="{689407ef-bf98-58ed-ad81-c3640b813706}" orientation="0" x="1180" y="320" z="10">
         <terminals>
-          <terminal x="-230" y="0" orientation="3" id="16" />
+          <terminal x="-230" y="0" orientation="3" id="12" />
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/in_A3_P1_16_IN21.elmt" uuid="{47925bae-a00f-55f7-b542-922bc6fbbdd9}" orientation="0" x="1180" y="540" z="10">
+      <element type="embed://import/in_A3_P2_8_IN5.elmt" uuid="{bdd6c399-c46b-553b-83cd-bef5b22b43aa}" orientation="0" x="1180" y="360" z="10">
         <terminals>
-          <terminal x="-230" y="0" orientation="3" id="17" />
+          <terminal x="-230" y="0" orientation="3" id="13" />
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/in_A3_P1_17_IN22.elmt" uuid="{1abb29b3-8c9b-5c1f-b2f7-c480faa466cb}" orientation="0" x="1180" y="600" z="10">
+      <element type="embed://import/selector_1P6T.elmt" uuid="{4f69a7dc-89d6-55fa-b3d5-b9a81a6d011d}" orientation="0" x="60" y="400" z="10">
         <terminals>
-          <terminal x="-230" y="0" orientation="3" id="18" />
+          <terminal x="230" y="0" orientation="1" id="14" />
+          <terminal x="230" y="40" orientation="1" id="15" />
+          <terminal x="230" y="80" orientation="1" id="16" />
+          <terminal x="230" y="120" orientation="1" id="17" />
+          <terminal x="230" y="160" orientation="1" id="18" />
+          <terminal x="230" y="200" orientation="1" id="19" />
+          <terminal x="230" y="240" orientation="1" id="20" />
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/in_A3_P1_18_IN23.elmt" uuid="{83dc7e2f-3ab7-541c-98f7-68199c9eeb23}" orientation="0" x="1180" y="660" z="10">
+      <element type="embed://import/in_A3_P1_2_GND.elmt" uuid="{8760187e-34d4-50cd-82c8-67ac6cbdc85a}" orientation="0" x="1180" y="400" z="10">
         <terminals>
-          <terminal x="-230" y="0" orientation="3" id="19" />
+          <terminal x="-230" y="0" orientation="3" id="21" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/in_A3_P1_15_IN20.elmt" uuid="{9de68a6f-a0eb-5ad4-8b6a-abe94911fa40}" orientation="0" x="1180" y="440" z="10">
+        <terminals>
+          <terminal x="-230" y="0" orientation="3" id="22" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/in_A3_P1_16_IN21.elmt" uuid="{db2947ce-e01e-531f-88b9-649413580042}" orientation="0" x="1180" y="480" z="10">
+        <terminals>
+          <terminal x="-230" y="0" orientation="3" id="23" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/in_A3_P1_17_IN22.elmt" uuid="{0497bfb5-9bc8-5f88-8a4a-44e660373a83}" orientation="0" x="1180" y="520" z="10">
+        <terminals>
+          <terminal x="-230" y="0" orientation="3" id="24" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/in_A3_P1_18_IN23.elmt" uuid="{51be77af-50a3-5271-a92c-3c1581332ac1}" orientation="0" x="1180" y="560" z="10">
+        <terminals>
+          <terminal x="-230" y="0" orientation="3" id="25" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/in_A3_P2_9_IN6.elmt" uuid="{59679fef-bc83-5159-985b-155fb75b04f4}" orientation="0" x="1180" y="600" z="10">
+        <terminals>
+          <terminal x="-230" y="0" orientation="3" id="26" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/in_A3_P2_10_IN7.elmt" uuid="{7d50944f-d9eb-597e-872c-c7a7cf0686fd}" orientation="0" x="1180" y="640" z="10">
+        <terminals>
+          <terminal x="-230" y="0" orientation="3" id="27" />
         </terminals>
         <inputs />
       </element>
     </elements>
     <conductors>
-      <conductor element1="{355eb135-5028-5a62-a7f1-5e6a0628d3f9}" terminal1="{7028a935-20ca-5b23-a556-ec03bd535940}" element2="{b1b7c75e-fa48-5ea2-9a28-b01cb6e996e7}" terminal2="{440ee179-4db4-5ad9-a783-f54e867481bc}" type="multi" num="P05.0" formula="P05.0" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-      <conductor element1="{355eb135-5028-5a62-a7f1-5e6a0628d3f9}" terminal1="{f5882878-d1a1-5477-a869-0a698962a504}" element2="{d6254caa-7a57-506b-85fa-7f55f92ca927}" terminal2="{a109a248-d467-5558-b9cf-7a70d5f70fa2}" type="multi" num="P05.1" formula="P05.1" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-      <conductor element1="{355eb135-5028-5a62-a7f1-5e6a0628d3f9}" terminal1="{3457f36d-291f-5bfc-8c6b-30cccfb0e1ff}" element2="{fcd36e1d-680b-5a2f-96bc-d6f7a794b068}" terminal2="{5ff23122-4346-50e2-a9f2-1b4f1caf886d}" type="multi" num="P05.2" formula="P05.2" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-      <conductor element1="{355eb135-5028-5a62-a7f1-5e6a0628d3f9}" terminal1="{91a604e0-0470-5599-a9a6-eeb74038328b}" element2="{58f28da1-4667-50d4-a8ff-ce518a7fa277}" terminal2="{d970ffd7-6cc4-5fa5-8650-0d9feed013bb}" type="multi" num="P05.3" formula="P05.3" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-      <conductor element1="{355eb135-5028-5a62-a7f1-5e6a0628d3f9}" terminal1="{6059474b-e49b-53b3-8013-dab838ba6c38}" element2="{798b11c5-3b0f-5c25-b413-42122ef1017d}" terminal2="{0589201c-0693-5a28-8f07-e4913af5365f}" type="multi" num="P05.4" formula="P05.4" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-      <conductor element1="{3d8b2d78-d37c-51f3-b158-26c4cc9e9f0b}" terminal1="{7028a935-20ca-5b23-a556-ec03bd535940}" element2="{73e22a4d-5e65-5b0b-b913-f3f797ceafc0}" terminal2="{a4b5ea75-af03-5442-9e64-edfbbd4c8723}" type="multi" num="P06.0" formula="P06.0" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-      <conductor element1="{3d8b2d78-d37c-51f3-b158-26c4cc9e9f0b}" terminal1="{f5882878-d1a1-5477-a869-0a698962a504}" element2="{8f8467cd-fe49-5536-81c6-f0769d63d0e0}" terminal2="{d88241e4-4619-526c-8124-1b8d3ce35ddc}" type="multi" num="P06.1" formula="P06.1" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-      <conductor element1="{3d8b2d78-d37c-51f3-b158-26c4cc9e9f0b}" terminal1="{3457f36d-291f-5bfc-8c6b-30cccfb0e1ff}" element2="{47925bae-a00f-55f7-b542-922bc6fbbdd9}" terminal2="{50d82ab0-e7b4-57ef-bebf-059f019998c7}" type="multi" num="P06.2" formula="P06.2" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-      <conductor element1="{3d8b2d78-d37c-51f3-b158-26c4cc9e9f0b}" terminal1="{91a604e0-0470-5599-a9a6-eeb74038328b}" element2="{1abb29b3-8c9b-5c1f-b2f7-c480faa466cb}" terminal2="{0ccee672-27fe-58a3-9233-633295b79366}" type="multi" num="P06.3" formula="P06.3" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-      <conductor element1="{3d8b2d78-d37c-51f3-b158-26c4cc9e9f0b}" terminal1="{6059474b-e49b-53b3-8013-dab838ba6c38}" element2="{83dc7e2f-3ab7-541c-98f7-68199c9eeb23}" terminal2="{9ad4980b-f3fd-5829-85b1-6920f77743df}" type="multi" num="P06.4" formula="P06.4" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+      <conductor element1="{355eb135-5028-5a62-a7f1-5e6a0628d3f9}" terminal1="{c54a0ed2-e106-5c66-94d7-d00d708341da}" element2="{fcd36e1d-680b-5a2f-96bc-d6f7a794b068}" terminal2="{440ee179-4db4-5ad9-a783-f54e867481bc}" type="multi" num="P05.0" formula="P05.0" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+      <conductor element1="{355eb135-5028-5a62-a7f1-5e6a0628d3f9}" terminal1="{6220fa86-6a82-5f95-9667-8eaa49d7e45b}" element2="{58f28da1-4667-50d4-a8ff-ce518a7fa277}" terminal2="{a109a248-d467-5558-b9cf-7a70d5f70fa2}" type="multi" num="P05.1" formula="P05.1" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+      <conductor element1="{355eb135-5028-5a62-a7f1-5e6a0628d3f9}" terminal1="{936f7ddf-e37b-587c-b4fe-e4a280a34bdb}" element2="{798b11c5-3b0f-5c25-b413-42122ef1017d}" terminal2="{5ff23122-4346-50e2-a9f2-1b4f1caf886d}" type="multi" num="P05.2" formula="P05.2" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+      <conductor element1="{355eb135-5028-5a62-a7f1-5e6a0628d3f9}" terminal1="{c77626dc-d825-5fa5-8874-5cbb726b0f33}" element2="{3d8b2d78-d37c-51f3-b158-26c4cc9e9f0b}" terminal2="{d970ffd7-6cc4-5fa5-8650-0d9feed013bb}" type="multi" num="P05.3" formula="P05.3" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+      <conductor element1="{355eb135-5028-5a62-a7f1-5e6a0628d3f9}" terminal1="{134e5411-b5ad-5a52-96b7-5e24744c9680}" element2="{b2903b7f-08cd-5a3a-a46b-fb1085e8552c}" terminal2="{0589201c-0693-5a28-8f07-e4913af5365f}" type="multi" num="P05.4" formula="P05.4" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+      <conductor element1="{4f69a7dc-89d6-55fa-b3d5-b9a81a6d011d}" terminal1="{c54a0ed2-e106-5c66-94d7-d00d708341da}" element2="{8760187e-34d4-50cd-82c8-67ac6cbdc85a}" terminal2="{a4b5ea75-af03-5442-9e64-edfbbd4c8723}" type="multi" num="P06.0" formula="P06.0" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+      <conductor element1="{4f69a7dc-89d6-55fa-b3d5-b9a81a6d011d}" terminal1="{6220fa86-6a82-5f95-9667-8eaa49d7e45b}" element2="{9de68a6f-a0eb-5ad4-8b6a-abe94911fa40}" terminal2="{d88241e4-4619-526c-8124-1b8d3ce35ddc}" type="multi" num="P06.1" formula="P06.1" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+      <conductor element1="{4f69a7dc-89d6-55fa-b3d5-b9a81a6d011d}" terminal1="{936f7ddf-e37b-587c-b4fe-e4a280a34bdb}" element2="{db2947ce-e01e-531f-88b9-649413580042}" terminal2="{50d82ab0-e7b4-57ef-bebf-059f019998c7}" type="multi" num="P06.2" formula="P06.2" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+      <conductor element1="{4f69a7dc-89d6-55fa-b3d5-b9a81a6d011d}" terminal1="{c77626dc-d825-5fa5-8874-5cbb726b0f33}" element2="{0497bfb5-9bc8-5f88-8a4a-44e660373a83}" terminal2="{0ccee672-27fe-58a3-9233-633295b79366}" type="multi" num="P06.3" formula="P06.3" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+      <conductor element1="{4f69a7dc-89d6-55fa-b3d5-b9a81a6d011d}" terminal1="{134e5411-b5ad-5a52-96b7-5e24744c9680}" element2="{51be77af-50a3-5271-a92c-3c1581332ac1}" terminal2="{9ad4980b-f3fd-5829-85b1-6920f77743df}" type="multi" num="P06.4" formula="P06.4" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
     </conductors>
     <inputs>
-      <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E06E Rapid and jog selectors  /  one of four&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;B   /   NOT FOR WIRING&lt;/p&gt;" />
-      <input x="57" y="77" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#183750&quot;&gt;SW1   /   Rapid   &lt;/p&gt;" />
+      <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E06E Rapid and jog selectors  /  six positions&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;C   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="68" y="273" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#183750&quot;&gt;SW1   /   Rapid   &lt;/p&gt;" />
       <input x="320" y="91" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Rapid   /   Common&lt;/p&gt;" />
-      <input x="320" y="151" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Rapid   /   5%&lt;/p&gt;" />
-      <input x="320" y="211" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Rapid   /   25%&lt;/p&gt;" />
-      <input x="320" y="271" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Rapid   /   50%&lt;/p&gt;" />
-      <input x="320" y="331" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Rapid   /   100%&lt;/p&gt;" />
-      <input x="57" y="377" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#183750&quot;&gt;SW2   /   Jog   &lt;/p&gt;" />
-      <input x="320" y="391" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Jog   /   Common&lt;/p&gt;" />
-      <input x="320" y="451" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Jog   /   1&lt;/p&gt;" />
-      <input x="320" y="511" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Jog   /   2&lt;/p&gt;" />
-      <input x="320" y="571" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Jog   /   3&lt;/p&gt;" />
-      <input x="320" y="631" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Jog   /   4&lt;/p&gt;" />
-      <input x="52" y="760" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;SW1 and SW2 candidate Grayhill 71BDF30-01-1-AJN. Confirm stops, break-before-make, low-level rating and throw order.&lt;/p&gt;" />
-      <input x="52" y="786" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Common grounds one input. Reject multiple or missing selections. Rapid percentages are mock values. Persistent invalid rapid is open.&lt;/p&gt;" />
-      <input x="52" y="812" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;SW2 follows Incremental or Velocity mode. Inch default. Unit changes affect display only. No confirmation or increment change.&lt;/p&gt;" />
-      <input x="52" y="838" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Suppress jog during transitions and rebase before rearming. Verify direction and detent order at XP1.&lt;/p&gt;" />
+      <input x="320" y="131" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Rapid   /   5%&lt;/p&gt;" />
+      <input x="320" y="171" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Rapid   /   25%&lt;/p&gt;" />
+      <input x="320" y="211" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Rapid   /   50%&lt;/p&gt;" />
+      <input x="320" y="251" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Rapid   /   100%&lt;/p&gt;" />
+      <input x="350" y="305" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;P05.5    HOLD    /    Reserved / external pull-up TBD&lt;/p&gt;" />
+      <input x="350" y="345" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;P05.6    HOLD    /    Reserved / external pull-up TBD&lt;/p&gt;" />
+      <input x="68" y="553" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#183750&quot;&gt;SW2   /   Jog   &lt;/p&gt;" />
+      <input x="320" y="371" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Jog   /   Common&lt;/p&gt;" />
+      <input x="320" y="411" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Jog   /   1&lt;/p&gt;" />
+      <input x="320" y="451" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Jog   /   2&lt;/p&gt;" />
+      <input x="320" y="491" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Jog   /   3&lt;/p&gt;" />
+      <input x="320" y="531" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Jog   /   4&lt;/p&gt;" />
+      <input x="350" y="585" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;P06.5    HOLD    /    Reserved / external pull-up TBD&lt;/p&gt;" />
+      <input x="350" y="625" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;P06.6    HOLD    /    Reserved / external pull-up TBD&lt;/p&gt;" />
+      <input x="52" y="760" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;uxcell 1P6T candidates. Confirm break-before-make and contact order. Positions 5 and 6 are reserved.&lt;/p&gt;" />
+      <input x="52" y="786" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;P2.7 through P2.10 require external bias. No motion assigned to reserved positions.&lt;/p&gt;" />
     </inputs>
   </diagram>
-  <diagram version="0.100.0" order="12" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06F Analog overrides  /  center detent" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="B" date="null">
+  <diagram version="0.100.0" order="12" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06F Analog overrides  /  center detent" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="C" date="null">
     <elements>
       <element type="embed://import/pot_10k.elmt" uuid="{174e7fd3-b9d5-5a43-9393-b3d306f6680b}" orientation="0" x="60" y="120" z="10">
         <terminals>
@@ -1670,7 +1710,7 @@
     </conductors>
     <inputs>
       <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E06F Analog overrides  /  center detent&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;B   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;C   /   NOT FOR WIRING&lt;/p&gt;" />
       <input x="57" y="77" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#183750&quot;&gt;RV1   /   Feed   &lt;/p&gt;" />
       <input x="320" y="91" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Feed   /   low&lt;/p&gt;" />
       <input x="320" y="171" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Feed   /   demand&lt;/p&gt;" />
@@ -2081,11 +2121,11 @@
           </description>
         </definition>
       </element>
-      <element name="in_X24_24F_pos.elmt">
+      <element name="in_X24A_B_24F_pos.elmt">
         <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="240" hotspot_y="20">
-          <uuid uuid="{37c17f2e-1333-592a-ac23-cbc35248ef5f}" />
+          <uuid uuid="{cefde199-c085-573b-a078-33f9af542e35}" />
           <names>
-            <name lang="en">in X24 24F pos</name>
+            <name lang="en">in X24A B 24F pos</name>
           </names>
           <kindInformations />
           <elementInformations />
@@ -2093,8 +2133,8 @@
           <description>
             <rect x="-220" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
             <line x1="-220" y1="0" x2="-230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
-            <text x="-210" y="5" text="X24 +24F" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
-            <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{38f659e7-759b-5185-ae67-dfd3d360fe42}" />
+            <text x="-210" y="5" text="X24A/B +24F" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{cf56fa7d-3d43-5520-8549-fdb0603ffec2}" />
           </description>
         </definition>
       </element>
@@ -2115,11 +2155,11 @@
           </description>
         </definition>
       </element>
-      <element name="in_X24_0F.elmt">
+      <element name="in_X24A_B_0F.elmt">
         <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="240" hotspot_y="20">
-          <uuid uuid="{2a74d3ba-73d2-5213-befc-4c6bf822bc8b}" />
+          <uuid uuid="{fb8cbefa-20fd-5e27-98f7-722c1c33e848}" />
           <names>
-            <name lang="en">in X24 0F</name>
+            <name lang="en">in X24A B 0F</name>
           </names>
           <kindInformations />
           <elementInformations />
@@ -2127,8 +2167,8 @@
           <description>
             <rect x="-220" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
             <line x1="-220" y1="0" x2="-230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
-            <text x="-210" y="5" text="X24 0F" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
-            <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{1eb7edd7-551c-5e9a-a2a9-4774c75a7355}" />
+            <text x="-210" y="5" text="X24A/B 0F" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{53033467-c409-5455-bad0-1acc98e6af05}" />
           </description>
         </definition>
       </element>
@@ -3204,6 +3244,23 @@
           </description>
         </definition>
       </element>
+      <element name="out_Unassigned.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="10" hotspot_y="20">
+          <uuid uuid="{b7211e8a-ab8c-5e3c-9a7e-e9f03d496be5}" />
+          <names>
+            <name lang="en">out Unassigned</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>3040 / review B / proposed terminals</informations>
+          <description>
+            <rect x="0" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="220" y1="0" x2="230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="8" y="5" text="Unassigned" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="230" y="0" orientation="e" type="Generic" name="" uuid="{f29a8929-7393-5343-ad79-299922eecf28}" />
+          </description>
+        </definition>
+      </element>
       <element name="in_A1_TB6_23_IN15.elmt">
         <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="240" hotspot_y="20">
           <uuid uuid="{621d30dd-ca24-5029-885c-2323ea21df51}" />
@@ -3255,11 +3312,11 @@
           </description>
         </definition>
       </element>
-      <element name="in_Spindle_cooling_pump.elmt">
+      <element name="in_Unassigned.elmt">
         <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="240" hotspot_y="20">
-          <uuid uuid="{ddc6b5fa-dfc7-5e56-a5d6-a2e340ebba87}" />
+          <uuid uuid="{c8def655-2e09-5be0-b2f5-6a872651bfbe}" />
           <names>
-            <name lang="en">in Spindle cooling pump</name>
+            <name lang="en">in Unassigned</name>
           </names>
           <kindInformations />
           <elementInformations />
@@ -3267,8 +3324,8 @@
           <description>
             <rect x="-220" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
             <line x1="-220" y1="0" x2="-230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
-            <text x="-210" y="5" text="Spindle cooling pump" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
-            <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{f231b866-cae6-5016-9122-e29047849bd8}" />
+            <text x="-210" y="5" text="Unassigned" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{066284fb-4b10-5327-b1d0-64fa98ed543d}" />
           </description>
         </definition>
       </element>
@@ -3289,11 +3346,11 @@
           </description>
         </definition>
       </element>
-      <element name="in_Tool_coolant_pump_E06.elmt">
+      <element name="in_Machining_pump_via_K3.elmt">
         <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="240" hotspot_y="20">
-          <uuid uuid="{4fa188ad-dbe6-5e5e-9eac-b46aa81e6f6d}" />
+          <uuid uuid="{37c6b8fe-4dfc-5866-a009-ac285f43a0c0}" />
           <names>
-            <name lang="en">in Tool coolant pump E06</name>
+            <name lang="en">in Machining pump via K3</name>
           </names>
           <kindInformations />
           <elementInformations />
@@ -3301,8 +3358,8 @@
           <description>
             <rect x="-220" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
             <line x1="-220" y1="0" x2="-230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
-            <text x="-210" y="5" text="Tool coolant pump E06" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
-            <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{8114c2f3-8e28-5b1e-a601-481f6f18ae16}" />
+            <text x="-210" y="5" text="Machining pump via K3" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{2d62ddc7-b211-5051-9b39-b82a154f9260}" />
           </description>
         </definition>
       </element>
@@ -3563,6 +3620,40 @@
           </description>
         </definition>
       </element>
+      <element name="out_SB1_LED_red_pos.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="10" hotspot_y="20">
+          <uuid uuid="{989371b0-f00f-5b65-ab93-4ebc7091f594}" />
+          <names>
+            <name lang="en">out SB1 LED red pos</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>3040 / review B / proposed terminals</informations>
+          <description>
+            <rect x="0" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="220" y1="0" x2="230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="8" y="5" text="SB1 LED+ red" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="230" y="0" orientation="e" type="Generic" name="" uuid="{b218d11f-32a4-564e-b3ef-4fc83af3781f}" />
+          </description>
+        </definition>
+      </element>
+      <element name="in_SB1_LED_black_neg.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="240" hotspot_y="20">
+          <uuid uuid="{71fa03bc-4251-59e8-9f05-91c8fbf03b09}" />
+          <names>
+            <name lang="en">in SB1 LED black neg</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>3040 / review B / proposed terminals</informations>
+          <description>
+            <rect x="-220" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="-220" y1="0" x2="-230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="-210" y="5" text="SB1 LED- black" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{f57b6083-ad3e-5e6e-8261-526b1e4fec08}" />
+          </description>
+        </definition>
+      </element>
       <element name="in_A1_TB6_17_IN11.elmt">
         <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="240" hotspot_y="20">
           <uuid uuid="{feb3924a-8fcf-5c34-98f6-4fb20549f975}" />
@@ -3577,6 +3668,40 @@
             <line x1="-220" y1="0" x2="-230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
             <text x="-210" y="5" text="A1 TB6.17 IN11" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
             <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{e4052386-0a7d-5d94-9c30-0041677fc0ae}" />
+          </description>
+        </definition>
+      </element>
+      <element name="out_SB2_LED_red_pos.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="10" hotspot_y="20">
+          <uuid uuid="{607e05e6-6e9c-534e-8cc4-1a728691cc4a}" />
+          <names>
+            <name lang="en">out SB2 LED red pos</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>3040 / review B / proposed terminals</informations>
+          <description>
+            <rect x="0" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="220" y1="0" x2="230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="8" y="5" text="SB2 LED+ red" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="230" y="0" orientation="e" type="Generic" name="" uuid="{8ddb8a54-3ae0-5699-a3be-6c6e8804c422}" />
+          </description>
+        </definition>
+      </element>
+      <element name="in_SB2_LED_black_neg.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="240" hotspot_y="20">
+          <uuid uuid="{5047f055-5e26-5f3f-9a06-abcd3d9ad937}" />
+          <names>
+            <name lang="en">in SB2 LED black neg</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>3040 / review B / proposed terminals</informations>
+          <description>
+            <rect x="-220" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="-220" y1="0" x2="-230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="-210" y="5" text="SB2 LED- black" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{fa119ea3-d593-5232-b59b-2c8cd5f0b530}" />
           </description>
         </definition>
       </element>
@@ -4118,11 +4243,11 @@
           </description>
         </definition>
       </element>
-      <element name="selector_1P4T.elmt">
+      <element name="selector_1P6T.elmt">
         <definition version="0.100.0" type="element" link_type="simple" width="250" height="300" hotspot_x="10" hotspot_y="30">
-          <uuid uuid="{56b50c99-a0e4-58c0-bf0c-ef01745a8ffa}" />
+          <uuid uuid="{14e2a6aa-9a9d-5b71-bf35-8548b806c1f6}" />
           <names>
-            <name lang="en">selector 1P4T</name>
+            <name lang="en">selector 1P6T</name>
           </names>
           <kindInformations />
           <elementInformations />
@@ -4131,26 +4256,34 @@
             <rect x="0" y="-16" width="220" height="272" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
             <line x1="180" y1="0" x2="230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
             <text x="135" y="4" text="C" font="Arial,8,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
-            <line x1="180" y1="60" x2="230" y2="60" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
-            <text x="135" y="64" text="1" font="Arial,8,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <line x1="180" y1="40" x2="230" y2="40" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="135" y="44" text="1" font="Arial,8,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <line x1="180" y1="80" x2="230" y2="80" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="135" y="84" text="2" font="Arial,8,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
             <line x1="180" y1="120" x2="230" y2="120" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
-            <text x="135" y="124" text="2" font="Arial,8,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
-            <line x1="180" y1="180" x2="230" y2="180" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
-            <text x="135" y="184" text="3" font="Arial,8,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <text x="135" y="124" text="3" font="Arial,8,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <line x1="180" y1="160" x2="230" y2="160" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="135" y="164" text="4" font="Arial,8,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <line x1="180" y1="200" x2="230" y2="200" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="135" y="204" text="5" font="Arial,8,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
             <line x1="180" y1="240" x2="230" y2="240" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
-            <text x="135" y="244" text="4" font="Arial,8,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <text x="135" y="244" text="6" font="Arial,8,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
             <line x1="28" y1="0" x2="125" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
-            <line x1="28" y1="0" x2="28" y2="120" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
-            <line x1="28" y1="120" x2="80" y2="60" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
-            <line x1="80" y1="60" x2="125" y2="60" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <line x1="28" y1="0" x2="28" y2="80" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <line x1="28" y1="80" x2="80" y2="40" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <line x1="80" y1="40" x2="125" y2="40" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <line x1="80" y1="80" x2="125" y2="80" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
             <line x1="80" y1="120" x2="125" y2="120" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
-            <line x1="80" y1="180" x2="125" y2="180" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <line x1="80" y1="160" x2="125" y2="160" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <line x1="80" y1="200" x2="125" y2="200" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
             <line x1="80" y1="240" x2="125" y2="240" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
-            <terminal x="230" y="0" orientation="e" type="Generic" name="" uuid="{7028a935-20ca-5b23-a556-ec03bd535940}" />
-            <terminal x="230" y="60" orientation="e" type="Generic" name="" uuid="{f5882878-d1a1-5477-a869-0a698962a504}" />
-            <terminal x="230" y="120" orientation="e" type="Generic" name="" uuid="{3457f36d-291f-5bfc-8c6b-30cccfb0e1ff}" />
-            <terminal x="230" y="180" orientation="e" type="Generic" name="" uuid="{91a604e0-0470-5599-a9a6-eeb74038328b}" />
-            <terminal x="230" y="240" orientation="e" type="Generic" name="" uuid="{6059474b-e49b-53b3-8013-dab838ba6c38}" />
+            <terminal x="230" y="0" orientation="e" type="Generic" name="" uuid="{c54a0ed2-e106-5c66-94d7-d00d708341da}" />
+            <terminal x="230" y="40" orientation="e" type="Generic" name="" uuid="{6220fa86-6a82-5f95-9667-8eaa49d7e45b}" />
+            <terminal x="230" y="80" orientation="e" type="Generic" name="" uuid="{936f7ddf-e37b-587c-b4fe-e4a280a34bdb}" />
+            <terminal x="230" y="120" orientation="e" type="Generic" name="" uuid="{c77626dc-d825-5fa5-8874-5cbb726b0f33}" />
+            <terminal x="230" y="160" orientation="e" type="Generic" name="" uuid="{134e5411-b5ad-5a52-96b7-5e24744c9680}" />
+            <terminal x="230" y="200" orientation="e" type="Generic" name="" uuid="{a56d53b2-3747-525f-b591-3d1e3e0e6484}" />
+            <terminal x="230" y="240" orientation="e" type="Generic" name="" uuid="{4b931707-7a41-5e4d-8244-c7cfc137129c}" />
           </description>
         </definition>
       </element>
@@ -4239,6 +4372,40 @@
           </description>
         </definition>
       </element>
+      <element name="in_A3_P2_7_IN4.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="240" hotspot_y="20">
+          <uuid uuid="{aade170d-38e5-5700-ac12-8a6b09357127}" />
+          <names>
+            <name lang="en">in A3 P2 7 IN4</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>3040 / review B / proposed terminals</informations>
+          <description>
+            <rect x="-220" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="-220" y1="0" x2="-230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="-210" y="5" text="A3 P2.7 IN4" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{8451a9a1-266b-5297-bd4d-e4600c55ee24}" />
+          </description>
+        </definition>
+      </element>
+      <element name="in_A3_P2_8_IN5.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="240" hotspot_y="20">
+          <uuid uuid="{6595ef27-a07c-5da7-85de-f00a7834b54d}" />
+          <names>
+            <name lang="en">in A3 P2 8 IN5</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>3040 / review B / proposed terminals</informations>
+          <description>
+            <rect x="-220" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="-220" y1="0" x2="-230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="-210" y="5" text="A3 P2.8 IN5" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{17fafea4-c415-5bb3-89c5-de77f6cfa448}" />
+          </description>
+        </definition>
+      </element>
       <element name="in_A3_P1_2_GND.elmt">
         <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="240" hotspot_y="20">
           <uuid uuid="{c591ca7a-018b-51ec-8a67-85f6bd87adfd}" />
@@ -4321,6 +4488,40 @@
             <line x1="-220" y1="0" x2="-230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
             <text x="-210" y="5" text="A3 P1.18 IN23" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
             <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{9ad4980b-f3fd-5829-85b1-6920f77743df}" />
+          </description>
+        </definition>
+      </element>
+      <element name="in_A3_P2_9_IN6.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="240" hotspot_y="20">
+          <uuid uuid="{009d7286-c7b1-500a-ba73-b9ece6479e50}" />
+          <names>
+            <name lang="en">in A3 P2 9 IN6</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>3040 / review B / proposed terminals</informations>
+          <description>
+            <rect x="-220" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="-220" y1="0" x2="-230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="-210" y="5" text="A3 P2.9 IN6" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{791ce8a0-fb60-51f8-bbe2-4bb559f0e37b}" />
+          </description>
+        </definition>
+      </element>
+      <element name="in_A3_P2_10_IN7.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="240" hotspot_y="20">
+          <uuid uuid="{4b0d0d92-571e-51c0-8dc5-af429e198390}" />
+          <names>
+            <name lang="en">in A3 P2 10 IN7</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>3040 / review B / proposed terminals</informations>
+          <description>
+            <rect x="-220" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="-220" y1="0" x2="-230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="-210" y="5" text="A3 P2.10 IN7" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{a9ec9c8a-2ff3-51b9-8919-24903c6491bf}" />
           </description>
         </definition>
       </element>

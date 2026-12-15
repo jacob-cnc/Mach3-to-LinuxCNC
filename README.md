@@ -1,6 +1,6 @@
 # ChinaCNCzone 3040 mill conversion to LinuxCNC
 
-[QElectroTech review B](docs/hardware/schematics/qet/README.md) covers the operator panel and cabinet. Issue A remains archived for comparison.
+[Open 3040.qet · QElectroTech review C](docs/hardware/schematics/qet/3040.qet) covers the operator panel and cabinet. [Project notes](docs/hardware/schematics/qet/README.md). Issue A PDF and Draw.io are historical.
 
 [Electrical drawing set A](docs/hardware/schematics/README.md) · [Review PDF](docs/hardware/schematics/mill.pdf) · [Connection schedule](docs/hardware/schematics/connections.md). Proposed circuits only.
 

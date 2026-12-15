@@ -50,3 +50,24 @@ for page in pages:
             expected[code, path + suffix] += 1
 assert actual == expected, (actual - expected, expected - actual)
 print(len(pages), "folios,", len(definitions), "symbols,", sum(actual.values()), "conductors,", sum(r["State"]=="HOLD" for r in schedule), "holds")
+
+# Match both E07 formats and keep open interfaces from acquiring conductors.
+markdown = (root.parent / "connections.md").read_text(encoding="utf8")
+table = []
+for line in markdown.splitlines():
+    if line.startswith("## E"):
+        sheet = line.split()[1]
+    elif line.startswith("| ") and not line.startswith("| Path "):
+        table.append([sheet] + [v.strip() for v in line.strip("|").split("|")])
+assert table == [list(row.values()) for row in schedule], "E07 Markdown and CSV differ"
+by_id = {r["Path"]: r for r in schedule}
+assert len(by_id) == len(schedule)
+for key in ("I15", "O04", "O05", "AC6", "AC7", "SB1L", "SB2L",
+            "P05.5", "P05.6", "P06.5", "P06.6"):
+    assert by_id[key]["State"] == "HOLD", key
+for key in ("I15", "O04"):
+    assert "Spare" in by_id[key]["Function or contact"]
+assert "manual" in by_id["AC6"]["Function or contact"]
+assert "M8 on / M9 off" in by_id["O05"]["Function or contact"]
+assert all("K3" in by_id[key]["Function or contact"] for key in ("AC7", "O05"))
+assert len(project.findall(".//elements/element[@type='embed://import/selector_1P6T.elmt']")) == 2
