@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.2 tool confirmation press transfer
+
+- **Changes** - [Review 3df286f](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/3df286ff9c49a8d6d051a89676117259cbf8fa5a) prevents a mouse or keyboard press on one tool prompt from confirming a replacement prompt. Missing expected tool numbers now fail the common confirmation check.
+- **Verified** - Reproduced T1 press approving T2 on 51a0c08. Tree 6b4dbc15 passed 46 focused offline tests and matched all 441 files. Full suite on 0f963384 does not include this patch.
+- **Open questions** - An identical request repeated entirely between polls is unobservable. Native handshake testing remains open.
+- **Next step** - Include changed and withdrawn prompts in disposable SIM recovery testing. Continue independent offline review while awaiting native acknowledgment traces.
+
 ### 2026-12-15 - P8.5 Tools recovery and compensation evidence
 
 - **Changes** - [Review 3d234e3](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/3d234e3da08012b7509786ce4ecd43d2864abef7) on 51a0c08 preserves drafts and outstanding readback through missing data. A missing or duplicate row and nonfinite lengths no longer report a match.
