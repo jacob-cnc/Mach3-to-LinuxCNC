@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P10 restore permissions
+
+- **Changes** - Inventory requires the five GUI shell entry points and checks Git executable mode and Bash headers. Paired POSIX restore verification now checks the full permission mask.
+- **Verified** - Reproduced the d2ffd95 and f40797b inventory digest, checked 896 restored files and parsed five scripts with Git Bash. Main passed 88 tests with one POSIX skip.
+- **Open questions** - Native filesystem checks remain open. Windows mask tests used synthetic mode values.
+- **Next step** - Include the script preflight in the isolated Linux recovery rehearsal.
+
 ### 2026-12-15 - P9 endurance evidence review
 
 - **Changes** - Added a private CSV review tool and documented interval counts, duty, gaps and incident references.

@@ -8,12 +8,8 @@ from pathlib import Path, PureWindowsPath
 import shutil
 from zipfile import BadZipFile, ZipFile
 
-from check_restore import verify
+from check_restore import permissions, verify
 from release_inventory import verify_zip
-
-
-def permissions(mode):
-    return {"100644": 0o644, "100755": 0o755}[mode]
 
 
 def restore(inventory, digest, main_zip, gui_zip, destination):

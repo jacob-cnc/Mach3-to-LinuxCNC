@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from check_restore import verify
+from check_restore import check_mode, verify
 
 
 class Restore(unittest.TestCase):
@@ -15,6 +15,8 @@ class Restore(unittest.TestCase):
         self.path = self.root / "sub" / "model"
         self.path.parent.mkdir()
         self.path.write_bytes(b"abc")
+        if os.name == "posix":
+            self.path.chmod(0o644)
         self.expected = {"sub/model": dict(size=3, mode="100644",
                                            sha256=hashlib.sha256(b"abc").hexdigest())}
 
@@ -39,5 +41,14 @@ class Restore(unittest.TestCase):
     @unittest.skipUnless(os.name == "posix", "POSIX executable mode")
     def test_wrong_executable(self):
         self.path.chmod(0o755)
-        with self.assertRaisesRegex(ValueError, "Executable"):
+        with self.assertRaisesRegex(ValueError, "POSIX mode"):
             verify(self.root, self.expected)
+
+    def test_permission_masks(self):
+        check_mode("launch", 0o100755, "100755")
+        check_mode("data", 0o100644, "100644")
+        for actual in (0o655, 0o754, 0o775, 0o4755, 0o2755, 0o1755):
+            with self.assertRaisesRegex(ValueError, "POSIX mode"):
+                check_mode("launch", actual, "100755")
+        with self.assertRaisesRegex(ValueError, "POSIX mode"):
+            check_mode("data", 0o666, "100644")

@@ -7,6 +7,16 @@ from pathlib import Path
 import stat
 
 
+def permissions(mode):
+    return {"100644": 0o644, "100755": 0o755}[mode]
+
+
+def check_mode(name, actual, mode):
+    if stat.S_IMODE(actual) != permissions(mode):
+        raise ValueError(f"POSIX mode mismatch {name}: got {stat.S_IMODE(actual):04o}, "
+                         f"expected {permissions(mode):04o}")
+
+
 def verify(folder, expected):
     if not expected or not folder.is_dir():
         raise ValueError("Need an extracted directory and a nonempty file inventory")
@@ -30,8 +40,8 @@ def verify(folder, expected):
                 digest.update(block)
         if info.st_size != expected[name]["size"] or digest.hexdigest() != expected[name]["sha256"]:
             raise ValueError(f"Changed file {name}")
-        if os.name == "posix" and bool(info.st_mode & 0o111) != (expected[name]["mode"] == "100755"):
-            raise ValueError(f"Executable flag mismatch {name}")
+        if os.name == "posix":
+            check_mode(name, info.st_mode, expected[name]["mode"])
         seen.add(name)
     missing = expected.keys() - seen
     if missing:

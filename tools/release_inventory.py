@@ -7,6 +7,8 @@ import subprocess
 from zipfile import BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
+GUI_SCRIPTS = ("launch_gui.sh", "config/sim/display.sh", "run_tests.sh",
+               "tools/run_sim_tests.sh", "tools/setup_mill_venv.sh")
 REQUIRED = {
     "main": ("PROJECT_PLAN.md", "STATUS.md", "docs/hardware/io-register.md",
              "docs/hardware/schematics/qet/3040.qet", "docs/hardware/schematics/legend.md",
@@ -18,6 +20,12 @@ REQUIRED = {
             "config/sim/tool.tbl", "tests/sim/test_sim_integration.py",
             "agent-sync/claude-gui.md"),
 }
+
+
+def check_script(name, mode, data):
+    if (mode != "100755" or not data.startswith(b"#!/usr/bin/env bash\n")
+            or b"\r" in data or b"\0" in data):
+        raise ValueError(f"Review script mode, interpreter and line endings for {name}")
 
 
 def git(*args):
@@ -44,11 +52,15 @@ def inventory(role, revision):
             if (got != oid or typ != kind or len(data) != int(length)
                     or proc.stdout.read(1) != b"\n"):
                 raise ValueError(f"Invalid Git response for {name}")
+            if role == "gui" and name in GUI_SCRIPTS:
+                check_script(name, mode, data)
             files[name] = dict(mode=mode, size=len(data), sha256=hashlib.sha256(data).hexdigest())
         proc.stdin.close()
         if proc.wait():
             raise ValueError("Git object read failed")
     missing = set(REQUIRED[role]) - files.keys()
+    if role == "gui":
+        missing.update(set(GUI_SCRIPTS) - files.keys())
     if missing:
         raise ValueError(f"{role} missing {sorted(missing)}")
     return dict(commit=commit, files=files)

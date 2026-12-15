@@ -5,7 +5,17 @@ import unittest
 import warnings
 from zipfile import ZipFile
 
-from release_inventory import verify_zip
+from release_inventory import check_script, verify_zip
+
+
+class LaunchTest(unittest.TestCase):
+    def test_script(self):
+        good = b"#!/usr/bin/env bash\nexit 0\n"
+        check_script("launch", "100755", good)
+        for mode, data in (("100644", good), ("100755", good.replace(b"\n", b"\r\n")),
+                           ("100755", good[2:]), ("100755", good + b"\0")):
+            with self.assertRaisesRegex(ValueError, "Review script"):
+                check_script("launch", mode, data)
 
 
 class ArchiveTest(unittest.TestCase):

@@ -4,6 +4,19 @@
 
 ## Reproduce the inventory
 
+The inventory now checks the current GUI script contract before writing a report. The five entry points below must have Git mode 100755, the current `#!/usr/bin/env bash` header, LF line endings and no NUL bytes. Review intentional interpreter changes with the runtime requirements. After [paired extraction](offline-recovery.md#maintainer-rehearsal), run the following from the restored GUI root on the isolated Linux host.
+
+```bash
+for file in launch_gui.sh config/sim/display.sh run_tests.sh tools/run_sim_tests.sh tools/setup_mill_venv.sh
+do
+    test -x "$file" && bash --noprofile --norc -n "$file" || exit 1
+done
+```
+
+On POSIX, check_restore.py also compares each regular file's full permission mask against the restore helper's 0644 or 0755. A group or other execute bit alone cannot establish owner execution. Run the offline regression separately to check actual behavior.
+
+Windows replay on 15 December 2026 reproduced inventory SHA-256 `bd2bbb4d918e96ca9f8ef1fc86f1feba1beb5a42b0e34056d35b8ce5c2afbabd` for main d2ffd95 and GUI f40797b. All 896 files matched and Git Bash parsed all five scripts. The permission comparisons were tested with synthetic masks. Native Linux filesystem checks remain outstanding.
+
 From the repository root, with both commits available, use a fresh empty output directory outside the checkout. The example uses PowerShell. Substitute the intended full commit IDs for a new review. The generator reads committed Git objects only. Uncommitted changes, local runtime data and unmerged review branches are excluded.
 
 ~~~powershell
