@@ -1,5 +1,7 @@
 # 3040 electrical drawings | Review C
 
+[Wiring legend by device, pin and bus](legend.md)
+
 [Native QElectroTech master](qet/3040.qet) · [Review instructions](qet/README.md). E07 below tracks C. PDF and Draw.io remain frozen at A.
 
 ## Archived Issue A

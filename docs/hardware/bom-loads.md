@@ -60,3 +60,9 @@ Spindle cooling is manual. O04 is spare. Keep O00 spindle enable and O05 machini
 Default to the first case. Do not combine signals to gain capacity. No operational output replaces independent hazard controls. Hold direct VFD run switching until current margin is demonstrated.
 
 [Additional supply candidates and X5/X24 sizing](panel-selections.md#e02-supply-and-distribution-allowances)
+
+## K3 machining coolant relay candidate
+
+Evaluate an **Omron G2R-1-SND(S) DC24** with **P2RF-05-E** DIN socket. Single changeover contact, 24 VDC coil, LED and built-in suppression diode. Confirm the exact variant and polarity from the [Omron data sheet](https://www.ia.omron.com/data_pdf/cat/g2r-_-s_%28s%29_ds_e_2_11_csm1049028.pdf). Reserve 30 mA provisionally for the relay on the field supply. Recalculate for the purchased assembly.
+
+The [7I95T isolated outputs](https://www.mesanet.com/pdf/parallel/7i95tman.pdf) require inductive suppression and correct polarity. Review branch protection separately. The relay coil is the proposed control load. Keep O05 and AC7 on HOLD until the socket diagram, pump AC/DC voltage, running and starting current, fluid compatibility and documented motor switching rating are checked. A resistive amp rating alone is insufficient. Use a motor-rated contactor if needed.

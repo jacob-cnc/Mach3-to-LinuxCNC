@@ -2,6 +2,8 @@
 from pathlib import Path
 from collections import Counter
 import csv
+import subprocess
+import sys
 import xml.etree.ElementTree as ET
 
 root = Path(__file__).resolve().parent
@@ -105,3 +107,5 @@ for page in pages:
                 pin = next(t for t in terminals if t.get("uuid") == wire.get("terminal1"))
                 labels = [t.get("text") for t in texts if int(t.get("x")) == 135 and int(t.get("y")) == int(pin.get("y")) + 4]
                 assert labels == [expected_label.split(" ", 1)[1]], (key, labels)
+
+subprocess.run([sys.executable, str(root.parent / "legend.py")], check=True)

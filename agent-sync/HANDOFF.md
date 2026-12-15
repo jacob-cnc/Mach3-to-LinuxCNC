@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-15 - Wiring legend
+
+- [Device and terminal lookup](../docs/hardware/schematics/legend.md) follows E07. Regenerate with `python docs/hardware/schematics/legend.py --write` before the native checker. Publish together with circuit changes.
+- K3 is a candidate only. Obtain the pump label and relay listing before assigning socket terminals.
+
+
 ### 2026-12-14 - QElectroTech review C
 
 - [Native master](../docs/hardware/schematics/qet/3040.qet) and E07 supersede B. Keep these updated together on main. No construction release.

@@ -1,5 +1,7 @@
 # QElectroTech | 3040 review C
 
+[Wiring legend by device, pin and bus](../legend.md)
+
 Open [3040.qet](3040.qet) directly. Its project collection embeds all definitions. The [symbol library](symbols/) holds standalone copies for reuse. The previous PDF and diagrams.net sheets remain the issue A reference. Do not use either revision for construction.
 
 ## Review C decisions
