@@ -24,10 +24,10 @@ Reviewed Claude's [audit at 75ea663](https://github.com/jacob-cnc/Mach3-to-Linux
 
 | Gate | Finding and disposition | Evidence required to close |
 | --- | --- | --- |
-| P0 · VFD | Photos suggest MK100-1S2.2G-DK, 2.2 kW, single-phase 100–110 V input. The baseline never claimed 220 V. Parts of the plate are obscured and the audit's manuals omit this variant. | Capture complete VFD and spindle plates and back up actual parameters before changes. Confirm supply, rated frequency, poles, speed limits, AI1 and X1 functions. Reject assumed factory defaults and the generic 400 Hz example as settings. |
+| P0 · VFD | Photos suggest MK100-1S2.2G-DK, 2.2 kW, single-phase 100–110 V input. The baseline never claimed 220 V. Parts of the plate are obscured and the audit's manuals omit this variant. | Capture the complete VFD label and back up parameters. The owner confirms an unmarked water-cooled spindle. Seek order or OEM evidence for actual ratings. Confirm supply, rated frequency, poles, speed limits, AI1 and X1 functions. Reject assumed factory defaults and the generic 400 Hz example as settings. |
 | P1 · Drives | Labels suggest FYDM504T-YHY. The DIP banks differ. Base-model pulse limits, drive enable behavior and phase-current tables remain provisional. | Match all three drives to axes, document each bank, motor, lead, ratio, available enable contacts, switch topology and actual electrical limits. |
 | P1 · Power | The 7I95T and SPINX1A need regulated 5 V. A missing supply cannot be inferred from the photos. A separate 24 V supply is conditional. | Inventory rails, loads, isolation and spare capacity. Size for all loads and margin before buying supplies. Verify jumper functions against the board revision before using expansion power. |
-| P2 · Firmware | Claude reports five routed step generators plus one PWM/direction pair in 7i95t_1pwmd.bin from the [7I95T archive](https://www.mesanet.com/software/parallel/7i95t.zip). XYZ would leave two routed spares. Six declared generators do not mean six available outputs. | Archive the matching .pin file and verify board identity, installed image, readback and actual routing. Use T-series firmware only. TB4 8/9 and 10/11 are complementary pairs. Verify polarity, loading and common reference before assigning signals. |
+| P2 · Firmware | The [owner-supplied pin report](docs/hardware/firmware.md) confirms two serial channels, five routed step generators plus one PWM/direction pair in 7i95t_1pwmd.bin from the [7I95T archive](https://www.mesanet.com/software/parallel/7i95t.zip). XYZ would leave two routed spares. Six declared generators do not mean six available outputs. | Archive the matching .pin file and verify board identity, installed image, readback and actual routing. Use T-series firmware only. TB4 8/9 and 10/11 are complementary pairs. Verify polarity, loading and common reference before assigning signals. |
 | P3 · Spindle enable | PWM and direction leave active-low ENABLE unresolved. Reserve an independently controlled output. Reject permanently asserted enable. | Compare an isolated output with a conditioned GPIO. Verify bias, leakage and disabled state during boot, watchdog, disconnect and power sequencing. Retain independent hardware stopping. |
 | P3 · VFD interface | The SPINX1A uses an external reference. The audit estimates 3 mA from a nominal 10 mA reference budget. This is separate from the digital run circuit. | Account for any existing potentiometer and verify analog loading. The [SPINX1A manual](https://www.mesanet.com/pdf/adapter/spinx1aman.pdf) gives 50 mA in prose and 10 mA in its table. The estimated run load is already about 10 mA. Require demonstrated margin or a rated interface before approving direct switching. |
 | P5/P7 · Direction | Forward-only is the proposed initial scope. Ignoring DIR can select the wrong isolated output even when reverse is unused. | Owner confirms direction needs. Verify the selected run output, defined DIR state, disabled reference, cooling fault and restart behavior with motion inhibited before rotation. |
@@ -62,6 +62,10 @@ Reference [Industry CAM Engine at ff97050](https://github.com/jacob-cnc/Industry
 | Production workflow | P0 reference job → P4 program and tool conventions | P8 operator walkthrough → P9 measured part and endurance run | P10 release, training and recovery record |
 
 **Parallel work.** During inventory, review existing code, prepare a mock operator workflow and draft drawing sheets with unresolved fields. Freeze the physical map only after P2–P3. Rejoin at P5 with the reviewed drawings, configuration revision and offline test report. A working simulator does not authorize motion.
+
+### Runtime compatibility
+
+Use the [lathe-matched dependency baseline](runtime/README.md) across mock, simulation and live development. Isolate installations and verify shared versions before merging the GUI. Keep system LinuxCNC and Qt bindings intact.
 
 ### Codebase architecture
 
@@ -105,6 +109,9 @@ These are research leads, without a ranking. Check maintenance, license, offline
 - **Acceptance fixture.** Compare G20 and G21 jobs in both display modes. A 1.000 in move and a 25.400 mm move must have identical physical endpoints. A 10 in/min linear feed must display as 254 mm/min. Verify repeated toggles, negative offsets, tool persistence, mixed-unit blocks, restart defaults and zero extra motion commands.
 
 ### Fixed operator panel
+
+Use the [electrical BOM and pin schedule](docs/hardware/panel-bom.md). The owner handles physical panel and cabinet construction. Use Mean Well DIN rail supplies for new power requirements. Axis identification is deferred pending owner tracing.
+
 
 Use the spare [Mesa 7I73](https://www.mesanet.com/pdf/parallel/7i73man.pdf) on the mill. Leave the production lathe unchanged. Build a wired panel within easy reach of the work area. No wireless pendant. Mock up the wheel spacing, hand clearance, button reach and sightline to the tool before cutting the faceplate.
 

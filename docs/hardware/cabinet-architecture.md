@@ -26,7 +26,7 @@ flowchart LR
 | Sheet | Scope and register links | Evidence needed before drawing release |
 | --- | --- | --- |
 | E00 | Enclosure and operator station | Record usable dimensions, clearance, ventilation, cable entry, panel reach and service space. Locate noisy equipment away from feedback and analog routes. |
-| E01 | Incoming power and protective bonding | Document actual service, disconnect, protection, VFD and spindle plates, bonding points and existing distribution. Obtain qualified review. |
+| E01 | Incoming power and protective bonding | Document actual service, disconnect, protection, VFD plate and available motor documentation, bonding points and existing distribution. Obtain qualified review. |
 | E02 | DC distribution | Inventory each supply, load, return and isolation boundary. Budget controller, panel, handwheels, interfaces and sensors including startup demand. Verify cable power capacity. |
 | E03 | Independent stop and restart, I09/I17 | Establish safe response for each hazard, including Z drop and spindle coast. Document feedback and deliberate reset. Software enables are operational controls only. |
 | E04 | Drives, M01–M06, O01–O03, I16 | Trace motors to axes and drive labels. Record switches, input common, existing inhibit and any fault outputs. Do not assume three separate enables are available or necessary. |
@@ -53,4 +53,4 @@ flowchart LR
 - **VFD trip or loss of cooling** — define stop, alarm and cooling run-on requirements from the actual hardware.
 - **Probe fault** — reject invalid inputs and preserve offsets. Keep an absent optional device distinguishable from a failed active device.
 
-Next issue: capture the as-found cabinet and assign device tags. Produce editable drawings and review PDFs only after real endpoints are known. Maintain proposed and as-built issues separately.
+The owner handles physical cabinet fabrication and placement. Codex owns electrical selection, circuit documentation and interface tracing. See [panel details](panel-bom.md) and [firmware review](firmware.md). Next issue: record electrical endpoints and assign device tags. Produce editable drawings and review PDFs only after real endpoints are known. Maintain proposed and as-built issues separately.

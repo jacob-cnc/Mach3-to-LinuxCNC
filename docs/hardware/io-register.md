@@ -9,13 +9,13 @@
 | 7I95T isolated inputs | 18 of 24 including optional sensors | IN18–23, subject to common grouping |
 | Isolated outputs | 6 of 6 including three conditional drive enables | **Zero**. Review the enable design before adding any load. |
 | Routed step generators | 3 of 5 on candidate image | 3 and 4 spare. Position 5 is reserved for PWM and direction. |
-| Smart Serial | One channel requested for 7I73 | Verify channel availability in the selected image. Physical serial ports alone do not prove firmware support. |
+| Smart Serial | One channel requested for 7I73 | Channel 0 proposed, channel 1 unallocated in supplied pin report. Verify live enumeration. |
 | 7I73 | Three wheel counters, two analog channels, two selector functions | One potential wheel counter. Final digital count depends on switch encoding and mode. |
 | Machine encoders | None installed by this plan | Reserve six for possible XYZ motor and scale feedback. Revisit before adding spindle feedback. |
 
 ### Desk review
 
-Checked the proposed TB3, TB4, TB5 and TB6 positions against the 7I95T manual. Controller connector labels alone cannot confirm firmware routing. The [candidate audit](../../PROJECT_PLAN.md#hardware-audit-reconciliation) remains the source for PWM allocation. Obtain the matching pin report and board readback before approval. Verify one Smart Serial channel with the panel and PWM operating together. Test [7I73 mode 1](https://www.mesanet.com/pdf/parallel/7i73man.pdf) for encoder plus analog data. Check 8-bit counter deltas at the actual service interval and maximum wheel speed. See the [output decision](bom-loads.md#output-capacity-decision).
+Checked the proposed TB3, TB4, TB5 and TB6 positions against the 7I95T manual. Controller connector labels alone cannot confirm firmware routing. The [supplied pin report](firmware.md) confirms candidate routing. Obtain board readback before approval. See [panel contact schedule](panel-bom.md) for P00–P06 and I10–I11. Verify one Smart Serial channel with the panel and PWM operating together. Test [7I73 mode 1](https://www.mesanet.com/pdf/parallel/7i73man.pdf) for encoder plus analog data. Check 8-bit counter deltas at the actual service interval and maximum wheel speed. See the [output decision](bom-loads.md#output-capacity-decision).
 
 ## Signal register
 

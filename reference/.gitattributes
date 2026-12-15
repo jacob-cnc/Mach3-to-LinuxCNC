@@ -1,0 +1,4 @@
+*.pin -text
+*.bin binary
+*.pdf binary
+SHA256SUMS text eol=lf

@@ -1,0 +1,4 @@
+-c lathe-constraints.txt
+# PyQt5, Qt, linuxcnc and hal must already come from Debian / LinuxCNC.
+numpy==2.4.5
+pyqtgraph==0.14.0
