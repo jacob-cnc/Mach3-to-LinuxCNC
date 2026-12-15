@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.8 Manual and Probing contact displays
+
+- **Changes** - [1cd3f9f](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/1cd3f9f) on 8905d4e hides outdated limit recovery instructions, marks axis indicators unknown on link loss and corrects the Manual tab's handling of unavailable contacts. Review alongside 835ba24.
+- **Verified** - Six display regression cases failed before and passed after. Combined tree f9312032 passed 26 focused offline tests. Replay matched all 430 files.
+- **Scope** - Snapshot injection only. No machine operation or changes to command behavior.
+- **Next step** - Compare the displays during native SIM link loss. Full offline run for the previous 25 proposals remains separate.
+
 ### 2026-12-15 - Replayed 25 proposals on 8905d4e
 
 - **Changes** - [Current queue](../docs/gui-integration.md) uses Claude's shared-limit revision. All patches applied unchanged. The historical queue retains five earlier checkpoints.

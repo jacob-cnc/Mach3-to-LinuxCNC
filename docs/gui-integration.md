@@ -11,10 +11,10 @@ git fetch origin
 python -B tools/replay_gui.py
 ~~~
 
-The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after 25 proposals and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
+The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after 25 and 26 proposals and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
 
 ~~~sh
-git -c core.autocrlf=false archive -o ../gui-review-8905d4e.zip a75033f33849614998dae5b882f9883c834f44c5
+git -c core.autocrlf=false archive -o ../gui-review-26.zip f93120322989731b9db8a7787f5932f33d58c245
 ~~~
 
 This trial reconstructs the specified historical base. It cannot establish adoption on a newer GUI revision. A missing commit requires fetching the corresponding review branch and history. Investigate a mismatch before relying on the archive. Never merge the combined trial into main or use it as an approved controller package.
@@ -22,6 +22,12 @@ This trial reconstructs the specified historical base. It cannot establish adopt
 ### Shared limit model on 8905d4e
 
 All 25 proposals applied unchanged. The individual commit bases below describe their original review context. On the extracted combined tree run `python -B tools/check_sim_contract.py PATH_TO_GUI --shared-limits` from main. The static audit checked 25 GUI declarations, 19 modules and 221 unique net pins. For each simulated axis it checked motor command and feedback endpoints, both comparator branches, the combined home and limit destinations, function order and Z-first sequence. It does not validate runtime timing, switch positions, physical polarity or live wiring. Use the [register evidence](hardware/io-register.md#axis-switch-evidence) for the distinction between switch count and independent signals.
+
+### P4.8 display recovery
+
+The six new cases in 1cd3f9f failed on 8905d4e before the display change and passed after it. Two inject unknown work probe and setter readings directly. Four exercise stale and disconnected snapshots with contacts clear or made. The Manual tab hides the limit recovery caption and labels all three axes unknown. Both device displays show unavailable until current readings return. The earlier 835ba24 provides the unknown contact representation from the backend and handles it in Diagnostics and Probing. Apply both changes for end-to-end coverage.
+
+The 26-proposal tree f9312032 passed 26 focused offline cases across contact display, probe reads, limit switches, manual states, diagnostics and poll failure. This is display evidence only. No control logic or hardware binding changed in 1cd3f9f.
 
 ### Test history
 
@@ -59,6 +65,7 @@ Separate P10 restore check on Windows used Git ZIPs with `core.autocrlf=false`. 
 | Command log observer failure | [0a1f219](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/0a1f219) independent on 3bc1e62 |
 | Mock Start recovery | [fb7b3ee](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/fb7b3ee) independent on 3bc1e62 |
 | Configured probe input unavailable | [835ba24](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/835ba24) independent on 3bc1e62 |
+| Manual and Probing display recovery | [1cd3f9f](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/1cd3f9f) on 8905d4e. Pair with 835ba24 for unknown contacts |
 
 ### P8.7 mock Start recovery
 
