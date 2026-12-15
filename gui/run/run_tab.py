@@ -348,7 +348,7 @@ class RunTab(QWidget):
         dlg.setWindowTitle("Confirm run from line")
         lay = QVBoxLayout(dlg)
         for line in plan.summary:
-            lab = QLabel("â€¢  " + line)
+            lab = QLabel("•  " + line)
             lab.setWordWrap(True)
             lay.addWidget(lab)
         lay.addWidget(caption("Preamble that runs first:"))
