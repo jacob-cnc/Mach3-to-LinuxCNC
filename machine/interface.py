@@ -311,6 +311,10 @@ def table_edit_block_reason(s: MachineSnapshot) -> str:
     if s.program_state in (ProgramState.RUNNING, ProgramState.PAUSED,
                            ProgramState.STEP_WAIT):
         return "program active"
+    if s.tool_change_request is not None:
+        return f"tool change to T{s.tool_change_request} waiting for the operator"
+    if s.probe_busy:
+        return "probe cycle running"
     return ""
 
 

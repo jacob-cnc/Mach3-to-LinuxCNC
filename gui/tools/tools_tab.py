@@ -26,7 +26,7 @@ from gui.components.widgets import (
 )
 from gui.unit_state import UnitState
 from machine.interface import (
-    TOOL_NUMBER_MAX, CommandResult, MachineBackend, MachineSnapshot, ToolEntry,
+    table_edit_block_reason, TOOL_NUMBER_MAX, CommandResult, MachineBackend, MachineSnapshot, ToolEntry,
 )
 
 COLUMNS = ("Tool", "Diameter", "Length offset (Z)", "Comment", "")
@@ -40,6 +40,7 @@ class ToolsTab(QWidget):
         super().__init__(parent)
         self.backend = backend
         self.units = units
+        self._edit_block = "Waiting for controller data"
         self._tools: tuple = ()
         self._in_spindle = 0
         self._editor_from: Optional[int] = None    # tool number the editor was loaded from
@@ -164,7 +165,10 @@ class ToolsTab(QWidget):
         exists = self._tool(n) is not None
         self.chip_edit.set(f"Editing T{n}" if exists else f"T{n} is new: Save adds it",
                            "ok" if exists else "idle")
-        self.btn_delete.setEnabled(exists and n != self._in_spindle)
+        self.btn_save.setEnabled(not self._edit_block)
+        self.btn_delete.setEnabled(not self._edit_block and exists and n != self._in_spindle)
+        self.btn_save.setToolTip(self._edit_block)
+        self.btn_delete.setToolTip(self._edit_block)
         self.btn_change.setEnabled(exists)
 
     # ------------------------------------------------------------ actions
@@ -219,6 +223,9 @@ class ToolsTab(QWidget):
 
     def update_snapshot(self, s: MachineSnapshot) -> None:
         changed = s.tools != self._tools or s.tool != self._in_spindle
+        block = table_edit_block_reason(s)
+        lock_changed = block != self._edit_block
+        self._edit_block = block
         self._tools = s.tools
         self._in_spindle = s.tool
         if changed:
@@ -227,6 +234,7 @@ class ToolsTab(QWidget):
             t = self._tool(n)
             if t is not None and self._editor_from != n:
                 self._load_editor(t)              # the typed number just appeared
+        if changed or lock_changed:
             self._refresh_editor_state()
         self.lbl_spindle_tool.setText(f"T{s.tool}" if s.tool else "none")
         tlo = s.offsets.tool_length_in
