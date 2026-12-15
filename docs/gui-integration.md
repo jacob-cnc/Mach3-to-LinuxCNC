@@ -29,6 +29,10 @@ This trial reconstructs the specified historical base. It cannot establish adopt
 
 Nine new planner cases failed on the original source. The patch passed 43 offline planner and GUI tests. With all twelve proposals applied, 60 tests passed including backend coolant and HAL lint coverage. Native SIM verification of the preamble remains open.
 
+Run `python -B tools/check_resume_prompts.py TRUSTED_GUI_ROOT -v` from main with the GUI test dependencies. The offscreen window uses the GUI's standard resume test program, a mock backend and a simulated Start press. It compares an uninterrupted run with a restart at the same source line. Before arming, it sets the opposite requests and checks that arming leaves them unchanged. During the resumed line it checks the Run label, both request flags and the three spare diagnostics. It compares final XYZ positions and checks that the prompts clear at completion.
+
+All five cases failed on f40797b and passed on c5f5cebc. The cases cover M7 followed by M8, the reverse order, each single request after cancellation and cancellation of both. In the last case the original build retained both prior requests at the restart line. The test accepts the confirmation programmatically. Dialog usability and physical pump operation are outside its scope.
+
 ### Shared limit model on 8905d4e
 
 All 25 proposals applied unchanged. The individual commit bases below describe their original review context. On the extracted combined tree run `python -B tools/check_sim_contract.py PATH_TO_GUI --shared-limits` from main. The static audit checked 25 GUI declarations, 19 modules and 221 unique net pins. For each simulated axis it checked motor command and feedback endpoints, both comparator branches, the combined home and limit destinations, function order and Z-first sequence. It does not validate runtime timing, switch positions, physical polarity or live wiring. Use the [register evidence](hardware/io-register.md#axis-switch-evidence) for the distinction between switch count and independent signals.

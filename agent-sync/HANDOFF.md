@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8 full versus resumed manual prompts
+
+- **Changes** - Added an independent full-window comparison using opposite prior requests and the mock panel Start.
+- **Verified** - All five cases failed on f40797b and passed on c5f5cebc. The original build retained both old prompts after cancellation. The proposed build matched full-run prompts and final coordinates.
+- **Open questions** - Confirmation was programmatic. Native SIM remains open.
+- **Next step** - Include tools/check_resume_prompts.py after adoption of 6f0ab70.
+
 ### 2026-12-15 - P8 guided resume manual coolant requests
 
 - **Changes** - [6f0ab70](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6f0ab702f09d6c36db089c37a2b00e79a3ee67a6) restores both independent prompts after clearing previous requests. Both pumps stay manual. No HAL changes.
