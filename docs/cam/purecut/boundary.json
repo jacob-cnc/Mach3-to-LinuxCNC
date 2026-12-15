@@ -1,0 +1,224 @@
+{
+  "plate-mm-v1-G21-stock.txt": {
+    "sha256": "666d16286dcc7a9ec0527886a07f8caebb3b447ee88a9d8cafd06d1dce32e38b",
+    "subset_ok": false,
+    "reasons": [
+      "G81 is outside the subset",
+      "G98 is outside the subset",
+      "R word (radius arcs, helices, cycles and loops are excluded)"
+    ],
+    "moves": [
+      693,
+      16,
+      155
+    ]
+  },
+  "plate-mm-v1-G21-expanded.txt": {
+    "sha256": "8fc34ec8cf90ffd2ce0842140d72953355e0d79b6bb5bef54a98432e502ca45c",
+    "subset_ok": true,
+    "reasons": [],
+    "moves": [
+      693,
+      16,
+      155
+    ],
+    "pocket_plunges_mm": [
+      -3.175
+    ]
+  },
+  "plate-mm-v1-G20-stock.txt": {
+    "sha256": "e065251e3177f3c0f407612130c0ffd8a9b3ed627c1547a330cc4bacdb8adf2f",
+    "subset_ok": false,
+    "reasons": [
+      "G81 is outside the subset",
+      "G98 is outside the subset",
+      "R word (radius arcs, helices, cycles and loops are excluded)"
+    ],
+    "moves": [
+      1373,
+      16,
+      307
+    ]
+  },
+  "plate-mm-v1-G20-expanded.txt": {
+    "sha256": "8c467aa2728e839ca1e80960d15f554be966ba39b620c095eaf87ab4ef77c6e1",
+    "subset_ok": true,
+    "reasons": [],
+    "moves": [
+      1373,
+      16,
+      307
+    ],
+    "pocket_plunges_mm": [
+      -3.175,
+      -3.175
+    ]
+  },
+  "plate-mm-v2-G21-stock.txt": {
+    "sha256": "6b2c5e3b0e8581b750b5bf2914107d637a945c7ab1613d2a345597845fdc1c9c",
+    "subset_ok": false,
+    "reasons": [
+      "G81 is outside the subset",
+      "G98 is outside the subset",
+      "R word (radius arcs, helices, cycles and loops are excluded)"
+    ],
+    "moves": [
+      1377,
+      16,
+      155
+    ]
+  },
+  "plate-mm-v2-G21-expanded.txt": {
+    "sha256": "38717b54485c254f932e51f609628355589d4a52a24d71ddfacbfa1571b85129",
+    "subset_ok": true,
+    "reasons": [],
+    "moves": [
+      1377,
+      16,
+      155
+    ],
+    "pocket_plunges_mm": [
+      -3.175,
+      -3.81
+    ]
+  },
+  "plate-mm-v2-G20-stock.txt": {
+    "sha256": "b78b9c644187675e5c7128b3414bca12270df69cbf21c3e0879b6e2920f7e439",
+    "subset_ok": false,
+    "reasons": [
+      "G81 is outside the subset",
+      "G98 is outside the subset",
+      "R word (radius arcs, helices, cycles and loops are excluded)"
+    ],
+    "moves": [
+      1373,
+      16,
+      307
+    ]
+  },
+  "plate-mm-v2-G20-expanded.txt": {
+    "sha256": "1cfb69e5032833da10312fc8ae69b18ffe1854658706d9c6f8d5fe1a5529b9d6",
+    "subset_ok": true,
+    "reasons": [],
+    "moves": [
+      1373,
+      16,
+      307
+    ],
+    "pocket_plunges_mm": [
+      -3.175,
+      -3.81
+    ]
+  },
+  "plate-inch-v1-G21-stock.txt": {
+    "sha256": "666d16286dcc7a9ec0527886a07f8caebb3b447ee88a9d8cafd06d1dce32e38b",
+    "subset_ok": false,
+    "reasons": [
+      "G81 is outside the subset",
+      "G98 is outside the subset",
+      "R word (radius arcs, helices, cycles and loops are excluded)"
+    ],
+    "moves": [
+      693,
+      16,
+      155
+    ]
+  },
+  "plate-inch-v1-G21-expanded.txt": {
+    "sha256": "8fc34ec8cf90ffd2ce0842140d72953355e0d79b6bb5bef54a98432e502ca45c",
+    "subset_ok": true,
+    "reasons": [],
+    "moves": [
+      693,
+      16,
+      155
+    ],
+    "pocket_plunges_mm": [
+      -3.175
+    ]
+  },
+  "plate-inch-v1-G20-stock.txt": {
+    "sha256": "e065251e3177f3c0f407612130c0ffd8a9b3ed627c1547a330cc4bacdb8adf2f",
+    "subset_ok": false,
+    "reasons": [
+      "G81 is outside the subset",
+      "G98 is outside the subset",
+      "R word (radius arcs, helices, cycles and loops are excluded)"
+    ],
+    "moves": [
+      1373,
+      16,
+      307
+    ]
+  },
+  "plate-inch-v1-G20-expanded.txt": {
+    "sha256": "8c467aa2728e839ca1e80960d15f554be966ba39b620c095eaf87ab4ef77c6e1",
+    "subset_ok": true,
+    "reasons": [],
+    "moves": [
+      1373,
+      16,
+      307
+    ],
+    "pocket_plunges_mm": [
+      -3.175,
+      -3.175
+    ]
+  },
+  "plate-inch-v2-G21-stock.txt": {
+    "sha256": "6b2c5e3b0e8581b750b5bf2914107d637a945c7ab1613d2a345597845fdc1c9c",
+    "subset_ok": false,
+    "reasons": [
+      "G81 is outside the subset",
+      "G98 is outside the subset",
+      "R word (radius arcs, helices, cycles and loops are excluded)"
+    ],
+    "moves": [
+      1377,
+      16,
+      155
+    ]
+  },
+  "plate-inch-v2-G21-expanded.txt": {
+    "sha256": "38717b54485c254f932e51f609628355589d4a52a24d71ddfacbfa1571b85129",
+    "subset_ok": true,
+    "reasons": [],
+    "moves": [
+      1377,
+      16,
+      155
+    ],
+    "pocket_plunges_mm": [
+      -3.175,
+      -3.81
+    ]
+  },
+  "plate-inch-v2-G20-stock.txt": {
+    "sha256": "b78b9c644187675e5c7128b3414bca12270df69cbf21c3e0879b6e2920f7e439",
+    "subset_ok": false,
+    "reasons": [
+      "G81 is outside the subset",
+      "G98 is outside the subset",
+      "R word (radius arcs, helices, cycles and loops are excluded)"
+    ],
+    "moves": [
+      1373,
+      16,
+      307
+    ]
+  },
+  "plate-inch-v2-G20-expanded.txt": {
+    "sha256": "1cfb69e5032833da10312fc8ae69b18ffe1854658706d9c6f8d5fe1a5529b9d6",
+    "subset_ok": true,
+    "reasons": [],
+    "moves": [
+      1373,
+      16,
+      307
+    ],
+    "pocket_plunges_mm": [
+      -3.175,
+      -3.81
+    ]
+  }
+}

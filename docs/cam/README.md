@@ -23,7 +23,7 @@ Use the same synthetic part for FreeCAD CAM, PureCutCNC and PyCAM. The first imp
 | Candidate | Import and scale | Features and revision | Editor round trip | Posts and time | SIM gaps |
 | --- | --- | --- | --- | --- | --- |
 | FreeCAD CAM | Pass with explicit scale | CAD and three operations verified | Untested | 8 raw posts reviewed | Stock blocked, generic scanner pass |
-| PureCutCNC | Pass with source units | Untested | Untested | Untested | Untested |
+| PureCutCNC | Pass with source units | Three operations, depth sensitivity | Untested | 32 posts reviewed | Stock blocked, expanded scanner pass |
 | PyCAM | Fail on Python 3.11.9 | Untested | Untested | Untested | Untested |
 
 Regenerate with python docs/cam/build.py. Run python -B -m unittest discover -s tools from the repository root. The geometry tests check normalized entities, corner endpoints and hole dimensions. Actual imports, toolpaths and editor operation need separate trials.
@@ -88,3 +88,22 @@ These trials use the same four models and GUI 0879958. Choose PLATE_PROFILE in a
 Run python -B docs/cam/check_freecad_posts.py docs/cam/freecad/generic TRUSTED_GUI_ROOT generic from main. The replay hashes correspond to review_sha256. For private raw outputs substitute the output directory and profile. Expanded trials check all four drill centers and depths with modal coordinates, return height and unchanged drilling and contour sections after revision. The metric pocket endpoints are 0.000001 mm shallower than nominal in these posts. The check allows less than 0.000002 in the output unit.
 
 Next verify each example with rs274 in an isolated SIM environment, with synthetic tool table, known starting position and fixture offset. Compare arc extents, tool changes, clearances and end state. Keep interpreter evidence separate from the subset scan.
+
+## PureCutCNC feature and post trials
+
+The [Node harness](purecut/plate.mjs) uses [PureCutCNC 9e49de1](https://github.com/PureCutCNC/purecutcnc/tree/9e49de1c32d628d4d2c0b6ea105e47df17a2f272) directly. It calls the DXF importer, maps the four circles to drill targets, uses a subtractive pocket and an additive outside boundary, then serializes the project, reads it with decodeProjectFormat and generates the paths in both project units. Feature construction uses the source tree's fixture helper. No desktop interaction is implied. The saved JSON does not embed the post overrides.
+
+Two source drawings × two pocket depths × two output units × two LinuxCNC post configurations gave 16 outputs per trial. All operations were generated from geometry with no engine warnings. The bundled post failed the unchanged 0879958 scanner on G98, G81 and R. The second configuration disables canned cycles and modal motion suppression and uses six decimal places. All eight of those posts per trial passed the scanner. Their four drilling endpoints and all three final depths matched the fixture within 0.00002 mm. In each trial the drilling and contour sections matched across revisions. Equivalent source drawings yielded identical operation text when posted in the same units.
+
+| Trial | v1 pocket plunges in G21 | v1 pocket plunges in G20 | Scripted times in ms, mm v1/v2 and inch v1/v2 |
+| --- | --- | --- | --- |
+| [Boundary, 3.175 mm stepdown](purecut/boundary.json) | 1 | 2 at the same depth | 331 / 169 / 116 / 134 |
+| [Controlled, 3.2 mm stepdown](purecut/controlled.json) | 1 | 1 | 270 / 173 / 82 / 149 |
+
+The two trials use identical plunge entry settings. At the exact boundary G20 generated 1,373 pocket moves versus 690 in the controlled run. The contour also increased from 155 to 307 moves. The scanner did not flag the extra cutting. The cause is unconfirmed. Treat this as an open unit conversion issue. The alternate stepdown isolates the behavior in a virtual fixture and is not a production recommendation. Timings include import, model construction, project write and reopen, conversion, path generation and four exports per row entry. Exclude bundling and process startup. Each revision was rebuilt independently.
+
+### Replay
+
+In an isolated checkout of the pinned source, use Node 24.24 and esbuild 0.27.7 with lockfile dependencies. Copy plate.mjs into that checkout's root, bundle with esbuild plate.mjs --bundle --platform=node --format=esm --outfile=runplate.mjs and run node runplate.mjs CAM_FOLDER EMPTY_OUTPUT_FOLDER controlled. CAM_FOLDER contains both DXFs. Repeat with boundary in a different folder. Use python -B docs/cam/purecut/check.py OUTPUT_FOLDER TRUSTED_GUI_ROOT from main for each run. [The checker](purecut/check.py) reads report.json and all 16 posts. The generated date can change hashes on replay.
+
+The [controlled examples](purecut/controlled/) include the metric-source JSON project revisions and four expanded text posts for independent offline review. Compare checksums against controlled.json. Their inch-source twins have identical program bodies. They remain unverified by LinuxCNC. No machine use, final CAM decision or editor acceptance follows from this comparison.

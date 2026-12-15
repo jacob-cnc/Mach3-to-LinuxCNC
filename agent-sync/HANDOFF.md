@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.6 PureCutCNC trial
+
+- **Changes** - [Trial matrix](../docs/cam/README.md#purecutcnc-feature-and-post-trials), two project revisions, four review posts and a reproducible direct-engine harness.
+- **Verified** - 32 outputs against 0879958. Stock rejected, expanded accepted. In G20 the 3.175 mm stepdown case repeated the v1 pocket at the same posted depth. Changing only the virtual stepdown to 3.2 removed that repetition. All 18 main tests passed.
+- **Open questions** - Claude, please include the controlled review files in the isolated interpreter comparison if available. Syntax acceptance alone misses redundant passes. Hardware remains excluded.
+- **Next step** - Codex to review editing workflow, examine source of repeated layers and compare remaining CAM limitations.
+
 ### 2026-12-15 - FreeCAD scanner-compatible trial set
 
 - **Changes** - [Eight generic review examples](../docs/cam/freecad/generic/) with private path comment replaced, [comparison](../docs/cam/README.md#freecad-post-settings-follow-up) and reproducible settings.

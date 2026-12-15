@@ -1,0 +1,705 @@
+{
+  "version": "3.3",
+  "meta": {
+    "name": "Plate",
+    "created": "2026-12-15T19:11:56.987Z",
+    "modified": "2026-12-15T19:11:56.987Z",
+    "units": "mm",
+    "projectType": "milling",
+    "showFeatureInfo": true,
+    "showDimensions": true,
+    "copyMode": "reference",
+    "maxTravelZ": 50,
+    "operationClearanceZ": 5,
+    "clampClearanceXY": 2,
+    "clampClearanceZ": 5,
+    "machineDefinitions": [],
+    "selectedMachineId": null
+  },
+  "grid": {
+    "extent": 200,
+    "majorSpacing": 10,
+    "minorSpacing": 2,
+    "snapEnabled": true,
+    "snapIncrement": 1,
+    "visible": true
+  },
+  "stock": {
+    "profile": {
+      "start": {
+        "x": -44.45,
+        "y": -31.75
+      },
+      "segments": [
+        {
+          "type": "line",
+          "to": {
+            "x": 44.45,
+            "y": -31.75
+          }
+        },
+        {
+          "type": "line",
+          "to": {
+            "x": 44.45,
+            "y": 31.75
+          }
+        },
+        {
+          "type": "line",
+          "to": {
+            "x": -44.45,
+            "y": 31.75
+          }
+        },
+        {
+          "type": "line",
+          "to": {
+            "x": -44.45,
+            "y": -31.75
+          }
+        }
+      ],
+      "closed": true
+    },
+    "thickness": 12.7,
+    "material": "aluminum_6061",
+    "color": "#b9a83c",
+    "visible": true,
+    "origin": {
+      "x": 0,
+      "y": 0
+    }
+  },
+  "origin": {
+    "name": "Origin",
+    "x": 0,
+    "y": 0,
+    "z": 12.7,
+    "visible": true
+  },
+  "backdrop": null,
+  "dimensions": {},
+  "annotations": [],
+  "modelAssets": {},
+  "featureDefinitions": {
+    "f0": {
+      "id": "f0",
+      "kind": "composite",
+      "profile": {
+        "start": {
+          "x": 38.1,
+          "y": 19.05
+        },
+        "segments": [
+          {
+            "type": "line",
+            "to": {
+              "x": 38.1,
+              "y": -19.05
+            }
+          },
+          {
+            "type": "arc",
+            "to": {
+              "x": 31.75,
+              "y": -25.4
+            },
+            "center": {
+              "x": 31.75,
+              "y": -19.05
+            },
+            "clockwise": true
+          },
+          {
+            "type": "line",
+            "to": {
+              "x": -31.75,
+              "y": -25.4
+            }
+          },
+          {
+            "type": "arc",
+            "to": {
+              "x": -38.1,
+              "y": -19.05
+            },
+            "center": {
+              "x": -31.75,
+              "y": -19.05
+            },
+            "clockwise": true
+          },
+          {
+            "type": "line",
+            "to": {
+              "x": -38.1,
+              "y": 19.05
+            }
+          },
+          {
+            "type": "arc",
+            "to": {
+              "x": -31.75,
+              "y": 25.4
+            },
+            "center": {
+              "x": -31.75,
+              "y": 19.05
+            },
+            "clockwise": true
+          },
+          {
+            "type": "line",
+            "to": {
+              "x": 31.75,
+              "y": 25.4
+            }
+          },
+          {
+            "type": "arc",
+            "to": {
+              "x": 38.1,
+              "y": 19.05
+            },
+            "center": {
+              "x": 31.75,
+              "y": 19.05
+            },
+            "clockwise": true
+          }
+        ],
+        "closed": true
+      },
+      "dimensions": [],
+      "text": null,
+      "stl": null,
+      "operation": "add"
+    },
+    "f1": {
+      "id": "f1",
+      "kind": "composite",
+      "profile": {
+        "start": {
+          "x": 15.875,
+          "y": 9.524999999999999
+        },
+        "segments": [
+          {
+            "type": "arc",
+            "to": {
+              "x": 19.05,
+              "y": 6.3500000000000005
+            },
+            "center": {
+              "x": 15.875,
+              "y": 6.35
+            },
+            "clockwise": true
+          },
+          {
+            "type": "line",
+            "to": {
+              "x": 19.05,
+              "y": -6.35
+            }
+          },
+          {
+            "type": "arc",
+            "to": {
+              "x": 15.875,
+              "y": -9.524999999999999
+            },
+            "center": {
+              "x": 15.875,
+              "y": -6.35
+            },
+            "clockwise": true
+          },
+          {
+            "type": "line",
+            "to": {
+              "x": -15.875,
+              "y": -9.525
+            }
+          },
+          {
+            "type": "arc",
+            "to": {
+              "x": -19.05,
+              "y": -6.35
+            },
+            "center": {
+              "x": -15.875,
+              "y": -6.35
+            },
+            "clockwise": true
+          },
+          {
+            "type": "line",
+            "to": {
+              "x": -19.05,
+              "y": 6.35
+            }
+          },
+          {
+            "type": "arc",
+            "to": {
+              "x": -15.875,
+              "y": 9.524999999999999
+            },
+            "center": {
+              "x": -15.875,
+              "y": 6.35
+            },
+            "clockwise": true
+          },
+          {
+            "type": "line",
+            "to": {
+              "x": 15.875,
+              "y": 9.524999999999999
+            }
+          }
+        ],
+        "closed": true
+      },
+      "dimensions": [],
+      "text": null,
+      "stl": null,
+      "operation": "subtract"
+    },
+    "f2": {
+      "id": "f2",
+      "kind": "circle",
+      "profile": {
+        "start": {
+          "x": -25.4,
+          "y": 15.875
+        },
+        "segments": [
+          {
+            "type": "circle",
+            "center": {
+              "x": -28.575,
+              "y": 15.875
+            },
+            "to": {
+              "x": -25.4,
+              "y": -15.875
+            },
+            "clockwise": true
+          }
+        ],
+        "closed": true
+      },
+      "dimensions": [],
+      "text": null,
+      "stl": null,
+      "operation": "subtract"
+    },
+    "f3": {
+      "id": "f3",
+      "kind": "circle",
+      "profile": {
+        "start": {
+          "x": -25.4,
+          "y": -15.875
+        },
+        "segments": [
+          {
+            "type": "circle",
+            "center": {
+              "x": -28.575,
+              "y": -15.875
+            },
+            "to": {
+              "x": -25.4,
+              "y": 15.875
+            },
+            "clockwise": true
+          }
+        ],
+        "closed": true
+      },
+      "dimensions": [],
+      "text": null,
+      "stl": null,
+      "operation": "subtract"
+    },
+    "f4": {
+      "id": "f4",
+      "kind": "circle",
+      "profile": {
+        "start": {
+          "x": 31.75,
+          "y": 15.875
+        },
+        "segments": [
+          {
+            "type": "circle",
+            "center": {
+              "x": 28.575,
+              "y": 15.875
+            },
+            "to": {
+              "x": 31.75,
+              "y": -15.875
+            },
+            "clockwise": true
+          }
+        ],
+        "closed": true
+      },
+      "dimensions": [],
+      "text": null,
+      "stl": null,
+      "operation": "subtract"
+    },
+    "f5": {
+      "id": "f5",
+      "kind": "circle",
+      "profile": {
+        "start": {
+          "x": 31.75,
+          "y": -15.875
+        },
+        "segments": [
+          {
+            "type": "circle",
+            "center": {
+              "x": 28.575,
+              "y": -15.875
+            },
+            "to": {
+              "x": 31.75,
+              "y": 15.875
+            },
+            "clockwise": true
+          }
+        ],
+        "closed": true
+      },
+      "dimensions": [],
+      "text": null,
+      "stl": null,
+      "operation": "subtract"
+    }
+  },
+  "features": [
+    {
+      "id": "f0",
+      "name": "PROFILE0",
+      "definitionId": "f0",
+      "transform": {
+        "a": 1,
+        "b": 0,
+        "c": 0,
+        "d": 1,
+        "e": 0,
+        "f": 0
+      },
+      "textLayout": null,
+      "constraints": [],
+      "z_top": 12.7,
+      "z_bottom": 9.524999999999999,
+      "authoringFace": "top",
+      "folderId": null,
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": "f1",
+      "name": "POCKET1",
+      "definitionId": "f1",
+      "transform": {
+        "a": 1,
+        "b": 0,
+        "c": 0,
+        "d": 1,
+        "e": 0,
+        "f": 0
+      },
+      "textLayout": null,
+      "constraints": [],
+      "z_top": 12.7,
+      "z_bottom": 8.889999999999999,
+      "authoringFace": "top",
+      "folderId": null,
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": "f2",
+      "name": "DRILL2",
+      "definitionId": "f2",
+      "transform": {
+        "a": 1,
+        "b": 0,
+        "c": 0,
+        "d": 1,
+        "e": 0,
+        "f": 0
+      },
+      "textLayout": null,
+      "constraints": [],
+      "z_top": 12.7,
+      "z_bottom": 6.35,
+      "authoringFace": "top",
+      "folderId": null,
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": "f3",
+      "name": "DRILL3",
+      "definitionId": "f3",
+      "transform": {
+        "a": 1,
+        "b": 0,
+        "c": 0,
+        "d": 1,
+        "e": 0,
+        "f": 0
+      },
+      "textLayout": null,
+      "constraints": [],
+      "z_top": 12.7,
+      "z_bottom": 6.35,
+      "authoringFace": "top",
+      "folderId": null,
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": "f4",
+      "name": "DRILL4",
+      "definitionId": "f4",
+      "transform": {
+        "a": 1,
+        "b": 0,
+        "c": 0,
+        "d": 1,
+        "e": 0,
+        "f": 0
+      },
+      "textLayout": null,
+      "constraints": [],
+      "z_top": 12.7,
+      "z_bottom": 6.35,
+      "authoringFace": "top",
+      "folderId": null,
+      "visible": true,
+      "locked": false
+    },
+    {
+      "id": "f5",
+      "name": "DRILL5",
+      "definitionId": "f5",
+      "transform": {
+        "a": 1,
+        "b": 0,
+        "c": 0,
+        "d": 1,
+        "e": 0,
+        "f": 0
+      },
+      "textLayout": null,
+      "constraints": [],
+      "z_top": 12.7,
+      "z_bottom": 6.35,
+      "authoringFace": "top",
+      "folderId": null,
+      "visible": true,
+      "locked": false
+    }
+  ],
+  "featureFolders": [],
+  "featureTree": [
+    {
+      "type": "feature",
+      "featureId": "f0"
+    },
+    {
+      "type": "feature",
+      "featureId": "f1"
+    },
+    {
+      "type": "feature",
+      "featureId": "f2"
+    },
+    {
+      "type": "feature",
+      "featureId": "f3"
+    },
+    {
+      "type": "feature",
+      "featureId": "f4"
+    },
+    {
+      "type": "feature",
+      "featureId": "f5"
+    }
+  ],
+  "global_constraints": [],
+  "tools": [
+    {
+      "id": "t1",
+      "name": "T1 end mill",
+      "units": "mm",
+      "type": "flat_endmill",
+      "diameter": 3.175,
+      "vBitAngle": null,
+      "flutes": 2,
+      "material": "carbide",
+      "defaultRpm": 18000,
+      "defaultFeed": 800,
+      "defaultPlungeFeed": 300,
+      "defaultStepdown": 2,
+      "defaultStepover": 0.4,
+      "maxCutDepth": 0
+    },
+    {
+      "id": "t2",
+      "name": "T2 drill",
+      "units": "mm",
+      "type": "drill",
+      "diameter": 6.35,
+      "vBitAngle": null,
+      "flutes": 2,
+      "material": "carbide",
+      "defaultRpm": 18000,
+      "defaultFeed": 800,
+      "defaultPlungeFeed": 300,
+      "defaultStepdown": 2,
+      "defaultStepover": 0.4,
+      "maxCutDepth": 0
+    }
+  ],
+  "operations": [
+    {
+      "id": "op0",
+      "name": "pocket",
+      "kind": "pocket",
+      "pass": "rough",
+      "enabled": true,
+      "showToolpath": true,
+      "debugToolpath": false,
+      "target": {
+        "source": "features",
+        "featureIds": [
+          "f1"
+        ]
+      },
+      "toolRef": "t1",
+      "entryStrategy": "plunge",
+      "stepdown": 3.2,
+      "stepover": 0.4,
+      "feed": 254,
+      "plungeFeed": 100,
+      "rpm": 1000,
+      "pocketPattern": "offset",
+      "pocketAngle": 0,
+      "stockToLeaveRadial": 0,
+      "stockToLeaveAxial": 0,
+      "finishWalls": true,
+      "finishFloor": true,
+      "carveDepth": 1,
+      "maxCarveDepth": 1,
+      "drillType": "simple",
+      "retractHeight": 3,
+      "setupId": "setup-top"
+    },
+    {
+      "id": "op1",
+      "name": "drilling",
+      "kind": "drilling",
+      "pass": "rough",
+      "enabled": true,
+      "showToolpath": true,
+      "debugToolpath": false,
+      "target": {
+        "source": "features",
+        "featureIds": [
+          "f2",
+          "f3",
+          "f4",
+          "f5"
+        ]
+      },
+      "toolRef": "t2",
+      "entryStrategy": "plunge",
+      "stepdown": 3.2,
+      "stepover": 0.4,
+      "feed": 254,
+      "plungeFeed": 100,
+      "rpm": 1000,
+      "pocketPattern": "offset",
+      "pocketAngle": 0,
+      "stockToLeaveRadial": 0,
+      "stockToLeaveAxial": 0,
+      "finishWalls": true,
+      "finishFloor": true,
+      "carveDepth": 1,
+      "maxCarveDepth": 1,
+      "drillType": "simple",
+      "retractHeight": 3,
+      "setupId": "setup-top"
+    },
+    {
+      "id": "op2",
+      "name": "edge_route_outside",
+      "kind": "edge_route_outside",
+      "pass": "rough",
+      "enabled": true,
+      "showToolpath": true,
+      "debugToolpath": false,
+      "target": {
+        "source": "features",
+        "featureIds": [
+          "f0"
+        ]
+      },
+      "toolRef": "t1",
+      "entryStrategy": "plunge",
+      "stepdown": 3.2,
+      "stepover": 0.4,
+      "feed": 254,
+      "plungeFeed": 100,
+      "rpm": 1000,
+      "pocketPattern": "offset",
+      "pocketAngle": 0,
+      "stockToLeaveRadial": 0,
+      "stockToLeaveAxial": 0,
+      "finishWalls": true,
+      "finishFloor": true,
+      "carveDepth": 1,
+      "maxCarveDepth": 1,
+      "drillType": "simple",
+      "retractHeight": 3,
+      "setupId": "setup-top"
+    }
+  ],
+  "setups": [
+    {
+      "id": "setup-top",
+      "name": "Top",
+      "orientation": {
+        "axis": "x",
+        "angleDeg": 0
+      },
+      "indexing": "manual",
+      "registration": [],
+      "notes": "",
+      "operationIds": [
+        "op0",
+        "op1",
+        "op2"
+      ]
+    }
+  ],
+  "activeSetupId": "setup-top",
+  "tabs": [],
+  "clamps": [],
+  "ai_history": []
+}
