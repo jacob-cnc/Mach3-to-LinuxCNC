@@ -55,6 +55,10 @@ def build():
         a, b = expand(a), expand(b)
 
         def add(tag, pin, peer, purpose=via, suffix="", status=state):
+            if path in ("I06", "I07", "I08"):
+                status = "Reserved only · undocumented home"
+            elif path in ("I00", "I01", "I02", "I03", "I04", "I05"):
+                status = "Proposed · grouping and NC unverified"
             data[tag].append((pin, peer, purpose, sheet, path + suffix, status))
 
         match = re.fullmatch(r"A3 P([12])\.(\d+) (.+)", b)
@@ -126,6 +130,7 @@ def build():
              "Search a terminal such as **TB6.16** or follow a device link. Match the sheet and path at both ends. A contact or inline fuse splits a path into **a** before and **b** after the contact. The opposite endpoint can be beyond a switch, fuse or interface. A row does not imply a direct jumper.", "",
              "**HOLD** means unresolved or intentionally unused. Proposed routes are unverified. Trace only with hazardous energy isolated. Unlisted pins have no documented assignment here. See the [power map](power.md). Bus numbers are placeholders. 00 is the feed. P and R are positive and return.", "",
              " · ".join(f"[{tag} {name}](#{tag.lower()})" for tag,name in NAMES.items()), ""]
+    lines += ["[Axis switch evidence](../io-register.md#axis-switch-evidence) · F06 is open. Two limits per axis are documented. The shared input model is for SIM. I06–I08 reserve space only. No dedicated home contacts are documented.", ""]
     notes = {
         "X5": "F3 auxiliary branch. P01/R01 serve A2, 02–04 serve the wheels and R05 returns the enable switch. A1 has its own supply pair.",
         "A1": "L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare.",

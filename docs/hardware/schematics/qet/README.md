@@ -6,6 +6,8 @@ Open [3040.qet](3040.qet) directly. Its project collection embeds all definition
 
 ## Review G decisions
 
+The [switch evidence update](../../io-register.md#axis-switch-evidence) changes annotations only. E06A reserves separate paths for estimating capacity. The six documented limits may share inputs by axis. I06–I08 are undocumented home switch reservations, including the Z provision on E06B. E03 identifies the corresponding C09 reference. The legend flags these reservations at each endpoint. The original E07 route IDs remain searchable while F06 is open.
+
 [Protection schedule](../power.md#protection-schedule) covers QF0–4 DIN provisions on E01 and five inline fuse symbols on E02. The fuse path suffixes a and b mean source and load respectively. AC gaps are intentional. No drive DC protection choice is implied.
 
 [Power map](../power.md) covers E00, E01, E01B, E02 and E02B. The first folio is a functional overview symbol with no netlist connections. Orange gaps preserve pending mains and drive decisions. Keep the overview and power.py allocation table aligned with E07 when editing.

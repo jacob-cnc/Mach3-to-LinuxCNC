@@ -18,7 +18,7 @@ flowchart LR
   PC["LinuxCNC PC and custom GUI"] <-->|Dedicated Ethernet| MC["7I95T"]
   MC <-->|Smart Serial candidate| Panel["7I73 • XYZ handwheels and knobs"]
   Buttons["Start and Pause"] -->|I10 and I11| MC
-  Sensors["Limits, homes and optional metrology"] -->|I00–I08 and I12–I13| MC
+  Sensors["Limits, reserved homes and optional metrology"] -->|I00–I08 and I12–I13| MC
   MC -->|M01–M06| Drives["XYZ drives"]
   Drives --> Motors["XYZ motors"]
   MC -->|S01–S02 and O00| Spin["SPINX1A"]
@@ -44,7 +44,7 @@ flowchart LR
 | E03 | Independent stop and restart, I09/I17 | Establish safe response for each hazard, including Z drop and spindle coast. Document feedback and deliberate reset. Software enables are operational controls only. |
 | E04 | Drives, M01–M06, O01–O03, I16 | Trace motors to axes and drive labels. Record switches, input common, existing inhibit and any fault outputs. Do not assume three separate enables are available or necessary. |
 | E05 | Spindle, S01–S02, O00, I14 | Record VFD settings, reference loading, run circuit, cooling sequence and fault contacts. Verify SPINX1A current margin and loss-of-command behavior. |
-| E06 | Field panel and sensing, I00–I08, I10–I13, P00–P06 | Record contact topology, knob encoding, panel power, pump interface and two independent measurement provisions. Keep manual setup available. |
+| E06 | Field panel and sensing, I00–I08, I10–I13, P00–P06 | Record contact topology, knob encoding, panel power, manual pump provisions and two independent measurement provisions. Keep manual setup available. |
 | E07 | Terminal, cable and purchasing schedules | Cross-reference every register ID with terminal and conductor IDs. Include spares, removals, retained hardware and drawing revision. |
 
 ## Decisions before purchases
@@ -52,7 +52,7 @@ flowchart LR
 | Item | Working decision | Release condition |
 | --- | --- | --- |
 | 7I95T, SPINX1A and spare 7I73 | Owner-supplied | Confirm revisions and simultaneous PWM, XYZ and Smart Serial availability. |
-| Existing drives, VFD, motors and pumps | Retain provisionally | Verify ratings and behavior. Preserve the working Mach3 configuration first. |
+| Existing drives, VFD, motors and pumps | Retain provisionally | Verify ratings and behavior. The local Mach3 installation never commissioned this mill. |
 | Isolated outputs | Four reserved, O04 and O05 free | Determine whether individual drive enables are needed. Budget additional interfaces if the fault design or load schedule requires them. |
 | DC supplies and switching interfaces | Hold purchase | Compile measured load schedule and compare with verified ratings. Resolve VFD run current margin. |
 | Panel hardware | Prototype before ordering | Check wheel clearance, signal levels, selector codes, override range and detent feel. |

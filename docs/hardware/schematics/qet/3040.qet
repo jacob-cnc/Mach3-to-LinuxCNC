@@ -817,7 +817,7 @@
       <input x="350" y="185" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;ST2    HOLD    /    Trace actual interruption&lt;/p&gt;" />
       <input x="350" y="265" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;ST3    HOLD    /    Check restart prevention&lt;/p&gt;" />
       <input x="510" y="326" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Healthy auxiliary  /  status only NO&lt;/p&gt;" />
-      <input x="320" y="411" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Shared with Z home E06A&lt;/p&gt;" />
+      <input x="320" y="411" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;I08 reserved / E06B&lt;/p&gt;" />
       <input x="510" y="486" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Optional ready contact NO&lt;/p&gt;" />
       <input x="350" y="585" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;I16    HOLD    /    E04 drive fault interface&lt;/p&gt;" />
       <input x="320" y="651" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Shared field common&lt;/p&gt;" />
@@ -1503,8 +1503,8 @@
       <input x="510" y="536" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;X home (optional) NC&lt;/p&gt;" />
       <input x="510" y="586" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Y home (optional) NC&lt;/p&gt;" />
       <input x="320" y="641" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Pair return&lt;/p&gt;" />
-      <input x="52" y="760" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;NC dry contacts are design assumptions. Confirm sensor count, technology, voltage and physical direction before selecting circuits.&lt;/p&gt;" />
-      <input x="52" y="786" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Z home I08 continues on E06B. Shared return C09 is on E03. Open wiring must inhibit affected travel pending recovery.&lt;/p&gt;" />
+      <input x="52" y="760" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;I00-I05: two limits per axis documented. NC and independent inputs unverified. Confirm grouping and contact type at F06.&lt;/p&gt;" />
+      <input x="52" y="786" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;I06-I08 reserved only. No separate home switches documented. I08 on E06B, C09 on E03. Open wiring must inhibit travel.&lt;/p&gt;" />
       <input x="52" y="812" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;These are control inputs. Mechanical overtravel and independent safety provisions require separate review.&lt;/p&gt;" />
     </inputs>
   </diagram>
@@ -1662,6 +1662,7 @@
       <input x="350" y="595" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;I13    HOLD    /    Isolated sensing adapter&lt;/p&gt;" />
       <input x="350" y="665" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;C13    HOLD    /    Verify both sensor types&lt;/p&gt;" />
       <input x="52" y="760" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Gebildet 19 mm momentary pair. SB1 green START, SB2 red PAUSE. Verify sockets before use.&lt;/p&gt;" />
+      <input x="52" y="812" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;I08 Z home is reserved only. No separate home switch documented. See E06A and F06.&lt;/p&gt;" />
       <input x="52" y="786" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Listing only   green common, yellow NO, white NC unused. Both 12-24 V LED rings remain isolated.&lt;/p&gt;" />
     </inputs>
   </diagram>

@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Axis evidence in the schematic and wiring legend
+
+- **Changes** - Updated E03, E06A and E06B notes and all 27 legend references for I00–I08. The separate cabinet concept now shows manual pumps, spare outputs and a limit pair as its trace example. The local Mach3 install is excluded from the baseline.
+- **Verified** - Review G XML matched the previous master outside text annotations. All 27 switch references checked. All 15 sheets, 250 symbols, 97 conductors and 61 open paths passed structural checks. Main passed 64 tests with one skip.
+- **Open questions** - F06 grouping, contact type and field identity remain unresolved. No electrical paths changed. No native visual inspection in this pass.
+- **Next step** - Keep 8905d4e shared signals confined to SIM pending the survey.
+
 ### 2026-12-15 - 751 offline passes on 8905d4e and Start caption review
 
 - **Verified** - Full 25-proposal suite passed 751 tests with all 429 source files unchanged. The 27-proposal tree passed 58 focused tests with extended Windows paths and the independent full-window recovery sequence. Replay matched 431 files.

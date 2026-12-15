@@ -31,6 +31,10 @@ assert codes[0] == "E00" and not pages[0].findall("conductors/conductor")
 for page in pages:
     code = page.get("title").split()[0]
     labels = " ".join(i.get("text") for i in page.findall("inputs/input"))
+    if code == "E06A":
+        assert "I06-I08 reserved only" in labels and "independent inputs unverified" in labels
+    if code == "E06B":
+        assert "I08 Z home is reserved only" in labels
     pins = {}
     for item in page.findall("elements/element"):
         symbol = definitions[item.get("type")]
