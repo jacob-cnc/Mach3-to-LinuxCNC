@@ -16,7 +16,7 @@ from PyQt5.QtWidgets import (
 )
 
 from gui.components.widgets import Section, caption
-from machine.interface import CommandResult, MachineSnapshot
+from machine.interface import CommandResult, Freshness, MachineSnapshot
 from machine.signals import REGISTER_REVISION, SIGNALS
 
 
@@ -44,6 +44,9 @@ class DiagnosticsTab(QWidget):
             self._row[s.id] = r
             for c, v in enumerate((s.id, s.function, s.direction.value, s.name, "", "")):
                 self.table.setItem(r, c, QTableWidgetItem(v))
+        self.link_note = caption("Not connected: no readings.")
+        self.link_note.setWordWrap(True)
+        reg.body.addWidget(self.link_note)
         reg.body.addWidget(self.table)
         reg.body.addWidget(caption("No physical pins are shown or assigned here. "
                                    "Unknown values read '--' and never count as permissive."))
@@ -105,28 +108,51 @@ class DiagnosticsTab(QWidget):
             self.hal_note.setText("Every pin is linked to the HAL signal of the same name.")
 
     def update_snapshot(self, s: MachineSnapshot) -> None:
-        self._update_hal(s.hal_pins)
-        for sid, st in s.statuses.items():
-            self._set(sid, "", st.describe())
-        for sid, pr in s.probes.items():
-            self._set(sid, "", "not installed" if not pr.present
-                      else ("triggered" if pr.active else "present"))
-        for sid, d in s.diagnostics.items():
-            m = _fmt(d.measured)
-            self._set(sid, f"{_fmt(d.commanded)} {d.units}".strip(), m)
-        p = s.panel
-        for i, sid in enumerate(("P00", "P01", "P02")):
-            self._set(sid, "", f"{p.wheel_counts[i]} counts")
-        self._set("P03", "", "--" if p.feed.requested is None else f"{p.feed.requested:.0%}")
-        self._set("P04", "", "--" if p.spindle.requested is None else f"{p.spindle.requested:.0%}")
-        self._set("P05", "", f"code {p.rapid_code}" + ("" if p.rapid.valid else " INVALID"))
-        self._set("P06", "", "--" if p.knob_detent is None else f"detent {p.knob_detent}")
-        self._set("I10", "", "pressed" if p.start_pressed else "released")
-        self._set("I11", "", "pressed" if p.pause_pressed else "released")
+        """Rebuild every row from this snapshot alone.
+
+        A row the snapshot does not report reads '--' rather than keeping an
+        older reading. Disconnected: everything clears. Stale link: the last
+        readings stay visible but each is labelled stale.
+        """
+        self._update_hal(s.hal_pins if s.connected else ())
+        rows: dict = {}
+        if s.connected:
+            for sid, st in s.statuses.items():
+                rows[sid] = ("", st.describe())
+            for sid, pr in s.probes.items():
+                rows[sid] = ("", "not installed" if not pr.present
+                             else ("triggered" if pr.active else "present"))
+            for sid, d in s.diagnostics.items():
+                rows[sid] = (f"{_fmt(d.commanded)} {d.units}".strip(), _fmt(d.measured))
+            p = s.panel
+            for i, sid in enumerate(("P00", "P01", "P02")):
+                rows[sid] = ("", f"{p.wheel_counts[i]} counts")
+            rows["P03"] = ("", "--" if p.feed.requested is None else f"{p.feed.requested:.0%}")
+            rows["P04"] = ("", "--" if p.spindle.requested is None else f"{p.spindle.requested:.0%}")
+            rows["P05"] = ("", f"code {p.rapid_code}" + ("" if p.rapid.valid else " INVALID"))
+            rows["P06"] = ("", "--" if p.knob_detent is None else f"detent {p.knob_detent}")
+            rows["I10"] = ("", "pressed" if p.start_pressed else "released")
+            rows["I11"] = ("", "pressed" if p.pause_pressed else "released")
+        stale = s.connected and s.freshness is not Freshness.FRESH
+        for sid in self._row:
+            commanded, measured = rows.get(sid, ("", "--"))
+            if stale and measured != "--":
+                measured = f"stale: {measured}"
+            self._set(sid, commanded, measured)
+        if not s.connected:
+            self.link_note.setText("Not connected: no readings. Rows read '--' until "
+                                   "the next connected snapshot.")
+        elif stale:
+            self.link_note.setText(f"Machine data {s.freshness.value}: readings shown are "
+                                   "the last received and may be out of date.")
+        else:
+            self.link_note.setText(f"Connected, snapshot {s.sequence}.")
 
     def _set(self, sid: str, commanded: str, measured: str) -> None:
         r = self._row.get(sid)
         if r is None:
             return
-        self.table.item(r, 4).setText(commanded)
-        self.table.item(r, 5).setText(measured)
+        if self.table.item(r, 4).text() != commanded:
+            self.table.item(r, 4).setText(commanded)
+        if self.table.item(r, 5).text() != measured:
+            self.table.item(r, 5).setText(measured)

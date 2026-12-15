@@ -1,0 +1,71 @@
+"""P4.8 diagnostics matrix: no retained readings after link loss."""
+
+import dataclasses
+
+import pytest
+
+from gui.setup.diagnostics_tab import DiagnosticsTab
+from machine.interface import (
+    CommandResult, CommandStatus, Diagnostic, Freshness, MachineSnapshot, OperatingMode,
+)
+from machine.mock_backend import MockBackend
+
+
+@pytest.fixture
+def tab(qtbot):
+    t = DiagnosticsTab()
+    qtbot.addWidget(t)
+    return t
+
+
+def cell(tab, sid, col=5):
+    return tab.table.item(tab._row[sid], col).text()
+
+
+def test_missing_row_clears_previous_reading(tab):
+    # Codex P4.8 "Missing row": O00 shown, then a disconnected snapshot with an
+    # empty diagnostics map must not leave the old command visible.
+    on = MachineSnapshot(mode=OperatingMode.OFFLINE, connected=True,
+                         freshness=Freshness.FRESH,
+                         diagnostics={"O00": Diagnostic(True, True)})
+    tab.update_snapshot(on)
+    assert cell(tab, "O00") == "ON" and cell(tab, "O00", 4) == "ON"
+    tab.update_snapshot(MachineSnapshot(mode=OperatingMode.OFFLINE))
+    assert cell(tab, "O00") == "--" and cell(tab, "O00", 4) == ""
+    assert "Not connected" in tab.link_note.text()
+    # Connected again but the row is absent: still unknown, never the old value.
+    tab.update_snapshot(dataclasses.replace(on, diagnostics={}))
+    assert cell(tab, "O00") == "--"
+
+
+def test_every_row_unknown_when_disconnected(tab, clock):
+    b = MockBackend(clock=clock)
+    tab.update_snapshot(b.poll())
+    assert any(cell(tab, sid) != "--" for sid in tab._row)
+    b.disconnect()
+    tab.update_snapshot(b.poll())
+    assert all(cell(tab, sid) == "--" for sid in tab._row)
+    assert all(tab.table.item(r, 4).text() == "" for r in range(tab.table.rowCount()))
+
+
+def test_stale_readings_are_labelled(tab, clock):
+    b = MockBackend(clock=clock)
+    tab.update_snapshot(b.poll())
+    b.inject_stale(True)
+    s = b.poll()
+    assert s.freshness is not Freshness.FRESH
+    tab.update_snapshot(s)
+    shown = [cell(tab, sid) for sid in tab._row if cell(tab, sid) != "--"]
+    assert shown and all(v.startswith("stale: ") for v in shown)
+    assert "may be out of date" in tab.link_note.text()
+
+
+def test_reconnect_does_not_replay_command_log(tab, clock):
+    b = MockBackend(clock=clock)
+    tab.add_command(CommandResult("r7", "machine_on", CommandStatus.ACCEPTED), "")
+    b.disconnect()
+    tab.update_snapshot(b.poll())
+    b.reconnect()
+    tab.update_snapshot(b.poll())
+    assert tab.log.rowCount() == 1
+    assert "Connected" in tab.link_note.text()
