@@ -10,7 +10,7 @@ remaining lines run:
    program's own setting, or the controller's current one if the program
    never sets it;
 3. work system, plane, program units;
-4. spindle speed and direction with a spin-up dwell, coolant;
+4. spindle speed and direction with a spin-up dwell, manual coolant prompts;
 5. XY rapid to the start point at clearance height, then a feed plunge to
    the start Z at the program's feed;
 6. the program from the target line on.
@@ -53,7 +53,8 @@ class Modal:
     feed: Optional[float] = None
     rpm: Optional[float] = None
     spindle: str = "M5"
-    coolant: str = "M9"
+    mist: bool = False
+    flood: bool = False
     tool: Optional[int] = None          # tool made current by M6
     selected: Optional[int] = None      # last T word
     tlo: Optional[str] = None           # G43/G49 if the program set it, else inherited
@@ -131,8 +132,12 @@ def _scan(lines: list[str], upto: int) -> Modal:
                 mm = int(v)
                 if mm in (3, 4, 5):
                     m.spindle = f"M{mm}"
-                elif mm in (7, 8, 9):
-                    m.coolant = f"M{mm}"
+                elif mm == 7:
+                    m.mist = True
+                elif mm == 8:
+                    m.flood = True
+                elif mm == 9:
+                    m.mist = m.flood = False
                 elif mm == 6:
                     m.tool = m.selected
                 elif mm in (98, 99):
@@ -213,8 +218,10 @@ def plan_resume(text: str, line: int, tools: dict, current_tool: int = 0,
     if m.spindle == "M3" and m.rpm:
         pre.append(f"S{_fmt(m.rpm)} {m.spindle}")
         pre.append(f"G4 P{_fmt(SPINUP_DWELL_S)}")
-    if m.coolant in ("M7", "M8"):
-        pre.append(m.coolant)
+    # The mill profile leaves both pump outputs unbound. Clear any prior
+    # program requests, then restore each independent prompt on its own line.
+    prompts = [code for code, active in (("M7", m.mist), ("M8", m.flood)) if active]
+    pre.extend(["M9", *prompts])
     pre.append(f"G0 X{_fmt(x)} Y{_fmt(y)}")
     pre.append(f"G0 Z{_fmt(z + clear)}")
     pre.append(f"G1 Z{_fmt(z)} F{_fmt(feed)}")
@@ -231,6 +238,7 @@ def plan_resume(text: str, line: int, tools: dict, current_tool: int = 0,
         f"{m.wcs}, {m.plane}, {m.units}, absolute",
         (f"Spindle {m.spindle} at {_fmt(m.rpm)} rpm, {_fmt(SPINUP_DWELL_S)} s spin-up"
          if m.spindle == "M3" and m.rpm else "Spindle stays off (program had it off)"),
+        f"Coolant (manual pumps) — {' and '.join(prompts) or 'no request'}",
         f"Rapid to X{_fmt(x)} Y{_fmt(y)} {u}, rapid to Z{_fmt(z + clear)}, "
         f"feed down to Z{_fmt(z)} at F{_fmt(feed)}",
         "Then the program continues from that line.",
