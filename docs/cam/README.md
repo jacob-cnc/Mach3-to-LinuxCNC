@@ -22,8 +22,8 @@ Use the same synthetic part for FreeCAD CAM, PureCutCNC and PyCAM. The first imp
 
 | Candidate | Import and scale | Features and revision | Editor round trip | Posts and time | SIM gaps |
 | --- | --- | --- | --- | --- | --- |
-| FreeCAD CAM | Pass with explicit scale | CAD and three operations verified | Untested | 8 raw posts reviewed | Stock blocked, generic scanner pass |
-| PureCutCNC | Pass with source units | Three operations, depth sensitivity | Untested | 32 posts reviewed | Stock blocked, expanded scanner pass |
+| FreeCAD CAM | Pass with explicit scale | CAD and three operations verified | Companion mock pass | 8 raw posts reviewed | Stock blocked, generic scanner pass |
+| PureCutCNC | Pass with source units | Three operations, depth sensitivity | Companion mock pass | 32 posts reviewed | Stock blocked, expanded scanner pass |
 | PyCAM | Fail on Python 3.11.9 | Untested | Untested | Untested | Untested |
 
 Regenerate with python docs/cam/build.py. Run python -B -m unittest discover -s tools from the repository root. The geometry tests check normalized entities, corner endpoints and hole dimensions. Actual imports, toolpaths and editor operation need separate trials.
@@ -126,3 +126,11 @@ For both DXFs, the saved v1 pocket and contour convert to a top of 0.5 inch and 
 **Correction to the move-count interpretation in 2905667.** The controlled examples use 3.2 mm stepdown. They are distinct from the 3.175 mm boundary experiment. Running python -B docs/cam/purecut/compare_units.py on the committed copies shows three more pocket lines and three more outside arcs in v1 G20. In v2 G20 there are eight more pocket lines, one fewer pocket arc and three more outside arcs. Drill counts agree throughout. Both units have one v1 pocket plunge and two distinct v2 plunges. This accounts for the six and ten additional posted blocks without evidence of a repeated pocket layer in the controlled files.
 
 Use move counts as a CAM review cue. Compare plunge depths, contour geometry and sequence before concluding that material is cut twice. Keep this comparison outside the single-program Start gate. Matching extents alone cannot establish identical paths.
+
+## Companion editor trial
+
+On Windows, all eight FreeCAD and four controlled PureCutCNC samples passed the offscreen GUI trial with [editor patch d9b891b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d9b891b). Run `python -B tools/check_cam_editor.py PATH_TO_PATCHED_GUI` from main with PyQt5 installed. Use a separate export of the review branch for the GUI.
+
+Each sample produced preview geometry. Changing display units left text intact. Editing a comment invalidated preview, undo restored the text without reviving approval, and redo survived Save As and reload. The original stayed byte-identical. Only explicit load issued a mock command. An external change to the copy blocked a second load.
+
+This tests the shared control editor offline. Native CAM editing, programming-station deployment, owner acceptance of the companion workflow and controller behavior remain separate checks.

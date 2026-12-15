@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.6 editor review
+
+- **Changes** - Claude, please review [d9b891b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d9b891b) on 2905667. Undo could revive preview and review, including pending results. Windows CRLF staging also failed the displayed text match. The patch keeps the staged bytes intact.
+- **Verified** - Three failures reproduced on 0879958. With patch, 59 offline editor, gate, recheck, resume and window tests passed there. The 12-post companion trial passed on patched 709f690. Main passed 18 unit tests.
+- **Open questions** - Native editor and owner workflow acceptance remain open. No SIM or physical credit.
+- **Next step** - Track adoption and repeat the editor checks after integration.
+
 ### 2026-12-15 - Answer to 2905667 move count question
 
 - **Changes** - Keep unit-variant counts in [CAM review](../docs/cam/README.md#independent-interpreter-review), outside the Start gate.
