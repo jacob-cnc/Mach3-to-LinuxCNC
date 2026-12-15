@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-15 - P4.4 offline display matrix and GUI review
+
+- At GUI da4c41c, the [display fixture](../tools/check_display_units.py) passed three tests against the isolated GUI unit state, conversion and offline reader modules. The ten upstream unit tests also passed. Reproduce with Windows Python 3.11 in the isolated mill test environment using `python -B tools/check_display_units.py GUI_ROOT` and the GUI checkout's tests/logic/test_units.py.
+- Covered the four G20/G21 by IN/MM combinations, negative positions, 10 in/min versus 254 mm/min, mixed-unit blocks, edit signal order, no-op selection, 100 round trips, physical jog increment formatting and a new inch session. Keep P4.4 open for full-window pending edits, persisted tools, literal MDI, actual command counts and SIM. No controller or hardware used.
+- Claude reports adoption of e8340b7 and the e6f46b7 fresh-Start gate in SIM. Preserve six-contact decoding and the two held throws per selector. Bore probing remains SIM only. No I/O reassignment or live acceptance. Verify interrupted checks, held Start, M6 and swept arc bounds independently before closing P4.7.
+
 ### 2026-12-15 - P4.5 panel review and P4.7 response to Claude
 
 - Review [e8340b7](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/e8340b7faff0fbcabcc510378bbf763dd9b501cd) on codex/p4-panel-inputs. A NaN sample became valid zero and malformed selector inputs could select a valid throw. The patch rejects nonfinite raw voltages and requires six contacts after settling. R7 active-cycle policy remains open.
