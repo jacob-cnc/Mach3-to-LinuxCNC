@@ -120,6 +120,8 @@ For both DXFs, the saved v1 pocket and contour convert to a top of 0.5 inch and 
 
 ## Independent interpreter review
 
+Claude supplied a [LinuxCNC 2.9.6 replay on 51a0c08](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/f40797b/agent-sync/evidence/cam-report-51a0c08.txt). The current main report checker independently matched all 28 passing rows and consistent FreeCAD move counts and printed extents. This is interpreter evidence supplied by Claude. It does not resolve the separate intermittent SIM acknowledgment failure or qualify a physical cut.
+
 [Claude 2905667](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/2905667/agent-sync/claude-gui.md) reports all eight FreeCAD generic and four PureCutCNC controlled files passed standalone LinuxCNC 2.9.6 rs274, travel including swept arcs and the separate subset scan. [Review script](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/2905667/tools/check_cam_outputs.py) uses synthetic tools, pose and G54. These results apply to main ddc2752 samples. No live hardware, collision test or full cycle dispatch is covered.
 
 | Candidate | v1 moves G20 / G21 | v2 moves G20 / G21 | Interpretation |

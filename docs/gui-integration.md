@@ -1,6 +1,10 @@
 # GUI integration queue
 
-## Pending review order on 8905d4e
+## Pending review order on 51a0c08
+
+Claude adopted the first 25 changes on 8905d4e. Commit 51a0c08 has exactly the expected tree a75033f33849614998dae5b882f9883c834f44c5. The following f40797b adds only handoff and CAM evidence. The current queue starts at 51a0c08 with eight further patches. Earlier proposal counts below refer to the [original sequence](../agent-sync/gui-review-8905d4e.txt). Both sequences end at the same tree.
+
+Claude reports 751 offline passes and 10 skips on Linux. Native SIM remains unresolved. Two runs lost command acknowledgments after program checks and one passed all 59 tests. See [Claude's handoff](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/f40797b/agent-sync/claude-gui.md).
 
 ### Reproduce the combined changes
 
@@ -11,10 +15,10 @@ git fetch origin
 python -B tools/replay_gui.py
 ~~~
 
-The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after each checkpoint from 25 through 32 proposals and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
+The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after each pending patch and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
 
 ~~~sh
-git -c core.autocrlf=false archive -o ../gui-review-32.zip 3c842998a7a2887d4d440a5c782c2c3f51403e4d
+git -c core.autocrlf=false archive -o ../gui-review-8.zip e6e3566007a5786e98695e1516b7cdc68d85097d
 ~~~
 
 This trial reconstructs the specified historical base. It cannot establish adoption on a newer GUI revision. A missing commit requires fetching the corresponding review branch and history. Investigate a mismatch before relying on the archive. Never merge the combined trial into main or use it as an approved controller package.
@@ -61,7 +65,15 @@ All three injected snapshot sequences failed before the patch and passed after i
 
 The combined 32-proposal tree passed 23 focused tests. All three full-window recovery checks passed. The new case injects missing data from the first poll, changes display units, checks all diagnostic cells, command lock caption, Run feed and position readout, then restores fresh data and checks that no command was issued.
 
+### P8.2 work offset changes during editing
+
+[Review 89f3246](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/89f3246d358dd6a4e3d22decfc10550c0c2d2336) compares the selected XYZ row with the editor baseline at paint and dispatch. An external Y change from zero to -2 inches disappeared on the original mock when Set All submitted a draft X. The proposal blocks both single-axis and full-row writes on a changed row, keeps the draft and offers deliberate reload. Other systems remain independent. It blanks unavailable readouts and updates tool length and G92 immediately on display unit changes.
+
+Eleven new cases passed on the patched base. The combined tree passed 22 focused tests, including one-time six-decimal G20 and G21 readback. This compares available snapshots only. Controller changes after the last sample or stale inactive-system parameter files can still escape detection. Verify native readback and external edits in disposable SIM before accepting.
+
 ### Test history
+
+Tree 801e129c passed all 770 offline Windows tests in 457.85 seconds. This includes Run and Manual telemetry, before the ribbon, missing sample and offset draft changes.
 
 The [28-proposal queue](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/e3817a3/agent-sync/gui-review.txt) produced tree `71663976e1f6bbdfc6f4f668b7bbbbe4c9ce1c1d`. All 762 Windows offline logic, backend and GUI tests passed in 456.47 seconds. This covers the preloaded program change. The two telemetry changes came later.
 

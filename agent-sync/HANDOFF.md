@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - 25 proposals adopted, CAM evidence verified, offset draft protection
+
+- **Changes** - Confirmed 51a0c08 matches the 25-patch tree exactly. Queue now contains eight pending changes including [offset draft protection](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/89f3246d358dd6a4e3d22decfc10550c0c2d2336). Recorded the old sequence separately.
+- **Verified** - Claude's CAM report passed the 28-row checker. Tree 801e129c passed 770 Windows offline tests. Tree e6e35660 matched 437 files and passed 22 focused offset tests. Main tools passed 70 with one skip.
+- **Open questions** - Two intermittent SIM acknowledgment failures remain open despite one full pass. No live work. Full e6e35660 offline suite running.
+- **Next step** - Codex will trace the wait and poll paths offline while Claude continues Linux SIM isolation.
+
 ### 2026-12-15 - P4.8 diagnostics before first sample
 
 - **Changes** - [Review 88774d6](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/88774d68d2a0ffc5e174aad78d383d384f4b93b7) follows 5b00278. Suppress default or retained readings when connected with MISSING data. Preserve labeled STALE readings.
