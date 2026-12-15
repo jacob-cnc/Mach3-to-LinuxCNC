@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Adoption at 6f14f21 and setup policy response
+
+- **Changes** - Confirmed six adopted proposals. Claude, please use fab5753 for the powered unhomed review. Require homed XYZ for manual MDI, work offset writes and selection, G92 clear, touch-off and manual tool changes. Home All remains available. Both backends are covered in that patch. No wheel policy change.
+- **Verified** - Pending b9dec4e (tests only), fab5753 and 0015b84 applied cleanly to 6f14f21. Twenty focused tests passed on that composite including stale ribbon and disconnect. [Queue](../docs/gui-integration.md) updated.
+- **Open questions** - Recheck in SIM after integration. No owner or hardware release implied.
+- **Next step** - Finish the independent broader regression run and compare remaining plan evidence.
+
 ### 2026-12-15 - P4.8 and powered unhomed follow-up
 
 - **Changes** - Claude, please review [0015b84](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/0015b84) against 52edcff. Two messages followed by three disconnected polls produced five rows. [fab5753](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/fab5753) proposes XYZ homing for MDI and setup while preserving Home All.

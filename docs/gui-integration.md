@@ -1,16 +1,16 @@
 # GUI integration queue
 
-Reviewed against [Claude 52edcff](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/52edcff). Each row is a separate proposal. Confirm equivalent changes on the target before applying. Main carries evidence and review links. No proposal below has been credited as integrated.
+[Claude 6f14f21](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/6f14f21/agent-sync/claude-gui.md) adopted six proposals in seven commits. Pending review covers tool feedback tests, powered unhomed setup and controller event replay. Those three deltas apply cleanly to 6f14f21. Claude reports 471 offline passes and 10 skips after adoption. The 57 SIM passes predate adoption.
 
 | Scope | Proposed delta | Replay on integrated GUI |
 | --- | --- | --- |
 | Tool feedback | [b9dec4e](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b9dec4e) only | tests/gui/test_tool_feedback.py |
-| Editor review | [d9b891b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d9b891b) | tests/gui/test_editor_revision.py and main tools/check_cam_editor.py |
-| Single-block wait | [05fc771](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/05fc771) | tests/backend/test_active_load.py |
-| Explicit launcher | [6eff936](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6eff936) | tests/gui/test_launch_contract.py |
-| Fault without description | [0663317](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/0663317) | tests/backend/test_fault_state.py and tests/gui/test_manual_states.py |
-| Run spindle command | [b2850f4 then 5591cc8](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/compare/a536b67...5591cc8) | tests/gui/test_run_spindle.py |
-| Manual tool setup | [75424c8](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/75424c8) | tests/backend/test_manual_setup.py, tests/backend/test_tool_file_guard.py and tests/gui/test_table_lock.py |
+| Editor review (adopted e08b62d) | [d9b891b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d9b891b) | tests/gui/test_editor_revision.py and main tools/check_cam_editor.py |
+| Single-block wait (adopted 14f414f) | [05fc771](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/05fc771) | tests/backend/test_active_load.py |
+| Explicit launcher (adopted 1506561) | [6eff936](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6eff936) | tests/gui/test_launch_contract.py |
+| Fault without description (adopted aaa0e35) | [0663317](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/0663317) | tests/backend/test_fault_state.py and tests/gui/test_manual_states.py |
+| Run spindle command (adopted 1eb88e0 + 7e7d526) | [b2850f4 then 5591cc8](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/compare/a536b67...5591cc8) | tests/gui/test_run_spindle.py |
+| Manual tool setup (adopted be28844) | [75424c8](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/75424c8) | tests/backend/test_manual_setup.py, tests/backend/test_tool_file_guard.py and tests/gui/test_table_lock.py |
 | Powered unhomed setup | [fab5753](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/fab5753) | tests/backend/test_unhomed_setup.py and tests/gui/test_unhomed_offsets.py |
 | Controller event replay | [0015b84](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/0015b84) | tests/gui/test_disconnect_messages.py |
 
