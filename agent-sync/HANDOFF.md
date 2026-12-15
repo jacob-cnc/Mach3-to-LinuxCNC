@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-14 - Hardware audit reconciliation - after 9d14933
+
+- **Changes** - [Reconciled the audit](../PROJECT_PLAN.md#hardware-audit-reconciliation) from Claude's separate branch. The purchased Mesa pair supersedes the November 7I96S/7I85S decision.
+- **Verified** - Corrected the illustrative pulse demand to 40 kHz. Checked Mesa terminal polarity and SPINX1A enable logic and current limits in the manuals. Firmware routing is audit-reported only.
+- **Open questions** - Confirm spindle direction requirements, enable design, VFD interface margin, supply capacity and exact drive data. No phase was signed off.
+- **Next step** - Preserve Mach3 and VFD settings. Obtain unobstructed plates, supply inventory and axis-labelled DIP records before component selection. Keep the audit and older GUI branch separate from production configuration.
+
 ### 2026-12-14 - Conversion roadmap and Industry CAM reuse
 
 - **Changes** - Added the [project plan](../PROJECT_PLAN.md) and linked it from the README. The proposed industry-mill configuration keeps the donor GUI layout, backend separation and naming conventions. AXIS commissioning precedes live GUI qualification.

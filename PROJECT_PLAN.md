@@ -16,6 +16,24 @@ The target is a repeatable three-axis mill using the purchased Mesa 7I95T and SP
 
 Use the [complete photo index](docs/hardware/photos/README.md), [baseline](docs/machine-baseline.md) and [source inventory](docs/source-inventory.md) together. The repository contains a transcription and inventory. The original DOCX, vendor ZIP and live machine backup are separate evidence. No physical test is credited by this plan.
 
+## Hardware audit reconciliation
+
+Reviewed Claude's [audit at 75ea663](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/75ea663dee80a10348de431bc1f4a71f80808e74/docs/hardware/compatibility-audit.md) and [handoff](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/75ea663dee80a10348de431bc1f4a71f80808e74/agent-sync/claude-hardware-audit.md). Both were based on the repository before the plan was added. This review supersedes conflicting recommendations for the mill. It does not approve wiring, hardware purchases or parameter changes.
+
+**Architecture retained.** Use the purchased 7I95T and SPINX1A. The [older branch decision](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/ea7aee63042fcc9fa3b6c32d33f34783c779f56e/decisions/ADR-001-motion-controller.md) selected 7I96S + 7I85S. That decision is superseded. Review its GUI and simulation work separately before reuse. Exclude its I/O budget and machine map.
+
+| Gate | Finding and disposition | Evidence required to close |
+| --- | --- | --- |
+| P0 · VFD | Photos suggest MK100-1S2.2G-DK, 2.2 kW, single-phase 100–110 V input. The baseline never claimed 220 V. Parts of the plate are obscured and the audit's manuals omit this variant. | Capture complete VFD and spindle plates and back up actual parameters before changes. Confirm supply, rated frequency, poles, speed limits, AI1 and X1 functions. Reject assumed factory defaults and the generic 400 Hz example as settings. |
+| P1 · Drives | Labels suggest FYDM504T-YHY. The DIP banks differ. Base-model pulse limits, drive enable behavior and phase-current tables remain provisional. | Match all three drives to axes, document each bank, motor, lead, ratio, available enable contacts, switch topology and actual electrical limits. |
+| P1 · Power | The 7I95T and SPINX1A need regulated 5 V. A missing supply cannot be inferred from the photos. A separate 24 V supply is conditional. | Inventory rails, loads, isolation and spare capacity. Size for all loads and margin before buying supplies. Verify jumper functions against the board revision before using expansion power. |
+| P2 · Firmware | Claude reports five routed step generators plus one PWM/direction pair in 7i95t_1pwmd.bin from the [7I95T archive](https://www.mesanet.com/software/parallel/7i95t.zip). XYZ would leave two routed spares. Six declared generators do not mean six available outputs. | Archive the matching .pin file and verify board identity, installed image, readback and actual routing. Use T-series firmware only. TB4 8/9 and 10/11 are complementary pairs. Verify polarity, loading and common reference before assigning signals. |
+| P3 · Spindle enable | PWM and direction leave active-low ENABLE unresolved. Reserve an independently controlled output. Reject permanently asserted enable. | Compare an isolated output with a conditioned GPIO. Verify bias, leakage and disabled state during boot, watchdog, disconnect and power sequencing. Retain independent hardware stopping. |
+| P3 · VFD interface | The SPINX1A uses an external reference. The audit estimates 3 mA from a nominal 10 mA reference budget. This is separate from the digital run circuit. | Account for any existing potentiometer and verify analog loading. The [SPINX1A manual](https://www.mesanet.com/pdf/adapter/spinx1aman.pdf) gives 50 mA in prose and 10 mA in its table. The estimated run load is already about 10 mA. Require demonstrated margin or a rated interface before approving direct switching. |
+| P5/P7 · Direction | Forward-only is the proposed initial scope. Ignoring DIR can select the wrong isolated output even when reverse is unused. | Owner confirms direction needs. Verify the selected run output, defined DIR state, disabled reference, cooling fault and restart behavior with motion inhibited before rotation. |
+
+**Correction to audit §5.** At 1.8° per full step, 16× microstepping and 1:1 transmission, 200 × 16 = 3,200 pulses/rev. At 4 mm/rev this gives 800 pulses/mm. At 3,000 mm/min the demand is 40,000 pulses/s, one fifth of the audit's 200,000. These are illustrative figures. Recalculate P4 from measured mechanics and confirmed drive specifications before selecting microstepping.
+
 ## Industry CAM reuse contract
 
 Reference [Industry CAM Engine at ff97050](https://github.com/jacob-cnc/Industry-CAM-Engine/tree/ff97050f57cd532e6461fd790b5679ba55b200d2). The names below are proposed future files. Use **industry-mill** as the machine stem so the two installations cannot be confused. Keep the donor unchanged. Record source revision, dependencies, redistribution rights, local changes and parity tests for each adopted module before publishing code.
@@ -51,7 +69,7 @@ Each phase depends on the previous accepted phase unless listed otherwise. Offli
 
 - [ ] Match drivers, switch banks and motors to X/Y/Z. Confirm current ratings, pulse timing, input thresholds, screw lead, transmission ratio, supply capacity and Z holding behavior.
 - [ ] Trace home, limits, probe, stop, pumps, VFD and protective earth with hazardous energy isolated. Record terminal IDs, contact states and documentation for each exact variant.
-- [ ] **Accept** when each retained device has supporting ratings and a compatible interface or a documented adapter. Resolve safety-critical unknowns before design approval. Reconcile any parallel hardware audit with the photos.
+- [ ] **Accept** when each retained device has supporting ratings and a compatible interface or a documented adapter. Resolve safety-critical unknowns before design approval. Close the P1 items in the [audit review](#hardware-audit-reconciliation).
 
 ### P2 Prove the LinuxCNC host and Mesa resource budget
 
@@ -132,7 +150,7 @@ Each phase depends on the previous accepted phase unless listed otherwise. Offli
 | --- | --- | --- |
 | P0 | What parts, tolerances, native units and working envelope define success? | Owner supplies a representative job and acceptance limits. |
 | P1 | Which drives and switches are installed per axis? Is there a probe, brake or real feedback? | Machine inspection, datasheets and continuity records. |
-| P2 | Which host, firmware image and physical output support simultaneous XYZ and PWM? | Integrator records stress results and actual pin report. |
+| P2 | Does the target host meet deadlines and does 7i95t_1pwmd match the board readback and routed outputs? | Integrator records stress results and actual pin report. |
 | P3 | Which stop behavior, cooling supervision and restart conditions are required? | Owner and electrical reviewer sign the fault matrix. |
 | P4 | Can the GUI modules be redistributed, and which Python/Qt versions work on the target? | Maintainer records provenance and an offline compatibility test. |
 | P8 | Which pendant, jog controls, tool-change workflow and display resolution will be used? | Operator approves a mock workflow before live commands. |
