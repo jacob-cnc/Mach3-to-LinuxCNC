@@ -132,6 +132,7 @@ class DiagnosticsTab(QWidget):
                 rows[sid] = ("", st.describe())
             for sid, pr in s.probes.items():
                 rows[sid] = ("", "not installed" if not pr.present
+                             else "unavailable" if pr.active is None
                              else ("triggered" if pr.active else "present"))
             for sid, d in s.diagnostics.items():
                 rows[sid] = (f"{_fmt(d.commanded)} {d.units}".strip(), _fmt(d.measured))

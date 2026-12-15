@@ -368,6 +368,7 @@ class LiveBackend(MachineBackend):
             if not e:
                 break
             msgs.append(str(e[1]))
+        pins = self._hal_pins()
         return MachineSnapshot(
             mode=self.mode, sequence=self._seq, timestamp=now, connected=True,
             freshness=Freshness.FRESH, power=power, program_state=pstate,
@@ -382,13 +383,13 @@ class LiveBackend(MachineBackend):
             tool=st.tool_in_spindle, statuses=statuses,
             single_block=single,
             panel=panel,
-            probes=self._probe_inputs(),
+            probes=self._probe_inputs(pins),
             probe_busy=self._probe_track(now, msgs),
             probe_select=int(self._get("probe-select", 0) or 0),
             probe_result=self._probe_result,
             pending_start_request=self._start_request,
             messages=tuple(m for m in msgs if not any(t in m for t in DATA_TAGS)),
-            tools=self._tools(st), offsets=offsets, hal_pins=self._hal_pins(), active_wcs=WCS_NAMES[offsets.active_index],
+            tools=self._tools(st), offsets=offsets, hal_pins=pins, active_wcs=WCS_NAMES[offsets.active_index],
         )
 
     def _panel(self, st, pstate) -> PanelState:
@@ -666,13 +667,15 @@ class LiveBackend(MachineBackend):
         from machine.probing import ProbeConfig  # noqa: PLC0415
         return self._probe_cfg or ProbeConfig()
 
-    def _probe_inputs(self) -> dict:
+    def _probe_inputs(self, pins: tuple) -> dict:
+        readings = {p.name: p.value for p in pins if p.bound}
         cfg = self.probe_config()
         out = {}
         for sid, pin, present in (("I12", "probe-work", cfg.work_probe),
                                   ("I13", "probe-tool", cfg.tool_setter)):
-            out[sid] = ProbeInput(present=present and pin in self._bound,
-                                  active=bool(self._get(pin, False)) if present else False)
+            raw = readings.get(pin)
+            out[sid] = (ProbeInput(present=True, active=None if raw is None else bool(raw))
+                        if present else ProbeInput())
         return out
 
     def probe_cycle(self, kind: str, settings=None) -> CommandResult:
