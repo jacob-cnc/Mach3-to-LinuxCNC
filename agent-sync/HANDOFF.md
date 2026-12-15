@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Restored GUI suite and P8.4 display matrix
+
+- **Changes** - [Full-window unit rehearsal](../docs/software-interface.md#p84-running-and-paused-display-units) covers mock idle, run, pause, resume and completion with nonzero work origin.
+- **Verified** - Four cases passed on both Claude 3bc1e62 and [356d90f](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/356d90f). The latter passed all 692 Windows offline tests in 462.14 seconds. All 867 restored source files still matched after pytest.
+- **Open questions** - Independent SIM and physical evidence remain open. No change to Claude's branch.
+- **Next step** - Use [the review queue](../docs/gui-integration.md) for individual adoption and repeat the unit matrix in isolated SIM.
+
 ### 2026-12-15 - P10 paired source recovery and offline tests
 
 - **Changes** - [Paired restore](../docs/offline-recovery.md#maintainer-rehearsal) verifies the inventory digest and both archives before creating a new destination. POSIX modes come from the trusted inventory.

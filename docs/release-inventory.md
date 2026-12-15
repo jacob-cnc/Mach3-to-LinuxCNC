@@ -30,6 +30,8 @@ The Windows trial used main `472d3874253ad4459f4ff123c23c33bb5faf8d3a` and [GUI 
 
 Both the initial extraction and an independent restore using the helper matched 446 main and 421 GUI files. A fresh CPython 3.11.9 environment installed the restored Windows lock from a local wheel cache with hashes required and no index. Dependency checks passed. The restored main suite passed 52 tests with one POSIX skip. Both tool restart cases, three display, three editor, one mock shift, four diagnostics and five arc tests passed. Static SIM comparison covered 19 modules, 191 net pins and 25 GUI declarations. All 867 source files still matched afterward. This Windows trial leaves POSIX permission recovery and native startup open.
 
+The initial extraction also passed all 692 GUI logic, backend and widget tests in 462.14 seconds using the existing isolated Windows mock environment, extended temporary paths and pytest cache disabled. All 867 source files matched again after pytest. The separate fresh environment above ran the targeted checks. The [full-window unit comparison](software-interface.md#p84-running-and-paused-display-units) passed on both the clean GUI base and combined review.
+
 ## Evidence index
 
 | Item | Evidence to retain | Acceptance boundary |

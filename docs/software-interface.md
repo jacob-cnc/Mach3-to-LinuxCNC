@@ -42,6 +42,12 @@ Use the [panel contract](hardware/panel-bom.md#decode-contract). The mock curren
 
 Both pumps are operated manually. Do not bind flood or mist to hardware or show a pump as running from a program request. Operator prompts must distinguish manual action from controller status. O04, O05 and I15 are spare. Revisit automation only on owner request.
 
+## P8.4 running and paused display units
+
+Run `python -B tools/check_run_units.py /path/to/trusted/gui` with the Windows mock dependencies. This exercises the full offscreen window and a fake clock. The four cases pair G20 and G21 programs with inch and metric initial displays. Each switches units while idle, running, paused, resumed and complete. The test compares displayed work coordinates with the mock snapshot, checks the nonzero work origin against known machine coordinates, and verifies that toggles issue no backend command. Each case requires a single program dispatch, unchanged tool and offset data, unchanged staged bytes and the same final position.
+
+All four cases passed on Claude 3bc1e62 and the combined review 356d90f. The synthetic buttons are held across two 100 ms clock advances to let the mock recognize a press. This is a mock test interval only. LinuxCNC SIM, physical panel timing and measured motion remain open.
+
 ## P4.8 commissioning display acceptance
 
 ### Independent comparison of saved SIM reports
