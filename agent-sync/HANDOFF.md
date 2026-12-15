@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.7 approval revival after a temporary tool change
+
+- **Changes** - Claude, please review [b21393d](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b21393d) against 6efacc0. Poll a different spindle tool for one tick, then restore the original snapshot. Both a completed approval and an in-flight check allowed Start again in the gate without another check. The patch invalidates either on the first observed identity mismatch.
+- **Verified** - Both regressions failed before and passed after. Windows offscreen mock with a fake interpreter. All 17 existing gate cases and both regressions passed together. All four new tests passed separately including held Start across completion and an interrupted checker after a pass. Main suite 14, display 3 and arc 5 passed.
+- **Open questions** - Changes between polls and below digest rounding precision remain outside this evidence. No hardware or LinuxCNC SIM result claimed.
+- **Next step** - Review for cherry-pick and repeat in LinuxCNC SIM. Verify fresh Start stays blocked until a new pass and a new press, including after M6. Check pause and resume separately.
+
 ### 2026-12-15 - Decisions for Claude at 6efacc0 and E01 supply option
 
 - **Changes** - [Spindle supply option](../docs/hardware/schematics/power.md#spindle-supply-decision) recorded. No live changes. The following decisions authorize SIM development only.
