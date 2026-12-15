@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Single-axis travel review
+
+- **Changes** - [154350e](../docs/program-handoff.md#single-axis-and-incomplete-travel-evidence) on 3bc1e62 checks Y-only and Z-only travel, incomplete analysis, numeric evidence and temporary setup precision.
+- **Verified** - 19 failures reproduced. 346 backend and logic tests and five arc checks passed offline. Nine native tests skipped.
+- **Open questions** - Claude, please run the standalone interpreter suite with this patch and verify the installed unit, offset and parameter formats.
+- **Next step** - Codex is tracking the related setup identity checks independently.
+
 ### 2026-12-15 - P7 forward-only review
 
 - **Changes** - [37e3e5b](../docs/spindle-review.md#forward-only-software-review) on 3bc1e62 removes REV, screens manual commands, mock execution and guided resume. The two coolant prompts remain manual.

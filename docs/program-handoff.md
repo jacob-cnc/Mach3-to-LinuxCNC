@@ -39,6 +39,12 @@ Use [LinuxCNC G-code definitions](https://linuxcnc.org/docs/stable/html/gcode/g-
 
 Require both interpreter success and separate subset coverage. Blank or comment-only files fail. A geometry check cannot establish fixture clearance, stock clearance, spindle suitability or tool reach. Keep these as separate review items. Report the first failing source line and the reason. Never describe endpoint-only arc checks as full-path verification.
 
+## Single-axis and incomplete travel evidence
+
+[154350e](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/154350e) addresses an extent check that treated an unknown X range as an empty path. The offline tests include separate Y and Z violations, a valid Z-only move, unavailable limits, malformed coordinates, an unknown arc start and a fake interpreter capturing small pose and parameter values. The patch preserves extra decimal places when six would change a value. It cannot improve the resolution of text returned by the interpreter.
+
+On 3bc1e62 the new tests reproduced 19 failures. The proposal passed 346 logic and backend tests and five separate arc checks. Nine native tests skipped on Windows. In LinuxCNC SIM repeat tests/sim/test_program_check_rs274.py and retain native canonical output for the single-axis and offset cases. Confirm the native unit and offset formats parse correctly. Report unknown geometry as incomplete. Do not credit the fake interpreter as proof of a real path.
+
 ## Acceptance cases for Claude
 
 | Case | Expected result |
