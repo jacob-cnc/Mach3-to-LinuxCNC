@@ -34,7 +34,7 @@ from dataclasses import dataclass
 from typing import Callable, Optional
 
 from machine.cycle import ProgramState
-from machine.interface import CommandStatus, MachineBackend, MachineSnapshot, OperatingMode
+from machine.interface import CommandStatus, Freshness, MachineBackend, MachineSnapshot, OperatingMode
 from machine.program_check import ProgramCheck, check_program, live_params
 from machine.program_subset import SubsetResult, scan
 
@@ -86,14 +86,15 @@ def setup_revision(s: MachineSnapshot, ini) -> str:
     data = {
         "ini": [getattr(ini, "ini_path", ""), list(getattr(ini, "limits", ()) or ()),
                 getattr(ini, "linear_units", "")],
-        "tools": [(t.number, round(t.z_offset_in, 6), round(t.diameter_in, 6)) for t in s.tools],
+        "tools": [(t.number, t.z_offset_in, t.diameter_in) for t in s.tools],
+        "program_units": s.program_units,
         "spindle_tool": s.tool,
-        "tlo": round(o.tool_length_in, 6),
-        "wcs": [[round(v, 6) for v in row] for row in o.wcs],
+        "tlo": o.tool_length_in,
+        "wcs": o.wcs,
         "active": o.active_index,
-        "g92": [round(v, 6) for v in o.g92],
-        "rotation": round(o.rotation_deg, 6),
-        "pose": [round(a.machine_in, 4) for a in s.axes],
+        "g92": o.g92,
+        "rotation": o.rotation_deg,
+        "pose": [a.machine_in for a in s.axes],
         "homed": [a.homed for a in s.axes],
     }
     return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
@@ -207,6 +208,8 @@ class ProgramGate:
             return "not attached to LinuxCNC"
         if self.loaded is None:
             return "load a program first"
+        if s is not None and s.freshness is not Freshness.FRESH:
+            return f"machine data {s.freshness.value}: wait for a fresh snapshot"
         if self.identity(s) is None:
             return "the controller has another program loaded"
         if s.program_state in ACTIVE:
@@ -277,7 +280,10 @@ class ProgramGate:
         # (Not while a program runs: its own motion changes the pose, and the
         # end of the run invalidates the pass anyway.)
         expected = self._pending[1] if self._pending else self.passed
-        if not active and expected is not None and self.identity(s) != expected:
+        unusable = s.freshness is not Freshness.FRESH or not s.at_rest
+        if expected is not None and (
+                (not active and (unusable or self.identity(s) != expected))
+                or (active and self._pending is not None)):
             reason = ("setup changed during the check: check again" if self._pending
                       else "setup or program changed since the Check: check again")
             self.invalidate()
@@ -327,6 +333,10 @@ class ProgramGate:
             return ""
         if self.backend.mode is OperatingMode.LIVE:
             return "LIVE program starts are not released (P4.7)"
+        if s.freshness is not Freshness.FRESH:
+            return f"machine data {s.freshness.value}"
+        if s.program_state not in ACTIVE and not s.at_rest:
+            return "axes moving"
         ident = self.identity(s)
         if ident is None:
             return "the loaded program was not loaded through the GUI: load it again"
