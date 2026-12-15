@@ -1,5 +1,8 @@
 """Compare paired saved halcmd -s reports with the reviewed SIM GUI contract."""
 import argparse
+from datetime import datetime, timedelta
+from hashlib import sha256
+import json
 from pathlib import Path
 
 from check_sim_contract import GUI_CONTRACT
@@ -91,14 +94,45 @@ def audit_capture(pin_text, signal_text):
     return len(seen)
 
 
+def audit_pair(folder):
+    metadata = json.loads((folder / "pair.json").read_text(encoding="utf8"))
+    if not isinstance(metadata, dict) or set(metadata) != {"signals.txt", "pins.txt"}:
+        raise ValueError("Incomplete capture metadata")
+    reports = {}
+    previous = None
+    for name in ("signals.txt", "pins.txt"):
+        entry = metadata[name]
+        if not isinstance(entry, dict):
+            raise ValueError(f"Invalid metadata for {name}")
+        for key in ("start", "finish"):
+            value = entry.get(key)
+            if not isinstance(value, str):
+                raise ValueError(f"Missing {key} for {name}")
+            stamp = datetime.fromisoformat(value)
+            if stamp.utcoffset() != timedelta(0) or (previous and stamp < previous):
+                raise ValueError(f"Expected ordered UTC timestamps for {name}")
+            previous = stamp
+        data = (folder / name).read_bytes()
+        if sha256(data).hexdigest() != entry.get("sha256"):
+            raise ValueError(f"Capture digest mismatch for {name}")
+        reports[name] = data.decode("utf-8-sig")
+    return audit_capture(reports["pins.txt"], reports["signals.txt"])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--pin", type=Path, required=True)
-    parser.add_argument("--sig", type=Path, required=True)
+    parser.add_argument("--pin", type=Path)
+    parser.add_argument("--sig", type=Path)
+    parser.add_argument("--pair", type=Path, help="Test 29 directory with pair.json")
     args = parser.parse_args()
+    if args.pair and (args.pin or args.sig) or not args.pair and not (args.pin and args.sig):
+        parser.error("Supply --pair DIR or both --pin and --sig")
     try:
-        count = audit_capture(args.pin.read_text(encoding="utf-8-sig"),
-                              args.sig.read_text(encoding="utf-8-sig"))
+        if args.pair:
+            count = audit_pair(args.pair)
+        else:
+            count = audit_capture(args.pin.read_text(encoding="utf-8-sig"),
+                                  args.sig.read_text(encoding="utf-8-sig"))
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(f"Matched {count} GUI pins and signal endpoint sets in saved SIM reports")

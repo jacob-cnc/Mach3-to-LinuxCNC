@@ -1,7 +1,11 @@
 """Synthetic report tests. The fixture follows the GUI branch's hal_lint examples."""
+from hashlib import sha256
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
-from check_hal_capture import audit_capture
+from check_hal_capture import audit_capture, audit_pair
 from check_sim_contract import GUI_CONTRACT
 
 
@@ -25,6 +29,31 @@ def reports():
 
 
 class CaptureTest(unittest.TestCase):
+    def test_capture_metadata(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            meta = {}
+            stamp = "2026-12-15T12:01:00+00:00"
+            for name, report in zip(("pins.txt", "signals.txt"), reports()):
+                data = report.encode()
+                (root / name).write_bytes(data)
+                meta[name] = dict(start=stamp, finish=stamp, sha256=sha256(data).hexdigest())
+            manifest = root / "pair.json"
+            with self.assertRaises(FileNotFoundError):
+                audit_pair(root)
+            manifest.write_text(json.dumps(meta))
+            self.assertEqual(audit_pair(root), 25)
+            for wrong in (None, stamp[:-6], "2026-12-14T12:00:00+00:00"):
+                meta["pins.txt"]["start"] = wrong
+                manifest.write_text(json.dumps(meta))
+                with self.assertRaises(ValueError):
+                    audit_pair(root)
+            meta["pins.txt"]["start"] = stamp
+            manifest.write_text(json.dumps(meta))
+            (root / "pins.txt").write_bytes(reports()[0].replace(" IN 0 ", " IN 1 ").encode())
+            with self.assertRaisesRegex(ValueError, "digest mismatch"):
+                audit_pair(root)
+
     def test_consistent_but_wrong_peer_directions(self):
         pins, signals = reports()
         for row in pins.splitlines():

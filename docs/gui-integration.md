@@ -18,6 +18,7 @@ Separate P10 restore check on Windows used Git ZIPs with `core.autocrlf=false`. 
 | Forward-only manual controls and resume | [37e3e5b](spindle-review.md#forward-only-software-review) |
 | Interpreter travel evidence | [154350e](program-handoff.md#single-axis-and-incomplete-travel-evidence) |
 | SIM fixture isolation (separate from the fourteen above) | [ab9dc81](program-handoff.md#private-sim-profile-trial) |
+| Optional test 29 capture (also separate) | [df99e1b](software-interface.md#independent-comparison-of-saved-sim-reports) |
 
 ab9dc81 passed 339 logic and backend tests on 3bc1e62. Its clean merge with c631a2e produced tree `796481dd45f48aa3c8f19959dde74687965443af` and passed 421 logic and backend tests. Both Windows trials skipped the LinuxCNC integration module. The GUI suite count above applies to c631a2e only.
 

@@ -56,6 +56,16 @@ Both files are required. This checker only reads saved data. It follows the [Lin
 
 Record mismatches and repeat the pair if topology changed during capture. A successful synthetic test establishes parser behavior only. Native saved reports and observed panel events are still required.
 
+With [df99e1b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/df99e1b) applied, run test 29 from the reviewed GUI checkout on the isolated SIM host. Set `main` to the absolute main checkout path. Record the exact GUI revision and LinuxCNC version alongside the private evidence.
+
+~~~sh
+capture="$(mktemp -d)/test29"
+MILL_SIM_HAL_CAPTURE="$capture" bash tools/run_sim_tests.sh -k test_29_hal_lint
+python -B "$main/tools/check_hal_capture.py" --pair "$capture"
+~~~
+
+Require one test to pass and all 25 GUI links to match. The optional export saves the same text used by HAL lint before its assertions, so a complete pair can also document a failed test. A new absolute directory is required each time. Keep the two reports and `pair.json` together. The replay verifies ordered UTC timestamps and file digests before checking topology. This detects accidental file mixing but cannot prove session identity. Without the environment variable, test 29 writes no capture.
+
 The 3bc1e62 SIM profile has 41 peer pins on those 25 signals. Eight peers write signals and the rest read them. The checker rejects a reversed direction even when both reports agree, and flags extra links visible on only one side. Review the explicit writer list against the HAL files when the profile changes. Some simulated inputs have no writer because the test supplies their values directly.
 
 ### Display checks

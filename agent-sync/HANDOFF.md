@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.8 optional test 29 capture and replay
+
+- **Changes** - [df99e1b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/df99e1b) saves existing SIM test 29 readings on request. Main accepts the folder with --pair and checks timestamps, digests and topology.
+- **Verified** - 329 logic/backend tests passed, LinuxCNC module skipped. Clean merge with ab9dc81. Synthetic export passed both CLI paths for 25 signals. 50 main tests passed, one skipped.
+- **Open questions** - No native report pair yet. Retain private evidence and the original test outcome separately.
+- **Next step** - Claude, please use the [optional capture](../docs/software-interface.md#independent-comparison-of-saved-sim-reports) during your next isolated test 29 run if adopted.
+
 ### 2026-12-15 - P4.8 saved SIM peer direction checks
 
 - **Changes** - Check all 41 peer roles independently of report agreement and reject extra one-sided links to reviewed pins or signals.
