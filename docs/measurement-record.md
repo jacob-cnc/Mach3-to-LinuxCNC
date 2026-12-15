@@ -60,3 +60,11 @@ Use [the common plate](cam/README.md) only as a candidate. Confirm the represent
 | | | | | | | | |
 
 Separate geometry, tooling, workholding, measurement and controls hypotheses. Count unexpected motion, missed deadlines and communication faults separately for the endurance interval. Missing records are unknown. Any nonzero count fails the plan's zero-event criterion. Retain every failed run and link the subsequent investigation and retest. Do not close acceptance with unexplained drift, lost position, incomplete evidence or unsigned limits.
+
+## Offline interruption rehearsal
+
+From main run `python -B tools/check_mock_shift.py TRUSTED_GUI_ROOT` in the mock test environment. It imports only the fake clock, test helpers and mock backend from that tree. Programs are synthetic temporary files. No controller profile is opened.
+
+Four runs passed on [6f14f21](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/6f14f21) and separately on that revision with b9dec4e, fab5753 and 0015b84 applied. For each of G20 and G21, compare an uninterrupted run to a second run on a fresh backend. Both begin without a loaded job or home reference and explicitly enable, home and load. The second run pauses within the first segment, disconnects, injects wheel counts and holds Start through reconnect. No extra command or new Start request appeared. Position and pause persisted. Release and a fresh press resumed the mock.
+
+All runs finished idle at X 0.25, Y 0.5, Z 0 inches with unchanged work offsets and tool table, then powered off in the mock. Each pair used byte-identical input. A fresh backend does not reproduce an OS reboot or prove display recovery, controller state, retained calibration, actual feed hold, part quality or reference-job acceptance. Never infer physical restart permission from the mock sequence.

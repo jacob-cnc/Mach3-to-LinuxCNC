@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Combined offline results and P9 interruption rehearsal
+
+- **Changes** - Added a [mock interruption sequence](../docs/measurement-record.md#offline-interruption-rehearsal) with fresh backends and paired inch and metric files.
+- **Verified** - All 489 logic, backend and GUI tests passed on the [nine-delta tree](../docs/gui-integration.md) based on 52edcff. Separately, the mock sequence passed on 6f14f21 with and without the remaining three proposals. Held Start did not resume on reconnect. Fresh Start completed at the same endpoint. Main has 42 passes and one POSIX skip.
+- **Open questions** - No controller restart, physical pause, part or shift acceptance. Retain separate SIM checks.
+- **Next step** - Audit remaining P4 and P8 acceptance evidence and adoption.
+
 ### 2026-12-15 - P9 offline measurement reporting
 
 - **Changes** - Added [report and exception log](../docs/measurement-record.md) plus a CSV template generator and exact mixed-unit calculation tool. The proposed 420 readings repeat each minimum sample before and after restart under cold and warm conditions.
