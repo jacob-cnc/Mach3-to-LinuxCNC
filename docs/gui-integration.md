@@ -73,6 +73,12 @@ Eleven new cases passed on the patched base. The combined tree passed 22 focused
 
 ### Intermittent SIM command acknowledgments
 
+From main run `python -B tools/ack_review.py ack.jsonl --first ack-first.jsonl` on private copies. Omit the optional pair of arguments if the first capture is unavailable. If only the first capture survived, supply it as the sole input and treat it as partial. The reader checks the first capture against the full event prefix, pairs nested calls by connection and thread, and reports source line numbers. Exit 0 means a report was produced. Inspect timeouts, errors and unfinished calls even on success.
+
+Read first_timeout for the first completed wait returning −1, its duration in monotonic nanoseconds and up to two preceding mode calls on that connection. Compare next_poll on that same connection with the cached state at wait entry. A missing poll provides no recovery evidence. The overlap list covers the entire input, so compare its line numbers against the wait boundaries. Counts cover only recorded events.
+
+On 15 December the offline 6b2566c fixtures produced two distinct results. An injected nested mode call was flagged at line 5. The fake backend's idle return followed by an MDI mode request showed no overlap, one timeout and a fresh poll at line 8. The fake clock advances independently of trace timestamps. Neither fixture measures native wait latency or establishes the cause of the intermittent failures.
+
 [Review 6b2566c](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6b2566c8ec70c0a0cfdc3cb843129fe10500e193) applies directly to the adopted source 51a0c08 without the other pending GUI changes. For the next isolated Linux SIM suite, set `MILL_SIM_TRACE_ACK=1` on the usual test invocation. Include the isolated run's `linuxcnc.log`, `ack-first.jsonl` if present, and `ack.jsonl`. The first file of trace events is written on the first backend poll after a timeout. The full trace is written on fixture teardown. A forced exit before either event can leave no trace. Leave the flag unset for comparison runs.
 
 - A mode request from `_return_to_manual_if_idle` has no explicit wait. A following request from `_mode` waits before sending MDI. Compare monotonic begin and end timestamps separately for both mode calls and the wait. The wait argument is two seconds. The entire operation may take longer.

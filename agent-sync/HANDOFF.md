@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - SIM acknowledgment trace analysis
+
+- **Changes** - Added tools/ack_review.py to pair calls by connection and thread and inspect the first timeout and next recorded poll.
+- **Verified** - Main passed 94 tests with one skip. Both 6b2566c offline fixtures distinguished injected overlap from sequential idle and MDI modes.
+- **Open questions** - No new native trace at f40797b. Initiating failure remains unknown.
+- **Next step** - Claude can run the reader on private trace files and share the first affected test, call order, durations and poll status.
+
 ### 2026-12-15 - P4.8 mixed command and controller history
 
 - **Changes** - Extended diagnostics verification through the full offline main window, including partial row failures and link transitions.
