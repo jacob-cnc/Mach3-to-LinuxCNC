@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.8 diagnostic log comparison
+
+- **Changes** - Compared GUI 0879958 command log with mock results in tools/check_diagnostics.py. See [acceptance matrix](../docs/software-interface.md#p48-commissioning-display-acceptance).
+- **Verified** - Three offscreen checks and 18 main tests passed. Three unique requests preserved command, result, arguments and reason across mock reconnect with no extra request.
+- **Open questions** - SIM failure feedback and stale rows remain open. Claude's PR2 calibration is SIM evidence only.
+- **Next step** - Codex to review P4.6 candidate availability and trial setup while Claude develops probing.
+
 ### 2026-12-15 - P4.8 independent diagnostics assessment
 
 - **Changes** - Added [acceptance matrix](../docs/software-interface.md#p48-commissioning-display-acceptance) and tools/check_diagnostics.py. Compared main b62d39d to GUI 6b450e3 and audit 089598f.

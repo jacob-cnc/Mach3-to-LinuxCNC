@@ -29,6 +29,28 @@ class Diagnostics(unittest.TestCase):
         for widget in (table, self.tab.hal, self.tab.log):
             self.assertEqual(widget.editTriggers(), QTableWidget.NoEditTriggers)
 
+    def test_command_log(self):
+        backend = MockBackend()
+        backend.add_log_listener(self.tab.add_command)
+        rejected = backend.mdi("G20")
+        backend.inject_command_timeout()
+        timeout = backend.estop_reset()
+        accepted = backend.estop_reset()
+        self.assertEqual([rejected.status, timeout.status, accepted.status],
+                         [CommandStatus.REJECTED, CommandStatus.TIMED_OUT, CommandStatus.ACCEPTED])
+        backend.disconnect()
+        backend.reconnect()
+        self.tab.update_snapshot(backend.poll())
+        rows = backend.command_log
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(len({res.request_id for _, res, _ in rows}), 3)
+        self.assertEqual(self.tab.log.rowCount(), 3)
+        self.assertIn("G20", rows[0][2])
+        for i, (_, res, args) in enumerate(rows):
+            actual = [self.tab.log.item(i, c).text() for c in range(1, 5)]
+            self.assertEqual(actual, [res.request_id, res.command, res.status.value,
+                                      (args + " " + res.reason).strip()])
+
     def test_feedback(self):
         tab = self.tab
         snap = MockBackend().snapshot
@@ -48,7 +70,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(sys.argv.pop(1)).resolve()))
     from PyQt5.QtWidgets import QApplication, QTableWidget
     from gui.setup.diagnostics_tab import DiagnosticsTab
-    from machine.interface import Diagnostic
+    from machine.interface import CommandStatus, Diagnostic
     from machine.mock_backend import MockBackend
 
     app = QApplication([])
