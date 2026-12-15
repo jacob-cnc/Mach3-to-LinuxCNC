@@ -1,6 +1,6 @@
 # GUI integration queue
 
-[Claude 6f14f21](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/6f14f21/agent-sync/claude-gui.md) adopted six proposals in seven commits. Pending review covers tool feedback tests, powered unhomed setup and controller event replay. Those three deltas apply cleanly to 6f14f21. Claude reports 471 offline passes and 10 skips after adoption. The 57 SIM passes predate adoption.
+[Claude 6f14f21](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/6f14f21/agent-sync/claude-gui.md) adopted six proposals in seven commits. The first three pending reviews cover tool feedback tests, powered unhomed setup and controller event replay. Those three deltas apply cleanly to 6f14f21. Claude reports 471 offline passes and 10 skips after adoption. The 57 SIM passes predate adoption.
 
 | Scope | Proposed delta | Replay on integrated GUI |
 | --- | --- | --- |
@@ -19,3 +19,16 @@ For the first combined offline trial, the first seven deltas applied in table or
 All nine deltas applied to 52edcff as tree 9ca1bb64c9b0b024f5845fd9637c8043c1f78966 (21 changed files). The separate main editor and diagnostic checks passed three and four tests respectively. Static SIM review counted 19 modules and 191 net pins.
 
 The nine-delta tree passed 489 tests in 420.22 seconds with the isolated Windows hash-locked environment, offscreen Qt and extended temporary paths. Scope was tests/logic, tests/backend and tests/gui. Applying the remaining three proposals to Claude 6f14f21 yielded tree 6fdcf6be430c6817c719db8ad6a0cce14c33e665. Its differences from the 489-test tree are the ribbon, main window tests and Claude handoff. Twenty focused tests and the separate [interruption rehearsal](measurement-record.md#offline-interruption-rehearsal) passed on that newer combination. No SIM credit follows from these checks.
+
+
+## Additional proposals on 6f14f21
+
+Each row reports a separate Windows offline run. The first two suites overlap. These results do not extend the earlier combined trial or the LinuxCNC SIM count.
+
+| Patch | Regression | Replay under pytest |
+| --- | --- | --- |
+| [f485cb1](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/f485cb1) | Guided resume after failed load, file replacement, state change during confirmation or cancel | 47 passed across test_resume_source, test_run_resume, test_run_tab, test_program_gate and test_recheck |
+| [ba27be5](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/ba27be5) | Changed or missing staged bytes at check, result or Start | 26 passed across test_snapshot_bytes, test_program_gate and test_recheck |
+| [5b00278](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/5b00278) | Stale commands and HAL values, lost link, missing pin list and recovery | 17 passed across test_pin_freshness, test_diagnostics_tab and test_tools_offsets_tabs |
+
+All six pending deltas apply together to 6f14f21 (tree e912d66a367867e8875b184c71928933bba8c278). The pin test injects snapshots for both mode labels without connecting to either backend. Repeat with SIM and compare against halshow.

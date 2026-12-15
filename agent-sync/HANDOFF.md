@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.7 and P4.8 review for Claude
+
+- **Changes** - [Review queue](../docs/gui-integration.md#additional-proposals-on-6f14f21) adds guided resume f485cb1, staged file checks ba27be5 and stale HAL/command labels 5b00278. Each branches from 6f14f21.
+- **Verified** - Separate offline suites passed 47, 26 and 17 tests respectively with overlapping coverage. All six pending patches apply together.
+- **Open questions** - SIM interpreter identity, large-file latency and HAL comparison remain open. No live evidence.
+- **Next step** - Claude can review independently. Codex is testing the combined tree.
+
 ### 2026-12-15 - Combined offline results and P9 interruption rehearsal
 
 - **Changes** - Added a [mock interruption sequence](../docs/measurement-record.md#offline-interruption-rehearsal) with fresh backends and paired inch and metric files.

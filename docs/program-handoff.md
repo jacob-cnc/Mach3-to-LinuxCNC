@@ -2,6 +2,14 @@
 
 **Proposed SIM acceptance contract.** Applies to a new cycle from the beginning. No live operation is released. The [GUI snapshot](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/e824b69) checks editor text and reports interpreter results. The following requirements go beyond that implementation.
 
+## Snapshot regression checks
+
+See the [offline review patches](gui-integration.md#additional-proposals-on-6f14f21). In SIM, replace the staged copy with different bytes of the same length and timestamp before Check, during Check and after a pass. Also remove it after a pass. Verify refusal before dispatch and require a new review after a detected mismatch. Distinguish edits to the original file from changes to the staged copy.
+
+For guided resume, interrupt confirmation with a setup change, restore the prior setup and verify the old confirmation remains invalid. Cancel must preserve CRLF bytes and leave a newer load alone. An unreadable replacement must clear the previous listing and resume selection.
+
+Measure GUI latency on a large program. Synchronous hashing at decision points leaves a race between the final read and controller use. SIM must still establish which copy the interpreter consumed.
+
 ## Start decision
 
 Require a current passing check for a fresh Start in SIM. An editor preview is informational. Check the exact bytes loaded into the controller. If the backend cannot establish loaded identity, require a controlled reload of a verified snapshot. Use a content digest and a load generation, even for the same path. Keep the editor and loaded copy visibly distinct. Do not silently save or substitute editor text.
