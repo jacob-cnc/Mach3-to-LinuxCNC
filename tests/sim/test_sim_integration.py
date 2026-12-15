@@ -1106,3 +1106,172 @@ def test_35_a_temporary_setup_change_never_revives_a_pass(
     assert seen_running and s.program_state is ProgramState.IDLE
     assert results == []                                   # no mid-run "changed" report
     assert "press Check" in gate.start_block_reason(s)     # the run's end withdraws it
+
+
+def _load_work_probe(backend):
+    from machine.interface import ToolEntry
+    ok(backend.set_tool(ToolEntry(99, 2.5, 0.157, "work probe")))
+    poll_for(backend, 2, lambda s: any(t.number == 99 for t in s.tools))
+    _change_to(backend, 99)
+
+
+def test_36_probe_select_passes_only_the_selected_device(backend):
+    """R17 (accepted): probe-select 0/1/2 latched for the cycle; only the
+    selected device reaches motion.probe-input; a contact from the other one
+    raises probe-fault, which aborts through halui even without the GUI, and
+    the GUI discards the cycle. A probe that does not release after the
+    retract measures nothing. Selection is back to 0 after every exit."""
+    from machine.probing import ProbeSettings
+    ensure_on_and_homed(backend)
+    poll_for(backend, 10, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
+    for p in ("sim-work-surface.in1", "sim-tool-setter.in1"):
+        halcmd("setp", p, "-100")
+    _load_work_probe(backend)
+    mdi_wait(backend, "G53 G0 Z-0.5")
+    poll_for(backend, 10, lambda s: s.at_rest)
+    g54_before = backend.poll().offsets.wcs[0]
+    try:
+        # idle (select 0): neither device reaches motion, no fault
+        assert gets("probe-select") == "0"
+        halcmd("setp", "sim-tool-setter.in1", "10")
+        halcmd("setp", "sim-work-surface.in1", "10")
+        poll_for(backend, 0.3)
+        assert gets("probe-tool") == "TRUE" and gets("probe-work") == "TRUE"
+        assert getp("motion.probe-input") == "FALSE"
+        assert gets("probe-fault") == "FALSE"
+        for p in ("sim-work-surface.in1", "sim-tool-setter.in1"):
+            halcmd("setp", p, "-100")
+        poll_for(backend, 1, lambda s: not s.probes["I12"].active
+                 and not s.probes["I13"].active)
+        # 1. setter contact during a work-probe search: aborted, nothing measured
+        r = backend.probe_cycle("work", ProbeSettings())
+        ok(r)
+        s = poll_for(backend, 3, lambda s: s.axes[2].machine_in < -0.6)
+        assert gets("probe-select") == "1"
+        halcmd("setp", "sim-tool-setter.in1", "10")
+        s = _probe_settle(backend)
+        res = s.probe_result
+        assert res.request_id == r.request_id and not res.ok, res
+        assert "Tool setter (I13) contact during a work-probe cycle" in res.error
+        assert s.axes[2].machine_in > -1.5 + 0.05                 # stopped mid-search
+        assert gets("probe-select") == "0"
+        assert s.offsets.wcs[0] == pytest.approx(g54_before)
+        halcmd("setp", "sim-tool-setter.in1", "-100")
+        poll_for(backend, 0.3)
+        # 2. HAL alone: the GUI arms but does not follow the move; a setter
+        # contact still aborts the G38.3 through probe-fault -> halui.abort
+        mdi_wait(backend, "G53 G0 Z-0.5")
+        poll_for(backend, 10, lambda s: s.at_rest)
+        backend._comp["probe-select"] = 1
+        try:
+            ok(backend.mdi("G91 G38.3 Z-1 F10"))
+            poll_for(backend, 3, lambda s: s.axes[2].machine_in < -0.6)
+            halcmd("setp", "sim-tool-setter.in1", "10")
+            s = poll_for(backend, 3, lambda s: s.at_rest and not s.axes[2].moving)
+            z_stop = s.axes[2].machine_in
+            poll_for(backend, 0.5)
+            assert backend.poll().axes[2].machine_in == pytest.approx(z_stop, abs=1e-6)
+            assert z_stop > -1.5 + 0.05                          # never reached the end
+            assert gets("probe-fault") == "TRUE"
+        finally:
+            backend._comp["probe-select"] = 0
+            halcmd("setp", "sim-tool-setter.in1", "-100")
+            poll_for(backend, 0.5)
+            mdi_wait(backend, "G90")
+        assert gets("probe-fault") == "FALSE"
+        # 3. failure to release: the work probe sticks during the slow pass
+        mdi_wait(backend, "G53 G0 Z-0.5")
+        poll_for(backend, 10, lambda s: s.at_rest)
+        halcmd("setp", "sim-work-surface.in1", "-1.0")
+        r = backend.probe_cycle("work", ProbeSettings())
+        ok(r)
+        went_up = False
+        last = backend.poll().axes[2].machine_in
+        end = time.monotonic() + 20
+        while time.monotonic() < end:
+            z = backend.poll().axes[2].machine_in
+            if z > last + 1e-4:
+                went_up = True                                   # the back-off
+            elif went_up and z < last - 1e-5:
+                break                                            # slow pass started
+            last = z
+            time.sleep(0.02)
+        assert went_up
+        halcmd("setp", "sim-work-surface.in1", "10")            # stuck from now on
+        s = _probe_settle(backend)
+        res = s.probe_result
+        assert res.request_id == r.request_id and not res.ok, res
+        assert "did not release" in res.error, res
+        assert gets("probe-select") == "0"
+        assert s.offsets.wcs[0] == pytest.approx(g54_before)
+    finally:
+        for p in ("sim-work-surface.in1", "sim-tool-setter.in1"):
+            halcmd("setp", p, "-100")
+        if backend.poll().probe_busy:
+            backend.abort()
+            _probe_settle(backend)
+        mdi_wait(backend, "G90")
+        mdi_wait(backend, "G53 G0 Z0")
+        poll_for(backend, 10, lambda s: s.at_rest)
+        _change_to(backend, 1)
+
+
+def test_37_setter_calibration_with_the_reference_tool_is_a_proposal(backend):
+    """R18 (accepted): the reference tool (INI SETTER_REF_TOOL 98, length 3.0)
+    is measured with the setter cycle; the GUI proposes SETTER_ZERO_Z = trip -
+    3.0 and writes nothing (INI, tool table, offsets). A second known tool then
+    measures its table length against the proposed zero (repeatability)."""
+    from dataclasses import replace as _replace
+    from machine.interface import ToolEntry
+    from machine.probing import (SETTER_CAL, ProbeSettings, measured_tool_length,
+                                 proposed_setter_zero)
+    ensure_on_and_homed(backend)
+    poll_for(backend, 10, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
+    cfg = backend.probe_config()
+    assert (cfg.setter_ref_tool, cfg.setter_ref_length) == (98, 3.0)
+    ini_path = backend.controller_files().ini_path
+    ini_before = open(ini_path, "rb").read()
+    ok(backend.set_tool(ToolEntry(98, 3.0, 0.5, "setter reference")))
+    poll_for(backend, 2, lambda s: any(t.number == 98 for t in s.tools))
+    _change_to(backend, 1)
+    r = backend.probe_cycle(SETTER_CAL, ProbeSettings())
+    assert r.status is CommandStatus.REJECTED and "T98" in r.reason
+    _change_to(backend, 98)
+    mdi_wait(backend, "G53 G0 Z-0.5")
+    poll_for(backend, 10, lambda s: s.at_rest)
+    before = backend.poll()
+    with open(TOOL_TABLE) as f:
+        table_before = f.read()
+    try:
+        halcmd("setp", "sim-tool-setter.in1", "-0.4")        # 0.1 in above the INI zero
+        r = backend.probe_cycle(SETTER_CAL, ProbeSettings())
+        ok(r)
+        s = _probe_settle(backend, 90)
+        res = s.probe_result
+        assert res.request_id == r.request_id and res.ok, res
+        proposed = proposed_setter_zero(res.machine_in[2], cfg)
+        assert proposed == pytest.approx(-3.4, abs=2e-4)
+        assert s.axes[2].machine_in == pytest.approx(0.0, abs=1e-6)   # back at the top
+        assert open(ini_path, "rb").read() == ini_before              # no INI write
+        assert backend.probe_config().setter_zero_z == -3.5
+        with open(TOOL_TABLE) as f:
+            assert f.read() == table_before
+        assert s.offsets.wcs == before.offsets.wcs                    # work zero kept
+        # repeatability: T1 (table length) against the proposed zero
+        _change_to(backend, 1)
+        t1 = next(t.z_offset_in for t in backend.poll().tools if t.number == 1)
+        halcmd("setp", "sim-tool-setter.in1", str(proposed + t1))
+        r = backend.probe_cycle("tool", ProbeSettings())
+        ok(r)
+        s = _probe_settle(backend, 90)
+        assert s.probe_result.ok, s.probe_result
+        length = measured_tool_length(s.probe_result.machine_in[2],
+                                      _replace(cfg, setter_zero_z=proposed))
+        assert length == pytest.approx(t1, abs=4e-4)
+        assert s.offsets.wcs == before.offsets.wcs
+    finally:
+        halcmd("setp", "sim-tool-setter.in1", "-100")
+        if backend.poll().probe_busy:
+            backend.abort()
+            _probe_settle(backend)
+        _change_to(backend, 1)

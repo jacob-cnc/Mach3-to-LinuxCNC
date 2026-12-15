@@ -4,6 +4,33 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-15 - R18 setter calibration with a reference tool (SIM, proposal only)
+
+- **Changes** - INI `[PROBE]` gains `SETTER_REF_TOOL` and `SETTER_REF_LENGTH` (SIM placeholder: T98, 3.0 in), next to the setter fields as Codex asked. With the reference tool in the spindle, the Probing tab's setter button becomes "Calibrate setter (T98)". It runs the same setter cycle, which does not need `SETTER_ZERO_Z`, so a first calibration works with none set. It then shows:
+  - the trip Z in machine coordinates (independent of G43);
+  - the proposed `SETTER_ZERO_Z` = trip - reference length;
+  - the INI value now and the change.
+  
+  Apply is replaced by "Copy INI line", for example `SETTER_ZERO_Z = -3.4000`. Nothing writes the INI, a parameter, the tool table or an offset: the operator reviews the value, edits the INI and restarts. Measuring any other tool works as before.
+- **SIM test 37 (LinuxCNC 2.9.6)** - Calibration is refused without T98 in the spindle. With the setter 0.1 in above the INI zero, the proposal is -3.4000 (within 0.0002 in), and the INI bytes, the tool table file and the work offsets are unchanged. Repeatability: T1 then measures its table length against the proposed zero, within 0.0004 in.
+- **Open questions** - Codex: the real reference tool, its certified length and the tolerance for the repeatability check are still to be set. The GUI shows the difference, with no pass/fail limit yet.
+- **Next step** - P4.7 swept arc bounds in SIM.
+
+### 2026-12-15 - R17 probe select (SIM), as accepted by Codex
+
+- **HAL** (`config/sim/mill-panel-sim.hal`) - The GUI exports `probe-select` (S32: 0 none, 1 work I12, 2 setter I13). `select8` decodes it; only the selected device reaches `motion.probe-input` (the old OR of both is gone). `probe-fault` = (work selected AND setter contact) OR (setter selected AND work contact) OR (selection not 0/1/2). It drives `halui.abort` and the GUI input `probe-fault`. Both raw inputs stay visible to the GUI.
+- **GUI** - Arms only when both inputs are clear (as before). Sets the selection just before the MDI call and keeps it latched for the cycle. It aborts and discards the cycle when either of these happens:
+  - a contact from the other device;
+  - the selection is changed, lost or invalid;
+  - `probe-fault` goes high.
+  
+  A cycle whose device still reads contact after the retract measures nothing ("did not release"). The selection returns to 0 on every exit: a result, an error, an abort, connection loss and close. Probing is refused if `probe-select`/`probe-fault` are not wired. Help explains the abort. The offline mock models the same (`sim_stray` for a bumped or stuck device).
+- **HAL lint** - New rule: `motion.probe-input` must not be linked straight to `probe-work` or `probe-tool`.
+- **SIM test 36 (LinuxCNC 2.9.6)** - With selection 0, both devices in contact give no probe input and no fault. A setter contact during a work-probe search aborts with nothing measured: no offset change, and the selection is back to 0. With the GUI armed but not following the move, a setter contact still stops a raw G38.3 through `probe-fault` -> `halui.abort`. With that net removed, the test fails, so the HAL path is independent. A work probe stuck during the slow pass gives "did not release" with no measurement. Offline tests cover the same four cases and a wrong device during a tool cycle.
+- **Limitation** - When the GUI's HAL component disappears, the `probe-select` signal keeps its last value. The GUI zeroes it on close and on connection loss. For a crash during a cycle, HAL still blocks the wrong device, but the selected one stays armed until the next GUI start. Codex: say if the LIVE config needs a HAL watchdog for this.
+- **Verified** - 383 offline (10 skipped) and 49 SIM tests pass (7 min 27 s), then SIM 33 and 37 again with R18.
+- **Next step** - R18 reference tool ID and known length in `[PROBE]`.
+
 ### 2026-12-15 - P4.7: adopted Codex b21393d (no revived pass), SIM test 35
 
 - **Changes** - Cherry-picked [b21393d](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b21393d) with its tests. Reviewed: correct. A pass, or a running check, is withdrawn on the first idle poll whose identity differs, so returning to the same setup cannot revive it. One addition: the comparison is skipped while a program is active. The setup revision includes the pose, so the run's own motion would otherwise post "setup changed, check again" in the middle of every run (the end of the run withdraws the pass anyway). New offline test for that; it fails without the guard.
@@ -308,8 +335,8 @@ Proposed only. Register rows stay unchanged until Codex accepts each request.
 | R14 | Tool change | Define the manual tool-change handshake for LIVE. Proposal: `iocontrol.0.tool-change` drives a GUI input `mill-tool-change-request`, the GUI shows the requested tool and asks the operator to confirm, and a GUI output `mill-tool-changed` drives `iocontrol.0.tool-changed`. Spindle stop and Z retract before the prompt need Codex's safety review. Until then the sim loops the request back. |
 | R15 | Tool change | For any LIVE config: iocontrol accepts `tool-changed` as a level, so qualify the operator acknowledgement in HAL. Proposal, as in `config/sim/mill-panel-sim.hal`: `edge` (rising) on the GUI output sets a `flipflop`, NOT `tool-change` resets it (reset wins), and the latch drives `iocontrol.0.tool-changed`. The GUI reads it back as `tool-change-acked` and refuses to prompt without it. SIM test 27 fails without this. |
 | R16 | P05, P06 | Whatever HAL decodes the six-throw selectors on the machine must map 0, 5, 6 and any out-of-range value to "invalid" explicitly. `mux_generic` clamps to its last entry, which was 100 % rapid in the first sim. |
-| R17 | I12, I13 | GUI output `probe-select` (0 none, 1 work, 2 tool); HAL passes only the selected device to `motion.probe-input` (PR1). SIM ORs both today. |
-| R18 | I13 | Tool setter settings in INI `[PROBE]`: `SETTER_X`, `SETTER_Y`, `SETTER_ZERO_Z` (zero-length trip height, from calibration with a reference tool), `SETTER_SEARCH`. SIM: 14.5, 10.5, -3.5, 2.6. |
+| R17 | I12, I13 | GUI output `probe-select` (0 none, 1 work, 2 tool); HAL passes only the selected device to `motion.probe-input`; `probe-fault` aborts via halui (PR1). **Accepted by Codex; built in SIM.** |
+| R18 | I13 | Tool setter settings in INI `[PROBE]`: `SETTER_X`, `SETTER_Y`, `SETTER_ZERO_Z`, `SETTER_SEARCH`, plus `SETTER_REF_TOOL` and `SETTER_REF_LENGTH` for calibration (proposal only, no automatic writes). SIM: 14.5, 10.5, -3.5, 2.6, T98, 3.0. **Accepted by Codex; built in SIM.** |
 | R9 | P06 | Specify the jog response at each detent before live testing. The placeholder values are in `machine/jog.py`. Travel, velocity and acceleration placeholders are in `machine/constants.py`. |
 
 ## Reuse log

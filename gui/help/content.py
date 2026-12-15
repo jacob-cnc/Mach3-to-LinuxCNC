@@ -141,6 +141,10 @@ the diameter matters. Apply sets both X and Y.</p>
 <p>No contact within the search distance stops with a message and changes nothing. If
 the tool, its length, the active system or G92 changes after measuring, Apply is refused:
 probe again.</p>
+<p>Only the device the cycle uses can stop its move: a work-probe cycle listens to the work
+probe only, a tool measurement to the tool setter only. A touch on the other device during
+the cycle aborts it at once and measures nothing, and so does a probe that still reads
+contact after the retract. Check the device and its cable before trying again.</p>
 """),
     ("Running", "Running a program", """
 <h2>Running a program</h2>

@@ -11,6 +11,8 @@ WORK_PROBE_TOOL = 99           # offline mock: the work probe is T99 (SIM INI [P
 SETTER_XY = (14.5, 10.5)       # offline mock tool setter, as the SIM INI [PROBE]
 SETTER_ZERO_Z = -3.5
 SETTER_SEARCH_IN = 2.6
+SETTER_REF_TOOL = 98           # setter calibration reference (R18), as the SIM INI
+SETTER_REF_LENGTH = 3.0
 POWER_UP_POSITION_IN = (7.0, 5.0, -1.0)               # unhomed start (mock)
 
 MAX_VELOCITY_IN_S = (0.65, 0.65, 0.40)

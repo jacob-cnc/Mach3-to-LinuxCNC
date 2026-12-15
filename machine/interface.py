@@ -241,6 +241,7 @@ class MachineSnapshot:
     statuses: dict = field(default_factory=dict)      # ID -> StatusInput
     probes: dict = field(default_factory=dict)        # "I12"/"I13" -> ProbeInput
     probe_busy: bool = False                           # a probe cycle is running
+    probe_select: int = 0                              # R17: 0 none, 1 I12, 2 I13
     probe_result: Optional[ProbeResult] = None         # the last finished cycle
     panel: PanelState = field(default_factory=PanelState)
     diagnostics: dict = field(default_factory=dict)   # ID -> Diagnostic

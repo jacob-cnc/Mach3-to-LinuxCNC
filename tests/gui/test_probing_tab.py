@@ -283,3 +283,103 @@ def test_bore_centre_measures_and_applies_both_axes(win, clock):
     w = b.snapshot.offsets.wcs[0]
     assert (w[0], w[1]) == (pytest.approx(5.0), pytest.approx(4.3))
     assert b.snapshot.axes[0].work_in == pytest.approx(0.0, abs=1e-9)
+
+
+# -- R17 probe select ---------------------------------------------------------
+
+def test_selection_is_latched_for_the_cycle_and_cleared_after(win, clock):
+    p = ready_probe(win, clock)
+    assert win.backend.snapshot.probe_select == 0
+    assert p.start_probe().ok
+    step(win, clock, 0.1)
+    assert win.backend.snapshot.probe_select == 1
+    run_cycle(win, clock)
+    assert win.backend.snapshot.probe_select == 0
+    assert p.measurement is not None
+
+
+def test_setter_contact_during_a_work_cycle_aborts_and_measures_nothing(win, clock):
+    p = ready_probe(win, clock)
+    win.sim_panel.chk["I13"].setChecked(True)
+    step(win, clock, 0.05)
+    assert p.start_probe().ok
+    step(win, clock, 0.5)                                   # searching down
+    assert win.backend.snapshot.probe_busy
+    z_before = win.backend.snapshot.axes[2].machine_in
+    win.backend.sim_stray.add("I13")                        # setter bumped
+    run_cycle(win, clock)
+    s = win.backend.snapshot
+    assert not s.probe_busy and s.probe_select == 0
+    assert s.probe_result is not None and not s.probe_result.ok
+    assert "Tool setter (I13) contact during a work-probe cycle" in s.probe_result.error
+    assert s.axes[2].machine_in == pytest.approx(z_before, abs=0.05)   # stopped there
+    assert s.offsets.wcs[0][2] == pytest.approx(0.0)
+    assert p.measurement is None and not p.btn_apply.isEnabled()
+
+
+def test_work_probe_contact_during_a_tool_cycle_aborts(win, clock):
+    p = ready_setter(win, clock)
+    win.sim_panel.chk["I12"].setChecked(True)
+    step(win, clock, 0.05)
+    assert p.start_tool().ok
+    step(win, clock, 0.5)
+    win.backend.sim_stray.add("I12")
+    run_cycle(win, clock, limit=120.0)
+    s = win.backend.snapshot
+    assert not s.probe_result.ok and "Work probe (I12) contact" in s.probe_result.error
+    assert s.probe_select == 0 and p.tool_measurement is None
+    assert next(t for t in s.tools if t.number == 1).z_offset_in == pytest.approx(1.0)
+
+
+def test_a_probe_that_does_not_release_measures_nothing(win, clock):
+    p = ready_probe(win, clock)
+    assert p.start_probe().ok
+    step(win, clock, 0.1)
+    win.backend.sim_surface_z = None                      # no part, but...
+    win.backend.sim_stray.add("I12")                      # ...the probe reads contact
+    run_cycle(win, clock)
+    s = win.backend.snapshot
+    assert not s.probe_result.ok and "did not release" in s.probe_result.error
+    assert s.probe_select == 0 and p.measurement is None
+
+
+# -- R18 setter calibration ---------------------------------------------------
+
+def test_reference_tool_calibrates_the_setter_as_a_proposal_only(win, clock):
+    from machine import constants as C
+    p = ready_setter(win, clock, length_true=3.0, table=3.0)
+    b = win.backend
+    assert b.set_tool(ToolEntry(98, 3.0, 0.5, "setter reference")).ok
+    assert b.change_tool(98).ok
+    step(win, clock, 0.05)
+    assert b.confirm_tool_change(98).ok
+    b.sim_setter_z = -0.4                       # the setter really sits 0.1 in higher
+    step(win, clock, 0.1)
+    assert p.btn_measure_tool.text() == "Calibrate setter (T98)"
+    assert p.btn_measure_tool.isEnabled(), p.chip_tool_ready.text()
+    before = b.snapshot
+    assert p.start_tool().ok
+    run_cycle(win, clock, limit=120.0)
+    trip, proposed, now = p.calibration
+    assert trip == pytest.approx(-0.4) and proposed == pytest.approx(-3.4)
+    assert now == pytest.approx(C.SETTER_ZERO_Z)
+    assert "Proposal only" in p.chip_tool_result.text()
+    assert p.ini_line() == "SETTER_ZERO_Z = -3.4000"
+    assert p.copy_ini_line() == "SETTER_ZERO_Z = -3.4000"
+    assert not p.btn_copy_ini.isHidden() and p.btn_apply_tool.isHidden()
+    s = b.snapshot
+    assert b.probe_config().setter_zero_z == pytest.approx(C.SETTER_ZERO_Z)   # unchanged
+    assert [(t.number, t.z_offset_in) for t in s.tools] == \
+        [(t.number, t.z_offset_in) for t in before.tools]
+    assert s.offsets.wcs == before.offsets.wcs                            # work zero kept
+
+
+def test_calibration_needs_the_reference_tool(win, clock):
+    from machine.probing import SETTER_CAL, calibrate_block_reason
+    p = ready_setter(win, clock)
+    s = win.backend.snapshot
+    assert p.btn_measure_tool.text() == "Measure T1"
+    why = calibrate_block_reason(s, win.backend.mode, win.backend.probe_config(),
+                                 p.settings())
+    assert "load the reference tool (T98)" in why
+    assert win.backend.probe_cycle(SETTER_CAL).status.value == "rejected"

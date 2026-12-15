@@ -132,8 +132,12 @@ class MockBackend(MachineBackend):
         # Or a bore: (cx, cy, r) machine inches, r for the tip CENTRE (bore radius
         # minus tip radius). Contact outside the circle.
         self.sim_bore: Optional[tuple] = None
+        # Devices that read contact whatever the geometry: a bumped or stuck
+        # probe (R17 wrong-device and failure-to-release tests).
+        self.sim_stray: set = set()
         self._probe_run: Optional[dict] = None
         self._probe_result = None
+        self._probe_select = 0                  # R17: 0 none, 1 work, 2 setter
         # spindle / coolant / tool
         self._spindle_dir = 0
         self._rpm = 0.0
@@ -471,6 +475,7 @@ class MockBackend(MachineBackend):
             statuses=dict(self._status),
             probes=self._probe_inputs(),
             probe_busy=self._probe_run is not None,
+            probe_select=self._probe_select,
             probe_result=self._probe_result,
             panel=panel,
             diagnostics=diag,
@@ -649,6 +654,7 @@ class MockBackend(MachineBackend):
     def abort(self) -> CommandResult:
         def act():
             self._halt_all()
+            self._probe_select = 0
             if self._tc_request is not None:
                 self._msg(f"Tool change to T{self._tc_request} cancelled")
                 self._tc_request = None
@@ -744,7 +750,9 @@ class MockBackend(MachineBackend):
                            tool_setter=self._probes["I13"].present,
                            work_probe_tool=C.WORK_PROBE_TOOL,
                            setter_xy=C.SETTER_XY, setter_zero_z=C.SETTER_ZERO_Z,
-                           setter_search_in=C.SETTER_SEARCH_IN)
+                           setter_search_in=C.SETTER_SEARCH_IN,
+                           setter_ref_tool=C.SETTER_REF_TOOL,
+                           setter_ref_length=C.SETTER_REF_LENGTH)
 
     def _work_contact(self) -> bool:
         if not self._probes["I12"].present:
@@ -774,14 +782,24 @@ class MockBackend(MachineBackend):
         return self.sim_surface_z
 
     def _probe_inputs(self) -> dict:
-        out = {"I12": replace(self._probes["I12"], active=self._work_contact())}
+        out = {"I12": replace(self._probes["I12"], active=self._work_contact()
+                              or "I12" in self.sim_stray)}
         p = self._probes["I13"]
-        out["I13"] = replace(p, active=self._setter_contact())
+        out["I13"] = replace(p, active=self._setter_contact() or "I13" in self.sim_stray)
         return out
+
+    def _raw_contacts(self) -> tuple:
+        """(work, tool) as the HAL inputs would read them. The geometric work
+        contact needs the work probe in the spindle: the model is its tip."""
+        work = "I12" in self.sim_stray or (self._tool == C.WORK_PROBE_TOOL
+                                           and self._work_contact())
+        tool = "I13" in self.sim_stray or self._setter_contact()
+        return work, tool
 
     def probe_cycle(self, kind: str, settings=None) -> CommandResult:
         from dataclasses import replace as _replace
-        from machine.probing import BORE, Cycle, ProbeSettings, cycle_for, probe_block_reason
+        from machine.probing import (BORE, TOOL_KINDS, Cycle, ProbeSettings, cycle_for,
+                                     probe_block_reason, select_for)
         settings = settings or ProbeSettings()
         live = self._live()
         cfg = self.probe_config()
@@ -802,7 +820,7 @@ class MockBackend(MachineBackend):
                         ("probe", "y_minus"),
                         ("move", 1, lambda c: (c["y_plus"] + c["y_minus"]) / 2)]},
                     settings=_replace(settings, retract_in=settings.latch_in))
-            elif kind == "tool":
+            elif kind in TOOL_KINDS:
                 # Like o<mill_probe_tool>: top of Z, over the setter, search down.
                 run.update(cycle=Cycle("tool", "Tool length", 2, -1), device="I13",
                            settings=_replace(settings, search_in=cfg.setter_search_in),
@@ -811,6 +829,8 @@ class MockBackend(MachineBackend):
                                 {0: cfg.setter_xy[0], 1: cfg.setter_xy[1]}])
             else:
                 run["cycle"] = cycle_for(kind)
+            run["select"] = select_for(kind)
+            self._probe_select = run["select"]      # latched for the cycle
             self._probe_run = run
             self._probe_result = None
             if run["phase"] == "search":
@@ -844,6 +864,13 @@ class MockBackend(MachineBackend):
         run = self._probe_run
         if run is None:
             return
+        from machine.probing import selection_fault
+        fault = selection_fault(self._probe_select, *self._raw_contacts())
+        if fault:                                  # as HAL probe-fault -> halui.abort
+            for a in self._axes:
+                a.target, a.vel = a.pos, 0.0
+            self._probe_finish(False, fault)
+            return
         c, st = run["cycle"], run["settings"]
         ax = self._axes[c.axis]
         phase = run["phase"]
@@ -862,7 +889,8 @@ class MockBackend(MachineBackend):
                 self._probe_begin_search()
             return
         if phase in ("search", "slow"):
-            if self._setter_contact() if tool else self._work_contact():
+            work_hit, tool_hit = self._raw_contacts()
+            if tool_hit if tool else work_hit:              # only the selected device
                 hit = self.sim_setter_z if tool else self._contact_point(c.axis, c.direction)
                 if hit is not None:
                     ax.pos = hit                   # stops at the contact
@@ -913,6 +941,11 @@ class MockBackend(MachineBackend):
             run["phase"] = "bore_move"             # the next step once at rest
             return
         self._probe_run = None
+        from machine.probing import release_fault
+        select, self._probe_select = self._probe_select, 0      # disarm on every exit
+        stuck = release_fault(select, *self._raw_contacts()) if ok else ""
+        if stuck:
+            ok, bore_done, error = False, False, stuck
         if bore_done:
             c = run["bore"]["contacts"]
             o = self._offset

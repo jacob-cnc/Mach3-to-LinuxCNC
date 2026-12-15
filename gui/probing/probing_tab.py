@@ -22,7 +22,7 @@ from gui.unit_state import UnitState
 from machine.interface import CommandResult, MachineBackend, MachineSnapshot, ToolEntry
 from machine.probing import (
     BORE, CYCLES, TOOL_SETTER, WORK_PROBE, BoreFit, ProbeSettings, cycle_for, fit_bore,
-    measured_tool_length,
+    SETTER_CAL, measured_tool_length, proposed_setter_zero,
     probe_block_reason, proposed_work_offset, tip_diameter,
 )
 
@@ -93,7 +93,10 @@ class ProbingTab(QWidget):
         self._request = ""                  # our cycle's request id
         self._started_kind = "z_down"
         self._tool_request = ""
+        self._tool_kind = "tool"            # or SETTER_CAL, for the running request
         self.tool_measurement: Optional[tuple] = None    # (tool, length, table length)
+        # R18: (trip Z, proposed SETTER_ZERO_Z, INI value now): a proposal only.
+        self.calibration: Optional[tuple] = None
         self.measurement: Optional[Measurement] = None
         self._build()
         self._on_cycle_changed()
@@ -172,10 +175,13 @@ class ProbingTab(QWidget):
         self.lbl_tool_measured = value_label("-")
         self.lbl_tool_table = value_label("-")
         self.lbl_tool_change = value_label("-")
+        self.tool_caps = []
         for r, (cap, lab) in enumerate((("Measured length", self.lbl_tool_measured),
                                         ("Table length now", self.lbl_tool_table),
                                         ("Change", self.lbl_tool_change))):
-            grid.addWidget(caption(cap), r, 0)
+            c = caption(cap)
+            self.tool_caps.append(c)
+            grid.addWidget(c, r, 0)
             grid.addWidget(lab, r, 1)
         sec.body.addLayout(grid)
         row2 = QHBoxLayout()
@@ -184,25 +190,51 @@ class ProbingTab(QWidget):
         self.btn_apply_tool = big_button("Apply length")
         self.btn_apply_tool.clicked.connect(self.apply_tool)
         row2.addWidget(self.btn_apply_tool)
+        self.btn_copy_ini = big_button("Copy INI line")
+        self.btn_copy_ini.clicked.connect(self.copy_ini_line)
+        self.btn_copy_ini.setVisible(False)
+        row2.addWidget(self.btn_copy_ini)
         sec.body.addLayout(row2)
         return sec
 
     # ---------------------------------------------------------- tool setter
+    def tool_kind(self, s: Optional[MachineSnapshot]) -> str:
+        """The reference tool in the spindle calibrates the setter (R18)."""
+        ref = self.backend.probe_config().setter_ref_tool
+        return SETTER_CAL if s is not None and ref and s.tool == ref else "tool"
+
     def tool_block_reason(self, s: Optional[MachineSnapshot]) -> str:
         if s is None:
             return "no data"
         ini = self.backend.controller_files()
         limits = getattr(ini, "limits", ()) or None
         return probe_block_reason(s, self.backend.mode, self.backend.probe_config(),
-                                  self.settings(), limits, "tool")
+                                  self.settings(), limits, self.tool_kind(s))
 
     def start_tool(self) -> Optional[CommandResult]:
-        r = self._send(self.backend.probe_cycle("tool", self.settings()))
+        kind = self.tool_kind(self._snap)
+        r = self._send(self.backend.probe_cycle(kind, self.settings()))
         if r.ok:
             self._tool_request = r.request_id
+            self._tool_kind = kind
             self.tool_measurement = None
+            self.calibration = None
             self.chip_tool_result.set("Measuring...", "info")
         return r
+
+    def ini_line(self) -> str:
+        c = self.calibration
+        return "" if c is None else f"SETTER_ZERO_Z = {c[1]:.4f}"
+
+    def copy_ini_line(self) -> str:
+        """The proposal as an INI line on the clipboard. Nothing is written."""
+        line = self.ini_line()
+        if line:
+            from PyQt5.QtWidgets import QApplication  # noqa: PLC0415
+            QApplication.clipboard().setText(line)
+            self.message.emit(f"Copied '{line}': put it in [PROBE] by hand, then restart",
+                              "info")
+        return line
 
     def apply_tool_block_reason(self, s: Optional[MachineSnapshot]) -> str:
         m = self.tool_measurement
@@ -251,7 +283,18 @@ class ProbingTab(QWidget):
         if self._tool_request and res is not None and res.request_id == self._tool_request \
                 and not s.probe_busy:
             self._tool_request = ""
-            if res.ok and len(res.machine_in) == 3 and cfg.setter_zero_z is not None:
+            if self._tool_kind == SETTER_CAL:
+                if res.ok and len(res.machine_in) == 3:
+                    trip = res.machine_in[2]
+                    self.calibration = (trip, proposed_setter_zero(trip, cfg),
+                                        cfg.setter_zero_z)
+                    self.chip_tool_result.set(
+                        "Proposal only: review it, set [PROBE] SETTER_ZERO_Z in the INI "
+                        "by hand and restart. Nothing was written.", "info")
+                else:
+                    self.calibration = None
+                    self.chip_tool_result.set(f"No calibration: {res.error}", "error")
+            elif res.ok and len(res.machine_in) == 3 and cfg.setter_zero_z is not None:
                 length = measured_tool_length(res.machine_in[2], cfg)
                 table = next((t.z_offset_in for t in s.tools if t.number == s.tool), 0.0)
                 self.tool_measurement = (s.tool, length, table)
@@ -261,14 +304,27 @@ class ProbingTab(QWidget):
                 self.chip_tool_result.set(f"No measurement: {res.error}", "error")
         busy = s.probe_busy
         why = "probe cycle running" if busy else self.tool_block_reason(s)
-        self.btn_measure_tool.setText(f"Measure T{s.tool}" if s.tool else "Measure tool")
+        cal = self.tool_kind(s) == SETTER_CAL
+        self.btn_measure_tool.setText(f"Calibrate setter (T{s.tool})" if cal else
+                                      f"Measure T{s.tool}" if s.tool else "Measure tool")
         self.chip_tool_ready.set("Ready to measure" if not why else why,
                                  "ok" if not why else ("info" if busy else "idle"))
         self.btn_measure_tool.setEnabled(not why)
         self.btn_apply_tool.setEnabled(not self.apply_tool_block_reason(s))
         m = self.tool_measurement
         u = self.units
-        if m is None:
+        c = self.calibration
+        self.btn_copy_ini.setVisible(c is not None)
+        self.btn_apply_tool.setVisible(c is None)
+        caps = (("Proposed SETTER_ZERO_Z", "INI SETTER_ZERO_Z now", "Change") if c else
+                ("Measured length", "Table length now", "Change"))
+        for w, text in zip(self.tool_caps, caps):
+            w.setText(text)
+        if c is not None:
+            self.lbl_tool_measured.setText(f"{u.length(c[1])}  (trip Z {u.length(c[0])})")
+            self.lbl_tool_table.setText("not set" if c[2] is None else u.length(c[2]))
+            self.lbl_tool_change.setText("-" if c[2] is None else u.length(c[1] - c[2]))
+        elif m is None:
             for lab in (self.lbl_tool_measured, self.lbl_tool_table, self.lbl_tool_change):
                 lab.setText("-")
         else:

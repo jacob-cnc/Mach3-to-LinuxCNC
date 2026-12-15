@@ -91,3 +91,12 @@ def test_missing_required_link():
     pin = GOOD_PIN.replace("iocontrol.0.emc-enable-in <== estop-enable",
                            "iocontrol.0.emc-enable-in")
     assert any("emc-enable-in: must be linked" in e for e in run(pin=pin).errors)
+
+
+def test_raw_probe_on_motion_input_is_refused_r17():
+    pin = GOOD_PIN + "motion bit   IN FALSE motion.probe-input <== probe-tool\n"
+    sig = GOOD_SIG + "bit    FALSE  probe-tool ==> motion.probe-input\n"
+    assert any("R17" in e for e in run(sig, pin).errors)
+    ok_pin = GOOD_PIN + "motion bit   IN FALSE motion.probe-input <== probe-input\n"
+    ok_sig = GOOD_SIG + "bit    FALSE  probe-input <== probe-any.out ==> motion.probe-input\n"
+    assert not any("R17" in e for e in run(ok_sig, ok_pin).errors)

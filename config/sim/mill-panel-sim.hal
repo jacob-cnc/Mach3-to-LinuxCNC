@@ -9,17 +9,13 @@
 # it. These signals get a HAL reader here so the GUI's input pins never are the
 # first, or attaching the GUI would reset them to 0. On the machine the panel
 # and status hardware are the writers.
-loadrt or2 names=status-sink,estop-valid-sink,probe-any
+loadrt or2 names=status-sink,estop-valid-sink,probe-any,probe-sel-ok-a,probe-sel-ok-b,probe-wrong,probe-fault-or
 addf status-sink servo-thread
 addf probe-any servo-thread
 net vfd-fault => status-sink.in0
 net vfd-fault-valid => status-sink.in1
 addf estop-valid-sink servo-thread
 net estop-ok-valid => estop-valid-sink.in0
-# Either probe (I12 work, I13 tool) reaches motion's single probe input in SIM.
-net probe-work => probe-any.in0
-net probe-tool => probe-any.in1
-net probe-input probe-any.out => motion.probe-input
 sets estop-ok-valid 1
 sets vfd-fault 0
 sets vfd-fault-valid 1
@@ -76,7 +72,11 @@ net jog-scale jog-scale-mux.out => axis.x.jog-scale axis.y.jog-scale axis.z.jog-
 
 # Wheels enabled only: machine on, manual mode, program idle, knob valid,
 # E-stop chain OK. Disabled counts are discarded by motion (no replay).
-loadrt and2 names=jog-ok-a,jog-ok-b,jog-ok-c,jog-ok-d,start-idle,start-resume-a,start-resume-b,start-step-a,start-step-b,pause-hold
+loadrt and2 names=jog-ok-a,jog-ok-b,jog-ok-c,jog-ok-d,start-idle,start-resume-a,start-resume-b,start-step-a,start-step-b,pause-hold,probe-work-sel,probe-tool-sel,probe-wrong-a,probe-wrong-b
+addf probe-work-sel servo-thread
+addf probe-tool-sel servo-thread
+addf probe-wrong-a servo-thread
+addf probe-wrong-b servo-thread
 addf jog-ok-a servo-thread
 addf jog-ok-b servo-thread
 addf jog-ok-c servo-thread
@@ -114,7 +114,8 @@ net cycle-pause-db => pause-edge.in
 net start-rise start-edge.out
 net pause-rise pause-edge.out
 
-loadrt not names=single-block-n,rapid-invalid,tc-request-n
+loadrt not names=single-block-n,rapid-invalid,tc-request-n,probe-sel-invalid
+addf probe-sel-invalid servo-thread
 addf single-block-n servo-thread
 net mill-single-block => single-block-n.in
 net not-single-block single-block-n.out
@@ -233,3 +234,34 @@ net tc-no-request tc-request-n.out => tc-ack-latch.reset
 net tool-changed => tc-ack-edge.in
 net tc-ack-pulse tc-ack-edge.out => tc-ack-latch.set
 net tool-change-acked tc-ack-latch.out => iocontrol.0.tool-changed
+
+# ---- probe select (R17); the and2/not/or2 instances are loaded above -----------------------------------------------------
+# The GUI exports probe-select: 0 none, 1 work probe (I12), 2 tool setter (I13),
+# set for the whole cycle and back to 0 on every exit. Only the SELECTED device
+# reaches motion.probe-input, so a setter contact can never end a work-probe
+# move. Masking alone is not enough (Codex R17): a contact from the other
+# device, or a selection other than 0/1/2, raises probe-fault, which aborts
+# through halui independently of the GUI, and the GUI aborts and discards the
+# cycle as well. Both raw inputs stay visible to the GUI (probe-work/-tool).
+loadrt select8 names=probe-sel
+addf probe-sel servo-thread
+net probe-select => probe-sel.sel
+net probe-sel-none probe-sel.out0 => probe-sel-ok-a.in0
+net probe-sel-work probe-sel.out1 => probe-work-sel.in0 probe-sel-ok-a.in1 probe-wrong-a.in0
+net probe-sel-tool probe-sel.out2 => probe-tool-sel.in0 probe-sel-ok-b.in1 probe-wrong-b.in0
+net probe-work => probe-work-sel.in1 probe-wrong-b.in1
+net probe-tool => probe-tool-sel.in1 probe-wrong-a.in1
+net probe-work-selected probe-work-sel.out => probe-any.in0
+net probe-tool-selected probe-tool-sel.out => probe-any.in1
+net probe-input probe-any.out => motion.probe-input
+addf probe-sel-ok-a servo-thread
+addf probe-sel-ok-b servo-thread
+net probe-sel-ok-1 probe-sel-ok-a.out => probe-sel-ok-b.in0
+net probe-sel-valid probe-sel-ok-b.out => probe-sel-invalid.in
+addf probe-wrong servo-thread
+addf probe-fault-or servo-thread
+net probe-wrong-work probe-wrong-a.out => probe-wrong.in0
+net probe-wrong-tool probe-wrong-b.out => probe-wrong.in1
+net probe-wrong-device probe-wrong.out => probe-fault-or.in0
+net probe-sel-bad probe-sel-invalid.out => probe-fault-or.in1
+net probe-fault probe-fault-or.out => halui.abort

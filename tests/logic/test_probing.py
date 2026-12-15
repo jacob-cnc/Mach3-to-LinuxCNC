@@ -214,3 +214,18 @@ def test_bore_call_line():
     from machine.probing import bore_call_line
     assert bore_call_line(ProbeSettings(1.5, 10.0, 1.0, 0.05, 0.1), "G20") == \
         "o<mill_probe_bore> call [1.5000] [10.0000] [1.0000] [0.0500]"
+
+
+def test_setter_reference_is_read_from_the_ini(tmp_path):
+    from machine.probing import ProbeConfig, proposed_setter_zero, read_probe_config
+    ini = tmp_path / "m.ini"
+    ini.write_text("[PROBE]\nTOOL_SETTER = 1\nSETTER_X = 1\nSETTER_Y = 2\n"
+                   "SETTER_REF_TOOL = 98\nSETTER_REF_LENGTH = 3.25\n")
+    cfg = read_probe_config(str(ini))
+    assert (cfg.setter_ref_tool, cfg.setter_ref_length) == (98, 3.25)
+    assert cfg.setter_zero_z is None                 # calibrating needs no zero yet
+    assert proposed_setter_zero(-0.5, cfg) == -3.75
+    ini.write_text("[PROBE]\nSETTER_REF_TOOL = x\nSETTER_REF_LENGTH = -1\n")
+    cfg = read_probe_config(str(ini))
+    assert cfg.setter_ref_tool is None and cfg.setter_ref_length is None
+    assert ProbeConfig().setter_ref_tool is None

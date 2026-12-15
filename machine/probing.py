@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import configparser
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Optional
 
 from machine.cycle import ProgramState
@@ -75,6 +75,9 @@ class ProbeConfig:
     setter_zero_z: Optional[float] = None  # machine Z at which a zero-length tool
                                            # (the gauge line itself) would trip
     setter_search_in: float = 2.0          # search down from the top of Z travel
+    # Calibration (R18): a reference tool of known length, same section.
+    setter_ref_tool: Optional[int] = None
+    setter_ref_length: Optional[float] = None
 
 
 def read_probe_config(ini_path: str) -> ProbeConfig:
@@ -98,9 +101,15 @@ def read_probe_config(ini_path: str) -> ProbeConfig:
             return None
         return v if math.isfinite(v) else None
     x, y = num("SETTER_X"), num("SETTER_Y")
+    try:
+        ref = cp.getint("PROBE", "SETTER_REF_TOOL", fallback=0) or None
+    except ValueError:
+        ref = None
+    ref_len = num("SETTER_REF_LENGTH")
     return ProbeConfig(flag("WORK_PROBE"), flag("TOOL_SETTER"), tool,
                        (x, y) if x is not None and y is not None else None,
-                       num("SETTER_ZERO_Z"), num("SETTER_SEARCH") or 2.0)
+                       num("SETTER_ZERO_Z"), num("SETTER_SEARCH") or 2.0,
+                       ref, ref_len if ref_len is not None and ref_len > 0 else None)
 
 
 @dataclass(frozen=True)
@@ -154,6 +163,8 @@ def probe_block_reason(s: MachineSnapshot, mode: OperatingMode, cfg: ProbeConfig
     for X, Y, Z in machine inches, if known."""
     if kind == "tool":
         return tool_block_reason(s, mode, cfg, settings, limits)
+    if kind == SETTER_CAL:
+        return calibrate_block_reason(s, mode, cfg, settings, limits)
     if kind == BORE:
         return bore_block_reason(s, mode, cfg, settings, limits)
     c = cycle_for(kind)
@@ -304,6 +315,29 @@ def measured_tool_length(trip_machine_z: float, cfg: ProbeConfig) -> float:
     return trip_machine_z - cfg.setter_zero_z
 
 
+# -- setter calibration (R18, accepted) ----------------------------------------
+# The reference tool is measured with the same cycle; the result is only a
+# PROPOSED SETTER_ZERO_Z for review. Nothing writes the INI or a parameter.
+SETTER_CAL = "setter_cal"
+TOOL_KINDS = ("tool", SETTER_CAL)
+
+
+def calibrate_block_reason(s: MachineSnapshot, mode: OperatingMode, cfg: ProbeConfig,
+                           settings: ProbeSettings, limits: Optional[tuple] = None) -> str:
+    if cfg.setter_ref_tool is None or cfg.setter_ref_length is None:
+        return "INI [PROBE] SETTER_REF_TOOL and SETTER_REF_LENGTH are not set"
+    if s.tool != cfg.setter_ref_tool:
+        return f"load the reference tool (T{cfg.setter_ref_tool}) to calibrate the setter"
+    # The cycle itself does not use SETTER_ZERO_Z, so calibrating works without one.
+    zero = cfg.setter_zero_z if cfg.setter_zero_z is not None else 0.0
+    return tool_block_reason(s, mode, replace(cfg, setter_zero_z=zero), settings, limits)
+
+
+def proposed_setter_zero(trip_machine_z: float, cfg: ProbeConfig) -> float:
+    """Machine Z at which a zero-length tool would trip: trip - reference length."""
+    return trip_machine_z - cfg.setter_ref_length
+
+
 # ---------------------------------------------------------------- bore centre
 BORE = "bore"
 BORE_SUBROUTINE = "mill_probe_bore"
@@ -358,3 +392,35 @@ def fit_bore(contacts: tuple, tip_diameter_in: float) -> BoreFit:
     xp, xm, yp, ym = contacts
     return BoreFit(((xp + xm) / 2, (yp + ym) / 2), xp - xm + tip_diameter_in,
                    yp - ym + tip_diameter_in)
+
+
+# -- probe select (R17, accepted by Codex 2026-12-15) -------------------------
+# The GUI exports probe-select; HAL passes only the selected device to
+# motion.probe-input and raises probe-fault (which also aborts through halui)
+# on a contact from the other device or an invalid selection.
+SELECT_NONE, SELECT_WORK, SELECT_TOOL = 0, 1, 2
+SELECT_PINS = frozenset({"probe-select", "probe-fault"})
+
+
+def select_for(kind: str) -> int:
+    return SELECT_TOOL if kind in TOOL_KINDS else SELECT_WORK
+
+
+def selection_fault(select: int, work: bool, tool: bool) -> str:
+    """Why an armed cycle must stop, from the raw inputs ('' = fine)."""
+    if select == SELECT_WORK and tool:
+        return "Tool setter (I13) contact during a work-probe cycle: aborted"
+    if select == SELECT_TOOL and work:
+        return "Work probe (I12) contact during a tool-setter cycle: aborted"
+    if select not in (SELECT_WORK, SELECT_TOOL):
+        return f"Probe selection lost or invalid ({select}): aborted"
+    return ""
+
+
+def release_fault(select: int, work: bool, tool: bool) -> str:
+    """A finished cycle whose device still reads contact measured nothing."""
+    if select == SELECT_WORK and work:
+        return "The work probe (I12) did not release after the retract"
+    if select == SELECT_TOOL and tool:
+        return "The tool setter (I13) did not release after the retract"
+    return ""

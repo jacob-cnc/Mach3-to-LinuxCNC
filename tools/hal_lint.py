@@ -41,6 +41,7 @@ EXTERNAL_INPUTS = frozenset({
 })
 MUST_LINK = ("iocontrol.0.emc-enable-in", "iocontrol.0.tool-change",
              "iocontrol.0.tool-changed", "iocontrol.0.tool-prep-number")
+RAW_PROBE_SIGNALS = ("probe-work", "probe-tool")                    # I12, I13 raw
 MUST_NOT_LINK = ("iocontrol.0.coolant-flood", "iocontrol.0.coolant-mist")   # review D
 GUI_COMP = "mill-gui"
 
@@ -129,6 +130,10 @@ def lint(sigs: dict, pins: dict, external: frozenset = EXTERNAL_INPUTS,
         p = pins.get(name)
         if p is not None and p.signal:
             r.errors.append(f"pin {name}: linked to {p.signal}; review D keeps it unlinked")
+    pi = pins.get("motion.probe-input")
+    if pi is not None and pi.signal in RAW_PROBE_SIGNALS:
+        r.errors.append(f"motion.probe-input is linked straight to {pi.signal}: only the "
+                        "device chosen by probe-select may reach it (R17)")
     tc = pins.get("iocontrol.0.tool-changed")
     if tc is not None and tc.signal:
         writers = sigs.get(tc.signal, Signal(tc.signal, "bit")).writers

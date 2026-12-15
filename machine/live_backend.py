@@ -76,6 +76,8 @@ GUI_PINS = (
     # Manual tool change handshake (interface request R14, proposed).
     ("tool-change-request", "BIT", "IN"), ("tool-change-number", "S32", "IN"),
     ("tool-changed", "BIT", "OUT"), ("tool-change-acked", "BIT", "IN"),
+    # Probe select (R17): 0 none, 1 work probe I12, 2 tool setter I13.
+    ("probe-select", "S32", "OUT"), ("probe-fault", "BIT", "IN"),
 )
 
 
@@ -181,6 +183,7 @@ class LiveBackend(MachineBackend):
         """
         self._connected = False
         self._connect_error = "closed"
+        self._disarm_probe()
         comp, self._comp = self._comp, None
         self._bound = set()
         if comp is not None:
@@ -213,6 +216,7 @@ class LiveBackend(MachineBackend):
         except Exception as e:  # noqa: BLE001
             self._connected = False
             self._connect_error = f"connection lost: {e}"
+            self._disarm_probe()
             self._snap = replace(self._snap, connected=False, freshness=Freshness.MISSING,
                                  fault_reason=self._connect_error)
         if self._connected and now - self._last_ok > STALE_AFTER_S:
@@ -373,6 +377,7 @@ class LiveBackend(MachineBackend):
             panel=panel,
             probes=self._probe_inputs(),
             probe_busy=self._probe_track(now, msgs),
+            probe_select=int(self._get("probe-select", 0) or 0),
             probe_result=self._probe_result,
             pending_start_request=self._start_request,
             messages=tuple(m for m in msgs if BORE_TAG not in m),   # data, not for people
@@ -528,6 +533,7 @@ class LiveBackend(MachineBackend):
     def abort(self) -> CommandResult:
         def act():
             self._cmd.abort()
+            self._disarm_probe()
             if self._probe_run is not None:     # a cut-short cycle measured nothing
                 from machine.interface import ProbeResult  # noqa: PLC0415
                 self._probe_result = ProbeResult(self._probe_run["id"], False, (),
@@ -631,16 +637,18 @@ class LiveBackend(MachineBackend):
 
     def probe_cycle(self, kind: str, settings=None) -> CommandResult:
         from machine.probing import (  # noqa: PLC0415
-            BORE, ProbeSettings, bore_call_line, call_line, probe_block_reason,
-            tool_call_line)
+            BORE, SELECT_PINS, TOOL_KINDS, ProbeSettings, bore_call_line, call_line,
+            probe_block_reason, select_for, tool_call_line)
         settings = settings or ProbeSettings()
         cfg = self.probe_config()
         block = manual_block_reason(self._snap) or probe_block_reason(
             self._snap, self.mode, cfg, settings, self._ini.limits or None, kind)
         units = self._snap.program_units
+        if not block and not SELECT_PINS <= self._bound:
+            block = "probe select is not wired in HAL (R17)"
         if block:
             line = kind
-        elif kind == "tool":
+        elif kind in TOOL_KINDS:
             z_top = self._ini.limits[2][1] if len(self._ini.limits) > 2 else 0.0
             line = tool_call_line(cfg, settings, units, z_top)
         elif kind == BORE:
@@ -648,12 +656,15 @@ class LiveBackend(MachineBackend):
         else:
             line = call_line(settings, units, kind)
 
+        select = select_for(kind)
+
         def act():
             self._mode(self._lc.MODE_MDI)
             self._hold_mode()
+            self._comp["probe-select"] = select     # latched for the whole cycle
             self._cmd.mdi(line)
             self._probe_run = {"t0": self._clock(), "started": False, "id": "",
-                               "kind": kind, "units": units}
+                               "kind": kind, "units": units, "select": select}
             self._probe_result = None
         r = self._run("probe_cycle", line, block, act)
         if r.ok:
@@ -667,6 +678,26 @@ class LiveBackend(MachineBackend):
         if run is None:
             return False
         lc, st = self._lc, self._stat
+        from machine.interface import ProbeResult  # noqa: PLC0415
+        from machine.probing import release_fault, selection_fault  # noqa: PLC0415
+        work, tool = bool(self._get("probe-work", False)), bool(self._get("probe-tool", False))
+        fault = selection_fault(int(self._get("probe-select", 0)), work, tool)
+        if not fault and run["select"] != self._get("probe-select"):
+            fault = "Probe selection changed during the cycle: aborted"
+        if not fault and self._get("probe-fault", False):
+            fault = "HAL probe fault during the cycle: aborted"
+        if fault:
+            # HAL has already aborted through halui; abort here as well, so the
+            # stop does not depend on that path alone.
+            try:
+                self._cmd.abort()
+            except Exception:  # noqa: BLE001
+                pass
+            self._disarm_probe()
+            self._probe_result = ProbeResult(run["id"], False, (), fault)
+            self._probe_run = None
+            msgs.append(fault)
+            return False
         words = ("probe", "setter", "contact", "abort")
         run.setdefault("errors", []).extend(
             m for m in msgs if any(w in m.lower() for w in words))
@@ -685,7 +716,6 @@ class LiveBackend(MachineBackend):
             run["idle_at"] = run.get("idle_at") or now
             if now - run["idle_at"] < PROBE_MESSAGE_GRACE_S:
                 return True
-        from machine.interface import ProbeResult  # noqa: PLC0415
         from machine.probing import BORE, parse_bore_message  # noqa: PLC0415
         contacts = ()
         if run["kind"] == BORE:
@@ -698,9 +728,22 @@ class LiveBackend(MachineBackend):
         error = "" if tripped else (run["errors"][-1] if run["errors"] else
                                     run["other"][-1] if run["other"] else
                                     "probe cycle ended without a contact")
+        stuck = release_fault(run["select"], work, tool) if tripped else ""
+        if stuck:
+            tripped, pos, contacts, error = False, (), (), stuck
+            msgs.append(stuck)
+        self._disarm_probe()
         self._probe_result = ProbeResult(run["id"], tripped, pos, error, contacts)
         self._probe_run = None
         return False
+
+    def _disarm_probe(self) -> None:
+        """probe-select back to 0 (none) on every exit of a cycle."""
+        if self._comp is not None and "probe-select" in getattr(self, "_bound", ()):
+            try:
+                self._comp["probe-select"] = 0
+            except Exception:  # noqa: BLE001 - disarming must never raise
+                pass
 
 
 def _rejected(reason: str):
