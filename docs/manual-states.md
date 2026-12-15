@@ -34,3 +34,9 @@ Jog mode may be selected on a fresh connected panel, with transfer deferred unti
 At a536b67 the pending manual tool could be deleted or edited. An injected busy probe also left the table writable. The patch locks table edits for both observed states and disables Save and Delete with a reason. Disposable table tests verify no rewrite or controller reload, then one reload on an allowed edit after recovery. Backend and logic tests passed 308 cases. Verify the interval between dispatch and the first reported request, acknowledgment and completion separately in SIM. The snapshot tests do not establish timing across that interval.
 
 **Powered but unhomed.** With ready(mock, clock, home=False), the mock accepted G55 offset entry and X touch-off before homing. The existing test_offsets_set_refused_when_not_homed starts from the default power state. It cannot establish refusal with power on. Exercise this case separately from offline, power off and stale status. Preserve Home All when reviewing setup restrictions.
+
+## Powered unhomed setup proposal
+
+[Review fab5753](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/fab5753) requires all three axes homed for literal MDI, work offset entry and selection, G92 clearing, touch-off and manual tool change. It leaves Home All available and does not decide the wheel or spindle policy. This is a proposed restriction for review.
+
+Twelve cases failed before the change. The powered mock had no axes homed. A fake controller snapshot had only Z unhomed. Both refused all six commands after the patch and allowed them after homing. The widget test also checks that draft text survives, no automatic offset write occurs and loss of Z reference disables the controls again. Backend and logic suites passed 314 tests and targeted GUI suites passed 19. Verify in LinuxCNC SIM before adoption.

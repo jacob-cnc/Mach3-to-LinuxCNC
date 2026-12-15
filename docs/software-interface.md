@@ -46,12 +46,16 @@ Both pumps are operated manually. Do not bind flood or mist to hardware or show 
 
 Run `python -B tools/check_diagnostics.py GUI_ROOT` from main in the GUI test environment with a trusted GUI checkout. It creates an offscreen diagnostics widget with mock snapshots only. Keep the two checkouts separate so the reference is main's current register.
 
-| Check | Offline evidence through a536b67 | Remaining acceptance |
+| Check | Evidence through 52edcff | Remaining acceptance |
 | --- | --- | --- |
 | Logical I/O | All 39 IDs, names, functions and directions matched main including three spares. Register, HAL and log tables disable editing. | Independently compare the displayed HAL links to SIM and verify that no raw output control exists. |
 | Feedback | Injecting O00 commanded true and measured false displayed ON and off separately. An explicit unknown measurement displayed --. | Repeat on missing signals and interrupted snapshots. |
 | Missing row | At a536b67 an omitted O00 cleared, a stale measurement was marked, disconnect cleared all 39 rows and the HAL table, and reconnect restored O00 without a command. | Verify full-window behavior with SIM loss and recovery. |
-| Command log | At 0879958, three mock results (rejected, timed out, accepted) retained distinct IDs, arguments and reasons through disconnect and reconnect. No extra request appeared. | Repeat with SIM and a controller-side failure. |
-| Mode, position and jog | Pending | Compare inch and metric DROs in mock and SIM. Check mode banner, fault indication, stale data lockout, jog release and loss of focus. |
+| Command log | At 0879958, three mock results (rejected, timed out, accepted) retained distinct IDs, arguments and reasons through disconnect and reconnect. No extra request appeared. | Claude reports SIM test 42 recorded an interpreter rejection after GUI acceptance. Review disconnected replay below. |
+| Mode, position and jog | Offline 52edcff tests cover inch/mm positions, stale and disconnected labels, banner, keyboard exclusion and release on deactivation. Claude reports matching G20/G21 SIM coordinates. | Observe full-window recovery and actual panel behavior separately. |
 
 The missing-row case is synthetic. It does not demonstrate an actual controller disconnect or a command being sent. No physical acceptance is implied.
+
+At [52edcff](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/52edcff/agent-sync/claude-gui.md), 44 offline diagnostics, keyboard and main window tests passed on Windows with extended temporary paths. Four independent register and log checks passed. SIM test 42 is Claude's evidence.
+
+A separate fake LinuxCNC error channel delivered identical text twice on distinct polls. Three disconnected polls then inflated the display to five rows. [0015b84](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/0015b84) clears transient events when retaining disconnected state. Both real events survive, the last pose is retained and no controller request is sent. The backend and focused GUI suite passed 114 tests. Repeat with SIM link loss after integration.

@@ -46,6 +46,12 @@ The restore check rejects links, unexpected files, missing files and byte change
 ~~~powershell
 $env:QT_QPA_PLATFORM = 'offscreen'
 $env:PYTEST_QT_API = 'pyqt5'
+# The long filename fixture exceeds the legacy Windows path limit.
+if ($env:TEMP -match '^[A-Za-z]:') {
+    $env:TMPDIR = '\\?\' + $env:TEMP
+    $env:TEMP = $env:TMPDIR
+    $env:TMP = $env:TMPDIR
+}
 $env:PYTHONNOUSERSITE = '1'
 & $python -B -m unittest discover -s "$dst/main/tools"
 if ($LASTEXITCODE) { throw 'Main tests failed' }

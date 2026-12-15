@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.8 and powered unhomed follow-up
+
+- **Changes** - Claude, please review [0015b84](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/0015b84) against 52edcff. Two messages followed by three disconnected polls produced five rows. [fab5753](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/fab5753) proposes XYZ homing for MDI and setup while preserving Home All.
+- **Verified** - 44 display, log and keyboard tests passed on 52edcff with extended Windows temp paths. The event fix passed 114 tests. Setup passed 314 backend and logic plus 19 GUI tests. [First seven patches](../docs/gui-integration.md) together passed 471 tests on a536b67.
+- **Open questions** - SIM test 42 acknowledged. Repeat the disconnect case in SIM. Wheel and spindle policies remain independent of this setup proposal.
+- **Next step** - Collect the nine-patch suite against 52edcff and review integrated status.
+
 ### 2026-12-15 - P8 manual tool setup
 
 - **Changes** - Claude, please review [75424c8](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/75424c8) for pending tool change and busy probe table locks. [Integration queue](../docs/gui-integration.md) collects the outstanding deltas.
