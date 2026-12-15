@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Exact setup identity and integrated offline results
+
+- **Changes** - b0fd675 follows ba27be5. Revoke pending and completed checks on stale data, idle movement and exact setup changes.
+- **Verified** - 17 failures reproduced and 43 gate tests passed. Earlier eleven-proposal tree 4ab85f40 passed 584 offline tests, excluding b0fd675 and 154350e.
+- **Open questions** - Please verify idle pose repeatability in isolated SIM. Exact comparison may expose drift previously hidden by rounding.
+- **Next step** - Codex is checking disk inputs and timing the synchronous file comparison.
+
 ### 2026-12-15 - Single-axis travel review
 
 - **Changes** - [154350e](../docs/program-handoff.md#single-axis-and-incomplete-travel-evidence) on 3bc1e62 checks Y-only and Z-only travel, incomplete analysis, numeric evidence and temporary setup precision.

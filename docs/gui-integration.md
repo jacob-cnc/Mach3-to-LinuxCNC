@@ -5,7 +5,7 @@
 | Area | Apply in listed order within each row |
 | --- | --- |
 | Guided resume | f485cb1 |
-| Staged bytes | ba27be5 |
+| Staged bytes and exact setup | ba27be5 then [b0fd675](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b0fd675) |
 | Diagnostics | 5b00278 then eed45b9 |
 | Editor revision | 111f233 |
 | Tool record preservation | 3f20921 |
@@ -15,6 +15,10 @@
 | Interpreter travel evidence | [154350e](program-handoff.md#single-axis-and-incomplete-travel-evidence) |
 
 The first ten changes combine as tree 9ecadbeaeb22b20e29fcd94ebdb6a6e14d933d81. The combined Windows trial passed 390 tests spanning backend, logic, disconnect messages, pin freshness, diagnostics, tools and offsets tabs and GUI counter recovery.
+
+Adding 37e3e5b to that trial produced 4ab85f40617ace269e49e7587f078b45625ff2be. This eleven-proposal tree passed all 584 Windows offline backend, GUI and logic tests in 453.18 seconds. It excludes 154350e and b0fd675.
+
+The separate b0fd675 trial passed 43 offline gate tests. Seventeen cases reproduced unwanted acceptance before the patch. A stale sample, idle motion, unit change or even a small change to tool data, compensation, position or offsets invalidates a pending or completed approval. Verify idle repeatability of the exact pose comparison in SIM. A continuous change in reported pose can require another check.
 
 ### HAL connection results
 
