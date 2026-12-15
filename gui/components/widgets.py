@@ -1,0 +1,176 @@
+"""Small shared widgets in the Industry CAM style (colors.py palette)."""
+
+from __future__ import annotations
+
+from typing import Optional
+
+from PyQt5.QtCore import Qt, pyqtSignal
+from PyQt5.QtWidgets import (
+    QFrame, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QPushButton,
+    QVBoxLayout, QWidget,
+)
+
+from gui.colors import COLORS, FONTS
+from gui.unit_state import UnitState
+
+MONO = f"{FONTS['mono_family']}, {FONTS['fallback_mono']}"
+
+
+class Section(QGroupBox):
+    """Titled panel used to group controls (lathe ribbon look)."""
+
+    def __init__(self, title: str, parent: Optional[QWidget] = None) -> None:
+        super().__init__(title, parent)
+        self.setStyleSheet(
+            f"QGroupBox {{ background-color: {COLORS['bg_panel']};"
+            f" border: 1px solid {COLORS['border_normal']}; border-radius: 6px;"
+            f" margin-top: 14px; padding: 10px 8px 8px 8px; }}"
+            f"QGroupBox::title {{ subcontrol-origin: margin; left: 10px;"
+            f" padding: 0 4px; color: {COLORS['tab_active']}; font-weight: bold; }}"
+            f"QLabel {{ background: transparent; }}")
+        self.body = QVBoxLayout(self)
+        self.body.setSpacing(6)
+
+
+class Chip(QLabel):
+    """Rounded status label whose color follows a level."""
+
+    LEVELS = {
+        "ok": ("status_ok", "text_primary"),
+        "warn": ("status_warning", "text_primary"),
+        "error": ("status_error", "text_primary"),
+        "info": ("btn_primary", "text_primary"),
+        "idle": ("bg_surface", "text_secondary"),
+        "purple": ("purple_dark", "text_primary"),
+    }
+
+    def __init__(self, text: str = "", level: str = "idle",
+                 parent: Optional[QWidget] = None) -> None:
+        super().__init__(text, parent)
+        self.setAlignment(Qt.AlignCenter)
+        self.setMinimumHeight(32)
+        self.set(text, level)
+
+    def set(self, text: str, level: str = "idle") -> None:
+        bg, fg = self.LEVELS.get(level, self.LEVELS["idle"])
+        self.setText(text)
+        self.level = level
+        self.setStyleSheet(
+            f"QLabel {{ background-color: {COLORS[bg]}; color: {COLORS[fg]};"
+            f" border-radius: 5px; padding: 4px 10px; font-weight: bold; }}")
+
+
+class Lamp(QLabel):
+    """Round indicator for a button or input level."""
+
+    def __init__(self, text: str, parent: Optional[QWidget] = None) -> None:
+        super().__init__(text, parent)
+        self.setAlignment(Qt.AlignCenter)
+        self.setMinimumSize(80, 32)
+        self.set(False)
+
+    def set(self, on: bool, color: str = "status_ok") -> None:
+        self.on = on
+        bg = COLORS[color] if on else COLORS["bg_surface"]
+        fg = COLORS["text_primary"] if on else COLORS["text_disabled"]
+        self.setStyleSheet(f"QLabel {{ background: {bg}; color: {fg};"
+                           f" border-radius: 16px; padding: 2px 10px; font-weight: bold; }}")
+
+
+def big_button(text: str, color: str = "btn_primary", checkable: bool = False) -> QPushButton:
+    b = QPushButton(text)
+    b.setCheckable(checkable)
+    b.setMinimumHeight(44)
+    b.setStyleSheet(
+        f"QPushButton {{ background-color: {COLORS[color]}; color: {COLORS['text_primary']};"
+        f" border: 1px solid {COLORS['border_normal']}; border-radius: 4px;"
+        f" padding: 6px 12px; font-weight: bold; }}"
+        f"QPushButton:checked {{ background-color: {COLORS['tab_active']};"
+        f" border: 2px solid {COLORS['border_focused']}; }}"
+        f"QPushButton:disabled {{ background-color: {COLORS['bg_surface']};"
+        f" color: {COLORS['text_disabled']}; }}")
+    return b
+
+
+def value_label(text: str = "", size: int = 0) -> QLabel:
+    lab = QLabel(text)
+    pt = size or FONTS["ui_size"] + 1
+    lab.setStyleSheet(f"color: {COLORS['text_primary']}; font-family: {MONO};"
+                      f" font-size: {pt}pt;")
+    return lab
+
+
+def caption(text: str) -> QLabel:
+    lab = QLabel(text)
+    lab.setStyleSheet(f"color: {COLORS['text_secondary']};")
+    return lab
+
+
+def hline() -> QFrame:
+    f = QFrame()
+    f.setFrameShape(QFrame.HLine)
+    f.setStyleSheet(f"color: {COLORS['border_normal']};")
+    return f
+
+
+class LengthEntry(QWidget):
+    """Unit-aware length entry. Value is stored in inches.
+
+    The operator types in the current display unit. On a unit change an
+    unfinished edit is resolved first: a valid entry is committed, an invalid
+    one is reverted (PROJECT_PLAN: resolve unfinished edits before switching).
+    """
+
+    committed = pyqtSignal(float)    # inches
+
+    def __init__(self, units: UnitState, value_in: float = 0.0,
+                 parent: Optional[QWidget] = None) -> None:
+        super().__init__(parent)
+        self._units = units
+        self._value_in = value_in
+        lay = QHBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        self.edit = QLineEdit()
+        self.edit.setStyleSheet(f"font-family: {MONO};")
+        self.edit.setAlignment(Qt.AlignRight)
+        self.suffix = caption("")
+        lay.addWidget(self.edit, 1)
+        lay.addWidget(self.suffix)
+        self.edit.editingFinished.connect(self._commit)
+        units.about_to_change.connect(lambda _u: self.resolve_before_unit_change())
+        units.changed.connect(lambda _u: self._render())
+        self._render()
+
+    def value_in(self) -> float:
+        return self._value_in
+
+    def set_value_in(self, v: float) -> None:
+        self._value_in = v
+        self._render()
+
+    def _parse(self) -> Optional[float]:
+        try:
+            return self._units.from_display(float(self.edit.text()))
+        except ValueError:
+            return None
+
+    def _commit(self) -> None:
+        v = self._parse()
+        if v is None:
+            self._render()
+            return
+        self._value_in = v
+        self._render()
+        self.committed.emit(v)
+
+    def resolve_before_unit_change(self) -> None:
+        """Runs before the unit switch, while the old factor still applies."""
+        if self.edit.isModified():
+            self._commit()
+            self.edit.setModified(False)
+
+    def _render(self) -> None:
+        d = 3 if self._units.is_metric else 4
+        self.edit.setText(f"{self._units.to_display(self._value_in):.{d}f}")
+        self.edit.setModified(False)
+        self.suffix.setText(self._units.suffix)

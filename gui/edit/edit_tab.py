@@ -1,0 +1,310 @@
+"""Edit tab: control-side G-code editor (PROJECT_PLAN "Programming and G-code
+editing").
+
+Keeps the Industry CAM editor architecture: GCodeEditor + GCodeHighlighter +
+FindReplaceBar on the left of a splitter, preview on the right, toolbar on
+top (widgets in editor_widgets.py). Mill rules added:
+
+* Open, edit, undo/redo, Save, Save As, Reload, Find/Replace.
+* Literal G-code: the display IN/MM selector never rewrites text.
+* Any edit invalidates the previous preview and the controller approval.
+* Loading into the controller is explicit ("Load to controller") and needs a
+  saved file. A running, paused or stepping program is never replaced.
+* The preview is a rough XY/XZ/YZ plot from machine/gcode_sim.py. It is not
+  the LinuxCNC interpreter and cannot authorize motion.
+"""
+
+from __future__ import annotations
+
+import os
+from typing import Optional
+
+import pyqtgraph as pg
+from PyQt5.QtCore import Qt, pyqtSignal
+from PyQt5.QtGui import QTextCursor
+from PyQt5.QtWidgets import (
+    QComboBox, QFileDialog, QHBoxLayout, QLabel, QShortcut,
+    QSplitter, QVBoxLayout, QWidget,
+)
+
+from gui.colors import COLORS, FONTS
+from gui.components.widgets import Chip, big_button
+from gui.edit.editor_widgets import FindReplaceBar, GCodeEditor, GCodeHighlighter
+from gui.start_gate import EditorStatus
+from gui.unit_state import UnitState
+from machine.cycle import ProgramState
+from machine.gcode_sim import detect_initial_units, path_polyline, read_program
+from machine.interface import CommandResult, MachineBackend, MachineSnapshot
+
+PLANES = {"XY": (0, 1), "XZ": (0, 2), "YZ": (1, 2)}
+ACTIVE = (ProgramState.RUNNING, ProgramState.PAUSED, ProgramState.STEP_WAIT)
+
+
+def read_text_file(path: str) -> str:
+    try:
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    except UnicodeDecodeError:
+        with open(path, encoding="latin-1") as f:
+            return f.read()
+
+
+class PreviewPlot(QWidget):
+    """Rough toolpath preview in work coordinates, unit-aware axes."""
+
+    def __init__(self, units: UnitState, parent: Optional[QWidget] = None) -> None:
+        super().__init__(parent)
+        self.units = units
+        self._segments: list = []
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        row = QHBoxLayout()
+        self.plane = QComboBox()
+        self.plane.addItems(list(PLANES))
+        self.plane.currentIndexChanged.connect(lambda _i: self.redraw())
+        self.chip = Chip("No preview", "idle")
+        row.addWidget(QLabel("Plane"))
+        row.addWidget(self.plane)
+        row.addWidget(self.chip, 1)
+        lay.addLayout(row)
+        self.plot = pg.PlotWidget(background=COLORS["graph_bg"])
+        self.plot.showGrid(x=True, y=True, alpha=0.25)
+        self.plot.setAspectLocked(True)
+        lay.addWidget(self.plot, 1)
+        note = QLabel("Rough preview only, not the LinuxCNC interpreter. It cannot approve a run.")
+        note.setWordWrap(True)
+        note.setStyleSheet(f"color: {COLORS['text_subtle']}; font-size: {FONTS['small_size']}pt;")
+        lay.addWidget(note)
+        units.changed.connect(lambda _u: self.redraw())
+
+    def set_segments(self, segments: list) -> None:
+        self._segments = segments
+        self.redraw()
+
+    def redraw(self) -> None:
+        self.plot.clear()
+        a, b = PLANES[self.plane.currentText()]
+        k = self.units.to_display(1.0)
+        colors = {"rapid": COLORS["graph_rapid"], "feed": COLORS["graph_feed"],
+                  "arc": COLORS["graph_arc"]}
+        for kind, pts in self._segments:
+            pen = pg.mkPen(colors[kind], width=2,
+                           style=Qt.DashLine if kind == "rapid" else Qt.SolidLine)
+            self.plot.plot([p[a] * k for p in pts], [p[b] * k for p in pts], pen=pen)
+        u = self.units.suffix
+        self.plot.setLabel("bottom", f"{'XYZ'[a]} ({u})")
+        self.plot.setLabel("left", f"{'XYZ'[b]} ({u})")
+
+    def invalidate(self) -> None:
+        if self._segments:
+            self.chip.set("Preview out of date: edited since preview", "warn")
+
+
+class EditTab(QWidget):
+    message = pyqtSignal(str, str)
+
+    def __init__(self, backend: MachineBackend, units: UnitState,
+                 parent: Optional[QWidget] = None) -> None:
+        super().__init__(parent)
+        self.backend = backend
+        self.units = units
+        self.path: Optional[str] = None
+        self._saved_text = ""
+        self._loaded_path = ""
+        self._loaded_text: Optional[str] = None
+        self._preview_text: Optional[str] = None
+        self._program_active = False
+        self._build()
+
+    # ------------------------------------------------------------------ UI
+    def _build(self) -> None:
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(0)
+        bar = QWidget()
+        bar.setStyleSheet(f"QWidget {{ background-color: {COLORS['bg_surface']}; }}")
+        row = QHBoxLayout(bar)
+        row.setContentsMargins(8, 4, 8, 4)
+        self.buttons = {}
+        for key, text, color in (("open", "Open", "btn_primary"), ("save", "Save", "btn_primary"),
+                                 ("save_as", "Save As", "btn_primary"),
+                                 ("reload", "Reload", "btn_primary"),
+                                 ("undo", "Undo", "btn_primary"), ("redo", "Redo", "btn_primary"),
+                                 ("find", "Find", "btn_primary"),
+                                 ("preview", "Preview", "btn_generate"),
+                                 ("load", "Load to controller", "tab_active")):
+            b = big_button(text, color)
+            self.buttons[key] = b
+            row.addWidget(b)
+        row.addStretch(1)
+        self.file_label = QLabel("untitled")
+        self.file_label.setStyleSheet(f"color: {COLORS['text_subtle']};")
+        row.addWidget(self.file_label)
+        lay.addWidget(bar)
+
+        status = QWidget()
+        srow = QHBoxLayout(status)
+        srow.setContentsMargins(8, 4, 8, 4)
+        self.chip_saved = Chip("", "idle")
+        self.chip_units = Chip("", "idle")
+        self.chip_loaded = Chip("", "idle")
+        for c in (self.chip_saved, self.chip_units, self.chip_loaded):
+            srow.addWidget(c)
+        srow.addStretch(1)
+        lay.addWidget(status)
+
+        split = QSplitter(Qt.Horizontal)
+        left = QWidget()
+        ll = QVBoxLayout(left)
+        ll.setContentsMargins(0, 0, 0, 0)
+        self.editor = GCodeEditor()
+        self.find_bar = FindReplaceBar(self.editor, self)
+        ll.addWidget(self.find_bar)
+        ll.addWidget(self.editor, 1)
+        self.highlighter = GCodeHighlighter(self.editor.document())
+        split.addWidget(left)
+        self.preview = PreviewPlot(self.units)
+        split.addWidget(self.preview)
+        split.setSizes([520, 480])
+        lay.addWidget(split, 1)
+
+        b = self.buttons
+        b["open"].clicked.connect(self._open_dialog)
+        b["save"].clicked.connect(self.save)
+        b["save_as"].clicked.connect(self._save_as_dialog)
+        b["reload"].clicked.connect(self.reload)
+        b["undo"].clicked.connect(self.editor.undo)
+        b["redo"].clicked.connect(self.editor.redo)
+        b["find"].clicked.connect(self.find_bar.show_bar)
+        b["preview"].clicked.connect(self.build_preview)
+        b["load"].clicked.connect(self.load_to_controller)
+        QShortcut(Qt.CTRL + Qt.Key_F, self).activated.connect(self.find_bar.show_bar)
+        QShortcut(Qt.CTRL + Qt.Key_S, self).activated.connect(self.save)
+        QShortcut(Qt.CTRL + Qt.Key_O, self).activated.connect(self._open_dialog)
+        self.editor.textChanged.connect(self._on_text_changed)
+        self._refresh()
+
+    # ------------------------------------------------------------ file ops
+    def text(self) -> str:
+        return self.editor.toPlainText()
+
+    def set_text(self, text: str) -> None:
+        self.editor.setPlainText(text)
+        c = self.editor.textCursor()
+        c.movePosition(QTextCursor.Start)
+        self.editor.setTextCursor(c)
+
+    def open_file(self, path: str) -> bool:
+        try:
+            content = read_text_file(path)
+        except OSError as e:
+            self.message.emit(f"Could not open {path}: {e}", "error")
+            return False
+        self.path = path
+        self._saved_text = content
+        self.set_text(content)
+        self.editor.document().clearUndoRedoStacks()
+        self._refresh()
+        return True
+
+    def save(self) -> bool:
+        if not self.path:
+            return self._save_as_dialog()
+        return self.save_to(self.path)
+
+    def save_to(self, path: str) -> bool:
+        try:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(self.text())
+        except OSError as e:
+            self.message.emit(f"Could not save {path}: {e}", "error")
+            return False
+        self.path = path
+        self._saved_text = self.text()
+        self._refresh()
+        self.message.emit(f"Saved {os.path.basename(path)}", "ok")
+        return True
+
+    def reload(self) -> None:
+        if self.path and os.path.isfile(self.path):
+            self.open_file(self.path)
+
+    def _open_dialog(self) -> None:
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Open G-code", "", "G-code (*.ngc *.nc *.gcode *.tap);;All files (*)")
+        if path:
+            self.open_file(path)
+
+    def _save_as_dialog(self) -> bool:
+        path, _ = QFileDialog.getSaveFileName(
+            self, "Save G-code As", self.path or "", "G-code (*.ngc *.nc *.gcode *.tap)")
+        return self.save_to(path) if path else False
+
+    # ------------------------------------------------------------ preview
+    def build_preview(self) -> None:
+        text = self.text()
+        segs = path_polyline(read_program(text))
+        self.preview.set_segments(segs)
+        self._preview_text = text
+        if segs:
+            self.preview.chip.set(f"Preview of current text: {len(segs)} moves", "ok")
+        else:
+            self.preview.chip.set("No motion found", "warn")
+
+    def preview_current(self) -> bool:
+        return self._preview_text is not None and self._preview_text == self.text()
+
+    # ------------------------------------------------------------ controller
+    def load_to_controller(self) -> Optional[CommandResult]:
+        if self._program_active:
+            self.message.emit("Program active: the running program is never replaced", "error")
+            return None
+        if not self.path or self.text() != self._saved_text:
+            self.message.emit("Save the file before loading it into the controller", "error")
+            return None
+        r = self.backend.load_program(self.path)
+        if r.ok:
+            self._loaded_path = self.path
+            self._loaded_text = self._saved_text
+            self.message.emit(f"Loaded {os.path.basename(self.path)} ({r.request_id})", "ok")
+        else:
+            self.message.emit(f"load_program: {r.status.value} - {r.reason}", "error")
+        self._refresh()
+        return r
+
+    def editor_status(self) -> EditorStatus:
+        loaded_dirty = (self._loaded_text is None or self.text() != self._loaded_text)
+        return EditorStatus(
+            loaded_path=self._loaded_path,
+            dirty=bool(self._loaded_path) and loaded_dirty,
+            preview_current=self.preview_current(),
+            units_declared=detect_initial_units(self._loaded_text or "") is not None,
+        )
+
+    # ------------------------------------------------------------ updates
+    def _on_text_changed(self) -> None:
+        self.preview.invalidate()
+        self._refresh()
+
+    def update_snapshot(self, s: MachineSnapshot) -> None:
+        active = s.program_state in ACTIVE
+        if active != self._program_active:
+            self._program_active = active
+            self._refresh()
+
+    def _refresh(self) -> None:
+        name = os.path.basename(self.path) if self.path else "untitled"
+        self.file_label.setText(self.path or "untitled")
+        unsaved = self.text() != self._saved_text
+        self.chip_saved.set(f"{name}: unsaved changes" if unsaved else f"{name}: saved",
+                            "warn" if unsaved else "ok")
+        u = detect_initial_units(self.text())
+        self.chip_units.set(f"Program units {u}" if u else "Units ambiguous: add G20 or G21",
+                            "idle" if u else "warn")
+        if not self._loaded_path:
+            self.chip_loaded.set("Not loaded in controller", "idle")
+        elif self.text() != (self._loaded_text or ""):
+            self.chip_loaded.set("Edited since load: reload required", "warn")
+        else:
+            self.chip_loaded.set("Loaded in controller", "ok")
+        self.buttons["load"].setEnabled(not self._program_active)

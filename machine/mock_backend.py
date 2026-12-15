@@ -266,7 +266,8 @@ class MockBackend(MachineBackend):
                 pos = [p + (t - p) * budget / d for p, t in zip(pos, tgt)]
                 budget = 0
         for ax, p in zip(self._axes, pos):
-            ax.vel = 0.0 if not self._path else speed
+            # per-axis velocity component, so a hold decelerates along the path
+            ax.vel = 0.0 if not self._path or dt <= 0 else (p - ax.pos) / dt
             ax.pos = ax.target = p
         if not self._path:
             if self._single_block:
@@ -367,6 +368,8 @@ class MockBackend(MachineBackend):
         }
         for sid in ("I00", "I01", "I02", "I03", "I04", "I05"):
             diag[sid] = Diagnostic(None, False, "")
+        for sid in ("I06", "I07", "I08"):          # optional separate homes: not fitted
+            diag[sid] = Diagnostic(None, None, "not fitted")
         prog_state = self._program_state()
         feed_now = (self._path_speed * self._applied["feed"] * 60.0
                     if prog_state is ProgramState.RUNNING and not self._path_rapid else 0.0)

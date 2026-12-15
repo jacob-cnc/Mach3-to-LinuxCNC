@@ -1,0 +1,19 @@
+(Demo program for the OFFLINE mock and editor preview. Not a qualified job.)
+(Inch program: 2.0 x 1.0 in rounded rectangle, 0.05 in deep, from work zero.)
+G20 G17 G90 G94
+G54
+S12000 M3
+G0 Z0.25
+G0 X0.25 Y0
+G1 Z-0.05 F10
+G1 X1.75 F20
+G3 X2.0 Y0.25 I0 J0.25
+G1 Y0.75
+G3 X1.75 Y1.0 I-0.25 J0
+G1 X0.25
+G3 X0 Y0.75 I0 J-0.25
+G1 Y0.25
+G3 X0.25 Y0 I0.25 J0
+G0 Z0.25
+M5
+M2

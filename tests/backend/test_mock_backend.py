@@ -308,3 +308,18 @@ def test_metric_mdi_moves_inch_native(mock, clock):
     s = run(mock, clock, 6.0)
     assert s.program_units == "G21"
     assert s.axes[0].machine_in == pytest.approx(1.0)
+
+
+def test_feed_hold_stays_on_path(mock, clock, tmp_path):
+    ready(mock, clock)
+    p = tmp_path / "x.ngc"
+    p.write_text("G20 G90\nG1 X3 F30\nM2\n")
+    mock.load_program(str(p))
+    start_program(mock, clock)
+    run(mock, clock, 1.0)
+    mock.panel_buttons(pause=True)
+    s = run(mock, clock, 1.0)
+    assert s.program_state is ProgramState.PAUSED
+    assert not s.axes[0].moving
+    assert s.axes[1].machine_in == pytest.approx(0.0, abs=1e-12)
+    assert s.axes[2].machine_in == pytest.approx(0.0, abs=1e-12)

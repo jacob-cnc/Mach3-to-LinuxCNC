@@ -1,0 +1,204 @@
+"""Top-of-window ribbon: operating-mode banner, power, state, DRO, units.
+
+Follows the Industry CAM StatusBar layout (power buttons left, DRO centre,
+readouts right) in a lighter rebuild for XYZ. The mode banner is persistent
+and cannot be hidden: OFFLINE MOCK, LINUXCNC SIM or LIVE MACHINE.
+"""
+
+from __future__ import annotations
+
+from typing import Optional
+
+from PyQt5.QtCore import Qt, pyqtSignal
+from PyQt5.QtWidgets import QButtonGroup, QHBoxLayout, QLabel, QVBoxLayout, QWidget
+
+from gui.colors import COLORS, FONTS
+from gui.components.widgets import MONO, Chip, big_button, caption
+from gui.unit_state import UnitState
+from machine.cycle import ProgramState
+from machine.interface import (
+    AXIS_LETTERS, Freshness, MachineSnapshot, OperatingMode, PowerState,
+)
+from machine.units import DisplayUnits
+
+BANNER = {
+    OperatingMode.OFFLINE: ("OFFLINE MOCK  •  simulated machine and panel  •  "
+                            "no LinuxCNC, no outputs", "purple_dark"),
+    OperatingMode.SIM: ("LINUXCNC SIMULATION  •  simulation profile only  •  "
+                        "no Mesa hardware", "btn_primary"),
+    OperatingMode.LIVE: ("LIVE MACHINE  •  commands move real axes", "status_error"),
+}
+
+
+class ModeBanner(QLabel):
+    def __init__(self, mode: OperatingMode, parent: Optional[QWidget] = None) -> None:
+        text, color = BANNER[mode]
+        super().__init__(text, parent)
+        self.mode = mode
+        self.setObjectName("modeBanner")
+        self.setAlignment(Qt.AlignCenter)
+        self.setFixedHeight(30)
+        self.setStyleSheet(f"QLabel {{ background: {COLORS[color]}; color: {COLORS['text_primary']};"
+                           f" font-weight: bold; letter-spacing: 1px; }}")
+
+
+class StatusRibbon(QWidget):
+    estop_clicked = pyqtSignal()
+    reset_clicked = pyqtSignal()
+    power_clicked = pyqtSignal(bool)
+    work_coords_toggled = pyqtSignal(bool)
+
+    def __init__(self, mode: OperatingMode, units: UnitState,
+                 parent: Optional[QWidget] = None) -> None:
+        super().__init__(parent)
+        self._units = units
+        self._snap: Optional[MachineSnapshot] = None
+        self.show_work = True
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+        self.banner = ModeBanner(mode)
+        outer.addWidget(self.banner)
+
+        bar = QWidget()
+        bar.setStyleSheet(f"background: {COLORS['bg_status_bar']};")
+        row = QHBoxLayout(bar)
+        row.setContentsMargins(8, 6, 8, 6)
+        row.setSpacing(8)
+        outer.addWidget(bar)
+
+        self.btn_estop = big_button("E-STOP", "btn_danger")
+        self.btn_estop.setMinimumWidth(110)
+        self.btn_reset = big_button("Reset")
+        self.btn_power = big_button("Machine On", checkable=True)
+        self.btn_power.setMinimumWidth(130)
+        self.btn_estop.clicked.connect(self.estop_clicked)
+        self.btn_reset.clicked.connect(self.reset_clicked)
+        self.btn_power.clicked.connect(lambda on: self.power_clicked.emit(on))
+        for b in (self.btn_estop, self.btn_reset, self.btn_power):
+            row.addWidget(b)
+
+        st = QVBoxLayout()
+        self.chip_power = Chip("E-STOP", "error")
+        self.chip_state = Chip("NOT READY", "idle")
+        st.addWidget(self.chip_power)
+        st.addWidget(self.chip_state)
+        row.addLayout(st)
+
+        # DRO
+        self.dro = {}
+        self.dro_caption = caption("WORK")
+        self.dro_caption.setAlignment(Qt.AlignCenter)
+        dcol = QVBoxLayout()
+        dcol.addWidget(self.dro_caption)
+        self.btn_coords = big_button("Work / Machine")
+        self.btn_coords.setMinimumHeight(32)
+        self.btn_coords.clicked.connect(self._toggle_coords)
+        dcol.addWidget(self.btn_coords)
+        row.addLayout(dcol)
+        for letter in AXIS_LETTERS:
+            box = QVBoxLayout()
+            name = QLabel(letter)
+            name.setStyleSheet(f"color: {COLORS['tab_active']}; font-weight: bold;")
+            val = QLabel("+0.0000")
+            val.setObjectName(f"dro{letter}")
+            val.setMinimumWidth(150)
+            val.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+            val.setStyleSheet(f"color: {COLORS['text_primary']}; font-family: {MONO};"
+                              f" font-size: {FONTS['dro_size']}pt; font-weight: bold;")
+            h = QHBoxLayout()
+            h.addWidget(name)
+            h.addWidget(val)
+            box.addLayout(h)
+            self.dro[letter] = val
+            row.addLayout(box)
+
+        # Units selector (always visible) and program units (separate).
+        ucol = QVBoxLayout()
+        urow = QHBoxLayout()
+        self.btn_in = big_button("IN", checkable=True)
+        self.btn_mm = big_button("MM", checkable=True)
+        for b in (self.btn_in, self.btn_mm):
+            b.setMinimumWidth(56)
+            urow.addWidget(b)
+        grp = QButtonGroup(self)
+        grp.setExclusive(True)
+        grp.addButton(self.btn_in)
+        grp.addButton(self.btn_mm)
+        self.btn_in.setChecked(True)
+        self.btn_in.clicked.connect(lambda: units.set_units(DisplayUnits.INCH))
+        self.btn_mm.clicked.connect(lambda: units.set_units(DisplayUnits.MM))
+        ucol.addWidget(caption("Display"))
+        ucol.addLayout(urow)
+        row.addLayout(ucol)
+        pcol = QVBoxLayout()
+        pcol.addWidget(caption("Program"))
+        self.chip_gunits = Chip("G20", "idle")
+        self.chip_gunits.setToolTip("Interpreter units (G20/G21). Independent of the display selector.")
+        pcol.addWidget(self.chip_gunits)
+        row.addLayout(pcol)
+
+        # Readouts
+        rcol = QVBoxLayout()
+        self.lbl_feed = QLabel()
+        self.lbl_rpm = QLabel()
+        self.lbl_tool = QLabel()
+        for lab in (self.lbl_feed, self.lbl_rpm, self.lbl_tool):
+            lab.setStyleSheet(f"color: {COLORS['text_primary']}; font-family: {MONO};")
+            rcol.addWidget(lab)
+        row.addLayout(rcol)
+        row.addStretch(1)
+        lcol = QVBoxLayout()
+        self.chip_link = Chip("LINK", "idle")
+        self.lbl_seq = caption("seq 0")
+        lcol.addWidget(self.chip_link)
+        lcol.addWidget(self.lbl_seq)
+        row.addLayout(lcol)
+
+        units.changed.connect(self._on_units)
+
+    def _toggle_coords(self) -> None:
+        self.show_work = not self.show_work
+        self.dro_caption.setText("WORK" if self.show_work else "MACHINE")
+        self.work_coords_toggled.emit(self.show_work)
+        if self._snap:
+            self.update_snapshot(self._snap)
+
+    def _on_units(self, units) -> None:
+        self.btn_in.setChecked(units is DisplayUnits.INCH)
+        self.btn_mm.setChecked(units is DisplayUnits.MM)
+        if self._snap:
+            self.update_snapshot(self._snap)
+
+    def update_snapshot(self, s: MachineSnapshot) -> None:
+        self._snap = s
+        u = self._units
+        for letter, ax in zip(AXIS_LETTERS, s.axes):
+            v = ax.work_in if self.show_work else ax.machine_in
+            self.dro[letter].setText(u.length(v))
+            color = COLORS["text_primary"] if ax.homed else COLORS["status_warning"]
+            self.dro[letter].setStyleSheet(
+                f"color: {color}; font-family: {MONO}; font-size: {FONTS['dro_size']}pt;"
+                f" font-weight: bold;")
+            self.dro[letter].setToolTip("" if ax.homed else "Not homed")
+        power = {PowerState.ESTOP: ("E-STOP", "error"), PowerState.OFF: ("OFF", "warn"),
+                 PowerState.ON: ("ON", "ok")}[s.power]
+        self.chip_power.set(*power)
+        self.btn_power.setChecked(s.power is PowerState.ON)
+        self.btn_power.setText("Machine Off" if s.power is PowerState.ON else "Machine On")
+        level = {ProgramState.RUNNING: "ok", ProgramState.PAUSED: "warn",
+                 ProgramState.STEP_WAIT: "info", ProgramState.FAULTED: "error"}
+        self.chip_state.set(s.program_state.value.replace("_", " ").upper(),
+                            level.get(s.program_state, "idle"))
+        self.chip_gunits.set(s.program_units, "idle")
+        self.lbl_feed.setText(f"F  {u.feed(s.current_feed_in_min)}")
+        d = {1: "FWD", -1: "REV"}.get(s.spindle_dir, "")
+        self.lbl_rpm.setText(f"S  {s.spindle_rpm_cmd:5.0f} rpm cmd {d}")
+        self.lbl_tool.setText(f"T  {s.tool}")
+        if not s.connected:
+            self.chip_link.set("NO LINK", "error")
+        elif s.freshness is Freshness.STALE:
+            self.chip_link.set("STALE", "warn")
+        else:
+            self.chip_link.set("LINK OK", "ok")
+        self.lbl_seq.setText(f"seq {s.sequence}")

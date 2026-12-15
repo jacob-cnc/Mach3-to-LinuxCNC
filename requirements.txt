@@ -1,0 +1,4 @@
+# Mill GUI, Python 3.9+ (Debian 12 LinuxCNC 2.9 ships 3.11).
+# On the LinuxCNC PC, the linuxcnc and hal modules come with LinuxCNC itself.
+PyQt5>=5.15
+pyqtgraph>=0.13

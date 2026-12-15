@@ -1,0 +1,376 @@
+"""Manual tab: handwheels, jog mode, overrides, cycle, homing, spindle, MDI,
+touch-off and measuring-device status.
+
+Rebuilt for the fixed 7I73 panel. Kept from the Industry CAM / prototype
+Manual tab: splitter-free sectioned layout, 44 px touch targets, MDI history,
+work/machine coordinates, unit handling through UnitState. Dropped: on-screen
+hold-to-jog buttons and arrow-key jogging (motion comes from the three
+physical wheels; the lathe removed on-screen jog buttons at ff97050), compound
+slide, lathe MPG mux, diameter mode.
+
+The tab only reads snapshots and sends commands. It never computes motion
+from wheel counts: in offline mode the mock does that, in SIM/LIVE HAL does.
+"""
+
+from __future__ import annotations
+
+from typing import Optional
+
+from PyQt5.QtCore import Qt, pyqtSignal
+from PyQt5.QtWidgets import (
+    QButtonGroup, QCompleter, QGridLayout, QHBoxLayout, QLabel, QLineEdit,
+    QListWidget, QPushButton, QScrollArea, QSpinBox, QVBoxLayout, QWidget,
+)
+
+from gui.colors import COLORS
+from gui.components.widgets import (
+    Chip, Lamp, LengthEntry, Section, big_button, caption, value_label,
+)
+from gui.unit_state import UnitState
+from machine.cycle import ProgramState
+from machine.interface import (
+    AXIS_LETTERS, CommandResult, MachineBackend, MachineSnapshot,
+    manual_block_reason,
+)
+from machine.jog import KNOB_DETENTS, JogMode, per_count_travel_in
+
+
+class ManualTab(QWidget):
+    message = pyqtSignal(str, str)     # text, level
+
+    def __init__(self, backend: MachineBackend, units: UnitState,
+                 sim_panel: Optional[QWidget] = None,
+                 parent: Optional[QWidget] = None) -> None:
+        super().__init__(parent)
+        self.backend = backend
+        self.units = units
+        self._snap: Optional[MachineSnapshot] = None
+        self._wheel_origin: Optional[tuple] = None
+
+        root = QHBoxLayout(self)
+        root.setContentsMargins(8, 8, 8, 8)
+        root.setSpacing(8)
+
+        col1 = QVBoxLayout()
+        col1.addWidget(self._build_wheels())
+        col1.addWidget(self._build_overrides())
+        col1.addStretch(1)
+        col2 = QVBoxLayout()
+        col2.addWidget(self._build_cycle())
+        col2.addWidget(self._build_homing_spindle())
+        col2.addWidget(self._build_touch_off())
+        col2.addStretch(1)
+        col3 = QVBoxLayout()
+        col3.addWidget(self._build_mdi(), 1)
+        col3.addWidget(self._build_measuring())
+        for c, stretch in ((col1, 4), (col2, 3), (col3, 3)):
+            w = QWidget()
+            w.setLayout(c)
+            root.addWidget(w, stretch)
+        if sim_panel is not None:
+            scroll = QScrollArea()
+            scroll.setWidgetResizable(True)
+            scroll.setWidget(sim_panel)
+            scroll.setMinimumWidth(330)
+            scroll.setMaximumWidth(380)
+            root.addWidget(scroll, 0)
+        units.changed.connect(lambda _u: self._snap and self.update_snapshot(self._snap))
+
+    # ------------------------------------------------------------------ UI
+    def _build_wheels(self) -> QWidget:
+        sec = Section("Handwheels  (P00 X • P01 Y • P02 Z)")
+        mode_row = QHBoxLayout()
+        mode_row.addWidget(caption("Jog mode"))
+        self.btn_incr = big_button("Incremental", checkable=True)
+        self.btn_vel = big_button("Velocity", checkable=True)
+        grp = QButtonGroup(self)
+        grp.setExclusive(True)
+        for b in (self.btn_incr, self.btn_vel):
+            grp.addButton(b)
+            mode_row.addWidget(b)
+        self.btn_incr.setChecked(True)
+        self.btn_incr.clicked.connect(lambda: self._send(self.backend.set_jog_mode(JogMode.INCREMENTAL)))
+        self.btn_vel.clicked.connect(lambda: self._send(self.backend.set_jog_mode(JogMode.VELOCITY)))
+        self.chip_pending = Chip("", "idle")
+        mode_row.addWidget(self.chip_pending)
+        mode_row.addStretch(1)
+        sec.body.addLayout(mode_row)
+
+        knob_row = QHBoxLayout()
+        knob_row.addWidget(caption("Knob (P06)"))
+        self.knob_lamps = {}
+        for d in KNOB_DETENTS:
+            lamp = Lamp(str(d.id))
+            lamp.setMinimumWidth(44)
+            self.knob_lamps[d.id] = lamp
+            knob_row.addWidget(lamp)
+        self.lbl_per_count = value_label("", 14)
+        self.lbl_per_count.setObjectName("perCount")
+        knob_row.addSpacing(12)
+        knob_row.addWidget(self.lbl_per_count, 1)
+        sec.body.addLayout(knob_row)
+
+        grid = QGridLayout()
+        grid.addWidget(caption("Axis"), 0, 0)
+        grid.addWidget(caption("Counts since enable"), 0, 1)
+        grid.addWidget(caption("Velocity"), 0, 2)
+        grid.addWidget(caption("State"), 0, 3)
+        self.wheel_counts, self.wheel_vel, self.wheel_state = [], [], []
+        for i, letter in enumerate(AXIS_LETTERS):
+            name = QLabel(letter)
+            name.setStyleSheet(f"color: {COLORS['tab_active']}; font-weight: bold; font-size: 14pt;")
+            c = value_label("0", 13)
+            v = value_label("", 11)
+            st = Chip("", "idle")
+            grid.addWidget(name, i + 1, 0)
+            grid.addWidget(c, i + 1, 1)
+            grid.addWidget(v, i + 1, 2)
+            grid.addWidget(st, i + 1, 3)
+            self.wheel_counts.append(c)
+            self.wheel_vel.append(v)
+            self.wheel_state.append(st)
+        sec.body.addLayout(grid)
+        self.lbl_jog_block = caption("")
+        self.lbl_jog_block.setWordWrap(True)
+        sec.body.addWidget(self.lbl_jog_block)
+        return sec
+
+    def _build_overrides(self) -> QWidget:
+        sec = Section("Overrides  (P03 feed • P04 spindle • P05 rapid)")
+        grid = QGridLayout()
+        for col, text in enumerate(("", "Requested", "Applied", "")):
+            grid.addWidget(caption(text), 0, col)
+        self.ovr = {}
+        for row, (key, label) in enumerate((("feed", "Feed"), ("spindle", "Spindle"),
+                                            ("rapid", "Rapid")), 1):
+            req, app, chip = value_label("", 13), value_label("", 13), Chip("", "idle")
+            grid.addWidget(caption(label), row, 0)
+            grid.addWidget(req, row, 1)
+            grid.addWidget(app, row, 2)
+            grid.addWidget(chip, row, 3)
+            self.ovr[key] = (req, app, chip)
+        sec.body.addLayout(grid)
+        note = caption("Ranges are simulated until ergonomic and spindle tests.")
+        note.setWordWrap(True)
+        sec.body.addWidget(note)
+        return sec
+
+    def _build_cycle(self) -> QWidget:
+        sec = Section("Cycle  (I10 Start • I11 Pause)")
+        row = QHBoxLayout()
+        self.lamp_start = Lamp("START")
+        self.lamp_pause = Lamp("PAUSE")
+        row.addWidget(self.lamp_start)
+        row.addWidget(self.lamp_pause)
+        self.chip_prog = Chip("", "idle")
+        row.addWidget(self.chip_prog, 1)
+        sec.body.addLayout(row)
+        self.lbl_program = caption("No program loaded")
+        self.lbl_program.setWordWrap(True)
+        sec.body.addWidget(self.lbl_program)
+        self.lbl_start_gate = caption("")
+        self.lbl_start_gate.setObjectName("startGate")
+        self.lbl_start_gate.setWordWrap(True)
+        sec.body.addWidget(self.lbl_start_gate)
+        row2 = QHBoxLayout()
+        self.btn_single = big_button("Single Block", checkable=True)
+        self.btn_single.clicked.connect(lambda on: self._send(self.backend.set_single_block(on)))
+        self.btn_abort = big_button("Abort", "btn_danger")
+        self.btn_abort.clicked.connect(lambda: self._send(self.backend.abort()))
+        row2.addWidget(self.btn_single)
+        row2.addWidget(self.btn_abort)
+        sec.body.addLayout(row2)
+        hint = caption("Start and Pause are panel buttons. Start in idle asks the GUI to "
+                       "validate a run from line one. Pause holds and never resumes.")
+        hint.setWordWrap(True)
+        sec.body.addWidget(hint)
+        return sec
+
+    def _build_homing_spindle(self) -> QWidget:
+        sec = Section("Homing and spindle")
+        row = QHBoxLayout()
+        self.btn_home = big_button("Home All")
+        self.btn_home.clicked.connect(lambda: self._send(self.backend.home_all()))
+        row.addWidget(self.btn_home)
+        self.homed_chips = []
+        for letter in AXIS_LETTERS:
+            c = Chip(letter, "warn")
+            self.homed_chips.append(c)
+            row.addWidget(c)
+        sec.body.addLayout(row)
+        srow = QHBoxLayout()
+        self.spin_rpm = QSpinBox()
+        self.spin_rpm.setRange(6000, 24000)
+        self.spin_rpm.setSingleStep(500)
+        self.spin_rpm.setValue(12000)
+        self.spin_rpm.setSuffix(" rpm")
+        srow.addWidget(self.spin_rpm)
+        for text, d, color in (("FWD", 1, "btn_primary"), ("REV", -1, "btn_primary"),
+                               ("Stop", 0, "btn_danger")):
+            b = big_button(text, color)
+            b.clicked.connect(lambda _=False, d=d: self._send(
+                self.backend.spindle(d, float(self.spin_rpm.value()))))
+            srow.addWidget(b)
+        sec.body.addLayout(srow)
+        return sec
+
+    def _build_touch_off(self) -> QWidget:
+        sec = Section("Work offset touch-off (active WCS)")
+        grid = QGridLayout()
+        self.touch_entries = []
+        for i, letter in enumerate(AXIS_LETTERS):
+            lab = QLabel(letter)
+            lab.setStyleSheet(f"color: {COLORS['tab_active']}; font-weight: bold;")
+            entry = LengthEntry(self.units, 0.0)
+            btn = big_button(f"Set {letter}")
+            btn.clicked.connect(lambda _=False, i=i, e=entry: self._send(
+                self.backend.touch_off(i, e.value_in())))
+            grid.addWidget(lab, i, 0)
+            grid.addWidget(entry, i, 1)
+            grid.addWidget(btn, i, 2)
+            self.touch_entries.append(entry)
+        sec.body.addLayout(grid)
+        return sec
+
+    def _build_mdi(self) -> QWidget:
+        sec = Section("MDI")
+        self.mdi_history = QListWidget()
+        self.mdi_history.itemDoubleClicked.connect(lambda it: self.mdi_line.setText(it.text()))
+        sec.body.addWidget(self.mdi_history, 1)
+        row = QHBoxLayout()
+        self.mdi_line = QLineEdit()
+        self.mdi_line.setPlaceholderText("e.g. G0 X1 Y1   (literal, sent unchanged)")
+        self.mdi_line.returnPressed.connect(self._send_mdi)
+        btn = big_button("Send")
+        btn.clicked.connect(self._send_mdi)
+        row.addWidget(self.mdi_line, 1)
+        row.addWidget(btn)
+        sec.body.addLayout(row)
+        note = caption("MDI text is literal: it follows the interpreter's G20/G21, "
+                       "not the display selector.")
+        note.setWordWrap(True)
+        sec.body.addWidget(note)
+        return sec
+
+    def _build_measuring(self) -> QWidget:
+        sec = Section("Probing and tool height  (I12 • I13)")
+        self.probe_rows = {}
+        for sid, label, kind in (("I12", "Work probe", "work"), ("I13", "Tool setter", "tool")):
+            row = QHBoxLayout()
+            row.addWidget(caption(label))
+            chip = Chip("", "idle")
+            row.addWidget(chip, 1)
+            btn = big_button("Measure" if kind == "tool" else "Probe")
+            btn.setObjectName(f"probe_{kind}")
+            btn.clicked.connect(lambda _=False, k=kind: self._send(self.backend.probe_cycle(k)))
+            row.addWidget(btn)
+            sec.body.addLayout(row)
+            self.probe_rows[sid] = (chip, btn)
+        note = caption("Optional for first cuts. Routines are placeholders until PR1-PR5 "
+                       "qualification. Manual touch-off stays available without either device.")
+        note.setWordWrap(True)
+        sec.body.addWidget(note)
+        return sec
+
+    # --------------------------------------------------------------- actions
+    def _send(self, r: CommandResult) -> CommandResult:
+        if r.ok:
+            self.message.emit(f"{r.command}: accepted ({r.request_id})", "ok")
+        else:
+            self.message.emit(f"{r.command}: {r.status.value} - {r.reason} ({r.request_id})",
+                              "error")
+        return r
+
+    def _send_mdi(self) -> None:
+        text = self.mdi_line.text().strip()
+        if not text:
+            return
+        r = self._send(self.backend.mdi(text))
+        if r.ok:
+            self.mdi_history.addItem(text)
+            self.mdi_line.clear()
+            self.mdi_line.setCompleter(QCompleter(
+                [self.mdi_history.item(i).text() for i in range(self.mdi_history.count())]))
+
+    # ---------------------------------------------------------------- update
+    def update_snapshot(self, s: MachineSnapshot) -> None:
+        self._snap = s
+        u = self.units
+        p = s.panel
+        block = manual_block_reason(s)
+        # Jog mode and knob.
+        self.btn_incr.setChecked(p.jog_mode is JogMode.INCREMENTAL)
+        self.btn_vel.setChecked(p.jog_mode is JogMode.VELOCITY)
+        if p.pending_jog_mode is not None:
+            self.chip_pending.set(f"{p.pending_jog_mode.value} pending: axes moving", "warn")
+        else:
+            self.chip_pending.set("applied at rest", "idle")
+        for did, lamp in self.knob_lamps.items():
+            lamp.set(p.knob_detent == did, "btn_primary")
+        travel = per_count_travel_in(p.knob_detent, p.jog_mode)
+        if travel is None:
+            self.lbl_per_count.setText("knob invalid: wheels disabled")
+        elif p.jog_mode is JogMode.INCREMENTAL:
+            self.lbl_per_count.setText(f"{u.increment(travel)} per count")
+        else:
+            self.lbl_per_count.setText(f"{u.increment(travel)} per count, stops with wheel")
+        # Wheels: counts since the panel became eligible.
+        eligible = not block and travel is not None
+        if not eligible or self._wheel_origin is None:
+            self._wheel_origin = p.wheel_counts
+        for i in range(3):
+            n = p.wheel_counts[i] - self._wheel_origin[i]
+            self.wheel_counts[i].setText(f"{n:+d}")
+            ax = s.axes[i]
+            self.wheel_vel[i].setText(f"{u.feed(abs(ax.velocity_in_s) * 60)}")
+            if not eligible:
+                self.wheel_state[i].set("locked", "idle")
+            elif ax.moving:
+                self.wheel_state[i].set("moving", "ok")
+            else:
+                self.wheel_state[i].set("ready", "info")
+        why = block or p.jog_block_reason
+        self.lbl_jog_block.setText(f"Wheels locked: {why}" if why else
+                                   "Wheels active. Counts turned while locked are discarded.")
+        # Overrides.
+        for key, ch in (("feed", p.feed), ("spindle", p.spindle), ("rapid", p.rapid)):
+            req, app, chip = self.ovr[key]
+            req.setText("--" if ch.requested is None else f"{ch.requested * 100:5.0f} %")
+            app.setText(f"{ch.applied * 100:5.0f} %")
+            if ch.stale:
+                chip.set("stale", "warn")
+            elif not ch.valid:
+                chip.set("invalid: holding last", "error")
+            else:
+                chip.set("ok", "ok")
+        # Cycle.
+        self.lamp_start.set(p.start_pressed, "status_ok")
+        self.lamp_pause.set(p.pause_pressed, "status_warning")
+        level = {ProgramState.RUNNING: "ok", ProgramState.PAUSED: "warn",
+                 ProgramState.STEP_WAIT: "info", ProgramState.FAULTED: "error"}
+        self.chip_prog.set(s.program_state.value.replace("_", " ").upper(),
+                           level.get(s.program_state, "idle"))
+        if s.program_file:
+            self.lbl_program.setText(f"{s.program_file}  •  line {s.program_line}")
+        else:
+            self.lbl_program.setText("No program loaded (Edit tab → Load to controller)")
+        self.btn_single.setChecked(s.single_block)
+        # Homing.
+        for chip, ax, letter in zip(self.homed_chips, s.axes, AXIS_LETTERS):
+            chip.set(letter, "ok" if ax.homed else "warn")
+        # Measuring devices.
+        for sid, (chip, btn) in self.probe_rows.items():
+            pr = s.probes.get(sid)
+            if pr is None or not pr.present:
+                chip.set("not installed", "idle")
+            elif pr.active:
+                chip.set("triggered", "warn")
+            else:
+                chip.set("present, not qualified", "info")
+            btn.setEnabled(bool(pr and pr.present))
+
+    def set_start_gate_text(self, text: str, level: str = "idle") -> None:
+        color = {"error": COLORS["status_warning"], "ok": COLORS["status_ok"]}.get(
+            level, COLORS["text_secondary"])
+        self.lbl_start_gate.setStyleSheet(f"color: {color};")
+        self.lbl_start_gate.setText(text)

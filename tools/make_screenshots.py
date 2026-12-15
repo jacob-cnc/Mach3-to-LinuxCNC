@@ -1,0 +1,74 @@
+"""Regenerate docs/img/claude-gui/*.png headless (offline mock only).
+
+    QT_QPA_PLATFORM=offscreen python tools/make_screenshots.py
+"""
+
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+from PyQt5.QtWidgets import QApplication  # noqa: E402
+
+from gui.main_window import MainWindow, apply_theme  # noqa: E402
+from gui.screenshot import run_demo, settle  # noqa: E402
+from machine.factory import create_backend  # noqa: E402
+from machine.units import DisplayUnits  # noqa: E402
+
+OUT = os.path.join(ROOT, "docs", "img", "claude-gui")
+
+
+def shot(win, name, tab="Manual"):
+    for i in range(win.tabs.count()):
+        if win.tabs.tabText(i) == tab:
+            win.tabs.setCurrentIndex(i)
+    settle(win, 0.15)
+    path = os.path.join(OUT, name)
+    win.grab().save(path)
+    print(path)
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    app = QApplication.instance() or QApplication(sys.argv[:1])
+    apply_theme(app)
+    win = MainWindow(create_backend("offline"), start_timer=False)
+    win.resize(1920, 1080)
+    win.show()
+    run_demo(win)
+    shot(win, "manual-inch.png")
+    win.units.set_units(DisplayUnits.MM)
+    shot(win, "manual-metric.png")
+    win.units.set_units(DisplayUnits.INCH)
+    shot(win, "edit-preview.png", "Edit")
+    # Validated start from the simulated panel, then a feed hold.
+    b = win.backend
+    b.panel_buttons(start=True)
+    settle(win, 0.15)
+    b.panel_buttons(start=False)
+    settle(win, 2.5)
+    b.panel_buttons(pause=True)
+    settle(win, 0.15)
+    b.panel_buttons(pause=False)
+    settle(win, 0.3)
+    shot(win, "manual-feed-hold.png")
+    shot(win, "diagnostics.png", "Diagnostics")
+    b.abort()
+    win.sim_panel.chk["I14"].setChecked(True)
+    b.panel_turn(0, 30)
+    settle(win, 0.3)
+    shot(win, "manual-vfd-fault.png")
+    win.close()
+
+    sim = MainWindow(create_backend("sim"), start_timer=False)
+    sim.resize(1920, 1080)
+    sim.show()
+    settle(sim, 0.2)
+    shot(sim, "sim-not-connected.png")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

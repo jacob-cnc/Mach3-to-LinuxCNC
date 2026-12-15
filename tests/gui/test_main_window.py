@@ -1,0 +1,182 @@
+"""GUI tests (pytest-qt, offscreen). Time is driven by a fake clock."""
+
+import os
+
+import pytest
+
+from gui.main_window import MainWindow
+from machine.cycle import ProgramState
+from machine.interface import OperatingMode
+from machine.mock_backend import MockBackend
+from machine.units import DisplayUnits
+
+EXAMPLE = os.path.join(os.path.dirname(__file__), "..", "..", "examples",
+                       "demo_pocket_outline.ngc")
+
+
+@pytest.fixture
+def win(qtbot, clock):
+    backend = MockBackend(clock=clock)
+    w = MainWindow(backend, start_timer=False)
+    qtbot.addWidget(w)
+    return w
+
+
+def step(win, clock, seconds, dt=0.02):
+    for _ in range(int(round(seconds / dt))):
+        clock.advance(dt)
+        win.tick()
+
+
+def make_ready(win, clock):
+    b = win.backend
+    assert b.estop_reset().ok and b.machine_on().ok and b.home_all().ok
+    step(win, clock, 1.2)
+
+
+def test_starts_offline_in_inches_with_persistent_banner(win):
+    assert win.units.units is DisplayUnits.INCH
+    assert "OFFLINE MOCK" in win.ribbon.banner.text()
+    assert win.ribbon.banner.isVisibleTo(win)
+    assert win.ribbon.btn_in.isChecked()
+    assert win.sim_panel is not None
+
+
+def test_metric_display_changes_labels_only(win, clock):
+    make_ready(win, clock)
+    win.sim_panel.knob.setCurrentIndex(1)          # detent 2 = 0.001 in/count
+    step(win, clock, 0.05)
+    assert win.manual.lbl_per_count.text() == "0.001 in per count"
+    log_before = len(win.backend.command_log)
+    pos_before = win.backend.snapshot.axes[0].machine_in
+    win.ribbon.btn_mm.click()
+    step(win, clock, 0.05)
+    assert win.manual.lbl_per_count.text() == "0.0254 mm per count"
+    assert len(win.backend.command_log) == log_before          # no command issued
+    assert win.backend.snapshot.program_units == "G20"          # interpreter untouched
+    assert win.backend.snapshot.axes[0].machine_in == pos_before
+    # Physical scale unchanged: 10 counts still move 0.010 in.
+    win.backend.panel_turn(0, 10)
+    step(win, clock, 1.0)
+    assert win.backend.snapshot.axes[0].machine_in - pos_before == pytest.approx(0.010)
+    assert win.ribbon.dro["X"].text() == "+0.254"
+
+
+def test_sim_panel_buttons_jog_and_dro_follows(win, clock, qtbot):
+    make_ready(win, clock)
+    win.sim_panel.knob.setCurrentIndex(2)          # 0.01 in/count
+    btn = win.sim_panel.findChild(type(win.ribbon.btn_in), "wheelY+10")
+    btn.click()
+    step(win, clock, 1.5)
+    assert win.ribbon.dro["Y"].text() == "+0.1000"
+    assert win.manual.wheel_counts[1].text() == "+10"
+
+
+def test_start_without_program_is_refused(win, clock):
+    make_ready(win, clock)
+    b = win.backend
+    b.panel_buttons(start=True)
+    step(win, clock, 0.1)
+    b.panel_buttons(start=False)
+    step(win, clock, 0.05)
+    assert "no program loaded" in win.manual.lbl_start_gate.text()
+    assert b.snapshot.program_state is ProgramState.IDLE
+
+
+def test_validated_start_runs_once_and_edit_blocks_restart(win, clock):
+    make_ready(win, clock)
+    b = win.backend
+    assert b.mdi("G0 X2 Y2 Z-1").ok        # clear of the Z-top home before zeroing
+    step(win, clock, 8.0)
+    for axis in range(3):
+        assert b.touch_off(axis, 0.0).ok
+    assert win.edit.open_file(EXAMPLE)
+    assert win.edit.load_to_controller().ok
+    b.panel_buttons(start=True)
+    step(win, clock, 0.1)
+    b.panel_buttons(start=False)
+    step(win, clock, 0.1)
+    assert b.snapshot.program_state is ProgramState.RUNNING
+    assert [r.command for _, r, _ in b.command_log].count("run_program") == 1
+    assert not win.edit.buttons["load"].isEnabled()             # never replace running
+    b.abort()
+    step(win, clock, 0.5)
+    # Edit after load: the next Start is refused until saved and reloaded.
+    win.edit.editor.appendPlainText("(edited)")
+    b.panel_buttons(start=True)
+    step(win, clock, 0.1)
+    b.panel_buttons(start=False)
+    step(win, clock, 0.05)
+    assert "unsaved or unloaded edits" in win.manual.lbl_start_gate.text()
+
+
+def test_edit_invalidates_preview_and_needs_save_to_load(win, tmp_path):
+    p = tmp_path / "x.ngc"
+    p.write_text("G20\nG1 X1 F10\n")
+    ed = win.edit
+    ed.open_file(str(p))
+    ed.build_preview()
+    assert ed.preview_current()
+    ed.editor.appendPlainText("G1 Y1")
+    assert not ed.preview_current()
+    assert "out of date" in ed.preview.chip.text()
+    assert ed.load_to_controller() is None                     # unsaved
+    ed.editor.undo()
+    assert ed.text() == "G20\nG1 X1 F10\n"
+    assert ed.save_to(str(p))
+    assert ed.load_to_controller().ok
+
+
+def test_ambiguous_units_flagged(win, tmp_path):
+    p = tmp_path / "u.ngc"
+    p.write_text("G1 X1 F10\n")
+    win.edit.open_file(str(p))
+    assert "ambiguous" in win.edit.chip_units.text()
+
+
+def test_length_entry_resolves_edit_before_unit_switch(win):
+    entry = win.manual.touch_entries[0]
+    entry.edit.setText("1.5")
+    entry.edit.setModified(True)
+    win.units.set_units(DisplayUnits.MM)          # typed text was inches
+    assert entry.value_in() == pytest.approx(1.5)
+    assert entry.edit.text() == "38.100"
+
+
+def test_probe_buttons_disabled_when_absent(win, clock):
+    step(win, clock, 0.05)
+    chip, btn = win.manual.probe_rows["I12"]
+    assert chip.text() == "not installed" and not btn.isEnabled()
+    win.sim_panel.chk["I12"].setChecked(True)
+    step(win, clock, 0.05)
+    assert btn.isEnabled()
+
+
+def test_disconnect_shows_lock(win, clock):
+    make_ready(win, clock)
+    win.sim_panel.chk["link"].setChecked(True)
+    step(win, clock, 0.05)
+    assert win.ribbon.chip_link.text() == "NO LINK"
+    assert "Commands locked" in win.manual.lbl_start_gate.text()
+
+
+def test_sim_window_has_no_simulated_panel(qtbot):
+    from machine.factory import create_backend
+    w = MainWindow(create_backend("sim"), start_timer=False)
+    qtbot.addWidget(w)
+    assert w.sim_panel is None
+    assert w.backend.mode is OperatingMode.SIM
+    assert "SIMULATION" in w.ribbon.banner.text()
+    assert w.ribbon.chip_link.text() == "NO LINK"
+
+
+def test_diagnostics_lists_every_register_row(win):
+    from machine.signals import SIGNALS
+    assert win.diagnostics.table.rowCount() == len(SIGNALS)
+
+
+def test_cli_requires_mode_and_live_confirmation(capsys):
+    from gui.app import main, parse_args
+    with pytest.raises(SystemExit):
+        parse_args([])
+    assert main(["--mode", "live"]) == 2
