@@ -32,7 +32,7 @@ from dataclasses import dataclass
 from typing import Callable, Optional
 
 from machine.cycle import ProgramState
-from machine.interface import MachineBackend, MachineSnapshot, OperatingMode
+from machine.interface import CommandStatus, MachineBackend, MachineSnapshot, OperatingMode
 from machine.program_check import ProgramCheck, check_program, live_params
 from machine.program_subset import SubsetResult, scan
 
@@ -97,12 +97,30 @@ def setup_revision(s: MachineSnapshot, ini) -> str:
     return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
 
 
+def stage_dir() -> str:
+    """A private snapshot folder for this user.
+
+    The temp directory can be shared (``/tmp``), so the folder is per user,
+    created 0700, and refused if someone else owns it: nobody else may be
+    able to swap a checked snapshot. The files inside are read-only (0444);
+    LinuxCNC runs as the same user, so it can still read them."""
+    user = "".join(c for c in (os.environ.get("USER") or os.environ.get("USERNAME") or "")
+                   if c.isalnum() or c in "-_") or "user"
+    folder = os.path.join(tempfile.gettempdir(), f"{STAGE_DIR}-{user}")
+    os.makedirs(folder, mode=0o700, exist_ok=True)
+    if hasattr(os, "getuid"):
+        st = os.stat(folder)
+        if st.st_uid != os.getuid():
+            raise PermissionError(f"{folder} belongs to another user")
+        if st.st_mode & 0o077:
+            os.chmod(folder, 0o700)
+    return folder
+
+
 def stage(data: bytes, name: str) -> tuple[str, str]:
     """Write the exact bytes to a read-only, content-addressed snapshot."""
     digest = hashlib.sha256(data).hexdigest()
-    folder = os.path.join(tempfile.gettempdir(), STAGE_DIR)
-    os.makedirs(folder, exist_ok=True)
-    os.chmod(folder, 0o755)
+    folder = stage_dir()
     stem = os.path.splitext(os.path.basename(name))[0] or "program"
     path = os.path.join(folder, f"{stem}-{digest[:12]}.ngc")
     if os.path.exists(path):
@@ -164,7 +182,12 @@ class ProgramGate:
 
     # ----------------------------------------------------------- loading
     def load(self, data: bytes, name: str, restart_preamble_lines: int = 0):
-        path, digest = stage(data, name)
+        try:
+            path, digest = stage(data, name)
+        except OSError as e:
+            # Logged like any refused command; nothing reaches the controller.
+            return self.backend._finish("load_program", name, CommandStatus.REJECTED,
+                                        f"cannot stage a snapshot: {e}")
         r = self.backend.load_program(path)
         if r.ok:
             self.load_gen += 1

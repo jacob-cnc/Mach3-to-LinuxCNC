@@ -105,6 +105,17 @@ def test_loaded_file_is_the_snapshot_not_the_source(sim, clock, prog):
         assert f.read() == PROGRAM                 # what runs is what was checked
 
 
+def test_snapshot_folder_is_private_and_refused_if_not_ours(staged, monkeypatch, win):
+    from gui import program_gate
+    folder = program_gate.stage_dir()
+    if hasattr(os, "getuid"):
+        assert stat.S_IMODE(os.stat(folder).st_mode) == 0o700
+        monkeypatch.setattr(os, "getuid", lambda: os.stat(folder).st_uid + 1)
+        r = win.gate.load(b"G20\nM2\n", "x.ngc")
+        assert not r.ok and "another user" in r.reason
+        assert win.gate.loaded is None
+
+
 # ----------------------------------------------------------------- identity
 def test_pass_allows_start_and_identity_changes_revoke_it(sim, clock, checker, prog):
     loaded_and_checked(sim, clock, prog)
