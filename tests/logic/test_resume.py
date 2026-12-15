@@ -27,8 +27,8 @@ M2
 def test_plan_restores_state_and_moves_to_start():
     p = plan_resume(PROG, 12, TOOLS, current_tool=0)     # line 12: G1 Y0.75
     pre = "\n".join(p.preamble)
-    assert "G53 G0 Z0" in pre                            # retract first, machine coords
-    assert pre.index("G53 G0 Z0") < pre.index("T2 M6") < pre.index("G43 H2")
+    assert "G53 G0 Z-0.01" in pre                            # retract first, machine coords
+    assert pre.index("G53 G0 Z-0.01") < pre.index("T2 M6") < pre.index("G43 H2")
     assert "G55 G17 G20 G90" in pre
     assert "S12000 M3" in pre and "G4 P3" in pre and "M8" in pre
     assert pre.index("S12000 M3") < pre.index("G0 X2 Y0.25")

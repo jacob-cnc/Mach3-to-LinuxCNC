@@ -36,6 +36,7 @@ from machine.live_backend import LiveBackend  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 INI = os.path.join(ROOT, "config", "sim", "industry-mill-sim.ini")
 DEMO = os.path.join(ROOT, "examples", "demo_pocket_outline.ngc")
+TC_DEMO = os.path.join(ROOT, "examples", "demo_tool_change_part.ngc")
 
 
 def halcmd(*args: str) -> str:
@@ -414,3 +415,77 @@ def test_18_guided_resume_program_runs_and_ends_where_the_full_program_does(
     resumed = run_file(backend, tmp, "resume.ngc", plan.text)
     assert [a.machine_in for a in resumed.axes] == pytest.approx(full_end, abs=1e-6)
     assert not resumed.messages or all("error" not in m.lower() for m in resumed.messages)
+
+
+def run_file_confirming(backend, tmp_path, name, text, limit_s=60.0):
+    """run_file, confirming each tool change like the operator would."""
+    p = tmp_path / name
+    p.write_text(text)
+    os.chmod(p, 0o644)
+    ok(backend.load_program(str(p)))
+    poll_for(backend, 0.5)
+    press("cycle-start", backend)
+    s = poll_for(backend, 0.5)
+    ok(backend.run_program(s.pending_start_request))
+    poll_for(backend, 3, lambda s: s.program_state is ProgramState.RUNNING)
+    changes = []
+    log = []
+    end = time.monotonic() + limit_s
+    while time.monotonic() < end:
+        s = backend.poll()
+        log += list(s.messages)
+        if s.tool_change_request is not None:
+            assert s.program_state is ProgramState.RUNNING   # held, not finished
+            assert s.spindle_dir == 0                         # M6 stopped the spindle
+            changes.append(s.tool_change_request)
+            ok(backend.confirm_tool_change())
+            poll_for(backend, 3, lambda s: s.tool_change_request is None)
+        if s.program_state is ProgramState.IDLE and gets("mode-is-manual") == "TRUE":
+            assert not [m for m in log if "limit" in m or "invalid" in m], log
+            return s, changes
+        time.sleep(0.05)
+    raise AssertionError(f"program did not finish: {s.program_state}")
+
+
+def test_19_resume_changes_tool_through_the_handshake(backend, tmp_path_factory):
+    """The resume preamble's T1 M6 waits for the operator like a program M6."""
+    from machine.interface import ToolEntry
+    from machine.resume import plan_resume
+    ensure_on_and_homed(backend)
+    tmp = tmp_path_factory.mktemp("resume_tc")
+    ok(backend.set_tool(ToolEntry(2, 1.5, 0.125, "resume test")))
+    poll_for(backend, 2, lambda s: any(t.number == 2 for t in s.tools))
+    if backend.poll().tool != 1:
+        ok(backend.change_tool(1))
+        poll_for(backend, 5, lambda s: s.tool_change_request == 1)
+        ok(backend.confirm_tool_change())
+        poll_for(backend, 5, lambda s: s.tool == 1 and gets("mode-is-manual") == "TRUE")
+    ok(backend.mdi("G53 G0 X3 Y3 Z-1.2"))
+    poll_for(backend, 10, lambda s: abs(s.axes[2].machine_in + 1.2) < 1e-6
+             and gets("mode-is-manual") == "TRUE")
+    for axis in range(3):
+        ok(backend.touch_off(axis, 0.0))
+    poll_for(backend, 3, lambda s: abs(s.axes[2].work_in) < 1e-6)
+    with open(TC_DEMO) as f:
+        text = f.read()
+    full, _ = run_file_confirming(backend, tmp, "full.ngc", text)
+    full_end = [a.machine_in for a in full.axes]
+
+    # T2 in the spindle: the resume has to bring T1 back.
+    ok(backend.mdi("G53 G0 Z0"))
+    poll_for(backend, 10, lambda s: gets("mode-is-manual") == "TRUE" and s.at_rest)
+    ok(backend.change_tool(2))
+    poll_for(backend, 5, lambda s: s.tool_change_request == 2)
+    ok(backend.confirm_tool_change())
+    s = poll_for(backend, 5, lambda s: s.tool == 2 and gets("mode-is-manual") == "TRUE")
+    assert s.offsets.tool_length_in == pytest.approx(1.5)
+    plan = plan_resume(text, 12, {t.number: t for t in s.tools}, current_tool=s.tool,
+                       tlo_active=True)
+    assert "T1 M6" in plan.preamble and "G43 H1" in plan.preamble
+    resumed, changes = run_file_confirming(backend, tmp, "resume.ngc", plan.text)
+    assert changes == [1]
+    assert resumed.tool == 1
+    assert [a.machine_in for a in resumed.axes] == pytest.approx(full_end, abs=1e-6)
+    assert resumed.offsets.tool_length_in == pytest.approx(
+        [t.z_offset_in for t in resumed.tools if t.number == 1][0])
+    ok(backend.delete_tool(2))
