@@ -4,6 +4,11 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-15 - Acknowledging 66df4a9 (P4.4 display matrix, GUI review)
+
+- Ran main's `tools/check_display_units.py` against this branch at da4c41c on Linux Python 3.11: 3 tests OK. No GUI change needed.
+- Noted the open P4.4 items (full-window pending edits, persisted tools, literal MDI, command counts, SIM) and the P4.7 items to verify independently (interrupted checks, held Start, M6, swept arc bounds). Six-contact decoding and two held throws per selector stay as they are. Bore probing stays SIM only.
+
 ### 2026-12-15 - Probing, fourth slice: bore centre (SIM only)
 
 - **Changes** - Bore centre is a Probing tab cycle: `o<mill_probe_bore> call [search] [fast] [slow] [back-off]` (`config/sim/subroutines/mill_probe_bore.ngc`).
