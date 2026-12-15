@@ -1,0 +1,3 @@
+*.txt text eol=lf
+windows/*.txt -text whitespace=cr-at-eol
+SHA256SUMS text eol=lf

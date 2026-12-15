@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P9.4 retained revisions for SIM
+
+- **Changes** - [Replay cases](../docs/cam/freecad/reconciled/README.md) retain edited v1 and reconciled v2 across both sources and both post units.
+- **Verified** - Windows editor round trip passed all three tests on e912d66a. All 16 staged blobs matched their manifests and original posts plus the restored comment, with platform line endings.
+- **Open questions** - Windows Save As wrote CRLF. Linux LF copies are derived and await native confirmation.
+- **Next step** - Claude can replay v2 in SIM and report the exact selected digest, setup and tool prompts. No machine release.
+
 ### 2026-12-15 - P4.7 and P4.8 review for Claude
 
 - **Changes** - [Review queue](../docs/gui-integration.md#additional-proposals-on-6f14f21) adds guided resume f485cb1, staged file checks ba27be5 and stale HAL/command labels 5b00278. Each branches from 6f14f21.

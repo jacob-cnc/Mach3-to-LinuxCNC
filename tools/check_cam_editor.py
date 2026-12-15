@@ -64,6 +64,11 @@ class EditorReview(unittest.TestCase):
     def test_regeneration(self):
         root = CAM / "freecad"
         hashes = json.loads((root / "generic.json").read_text())
+        retained = root / "reconciled"
+        if os.linesep == "\r\n":
+            retained = retained / "windows"
+        manifest = dict(line.split("  ")[::-1] for line in
+                        (retained / "SHA256SUMS").read_text().splitlines())
         paths = sorted((root / "generic").glob("*-v1-*.txt"))
         self.assertEqual(len(paths), 4)
         for old in paths:
@@ -83,6 +88,11 @@ class EditorReview(unittest.TestCase):
                         self.assertTrue(ed.open_file(str(post)))
                         ed.editor.insertPlainText(note + "\n")
                         self.assertTrue(ed.save_to(str(target)))
+                    for post, saved in ((old, edited), (new, final)):
+                        expected = retained / post.name
+                        self.assertEqual(saved.read_bytes(), expected.read_bytes())
+                        self.assertEqual(hashlib.sha256(saved.read_bytes()).hexdigest(),
+                                         manifest[post.name])
                     metric = new.stem.endswith("G21")
                     result = review(source, old, edited, new, reconciled=final,
                                     job=new.stem, units="mm" if metric else "inch",

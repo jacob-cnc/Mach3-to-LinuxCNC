@@ -32,6 +32,10 @@ $env:PATH = "$fc/bin;$env:PATH"
 & "$fc/bin/python.exe" -B docs/cam/freecad_editor.py
 ~~~
 
+## P9.4 retained operator revisions
+
+The [editor fixtures](freecad/reconciled/README.md) preserve the comment edit and reconciled depth revision for four FreeCAD cases. SIM verification remains open.
+
 ## Before selection
 
 1. Time a desktop revision including explicit units, post setup, comment edit, Save As and reopen. If native reopen is unavailable, demonstrate a standalone companion on the programming station and obtain owner acceptance.
