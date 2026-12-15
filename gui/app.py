@@ -14,8 +14,8 @@ import sys
 
 
 def parse_args(argv=None):
-    p = argparse.ArgumentParser(prog="industry-mill-gui")
-    p.add_argument("--mode", choices=["offline", "sim", "live"],
+    p = argparse.ArgumentParser(prog="industry-mill-gui", allow_abbrev=False)
+    p.add_argument("--mode", action="append", choices=["offline", "sim", "live"],
                    help="offline = Python mock; sim = LinuxCNC simulation profile; "
                         "live = real machine")
     p.add_argument("--confirm-live", action="store_true",
@@ -27,6 +27,13 @@ def parse_args(argv=None):
     p.add_argument("--choose-mode", action="store_true",
                    help="pick offline or sim in a dialog (desktop launcher; never live)")
     args = p.parse_args(argv)
+    # The shell launcher supplies the first mode. Never let later arguments override it.
+    if args.mode:
+        if len(args.mode) != 1:
+            p.error("supply --mode only once")
+        args.mode = args.mode[0]
+    if args.confirm_live and args.mode != "live":
+        p.error("--confirm-live requires --mode live")
     if not args.mode and not args.choose_mode:
         p.error("--mode is required (offline, sim or live)")
     if args.mode and args.choose_mode:
