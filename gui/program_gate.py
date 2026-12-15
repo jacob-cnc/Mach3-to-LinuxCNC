@@ -251,6 +251,16 @@ class ProgramGate:
         if self._was_active and not active:
             self.invalidate()                     # run ended or aborted
         self._was_active = active
+        # A later return to the same setup cannot revive an old approval.
+        expected = self._pending[1] if self._pending else self.passed
+        if expected is not None and self.identity(s) != expected:
+            reason = ("setup changed during the check: check again" if self._pending
+                      else "setup or program changed since the Check: check again")
+            self.invalidate()
+            self.outcome = Outcome(ProgramCheck(True, ok=False, error=reason), None)
+            if self.on_result:
+                self.on_result(self.outcome)
+            return
         if self._pending is None:
             return
         gen, ident, fut = self._pending
