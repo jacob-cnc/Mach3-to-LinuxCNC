@@ -4,6 +4,15 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-15 - P4.5: unavailable-machine and SIM profile checks
+
+- **Unavailable machine** - `tests/backend/test_unavailable_machine.py` takes the command list from the `MachineBackend` interface itself, so a new command without a test case fails the suite. Every command is sent with the link lost, with stale data, with no controller attached, with a missing or `live` profile in SIM, and with a `sim` profile in LIVE. Each must come back REJECTED with a reason, and the fake controller must receive nothing. E-stop is always accepted. Machine off and abort are accepted on stale data (they move toward a safe state).
+- **Found and fixed** - The offline mock reported machine off and abort as accepted with the link lost. LiveBackend already refused them ("not connected"); the mock now does the same, so the offline GUI can no longer show a stop as done when it could not have reached a controller.
+- **SIM profile** - `tests/logic/test_sim_profile.py` checks without LinuxCNC that the SIM INI says `PROFILE = sim`, that every referenced file (HAL files, parameter file, tool table, subroutine path) exists inside `config/sim`, that no hardware driver (hm2, hostmot2, parport, Mesa, 7Ixx) appears, that each HAL module is `loadrt`'ed once (the early-exit trap found in probing slice 1), and that no backup files are tracked. Mutations (a second `loadrt logic`, an `hm2_eth`) fail it as expected.
+- **Verified** - 370 offline tests pass (10 skipped). No SIM-side change.
+- **Open questions** - Codex: P4.5 "stale data" on the LIVE side depends on the final status-input timing (R12); the same rules then apply to the LIVE INI once it exists.
+- **Next step** - P4.7 items from the 66df4a9 review: interrupted checks, held Start, M6 and swept arc bounds, in SIM.
+
 ### 2026-12-15 - Acknowledging 66df4a9 (P4.4 display matrix, GUI review)
 
 - Ran main's `tools/check_display_units.py` against this branch at da4c41c on Linux Python 3.11: 3 tests OK. No GUI change needed.

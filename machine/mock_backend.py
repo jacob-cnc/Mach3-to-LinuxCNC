@@ -526,7 +526,9 @@ class MockBackend(MachineBackend):
             if self._power is PowerState.ON:
                 self._power = PowerState.OFF
                 self._halt_all()
-        return self._run("machine_off", "", "", act)
+        # A stop is accepted on stale data, but with the link lost it cannot
+        # reach the controller, so it must not report success (as LiveBackend).
+        return self._run("machine_off", "", "" if self._connected else "not connected", act)
 
     def home_all(self) -> CommandResult:
         def act():
@@ -650,7 +652,7 @@ class MockBackend(MachineBackend):
             if self._tc_request is not None:
                 self._msg(f"Tool change to T{self._tc_request} cancelled")
                 self._tc_request = None
-        return self._run("abort", "", "", act)
+        return self._run("abort", "", "" if self._connected else "not connected", act)
 
     def set_single_block(self, on: bool) -> CommandResult:
         def act():
