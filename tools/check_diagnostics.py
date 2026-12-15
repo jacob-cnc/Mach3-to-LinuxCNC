@@ -51,6 +51,26 @@ class Diagnostics(unittest.TestCase):
             self.assertEqual(actual, [res.request_id, res.command, res.status.value,
                                       (args + " " + res.reason).strip()])
 
+    def test_interrupted_snapshot(self):
+        tab = self.tab
+        snap = replace(MockBackend().snapshot, diagnostics={"O00": Diagnostic(True, False, "")})
+        row = tab._row["O00"]
+
+        def reading(snapshot):
+            tab.update_snapshot(snapshot)
+            return tuple(tab.table.item(row, c).text() for c in (4, 5))
+
+        self.assertEqual(reading(snap), ("ON", "off"))
+        self.assertEqual(reading(replace(snap, diagnostics={})), ("", "--"))
+        self.assertEqual(reading(replace(snap, freshness=Freshness.STALE))[1], "stale: off")
+        self.assertEqual(reading(replace(snap, connected=False)), ("", "--"))
+        for r in range(tab.table.rowCount()):
+            self.assertEqual(tab.table.item(r, 4).text(), "")
+            self.assertEqual(tab.table.item(r, 5).text(), "--")
+        self.assertEqual(tab.hal.rowCount(), 0)
+        self.assertEqual(reading(snap), ("ON", "off"))
+        self.assertEqual(tab.log.rowCount(), 0)
+
     def test_feedback(self):
         tab = self.tab
         snap = MockBackend().snapshot
@@ -70,7 +90,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(sys.argv.pop(1)).resolve()))
     from PyQt5.QtWidgets import QApplication, QTableWidget
     from gui.setup.diagnostics_tab import DiagnosticsTab
-    from machine.interface import CommandStatus, Diagnostic
+    from machine.interface import CommandStatus, Diagnostic, Freshness
     from machine.mock_backend import MockBackend
 
     app = QApplication([])

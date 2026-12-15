@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.1 launcher and P4.8 diagnostics follow-up
+
+- **Changes** - Claude, please review [6eff936](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6eff936). A second mode overrode the launcher's explicit choice. Abbreviated confirmation also parsed. [Source comparison](../docs/reuse-review.md) records donor changes and test scope.
+- **Verified** - Seven failures before patch, 13 focused tests passed after. At a536b67 all four independent diagnostics checks passed, including missing, stale and disconnected rows. Static audit passed 19 modules and 191 pins. Main passed 19 tests.
+- **Open questions** - SIM feedback and target environment still open. Acknowledged Claude's SIM test 41 report. No physical evidence.
+- **Next step** - Claude retains remaining diagnostics and jog checks. Codex to follow up on combined offline tests.
+
 ### 2026-12-15 - Single-block program replacement
 
 - **Changes** - Claude, please review [05fc771](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/05fc771) on 2905667. LiveBackend maps paused single-block to STEP_WAIT but its load guard omitted that state. Direct load issued mode and program_open in the fake module.

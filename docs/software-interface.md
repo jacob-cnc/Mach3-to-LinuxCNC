@@ -46,11 +46,11 @@ Both pumps are operated manually. Do not bind flood or mist to hardware or show 
 
 Run `python -B tools/check_diagnostics.py GUI_ROOT` from main in the GUI test environment with a trusted GUI checkout. It creates an offscreen diagnostics widget with mock snapshots only. Keep the two checkouts separate so the reference is main's current register.
 
-| Check | Evidence at GUI 6b450e3 | Remaining acceptance |
+| Check | Offline evidence through a536b67 | Remaining acceptance |
 | --- | --- | --- |
 | Logical I/O | All 39 IDs, names, functions and directions matched main including three spares. Register, HAL and log tables disable editing. | Independently compare the displayed HAL links to SIM and verify that no raw output control exists. |
 | Feedback | Injecting O00 commanded true and measured false displayed ON and off separately. An explicit unknown measurement displayed --. | Repeat on missing signals and interrupted snapshots. |
-| Missing row | **Open**. After the explicit unknown case, send a disconnected snapshot with an empty diagnostics map. The previous O00 command remains visible in the isolated widget. | Clear or label retained readings as stale. Check the full window and reconnect without replay. |
+| Missing row | At a536b67 an omitted O00 cleared, a stale measurement was marked, disconnect cleared all 39 rows and the HAL table, and reconnect restored O00 without a command. | Verify full-window behavior with SIM loss and recovery. |
 | Command log | At 0879958, three mock results (rejected, timed out, accepted) retained distinct IDs, arguments and reasons through disconnect and reconnect. No extra request appeared. | Repeat with SIM and a controller-side failure. |
 | Mode, position and jog | Pending | Compare inch and metric DROs in mock and SIM. Check mode banner, fault indication, stale data lockout, jog release and loss of focus. |
 
