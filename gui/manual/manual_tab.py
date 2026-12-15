@@ -30,7 +30,7 @@ from gui.unit_state import UnitState
 from machine.cycle import ProgramState
 from machine.interface import (
     AXIS_LETTERS, CommandResult, MachineBackend, MachineSnapshot,
-    home_block_reason, manual_block_reason, override_limits_block_reason,
+    home_block_reason, link_block_reason, manual_block_reason, override_limits_block_reason,
     touch_off_block_reason,
 )
 from machine.jog import KNOB_DETENTS, JogMode, per_count_travel_in
@@ -376,8 +376,11 @@ class ManualTab(QWidget):
             self.lbl_program.setText("No program loaded (Edit tab → Load to controller)")
         self.btn_single.setChecked(s.single_block)
         # Homing.
+        unavailable = link_block_reason(s)
         for chip, ax, letter in zip(self.homed_chips, s.axes, AXIS_LETTERS):
-            if ax.on_limit:
+            if unavailable:
+                chip.set(f"{letter} ?", "warn")
+            elif ax.on_limit:
                 chip.set(f"{letter} LIMIT", "error")
             else:
                 chip.set(letter, "ok" if ax.homed else "warn")
@@ -386,7 +389,9 @@ class ManualTab(QWidget):
         self.btn_home.setToolTip(home_why)
         self.btn_override.setEnabled(not override_limits_block_reason(s))
         made = [l for l, a in zip(AXIS_LETTERS, s.axes) if a.on_limit]
-        if made:
+        if unavailable:
+            self.lbl_limits.setText(f"Limit and home status unavailable ({unavailable}).")
+        elif made:
             self.lbl_limits.setText(
                 f"{'/'.join(made)} limit switch made. "
                 + ("Limits overridden: Machine On, jog off the switch with the wheel, "
@@ -399,7 +404,9 @@ class ManualTab(QWidget):
         # Measuring devices.
         for sid, chip in self.probe_rows.items():
             pr = s.probes.get(sid)
-            if pr is None or not pr.present:
+            if unavailable or (pr is not None and pr.present and pr.active is None):
+                chip.set("unavailable", "warn")
+            elif pr is None or not pr.present:
                 chip.set("not installed", "idle")
             elif pr.active:
                 chip.set("contact", "warn")
