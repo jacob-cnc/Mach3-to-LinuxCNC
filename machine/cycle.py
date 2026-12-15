@@ -111,10 +111,12 @@ class CycleLogic:
     def __init__(self, debounce_s: float = DEFAULT_DEBOUNCE_S) -> None:
         self.start = EdgeButton(debounce_s)
         self.pause = EdgeButton(debounce_s)
+        self._blocked = False
 
     def reset(self) -> None:
         self.start.reset()
         self.pause.reset()
+        self._blocked = False
 
     def update(self, start_raw: bool, pause_raw: bool, now: float,
                state: ProgramState, not_ready_reason: str = "") -> list[CycleEvent]:
@@ -125,9 +127,16 @@ class CycleLogic:
                 events.append(CycleEvent(CycleAction.HOLD, "pause"))
             else:
                 events.append(CycleEvent(None, "pause", f"pause ignored: {state.value}"))
+        # A press can begin under a fault and finish debouncing after it
+        # clears. Require a stable release in the recovered state first.
+        if self._blocked and not not_ready_reason:
+            self.start.reset()
+        self._blocked = bool(not_ready_reason)
         if self.start.update(start_raw, now):
             if pause_raw:
                 events.append(CycleEvent(None, "start", "start ignored: pause held"))
+            elif not_ready_reason:
+                events.append(CycleEvent(None, "start", f"start ignored: {not_ready_reason}"))
             elif state is ProgramState.IDLE:
                 events.append(CycleEvent(CycleAction.START_REQUEST, "start"))
             elif state is ProgramState.PAUSED:
