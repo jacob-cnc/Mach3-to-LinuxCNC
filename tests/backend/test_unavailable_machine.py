@@ -23,7 +23,7 @@ from machine.live_backend import LiveBackend
 from tests.backend.test_live_backend import fake_linuxcnc, write_ini
 from tests.conftest import ready, run
 
-NOT_COMMANDS = {"snapshot", "poll"}
+NOT_COMMANDS = {"snapshot", "poll", "poll_failed"}
 ALWAYS_ACCEPTED = {"estop"}
 STOPS = {"machine_off", "abort"}
 
@@ -111,3 +111,16 @@ def test_live_mode_refuses_sim_profile(tmp_path):
     b = LiveBackend(OperatingMode.LIVE, linuxcnc_module=mod)
     assert not b.poll().connected
     _assert_refused(b, tmp_path, cmds)
+
+
+def test_uncaught_poll_failure_revokes_both_backends(mock, clock, tmp_path):
+    ready(mock, clock)
+    mod, _, cmds = fake_linuxcnc(write_ini(tmp_path, "sim"))
+    adapter = LiveBackend(OperatingMode.SIM, linuxcnc_module=mod)
+    assert adapter.poll().connected
+    for backend in (mock, adapter):
+        missing = backend.poll_failed("unexpected poll failure")
+        assert not missing.connected and missing.fault_reason == "unexpected poll failure"
+        _assert_refused(backend, tmp_path, cmds)
+        assert not backend.poll().connected
+        _assert_refused(backend, tmp_path, cmds)

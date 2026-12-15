@@ -377,6 +377,10 @@ class MachineBackend(ABC):
     @abstractmethod
     def poll(self) -> MachineSnapshot: ...
 
+    @abstractmethod
+    def poll_failed(self, reason: str) -> MachineSnapshot:
+        """Revoke the current connection and publish missing data without polling."""
+
     def close(self) -> None:
         """Release resources. Must leave the machine no less safe."""
 

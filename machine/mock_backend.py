@@ -1116,6 +1116,13 @@ class MockBackend(MachineBackend):
     def inject_command_timeout(self) -> None:
         self._timeout_next = True
 
+    def poll_failed(self, reason: str) -> MachineSnapshot:
+        self.disconnect()
+        self._snap = replace(self._snap, connected=False, freshness=Freshness.MISSING,
+                             panel=replace(self._snap.panel, connected=False),
+                             fault_reason=reason, messages=())
+        return self._snap
+
     def disconnect(self) -> None:
         """Simulate link loss. The machine side stops jog motion; the panel
         is gone; every command is rejected until reconnect."""
