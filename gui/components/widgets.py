@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import Optional
 
 from PyQt5.QtCore import Qt, pyqtSignal
@@ -12,6 +13,7 @@ from PyQt5.QtWidgets import (
 
 from gui.colors import COLORS, FONTS
 from gui.unit_state import UnitState
+from machine.units import MM_PER_INCH
 
 MONO = f"{FONTS['mono_family']}, {FONTS['fallback_mono']}"
 
@@ -150,7 +152,9 @@ class LengthEntry(QWidget):
 
     def _parse(self) -> Optional[float]:
         try:
-            return self._units.from_display(float(self.edit.text()))
+            value = self._units.from_display(float(self.edit.text()))
+            # An entry must remain finite in both display modes.
+            return value if math.isfinite(value * MM_PER_INCH) else None
         except ValueError:
             return None
 
