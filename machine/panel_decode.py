@@ -19,6 +19,7 @@ uses:
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Optional
 
@@ -45,7 +46,7 @@ class PotCalibration:
     def normalize(self, raw: Optional[float]) -> Optional[float]:
         """Raw volts -> 0..1 with the center detent at exactly 0.5.
         None for a missing or out-of-range reading."""
-        if raw is None:
+        if raw is None or not math.isfinite(raw):
             return None
         if raw < self.low - self.margin or raw > self.high + self.margin:
             return None
@@ -108,7 +109,7 @@ class SelectorDecoder:
             self._raw = contacts
             self._since = now
         stable = now - self._since >= self.settle_s
-        raw_code = contacts_code(contacts)
+        raw_code = contacts_code(contacts) if len(contacts) == SELECTOR_THROWS else None
         if stable:
             self.raw_code = raw_code
             if raw_code is None:
