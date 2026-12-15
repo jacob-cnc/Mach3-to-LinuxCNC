@@ -17,10 +17,13 @@ def table(tmp_path):
     ini.write_text("[MILL_GUI]\nPROFILE=sim\n[TRAJ]\nLINEAR_UNITS=inch\n"
                    "[EMCIO]\nTOOL_TABLE=tool.tbl\n")
     mod, st, calls = fake_linuxcnc(str(ini))
+    mod.RCS_DONE = 1
+    mod.RCS_ERROR = 3
     st.tool_table = [SimpleNamespace(id=1, zoffset=1.0, diameter=0.25)]
     backend = LiveBackend(OperatingMode.SIM, linuxcnc_module=mod)
     assert backend.poll().tools[0].comment == "original"
     backend._cmd.load_tool_table = lambda: calls.append("reload")
+    backend._cmd.wait_complete = lambda timeout: mod.RCS_DONE
     calls.clear()
     return backend, path, calls
 
@@ -63,5 +66,39 @@ def test_refuse_controller_disagreement_after_refresh(table):
     before = path.read_bytes()
     result = backend.set_tool(ToolEntry(1, 2, 0.25, "edited"))
     assert not result.ok and "disagree" in result.reason
+    assert path.read_bytes() == before
+    assert not calls
+
+
+@pytest.mark.parametrize("response", [-1, 3, 99, "disconnect"])
+def test_reload_failure_identifies_saved_file(table, response):
+    from machine.interface import CommandStatus
+
+    backend, path, calls = table
+
+    def wait(timeout):
+        if response == "disconnect":
+            raise RuntimeError("link lost")
+        return response
+
+    backend._cmd.wait_complete = wait
+    result = backend.set_tool(ToolEntry(1, 2, 0.25, "edited"))
+    assert calls == ["reload"]
+    assert "edited" in path.read_text()
+    expected = CommandStatus.TIMED_OUT if response == -1 else CommandStatus.REJECTED
+    assert result.status == expected
+    assert "saved" in result.reason and "reload" in result.reason
+
+
+def test_disk_error_does_not_request_reload(table, monkeypatch):
+    backend, path, calls = table
+    before = path.read_bytes()
+
+    def locked(*args):
+        raise PermissionError("locked")
+
+    monkeypatch.setattr("machine.live_backend.write_atomically", locked)
+    result = backend.set_tool(ToolEntry(1, 2, 0.25, "edited"))
+    assert not result.ok and "not saved" in result.reason
     assert path.read_bytes() == before
     assert not calls

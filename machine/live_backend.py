@@ -583,10 +583,25 @@ class LiveBackend(MachineBackend):
         controller = {t.number: (t.z_offset_in, t.diameter_in) for t in self._snap.tools}
         if controller != {n: (t.z_in, t.diameter_in) for n, t in previous.items()}:
             return "tool table and controller disagree: reconcile before editing"
-        write_atomically(self._ini.tool_table, format_tool_table(entries, previous))
-        self._file_cache.pop(self._ini.tool_table, None)
-        self._cmd.load_tool_table()
-        self._wait()
+        try:
+            write_atomically(path, format_tool_table(entries, previous))
+        except (OSError, UnicodeError) as exc:
+            return f"tool table not saved: {exc}"
+        self._file_cache.pop(path, None)
+        # A failed acknowledgement cannot tell us whether the controller
+        # applied the file. Never roll back or issue a second reload here.
+        message = "tool table saved, controller reload unconfirmed"
+        try:
+            self._cmd.load_tool_table()
+            status = self._cmd.wait_complete(ACK_TIMEOUT_S)
+        except TimeoutError as exc:
+            raise TimeoutError(message) from exc
+        except Exception as exc:  # LinuxCNC binding errors vary by version
+            return f"{message}: {exc}"
+        if status == -1:
+            raise TimeoutError(message)
+        if status != self._lc.RCS_DONE:
+            return f"{message} (status {status})"
         return None
 
     def set_tool(self, entry: ToolEntry) -> CommandResult:
