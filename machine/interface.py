@@ -17,6 +17,7 @@ docs/software-interface.md revision A:
 from __future__ import annotations
 
 import itertools
+import logging
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
@@ -431,8 +432,14 @@ class MachineBackend(ABC):
                 reason: str = "") -> CommandResult:
         res = CommandResult(self._new_id(), command, status, reason)
         self.command_log.append((time.time(), res, args))
-        for fn in self._log_listeners:
-            fn(res, args)
+        # The action has already completed. A broken display must not
+        # change the result, trigger a retry or starve another observer.
+        for fn in tuple(self._log_listeners):
+            try:
+                fn(res, args)
+            except Exception as exc:  # noqa: BLE001 - isolate each observer
+                logging.getLogger(__name__).error(
+                    "Command listener failed for %s (%s)", res.request_id, type(exc).__name__)
         return res
 
     def _run(self, command: str, args: str, block: str,

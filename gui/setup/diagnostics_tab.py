@@ -58,6 +58,11 @@ class DiagnosticsTab(QWidget):
         self.log.verticalHeader().setVisible(False)
         self.log.setEditTriggers(QTableWidget.NoEditTriggers)
         self.log.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self._missing_rows = 0
+        self.log_warning = caption("")
+        self.log_warning.setWordWrap(True)
+        self.log_warning.hide()
+        log.body.addWidget(self.log_warning)
         log.body.addWidget(self.log)
         right = QVBoxLayout()
         right.addWidget(log, 1)
@@ -90,9 +95,20 @@ class DiagnosticsTab(QWidget):
 
     def _log_row(self, request: str, command: str, result: str, detail: str) -> None:
         r = self.log.rowCount()
-        self.log.insertRow(r)
-        for c, v in enumerate((time.strftime("%H:%M:%S"), request, command, result, detail)):
-            self.log.setItem(r, c, QTableWidgetItem(v))
+        try:
+            self.log.insertRow(r)
+            fields = (time.strftime("%H:%M:%S"), request, command, result, detail)
+            for c, v in enumerate(fields):
+                self.log.setItem(r, c, QTableWidgetItem(v))
+        except Exception:  # noqa: BLE001 - a row failure must not interrupt polling
+            if self.log.rowCount() > r:
+                self.log.removeRow(r)
+            self._missing_rows += 1
+            last = "controller message" if request == "-" else f"{request} ({result})"
+            self.log_warning.setText(
+                f"Log incomplete. Missing rows: {self._missing_rows}. Last missing: {last}.")
+            self.log_warning.show()
+            return
         self.log.scrollToBottom()
 
     def _update_hal(self, pins: tuple, *, stale=False, connected=True,
