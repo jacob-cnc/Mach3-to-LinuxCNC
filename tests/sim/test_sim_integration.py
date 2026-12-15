@@ -723,8 +723,9 @@ def test_29_hal_lint_is_clean_with_the_gui_attached(backend):
     sys.modules["hal_lint"] = hal_lint
     spec.loader.exec_module(hal_lint)
     backend.poll()
-    rep = hal_lint.lint(hal_lint.parse_signals(halcmd("-s", "show", "sig")),
-                        hal_lint.parse_pins(halcmd("-s", "show", "pin")))
+    from tests.sim_capture import capture_pair
+    signals, pins = capture_pair(halcmd, os.environ.get("MILL_SIM_HAL_CAPTURE", ""))
+    rep = hal_lint.lint(hal_lint.parse_signals(signals), hal_lint.parse_pins(pins))
     assert rep.errors == [], rep.text()
     assert rep.warnings == [], rep.text()
 
