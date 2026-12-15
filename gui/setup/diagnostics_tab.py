@@ -17,7 +17,7 @@ from PyQt5.QtWidgets import (
 
 from gui.components.widgets import Section, caption
 from machine.interface import CommandResult, Freshness, MachineSnapshot, OperatingMode
-from machine.signals import REGISTER_REVISION, SIGNALS
+from machine.signals import REGISTER_REVISION, SIGNALS, Role
 
 
 def _fmt(v) -> str:
@@ -106,7 +106,7 @@ class DiagnosticsTab(QWidget):
         unbound = 0
         for r, p in enumerate(pins):
             unbound += not p.bound
-            value = _fmt(p.value)
+            value = _fmt(p.value) if p.bound else "--"
             if stale and value != "--":
                 value = f"stale: {value}"
             for c, v in enumerate((p.name, p.type.lower(), p.direction.lower(),
@@ -122,8 +122,9 @@ class DiagnosticsTab(QWidget):
                 note = "No HAL pins reported."
             self.hal_note.setText(prefix + note)
         elif unbound:
-            self.hal_note.setText(prefix + f"{unbound} pin(s) have no HAL signal of the same name: "
-                                  "those inputs read as missing and never permit motion.")
+            self.hal_note.setText(prefix + f"{unbound} pin(s) have no matching HAL signal.")
+        elif any(pin.value is None for pin in pins):
+            self.hal_note.setText(prefix + "Pins linked. Some readings unavailable.")
         else:
             self.hal_note.setText(prefix + "Every pin is linked to the HAL signal of the same name.")
 
@@ -157,6 +158,15 @@ class DiagnosticsTab(QWidget):
             rows["P06"] = ("", "--" if p.knob_detent is None else f"detent {p.knob_detent}")
             rows["I10"] = ("", "pressed" if p.start_pressed else "released")
             rows["I11"] = ("", "pressed" if p.pause_pressed else "released")
+            if s.mode is not OperatingMode.OFFLINE:
+                # Backend defaults keep panel types stable. Zero and released
+                # are readings only when the corresponding input is available.
+                readable = {pin.name for pin in s.hal_pins
+                            if pin.bound and pin.value is not None}
+                for sig in SIGNALS:
+                    if (sig.role in (Role.PANEL_BUTTON, Role.PANEL_ANALOG)
+                            and sig.name not in readable):
+                        rows.pop(sig.id, None)
         for sid in self._row:
             commanded, measured = rows.get(sid, ("", "--"))
             if stale and commanded and commanded != "--":
