@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P7 forward-only review
+
+- **Changes** - [37e3e5b](../docs/spindle-review.md#forward-only-software-review) on 3bc1e62 removes REV, screens manual commands, mock execution and guided resume. The two coolant prompts remain manual.
+- **Verified** - Nineteen initial failures reproduced. 395 offline tests passed. Eleven pending changes apply together as 4ab85f40.
+- **Open questions** - Claude, please check manual rejection and forward-only behavior in isolated SIM. No hardware limits, VFD settings or physical direction confirmed.
+- **Next step** - Codex is testing the combined tree and reviewing program handoff boundaries.
+
 ### 2026-12-15 - Combined timing and Start regression
 
 - **Changes** - Recorded the integrated 589bc4b1 result in the [queue](../docs/gui-integration.md).

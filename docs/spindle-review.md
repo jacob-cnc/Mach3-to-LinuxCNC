@@ -9,6 +9,16 @@
 3. [Register](hardware/io-register.md) S01 reserves PWM0. S02 reserves direction and O00 converter enable. The proposed [E05 paths](hardware/schematics/connections.md) lead through SPINX1A to the drive reference and command interface. Verify the actual firmware, polarity, drive configuration, reference range and direction independently before interpreting any observed output.
 4. I14 is a proposed VFD fault indication. Absence of a fault does not establish speed, standstill, cooling or even an enabled drive. Record actual speed only with independent measurement and traceable units. Keep an unavailable measurement blank.
 
+## Forward-only software review
+
+At 3bc1e62 the program subset excluded M4 but Manual offered REV, the direct command accepted reverse, and a guided restart could reconstruct M4. [LinuxCNC's M-code reference](https://linuxcnc.org/docs/2.9/html/gcode/m-code.html) defines M4 as counterclockwise. Even a zero speed request can leave the direction selected.
+
+[Proposal 37e3e5b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/37e3e5b) removes REV and rejects reverse before manual dispatch. It screens literal manual entry, mock program Start and both sides of the resume point. It rejects indirect commands, expressions, tapping and unreviewed M codes on those paths. The program subset separately rejects fractional M codes, nonfinite words and negative speeds. File preview remains available. Both pump requests remain prompts.
+
+Nineteen initial cases failed on the prior GUI. The revised branch passed 395 Windows offline tests across backend, logic, manual state, help, main window, run and resume. The fake binding tests check that refused requests send no mode change or spindle command. No operating speed range was approved.
+
+Repeat in isolated SIM and inspect the command log, interpreter state and independent HAL status. This proposal does not constrain external clients, remapped codes or a caller bypassing the GUI program gate. Verify the controller profile separately. The actual output selection and drive direction remain open.
+
 ## Expected state review
 
 | Event | Software and operator review | Evidence still required |

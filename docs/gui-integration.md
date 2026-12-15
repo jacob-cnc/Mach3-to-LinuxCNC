@@ -11,8 +11,9 @@
 | Tool record preservation | 3f20921 |
 | Elapsed time and Start | ce89ea3 then aabd594 then dde53f0 |
 | HAL attachment | [75cf184](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/75cf184) |
+| Forward-only manual controls and resume | [37e3e5b](spindle-review.md#forward-only-software-review) |
 
-All ten changes combine as tree 9ecadbeaeb22b20e29fcd94ebdb6a6e14d933d81. The combined Windows trial passed 390 tests spanning backend, logic, disconnect messages, pin freshness, diagnostics, tools and offsets tabs and GUI counter recovery.
+The first ten changes combine as tree 9ecadbeaeb22b20e29fcd94ebdb6a6e14d933d81. The combined Windows trial passed 390 tests spanning backend, logic, disconnect messages, pin freshness, diagnostics, tools and offsets tabs and GUI counter recovery.
 
 ### HAL connection results
 
