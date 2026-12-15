@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-14 - Fixed panel and custom GUI commissioning
+
+- **Decisions** - Supersedes earlier AXIS fallback and pendant proposals. Use the spare 7I73 on the mill, custom GUI from commissioning onward, fixed XYZ MPGs and lathe-style Start/Pause. The software selects jog mode and the knob sets response. IN/MM changes display only.
+- **Reviewed** - Lathe HAL, LinuxCNC wheel semantics, Mesa panel modes and Probe Basic workflows. No physical allocations or probing routines are qualified.
+- **Next** - Mock up the [panel](../PROJECT_PLAN.md#fixed-operator-panel), verify Smart Serial capacity and reserve two measuring inputs. Commission manual cutting first unless probe hardware is ready. Defer added axis feedback until cutting performance is established.
+- **Proposed split** - Codex maintains plans, research, drawings and interface records. Claude Code leads implementation and automated tests. Agree on shared signal definitions before parallel changes.
+
 ### 2026-12-14 - Open-source CAM evaluation
 
 - **Scope** - Reuse existing programming software. Retain control-side G-code editing and require programming-side editing if separate.

@@ -2,7 +2,7 @@
 
 **Planning only · 14 December 2026 · Next action: capture the working machine and recovery evidence (P0).**
 
-The target is a repeatable three-axis mill using the purchased Mesa 7I95T and SPINX1A, with a familiar Industry CAM operator interface. Retain serviceable hardware wherever compatibility and safe operation can be demonstrated. First prove the machine with a stock display. Then qualify the custom display against that baseline.
+The target is a repeatable three-axis mill using the purchased Mesa 7I95T and SPINX1A, with a familiar Industry CAM operator interface. Retain serviceable hardware wherever compatibility and safe operation can be demonstrated. Commission through the custom GUI from the outset. Use the same interface in mock, LinuxCNC simulation and live modes. No stock GUI compatibility requirement.
 
 ## Evidence and decisions
 
@@ -41,12 +41,12 @@ Reference [Industry CAM Engine at ff97050](https://github.com/jacob-cnc/Industry
 | Donor pattern | Mill decision | Proof of fit |
 | --- | --- | --- |
 | industry-cam.ini, industry-cam.hal | industry-mill.ini and industry-mill.hal at configuration root. Preserve the numbered HAL sections, physical map header and separation of parameters from signal routing. | Trace each joint to a physical drive. Verify XYZ units, signs and travel independently. |
-| industry-cam-commissioning.ini | industry-mill-commissioning.ini uses AXIS and the same reviewed core HAL as production. The donor commissioning INI loads industry-cam.hal despite the separate commissioning HAL file. | Compare effective load lists and machine parameters. Keep one authoritative motion map. Document any test-only overlay. |
+| industry-cam-commissioning.ini | industry-mill-commissioning.ini uses the custom display and the same reviewed core HAL as production. The donor commissioning INI loads industry-cam.hal despite the separate commissioning HAL file. | Compare effective load lists and machine parameters. Keep one authoritative motion map. Document any test-only overlay. |
 | custom.hal, postgui.hal, tool.tbl | Keep custom.hal for reviewed accessories and tool.tbl for mill tools. Omit postgui.hal unless a tested loader needs it. It is inactive in the donor. | Prove startup order and pin ownership. Never depend on the GUI to establish a safe state. |
 | Lowercase hyphenated HAL nets | Preserve x-pos-cmd, x-pos-fb and x-enable patterns for x/y/z. Use descriptive spindle and coolant names, document units, source and consumers. Keep Python modules in snake_case. | One writer per signal. Distinguish step-generator position from measured travel and commanded RPM from measured speed. |
 | display_gui.sh, launch_gui.sh, gui/main_window.py | Keep the display launcher. Replace the donor smart launcher’s automatic mode selection with explicit live and offline choices. Reuse PyQt5, PyQtGraph, gui/colors.py, shared fields, dialogs, status bar and tab layout after dependency checks. | Resolve paths on the target PC. Confirm display scaling, keyboard focus, unit labels and visible LIVE/OFFLINE state. |
 | hal/interface.py, factory.py, live_backend.py, mock_backend.py under hal/ | Preserve HALBackend and polling boundary. Extend state and commands to XYZ. Require explicit simulation selection. A failed live connection must lock commands and report loss. | Run identical state tests on mocks and a LinuxCNC simulator. No silent live-to-mock fallback or replay after reconnect. |
-| gui/manual/, gui/commissioning/, Tools, Run, Edit, Help | Adapt DRO, offsets, tool length, preview, HAL monitor and plots. Start diagnostics read-only. Keep familiar navigation and error reporting. | Compare XYZ, work/machine coordinates, active tool and faults with AXIS. Check Y travel, Z clearance and G17 preview. |
+| gui/manual/, gui/commissioning/, Tools, Run, Edit, Help | Adapt DRO, offsets, tool length, preview, HAL monitor and plots. Start diagnostics read-only. Keep familiar navigation and error reporting. | Compare XYZ, work/machine coordinates, active tool and faults against independent LinuxCNC status and HAL observations. Check Y travel, Z clearance and G17 preview. |
 | Regression corpus, session notes and risk register | Retain repeatable fixtures, dated decisions and risk ownership. Use this repository's agent-sync notes for continuity. | Link each test result to the exact mill revision and operating mode. |
 
 **Rebuild for this machine.** Exclude 7I96S/7I85S pin names, lathe IP and paths, X/Z joint order, compound slide and MPG routing, vernier loops, encoder/PID gains, radius/diameter transforms, turning cycles and lathe tooling. Use existing open-source programming software. Building a conversational milling engine from scratch is out of scope. Reuse editor and rendering infrastructure only after removing turning assumptions.
@@ -58,7 +58,7 @@ Reference [Industry CAM Engine at ff97050](https://github.com/jacob-cnc/Industry
 | Workstream | Design | Build and prove | Release evidence |
 | --- | --- | --- | --- |
 | Machine and cabinet | P0–P1 inventory → P2 I/O budget → P3 drawing review | P5 point checks → P6 axes → P7 spindle and pumps | As-built drawings, terminal list and fault tests |
-| Software | P0 operator needs → P4 interfaces and simulation | P5–P7 AXIS baseline → P8 custom display | Versioned profiles, fixtures and comparison results |
+| Software | P0 operator needs → P4 interfaces and simulation | P5–P7 custom GUI commissioning → P8 full workflow qualification | Versioned profiles, fixtures and comparison results |
 | Production workflow | P0 reference job → P4 program and tool conventions | P8 operator walkthrough → P9 measured part and endurance run | P10 release, training and recovery record |
 
 **Parallel work.** During inventory, review existing code, prepare a mock operator workflow and draft drawing sheets with unresolved fields. Freeze the physical map only after P2–P3. Rejoin at P5 with the reviewed drawings, configuration revision and offline test report. A working simulator does not authorize motion.
@@ -104,6 +104,34 @@ These are research leads, without a ranking. Check maintenance, license, offline
 - **Program units.** Show active [G20/G21](https://linuxcnc.org/docs/stable/html/gcode/g-code.html) separately from display mode. Toggling the display must never issue a command, rewrite code or change interpreter state. Preserve literal MDI input. Convert GUI-generated moves to the interpreter's active units. Flag programs with ambiguous initial units before execution.
 - **Acceptance fixture.** Compare G20 and G21 jobs in both display modes. A 1.000 in move and a 25.400 mm move must have identical physical endpoints. A 10 in/min linear feed must display as 254 mm/min. Verify repeated toggles, negative offsets, tool persistence, mixed-unit blocks, restart defaults and zero extra motion commands.
 
+### Fixed operator panel
+
+Use the spare [Mesa 7I73](https://www.mesanet.com/pdf/parallel/7i73man.pdf) on the mill. Leave the production lathe unchanged. Build a wired panel within easy reach of the work area. No wireless pendant. Mock up the wheel spacing, hand clearance, button reach and sightline to the tool before cutting the faceplate.
+
+| Control | Required behavior |
+| --- | --- |
+| Green Cycle Start | Follow the [lathe behavior](https://github.com/jacob-cnc/Industry-CAM-Engine/blob/ff97050f57cd532e6461fd790b5679ba55b200d2/industry-cam.hal#L254-L288). A fresh press while idle requests a GUI-validated start from line one. Resume an eligible pause or advance one block in single-block mode. Ignore while running, faulted or awaiting an unmet prerequisite. |
+| Red Cycle Pause | HAL feed hold independent of GUI polling. No toggle to resume. Separate from abort and independent E-stop. Document spindle behavior during hold. |
+| Three MPGs | Permanent X, Y and Z assignments, one wheel per axis. Verify direction and counts per physical detent. Permit jogging only in eligible manual states. |
+| Incremental / Velocity | One visible software selector for all wheels. The same physical detented knob stays active in both modes. No confirmation dialogs for knob or display changes. |
+| Overrides | Prototype absolute feed and spindle knobs with tactile 100% detents and a stepped rapid selector. Show actual applied values. Decide ranges, filtering and limits after ergonomic and spindle tests. |
+
+**Jog behavior.** In Incremental mode the knob selects physical travel per detent. In [LinuxCNC velocity mode](https://linuxcnc.org/docs/stable/html/man/man9/motion.9.html) it sets wheel sensitivity. Turning faster requests faster travel within axis limits. When the wheel stops, the axis decelerates without finishing unused counts. This is not a constant-speed command. Use the same physical knob position when changing modes. Specify the response at each detent before live testing.
+
+**Units change labels only.** For example, 0.001 in per detent displays as 0.0254 mm per detent. Never substitute a rounded metric increment. Keep the physical scale, mode, count history and speed response unchanged through IN/MM toggles. Apply mode changes at rest without a prompt. Indicate a pending change while moving. Prevent count replay or a jump after a mode change, panel reconnect or jog re-enable.
+
+### Probing and tool height
+
+Provision both devices in the initial cabinet design. Installation is optional for first cuts. Target the first upgrade window after successful manual cuts, or qualify earlier if hardware is available. Manual work and tool offsets must remain usable with either device absent.
+
+Use [Probe Basic's workflow guide](https://github.com/kcjengr/probe_basic/blob/8fc1c41a224697a473fbd8df7bc63766e8e6e03f/docs_src/source/probing.rst) and [mill subroutines](https://github.com/kcjengr/probe_basic/tree/8fc1c41a224697a473fbd8df7bc63766e8e6e03f/configs/machine_setup_files/subroutines) as references. Evaluate the calibration, edge, corner, round-feature and tool_touch_off routines individually. Check GPLv3 obligations, parameter dependencies, coordinate assumptions and unit conversions before adapting code. Keep the custom GUI.
+
+- [ ] **PR1** Reserve distinct input channels, connectors, cable routing and diagnostic indicators. Define which device can drive motion.probe-input during each cycle. Reject ambiguous, unexpected or already-active signals.
+- [ ] **PR2** Workpiece probe — calibrate effective tip size and length against known references. Start with single-edge and Z surface measurements, then corners and bore/boss centers. Show measured coordinates separately from the proposed work offset.
+- [ ] **PR3** Tool height setter — choose fixed or removable mounting, verify travel clearance and establish a reference height. Measure tool length relative to that datum. Verify tool identity, compensation and persistence without overwriting work zero.
+- [ ] **PR4** Simulate pre-trigger, missed contact, failure to release, abort and wrong-device cases. Require bounded travel, verified clearance, stopped spindle and no offset write on failure. Test inch and metric display parity.
+- [ ] **PR5** Prove each device independently on a known artifact. Record repeated results against agreed tolerances and recheck the work datum after changing tools. Keep unqualified functions unavailable.
+
 ### Mesa allocation worksheet
 
 **Planning reservations only.** The audit's candidate image is the starting point. Actual connector pins, polarity and available functions require the matching firmware report and board review. Do not derive wiring from resource numbers.
@@ -116,7 +144,11 @@ These are research leads, without a ranking. Check maintenance, license, offline
 | Home and travel limits | Budget separate inputs per physical contact before considering sharing | Trace both ends of each axis and identify shared homes, contact type and input commons. |
 | Stop, fault and readiness | Reserve monitored inputs for the independent stop circuit, drive/VFD faults and cooling status where available | Identify actual contacts and missing sensors. Record what software can observe separately from what independently removes a hazard. |
 | Auxiliary controls | Budget drive enables, spindle cooling and cutting coolant separately | Confirm load interfaces, sequencing, manual overrides and available output count before assigning optional functions. |
-| Future functions | Track probe, tool setter, pendant, encoder and rotary-axis needs | Show remaining compatible resources by type after mandatory allocations. Reserve cabinet space and supply capacity too. |
+| Fixed panel | Reserve one compatible Smart Serial channel for the 7I73, three MPG channels and knob inputs. Prefer two isolated 7I95T inputs for Start and Pause. | Verify firmware support, cable power budget, mode, encoder levels, count rate and simultaneous analog availability. Verify panel loss cannot generate motion. |
+| Probe and setter | Two separate field input reservations | Confirm voltage, polarity, shielding and fault detection for each selected device. |
+| Future functions | Reserve future axis feedback and rotary-axis capacity | Show remaining compatible resources by type after mandatory allocations. Reserve cabinet space and supply capacity too. |
+
+**Feedback staging.** Start on existing step/direction drives without added axis feedback. Establish a cutting baseline before encoder work. Provision up to three motor and three linear feedback channels on the 7I95T. Using all six leaves no onboard encoder for a spindle. Review that tradeoff before adding hardware. Observe feedback first, then evaluate single or dual loops against measured errors.
 
 The pin register should contain one row per signal with **function ID, device terminal, cable/core, cabinet terminal, Mesa connector/pin, firmware function, electrical domain, direction, active state, safe state, HAL net, test ID and verification status**. Record unavailable signals explicitly. Reconcile reserved, assigned and spare counts for every resource class.
 
@@ -134,7 +166,7 @@ Maintain separate as-found, proposed and verified as-built revisions. Each sheet
 | E03 | Independent emergency stop, inhibit, reset, feedback, Z restraint and fault response | Each hazardous state has a defined response and test. |
 | E04 | 7I95T, Ethernet, axis drives, motor connectors, shields and enable circuits | Each axis matches the pin register and drive record. |
 | E05 | SPINX1A, VFD, spindle, speed reference, run contacts and cooling permissives | Analog reference, logic and power circuits remain distinguishable. |
-| E06 | Home/limit contacts, operator panel, pumps, probe provisions and field connectors | Field devices can be traced from both ends. |
+| E06 | Home/limit contacts, operator panel, pumps, fixed 7I73 panel, probe and setter connectors and spare cable routes | Field devices can be traced from both ends. |
 | E07 | Terminal strips, cable schedule, connector views, bill of materials and spares | Each conductor and purchased item is accounted for. |
 
 ## Execution rules
@@ -200,6 +232,7 @@ Each phase depends on the previous accepted phase unless listed otherwise. Offli
 - [ ] **P4.5** Define automated checks for duplicate pins, missing signals, conflicting profiles, stale data and GUI attempts to command an unavailable machine.
 - [ ] **P4.6** Compare at least three open-source options using the same pocket, drilled pattern and contour. Record limitations, editor support and sample output. Recommend standalone or integrated programming in a decision record.
 - [ ] **P4.7** Define the accepted LinuxCNC program subset and file handoff. Test G20/G21, arcs, tool changes, origin, clearance and unsupported commands in simulation.
+- [ ] **P4.8** Deliver the minimum commissioning GUI before P5 with connection state, fault and I/O diagnostics, mode, DRO, jog controls and command lockouts. Keep HAL inspection available independently. Exercise panel events in simulation.
 
 - [ ] Define XYZ joint order, units, homing order, limits, tool changes, offsets, supported G-code and start/reset states. Calculate pulses per inch from motor steps per revolution × microsteps × motor revolutions per screw revolution ÷ screw lead in inches. Convert metric leads to inches once. Compare required pulse rate at maximum feed with driver and board limits.
 - [ ] Test startup, shutdown, invalid inputs, homing transitions, feed hold, abort, stale data and restart in simulation. Use simple line, XY arc, multi-depth pocket and tool-length fixtures with known extents.
@@ -212,21 +245,23 @@ Each phase depends on the previous accepted phase unless listed otherwise. Offli
 - [ ] **P5.1** Stage cabinet work by circuit group. Record deviations on drawings and label both ends before retiring old connections.
 - [ ] **P5.2** Reconcile every physical point against the register, LinuxCNC diagnostics and expected state. Record discrepancies by signal ID.
 - [ ] **P5.3** Close drawing corrections and obtain a separate release for first motion.
+- [ ] **P5.4** With motion inhibited, verify button edges, wheel assignment, knob scaling, loss of panel communications and recovery. Held buttons must not restart a job.
 
 - [ ] Preserve rollback labels. Have qualified personnel verify wiring, grounding, supplies and isolation before controlled testing. Keep axis and spindle energy inhibited during logic checks.
 - [ ] Exercise each input and observe each output with safe test loads. Check independent inhibit, E-stop, reset, boot, communication loss, stuck inputs and return of power against the fault matrix.
 - [ ] **Accept** when actual polarities match the map, every fault reaches its specified state and restoration cannot cause automatic restart. Stop for unexplained or intermittent transitions.
 
-### P6 Qualify motion, homing and limits in AXIS
+### P6 Qualify motion, homing and limits with the custom GUI
 
 **Requires** P5. **Deliverable** signed per-axis calibration and travel records.
 
 - [ ] **P6.1** Create an axis sheet for X, Y and Z covering physical direction, joint number, scale, maximum feed and measured usable stroke.
 - [ ] **P6.2** Verify machine coordinates, work offsets and jog increments in each display mode. Record clearance for tools and fixtures.
 - [ ] **P6.3** Qualify coordinated XY and XYZ moves in free space after individual axes pass. Compare endpoints and following errors.
+- [ ] **P6.4** Verify all three wheels in both modes at each knob position. Switch IN/MM mid-jog in simulation and confirm identical motion traces. Check stop response and no deferred movement before live acceptance.
 
 - [ ] Establish clearance and Z restraint needs before enabling motion. With the spindle inhibited, qualify one axis at a time at reduced speed. Verify direction, commanded versus indicated displacement and stopping margin.
-- [ ] Confirm physical switch behavior before automatic homing. Establish safe homing order, pull-off and soft limits within measured travel. Test probe polarity and repeatability if fitted.
+- [ ] Confirm physical switch behavior before automatic homing. Establish safe homing order, pull-off and soft limits within measured travel. If either measuring device is fitted, complete its separate qualification before use.
 - [ ] **Accept** when each axis passes the agreed error budget over short and long moves in both directions, repeated homes meet the recorded tolerance and limit tests stop before mechanical interference. Record conservative speed and acceleration limits.
 
 ### P7 Qualify the spindle and auxiliaries
@@ -235,26 +270,27 @@ Each phase depends on the previous accepted phase unless listed otherwise. Offli
 
 - [ ] **P7.1** Document the command chain from requested RPM through PWM and analog reference to actual spindle response. Record whether speed is measured or inferred.
 - [ ] **P7.2** Create a state table for spindle start, stop, program pause, cooling loss, VFD trip and restart. Confirm tool coolant remains a separate function.
-- [ ] **P7.3** Verify the complete spindle and coolant sequence in AXIS before enabling equivalent custom controls.
+- [ ] **P7.3** Verify the complete spindle and coolant sequence through the custom controls against HAL status and observed machine response.
 
 - [ ] Confirm VFD command source, allowed range, direction policy and cooling requirements. Verify SPINX1A scaling and disabled output independently before permitting rotation. Keep reverse unavailable unless explicitly approved.
 - [ ] Distinguish spindle cooling from cutting coolant. Verify circulation, loss-of-flow response and VFD faults. Compare commanded speed to independent tachometer readings at approved low, middle and high points.
 - [ ] **Accept** when speed error and stop time meet predetermined limits, faults inhibit restart and VFD operation causes no false inputs, lost motion or Ethernet faults. Do not present a speed command as measured feedback.
 
-### P8 Qualify the Industry Mill GUI
+### P8 Qualify the complete operator workflow
 
-**Requires** P4 for offline work and P7 for live comparison. **Deliverable** reviewed reuse manifest, operator display and AXIS fallback procedure.
+**Requires** P4 for offline work and P7 for full workflow tests. **Deliverable** reviewed reuse manifest, operator workflow report and independent diagnostic procedure.
 
 - [ ] **P8.1** Review existing Manual tab behavior and reusable tests. Specify enabled controls for offline, unhomed, ready, running, paused and faulted states.
 - [ ] **P8.2** Build the operator sequence around homing, work origin, tool table, length compensation, manual tool changes and safe cancellation.
 - [ ] **P8.3** Qualify file loading, modal state, coordinate overlays, preview extents, current line, overrides and program completion.
-- [ ] **P8.4** Run the same inch and metric fixture through both displays. Check that toggles preserve offsets, jog intent and machine state.
+- [ ] **P8.4** Run the same inch and metric fixture in both display units through simulation and live operation. Check that toggles preserve offsets, jog intent and machine state.
 - [ ] **P8.5** Validate persistent settings, readable fault messages, event logs and recovery after display failure.
 - [ ] **P8.6** Demonstrate editing in the control GUI and, if separate, in the programming environment. Verify explicit reload, changed-file warnings and protection of the active job.
+- [ ] **P8.7** Test idle start, pause, resume, single block, fault, stale GUI and reconnect against the lathe behavior table. Verify manual setup with both probing devices absent.
 
-- [ ] Port the shell and backend contract first, then read-only status, diagnostics and preview. Add operator commands individually after interlock tests. Choose the physical jog controls before enabling manual movement.
-- [ ] Exercise mock, simulator and live modes separately. Test focus loss, stale status, disconnect, duplicate input, unit switching, tool offsets, pause/resume and abort. Compare the same fixture in AXIS and the custom display.
-- [ ] **Accept** when both displays agree on coordinates, tools and execution results, offline mode cannot command hardware, failed live sessions remain visibly unavailable, and the fallback launches without changing calibration.
+- [ ] Port the shell and backend contract first, then read-only status, diagnostics and preview. Add operator commands individually after interlock tests. Verify the fixed panel before enabling manual movement.
+- [ ] Exercise mock, simulator and live modes separately. Test focus loss, stale status, disconnect, duplicate input, unit switching, tool offsets, pause/resume and abort. Compare GUI state with LinuxCNC status and measured results.
+- [ ] **Accept** when the GUI agrees with independent checks of coordinates, tools and execution results, offline mode cannot command hardware, failed live sessions remain visibly unavailable, and restart requires deliberate re-enabling without changing calibration.
 
 ### P9 Demonstrate precision and reliability
 
@@ -292,6 +328,6 @@ Each phase depends on the previous accepted phase unless listed otherwise. Offli
 | P3 | Which stop behavior, cooling supervision and restart conditions are required? | Owner and electrical reviewer sign the fault matrix. |
 | P4 | Can the GUI modules be redistributed, and which Python/Qt versions work on the target? | Maintainer records provenance and an offline compatibility test. |
 | P4 | Which existing CAM workflow meets the [programming and editor requirements](#programming-and-g-code-editing)? | Owner reviews the comparison before adoption. |
-| P8 | Which pendant, jog controls, tool-change workflow and display resolution will be used? | Operator approves a mock workflow before live commands. |
+| P8 | Which knob detents, tool-change workflow and display resolution pass the panel mockup? | Operator approves a mock workflow before live commands. |
 
-**Expansion after release.** Track remaining step generators, encoder channels, field I/O, connector conflicts, supply headroom and enclosure space. Consider a rotary axis, MPG, tool setter, or spindle feedback separately. Each addition needs a resource review, defined fault behavior and regression tests before activation.
+**Expansion after release.** Track remaining step generators, encoder channels, field I/O, connector conflicts, supply headroom and enclosure space. Consider rotary and spindle feedback separately from the early probe upgrades. Each addition needs a resource review, defined fault behavior and regression tests before activation.

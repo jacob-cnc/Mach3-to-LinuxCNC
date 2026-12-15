@@ -20,7 +20,7 @@ Start with the [project plan](PROJECT_PLAN.md). It covers recovery, hardware qua
 
 The [integration roadmap](PROJECT_PLAN.md#integration-roadmap) connects the [codebase](PROJECT_PLAN.md#codebase-architecture), [Mesa allocations](PROJECT_PLAN.md#mesa-allocation-worksheet) and [cabinet drawings](PROJECT_PLAN.md#control-cabinet-drawing-set). The [unit policy](PROJECT_PLAN.md#inch-and-metric-behavior) uses inches internally and starts the GUI in inches, with metric display and entry available.
 
-The [Industry CAM reuse contract](PROJECT_PLAN.md#industry-cam-reuse-contract) proposes a familiar PyQt5 interface and file naming scheme. The mill will have its own XYZ motion map. AXIS is the proposed commissioning display and fallback.
+The [Industry CAM reuse contract](PROJECT_PLAN.md#industry-cam-reuse-contract) proposes a familiar PyQt5 interface and file naming scheme. The mill will have its own XYZ motion map. Use the custom GUI for simulation, commissioning and production. The [fixed 7I73 panel](PROJECT_PLAN.md#fixed-operator-panel) has dedicated XYZ handwheels, cycle buttons and override controls. Changing display units preserves physical jog scale. Reserve [workpiece probe and tool setter](PROJECT_PLAN.md#probing-and-tool-height) connections now for optional early installation.
 
 [Programming software selection](PROJECT_PLAN.md#programming-and-g-code-editing) remains open. Evaluate existing open-source CAM tools. Keep G-code editing in the control GUI and require it in any separate programming environment.
 
