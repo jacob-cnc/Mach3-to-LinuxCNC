@@ -1231,12 +1231,14 @@ def test_37_setter_calibration_with_the_reference_tool_is_a_proposal(sim, backen
     r = backend.probe_cycle(SETTER_CAL, ProbeSettings())
     assert r.status is CommandStatus.REJECTED and "T98" in r.reason
     _change_to(backend, 98)
-    mdi_wait(backend, "G53 G0 Z-0.5")
-    # Wait for the position, not just rest: at_rest can read true before the
-    # rapid starts, and arming the setter mid-rapid trips it (seen once under load).
+    mdi_wait(backend, "G53 G0 Z-0.3")
+    # Start above the trip height armed below. Parked under it, the setter
+    # was already made, and the cycle's probe select could switch it onto the
+    # probe input while the first retract was moving ("Probe tripped during
+    # non-probe move", intermittent). Wait for the position, not just rest.
     s = poll_for(backend, 10, lambda s: s.at_rest
-                 and abs(s.axes[2].machine_in + 0.5) < 1e-6)
-    assert s.axes[2].machine_in == pytest.approx(-0.5, abs=1e-6)
+                 and abs(s.axes[2].machine_in + 0.3) < 1e-6)
+    assert s.axes[2].machine_in == pytest.approx(-0.3, abs=1e-6)
     before = backend.poll()
     with open(sim.parent / "tool.tbl") as f:
         table_before = f.read()
@@ -1683,3 +1685,22 @@ def test_44_limit_switch_stops_unhomed_motion(backend):
     s = poll_for(backend, HOME_WAIT_S, lambda s: s.all_homed and s.at_rest)
     assert s.all_homed and gets("sim-limit-x") == "FALSE"
     assert s.axes[0].machine_in == pytest.approx(0.0, abs=1e-6)
+
+
+def test_45_interpreter_check_leaves_the_controller_tool_data_alone(sim, backend):
+    """Standalone rs274 is a creator of LinuxCNC's shared tool data file
+    ($HOME/.tool.mmap): it truncates it on start and unlinks it on exit.
+    With the controller's HOME that killed milltask (SIGBUS) and every later
+    command timed out. The check must run with a private HOME."""
+    from machine.linuxcnc_files import read_ini
+    from machine.program_check import check_program
+    shared = Path(os.environ["HOME"]) / ".tool.mmap"
+    before = shared.stat()
+    for _ in range(3):
+        r = check_program("G20\nG0 X1 Y1\nM2\n", read_ini(str(sim)))
+        assert r.ok, r.summary()
+    after = shared.stat()
+    assert (after.st_ino, after.st_size) == (before.st_ino, before.st_size)
+    ensure_on_and_homed(backend)
+    ok(backend.mdi("G4 P0.1"))
+    assert poll_for(backend, 5, lambda s: s.at_rest).tools is not None

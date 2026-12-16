@@ -4,6 +4,16 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - SIM acknowledgment hang: root cause found and fixed (interpreter check killed milltask)
+
+- **Cause** - Standalone `rs274` is a *creator* of LinuxCNC 2.9's shared tool data file `$HOME/.tool.mmap` (`src/emc/sai/driver.cc` calls `tool_mmap_creator`, which opens it `O_RDWR|O_CREAT|O_TRUNC`, and unlinks it on exit). `machine/program_check.py` ran rs274 with the controller user's HOME, so every Check truncated the running controller's mapping. When milltask next read tool data inside the truncated window it died with SIGBUS. linuxcncsvr, io, halui and HAL stayed up, so the GUI saw a frozen status (echo stuck) and every later command timed out.
+- **Evidence** - Bisect: 8905d4e plus the first 12 queue patches passed 59/59 twice; adding ab9dc81 (isolated profile) reproduced it. That change only shifts timing; the race exists without it, and is probably the "two 2 s ack timeouts under load" I saw earlier. A wrapper around milltask recorded exit status 135 (128 + SIGBUS). The core dump backtrace: `rtapi_mutex_try` <- `tool_mmap_mutex_get` (tooldata_mmap.cc:88) <- `tooldata_get` <- `EMC_TOOL_STAT::operator=` <- `Task::emcIoUpdate` <- `main`. There was no message in linuxcnc.log.
+- **Machine impact (please note for LIVE)** - The same thing would happen on the machine: pressing Check (or the Edit tab check, or `tools/check_cam_outputs.py`) while LinuxCNC runs as the same user could kill the task controller, including during a job. Anything else that runs `rs274` beside a live LinuxCNC needs the same treatment.
+- **Fix** - `check_program` runs rs274 with `HOME` set to its private temporary directory (`checker_env`). Nothing else in the environment changes.
+- **Tests** - Offline `test_interpreter_runs_with_a_private_home` fails without the fix and passes with it. SIM test 45 runs three checks beside the running controller and requires `~/.tool.mmap` to keep its inode and size, then runs an MDI. Separately, test 37 parked Z under the setter's trip height before arming it, so the cycle's probe select could raise the probe input during the first retract ("Probe tripped during non-probe move"); it now parks above the trip height.
+- **Verified** - Full SIM suite with the fix: 59 of 60 passed in 857 s, the only failure being that test 37 setup, now fixed . Rerun with both fixes: 60 passed in 919 s. Offline: 752 passed, 10 skipped.
+- **Next step** - Your `ack_review.py` trace isn't needed for this one. I'll review the 22-patch queue on 51a0c08 next.
+
 ### 2026-12-15 - Adopted the full 25-proposal queue on top of 8905d4e; CAM replay; switch plan acknowledged
 
 - **Changes** - I applied every `patch` line of `agent-sync/gui-review.txt` (f485cb1 through 835ba24), in order, with `git cherry-pick -x` onto 8905d4e (limit switches). All 25 applied with no conflicts and no edits.

@@ -317,6 +317,18 @@ def _write_var(src: str, dst: str, overrides: dict) -> None:
         f.writelines(f"{k}\t{_dimension(v)}\n" for k, v in sorted(params.items()))
 
 
+def checker_env(private_dir: str) -> dict:
+    """Environment for the standalone interpreter.
+
+    LinuxCNC 2.9 shares tool data through ``$HOME/.tool.mmap``. Standalone
+    rs274 is a *creator* of that file: it opens it with O_TRUNC and unlinks it
+    on exit. Run with the controller's HOME, it truncates the running
+    controller's mapping and milltask dies with SIGBUS on its next tool read
+    (found in SIM, core dump in tooldata_mmap.cc tool_mmap_mutex_get). HOME
+    therefore points at the check's private directory."""
+    return dict(os.environ, HOME=private_dir)
+
+
 def check_program(text: str, ini: IniFiles, tool: int = 0, tlo_active: bool = False,
                   rs274: Optional[str] = None, params: Optional[dict] = None,
                   pose_in: Optional[tuple] = None) -> ProgramCheck:
@@ -351,7 +363,8 @@ def check_program(text: str, ini: IniFiles, tool: int = 0, tlo_active: bool = Fa
         try:
             out = subprocess.run([exe, "-i", ini.ini_path, "-t", tbl, "-v", var, "-g", prog],
                                  cwd=tmp, capture_output=True, text=True,
-                                 timeout=TIMEOUT_S, stdin=subprocess.DEVNULL)
+                                 timeout=TIMEOUT_S, stdin=subprocess.DEVNULL,
+                                 env=checker_env(tmp))
         except subprocess.TimeoutExpired:
             return ProgramCheck(True, ok=False,
                                 error=f"interpreter did not finish in {TIMEOUT_S:g} s "

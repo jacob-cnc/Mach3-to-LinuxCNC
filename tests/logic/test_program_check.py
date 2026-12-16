@@ -1,5 +1,6 @@
 """Interpreter check: canonical-output parsing (format captured from rs274 2.9.6)."""
 
+import os
 import pytest
 
 from machine.linuxcnc_files import IniFiles
@@ -135,3 +136,25 @@ def test_live_params_patch_the_active_system_and_g92():
     assert (p[5211], p[5212], p[5213], p[5210]) == (0.0, 0.0, 0.5, 1.0)
     assert 5221 not in p                                          # G54 left to the file
     assert live_params(None) == {}
+
+
+def test_interpreter_runs_with_a_private_home(monkeypatch, tmp_path):
+    """Standalone rs274 truncates and unlinks $HOME/.tool.mmap. Sharing the
+    controller's HOME crashed milltask with SIGBUS in SIM, so every check
+    runs with HOME set to its own temporary directory."""
+    import subprocess
+    seen = {}
+
+    def fake_run(args, **kw):
+        seen.update(kw)
+        seen["tbl_dir"] = os.path.dirname(args[args.index("-t") + 1])
+        return subprocess.CompletedProcess(args, 0, stdout="", stderr="")
+
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setattr("machine.program_check.subprocess.run", fake_run)
+    check_program("G20\nM2\n", IniFiles(ini_path="/x.ini", linear_units="inch"),
+                  rs274="/bin/rs274")
+    home = seen["env"]["HOME"]
+    assert home != str(tmp_path)
+    assert home == seen["cwd"] == seen["tbl_dir"]
+    assert seen["env"]["PATH"] == os.environ["PATH"]
