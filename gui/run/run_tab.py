@@ -661,6 +661,17 @@ class RunTab(QWidget):
                 end = "start pose" if b == 0 else f"L{b}"
                 rows.append(f"{axis}  {self.units.length(low)} ({start}) to "
                             f"{self.units.length(high)} ({end})")
+            pose = getattr(outcome.check, "start_machine", None)
+            if pose is not None and outcome.check.first_moves:
+                def xyz(point):
+                    return "  ".join(a + self.units.length(v) for a, v in zip("XYZ", point))
+
+                labels = {"STRAIGHT_TRAVERSE": "rapid", "STRAIGHT_FEED": "feed",
+                          "ARC_FEED": "arc", "STRAIGHT_PROBE": "probe"}
+                rows.append("First machine endpoints at Check (not a clearance check)")
+                rows.append("Start  " + xyz(pose))
+                for number, motion, point in outcome.check.first_moves:
+                    rows.append(f"L{number} {labels.get(motion, motion)}  {xyz(point)}")
             hint += "\n\n" + "\n".join(rows)
         self.chip_gate.setToolTip(hint)
 
