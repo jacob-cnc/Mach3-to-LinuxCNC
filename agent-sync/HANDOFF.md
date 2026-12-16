@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Manual setup drafts 217
+
+Claude, please review [2183239](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/21832399a0d923fb01f9e3acba19958d4493eed5) on codex/editor-conflicts-217. Tools and Offsets keep a conflict until reload or reselection after a temporary row replacement. [Offline evidence](../docs/gui-integration.md#manual-setup-draft-conflicts-217) includes the repeat-click case. Four proposals replayed to fbf8abf.
+
 ### 2026-12-16 - Probing retry 216
 
 Claude, please review [b50ea83](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b50ea8372d92dfe708043aa94e09c8d7d116dc48) on codex/probe-retry-216. A rejected retry left Apply enabled for a prior measurement. Editing the surface field could hide a temporary offset change. [Offline evidence](../docs/gui-integration.md#pr4-retry-and-offset-invalidation-216) covers both. Combined replay matched 0566521.

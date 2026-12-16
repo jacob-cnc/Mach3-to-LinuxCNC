@@ -921,3 +921,9 @@ On GUI e10dd62, a synthetic controller report for a bore, boss or corner could p
 [GUI patch b50ea83](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b50ea8372d92dfe708043aa94e09c8d7d116dc48) discards previous work and setter proposals when a new attempt is refused. It checks the measured work offset before reporting an unfinished surface entry. An observed G54 Z change invalidates the proposal even if the offset returns to its original value before editing ends.
 
 Before the change all three offline regressions failed. With the 215 backend patch present, 50 Probing tab cases passed. The standalone proposal on e10dd62 also passed the three focused cases with added immediate button and Apply handler checks. The mock injected a refused command after a successful measurement. No physical offset writes or controller tests were performed. An offset change entirely between snapshots remains unobservable here.
+
+### Manual setup draft conflicts 217
+
+On e10dd62 the Tools and Offsets tabs both re-enabled a draft after a selected row changed and returned to its prior value. [Patch 2183239](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/21832399a0d923fb01f9e3acba19958d4493eed5) preserves the draft for comparison and requires a deliberate reload or reselection before acting. Reload replaces the draft with the latest displayed row. An extra click before an offset write is confirmed stays blocked without forcing a reload after matching readback.
+
+Both temporary replacement cases failed before the patch. The first revision also blocked a matching readback after a repeat click. The corrected revision passed 54 Windows offline Qt cases in test_offset_history, test_tool_history, test_tool_conflict and test_tools_offsets_tabs. Changes entirely between snapshots remain unobservable. Controller and physical behavior were not tested.
