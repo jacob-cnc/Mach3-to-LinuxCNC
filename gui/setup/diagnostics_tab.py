@@ -21,7 +21,7 @@ from PyQt5.QtWidgets import (
 )
 
 from gui.components.widgets import Section, caption
-from machine.interface import CommandResult, Freshness, MachineSnapshot, OperatingMode
+from machine.interface import CommandResult, Freshness, MachineSnapshot, OperatingMode, PowerState
 from machine.signals import REGISTER_REVISION, SIGNALS, Role
 
 
@@ -102,6 +102,14 @@ class DiagnosticsTab(QWidget):
         self.scale_note.setWordWrap(True)
         self.scale_note.hide()
         hal.body.addWidget(self.scale_note)
+        self.capture = QPushButton("Record F09 start")
+        self.capture.hide()
+        self.capture.setEnabled(False)
+        self.capture.clicked.connect(self._request_capture)
+        self._endpoint = None
+        self._capture_pending = False
+        self._previous_sample = None
+        hal.body.addWidget(self.capture)
         hal.body.addWidget(self.hal)
         self.hal_note = caption("No HAL in offline mode: the mock has no pins.")
         self.hal_note.setWordWrap(True)
@@ -110,6 +118,38 @@ class DiagnosticsTab(QWidget):
         col = QWidget()
         col.setLayout(right)
         root.addWidget(col, 2)
+
+    def _request_capture(self):
+        self._capture_pending = True
+        self.capture.setEnabled(False)
+
+    def _sample_scales(self, s):
+        # Consume the next poll only. Never poll HAL from a button handler.
+        live = s.mode is OperatingMode.LIVE
+        self.capture.setVisible(live)
+        pending, self._capture_pending = self._capture_pending, False
+        previous = self._previous_sample
+        self._previous_sample = (s.sequence, s.timestamp)
+        pins = {p.name: p.value for p in s.hal_pins if p.bound}
+        counts = [pins.get(axis + "-scale-counts") for axis in "xyz"]
+        valid = (live and s.connected and s.freshness is Freshness.FRESH
+                 and s.power in (PowerState.OFF, PowerState.ESTOP)
+                 and pins.get("mesa-link-trip") == 0
+                 and all(type(c) is int and -(2**31) <= c < 2**31 for c in counts))
+        if pending or self._endpoint is not None:
+            if (not valid or previous is None or s.sequence != previous[0] + 1
+                    or not 0 <= s.timestamp - previous[1] <= 0.5 or (pending and not s.at_rest)):
+                self._endpoint = None
+                self._log_row("-", "F09", "discarded", "Interrupted interval or invalid endpoint")
+            elif pending:
+                sample = [s.sequence, *counts]
+                if self._endpoint is None:
+                    self._endpoint = sample
+                else:
+                    self._log_row("-", "F09", "interval", json.dumps([self._endpoint, sample]))
+                    self._endpoint = None
+        self.capture.setText("Record F09 end" if self._endpoint else "Record F09 start")
+        self.capture.setEnabled(valid and s.at_rest)
 
     def _save_log(self) -> None:
         """Export display history only. No poll or controller request."""
@@ -224,6 +264,7 @@ class DiagnosticsTab(QWidget):
         readings stay visible but each is labelled stale.
         """
         self._log_mode = s.mode.value
+        self._sample_scales(s)
         have_data = s.connected and s.freshness is not Freshness.MISSING
         stale = have_data and s.freshness is Freshness.STALE
         self._update_hal(s.hal_pins if have_data else (), stale=stale,
