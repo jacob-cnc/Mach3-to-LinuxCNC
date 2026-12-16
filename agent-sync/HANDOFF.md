@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - S01 and S02 spindle requests
+
+- **Changes** - [Proposal 67](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/625abcde828403f2e44f4cf559c5450f5b38ab5f) follows 66. Read-only speed and direction requests alongside O00. No reverse authorization or new output.
+- **Verified** - 19 offline diagnostics and connection tests passed. Sixteen proposals replayed to 66c597b.
+- **Open questions** - No hardware measurements. Confirm direction policy and E05B paths separately.
+- **Next step** - Review request and enable indications in the driver-free candidate.
+
 ### 2026-12-15 - O00 commanded state
 
 - **Changes** - [Proposal 66](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/74e3066beed37725c80501d0512f3eecd1516a80) follows 65. Read-only O00 distinguishes an inhibited request from the gated command. Rotation remains unmeasured.

@@ -8,6 +8,16 @@
 
 ## Command versus evidence
 
+The LIVE review draft through proposal 67 separates three software observations. All three measured columns remain unknown. A Mesa trip or missing trip status suppresses these readings.
+
+| Row | Read-only source | Interpretation |
+| --- | --- | --- |
+| S01 | `spindle-speed` | Absolute RPM demand at the PWM input. A value can exist while enable is inhibited. |
+| S02 | `spindle-forward` and `spindle-reverse` | Requested direction only. Both high reports conflicting requests. Neither establishes the electrical DIR state. |
+| O00 | `spindle-run-enable` and `spindle-on` | Gated command. A request with the gate low displays “off (inhibited)”. |
+
+For example, a REV request and inhibited O00 can coexist. E05A proposes a DIR conductor to the converter. E05B leaves R03 and R04 unconnected and the proposed R02 run contact on hold. Actual rotation, standstill and cooling require separate evidence.
+
 1. Record the programmed S value and direction or the manual request. Record P04 requested and applied override separately. Do not apply the multiplier again to an already adjusted value.
 2. At [GUI a536b67](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/a536b67), the mock derives commanded RPM from its request and applied override. LiveBackend copies the controller spindle speed field into spindle_rpm_cmd. Check controller conventions and override scaling independently in SIM. Neither path supplies independent shaft speed.
 3. [Register](hardware/io-register.md) S01 reserves PWM0. S02 reserves direction and O00 converter enable. The proposed [E05 paths](hardware/schematics/connections.md) lead through SPINX1A to the drive reference and command interface. Verify the actual firmware, polarity, drive configuration, reference range and direction independently before interpreting any observed output.
