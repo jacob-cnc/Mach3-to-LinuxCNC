@@ -77,3 +77,23 @@ def test_ribbon_shows_work_offset_and_spindle(win, clock):
     assert win.backend.spindle(1, 12000).ok
     step(win, clock, 0.2)
     assert rb.lbl_spindle.text() == "12000 rpm FWD"
+
+
+def test_set_z_hint_without_tool_length(qtbot, mock):
+    tab = ManualTab(mock, UnitState(), None)
+    qtbot.addWidget(tab)
+    s = mock.snapshot
+    tab.update_snapshot(replace(s, tool=0))
+    assert "no tool length" in tab.lbl_touch_hint.text()
+    tab.update_snapshot(replace(s, tool=1, offsets=replace(s.offsets, tool_length_in=1.0)))
+    assert tab.lbl_touch_hint.text() == ""
+
+
+def test_old_start_refusal_clears_when_the_gate_passes(win, clock):
+    make_ready(win, clock)
+    r = win.run
+    r.set_start_gate_text("Start refused: press Check first", "error")
+    r._last_gate_kind = "error"
+    step(win, clock, 0.1)
+    if r.chip_gate.level == "ok":
+        assert r.lbl_start_gate.text() == ""

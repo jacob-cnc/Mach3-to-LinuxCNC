@@ -651,6 +651,11 @@ class RunTab(QWidget):
             self.check_loaded()
         text, kind = self.gate.status(s)
         self.chip_gate.set(text, kind)
+        # A refusal is history once the gate passes: don't leave it reading as current.
+        if (kind == "ok" and self.lbl_start_gate.text().startswith("Start refused")
+                and getattr(self, "_last_gate_kind", None) != "ok"):
+            self.set_start_gate_text("")
+        self._last_gate_kind = kind
         self._refresh_bounds(kind)
         self.btn_check.setVisible(self.gate.enforced)
         self.btn_check.setEnabled(not self.gate.checking

@@ -221,6 +221,11 @@ class ManualTab(QWidget):
             self.touch_entries.append(entry)
             self.touch_buttons.append(btn)
         sec.body.addLayout(grid)
+        self.lbl_touch_hint = caption("")
+        self.lbl_touch_hint.setWordWrap(True)
+        self.lbl_touch_hint.setStyleSheet(f"color: {COLORS['status_warning']};")
+        self.lbl_touch_hint.hide()
+        sec.body.addWidget(self.lbl_touch_hint)
         return sec
 
     def _build_mdi(self) -> QWidget:
@@ -300,6 +305,13 @@ class ManualTab(QWidget):
                 b.setDown(False)
             b.setEnabled(not why_touch)
             b.setToolTip(why_touch)
+        # Z touch-off with no tool length active is valid but shifts once a tool's
+        # length is applied (found in a SIM walkthrough, 2026-12-16).
+        no_tlo = not link_block_reason(s) and (s.tool == 0 or not s.offsets.tool_length_in)
+        self.lbl_touch_hint.setText(
+            f"Set Z now uses no tool length (T{s.tool}). Load the cutting tool first, "
+            "or Z work zero shifts by its length." if no_tlo else "")
+        self.lbl_touch_hint.setVisible(no_tlo)
         u = self.units
         p = s.panel
         block = manual_block_reason(s)
