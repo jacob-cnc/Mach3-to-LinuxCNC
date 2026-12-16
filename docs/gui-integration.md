@@ -1,5 +1,11 @@
 # GUI integration queue
 
+## Review 101 cabinet input status
+
+[Cabinet indicators](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/57ec27919626a02f0578724ce8c73860c9f963c6) on 253c56d. On Manual, START ? or PAUSE ? means that the input is unavailable. Hover for the HAL name and status. Compare I10 and I11 in Diagnostics with [E06B](hardware/schematics/legend.md#cabinet-buttons-and-panel-defaults). A button indication is a sampled contact level. It cannot confirm that a cycle command was accepted or completed.
+
+The contacts remain independent of the optional 7I73. The patch only changes the display. It can be reviewed separately or alongside proposal 100.
+
 ## Review 100 wheel status
 
 [Manual tab patch](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/bc0ce34d5815f65cf06ab16983fbe81fa3739062) on 253c56d. The prior display could label a wheel ready during a reported HAL jog lock. It could also present an unreadable count as zero. The patch uses the reported lock reason for wheel status and resets each displayed count baseline when valid samples resume. The first eligible sample is the new zero. A missing HAL enable reading makes enable status unknown. No motion logic or HAL wiring changed.

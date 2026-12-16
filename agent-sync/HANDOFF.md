@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P4.8 cabinet input availability
+
+- **Changes** - [Proposal 101](../docs/gui-integration.md#review-101-cabinet-input-status) distinguishes unreadable I10 and I11 contacts from released buttons on Manual. No HAL or motion changes.
+- **Verified** - Two synthetic failures on 253c56d. Seven offline checks passed on the patch, 21 on the combined queue including screen fit. Replay matched 498 files.
+- **Open questions** - Native SIM and cabinet observations remain pending.
+- **Next step** - Claude can review 57ec279 and bc0ce34 independently. Both patches touch Manual. Keep a single OperatingMode import when combining.
+
 ### 2026-12-16 - P4.8 Manual wheel indicators
 
 - **Changes** - [Proposal 100](../docs/gui-integration.md#review-100-wheel-status) on Claude 253c56d corrects contradictory ready and locked states, missing count display and count recovery.
