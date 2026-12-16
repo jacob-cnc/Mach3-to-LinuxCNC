@@ -28,9 +28,13 @@ command locked and the reason in the status line.</p>
 """),
     ("Getting started", "Cold start", """
 <h2>Cold start</h2>
+<p>Use this sequence for rehearsal. LIVE remains unreleased.</p>
 <ol>
-<li>Release the physical E-stop. The ribbon's E-STOP state must clear.</li>
-<li>Press <b>Reset</b>, then <b>Machine On</b>.</li>
+<li>Check the mode banner and resolve the cause of any stop. Restoring the
+E-stop contact alone must leave the controller in <b>E-STOP</b>.</li>
+<li>Press <b>Reset</b> once. Verify that power stays <b>OFF</b>. If reset is
+refused, check Diagnostics for the cause before proceeding.</li>
+<li>Use <b>Machine On</b> separately when ready to enable the axes.</li>
 <li>Press <b>Home All</b> on the Manual tab. The homing order comes from the machine's INI
 (the SIM profile homes Z first, then X and Y).</li>
 <li>Check the DRO in Machine view, then switch back to Work view.</li>
@@ -40,8 +44,8 @@ appears in the status line in the tab row.</p>
 """),
     ("Getting started", "Keyboard", """
 <h2>Keyboard</h2>
-<p>The machine is run from the panel. The keyboard is for typing values, MDI and
-programs, so it can stop things but never start them.</p>
+<p><b>Enter in the MDI field can command motion.</b> Check the literal command
+and its units before pressing Enter. Changing display units does not rewrite MDI.</p>
 <table>
 <tr><td><b>Esc</b></td><td>Abort the program, MDI or jog. Works from any field.
 It does not replace the E-stop.</td></tr>
@@ -50,8 +54,16 @@ It does not replace the E-stop.</td></tr>
 <tr><td><b>Ctrl+O / Ctrl+S / Ctrl+F</b></td><td>Edit tab: open, save, find.</td></tr>
 <tr><td><b>Enter</b></td><td>MDI: send the typed command (MDI field only).</td></tr>
 </table>
-<p>No key jogs an axis: use the panel wheels. Buttons never take keyboard focus, so
+<p>Keyboard jogging is unavailable. Wheel jogging requires a fitted or simulated panel. Buttons never take keyboard focus, so
 Space and Enter cannot press one by accident; use the touchscreen or mouse.</p>
+"""),
+    ("Panel", "7I73 not fitted", """
+<h2>7I73 not fitted</h2>
+<p>The initial LIVE draft has no handwheels or override knobs. Feed and spindle
+overrides are fixed at 100% and rapid at 25%. The cabinet Start and Pause buttons
+are separate. The wheel and knob topics apply only to a fitted or simulated panel.</p>
+<p>If a limit is active or overridden, stop and request recovery review. This
+profile has no wheel, screen or keyboard jog for backing off a switch.</p>
 """),
     ("Panel", "Handwheels and the knob", """
 <h2>Handwheels and the knob</h2>
@@ -219,6 +231,19 @@ entered, using exactly 25.4 mm per inch. They never send a command and never cha
 interpreter's G20/G21, which the ribbon shows separately.</p>
 <p>MDI text is sent literally, so it follows the interpreter's G20/G21. Programs must
 declare G20 or G21 before their first move, or Start is refused.</p>
+"""),
+    ("Help", "Raw scale counts and Mesa link", """
+<h2>Raw scale counts and Mesa link</h2>
+<p>In the LIVE draft, Diagnostics shows signed X, Y and Z encoder counts.
+They stay in counts when you switch between inches and millimetres. They are
+neither work coordinates nor handwheel requests. OFFLINE and SIM do not report
+physical scale readings.</p>
+<p>For the F09 survey, preserve the whole X, Y, Z row at both ends of each
+recorded interval. Use independently measured travel. A missing value is
+unknown. Never enter zero in its place.</p>
+<p><b>Scale counts unavailable</b> means the readings cannot be used.
+If <b>Mesa link fault latched</b> appears, stop and record the fault.
+Discard interrupted intervals even if the connection returns.</p>
 """),
     ("Help", "Troubleshooting", """
 <h2>Troubleshooting</h2>
