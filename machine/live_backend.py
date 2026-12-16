@@ -533,7 +533,7 @@ class LiveBackend(MachineBackend):
             single_block=single,
             panel=panel,
             probes=self._probe_inputs(pins),
-            probe_busy=self._probe_track(now, msgs),
+            probe_busy=self._probe_track(now, msgs, pins),
             probe_select=int(self._get("probe-select", 0) or 0),
             probe_result=self._probe_result,
             pending_start_request=self._start_request,
@@ -941,7 +941,7 @@ class LiveBackend(MachineBackend):
             self._probe_run["id"] = r.request_id
         return r
 
-    def _probe_track(self, now: float, msgs: list) -> bool:
+    def _probe_track(self, now: float, msgs: list, pins: tuple) -> bool:
         """Follow the running cycle; when the interpreter is idle again, read
         LinuxCNC's own probe result. Returns whether a cycle is running."""
         run = self._probe_run
@@ -949,16 +949,23 @@ class LiveBackend(MachineBackend):
             return False
         lc, st = self._lc, self._stat
         from machine.interface import ProbeResult  # noqa: PLC0415
-        from machine.probing import TOOL_KINDS, cycle_for, release_fault, selection_fault  # noqa: PLC0415
-        work, tool = bool(self._get("probe-work", False)), bool(self._get("probe-tool", False))
-        fault = selection_fault(int(self._get("probe-select", 0)), work, tool)
-        if not fault and run["select"] != self._get("probe-select"):
+        from machine.probing import (  # noqa: PLC0415
+            SELECT_TOOL, SELECT_WORK, TOOL_KINDS, cycle_for, release_fault, selection_fault)
+        readings = {p.name: p.value for p in pins if p.bound}
+        work, tool = readings.get("probe-work"), readings.get("probe-tool")
+        select = readings.get("probe-select")
+        cfg = self.probe_config()
+        fault = selection_fault(select, work, tool)
+        if not fault and run["select"] != select:
             fault = "Probe selection changed during the cycle: aborted"
-        if not fault and self._get("probe-fault", False):
+        if not fault and ((work is None and (cfg.work_probe or select == SELECT_WORK))
+                          or (tool is None and (cfg.tool_setter or select == SELECT_TOOL))
+                          or readings.get("probe-fault") is None):
+            fault = "Probe contact or fault reading unavailable: aborted"
+        if not fault and readings["probe-fault"]:
             fault = "HAL probe fault during the cycle: aborted"
         if fault:
-            # HAL has already aborted through halui; abort here as well, so the
-            # stop does not depend on that path alone.
+            # A GUI read failure need not have triggered a HAL abort.
             try:
                 self._cmd.abort()
             except Exception:  # noqa: BLE001
@@ -1011,7 +1018,12 @@ class LiveBackend(MachineBackend):
                      if c is not None]
             contacts = found[-1] if found else ()
             tripped = tripped and bool(contacts)
-        pos = tuple(st.probed_position[:3]) if tripped else ()
+        raw = getattr(st, "probed_position", None) if tripped else None
+        pos = tuple(raw[:3]) if isinstance(raw, (tuple, list)) else ()
+        if tripped and (len(pos) != 3 or not all(
+                type(v) in (int, float) and isfinite(v) for v in pos)):
+            tripped, pos, contacts = False, (), ()
+            run["errors"].append("Probe position incomplete or invalid")
         error = "" if tripped else (run["errors"][-1] if run["errors"] else
                                     run["other"][-1] if run["other"] else
                                     run.get("incomplete", "probe cycle ended without a contact"))

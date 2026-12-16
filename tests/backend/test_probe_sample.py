@@ -1,0 +1,36 @@
+"""Controller status can retain a trip even when a current HAL read fails."""
+import pytest
+
+from machine.interface import OperatingMode
+from machine.live_backend import LiveBackend
+from machine.probing import ProbeConfig
+from tests.backend.test_live_backend import FakeComp, fake_linuxcnc, write_ini
+
+
+@pytest.mark.parametrize("loss", ["probe-work", "probe-tool", "probe-fault", "probe-select",
+                                  "short", "nonfinite", None])
+def test_probe_completion_requires_current_evidence(tmp_path, loss):
+    module, st, calls = fake_linuxcnc(write_ini(tmp_path, "sim"))
+    backend = LiveBackend(OperatingMode.SIM, linuxcnc_module=module)
+    backend._cmd.abort = lambda: calls.append("abort")
+    backend._probe_cfg = ProbeConfig(work_probe=True, tool_setter=True)
+    backend._comp = FakeComp({"probe-work": False, "probe-tool": False,
+                              "probe-select": 1, "probe-fault": False})
+    backend._bound = set(backend._comp)
+    backend._probe_run = dict(kind="work", select=1, started=True, id="p",
+                              other=["mill_work_slow_touch_ok"])
+    st.probe_tripped = True
+    st.probed_position = (1., 2., -0.6)
+    if loss in backend._bound:
+        del backend._comp[loss]
+    elif loss == "short":
+        st.probed_position = (1., 2.)
+    elif loss == "nonfinite":
+        st.probed_position = (1., 2., float("nan"))
+    snap = backend.poll()
+    assert snap.connected and not snap.probe_busy
+    assert snap.probe_result.ok == (loss is None)
+    assert snap.probe_result.machine_in == (() if loss else st.probed_position)
+    assert backend._comp["probe-select"] == 0
+    if loss in backend._bound:
+        assert "abort" in calls
