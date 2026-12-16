@@ -5,15 +5,22 @@ confirm handshake, touches off X/Y/Z, loads a program in Edit, runs Check on
 the Run tab, presses the panel Cycle Start through HAL and waits for the end.
 Saves a screenshot per step. Start SIM headless first (MILL_HEADLESS=1).
 
+  Set MILL_SIM_SHIFT=1 for a pause, resume, endpoint and Machine Off check on the default demo.
   QT_QPA_PLATFORM=offscreen python tools/sim_walkthrough.py OUT_DIR [PROGRAM.ngc]
 """
 import os, subprocess, sys, time
+from hashlib import sha256
+from pathlib import Path
 from PyQt5.QtWidgets import QApplication
 sys.path.insert(0, os.getcwd())
 from gui.main_window import MainWindow, apply_theme, enable_lathe_dpi
 from machine.factory import create_backend
 from machine.cycle import ProgramState
+from machine.interface import mdi_block_reason, touch_off_block_reason, tool_change_confirm_block_reason
 
+shift = os.environ.get("MILL_SIM_SHIFT") == "1"
+if shift and len(sys.argv) != 2:
+    raise SystemExit("Shift checks require the built-in demo alone")
 OUT = sys.argv[1]
 DEMO = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.getcwd(), "examples", "demo_pocket_outline.ngc")
 os.makedirs(OUT, exist_ok=True)
@@ -47,9 +54,24 @@ def step(msg):
     s = b.snapshot
     print("STEP", msg, "| tool", s.tool, "tlo", round(s.offsets.tool_length_in, 4), "g54z", round(s.offsets.wcs[0][2], 4), "workz", round(s.axes[2].work_in, 4)); sys.stdout.flush()
 
+def set_panel(sig, level):
+    # Keep the GUI polling while halcmd starts, particularly on emulated hosts.
+    with subprocess.Popen(["halcmd", "sets", sig, level]) as proc:
+        if not wait(10, lambda _: proc.poll() is not None):
+            proc.kill()
+            raise TimeoutError(sig)
+        if proc.returncode:
+            raise subprocess.CalledProcessError(proc.returncode, proc.args)
+
+
 def press_panel(sig):
-    subprocess.run(["halcmd", "sets", sig, "1"], check=True); wait(0.2)
-    subprocess.run(["halcmd", "sets", sig, "0"], check=True); wait(0.2)
+    try:
+        set_panel(sig, "1")
+        wait(0.2)
+    finally:
+        set_panel(sig, "0")
+    wait(0.2)
+
 
 step("start"); wait(2); shot("startup", "Manual")
 step("reset + machine on")
@@ -69,14 +91,24 @@ if hint is not None:
     assert not hint.isHidden() and "no tool length" in hint.text(), "no Set Z hint with T0"
 step("tool 1 in spindle")
 if b.snapshot.tool != 1:
-    b.change_tool(1); wait(3, lambda s: s.tool_change_request == 1)
+    assert wait(15, lambda s: not mdi_block_reason(s)), mdi_block_reason(b.snapshot)
+    result = b.change_tool(1)
+    assert result.ok, result.reason
+    assert wait(15, lambda s: s.tool_change_request == 1), b.snapshot.messages
     shot("tool change prompt")
-    b.confirm_tool_change(1); assert wait(5, lambda s: s.tool == 1)
+    # Rendering a screenshot can outlast the freshness window on a slow guest.
+    before = b.snapshot.sequence
+    assert wait(15, lambda s: s.sequence != before and
+                not tool_change_confirm_block_reason(s, 1)), tool_change_confirm_block_reason(b.snapshot, 1)
+    result = b.confirm_tool_change(1)
+    assert result.ok, result.reason
+    assert wait(15, lambda s: s.tool == 1 and not touch_off_block_reason(s)), b.snapshot.messages
 if hint is not None:
     wait(0.5)
     assert hint.isHidden(), "Set Z hint still shown with T1 and its length active"
 step("touch off X Y Z = 0")
 for i in range(3):
+    assert wait(15, lambda s: not touch_off_block_reason(s)), touch_off_block_reason(b.snapshot)
     win.manual.touch_entries[i].set_value_in(0.0)
     click(win.manual.touch_buttons[i], f"Set {'XYZ'[i]}")
     assert wait(3, lambda s, i=i: abs(s.axes[i].work_in) < 1e-6), i
@@ -105,14 +137,54 @@ assert "refused" not in win.run.lbl_start_gate.text(), win.run.lbl_start_gate.te
 s = b.snapshot
 print("DIAG tool", s.tool, "tlo", s.offsets.tool_length_in, "g54", s.offsets.wcs[0], "machine", [a.machine_in for a in s.axes], "work", [a.work_in for a in s.axes], "units", s.program_units)
 print("TOOLS", s.tools)
+if shift:
+    assert s.program_state is ProgramState.IDLE and not s.fault_reason
+    assert s.pending_start_request == req0 + 1
+    staged = Path(s.program_file)
+    reviewed = Path(DEMO).read_bytes()
+    assert staged.read_bytes() == reviewed
+    print("SHIFT staged", sha256(reviewed).hexdigest())
 step("panel Cycle Start")
+# The checked screenshot can span multiple normal polling periods.
+# Observe two new usable samples before making the single panel request.
+for _ in range(2):
+    before = b.snapshot.sequence
+    assert wait(10, lambda s: s.sequence > before and not mdi_block_reason(s)
+                and not win.gate.start_block_reason(s)), win.run.chip_gate.text()
 press_panel("cycle-start")
-assert wait(5, lambda s: s.program_state is ProgramState.RUNNING), b.snapshot.program_state
+assert wait(10, lambda s: s.program_state is ProgramState.RUNNING), (
+    b.snapshot.program_state, win.run.lbl_start_gate.text(), b.snapshot.messages)
+if shift:
+    press_panel("cycle-pause")
+    assert wait(10, lambda s: s.program_state is ProgramState.PAUSED and s.at_rest)
+    held = b.snapshot
+    xyz = tuple(a.machine_in for a in held.axes)
+    print("SHIFT paused", held.program_line, xyz)
+    shot("paused", "Run")
+    wait(1)
+    paused = b.snapshot
+    assert paused.sequence > held.sequence and paused.program_state is ProgramState.PAUSED
+    assert paused.at_rest and tuple(a.machine_in for a in paused.axes) == xyz
+    assert paused.offsets == held.offsets and paused.tool == held.tool
+    assert Path(paused.program_file) == staged and staged.read_bytes() == reviewed
+    press_panel("cycle-start")
+    assert wait(10, lambda s: s.program_state is ProgramState.RUNNING)
+    print("SHIFT resumed", b.snapshot.program_line)
 wait(2); shot("running", "Run")
 assert wait(120, lambda s: s.program_state is ProgramState.IDLE and s.at_rest), b.snapshot.program_state
 shot("finished", "Run")
 s = b.snapshot
 print("END machine", [round(a.machine_in, 5) for a in s.axes], "work", [round(a.work_in, 5) for a in s.axes])
 print("MESSAGES", s.messages, "FAULT", s.fault_reason)
+if shift:
+    assert not s.fault_reason and s.spindle_dir == 0 and s.tool == 1
+    assert Path(s.program_file) == staged and staged.read_bytes() == reviewed
+    assert len(s.axes) == 3
+    assert all(abs(a.work_in - v) < 1e-5 for a, v in zip(s.axes, (0.25, 0., 0.25)))
+    assert sum(r.command == "run_program" for _, r, _ in b.command_log) == 1
+    wait(1)
+    click(win.ribbon.btn_power, "Machine Off")
+    assert wait(5, lambda s: s.power.value == "off" and s.at_rest)
+    print("SHIFT off", b.snapshot.power.value, "one program dispatch")
 print("WALK OK")
 b.close()
