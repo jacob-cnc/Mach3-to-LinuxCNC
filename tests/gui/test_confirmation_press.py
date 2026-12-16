@@ -86,3 +86,24 @@ def test_same_request_through_repaint(banner, mock, qtbot):
     banner.update_snapshot(mock.poll())
     qtbot.mouseRelease(button, Qt.LeftButton)
     assert mock.poll().tool == 1
+
+
+def test_new_table_value_before_banner_refresh_needs_new_confirmation(banner, mock):
+    banner.update_snapshot(mock.poll())
+    mock._tools[1] = ToolEntry(1, 0.625, 0.125, "revised")
+    mock.poll()  # controller snapshot advanced before the prompt was refreshed
+    assert not banner.confirm().ok
+    assert mock.poll().tool_change_request == 1
+    banner.update_snapshot(mock.snapshot)
+    assert "revised" in banner.lbl.text()
+    assert banner.confirm().ok
+    assert mock.poll().tool == 1
+
+
+def test_duplicate_prompt_entry_is_ambiguous(banner, mock):
+    snap = mock.poll()
+    banner.update_snapshot(replace(snap, tools=(*snap.tools, ToolEntry(1, 0.25))))
+    assert not banner.btn_confirm.isEnabled()
+    assert "Duplicate" in banner.lbl_block.text()
+    assert not banner.confirm().ok
+    assert mock.poll().tool_change_request == 1

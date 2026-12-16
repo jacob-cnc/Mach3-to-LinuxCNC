@@ -36,6 +36,7 @@ class ToolChangeBanner(QWidget):
         lay = QHBoxLayout(self)
         lay.setContentsMargins(16, 8, 16, 8)
         self.lbl = QLabel("")
+        self.lbl.setTextFormat(Qt.PlainText)
         self.lbl.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         self.lbl.setStyleSheet(label_style + " font-size: 15pt;")
         self.lbl_block = QLabel("")
@@ -68,6 +69,12 @@ class ToolChangeBanner(QWidget):
             result = self.backend._finish("confirm_tool_change", "", CommandStatus.REJECTED,
                                           "No current tool prompt available for confirmation")
             return self._send(result)
+        entries = [t for t in self.backend.snapshot.tools if t.number == self.shown]
+        if len(entries) > 1 or next(iter(entries), None) != self._shown_entry:
+            self.btn_confirm.setEnabled(False)
+            result = self.backend._finish("confirm_tool_change", "", CommandStatus.REJECTED,
+                                          "Tool details changed. Review the refreshed prompt")
+            return self._send(result)
         return self._send(self.backend.confirm_tool_change(self.shown))
 
     def cancel(self) -> CommandResult:
@@ -75,8 +82,11 @@ class ToolChangeBanner(QWidget):
 
     def update_snapshot(self, s: MachineSnapshot) -> None:
         n = s.tool_change_request
-        tool = next((t for t in s.tools if t.number == n), None)
+        entries = [t for t in s.tools if t.number == n]
+        tool = entries[0] if entries else None
         why = tool_change_confirm_block_reason(s, n)
+        if not why and len(entries) > 1:
+            why = f"Duplicate tool table entries for T{n}"
         # A release belongs only to the uninterrupted prompt where the press began.
         if why or n != self.shown or tool != self._shown_entry:
             self.btn_confirm.setDown(False)
