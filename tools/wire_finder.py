@@ -41,6 +41,7 @@ def render():
     sheets = set()
     paths = [tuple(row.values()) for row in rows(ROOT / "paths.csv")]
     lookup, traces, details = {}, {}, {}
+    feedback = {}
     diagnostic_index(paths, (ROOT.parent / "io-register.md").read_text(encoding="utf8"), lookup, traces)
     scale_index(paths, lookup)
     for sheet, path, a, function, b, state in paths:
@@ -64,6 +65,8 @@ def render():
             if not wires:
                 trace.append(f"No wire ID   {a} ↔ {b}")
             details[path] = "\n".join(trace + sorted(notes))
+            if sheet == "E04B":
+                feedback[path] = state + " · " + "\n".join(trace[1:] + sorted(notes))
         body = "".join(f'<div class="leg"><code>{n}</code><span>{x}</span><span>{y}</span></div>'
                        for n, x, y in lines)
         warning = "".join(f'<strong>{escape(note)}</strong>' for note in sorted(notes))
@@ -75,8 +78,15 @@ def render():
         raise ValueError("Unmapped paths")
     template = (ROOT / "finder.template").read_text(encoding="utf8")
     options = "".join(f"<option>{escape(s)}</option>" for s in sorted(sheets))
-    signals = {sid: dict(signal=role, text="\n".join(details[key] for key in keys))
-               for sid, (role, keys) in traces.items()}
+    signals = {}
+    for sid, (role, keys) in traces.items():
+        parts = [details[key] for key in keys]
+        axis, _, command = role.partition("-")
+        if axis in ("x", "y", "z") and command in ("step", "dir"):
+            # scale_index validates the four E04B endpoints before rendering.
+            parts.append(f"E04B feedback · {axis}-scale-counts → {axis}-pos-fb · DE9 5–9 unused")
+            parts.extend(feedback[f"LS{axis.upper()}.{pin}"] for pin in range(1, 5))
+        signals[sid] = dict(signal=role, text="\n".join(parts))
     data = json.dumps(dict(revision=revision, signals=signals), ensure_ascii=False, indent=2)
     return data + "\n", template.replace("@REV@", escape(revision)).replace("@SHEETS@", options).replace(
         "@CARDS@", "\n".join(cards))

@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - XYZ feedback cross-reference
+
+- **Changes** - [Preview 108](../docs/release-inventory.md#portable-windows-preview-108) adds separate E04B feedback paths under each axis command in review 107 via main data alone.
+- **Verified** - Qt offline checked all six axis rows for four leads and correct QA/QB channel. Other 33 rows had no feedback section. QET schedule passed.
+- **Open questions** - Physical scale pinouts, sign and counts still require F09.
+- **Next step** - Use current main JSON when integrating 6486e21. Trial 105 native SIM inputs remain unchanged.
+
 ### 2026-12-16 - Integrated Windows preview 107
 
 - **Changes** - [Local offline ZIP](../docs/release-inventory.md#portable-windows-preview-107) includes 100 through 104 and 107 plus main drawing data. Packaging now checks drawing identity.

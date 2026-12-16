@@ -3,27 +3,27 @@
   "signals": {
     "M01": {
       "signal": "x-step",
-      "text": "E04 M01 · Proposed · X / step\nM01   A1 TB3.2 STEP0- ↔ D1 PUL-"
+      "text": "E04 M01 · Proposed · X / step\nM01   A1 TB3.2 STEP0- ↔ D1 PUL-\nE04B feedback · x-scale-counts → x-pos-fb · DE9 5–9 unused\nProposed · LSX.1   LSX DE9.1 +5V ↔ A1 TB1.6 +5V\nProposed · LSX.2   LSX DE9.2 0V ↔ A1 TB1.3 GND\nProposed · LSX.3   LSX DE9.3 A ↔ A1 TB1.1 QA0\nProposed · LSX.4   LSX DE9.4 B ↔ A1 TB1.4 QB0"
     },
     "M02": {
       "signal": "x-dir",
-      "text": "E04 M02 · Proposed · X / direction\nM02   A1 TB3.4 DIR0- ↔ D1 DIR-"
+      "text": "E04 M02 · Proposed · X / direction\nM02   A1 TB3.4 DIR0- ↔ D1 DIR-\nE04B feedback · x-scale-counts → x-pos-fb · DE9 5–9 unused\nProposed · LSX.1   LSX DE9.1 +5V ↔ A1 TB1.6 +5V\nProposed · LSX.2   LSX DE9.2 0V ↔ A1 TB1.3 GND\nProposed · LSX.3   LSX DE9.3 A ↔ A1 TB1.1 QA0\nProposed · LSX.4   LSX DE9.4 B ↔ A1 TB1.4 QB0"
     },
     "M03": {
       "signal": "y-step",
-      "text": "E04 M03 · Proposed · Y / step\nM03   A1 TB3.8 STEP1- ↔ D2 PUL-"
+      "text": "E04 M03 · Proposed · Y / step\nM03   A1 TB3.8 STEP1- ↔ D2 PUL-\nE04B feedback · y-scale-counts → y-pos-fb · DE9 5–9 unused\nProposed · LSY.1   LSY DE9.1 +5V ↔ A1 TB1.14 +5V\nProposed · LSY.2   LSY DE9.2 0V ↔ A1 TB1.11 GND\nProposed · LSY.3   LSY DE9.3 A ↔ A1 TB1.9 QA1\nProposed · LSY.4   LSY DE9.4 B ↔ A1 TB1.12 QB1"
     },
     "M04": {
       "signal": "y-dir",
-      "text": "E04 M04 · Proposed · Y / direction\nM04   A1 TB3.10 DIR1- ↔ D2 DIR-"
+      "text": "E04 M04 · Proposed · Y / direction\nM04   A1 TB3.10 DIR1- ↔ D2 DIR-\nE04B feedback · y-scale-counts → y-pos-fb · DE9 5–9 unused\nProposed · LSY.1   LSY DE9.1 +5V ↔ A1 TB1.14 +5V\nProposed · LSY.2   LSY DE9.2 0V ↔ A1 TB1.11 GND\nProposed · LSY.3   LSY DE9.3 A ↔ A1 TB1.9 QA1\nProposed · LSY.4   LSY DE9.4 B ↔ A1 TB1.12 QB1"
     },
     "M05": {
       "signal": "z-step",
-      "text": "E04 M05 · Proposed · Z / step\nM05   A1 TB3.14 STEP2- ↔ D3 PUL-"
+      "text": "E04 M05 · Proposed · Z / step\nM05   A1 TB3.14 STEP2- ↔ D3 PUL-\nE04B feedback · z-scale-counts → z-pos-fb · DE9 5–9 unused\nProposed · LSZ.1   LSZ DE9.1 +5V ↔ A1 TB1.22 +5V\nProposed · LSZ.2   LSZ DE9.2 0V ↔ A1 TB1.19 GND\nProposed · LSZ.3   LSZ DE9.3 A ↔ A1 TB1.17 QA2\nProposed · LSZ.4   LSZ DE9.4 B ↔ A1 TB1.20 QB2"
     },
     "M06": {
       "signal": "z-dir",
-      "text": "E04 M06 · Proposed · Z / direction\nM06   A1 TB3.16 DIR2- ↔ D3 DIR-"
+      "text": "E04 M06 · Proposed · Z / direction\nM06   A1 TB3.16 DIR2- ↔ D3 DIR-\nE04B feedback · z-scale-counts → z-pos-fb · DE9 5–9 unused\nProposed · LSZ.1   LSZ DE9.1 +5V ↔ A1 TB1.22 +5V\nProposed · LSZ.2   LSZ DE9.2 0V ↔ A1 TB1.19 GND\nProposed · LSZ.3   LSZ DE9.3 A ↔ A1 TB1.17 QA2\nProposed · LSZ.4   LSZ DE9.4 B ↔ A1 TB1.20 QB2"
     },
     "S01": {
       "signal": "spindle-pwm",

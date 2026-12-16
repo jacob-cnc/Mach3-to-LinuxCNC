@@ -36,6 +36,10 @@ For the local MVP 98 transfer from main e0352ed and GUI 253c56d, the helper was 
 
 ## Reproduce the inventory
 
+### Portable Windows preview 108
+
+Local Mill-Offline-108.zip (61,234,890 bytes) reuses the preview 107 executable with updated diagnostic-wiring.json and fresh offline captures. SHA-256 is `77d49b93363f1320627dbc9365d276f5e7aeaab029941e9395bba30fe03a854d`. Extract and run **Open Offline.cmd**. In Diagnostics select M01/M02 for X, M03/M04 for Y or M05/M06 for Z. Scroll within the trace for E04B scale feedback. These references describe the design only. Both captures exited zero and 357 files matched after extraction.
+
 ### Portable Windows preview 107
 
 Local Mill-Offline-107.zip (61,208,274 bytes) combines 2cfeba1 with the revision J drawing data from fbfd4e6. SHA-256 is `48b95efdee144111780ed56f5d818ab5dee021fcfeaf3e97f2ba2802dc788a26`. Extract to a short path and open **Open Offline.cmd**. Select a Diagnostics row for design references.
