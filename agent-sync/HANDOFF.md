@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Compare full CAM runs across interpreter revisions
+
+- **Changes** - The replay procedure now compares the new report against agent-sync/evidence/cam-report-51a0c08.txt using --baseline. It rejects consistent changes across all copies of a program.
+- **Verified** - 117 main tests passed with one platform skip. Synthetic move and extent changes rejected. Historical self-comparison passed as a CLI check only.
+- **Open questions** - Pending a separate post-fix report. Counts and printed bounds cannot establish path equality.
+- **Next step** - Preserve the new report even if it differs. Review differences before any baseline replacement.
+
 ### 2026-12-15 - P4.6 interpreter replay after d69de5b
 
 - **Changes** - Standalone replay now requires the isolation test and a separate temporary HOME for the batch on an isolated host.

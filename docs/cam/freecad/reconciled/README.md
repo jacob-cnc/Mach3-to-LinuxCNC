@@ -41,10 +41,11 @@ echo "Private batch directory $batch_home"
 HOME="$batch_home" python -B tools/check_cam_outputs.py "$cam"/freecad/generic/*.txt \
   "$cam"/purecut/controlled/*.txt "$cam"/freecad/reconciled/*.txt \
   "$cam"/freecad/reconciled/windows/*.txt > "$report"
-python -B "$main/tools/check_cam_report.py" "$report"
+python -B "$main/tools/check_cam_report.py" "$report" \
+  --baseline agent-sync/evidence/cam-report-51a0c08.txt
 ~~~
 
-Run this in a shell script. Preserve the report even on failure. The final check matches every basename and SHA-256 exactly once against this checkout. It compares move counts and printed XYZ extents for each FreeCAD original and its two comment edits. A match cannot establish identical intermediate paths, precision beyond four printed decimals or report provenance. Retain the native command exit status separately.
+Run this in a shell script. Preserve the report even on failure. The final check validates both reports against all 28 basename and SHA-256 pairs. It compares move counts and printed XYZ extents within each FreeCAD group and across runs for both CAM systems. This catches a change common to every copy of a job. Investigate any difference before replacing a baseline. A match cannot establish identical intermediate paths, precision beyond four printed decimals or report provenance. Retain the native command exit status separately.
 
 Require 28 passing rows and exit code 0. Exit 1 reports a blocked batch and 2 indicates missing arguments or interpreter. Compare each printed input digest to the exact fixture, especially for duplicate basenames. The hashes precede CRLF normalization. This trial uses synthetic T1 and T2, G54 at (4, 4, -2) inches, start pose (1, 1, 0) and an empty spindle. The stock SIM tool table has only a placeholder T1. Reconcile the virtual setup before any separate SIM comparison.
 

@@ -49,14 +49,32 @@ def verify(report):
             raise ValueError(f"move count or reported extents changed for {name}")
     if remaining:
         raise ValueError(f"missing {len(remaining)} inputs, including {min(remaining)}")
+    return motion
+
+
+def compare(report, baseline):
+    current = verify(report)
+    previous = verify(baseline)
+    differences = [
+        f"{name}: {previous[name]} -> {current[name]}"
+        for name in sorted(current) if current[name] != previous[name]
+    ]
+    if differences:
+        raise ValueError("motion differs from baseline\n" + "\n".join(differences))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
+    parser.add_argument("--baseline", type=Path, help="compare against another complete report")
     args = parser.parse_args()
     try:
-        verify(args.report.read_text(encoding="utf-8"))
+        report = args.report.read_text(encoding="utf-8")
+        if args.baseline:
+            compare(report, args.baseline.read_text(encoding="utf-8"))
+            print("Baseline move counts and printed XYZ bounds match for all 28 inputs.")
+        else:
+            verify(report)
     except (OSError, ValueError) as error:
         parser.error(str(error))
     print("Matched 28 passing rows and consistent FreeCAD move counts and printed extents.")
