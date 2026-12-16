@@ -114,6 +114,7 @@ class LiveBackend(MachineBackend):
             raise ValueError("LiveBackend serves SIM or LIVE only")
         super().__init__(mode)
         self._gui_pins = GUI_PINS + (SCALE_PINS if mode is OperatingMode.LIVE else ())
+        self._panel_absent = False
         self._clock = clock
         self._lc = linuxcnc_module
         self._hal = hal_module
@@ -156,6 +157,10 @@ class LiveBackend(MachineBackend):
             self._probe_cfg = read_probe_config(getattr(stat, "ini_filename", "") or "")
             self._stat, self._cmd = stat, self._lc.command()
             self._err = self._lc.error_channel()
+            self._panel_absent = self.mode is OperatingMode.LIVE and self._ini.panel_absent
+            if self._panel_absent:
+                # The shared HAL creates empty wheel nets even without drivers.
+                self._gui_pins = tuple(p for p in self._gui_pins if not p[0].startswith("mpg-"))
             self._comp = self._make_component()
             self._connected = True
             self._last_ok = self._clock()
@@ -499,7 +504,8 @@ class LiveBackend(MachineBackend):
         jog_enabled = bool(values.get("jog-enable", False))
         return PanelState(
             wheel_counts=tuple(int(values.get(n, 0)) for n in ("mpg-x", "mpg-y", "mpg-z")),
-            knob_detent=knob, knob_state=selector_state(code),
+            knob_detent=None if self._panel_absent else knob,
+            knob_state="absent" if self._panel_absent else selector_state(code),
             jog_mode=self._jog_mode, pending_jog_mode=self._pending_jog_mode,
             jog_block_reason="" if jog_enabled else "HAL jog-enable off",
             feed=OverrideChannel(feed_req, st.feedrate, feed_req is not None),
@@ -510,7 +516,7 @@ class LiveBackend(MachineBackend):
             rapid_state="ok" if rcode in RAPID_SELECT_CODES else selector_state(rcode),
             start_pressed=bool(values.get("cycle-start", False)),
             pause_pressed=bool(values.get("cycle-pause", False)),
-            connected=bool(getattr(self, "_bound", ())),
+            connected=not self._panel_absent and bool(getattr(self, "_bound", ())),
         )
 
     def _apply_pending_jog_mode(self, at_rest: bool) -> None:

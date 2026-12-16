@@ -118,3 +118,42 @@ def test_scale_counts_and_board_trip(tab, tmp_path):
     tab.update_snapshot(b.poll())
     assert tab.scale_note.text() == "Scale counts unavailable"
     assert not calls
+
+
+def test_absent_panel_preserves_cabinet_inputs_and_fixed_overrides(tab, tmp_path, qtbot):
+    from types import SimpleNamespace
+    from gui.manual.manual_tab import ManualTab
+    from gui.unit_state import UnitState
+    from machine.live_backend import LiveBackend, GUI_PINS, SCALE_PINS
+    from tests.backend.test_hal_connection_result import Component
+    from tests.backend.test_live_backend import fake_linuxcnc
+
+    ini = tmp_path / "no-panel.ini"
+    ini.write_text("[MILL_GUI]\nPROFILE = live\nPANEL = absent\n")
+    mod, _, calls = fake_linuxcnc(str(ini))
+    c = Component()
+    hal = SimpleNamespace(
+        HAL_BIT=1, HAL_FLOAT=2, HAL_S32=3, HAL_IN=4, HAL_OUT=5,
+        component=lambda name: c,
+        get_info_signals=lambda: [{"NAME": n} for n, _, _ in GUI_PINS + SCALE_PINS],
+        connect=lambda pin, signal: False,
+    )
+    b = LiveBackend(OperatingMode.LIVE, linuxcnc_module=mod, hal_module=hal)
+    c.update({"jog-select": 0, "rapid-select": 2, "feed-override": 1.0,
+              "spindle-override": 1.0, "cycle-start": False, "cycle-pause": True,
+              "mesa-link-trip": False, "jog-enable": False})
+    snap = b.poll()
+    tab.update_snapshot(snap)
+    assert not snap.panel.connected and snap.panel.pause_pressed
+    assert not any(n.startswith("mpg-") for n in c)
+    assert cell(tab, "I11") == "pressed"
+    assert cell(tab, "P00") == cell(tab, "P06") == "not fitted"
+    assert cell(tab, "P03") == "fixed 100%"
+    assert snap.panel.rapid.requested == 0.25
+    manual = ManualTab(b, UnitState(), None)
+    qtbot.addWidget(manual)
+    manual.update_snapshot(snap)
+    assert "not fitted" in manual.lbl_per_count.text()
+    assert not manual.btn_incr.isEnabled() and not manual.btn_vel.isEnabled()
+    assert all(w.text() == "--" for w in manual.wheel_counts)
+    assert not calls

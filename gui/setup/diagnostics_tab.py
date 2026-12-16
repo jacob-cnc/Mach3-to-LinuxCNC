@@ -219,6 +219,12 @@ class DiagnosticsTab(QWidget):
                     if (sig.role in (Role.PANEL_BUTTON, Role.PANEL_ANALOG)
                             and sig.name not in readable):
                         rows.pop(sig.id, None)
+        if have_data and s.panel.knob_state == "absent":
+            for sid in ("P00", "P01", "P02", "P06"):
+                rows[sid] = ("", "not fitted")
+            for sid in ("P03", "P04", "P05"):
+                if sid in rows and rows[sid][1] != "--":
+                    rows[sid] = ("", "fixed " + rows[sid][1])
         old_requests = {sid for sid, channel in (
             ("P03", s.panel.feed), ("P04", s.panel.spindle), ("P05", s.panel.rapid)
         ) if channel.stale}

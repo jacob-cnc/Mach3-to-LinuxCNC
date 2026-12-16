@@ -315,9 +315,14 @@ class ManualTab(QWidget):
         for button in (self.btn_single, self.btn_incr, self.btn_vel):
             button.setEnabled(not unavailable)
             button.setToolTip(unavailable)
-        # Jog mode and knob.
+        # Jog mode and knob. Cabinet buttons and fixed overrides remain available.
+        absent = p.knob_state == "absent"
+        if absent:
+            for button in (self.btn_incr, self.btn_vel):
+                button.setEnabled(False)
+                button.setToolTip("7I73 panel not fitted")
         travel = None
-        if unavailable:
+        if unavailable or absent:
             group = self.btn_incr.group()
             group.setExclusive(False)
             self.btn_incr.setChecked(False)
@@ -326,7 +331,8 @@ class ManualTab(QWidget):
             self.chip_pending.set("unavailable", "warn")
             for lamp in self.knob_lamps.values():
                 lamp.set(False, "btn_primary")
-            self.lbl_per_count.setText("Wheel scale unavailable")
+            self.lbl_per_count.setText("Wheel scale unavailable" if unavailable else
+                                       "7I73 not fitted. Fixed overrides.")
         else:
             self.btn_incr.setChecked(p.jog_mode is JogMode.INCREMENTAL)
             self.btn_vel.setChecked(p.jog_mode is JogMode.VELOCITY)
@@ -351,7 +357,7 @@ class ManualTab(QWidget):
         if not eligible or self._wheel_origin is None:
             self._wheel_origin = p.wheel_counts
         for i in range(3):
-            if unavailable:
+            if unavailable or absent:
                 self.wheel_counts[i].setText("--")
                 self.wheel_vel[i].setText("--")
                 self.wheel_state[i].set("locked", "idle")
