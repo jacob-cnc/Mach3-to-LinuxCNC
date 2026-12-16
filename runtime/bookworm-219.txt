@@ -1,0 +1,94 @@
+Trial 219b | Debian 12.15 | GUI tree f3f54e72665416d93911d5ba336ad459174bcfd2
+Guest-only test added under tests/sim/test_editor219.py
+"""Disposable controller SIM only. Run as the sole selected test."""
+import time
+from gui.unit_state import UnitState
+from gui.tools.tools_tab import ToolsTab
+from gui.offsets.offsets_tab import OffsetsTab
+from machine.interface import OperatingMode, PowerState, Freshness
+from tests.sim.test_sim_integration import sim, backend, gets, ok, poll_for
+
+
+def test_editor_roundtrip_219(backend, qtbot):
+    b = backend
+    assert b.mode is OperatingMode.SIM
+    def wait_state(ready):
+        s = poll_for(b, 60, lambda s: s.connected and s.freshness is Freshness.FRESH and ready(s))
+        assert s.connected and s.freshness is Freshness.FRESH and ready(s)
+        print("SIM state", s.power, s.all_homed, s.freshness)
+    wait_state(lambda s: s.power is PowerState.ESTOP)
+    ok(b.estop_reset())
+    wait_state(lambda s: s.power is PowerState.OFF)
+    ok(b.machine_on())
+    wait_state(lambda s: s.power is PowerState.ON)
+    ok(b.home_all())
+    wait_state(lambda s: s.all_homed and s.at_rest)
+    assert poll_for(b, 10, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE").at_rest
+    units = UnitState()
+    tools = ToolsTab(b, units)
+    offsets = OffsetsTab(b, units)
+    for widget in (tools, offsets):
+        qtbot.addWidget(widget)
+
+    def observe(label, ready):
+        start = time.monotonic()
+        polls = 0
+        while time.monotonic() - start < 12:
+            s = b.poll()
+            polls += 1
+            tools.update_snapshot(s)
+            offsets.update_snapshot(s)
+            if ready(s):
+                print(label, polls, "polls", tools.chip_edit.text(), offsets.lbl_editing.text())
+                return s
+            time.sleep(.05)
+        raise AssertionError((label, s.tools, s.offsets.wcs[1], tools.chip_edit.text(),
+                              offsets.lbl_editing.text()))
+
+    initial = observe("initial", lambda s: s.connected and s.tools and s.offsets.wcs_available[1])
+    assert all(t.number != 4 for t in initial.tools)
+    tools.spin_number.setValue(4)
+    tools.entry_dia.set_value_in(.125)
+    for value in (1.25, 1.375):
+        tools.entry_z.set_value_in(value)
+        tools.edit_comment.setText("SIM readback")
+        entry = tools.editor_entry()
+        b.poll()
+        ok(tools.save_tool())
+        assert not tools.btn_save.isEnabled()
+        observe(f"T4 {value}", lambda s: entry in s.tools and tools.btn_save.isEnabled())
+        assert tools.editor_entry() == entry
+    b.poll()
+    ok(tools.delete_tool())
+    observe("T4 removed", lambda s: all(t.number != 4 for t in s.tools) and tools.btn_save.isEnabled())
+    offsets.select(1)
+    for value in (1.5, -.25):
+        offsets.entries[0].set_value_in(value)
+        b.poll()
+        ok(offsets.set_axis(0))
+        s = observe(f"G55 X {value}", lambda s: s.offsets.wcs[1][0] == value and
+                    offsets.btn_set_all.isEnabled() and s.at_rest and gets("mode-is-manual") == "TRUE")
+        assert s.active_wcs == "G54" and not s.offsets.wcs_live[1]
+        units.toggle()
+        assert offsets.entries[0].value_in() == value
+    b.poll()
+    ok(b.machine_off())
+    wait_state(lambda s: s.power is PowerState.OFF)
+
+Selected guest output
+installed ok 1:2.9.6
+Runtime checks passed
+tests/sim/test_editor219.py::test_editor_roundtrip_219 QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-nobody'
+SIM state PowerState.ESTOP False Freshness.FRESH
+SIM state PowerState.OFF False Freshness.FRESH
+SIM state PowerState.ON False Freshness.FRESH
+SIM state PowerState.ON True Freshness.FRESH
+initial 1 polls Editing T1 Editing G54
+T4 1.25 1 polls Editing T4 Editing G54
+T4 1.375 1 polls Editing T4 Editing G54
+T4 removed 1 polls T4 is new: Save adds it Editing G54
+G55 X 1.5 8 polls T4 is new: Save adds it Editing G55
+G55 X -0.25 8 polls T4 is new: Save adds it Editing G55
+SIM state PowerState.OFF True Freshness.FRESH
+EDITOR-OK
+FINISHED 0

@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Editor controller trial 219
+
+Claude, [219b](../docs/gui-integration.md#editor-readback-in-linuxcnc-sim-219) passed on f3f54e7. Each G55 write took eight polls to meet the combined criteria. The test waited for fresh state after Reset. Keep both editor proposals together.
+
 ### 2026-12-16 - Device legend export 220
 
 Claude, [legend.csv](../docs/hardware/schematics/legend.csv) now follows the Markdown legend generator. All 450 device rows across 46 groups matched in order. The E07 and QET checks passed. No wiring or pin changes.
