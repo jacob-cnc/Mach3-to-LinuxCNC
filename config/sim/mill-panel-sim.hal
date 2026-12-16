@@ -72,7 +72,7 @@ net jog-scale jog-scale-mux.out => axis.x.jog-scale axis.y.jog-scale axis.z.jog-
 
 # Wheels enabled only: machine on, manual mode, program idle, knob valid,
 # E-stop chain OK. Disabled counts are discarded by motion (no replay).
-loadrt and2 names=jog-ok-a,jog-ok-b,jog-ok-c,jog-ok-d,start-idle,start-resume-a,start-resume-b,start-step-a,start-step-b,pause-hold,probe-work-sel,probe-tool-sel,probe-wrong-a,probe-wrong-b
+loadrt and2 names=jog-ok-a,jog-ok-b,jog-ok-c,jog-ok-d,start-idle,start-resume-a,start-resume-b,start-step-a,start-step-b,pause-hold,probe-work-sel,probe-tool-sel,probe-wrong-a,probe-wrong-b,start-link,start-ready,start-release,start-qualified
 addf probe-work-sel servo-thread
 addf probe-tool-sel servo-thread
 addf probe-wrong-a servo-thread
@@ -111,14 +111,43 @@ setp start-edge.out-width-ns 0
 setp pause-edge.out-width-ns 0
 net cycle-start-db => start-edge.in
 net cycle-pause-db => pause-edge.in
-net start-rise start-edge.out
+net start-raw-rise start-edge.out
 net pause-rise pause-edge.out
 
-loadrt not names=single-block-n,rapid-invalid,tc-request-n,probe-sel-invalid
+loadrt not names=single-block-n,rapid-invalid,tc-request-n,probe-sel-invalid,start-inhibit,start-up
 addf probe-sel-invalid servo-thread
 addf single-block-n servo-thread
 net mill-single-block => single-block-n.in
 net not-single-block single-block-n.out
+
+# I10 shares the cabinet input board with I09. Require a stable released
+# button after machine enable or cabinet status recovery. A held level must
+# never become a new Start edge. Pause remains independent.
+loadrt flipflop names=tc-ack-latch,start-armed
+loadrt timedelay names=start-release-delay
+setp start-release-delay.on-delay 0.030
+setp start-release-delay.off-delay 0
+addf start-link servo-thread
+addf start-ready servo-thread
+addf start-inhibit servo-thread
+addf start-up servo-thread
+addf start-release servo-thread
+addf start-release-delay servo-thread
+addf start-armed servo-thread
+addf start-qualified servo-thread
+net estop-ok-valid => start-link.in0
+net estop-enable => start-link.in1
+net start-link-ok start-link.out => start-ready.in0
+net machine-is-on => start-ready.in1
+net start-enabled start-ready.out => start-inhibit.in start-release.in0
+net start-blocked start-inhibit.out => start-armed.reset
+net cycle-start => start-up.in
+net start-released start-up.out => start-release.in1
+net start-release-ok start-release.out => start-release-delay.in
+net start-release-stable start-release-delay.out => start-armed.set
+net start-armed-ok start-armed.out => start-qualified.in0
+net start-raw-rise => start-qualified.in1
+net start-rise start-qualified.out
 
 addf start-idle servo-thread
 addf start-resume-a servo-thread
@@ -232,7 +261,6 @@ setp halui.rapid-override.scale 0.01
 # is up sets the latch, and the latch is forced clear while there is no
 # request (reset overrides set). The GUI reads tool-change-acked and releases
 # its output once the latch has it.
-loadrt flipflop names=tc-ack-latch
 addf tc-request-n servo-thread
 addf tc-ack-edge servo-thread
 addf tc-ack-latch servo-thread
