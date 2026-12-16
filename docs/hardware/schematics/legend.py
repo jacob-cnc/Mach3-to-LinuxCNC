@@ -391,7 +391,17 @@ def build(candidate=None, export=None):
              "**HOLD** means unresolved or intentionally unused. Proposed routes are unverified. Trace only with hazardous energy isolated. Unlisted pins have no documented assignment here. See the [power map](power.md). Bus numbers are placeholders. 00 is the feed. P and R are positive and return.", "",
              " · ".join(f"[{tag} {name}](#{tag.lower()})" for tag,name in NAMES.items()), ""]
     lines += ["[F06 survey](../io-register.md#axis-switch-evidence) matches E06A. Only I01, I03 and I05 are fitted as positive limits and homes. Leave I00, I02, I04 and I06–I08 open.", ""]
-    lines += diagnostic_index(rows, (ROOT.parent / "io-register.md").read_text(encoding="utf8"))
+    traces = {}
+    lines += diagnostic_index(rows, (ROOT.parent / "io-register.md").read_text(encoding="utf8"),
+                              traces=traces)
+    related = defaultdict(list)
+    for sid, (role, paths) in traces.items():
+        for path in paths:
+            related[path].append(sid)
+        if sid.startswith("M"):
+            # The GUI also shows the four scale leads on both motion rows.
+            for pin in range(1, 5):
+                related[f"LS{role[0].upper()}.{pin}"].append(sid)
     lines += panel_index(candidate)
     lines += scale_index(rows)
     lines += feedback_index(rows)
@@ -410,7 +420,8 @@ def build(candidate=None, export=None):
     }
     if export is not None:
         export.writerow(["Review", "Device", "Component", "Local pin or point",
-                         "Other endpoint", "Via or function", "Sheet", "Path", "State", "Device notes"])
+                         "Other endpoint", "Via or function", "Sheet", "Path", "State", "Device notes",
+                         "Diagnostics IDs", "Register roles"])
     for tag,name in NAMES.items():
         lines += [f"## {tag}", "", f"**{name}**", ""]
         note_start = len(lines)
@@ -428,7 +439,14 @@ def build(candidate=None, export=None):
             raise ValueError(tag)
         for row in sorted(data[tag], key=key):
             if export is not None:
-                fields = [rev, tag, name, *row, note]
+                path = row[4]
+                # Resolve contact legs only after checking exact E07 keys
+                # so separate O00a and O00b entries retain their identity.
+                if path not in related and path.endswith(("a", "b")):
+                    path = path[:-1]
+                ids = related.get(path, ())
+                fields = [rev, tag, name, *row, note, " ".join(ids),
+                          " ".join(traces[sid][0] for sid in ids)]
                 export.writerow(["'" + v if v.lstrip().startswith(("=", "+", "-", "@")) else v
                                  for v in fields])
             lines.append("| " + " | ".join(row) + " |")

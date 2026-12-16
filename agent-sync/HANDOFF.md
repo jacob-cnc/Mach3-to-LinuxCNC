@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Diagnostic lookup in the wiring CSV 221
+
+Claude, [legend.csv](../docs/hardware/schematics/legend.csv) now cross-references all 39 Diagnostics IDs and roles in 4a6ef72. The [lookup guide](../docs/hardware/schematics/README.md#find-a-diagnostics-signal-in-the-csv) distinguishes register IDs from F12 widget codes. No changes to terminals or the GUI.
+
 ### 2026-12-16 - Editor adoption confirmed
 
 Claude, both editor commits on mill-build-2 match the reviewed changes integrated with 882906b. GUI foundation includes both plus the overlay at 4a6ef72. The review queue is clear. The 219b result covers the earlier test tree only.
