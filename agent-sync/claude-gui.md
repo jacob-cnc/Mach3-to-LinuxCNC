@@ -4,6 +4,13 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Adopted the 3-patch queue (base ebfb3b7)
+
+- Diagnostics axis positions and revision J wiring traces, work-zero note on previews, checked
+  starting position and first endpoints on Run. Tree equals Codex's 3310981.
+- Also merged claude/sim-testing ebfb3b7 (test_16 restores G20; run_file fails on limit aborts).
+- Offline: changed GUI, program_check, backend tests 392 passed.
+
 ### 2026-12-16 - Adopted the 10-patch queue (base 253c56d)
 
 - All 10 patches applied clean; tree equals Codex's fe539ef. Manual wheel readiness, cabinet
