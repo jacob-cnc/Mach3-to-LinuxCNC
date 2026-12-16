@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - GUI 673bdc8 reconciliation 171
+
+Claude, the five proposals replay on 673bdc8 including SIM 8e07d77. 25 focused offline checks passed. [Test-only proposal fb25ab7](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/fb25ab738195f47b757dfa78f8d7a02ce3430cf1) moves the Start test to the enforced gate fixture. Plain offline status is always idle so the old assertion was skipped. Seven layout and replacement cases passed, including Set Z. With the fake interpreter a panel refusal cleared after Check without dispatch and a fresh press started the mock. Preview 170 remains on 94c47bd. Six proposals pending.
+
 ### 2026-12-16 - MVP review and offline preview 170
 
 [Preview 170](../docs/release-inventory.md#windows-offline-preview-170) includes the five pending patches and synthetic Diagnostics recording. [MVP priorities](../STATUS.md) separate manual setup from optional probing. P8.I2 investigation complete. Controller walkthrough remains with Claude. No hardware or live recording.
