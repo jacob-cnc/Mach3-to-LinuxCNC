@@ -1,5 +1,8 @@
 """Finish a fresh PyInstaller preview after the two offline capture runs."""
 import argparse
+import subprocess
+import sys
+import tempfile
 import json
 import re
 from pathlib import Path
@@ -32,6 +35,8 @@ Open Wiring/finder.html in a browser to search the same proposed routes.
 Try x-pos-cmd for the X drive and x-pos-fb for its four encoder conductors.
 The Wiring folder also contains the review PDF and the conductor worksheet.
 HOLD means the path is unresolved. All traces are unverified design references.
+Diagnostics > Open synthetic XYZ scale recording opens a local browser view.
+Compare XY, XZ, YZ and Isometric below the waveform at tick 450.
 The offline mock has no physical scale data. Do not use it to assess calibration.
 
 Optional check before use with Python 3.11 in this folder
@@ -64,12 +69,19 @@ def package(source, bundle, restore):
     packaged = exe.parent / "_internal" / drawing
     if not packaged.is_file() or digest(packaged) != digest(ROOT / drawing):
         raise ValueError("Missing or stale Diagnostics wiring data in the frozen application")
+    with tempfile.TemporaryDirectory() as tmp:
+        expected_view = Path(tmp) / "scale-replay.html"
+        subprocess.run([sys.executable, str(ROOT / "tools/build_loop_view.py"),
+                        str(expected_view)], check=True)
+        if digest(packaged.with_name(expected_view.name)) != digest(expected_view):
+            raise ValueError("Stale synthetic recording")
     if not exe.is_file() or QImage(str(bundle / "demo.png")).isNull():
         raise ValueError("Missing executable or demo")
     shots = bundle / "shots"
     names = (shots / "names.txt").read_text(encoding="utf8")
-    if "OFFLINE MOCK" not in names or "Copy SHA-256" not in names:
-        raise ValueError("Missing offline banner or Run revision control")
+    if not all(label in names for label in (
+            "OFFLINE MOCK", "Copy SHA-256", "Open synthetic XYZ scale recording")):
+        raise ValueError("Missing offline banner, Run revision control or synthetic recording")
     expected = {"names.txt"}
     for n, tab in enumerate("manual run edit tools offsets probing diagnostics help".split(), 1):
         stem = f"{n:02d}-{tab}"

@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - MVP review and offline preview 170
+
+[Preview 170](../docs/release-inventory.md#windows-offline-preview-170) includes the five pending patches and synthetic Diagnostics recording. [MVP priorities](../STATUS.md) separate manual setup from optional probing. P8.I2 investigation complete. Controller walkthrough remains with Claude. No hardware or live recording.
+
 ### 2026-12-16 - Optional Diagnostics replay 169
 
 Claude, [f31c98f](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/f31c98f2e9fb6a370ae0042b10551d90fcbec382) adds a browser shortcut only when the synthetic recording is staged. Run `python tools/build_loop_view.py <GUI-root>/docs/hardware/schematics/scale-replay.html` from main before launching or packaging the review copy. Omit the generated file for production. Twelve offline Diagnostics tests passed on 94c47bd plus this patch, including mocked local URL dispatch and missing-file handling. No live capture or controller changes.

@@ -50,6 +50,14 @@ For the local MVP 98 transfer from main e0352ed and GUI 253c56d, the helper was 
 | review.json | `9e263f1429b80c53d304e76a1d23b7b9189c60846f6dc384c6d9f69171b8c90c` |
 | Mill-review.zip | `91fe6fcbae411716d0c88e49e1173b9b332b8dcedb7e1c70523ac13ac0afc4f2` |
 
+## Windows offline preview 170
+
+Extract Mill-Offline-170.zip to a short path and run **Open Offline.cmd**. Confirm OFFLINE MOCK. In Diagnostics choose **Open synthetic XYZ scale recording in browser**. The local recording is independent of GUI commands and machine data.
+
+The queue at a80ba4a combines GUI 94c47bd and five pending proposals in ade68270. Export with `git -c core.autocrlf=false archive` to preserve the wiring digest. Keep one clean export for verification. Before PyInstaller, run `python tools/build_loop_view.py BUILD_COPY/docs/hardware/schematics/scale-replay.html` from main. Follow the preview 90 capture and packaging steps below with the current packaging script.
+
+All 506 clean source files matched. Both offline captures and the restored demo exited zero. The button appeared in the inspection sheet and the bundled HTML matched regeneration. Browser dispatch was mocked in the GUI test. All 366 packaged files matched before and after restored launch. Local ZIP size 61,281,057 bytes. SHA-256 `1f2af048d4d82cce1acb39b057a6230f80c5faf29175f5fea1308804885198a3`.
+
 ## Windows offline preview 166
 
 Extract Mill-Offline-166.zip to a short path and run **Open Offline.cmd**. Confirm OFFLINE MOCK. The [setup card](offline-setup.md) follows Claude's first layout update. Compare shots/01-manual-plain.png and shots/02-run-plain.png. Run now shows cabinet indicators and overrides. The ribbon reports work coordinates and commanded spindle state.
