@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Spindle direction review
+
+- **Changes** - Documented the reason for the M4 hold in the spindle review. No configuration change.
+- **Verified** - GUI 06cd0a2 uses absolute speed and forward-only readiness. Claude SIM branch 9835267 is handling test setup.
+- **Open questions** - Reverse capability and installed terminal configuration remain unverified.
+- **Next step** - Keep the MVP forward-only pending F05.
+
 ### 2026-12-16 - P2.3 closed-loop demand comparison
 
 - **Changes** - [Capacity review](../docs/hardware/axis-review.md#p23-closed-loop-capacity) joins the axis, F09 and host evidence with PID and stepgen ceilings. No configuration writes.
