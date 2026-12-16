@@ -28,6 +28,7 @@ from gui.components.widgets import (
 )
 from gui.unit_state import UnitState
 from machine.cycle import ProgramState
+from machine.interface import OperatingMode
 from machine.interface import (
     AXIS_LETTERS, CommandResult, CommandStatus, MachineBackend, MachineSnapshot,
     absent_panel_limit_reason, home_block_reason, link_block_reason, manual_block_reason, override_limits_block_reason,
@@ -162,8 +163,8 @@ class ManualTab(QWidget):
     def _build_cycle(self) -> QWidget:
         sec = Section("Cycle  (I10 Start • I11 Pause)")
         row = QHBoxLayout()
-        self.lamp_start = Lamp("START")
-        self.lamp_pause = Lamp("PAUSE")
+        self.lamp_start = Lamp("START ?")
+        self.lamp_pause = Lamp("PAUSE ?")
         row.addWidget(self.lamp_start)
         row.addWidget(self.lamp_pause)
         self.chip_prog = Chip("", "idle")
@@ -431,8 +432,18 @@ class ManualTab(QWidget):
             else:
                 chip.set("ok", "ok")
         # Cycle.
-        self.lamp_start.set(not unavailable and p.start_pressed, "status_ok")
-        self.lamp_pause.set(not unavailable and p.pause_pressed, "status_warning")
+        # Cabinet contacts are independent of the optional 7I73 panel.
+        for lamp, label, pin, pressed, color in (
+                (self.lamp_start, "START", "cycle-start", p.start_pressed, "status_ok"),
+                (self.lamp_pause, "PAUSE", "cycle-pause", p.pause_pressed, "status_warning")):
+            readable = not unavailable and (s.mode is OperatingMode.OFFLINE or any(
+                sample.name == pin and sample.bound and sample.value is not None
+                for sample in s.hal_pins))
+            state = ("pressed" if pressed else "released") if readable else "unavailable"
+            lamp.setText(label if readable else label + " ?")
+            lamp.setToolTip(f"{pin} {state}")
+            lamp.setAccessibleName(f"{label} {state}")
+            lamp.set(readable and pressed, color)
         level = {ProgramState.RUNNING: "ok", ProgramState.PAUSED: "warn",
                  ProgramState.STEP_WAIT: "info", ProgramState.FAULTED: "error"}
         if unavailable:
