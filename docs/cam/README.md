@@ -71,6 +71,14 @@ These are direct importer calls in separate scratch environments. They establish
 - [PureCutCNC source](https://github.com/PureCutCNC/purecutcnc/tree/9e49de1c32d628d4d2c0b6ea105e47df17a2f272), Node 24.24.0. Used lockfile-verified esbuild and three. Bundle src/import/dxf.ts as CommonJS for Node. Call importDxfString with the file text, fileName, explicit sourceUnits (inch or mm) and targetUnits mm. Save each returned object as inch.json or mm.json. Both gave six closed shapes with no warnings, four arcs per rounded rectangle and four circles.
 - [PyCAM 0.6.4](https://pypi.org/project/pycam/0.6.4/), stock source distribution, CPython 3.11.9. DXFImporter.import_model with each filename returned None. SECTION was read as bytes. A text stream instead failed on str.decode. In a separate experimental copy, decoding the uppercased record tokens as ASCII recovered four closed holes, but the profile and pocket remained fragmented. No modified importer is counted as a pass. This finding is limited to the tested version and runtime.
 
+### PyCAM recovery experiment
+
+Use a disposable copy of PyCAM 0.6.4 on CPython 3.11.9. In pycam/Importers/DXFImporter.py change only `line2 = line2.upper()` to `line2 = line2.decode("ascii").upper()` for these ASCII fixtures. Point PYTHONPATH at that source root and run `python -B docs/cam/pycam_plate.py` from the repository root.
+
+The [fixture adapter](pycam_plate.py) uses PyCAM's parser and contour assembly. It aligns the straight segments with clockwise arcs and rounds endpoints to ten decimal places in source units. Direction correction alone left open contours. With both changes each drawing returned two closed 36-segment rectangles and four closed 32-segment holes. All six bounds matched within 0.00000001 inch. That tolerance checks extrema only. Curves are faceted and this fixture-specific workaround does not establish toolpath accuracy or stock importer support.
+
+### Archived measurements
+
 Run python -B docs/cam/import_bounds.py to verify the [archived measurements](import-bounds.json) against the reference, in millimeters ordered as minimum X, minimum Y, maximum X, maximum Y. This rechecks evidence without executing third-party code. To regenerate, supply a folder containing the two JSON results and scaled-report.txt. Its first line is FreeCAD version, followed by each unit and object count on one line, then one line per wire printed with print(w.isClosed(), w.BoundBox). The report rounds coordinates to eight decimal places. Continue with feature construction and both unit posts before choosing a CAM workflow.
 
 ## FreeCAD feature and revision trial

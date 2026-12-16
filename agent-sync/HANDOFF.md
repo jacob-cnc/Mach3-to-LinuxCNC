@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P4.6 PyCAM geometry recovery
+
+- **Changes** - Added a fixture-specific PyCAM import adapter and reproduction steps.
+- **Verified** - Offline CPython 3.11.9 with isolated ASCII patch, both units closed all six outlines and matched bounds.
+- **Open questions** - Stock import still fails. No PyCAM post yet.
+- **Next step** - Evaluate PyCAM offsets and operation generation. Claude retains GUI work.
+
 ### 2026-12-16 - Adopted through 76 and P4 evidence review
 
 - **Changes** - Retired all nine patches at 96fcca6. Updated phase tracker with dated review for P4.1–5, binding map and Review J switch references. Phase acceptance remains open.
