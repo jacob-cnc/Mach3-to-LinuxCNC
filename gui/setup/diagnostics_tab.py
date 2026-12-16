@@ -28,6 +28,23 @@ from machine.interface import CommandResult, Freshness, MachineSnapshot, Operati
 from machine.signals import REGISTER_REVISION, SIGNALS, Role
 
 
+WIRING = Path(__file__).resolve().parents[2] / "docs/hardware/schematics/diagnostic-wiring.json"
+
+
+def _drawing_traces():
+    try:
+        data = json.loads(WIRING.read_text(encoding="utf8"))
+        rev, rows = data["revision"], data["signals"]
+        if not isinstance(rev, str) or not rev.strip() or not isinstance(rows, dict):
+            return {}
+        return {s.id: f"Drawing {rev} · {s.id} · design only, unverified\n{row['text']}"
+                for s in SIGNALS if isinstance(row := rows.get(s.id), dict)
+                and row.get("signal") == s.name and isinstance(row.get("text"), str)
+                and row["text"].strip()}
+    except (OSError, ValueError, TypeError, KeyError):
+        return {}
+
+
 def _fmt(v) -> str:
     if v is None:
         return "--"
@@ -56,8 +73,15 @@ class DiagnosticsTab(QWidget):
         self.link_note.setWordWrap(True)
         reg.body.addWidget(self.link_note)
         reg.body.addWidget(self.table)
-        reg.body.addWidget(caption("No physical pins are shown or assigned here. "
-                                   "Unknown values read '--' and never count as permissive."))
+        self._traces = _drawing_traces()
+        self.wiring = QPlainTextEdit()
+        self.wiring.setReadOnly(True)
+        self.wiring.setFixedHeight(116)
+        self.wiring.hide()
+        reg.body.addWidget(self.wiring)
+        self.table.currentCellChanged.connect(self._show_wiring)
+        hint = "Select a row for drawing details. " if self._traces else ""
+        reg.body.addWidget(caption(hint + "Unknown values read '--' and never count as permissive."))
         root.addWidget(reg, 3)
 
         log = Section("Command log (select a row for details)")
@@ -142,6 +166,12 @@ class DiagnosticsTab(QWidget):
         col = QWidget()
         col.setLayout(right)
         root.addWidget(col, 2)
+
+    def _show_wiring(self, row, *_):
+        item = self.table.item(row, 0)
+        trace = self._traces.get(item.text(), "") if item else ""
+        self.wiring.setPlainText(trace)
+        self.wiring.setVisible(bool(trace))
 
     def _request_capture(self):
         if self._endpoint is None:
