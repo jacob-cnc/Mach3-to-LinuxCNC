@@ -100,3 +100,26 @@ def test_formatted_readback_only_once(tab, mock, code, scale):
     assert tab.btn_set_all.isEnabled()
     tab.update_snapshot(result)
     assert not tab.btn_set_all.isEnabled()
+
+
+def test_activate_changed_row_needs_reload(tab, mock):
+    tab.select(1)
+    assert mock.set_work_offset("G55", {2: -1.5}).ok
+    mock.poll()
+    assert not tab.activate().ok
+    assert mock.poll().active_wcs == "G54"
+    tab.update_snapshot(mock.snapshot)
+    assert not tab.btn_activate.isEnabled()
+    tab.btn_reload.click()
+    assert tab.activate().ok
+    assert mock.poll().active_wcs == "G55"
+
+
+def test_clear_unseen_shift_needs_refresh(tab, mock):
+    mock._g92[1] = -0.375
+    mock.poll()
+    assert not tab.clear_g92().ok
+    assert mock.poll().offsets.g92[1] == -0.375
+    tab.update_snapshot(mock.snapshot)
+    assert tab.clear_g92().ok
+    assert mock.poll().offsets.g92 == (0, 0, 0)

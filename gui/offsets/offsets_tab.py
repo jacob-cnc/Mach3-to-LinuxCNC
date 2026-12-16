@@ -158,18 +158,22 @@ class OffsetsTab(QWidget):
         if not s.offsets.wcs_available[self._selected]:
             return f"{self.selected_name} offsets unavailable. Check the source."
         if self._baseline != s.offsets.wcs[self._selected]:
-            return f"{self.selected_name} changed. Reload the row before setting offsets."
+            return f"{self.selected_name} changed. Reload the row before setting or activating offsets."
         return ""
 
-    def _write(self, axes) -> CommandResult:
+    def _row_block_reason(self, current: MachineSnapshot) -> str:
         # Check again at dispatch in case the backend polled since the last paint.
-        current = self.backend.snapshot
         why = link_block_reason(current)
         if not why:
             if not self._available:
                 why = "Wait for a fresh offset display"
             else:
                 why = self._conflict(self._snap) or self._conflict(current)
+        return why
+
+    def _write(self, axes) -> CommandResult:
+        current = self.backend.snapshot
+        why = self._row_block_reason(current)
         if why:
             return self._send(self.backend._finish("set_work_offset", self.selected_name,
                                                    CommandStatus.REJECTED, why))
@@ -191,13 +195,21 @@ class OffsetsTab(QWidget):
         return self._write(range(3))
 
     def activate(self) -> CommandResult:
-        if (not self._available or not self._table.wcs_available[self._selected]
-                or not self.backend.snapshot.offsets.wcs_available[self._selected]):
+        current = self.backend.snapshot
+        why = self._row_block_reason(current)
+        if why:
             return self._send(self.backend._finish("select_wcs", self.selected_name,
-                                                   CommandStatus.REJECTED, "Offsets unavailable"))
+                                                   CommandStatus.REJECTED, why))
         return self._send(self.backend.select_wcs(self.selected_name))
 
     def clear_g92(self) -> CommandResult:
+        current = self.backend.snapshot
+        why = link_block_reason(current)
+        if not why and (not self._available or self._table.g92 != current.offsets.g92):
+            why = "Review the refreshed G92 shift before clearing it"
+        if why:
+            return self._send(self.backend._finish("clear_g92", "G92.1",
+                                                   CommandStatus.REJECTED, why))
         return self._send(self.backend.clear_g92())
 
     def _on_select(self) -> None:
@@ -263,9 +275,9 @@ class OffsetsTab(QWidget):
         for entry in self.entries:
             entry.setEnabled(known)
         self.lbl_editing.setText(conflict or f"Editing {self.selected_name}")
-        writes = (*self.set_buttons, self.btn_set_all)
-        for button in (*writes, self.btn_activate, self.btn_clear_g92):
-            reason = block or (conflict if button in writes else "")
+        row_actions = (*self.set_buttons, self.btn_set_all, self.btn_activate)
+        for button in (*row_actions, self.btn_clear_g92):
+            reason = block or (conflict if button in row_actions else "")
             if button is self.btn_activate and not known:
                 reason = "Offsets unavailable"
             button.setEnabled(not reason)
