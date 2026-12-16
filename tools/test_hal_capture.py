@@ -21,6 +21,8 @@ def reports():
         for end in endpoints.split():
             writer = end.endswith((".out", ".or", ".count", ".tool-change", ".tool-prep-number"))
             peer_dir, peer_arrow, peer_back = ("OUT", "==>", "<==") if writer else ("IN", "<==", "==>")
+            if end == "tc-ack-latch.out":
+                peer_dir, peer_arrow, peer_back = "I/O", "<=>", "<=>"
             pins.append(f"peer {kind.lower()} {peer_dir} 0 {end} {peer_arrow} {name}")
             links.append(f"{peer_back} {end}")
         links = " ".join(links)
@@ -65,9 +67,11 @@ class CaptureTest(unittest.TestCase):
             owner, _, direction, _, name, _, signal = row.split()
             if owner != "peer":
                 continue
-            before, after = ("<==", "==>") if direction == "IN" else ("==>", "<==")
-            for wrong, arrow, inverse in (("OUT" if direction == "IN" else "IN", after, before),
-                                          ("I/O", "<=>", "<=>")):
+            arrows = {"IN": ("<==", "==>"), "OUT": ("==>", "<=="), "I/O": ("<=>", "<=>")}
+            before, after = arrows[direction]
+            for wrong, (arrow, inverse) in arrows.items():
+                if wrong == direction:
+                    continue
                 p = pins.replace(f"{direction} 0 {name} {before} {signal}",
                                  f"{wrong} 0 {name} {arrow} {signal}")
                 s = signals.replace(f"{after} {name}", f"{inverse} {name}")

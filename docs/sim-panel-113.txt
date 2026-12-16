@@ -1,0 +1,135 @@
+--- panel113 guest serial output before optional capture transfer ---
+START
+8708924fa6d44bde4bd65ad0f562b7df034bc9cace60334d29e198f438e2d753  gui/run/run_tab.py
+1c7d29278eff38adf2f9a6d8442aec52f05beb854b3699a0608302768f074639  tests/bounds_display.py
+88595fd1c89f87c2506b35e6923e86d435d9798ac22477f7b33e221380e6a046  tests/sim/test_sim_integration.py
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-user'
+<PyQt5.QtWidgets.QApplication object at 0x7fb53ea80ef0>
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.13.5, pytest-8.3.5, pluggy-1.5.0 -- /usr/bin/python3
+PyQt5 5.15.11 -- Qt runtime 5.15.15 -- Qt compiled 5.15.15
+rootdir: /dev
+configfile: null
+plugins: qt-4.4.0
+[1mcollecting ... [0m[1m
+collecting 53 items                                                            [0m[1m
+collected 53 items / 38 deselected / 15 selected                               [0m
+
+../../dev::test_01_binds_every_gui_pin_without_disturbing_signals SIM evidence directory /tmp/mill-sim-jlo2_tb6
+[32mPASSED[0m
+../../dev::test_02_estop_reset_power_and_home [32mPASSED[0m
+../../dev::test_03_wheel_jogs_by_knob_scale [32mPASSED[0m
+../../dev::test_04_invalid_knob_disables_wheels [32mPASSED[0m
+../../dev::test_05_mdi_returns_to_manual_so_wheels_work [32mPASSED[0m
+../../dev::test_06_start_is_a_request_the_gui_dispatches [32mPASSED[0m
+../../dev::test_07_pause_holds_and_start_resumes [32mPASSED[0m
+../../dev::test_08_single_block_steps_one_line_per_press [32mPASSED[0m
+../../dev::test_09_overrides_and_rapid_select_reach_halui [32mPASSED[0m
+../../dev::test_10_abort_then_idle_in_manual [32mPASSED[0m
+../../dev::test_11_estop_locks_motion [32mPASSED[0m
+../../dev::test_12_open_estop_chain_forces_estop_and_blocks_reset [32mPASSED[0m
+../../dev::test_16_inch_and_metric_programs_reach_identical_endpoints [32mPASSED[0m
+../../dev::test_20_reserved_and_out_of_range_selector_codes_never_select_maximum [32mPASSED[0m
+../../dev::test_29_hal_lint_is_clean_with_the_gui_attached [32mPASSED[0m
+
+[32m================ [32m[1m15 passed[0m, [33m38 deselected[0m[32m in 120.12s (0:02:00)[0m[32m =================[0m
+cat: can't open '/tmp/linuxcnc_debug.txt': No such file or directory
+cat: can't open '/tmp/linuxcnc_print.txt': No such file or directory
+DONE
+[  170.143317] reboot: Power down
+--- dro113 guest serial output before optional capture transfer ---
+START
+8708924fa6d44bde4bd65ad0f562b7df034bc9cace60334d29e198f438e2d753  gui/run/run_tab.py
+1c7d29278eff38adf2f9a6d8442aec52f05beb854b3699a0608302768f074639  tests/bounds_display.py
+88595fd1c89f87c2506b35e6923e86d435d9798ac22477f7b33e221380e6a046  tests/sim/test_sim_integration.py
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-user'
+<PyQt5.QtWidgets.QApplication object at 0x7f7796a70ef0>
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.13.5, pytest-8.3.5, pluggy-1.5.0 -- /usr/bin/python3
+PyQt5 5.15.11 -- Qt runtime 5.15.15 -- Qt compiled 5.15.15
+rootdir: /dev
+configfile: null
+plugins: qt-4.4.0
+[1mcollecting ... [0m[1m
+collecting 53 items                                                            [0m[1m
+collected 53 items / 50 deselected / 3 selected                                [0m
+
+../../dev::test_07_pause_holds_and_start_resumes SIM evidence directory /tmp/mill-sim-1kg4lkcs
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-user'
+P8.4 verified paused and resumed SIM readouts in IN and MM
+[32mPASSED[0m
+../../dev::test_16_inch_and_metric_programs_reach_identical_endpoints [31mFAILED[0m
+../../dev::test_29_hal_lint_is_clean_with_the_gui_attached [32mPASSED[0m
+
+=================================== FAILURES ===================================
+[31m[1m__________ test_16_inch_and_metric_programs_reach_identical_endpoints __________[0m
+[1m[31mtests/sim/test_sim_integration.py[0m:456: in test_16_inch_and_metric_programs_reach_identical_endpoints
+    [0ms = run_file(backend, tmp, [33m"[39;49;00m[33minch.ngc[39;49;00m[33m"[39;49;00m,[90m[39;49;00m
+[1m[31mtests/sim/test_sim_integration.py[0m:442: in run_file
+    [0mok(backend.load_program([96mstr[39;49;00m(p)))[90m[39;49;00m
+[1m[31mtests/sim/test_sim_integration.py[0m:135: in ok
+    [0m[94massert[39;49;00m result.status [95mis[39;49;00m CommandStatus.ACCEPTED, result[90m[39;49;00m
+[1m[31mE   AssertionError: CommandResult(request_id='sim-00009', command='load_program', status=<CommandStatus.REJECTED: 'rejected'>, reason='program active')[0m
+[1m[31mE   assert <CommandStatus.REJECTED: 'rejected'> is <CommandStatus.ACCEPTED: 'accepted'>[0m
+[1m[31mE    +  where <CommandStatus.REJECTED: 'rejected'> = CommandResult(request_id='sim-00009', command='load_program', status=<CommandStatus.REJECTED: 'rejected'>, reason='program active').status[0m
+[1m[31mE    +  and   <CommandStatus.ACCEPTED: 'accepted'> = CommandStatus.ACCEPTED[0m
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m ../../dev::[1mtest_16_inch_and_metric_programs_reach_identical_endpoints[0m - AssertionError: CommandResult(request_id='sim-00009', command='load_program...
+[31m============ [31m[1m1 failed[0m, [32m2 passed[0m, [33m50 deselected[0m[31m in 89.17s (0:01:29)[0m[31m =============[0m
+cat: can't open '/tmp/linuxcnc_debug.txt': No such file or directory
+cat: can't open '/tmp/linuxcnc_print.txt': No such file or directory
+--- Saved pair metadata (raw reports retained locally) ---
+{
+  "signals.txt": {
+    "start": "2026-12-16T09:29:05.108511+00:00",
+    "finish": "2026-12-16T09:29:05.167108+00:00",
+    "sha256": "102be6b3daab242553c211f29fe2b63a65fe8a9891800a3e7e037a5e10e82de3"
+  },
+  "pins.txt": {
+    "start": "2026-12-16T09:29:05.169755+00:00",
+    "finish": "2026-12-16T09:29:05.248238+00:00",
+    "sha256": "b4ec1b1b93fa05c36ca961c960f5dec701ffdf9c8cfc43fd04af210790008026"
+  }
+}
+--- dro114 guest serial output before optional capture transfer ---
+START
+8708924fa6d44bde4bd65ad0f562b7df034bc9cace60334d29e198f438e2d753  gui/run/run_tab.py
+1c7d29278eff38adf2f9a6d8442aec52f05beb854b3699a0608302768f074639  tests/bounds_display.py
+88595fd1c89f87c2506b35e6923e86d435d9798ac22477f7b33e221380e6a046  tests/sim/test_sim_integration.py
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-user'
+<PyQt5.QtWidgets.QApplication object at 0x7ff4883dcef0>
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.13.5, pytest-8.3.5, pluggy-1.5.0 -- /usr/bin/python3
+PyQt5 5.15.11 -- Qt runtime 5.15.15 -- Qt compiled 5.15.15
+rootdir: /dev
+configfile: null
+plugins: qt-4.4.0
+[1mcollecting ... [0m[1m
+collecting 53 items                                                            [0m[1m
+collected 53 items / 49 deselected / 4 selected                                [0m
+
+../../dev::test_07_pause_holds_and_start_resumes SIM evidence directory /tmp/mill-sim-908nkqez
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-user'
+P8.4 verified paused and resumed SIM readouts in IN and MM
+[32mPASSED[0m
+../../dev::test_10_abort_then_idle_in_manual [32mPASSED[0m
+../../dev::test_16_inch_and_metric_programs_reach_identical_endpoints P8.4 verified both SIM endpoints in IN and MM, work and machine frames
+[32mPASSED[0m
+../../dev::test_29_hal_lint_is_clean_with_the_gui_attached [32mPASSED[0m
+
+[32m================= [32m[1m4 passed[0m, [33m49 deselected[0m[32m in 100.44s (0:01:40)[0m[32m =================[0m
+cat: can't open '/tmp/linuxcnc_debug.txt': No such file or directory
+cat: can't open '/tmp/linuxcnc_print.txt': No such file or directory
+--- Saved pair metadata (raw reports retained locally) ---
+{
+  "signals.txt": {
+    "start": "2026-12-16T09:31:55.352456+00:00",
+    "finish": "2026-12-16T09:31:55.413904+00:00",
+    "sha256": "bc280300d80dc6e8a121dcff86ddd9091e408c8dadf6965554b6d40914b4d87c"
+  },
+  "pins.txt": {
+    "start": "2026-12-16T09:31:55.416605+00:00",
+    "finish": "2026-12-16T09:31:55.463479+00:00",
+    "sha256": "a9003e1f018edf5503399f980ccfb1eab2592fb0e4da535b52934e5f9bf37a8f"
+  }
+}

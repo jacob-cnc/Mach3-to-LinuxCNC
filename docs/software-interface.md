@@ -94,6 +94,19 @@ With all three inputs missing during the feed leg, Manual showed the rapid selec
 
 ## P4.8 commissioning display acceptance
 
+### Controller SIM acceptance on 16 December 2026
+
+[Panel and readout transcripts](sim-panel-113.txt) use [83f8077](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/83f8077fd24785c434b5fd59703a9e1c4b5e77c3) in independent Debian 13 guests with LinuxCNC 2.9.4 and offscreen Qt. These results cover the commissioning interface in simulation only. They do not verify the installed panel, stop chain or scale response.
+
+| Evidence | Observed behavior |
+|---|---|
+| panel113, tests 01–12, 16, 20 and 29 | All 15 passed. Wheel scale and invalid selections, mode return, Start dispatch, Pause, single block, overrides, Abort, simulated stop lockouts, endpoint equivalence and HAL lint. |
+| dro113 then dro114, MILL_SIM_CHECK_DRO=1 | Running 07 immediately before 16 correctly rejected a load during an active program. Include test 10 to abort the resumed demo before loading another job. With 07, 10, 16 and 29 all four passed. Paused and resumed readings matched in both units. Both fixture endpoints matched in work and machine frames. |
+| [Window recovery](gui-integration.md#review-110-start-pose) and [command history](cam/gates-112.txt) | Injected stale and disconnected snapshots cleared or marked readings, disabled tool saving and recovered without sending commands. An interpreter failure appeared once after command acceptance. |
+| Offline check_diagnostics.py on 83f8077 | All eight passed, including missing rows, interrupted snapshots, distinct output commands and feedback. The register, log and HAL tables disable editing. Diagnostics actions select details, save a log or capture a reading. No raw output button was found. |
+
+Both saved test 29 pairs passed the independent checker after correcting the latch direction below. Their original UTC intervals and SHA-256 digests accompany the transcripts. Raw reports stayed local. HAL inspection remains independent of the GUI. A simulated panel event exercises software behavior only.
+
 ### Full-window status recovery
 
 [Proposal 78](gui-integration.md#proposal-78-for-claude) passed the Windows offscreen test in tests/gui/test_window_recovery.py with fake LinuxCNC status and HAL imports disabled. The complete window used the SIM adapter. A delayed poll marked retained readings stale and disabled tool saving. One fresh poll restored the display. A status exception left the last XYZ labelled as historical, the cycle state unknown, 39 blank command cells and 39 unavailable readings. Restoring the status source alone kept commands locked. Reopening the client restored fresh data with no command replay.
@@ -110,7 +123,7 @@ python -B tools/check_hal_capture.py --pin pins.txt --sig signals.txt
 
 Both files are required. This checker only reads saved data. It follows the [LinuxCNC 2.9.6 script report layout](https://github.com/LinuxCNC/linuxcnc/blob/v2.9.6/src/hal/utils/halcmd_commands.cc#L1724-L1844). Require all 25 GUI pins with expected type, direction and signal, the reviewed endpoint sets, and reciprocal links in both reports. It deliberately ignores sample values because the two captures are sequential. Compare dynamic values separately with the displayed logical ID during SIM testing.
 
-Record mismatches and repeat the pair if topology changed during capture. A successful synthetic test establishes parser behavior only. Native saved reports and observed panel events are still required.
+Record mismatches and repeat the pair if topology changed during capture. Synthetic tests establish parser behavior only. See the controller SIM results above for paired reports.
 
 Use a reviewed GUI revision with [interpreter isolation](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d69de5b) and the [capture helper](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/df99e1b). Run test 29 from that checkout on the isolated SIM host. Set `main` to the absolute main checkout path. Record the exact GUI revision and LinuxCNC version alongside the private evidence.
 
@@ -125,7 +138,7 @@ python -B "$main/tools/check_hal_capture.py" --pair "$capture"
 
 Require one test to pass and all 25 GUI links to match. The optional export saves the same text used by HAL lint before its assertions, so a complete pair can also document a failed test. A new absolute directory is required each time. Keep the two reports and `pair.json` together. The replay verifies ordered UTC timestamps and file digests before checking topology. This detects accidental file mixing but cannot prove session identity. Without the environment variable, test 29 writes no capture.
 
-The 3bc1e62 SIM profile has 41 peer pins on those 25 signals. Eight peers write signals and the rest read them. The checker rejects a reversed direction even when both reports agree, and flags extra links visible on only one side. Review the explicit writer list against the HAL files when the profile changes. Some simulated inputs have no writer because the test supplies their values directly.
+The 83f8077 SIM reports show 41 peer pins on 25 signals. Seven are OUT, 33 are IN and the flipflop pin tc-ack-latch.out on tool-change-acked is I/O. Both reports show the bidirectional arrow. The original checker inferred OUT from the writer role and rejected both captures. Require I/O for that pair alone. The checker rejects a reversed direction even when both reports agree, and flags extra links visible on only one side. Review directions when the profile changes.
 
 ### Display checks
 

@@ -10,8 +10,8 @@ from check_sim_contract import GUI_CONTRACT
 
 PREFIX = "mill-gui."
 
-# Non-GUI writers in the reviewed 3bc1e62 SIM profile. Other peer pins
-# consume the signal. Some SIM inputs are set directly and have no writer.
+# Non-GUI output pins in the reviewed SIM profile. The flipflop latch
+# has a separate I/O declaration in the LinuxCNC 2.9.4 pin report.
 PEER_WRITERS = {
     "probe-work": "sim-work-any.or",
     "probe-tool": "sim-tool-setter.out",
@@ -19,7 +19,6 @@ PEER_WRITERS = {
     "mill-start-request": "start-requests.count",
     "tool-change-request": "iocontrol.0.tool-change",
     "tool-change-number": "iocontrol.0.tool-prep-number",
-    "tool-change-acked": "tc-ack-latch.out",
     "probe-fault": "probe-fault-or.out",
 }
 
@@ -87,6 +86,8 @@ def audit_capture(pin_text, signal_text):
             if peers.get(name) != (typ, signal, reverse):
                 raise ValueError(f"missing or inconsistent peer: {name}")
             expected = "==>" if PEER_WRITERS.get(signal) == name else "<=="
+            if (signal, name) == ("tool-change-acked", "tc-ack-latch.out"):
+                expected = "<=>"
             if reverse != expected:
                 raise ValueError(f"unexpected peer direction: {name} on {signal}")
     if seen != GUI_CONTRACT.keys():

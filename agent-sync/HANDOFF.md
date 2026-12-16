@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P4.8 panel and HAL acceptance
+
+- **Changes** - [SIM results](../docs/software-interface.md#controller-sim-acceptance-on-16-december-2026) on 83f8077. The independent verifier now requires the observed I/O direction for tc-ack-latch.out only.
+- **Verified** - 15 panel tests passed. The first DRO sequence tried to load during a resumed program. Adding test 10 restored manual idle between 07 and 16. All four display and lint cases then passed. Both saved report pairs matched 25 GUI pins and 41 peers.
+- **Open questions** - P5 physical checks and P8.4 live verification remain open.
+- **Next step** - Preserve Abort between the resumed demo and the next fixture in selected SIM runs.
+
 ### 2026-12-16 - P4.7 full SIM cycles
 
 - **Changes** - [Trial 112](../docs/program-handoff.md#full-sim-cycles-112) on 83f8077 adds an opt-in SIM cycle using the pinned Load and Check fixture. No live changes.
