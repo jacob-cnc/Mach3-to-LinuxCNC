@@ -40,10 +40,10 @@ $env:PATH = "$fc/bin;$env:PATH"
 
 ## P9.4 retained operator revisions
 
-The [editor fixtures](freecad/reconciled/README.md) preserve the comment edit and reconciled depth revision for four FreeCAD cases. SIM verification remains open.
+The [editor fixtures](freecad/reconciled/README.md) preserve the comment edit and reconciled depth revision for four FreeCAD cases. The [four complete SIM cycles](../program-handoff.md#full-sim-cycles-112) used these exact reconciled v2 bytes.
 
 ## Before selection
 
 1. Time a desktop revision including explicit units, post setup, comment edit, Save As and reopen. If native reopen is unavailable, demonstrate a standalone companion on the programming station and obtain owner acceptance.
 2. Preserve the original, edited and regenerated posts. Use [cam_review.py](../../tools/cam_review.py) and resolve lost edits in a separate revision.
-3. Verify the exact reconciled digest in LinuxCNC SIM, including tool changes and setup. The standalone interpreter results cover the supplied samples only. Confirm that edits cannot replace the active job.
+3. Run `python -B tools/check_plate_cycles.py` from the repository root to compare all four v2 posts and their checksum list with the retained LinuxCNC transcripts. Preview packaging requires the same check. Each log records 132 moves accepted, stopped-spindle T1/T2/T1 prompts and a manual idle endpoint. This checks existing records across two GUI revisions. Repeat the cycle for changed files and verify active-job protection during concurrent edits separately.

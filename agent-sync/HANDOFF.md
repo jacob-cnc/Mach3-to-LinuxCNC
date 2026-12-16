@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - P4.6 and P9.4 sample identity 151
+
+[CAM decision](../docs/cam/decision.md#before-selection) now reflects the four completed v2 cycles. The preview packager compares sample hashes to the recorded SIM jobs. Restored preview 148 matched all four and a temporary rehashed edit was refused. No new SIM execution. Desktop timing and owner selection remain open.
+
 ### 2026-12-16 - Adopted source restore 150
 
 [Integrated restore](../docs/offline-recovery.md#integrated-restore-150) verified 902 files after the mock shift and focused GUI checks. Main 8228b26 plus GUI a09a121 excludes pending code 146 and 149. Use a Python environment with pytest for the mock shift.

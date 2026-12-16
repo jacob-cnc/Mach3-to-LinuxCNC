@@ -6,6 +6,7 @@ from pathlib import Path
 import zipfile
 
 from PyQt5.QtGui import QImage
+from check_plate_cycles import checked_samples
 from replay_gui import ROOT, replay
 from verify_preview import inventory, verify, digest
 
@@ -39,16 +40,13 @@ python -B verify_preview.py .
 
 
 def include_samples(folder, destination):
-    hashes = dict(line.split()[::-1] for line in
-                  (folder / "SHA256SUMS").read_text(encoding="ascii").splitlines())
-    names = [f"plate-{model}-v2-G{unit}.txt"
-             for model in ("inch", "mm") for unit in (20, 21)]
-    for name in names:
-        if digest(folder / name) != hashes.get(name):
-            raise ValueError(f"Unexpected CAM sample bytes in {name}")
+    hashes = checked_samples(folder)
+    names = list(hashes)
     destination.mkdir()
     for name in names:
         (destination / name).write_bytes((folder / name).read_bytes())
+        if digest(destination / name) != hashes[name]:
+            raise ValueError(f"CAM sample changed during packaging: {name}")
     (destination / "SHA256SUMS").write_bytes(
         "".join(f"{hashes[name]}  {name}\n" for name in names).encode("ascii"))
 
