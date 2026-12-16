@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - F09 source comparison
+
+- **Changes** - Scale review now requires --log for imported rows and checks the original digest, unique row IDs and all six counts. Reports per-phase deltas, active channels and whether log endpoints matched.
+- **Verified** - Four offline worksheet checks and nine synthetic GUI intervals. Shifted endpoints with identical deltas, missing or changed log and reused row refused. Wrong-axis counts held without remapping.
+- **Open questions** - Physical axis, travel and sensor identity still require independent evidence.
+- **Next step** - Keep the original private JSON with its worksheet. No GUI changes beyond pending 76.
+
 ### 2026-12-16 - F09 count capture and import
 
 - **Changes** - [76](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/dd9144047d8797d9c58eca74b04f1fda763a61f5) after 75. LIVE-only Diagnostics interval capture. Private JSON to worksheet converter on main leaves physical labels and travel blank.

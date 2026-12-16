@@ -56,7 +56,26 @@ if __name__ == "__main__":
     for label, row in zip(labels, rows):
         writer.writerow(label + row[3:])
     sheet.seek(0)
-    result = evaluate(sheet, 0)
+    result = evaluate(sheet, 0, raw)
+    # Preserve each delta but shift both endpoints. Pitch alone cannot catch it.
+    edited = list(csv.reader(io.StringIO(sheet.getvalue())))
+    for column in (3, 6):
+        edited[2][column] = str(int(edited[2][column]) + 1)
+    shifted = io.StringIO()
+    csv.writer(shifted).writerows(edited)
+    original = sheet.getvalue()
+    reused = original.replace(rows[3][-1], rows[0][-1])
+    for text, log, message in ((original, None, "--log"),
+                               (original, raw + b" ", "Unknown"),
+                               (shifted.getvalue(), raw, "differ"),
+                               (reused, raw, "reused")):
+        try:
+            evaluate(io.StringIO(text), 0, log)
+        except ValueError as exc:
+            assert message in str(exc), exc
+            continue
+        raise AssertionError(message)
+    assert all(result[a]["log_endpoints_matched"] for a in "XYZ")
     assert [result[a]["candidate_counts_per_inch"] for a in "XYZ"] == [5080, -5080, 20320]
     for change in ({"missing_rows": 1}, {"mode_at_export": "offline"},
                    {"rows": json.loads(raw)["rows"][::-1]}):
@@ -65,4 +84,4 @@ if __name__ == "__main__":
         except ValueError:
             continue
         raise AssertionError(change)
-    print("Nine synthetic pairs matched signed scales. Incomplete, offline and reordered logs refused.")
+    print("Nine synthetic pairs matched signed scales. Log identity, unique rows and endpoint checks passed.")

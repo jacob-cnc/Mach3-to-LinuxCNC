@@ -5,8 +5,6 @@ import hashlib
 import json
 from pathlib import Path
 
-from scale_review import RAW_FIELDS
-
 
 def intervals(raw):
     report = json.loads(raw)
@@ -38,6 +36,8 @@ def intervals(raw):
 
 
 if __name__ == "__main__":
+    from scale_review import RAW_FIELDS
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("log", type=Path)
     parser.add_argument("destination", type=Path)

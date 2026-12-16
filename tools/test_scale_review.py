@@ -38,6 +38,15 @@ class ScaleReview(unittest.TestCase):
         self.assertEqual([v["candidate_counts_per_inch"] for v in rows.values()],
                          [5080, -5080, 20320])
 
+    def test_swapped_channel_is_visible_but_never_remapped(self):
+        swapped = DATA.replace("2000,0,0,b", "0,2000,0,b").replace("-2000,0,0,c", "0,-2000,0,c")
+        x = evaluate(StringIO(swapped), 1)["X"]
+        self.assertEqual(x["channel"], 0)
+        self.assertFalse(x["log_endpoints_matched"])
+        self.assertIsNone(x["candidate_counts_per_inch"])
+        for phase in ("positive", "negative"):
+            self.assertEqual(x["observations"][phase]["active_channels"], [1])
+
     def test_hold_on_bad_channel_drift_or_pitch(self):
         for bad in ["0,2000,0", "2000,1,0", "0,0,0", "-2000,0,0", "8000,0,0"]:
             with self.subTest(bad=bad):
