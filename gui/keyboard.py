@@ -13,6 +13,7 @@ tool and offset values). So the keyboard is deliberately weak:
   never press Home, Set, Machine On, Load or Abort for you. Buttons are
   pressed with the touchscreen or mouse.
 * **Navigation only**: Ctrl+1 to Ctrl+8 select a tab in order; F1 opens Help.
+* **F12** toggles the inspect overlay (element names); display only.
 
 The E-stop has no key: it is the hardwired chain, plus the on-screen button.
 """
@@ -27,6 +28,7 @@ KEYS = (
     ("Esc", "Abort the program, MDI or jog (stops; never starts motion)"),
     ("Ctrl+1 … Ctrl+8", "Select a tab, left to right"),
     ("F1", "Open Help"),
+    ("F12", "Inspect: show or hide element names (for reporting layout issues)"),
     ("Ctrl+O / Ctrl+S / Ctrl+F", "Edit tab: open, save, find"),
     ("Enter", "MDI: send the typed command (MDI field only)"),
 )
@@ -64,4 +66,7 @@ def install(win) -> list[QShortcut]:
     for i in range(min(8, win.tabs.count())):
         add(Qt.CTRL + Qt.Key_1 + i, lambda i=i: win.tabs.setCurrentIndex(i))
     add(Qt.Key_F1, lambda: win.tabs.setCurrentWidget(win.help))
+    overlay = getattr(win, "inspect_overlay", None)
+    if overlay is not None:
+        add(Qt.Key_F12, overlay.toggle)
     return made

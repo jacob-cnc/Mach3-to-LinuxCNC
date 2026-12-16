@@ -4,6 +4,26 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Visual debugging: inspect names (F12) and a screenshot sheet
+
+For talking about layout with exact names instead of pixel descriptions. Display only;
+no machine logic, no commands (test checks the command log stays empty).
+
+- **F12** toggles an overlay that outlines every panel (blue, dashed, name top-right) and
+  control (orange, name top-left) with a stable dotted name from the attribute that holds
+  it, e.g. `manual.btn_home`, `probing.box_cycle`, `ribbon.btn_estop`. Widgets held only by
+  a layout are named from their owner and text (`manual.box_mdi.b_send`). Names live in the
+  Qt property `inspectName`; `objectName` (used by stylesheets) is untouched.
+- **Sheet**: `python -m gui.app --mode offline --demo --inspect-sheet DIR` (Windows:
+  `"Industry Mill 3040.exe" --mode offline --demo --inspect-sheet shots`) saves each tab at
+  1920x1080 with names (`01-manual.png`) and without (`01-manual-plain.png`), plus
+  `names.txt` (name, class, geometry, visible text). Works with `--mode sim` too (no --demo).
+- Files: gui/inspect_overlay.py (new), gui/keyboard.py (F12), gui/main_window.py (install),
+  gui/app.py (--inspect-sheet), gui/help/content.py (keyboard table row),
+  tests/gui/test_inspect_overlay.py (new).
+- Tested: inspect + keyboard + help + main_window + launch contract, 62 passed. No SIM run
+  needed (no backend or HAL change).
+
 ### 2026-12-16 - Adopted the 9-patch queue (base 6cf42d6)
 
 - **Changes** - I cherry-picked (`-x`) all 9 patches in queue order, with no conflicts and no edits.

@@ -25,7 +25,7 @@ from PyQt5.QtWidgets import (
 )
 
 from gui.fonts import load_bundled_fonts
-from gui import keyboard
+from gui import inspect_overlay, keyboard
 from gui.run.run_tab import RunTab
 from gui.program_gate import ProgramGate
 from gui.help.help_tab import HelpTab
@@ -130,6 +130,7 @@ class MainWindow(QMainWindow):
         self.probing.message.connect(self.show_message)
         self.tool_change.message.connect(self.show_message)
         backend.add_log_listener(self.diagnostics.add_command)
+        inspect_overlay.install(self)            # F12; display only
         self.shortcuts = keyboard.install(self)
 
         self.timer = QTimer(self)

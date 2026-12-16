@@ -22,6 +22,9 @@ def parse_args(argv=None, *, desktop=False):
                    help="required with --mode live")
     p.add_argument("--screenshot", metavar="PNG",
                    help="render the window offscreen to PNG and exit (docs/tests)")
+    p.add_argument("--inspect-sheet", metavar="DIR",
+                   help="save every tab at 1920x1080 with element names on, plus names.txt, "
+                        "then exit")
     p.add_argument("--demo", action="store_true",
                    help="offline only: home, load a demo program and jog before a screenshot")
     p.add_argument("--choose-mode", action="store_true",
@@ -67,7 +70,18 @@ def main(argv=None, *, desktop=False) -> int:
         if args.mode is None:
             return 0
     backend = create_backend(args.mode)
-    win = MainWindow(backend, start_timer=not args.screenshot)
+    win = MainWindow(backend, start_timer=not (args.screenshot or args.inspect_sheet))
+    if args.inspect_sheet:
+        from gui.inspect_overlay import capture_sheet
+        from gui.screenshot import run_demo, settle
+        win.resize(1920, 1080)
+        win.show()
+        if args.demo:
+            run_demo(win)
+        files = capture_sheet(win, args.inspect_sheet, settle=lambda: settle(win, 0.1))
+        if sys.stdout:                        # windowed exe has no console
+            print("\n".join(files))
+        return 0
     if args.screenshot:
         from gui.screenshot import capture
         capture(win, args.screenshot, demo=args.demo)
