@@ -61,6 +61,9 @@ def main(argv=None, *, desktop=False) -> int:
     from gui.main_window import MainWindow, apply_theme, enable_lathe_dpi, show_at_lathe_size
     from machine.factory import create_backend
 
+    if not (args.screenshot or args.inspect_sheet):
+        from gui import true_size
+        true_size.apply(args.mode or "offline")   # picker offers offline/SIM only
     enable_lathe_dpi()                       # before QApplication, as on the lathe
     app = QApplication.instance() or QApplication(sys.argv[:1])
     apply_theme(app)

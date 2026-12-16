@@ -4,6 +4,14 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Offline/SIM opens at the 15.6 in panel's physical size (Windows)
+
+- Jacob: open the offline GUI at the correct size for the 15.6 in runtime screen. New
+  gui/true_size.py sets QT_SCALE_FACTOR = monitor DPI / 141.2 (15.6 in 1920x1080) before
+  QApplication, Windows only, never LIVE, not for screenshots. Layout stays logical 1920x1080;
+  enlargement capped to fit; within 5% or unknown EDID size -> unchanged. Opt out with
+  MILL_TRUE_SIZE=0 or set QT_SCALE_FACTOR. tests/gui/test_true_size.py.
+
 ### 2026-12-16 - Adopted the 3-patch queue (base e10dd62)
 
 - Compound probe reports need a confirmed trip (live_backend), probing proposals invalidated
