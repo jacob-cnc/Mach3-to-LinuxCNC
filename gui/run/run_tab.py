@@ -112,6 +112,7 @@ class RunTab(QWidget):
         # confirms through ``confirm`` (a dialog; tests replace it).
         self.resume: Optional[tuple] = None
         self._resume_original = b""
+        self._review_closed = False
         self._confirm_key = None
         self._resume_ran = False
         self._check_when_loaded = False
@@ -298,7 +299,15 @@ class RunTab(QWidget):
         if n >= 2:
             self.spin_line.setValue(n)
 
+    def close_review(self) -> None:
+        """Invalidate a nested progress or confirmation dialog before backend close."""
+        self._review_closed = True
+        if self._confirm_key is not None:
+            self._confirm_key = False
+
     def _resume_available(self, s) -> bool:
+        if self._review_closed:
+            return False
         loaded = self.gate.loaded
         return bool(s and not link_block_reason(s) and s.program_state is ProgramState.IDLE
                     and self.resume is None and self._source_text and loaded
@@ -359,7 +368,7 @@ class RunTab(QWidget):
             progress.deleteLater()
 
     def request_resume(self) -> Optional[ResumePlan]:
-        if self._confirm_key is not None:
+        if self._review_closed or self._confirm_key is not None:
             return None
         s = self._snap
         data = self._resume_bytes()
