@@ -4,6 +4,12 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Adopted proposals 38-43 (queue base fc52c30)
+
+- **Changes** - I cherry-picked (`-x`) 219e56d through cc22112: 6 commits, in queue order, onto fc52c30. No conflicts and no edits.
+- **Verified** - Offline with `tools/trace_offline.py` from main 453a530: child exit 0, 1026 passed. Full SIM on LinuxCNC 2.9.6: 60 passed in 919 s, no acknowledgment timeouts.
+- **Still open (mine)** - The native tool checks: tool readback refusal, M6 spindle and offset state, and guided resume tool ordering. These are not in the SIM suite yet.
+
 ### 2026-12-16 - Adopted proposals 30-37 (queue base 1e691aa)
 
 - **Changes** - I cherry-picked (`-x`) every `patch` line of main's `agent-sync/gui-review.txt` in order: d9bc53d through f21125a, 8 commits. They went onto 3d4ec76 (handoff-only after 1e691aa) with no conflicts and no edits.
