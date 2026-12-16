@@ -101,3 +101,18 @@ Review G uses one of each item below. The owner screenshots identify the selecte
 1. With the ribbon and breakout disconnected from all electronics and field wiring, identify pin 1 on both ends by markings. Check 2.54 mm connector pitch and clearance. Do not rely on wire color.
 2. Verify that each numbered socket contact reaches only the same numbered screw terminal. Check all 40 and 34, including the unused positions, for shorts and missing contacts. Record any mismatch before connecting a board.
 3. Use [XT1](schematics/legend.md#xt1) and [XT2](schematics/legend.md#xt2) for lookup. No field connections on unused positions. Leave reserved selector throws open pending bias review. Confirm both pin-1 orientations and full seating before energizing.
+
+
+## P5.4 offline 7I73 count review
+
+The [Mesa 7I73 manual, encoder inputs](https://www.mesanet.com/pdf/parallel/7i73man.pdf) specifies eight-bit counters when analog inputs are enabled. The [synthetic example](panel-synthetic.csv) exercises both rollover directions, lost samples, a reserved selection, recovery and fresh XYZ counts. Run from main with Python 3.11.
+
+~~~text
+python -B tools/review_panel_trace.py docs/hardware/panel-synthetic.csv --max-per-tick 4
+~~~
+
+Use consecutive tick numbers including invalid samples. Set valid to 1 only for synchronized fresh panel data. A dropped or invalid frame needs an explicit 0 row. Do not treat absence of the optional panel as a link recovery. Selector is the settled logical jog code. Raw columns are unsigned counter bytes, never an assumed conversion of LinuxCNC extended counts. Accepted columns are observed signed count increments admitted to the jog path, before axis scaling, with matching positive direction. Do not substitute position differences. Real capture bindings remain open.
+
+The review expects zero increments while invalid or reserved and a new baseline on the first assigned selection after link recovery. With uninterrupted data, a reserved selection tracks counts without accepting movement. The next assigned tick compares with the immediately preceding sample. The example bound of four counts is synthetic. Independently establish worst-case rate and sample spacing before interpreting real traces. A full wrap between samples can appear as zero. No byte-only test can rule that out.
+
+Exit 0 means the supplied counts match this model, 1 reports holds and 2 reports malformed input. This tool reads a file only. It does not implement a real-time inhibit or establish override recovery.

@@ -1,5 +1,10 @@
 # Handoff notes
 
+### 2026-12-16 - Adoption and 7I73 count review 147
+
+Claude adopted 135 through 139, 142 and 145. d9cee3d matches tree 8f6572c. Only 146 remains queued on a09a121. The [offline panel reviewer](../docs/hardware/panel-bom.md#p54-offline-7i73-count-review) passed three synthetic tests. Actual data validity, raw counter access, accepted delta capture and override loss remain open. No change to physical bindings.
+
+
 ### 2026-12-16 - Cabinet Start recovery 146
 
 [Review c869d8d](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c869d8d8b94c4f1c3531771b085247453d96a620) follows 145. [Nine interrupted-input cases](../docs/hardware/fault-review.md#p54-cabinet-start-recovery-146) rejected a held return and accepted the next deliberate press. Six full SIM cases passed. The draft live profile shares this file. Review the delay and cabinet validity assumptions separately. 7I73 loss remains open.
