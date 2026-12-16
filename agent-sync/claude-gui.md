@@ -4,6 +4,13 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Manual tab: position viewer M61 is the centre feature
+
+- Jacob: M61 most prominent, other components as support.
+- Layout: left = Handwheels, Spindle, Homing (natural width); centre = Position
+  (stretch 5, full height, 660x858 with the offline sim panel); right = touch-off,
+  probing, MDI (stretch 3). MDI history 220 px. Layout/viewer/manual tests: 24 passed.
+
 ### 2026-12-16 - M27 MDI half height; collapsed sections shrink to the title row
 
 - Jacob: MDI at least 50% smaller; collapsing should collapse the whole box.

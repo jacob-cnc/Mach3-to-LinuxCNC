@@ -59,21 +59,22 @@ class ManualTab(QWidget):
         root.setSpacing(8)
 
         self._all_homed: Optional[bool] = None
-        col1 = QVBoxLayout()
-        col1.addWidget(self._build_wheels())
-        col1.addWidget(self._build_spindle())
-        col1.addStretch(1)
-        col2 = QVBoxLayout()
-        col2.addWidget(self._build_touch_off())
-        col2.addWidget(self._build_measuring())
-        col2.addWidget(self._build_homing())
-        col2.addStretch(1)
-        col3 = QVBoxLayout()
-        col3.addWidget(self._build_mdi())
+        # Position viewer (M61) is the centre and largest element; the operator
+        # controls support it on either side (Jacob, 2026-12-16).
+        left = QVBoxLayout()
+        left.addWidget(self._build_wheels())
+        left.addWidget(self._build_spindle())
+        left.addWidget(self._build_homing())
+        left.addStretch(1)
+        centre = QVBoxLayout()
         self.sec_position, self.position_view = position_section(units, backend)
-        col3.addWidget(self.sec_position, 1)
-        col3.addStretch(0)
-        for c, stretch in ((col1, 0), (col2, 3), (col3, 4)):   # col1 at its natural width
+        centre.addWidget(self.sec_position, 1)
+        right = QVBoxLayout()
+        right.addWidget(self._build_touch_off())
+        right.addWidget(self._build_measuring())
+        right.addWidget(self._build_mdi())
+        right.addStretch(1)
+        for c, stretch in ((left, 0), (centre, 5), (right, 3)):   # left at its natural width
             w = QWidget()
             w.setLayout(c)
             root.addWidget(w, stretch)
@@ -265,7 +266,7 @@ class ManualTab(QWidget):
         sec = self.sec_mdi = Section("MDI", collapsible=True)
         self.mdi_history = QListWidget()
         self.mdi_history.itemDoubleClicked.connect(lambda it: self.mdi_line.setText(it.text()))
-        self.mdi_history.setFixedHeight(300)        # Jacob: M27 half its old height
+        self.mdi_history.setFixedHeight(220)        # Jacob: M27 compact; M61 is the focus
         sec.body.addWidget(self.mdi_history)
         row = QHBoxLayout()
         self.mdi_line = QLineEdit()
