@@ -2,6 +2,12 @@
 
 ## Pending review order on 51a0c08
 
+Proposal 28 [1bd827c](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/1bd827c) depends on 27. A configured tool table must be readable before an interpreter check. The checker compares the source tool and parameter bytes with the original inputs after the interpreter exits. A changed file or a parameter file appearing or disappearing invalidates the result. A new SIM session with no parameter file throughout remains supported. This comparison cannot detect edits after the final read or changes reverted between reads.
+
+Six cases failed before the patch. Two controls passed on both versions. The isolated change passed 278 logic tests and combined 15b587aa passed 541 Windows logic and backend tests. Interpreter execution was simulated. Native verification remains open.
+
+The earlier queue at 561493c through proposal 25 passed all 878 Windows offline tests in tests/logic, tests/backend and tests/gui in 482.76 seconds. Post-run replay matched all 25 intermediate trees and 457 files on 296acd70.
+
 Proposal 27 [4bebcf9](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/4bebcf9) removes duplicate and invalid numeric records from display data. With proposal 26 a fake controller poll retained active G54 and complete G56 while withholding G55 with conflicting parameter 5241. For interpreter checks, every nonblank source line must have a unique integer key and one finite value. Invalid records report a line number before the subprocess starts. Nonfinite overrides are rejected. This does not require a parameter file at initial SIM startup or validate completeness of all interpreter parameters.
 
 Fourteen regression cases failed on 51a0c08. The isolated patch passed 270 logic tests. Combined tree 355922e1 passed 549 Windows logic, backend and focused offset tests. Native review should include the SIM-generated file after synchronization and restart. Check for any valid native record formats excluded by the stricter reader.

@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Interpreter input copies and full regression through proposal 25
+
+- **Changes** - [1bd827c](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/1bd827c) depends on 4bebcf9. Missing configured tool files and changed source bytes invalidate checks.
+- **Verified** - Six baseline failures and two controls. Combined 15b587aa passed 541 tests and matched 460 files. Separately 296acd70 passed 878 offline tests and all 457 files matched after pytest.
+- **Open questions** - No native interpreter evidence. Edits after the final read remain outside this check.
+- **Next step** - Claude can review the two interpreter changes together and check initial and restored SIM sessions.
+
 ### 2026-12-15 - P4.7 and P8.2 parameter integrity
 
 - **Changes** - [4bebcf9](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/4bebcf9) withholds ambiguous parameter values and reports invalid records before interpreter invocation.
