@@ -1,0 +1,451 @@
+﻿Review,Device,Component,Local pin or point,Other endpoint,Via or function,Sheet,Path,State,Device notes
+J,LSX,X linear scale,LSX DE9.1 +5V,A1 TB1.6 +5V,X scale / ENC0 / +5V,E04B,LSX.1,Proposed,DE9 pins 5–9 open. Verify each scale independently. See feedback design.
+J,LSX,X linear scale,LSX DE9.2 0V,A1 TB1.3 GND,X scale / ENC0 / 0V,E04B,LSX.2,Proposed,DE9 pins 5–9 open. Verify each scale independently. See feedback design.
+J,LSX,X linear scale,LSX DE9.3 A,A1 TB1.1 QA0,X scale / ENC0 / A,E04B,LSX.3,Proposed,DE9 pins 5–9 open. Verify each scale independently. See feedback design.
+J,LSX,X linear scale,LSX DE9.4 B,A1 TB1.4 QB0,X scale / ENC0 / B,E04B,LSX.4,Proposed,DE9 pins 5–9 open. Verify each scale independently. See feedback design.
+J,LSY,Y linear scale,LSY DE9.1 +5V,A1 TB1.14 +5V,Y scale / ENC1 / +5V,E04B,LSY.1,Proposed,DE9 pins 5–9 open. Verify each scale independently. See feedback design.
+J,LSY,Y linear scale,LSY DE9.2 0V,A1 TB1.11 GND,Y scale / ENC1 / 0V,E04B,LSY.2,Proposed,DE9 pins 5–9 open. Verify each scale independently. See feedback design.
+J,LSY,Y linear scale,LSY DE9.3 A,A1 TB1.9 QA1,Y scale / ENC1 / A,E04B,LSY.3,Proposed,DE9 pins 5–9 open. Verify each scale independently. See feedback design.
+J,LSY,Y linear scale,LSY DE9.4 B,A1 TB1.12 QB1,Y scale / ENC1 / B,E04B,LSY.4,Proposed,DE9 pins 5–9 open. Verify each scale independently. See feedback design.
+J,LSZ,Z linear scale,LSZ DE9.1 +5V,A1 TB1.22 +5V,Z scale / ENC2 / +5V,E04B,LSZ.1,Proposed,DE9 pins 5–9 open. Verify each scale independently. See feedback design.
+J,LSZ,Z linear scale,LSZ DE9.2 0V,A1 TB1.19 GND,Z scale / ENC2 / 0V,E04B,LSZ.2,Proposed,DE9 pins 5–9 open. Verify each scale independently. See feedback design.
+J,LSZ,Z linear scale,LSZ DE9.3 A,A1 TB1.17 QA2,Z scale / ENC2 / A,E04B,LSZ.3,Proposed,DE9 pins 5–9 open. Verify each scale independently. See feedback design.
+J,LSZ,Z linear scale,LSZ DE9.4 B,A1 TB1.20 QB2,Z scale / ENC2 / B,E04B,LSZ.4,Proposed,DE9 pins 5–9 open. Verify each scale independently. See feedback design.
+J,F1,Inline control fuse,Input,PS1 3 +5V,F1 inline fuse / 7I95T,E02,L01a,Proposed,
+J,F1,Inline control fuse,Output,A1 P3.1 +5 V,F1 inline fuse / 7I95T,E02,L01b,Proposed,
+J,F2,Inline control fuse,Input,X5 P01,F2 inline fuse / SPINX1A,E02,L03a,Proposed,
+J,F2,Inline control fuse,Output,A2 TB1.6 +5 V,F2 inline fuse / SPINX1A,E02,L03b,Proposed,
+J,F3,Inline control fuse,Input,PS1 4 +5V,F3 inline fuse / X5,E02,L05a,Proposed,
+J,F3,Inline control fuse,Output,X5 P00,F3 inline fuse / X5,E02,L05b,Proposed,
+J,F4A,Inline control fuse,Input,PS2 3 +24V,F4A inline fuse / X24A,E02,F01a,Proposed,
+J,F4A,Inline control fuse,Output,X24A P00,F4A inline fuse / X24A,E02,F01b,Proposed,
+J,F4B,Inline control fuse,Input,PS2 4 +24V,F4B inline fuse / X24B,E02,F03a,Proposed,
+J,F4B,Inline control fuse,Output,X24B P00,F4B inline fuse / X24B,E02,F03b,Proposed,
+J,QF0,DIN breaker provision,Line side TBD,Inlet L,QF0 DIN main provision / disconnect TBD,E01,AC1,HOLD,
+J,QF0,DIN breaker provision,Load side TBD,EMI1 LINE L,QF0 DIN main provision / disconnect TBD,E01,AC1,HOLD,
+J,QF1,DIN breaker provision,Line side TBD,XAC L01,QF1 DIN breaker / PS1,E01,AC4,HOLD,
+J,QF1,DIN breaker provision,Load side TBD,PS1 5 L,QF1 DIN breaker / PS1,E01,AC4,HOLD,
+J,QF2,DIN breaker provision,Line side TBD,XAC L02,QF2 DIN breaker / PS2,E01,AC5,HOLD,
+J,QF2,DIN breaker provision,Load side TBD,PS2 5 L,QF2 DIN breaker / PS2,E01,AC5,HOLD,
+J,QF3,DIN breaker provision,Line side TBD,XAC L03,QF3 DIN breaker / PS3,E01,AC2,HOLD,
+J,QF3,DIN breaker provision,Load side TBD,PS3 TB1.3 L,QF3 DIN breaker / PS3,E01,AC2,HOLD,
+J,QF4,DIN breaker provision,Line side TBD,XAC L04,QF4 DIN breaker / split feed option,E01,AC3,HOLD,
+J,QF4,DIN breaker provision,Load side TBD,VFD L TBD,QF4 DIN breaker / split feed option,E01,AC3,HOLD,
+J,A1,Mesa 7I95T,A1 P3.1 +5 V,F1 output,F1 inline fuse / 7I95T,E02,L01b,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 P3.2 GND,PS1 1 0L,Dedicated logic return,E02,L02,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB1.1 QA0,LSX DE9.3 A,X scale / ENC0 / A,E04B,LSX.3,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB1.3 GND,LSX DE9.2 0V,X scale / ENC0 / 0V,E04B,LSX.2,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB1.4 QB0,LSX DE9.4 B,X scale / ENC0 / B,E04B,LSX.4,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB1.6 +5V,LSX DE9.1 +5V,X scale / ENC0 / +5V,E04B,LSX.1,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB1.9 QA1,LSY DE9.3 A,Y scale / ENC1 / A,E04B,LSY.3,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB1.11 GND,LSY DE9.2 0V,Y scale / ENC1 / 0V,E04B,LSY.2,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB1.12 QB1,LSY DE9.4 B,Y scale / ENC1 / B,E04B,LSY.4,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB1.14 +5V,LSY DE9.1 +5V,Y scale / ENC1 / +5V,E04B,LSY.1,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB1.17 QA2,LSZ DE9.3 A,Z scale / ENC2 / A,E04B,LSZ.3,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB1.19 GND,LSZ DE9.2 0V,Z scale / ENC2 / 0V,E04B,LSZ.2,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB1.20 QB2,LSZ DE9.4 B,Z scale / ENC2 / B,E04B,LSZ.4,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB1.22 +5V,LSZ DE9.1 +5V,Z scale / ENC2 / +5V,E04B,LSZ.1,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB3.2 STEP0-,D1 PUL-,X / step,E04,M01,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB3.4 DIR0-,D1 DIR-,X / direction,E04,M02,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB3.6 5VP,D1 +5 common,X / protected +5 V,E04,VX,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB3.8 STEP1-,D2 PUL-,Y / step,E04,M03,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB3.10 DIR1-,D2 DIR-,Y / direction,E04,M04,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB3.12 5VP,D2 +5 common,Y / protected +5 V,E04,VY,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB3.14 STEP2-,D3 PUL-,Z / step,E04,M05,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB3.16 DIR2-,D3 DIR-,Z / direction,E04,M06,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB3.18 5VP,D3 +5 common,Z / protected +5 V,E04,VZ,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB4.7 GND,A2 TB1.2 GND,Logic reference / review return path,E05A,S03,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB4.9 PWM0+,A2 TB1.3 PWM,Active high,E05A,S01,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB4.11 DIR+,A2 TB1.5 DIR,High = CW at converter,E05A,S02,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB4.13 GND,A3 J1.4 GND,Pair 3 / Return branch A,E06C,C1.4,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB4.13 GND,A3 J1.5 GND,Pair 3 / Return branch B,E06C,C1.5,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB4.14 RX0+,A3 J1.6 TX+,Pair 2 / Panel to controller,E06C,C1.6,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB4.15 RX0-,A3 J1.3 TX-,Pair 2 / Panel to controller,E06C,C1.3,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB4.16 TX0+,A3 J1.2 RX+,Pair 1 / Controller to panel,E06C,C1.2,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB4.17 TX0-,A3 J1.1 RX-,Pair 1 / Controller to panel,E06C,C1.1,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB4.18,A3 J1.7 and J1.8,Via E06C only,E02,L07,HOLD,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB4.18 5VP,A3 J1.7 +5 V,Pair 4 / Power branch A,E06C,C1.7,HOLD,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB4.18 5VP,A3 J1.8 +5 V,Pair 4 / Power branch B,E06C,C1.8,HOLD,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB5.1 IN16,X24B P06,E04 drive fault interface,E03,I16,HOLD,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB5.2 IN17,X24B P07,Optional ready contact NO,E03,I17b,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB5.3 COM16/17,X24B R04,Shared field common,E03,C17,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB5.13 OUT0-,X5 R05,Switched return to logic domain,E05A,O00b,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB5.14 OUT0+,A2 TB1.4 ENABLE,Low enables converter,E05A,O00a,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB5.15(-) / TB5.16(+),D1 ENA pair,Optional enable interface,E04,O01,HOLD,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB5.17(-) / TB5.18(+),D2 ENA pair,Optional enable interface,E04,O02,HOLD,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB5.19(-) / TB5.20(+),D3 ENA pair,Optional enable interface,E04,O03,HOLD,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB5.21(-) / TB5.22(+),Unassigned,Spare / no spindle cooling I/O,E05B,O04,HOLD,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB5.23(-) / TB5.24(+),Unassigned,Spare / no machining coolant I/O,E05B,O05,HOLD,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB6.1 IN0,X24A P01,No switch fitted,E06A,I00,Absent · leave open,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB6.2 IN1,X24A P02,X+ / home NC,E06A,I01b,Positive limit and home · NC unverified,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB6.3 COM0/1,X24A R01,Pair return,E06A,C01,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB6.4 IN2,X24A P03,No switch fitted,E06A,I02,Absent · leave open,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB6.5 IN3,X24A P04,Y+ / home NC,E06A,I03b,Positive limit and home · NC unverified,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB6.6 COM2/3,X24A R02,Pair return,E06A,C03,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB6.7 IN4,X24A P05,No switch fitted,E06A,I04,Absent · leave open,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB6.8 IN5,X24A P06,Z+ / home NC,E06A,I05b,Positive limit and home · NC unverified,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB6.9 COM4/5,X24A R03,Pair return,E06A,C05,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB6.10 IN6,X24A P07,No switch fitted,E06A,I06,Absent · leave open,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB6.11 IN7,X24A P08,No switch fitted,E06A,I07,Absent · leave open,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB6.12 COM6/7,X24A R04,Unused return,E06A,C07,HOLD,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB6.13 IN8,X24B P01,No switch fitted,E06B,I08,Absent · leave open,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB6.14 IN9,X24B P02,Healthy auxiliary / status only NO,E03,I09b,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB6.15 COM8/9,X24B R01,I09 status return,E03,C09,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB6.16 IN10,SB1 NO,SB1 C-NO Cycle Start NO,E06B,I10b,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB6.17 IN11,SB2 NO,SB2 C-NO Cycle Pause NO,E06B,I11b,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB6.18 COM10/11,X24B R02,Pair return,E06B,C11,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB6.19 IN12,Work probe,Isolated sensing adapter,E06B,I12,HOLD,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB6.20 IN13,Tool setter,Isolated sensing adapter,E06B,I13,HOLD,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB6.21 COM12/13,Matched sensor return,Verify both sensor types,E06B,C13,HOLD,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB6.22 IN14,X24B P05,Prove isolated fault contact,E05B,I14,HOLD,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB6.23 IN15,Unassigned,Spare / no spindle cooling I/O,E05B,I15,HOLD,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A1,Mesa 7I95T,A1 TB6.24 COM14/15,X24B R03,Shared return,E05B,C15,Proposed,"L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare."
+J,A2,Mesa SPINX1A,A2 TB1.1 GND,X5 R01,Converter return,E02,L04,Proposed,
+J,A2,Mesa SPINX1A,A2 TB1.2 GND,A1 TB4.7 GND,Logic reference / review return path,E05A,S03,Proposed,
+J,A2,Mesa SPINX1A,A2 TB1.3 PWM,A1 TB4.9 PWM0+,Active high,E05A,S01,Proposed,
+J,A2,Mesa SPINX1A,A2 TB1.4 ENABLE,A1 TB5.14 OUT0+,Low enables converter,E05A,O00a,Proposed,
+J,A2,Mesa SPINX1A,A2 TB1.5 DIR,A1 TB4.11 DIR+,High = CW at converter,E05A,S02,Proposed,
+J,A2,Mesa SPINX1A,A2 TB1.6 +5 V,F2 output,F2 inline fuse / SPINX1A,E02,L03b,Proposed,
+J,A2,Mesa SPINX1A,A2 TB2.1 SP-,VFD GND,Analog low,E05A,A01,Proposed,
+J,A2,Mesa SPINX1A,A2 TB2.2 SPV,VFD AI1,Speed demand,E05A,A02,Proposed,
+J,A2,Mesa SPINX1A,A2 TB2.3 SP+,VFD 10V,Reference supplied by VFD,E05A,A03,Proposed,
+J,A2,Mesa SPINX1A,A2 TB2.5(-) / TB2.6(+) ENA,K1 interface input,Isolated sensing stage,E05B,R01,HOLD,
+J,A2,Mesa SPINX1A,A2 TB2.7(-) / TB2.8(+) CW,No connection,Unallocated,E05B,R03,HOLD,
+J,A2,Mesa SPINX1A,A2 TB2.9(-) / TB2.10(+) CCW,No connection,Unallocated,E05B,R04,HOLD,
+J,A3,Mesa 7I73,A3 J1.1 RX-,A1 TB4.17 TX0-,Pair 1 / Controller to panel,E06C,C1.1,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 J1.2 RX+,A1 TB4.16 TX0+,Pair 1 / Controller to panel,E06C,C1.2,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 J1.3 TX-,A1 TB4.15 RX0-,Pair 2 / Panel to controller,E06C,C1.3,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 J1.4 GND,A1 TB4.13 GND,Pair 3 / Return branch A,E06C,C1.4,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 J1.5 GND,A1 TB4.13 GND,Pair 3 / Return branch B,E06C,C1.5,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 J1.6 TX+,A1 TB4.14 RX0+,Pair 2 / Panel to controller,E06C,C1.6,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 J1.7 +5 V,A1 TB4.18 5VP,Pair 4 / Power branch A,E06C,C1.7,HOLD,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 J1.7 and J1.8,A1 TB4.18,Via E06C only,E02,L07,HOLD,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 J1.8 +5 V,A1 TB4.18 5VP,Pair 4 / Power branch B,E06C,C1.8,HOLD,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 P1.1 GND,SW1 C,XT1.1 / C2 / Rapid / Common,E06E,P05.0,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 P1.2 GND,SW2 C,XT1.2 / C2 / Jog / Common,E06E,P06.0,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 P1.11 IN16,SW1 1,XT1.11 / C2 / Rapid / 5%,E06E,P05.1,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 P1.12 IN17,SW1 2,XT1.12 / C2 / Rapid / 25%,E06E,P05.2,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 P1.13 IN18,SW1 3,XT1.13 / C2 / Rapid / 50%,E06E,P05.3,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 P1.14 IN19,SW1 4,XT1.14 / C2 / Rapid / 100%,E06E,P05.4,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 P1.15 IN20,SW2 1,XT1.15 / C2 / Jog / 1,E06E,P06.1,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 P1.16 IN21,SW2 2,XT1.16 / C2 / Jog / 2,E06E,P06.2,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 P1.17 IN22,SW2 3,XT1.17 / C2 / Jog / 3,E06E,P06.3,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 P1.18 IN23,SW2 4,XT1.18 / C2 / Jog / 4,E06E,P06.4,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 P2.1 GND,RV1 CCW,XT2.1 / C3 / Feed / low,E06F,P03.1,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 P2.2 GND,RV2 CCW,XT2.2 / C3 / Spindle / low,E06F,P04.1,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 P2.3 IN0,RV1 Wiper,XT2.3 / C3 / Feed / demand,E06F,P03.2,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 P2.4 IN1,RV2 Wiper,XT2.4 / C3 / Spindle / demand,E06F,P04.2,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 P2.7 IN4,SW1 5,XT2.7 / C3 / Reserved / external pull-up TBD,E06E,P05.5,HOLD,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 P2.8 IN5,SW1 6,XT2.8 / C3 / Reserved / external pull-up TBD,E06E,P05.6,HOLD,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 P2.9 IN6,SW2 5,XT2.9 / C3 / Reserved / external pull-up TBD,E06E,P06.5,HOLD,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 P2.10 IN7,SW2 6,XT2.10 / C3 / Reserved / external pull-up TBD,E06E,P06.6,HOLD,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 P2.11 AVDD,RV1 CW,XT2.11 / C3 / Feed / high,E06F,P03.3,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 P2.12 AVDD,RV2 CW,XT2.12 / C3 / Spindle / high,E06F,P04.3,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 P2.14 ENC0A,HW1 A,XT2.14 / C3 / X wheel / A,E06D,P00.1,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 P2.15 ENC0B,HW1 B,XT2.15 / C3 / X wheel / B,E06D,P00.2,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 P2.16 ENC1A,HW2 A,XT2.16 / C3 / Y wheel / A,E06D,P01.1,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 P2.17 ENC1B,HW2 B,XT2.17 / C3 / Y wheel / B,E06D,P01.2,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 P2.18 ENC2A,HW3 A,XT2.18 / C3 / Z wheel / A,E06D,P02.1,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,A3,Mesa 7I73,A3 P2.19 ENC2B,HW3 B,XT2.19 / C3 / Z wheel / B,E06D,P02.2,Proposed,P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.
+J,XT1,40-pin breakout · C2,XT1.1,C2 → A3 P1.1 GND,SW1 C · Rapid / Common,E06E,P05.0,Proposed,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.2,C2 → A3 P1.2 GND,SW2 C · Jog / Common,E06E,P06.0,Proposed,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.3,C2 → A3 P1.3 KEY0,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.4,C2 → A3 P1.4 KEY1,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.5,C2 → A3 P1.5 KEY2,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.6,C2 → A3 P1.6 KEY3,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.7,C2 → A3 P1.7 KEY4,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.8,C2 → A3 P1.8 KEY5,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.9,C2 → A3 P1.9 KEY6,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.10,C2 → A3 P1.10 KEY7,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.11,C2 → A3 P1.11 IN16,SW1 1 · Rapid / 5%,E06E,P05.1,Proposed,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.12,C2 → A3 P1.12 IN17,SW1 2 · Rapid / 25%,E06E,P05.2,Proposed,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.13,C2 → A3 P1.13 IN18,SW1 3 · Rapid / 50%,E06E,P05.3,Proposed,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.14,C2 → A3 P1.14 IN19,SW1 4 · Rapid / 100%,E06E,P05.4,Proposed,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.15,C2 → A3 P1.15 IN20,SW2 1 · Jog / 1,E06E,P06.1,Proposed,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.16,C2 → A3 P1.16 IN21,SW2 2 · Jog / 2,E06E,P06.2,Proposed,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.17,C2 → A3 P1.17 IN22,SW2 3 · Jog / 3,E06E,P06.3,Proposed,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.18,C2 → A3 P1.18 IN23,SW2 4 · Jog / 4,E06E,P06.4,Proposed,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.19,C2 → A3 P1.19 GND,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.20,C2 → A3 P1.20 RES,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.21,C2 → A3 P1.21 RES,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.22,C2 → A3 P1.22 RES,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.23,C2 → A3 P1.23 RES,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.24,C2 → A3 P1.24 GND,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.25,C2 → A3 P1.25 +5V,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.26,C2 → A3 P1.26 RES,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.27,C2 → A3 P1.27 GND,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.28,C2 → A3 P1.28 +5V,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.29,C2 → A3 P1.29 LCD11,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.30,C2 → A3 P1.30 LCD10,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.31,C2 → A3 P1.31 LCD9,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.32,C2 → A3 P1.32 LCD8,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.33,C2 → A3 P1.33 LCD0,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.34,C2 → A3 P1.34 LCD1,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.35,C2 → A3 P1.35 LCD2,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.36,C2 → A3 P1.36 LCD3,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.37,C2 → A3 P1.37 LCD4,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.38,C2 → A3 P1.38 LCD5,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.39,C2 → A3 P1.39 LCD6,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT1,40-pin breakout · C2,XT1.40,C2 → A3 P1.40 LCD7,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.1,C3 → A3 P2.1 GND,RV1 CCW · Feed / low,E06F,P03.1,Proposed,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.2,C3 → A3 P2.2 GND,RV2 CCW · Spindle / low,E06F,P04.1,Proposed,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.3,C3 → A3 P2.3 IN0,RV1 Wiper · Feed / demand,E06F,P03.2,Proposed,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.4,C3 → A3 P2.4 IN1,RV2 Wiper · Spindle / demand,E06F,P04.2,Proposed,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.5,C3 → A3 P2.5 IN2,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.6,C3 → A3 P2.6 IN3,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.7,C3 → A3 P2.7 IN4,SW1 5 · Reserved / external pull-up TBD,E06E,P05.5,HOLD,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.8,C3 → A3 P2.8 IN5,SW1 6 · Reserved / external pull-up TBD,E06E,P05.6,HOLD,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.9,C3 → A3 P2.9 IN6,SW2 5 · Reserved / external pull-up TBD,E06E,P06.5,HOLD,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.10,C3 → A3 P2.10 IN7,SW2 6 · Reserved / external pull-up TBD,E06E,P06.6,HOLD,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.11,C3 → A3 P2.11 AVDD,RV1 CW · Feed / high,E06F,P03.3,Proposed,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.12,C3 → A3 P2.12 AVDD,RV2 CW · Spindle / high,E06F,P04.3,Proposed,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.13,C3 → A3 P2.13 GND,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.14,C3 → A3 P2.14 ENC0A,HW1 A · X wheel / A,E06D,P00.1,Proposed,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.15,C3 → A3 P2.15 ENC0B,HW1 B · X wheel / B,E06D,P00.2,Proposed,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.16,C3 → A3 P2.16 ENC1A,HW2 A · Y wheel / A,E06D,P01.1,Proposed,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.17,C3 → A3 P2.17 ENC1B,HW2 B · Y wheel / B,E06D,P01.2,Proposed,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.18,C3 → A3 P2.18 ENC2A,HW3 A · Z wheel / A,E06D,P02.1,Proposed,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.19,C3 → A3 P2.19 ENC2B,HW3 B · Z wheel / B,E06D,P02.2,Proposed,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.20,C3 → A3 P2.20 IN14,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.21,C3 → A3 P2.21 IN15,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.22,C3 → A3 P2.22 GND,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.23,C3 → A3 P2.23 OUT0,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.24,C3 → A3 P2.24 GND,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.25,C3 → A3 P2.25 OUT1,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.26,C3 → A3 P2.26 GND,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.27,C3 → A3 P2.27 /COMM,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.28,C3 → A3 P2.28 /FAULT,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.29,C3 → A3 P2.29 3.3V,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.30,C3 → A3 P2.30 GND,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.31,C3 → A3 P2.31 OD0,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.32,C3 → A3 P2.32 +5V,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.33,C3 → A3 P2.33 OD1,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,XT2,34-pin breakout · C3,XT2.34,C3 → A3 P2.34 +5V,Leave field side open,—,—,Unused,Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. Cable checks · Mesa pin tables
+J,SB1,Cycle Start · green,C · green,X24B P03,SB1 C-NO Cycle Start NO,E06B,I10a,Proposed,Harness colors from listing only. Verify actual contact continuity and LED polarity. Red and black are separate leads.
+J,SB1,Cycle Start · green,NC · white,Unused,Isolate separately,E06B,—,HOLD,Harness colors from listing only. Verify actual contact continuity and LED polarity. Red and black are separate leads.
+J,SB1,Cycle Start · green,NO · yellow,A1 TB6.16 IN10,SB1 C-NO Cycle Start NO,E06B,I10b,Proposed,Harness colors from listing only. Verify actual contact continuity and LED polarity. Red and black are separate leads.
+J,SB1,Cycle Start · green,SB1 LED+ red,Unassigned,Ring lead · isolated,E06B,SB1L,HOLD,Harness colors from listing only. Verify actual contact continuity and LED polarity. Red and black are separate leads.
+J,SB1,Cycle Start · green,SB1 LED- black,Unassigned,Ring lead · isolated,E06B,SB1L,HOLD,Harness colors from listing only. Verify actual contact continuity and LED polarity. Red and black are separate leads.
+J,SB2,Cycle Pause · red,C · green,X24B P04,SB2 C-NO Cycle Pause NO,E06B,I11a,Proposed,Harness colors from listing only. Verify actual contact continuity and LED polarity. Red and black are separate leads.
+J,SB2,Cycle Pause · red,NC · white,Unused,Isolate separately,E06B,—,HOLD,Harness colors from listing only. Verify actual contact continuity and LED polarity. Red and black are separate leads.
+J,SB2,Cycle Pause · red,NO · yellow,A1 TB6.17 IN11,SB2 C-NO Cycle Pause NO,E06B,I11b,Proposed,Harness colors from listing only. Verify actual contact continuity and LED polarity. Red and black are separate leads.
+J,SB2,Cycle Pause · red,SB2 LED+ red,Unassigned,Ring lead · isolated,E06B,SB2L,HOLD,Harness colors from listing only. Verify actual contact continuity and LED polarity. Red and black are separate leads.
+J,SB2,Cycle Pause · red,SB2 LED- black,Unassigned,Ring lead · isolated,E06B,SB2L,HOLD,Harness colors from listing only. Verify actual contact continuity and LED polarity. Red and black are separate leads.
+J,PS1,5 V logic supply,PS1 1 0L,A1 P3.2 GND,Dedicated logic return,E02,L02,Proposed,
+J,PS1,5 V logic supply,PS1 2 0L,X5 R00,Auxiliary return,E02,L06,Proposed,
+J,PS1,5 V logic supply,PS1 3 +5V,F1 input,F1 inline fuse / 7I95T,E02,L01a,Proposed,
+J,PS1,5 V logic supply,PS1 4 +5V,F3 input,F3 inline fuse / X5,E02,L05a,Proposed,
+J,PS1,5 V logic supply,PS1 5 L,XAC L01,QF1 DIN breaker / PS1,E01,AC4,HOLD,
+J,PS1,5 V logic supply,PS1 6 N,XAC N01,Matched neutral,E01,AC4N,HOLD,
+J,X5,5 V auxiliary bus,X5 P00,F3 output,F3 inline fuse / X5,E02,L05b,Proposed,"F3 auxiliary branch. P01/R01 serve A2, 02–04 serve the wheels and R05 returns the enable switch. A1 has its own supply pair."
+J,X5,5 V auxiliary bus,X5 P01,F2 input,F2 inline fuse / SPINX1A,E02,L03a,Proposed,"F3 auxiliary branch. P01/R01 serve A2, 02–04 serve the wheels and R05 returns the enable switch. A1 has its own supply pair."
+J,X5,5 V auxiliary bus,X5 P02,HW1 V+,X wheel / V+,E06D,P00.3,HOLD,"F3 auxiliary branch. P01/R01 serve A2, 02–04 serve the wheels and R05 returns the enable switch. A1 has its own supply pair."
+J,X5,5 V auxiliary bus,X5 P03,HW2 V+,Y wheel / V+,E06D,P01.3,HOLD,"F3 auxiliary branch. P01/R01 serve A2, 02–04 serve the wheels and R05 returns the enable switch. A1 has its own supply pair."
+J,X5,5 V auxiliary bus,X5 P04,HW3 V+,Z wheel / V+,E06D,P02.3,HOLD,"F3 auxiliary branch. P01/R01 serve A2, 02–04 serve the wheels and R05 returns the enable switch. A1 has its own supply pair."
+J,X5,5 V auxiliary bus,X5 P05,No wire,Unallocated landing,—,—,Spare,"F3 auxiliary branch. P01/R01 serve A2, 02–04 serve the wheels and R05 returns the enable switch. A1 has its own supply pair."
+J,X5,5 V auxiliary bus,X5 P06,No wire,Unallocated landing,—,—,Spare,"F3 auxiliary branch. P01/R01 serve A2, 02–04 serve the wheels and R05 returns the enable switch. A1 has its own supply pair."
+J,X5,5 V auxiliary bus,X5 R00,PS1 2 0L,Auxiliary return,E02,L06,Proposed,"F3 auxiliary branch. P01/R01 serve A2, 02–04 serve the wheels and R05 returns the enable switch. A1 has its own supply pair."
+J,X5,5 V auxiliary bus,X5 R01,A2 TB1.1 GND,Converter return,E02,L04,Proposed,"F3 auxiliary branch. P01/R01 serve A2, 02–04 serve the wheels and R05 returns the enable switch. A1 has its own supply pair."
+J,X5,5 V auxiliary bus,X5 R02,HW1 0 V,X wheel / 0 V,E06D,P00.4,Proposed,"F3 auxiliary branch. P01/R01 serve A2, 02–04 serve the wheels and R05 returns the enable switch. A1 has its own supply pair."
+J,X5,5 V auxiliary bus,X5 R03,HW2 0 V,Y wheel / 0 V,E06D,P01.4,Proposed,"F3 auxiliary branch. P01/R01 serve A2, 02–04 serve the wheels and R05 returns the enable switch. A1 has its own supply pair."
+J,X5,5 V auxiliary bus,X5 R04,HW3 0 V,Z wheel / 0 V,E06D,P02.4,Proposed,"F3 auxiliary branch. P01/R01 serve A2, 02–04 serve the wheels and R05 returns the enable switch. A1 has its own supply pair."
+J,X5,5 V auxiliary bus,X5 R05,A1 TB5.13 OUT0-,Switched return to logic domain,E05A,O00b,Proposed,"F3 auxiliary branch. P01/R01 serve A2, 02–04 serve the wheels and R05 returns the enable switch. A1 has its own supply pair."
+J,X5,5 V auxiliary bus,X5 R06,No wire,Unallocated landing,—,—,Spare,"F3 auxiliary branch. P01/R01 serve A2, 02–04 serve the wheels and R05 returns the enable switch. A1 has its own supply pair."
+J,PS2,24 V field supply,PS2 1 0F,X24A R00,Field return,E02,F02,Proposed,
+J,PS2,24 V field supply,PS2 2 0F,X24B R00,Field return,E02,F04,Proposed,
+J,PS2,24 V field supply,PS2 3 +24V,F4A input,F4A inline fuse / X24A,E02,F01a,Proposed,
+J,PS2,24 V field supply,PS2 4 +24V,F4B input,F4B inline fuse / X24B,E02,F03a,Proposed,
+J,PS2,24 V field supply,PS2 5 L,XAC L02,QF2 DIN breaker / PS2,E01,AC5,HOLD,
+J,PS2,24 V field supply,PS2 6 N,XAC N02,Matched neutral,E01,AC5N,HOLD,
+J,X24A,Limits and homes,X24A P00,F4A output,F4A inline fuse / X24A,E02,F01b,Proposed,Same PS2 source as X24B. P and R are separate rails.
+J,X24A,Limits and homes,X24A P01,A1 TB6.1 IN0,No switch fitted,E06A,I00,Absent · leave open,Same PS2 source as X24B. P and R are separate rails.
+J,X24A,Limits and homes,X24A P02,A1 TB6.2 IN1,X+ / home NC,E06A,I01a,Positive limit and home · NC unverified,Same PS2 source as X24B. P and R are separate rails.
+J,X24A,Limits and homes,X24A P03,A1 TB6.4 IN2,No switch fitted,E06A,I02,Absent · leave open,Same PS2 source as X24B. P and R are separate rails.
+J,X24A,Limits and homes,X24A P04,A1 TB6.5 IN3,Y+ / home NC,E06A,I03a,Positive limit and home · NC unverified,Same PS2 source as X24B. P and R are separate rails.
+J,X24A,Limits and homes,X24A P05,A1 TB6.7 IN4,No switch fitted,E06A,I04,Absent · leave open,Same PS2 source as X24B. P and R are separate rails.
+J,X24A,Limits and homes,X24A P06,A1 TB6.8 IN5,Z+ / home NC,E06A,I05a,Positive limit and home · NC unverified,Same PS2 source as X24B. P and R are separate rails.
+J,X24A,Limits and homes,X24A P07,A1 TB6.10 IN6,No switch fitted,E06A,I06,Absent · leave open,Same PS2 source as X24B. P and R are separate rails.
+J,X24A,Limits and homes,X24A P08,A1 TB6.11 IN7,No switch fitted,E06A,I07,Absent · leave open,Same PS2 source as X24B. P and R are separate rails.
+J,X24A,Limits and homes,X24A P09,No wire,Unallocated landing,—,—,Spare,Same PS2 source as X24B. P and R are separate rails.
+J,X24A,Limits and homes,X24A P10,No wire,Unallocated landing,—,—,Spare,Same PS2 source as X24B. P and R are separate rails.
+J,X24A,Limits and homes,X24A R00,PS2 1 0F,Field return,E02,F02,Proposed,Same PS2 source as X24B. P and R are separate rails.
+J,X24A,Limits and homes,X24A R01,A1 TB6.3 COM0/1,Pair return,E06A,C01,Proposed,Same PS2 source as X24B. P and R are separate rails.
+J,X24A,Limits and homes,X24A R02,A1 TB6.6 COM2/3,Pair return,E06A,C03,Proposed,Same PS2 source as X24B. P and R are separate rails.
+J,X24A,Limits and homes,X24A R03,A1 TB6.9 COM4/5,Pair return,E06A,C05,Proposed,Same PS2 source as X24B. P and R are separate rails.
+J,X24A,Limits and homes,X24A R04,A1 TB6.12 COM6/7,Unused return,E06A,C07,HOLD,Same PS2 source as X24B. P and R are separate rails.
+J,X24A,Limits and homes,X24A R05,No wire,Unallocated landing,—,—,Spare,Same PS2 source as X24B. P and R are separate rails.
+J,X24A,Limits and homes,X24A R06,No wire,Unallocated landing,—,—,Spare,Same PS2 source as X24B. P and R are separate rails.
+J,X24A,Limits and homes,X24A R07,No wire,Unallocated landing,—,—,Spare,Same PS2 source as X24B. P and R are separate rails.
+J,X24A,Limits and homes,X24A R08,No wire,Unallocated landing,—,—,Spare,Same PS2 source as X24B. P and R are separate rails.
+J,X24A,Limits and homes,X24A R09,No wire,Unallocated landing,—,—,Spare,Same PS2 source as X24B. P and R are separate rails.
+J,X24A,Limits and homes,X24A R10,No wire,Unallocated landing,—,—,Spare,Same PS2 source as X24B. P and R are separate rails.
+J,X24B,Field contacts and status,X24B P00,F4B output,F4B inline fuse / X24B,E02,F03b,Proposed,Shares PS2 with X24A. The status and button returns are shared per Mesa input pair.
+J,X24B,Field contacts and status,X24B P01,A1 TB6.13 IN8,No switch fitted,E06B,I08,Absent · leave open,Shares PS2 with X24A. The status and button returns are shared per Mesa input pair.
+J,X24B,Field contacts and status,X24B P02,A1 TB6.14 IN9,Healthy auxiliary / status only NO,E03,I09a,Proposed,Shares PS2 with X24A. The status and button returns are shared per Mesa input pair.
+J,X24B,Field contacts and status,X24B P03,SB1 C,SB1 C-NO Cycle Start NO,E06B,I10a,Proposed,Shares PS2 with X24A. The status and button returns are shared per Mesa input pair.
+J,X24B,Field contacts and status,X24B P04,SB2 C,SB2 C-NO Cycle Pause NO,E06B,I11a,Proposed,Shares PS2 with X24A. The status and button returns are shared per Mesa input pair.
+J,X24B,Field contacts and status,X24B P05,A1 TB6.22 IN14,Prove isolated fault contact,E05B,I14,HOLD,Shares PS2 with X24A. The status and button returns are shared per Mesa input pair.
+J,X24B,Field contacts and status,X24B P06,A1 TB5.1 IN16,E04 drive fault interface,E03,I16,HOLD,Shares PS2 with X24A. The status and button returns are shared per Mesa input pair.
+J,X24B,Field contacts and status,X24B P07,A1 TB5.2 IN17,Optional ready contact NO,E03,I17a,Proposed,Shares PS2 with X24A. The status and button returns are shared per Mesa input pair.
+J,X24B,Field contacts and status,X24B P08,No wire,Unallocated landing,—,—,Spare,Shares PS2 with X24A. The status and button returns are shared per Mesa input pair.
+J,X24B,Field contacts and status,X24B P09,No wire,Unallocated landing,—,—,Spare,Shares PS2 with X24A. The status and button returns are shared per Mesa input pair.
+J,X24B,Field contacts and status,X24B P10,No wire,Unallocated landing,—,—,Spare,Shares PS2 with X24A. The status and button returns are shared per Mesa input pair.
+J,X24B,Field contacts and status,X24B R00,PS2 2 0F,Field return,E02,F04,Proposed,Shares PS2 with X24A. The status and button returns are shared per Mesa input pair.
+J,X24B,Field contacts and status,X24B R01,A1 TB6.15 COM8/9,I09 status return,E03,C09,Proposed,Shares PS2 with X24A. The status and button returns are shared per Mesa input pair.
+J,X24B,Field contacts and status,X24B R02,A1 TB6.18 COM10/11,Pair return,E06B,C11,Proposed,Shares PS2 with X24A. The status and button returns are shared per Mesa input pair.
+J,X24B,Field contacts and status,X24B R03,A1 TB6.24 COM14/15,Shared return,E05B,C15,Proposed,Shares PS2 with X24A. The status and button returns are shared per Mesa input pair.
+J,X24B,Field contacts and status,X24B R04,A1 TB5.3 COM16/17,Shared field common,E03,C17,Proposed,Shares PS2 with X24A. The status and button returns are shared per Mesa input pair.
+J,X24B,Field contacts and status,X24B R05,No wire,Unallocated landing,—,—,Spare,Shares PS2 with X24A. The status and button returns are shared per Mesa input pair.
+J,X24B,Field contacts and status,X24B R06,No wire,Unallocated landing,—,—,Spare,Shares PS2 with X24A. The status and button returns are shared per Mesa input pair.
+J,X24B,Field contacts and status,X24B R07,No wire,Unallocated landing,—,—,Spare,Shares PS2 with X24A. The status and button returns are shared per Mesa input pair.
+J,X24B,Field contacts and status,X24B R08,No wire,Unallocated landing,—,—,Spare,Shares PS2 with X24A. The status and button returns are shared per Mesa input pair.
+J,X24B,Field contacts and status,X24B R09,No wire,Unallocated landing,—,—,Spare,Shares PS2 with X24A. The status and button returns are shared per Mesa input pair.
+J,X24B,Field contacts and status,X24B R10,No wire,Unallocated landing,—,—,Spare,Shares PS2 with X24A. The status and button returns are shared per Mesa input pair.
+J,PS3,Drive supply candidate,PS3 TB1.1 FG,XPE 05,Bond provision / verify hardware,E01B,PE6,HOLD,"NDR-480-24 footprint only. TB2.2 and TB2.4 are spare, potentially energized terminals."
+J,PS3,Drive supply candidate,PS3 TB1.2 N,XAC N03,Matched neutral,E01,AC2N,HOLD,"NDR-480-24 footprint only. TB2.2 and TB2.4 are spare, potentially energized terminals."
+J,PS3,Drive supply candidate,PS3 TB1.3 L,XAC L03,QF3 DIN breaker / PS3,E01,AC2,HOLD,"NDR-480-24 footprint only. TB2.2 and TB2.4 are spare, potentially energized terminals."
+J,PS3,Drive supply candidate,PS3 TB2.1 +V,XDRV P00,Drive feed / verify terminal capacity,E02B,DV1,HOLD,"NDR-480-24 footprint only. TB2.2 and TB2.4 are spare, potentially energized terminals."
+J,PS3,Drive supply candidate,PS3 TB2.2,No wire,Unallocated landing,—,—,Spare,"NDR-480-24 footprint only. TB2.2 and TB2.4 are spare, potentially energized terminals."
+J,PS3,Drive supply candidate,PS3 TB2.3 -V,XDRV R00,Drive return / verify terminal capacity,E02B,DV2,HOLD,"NDR-480-24 footprint only. TB2.2 and TB2.4 are spare, potentially energized terminals."
+J,PS3,Drive supply candidate,PS3 TB2.4,No wire,Unallocated landing,—,—,Spare,"NDR-480-24 footprint only. TB2.2 and TB2.4 are spare, potentially energized terminals."
+J,XDRV,Drive bus,XDRV P00,PS3 TB2.1 +V,Drive feed / verify terminal capacity,E02B,DV1,HOLD,
+J,XDRV,Drive bus,XDRV P01,D1 VIN+ TBD,X / branch protection TBD,E02B,DVXP,HOLD,
+J,XDRV,Drive bus,XDRV P02,D2 VIN+ TBD,Y / branch protection TBD,E02B,DVYP,HOLD,
+J,XDRV,Drive bus,XDRV P03,D3 VIN+ TBD,Z / branch protection TBD,E02B,DVZP,HOLD,
+J,XDRV,Drive bus,XDRV P04,No wire,Unallocated landing,—,—,Spare,
+J,XDRV,Drive bus,XDRV R00,PS3 TB2.3 -V,Drive return / verify terminal capacity,E02B,DV2,HOLD,
+J,XDRV,Drive bus,XDRV R01,D1 VIN- TBD,X / dedicated return,E02B,DVXR,HOLD,
+J,XDRV,Drive bus,XDRV R02,D2 VIN- TBD,Y / dedicated return,E02B,DVYR,HOLD,
+J,XDRV,Drive bus,XDRV R03,D3 VIN- TBD,Z / dedicated return,E02B,DVZR,HOLD,
+J,XDRV,Drive bus,XDRV R04,No wire,Unallocated landing,—,—,Spare,
+J,EMI1,Inlet filter,EMI1 LINE L,Inlet L,QF0 DIN main provision / disconnect TBD,E01,AC1,HOLD,
+J,EMI1,Inlet filter,EMI1 LINE N,Inlet N,Neutral / disconnect review,E01,AC1N,HOLD,
+J,EMI1,Inlet filter,EMI1 LOAD L,XAC L00,Filtered line,E01,AC0,HOLD,
+J,EMI1,Inlet filter,EMI1 LOAD N,XAC N00,Filtered neutral,E01,AC0N,HOLD,
+J,EMI1,Inlet filter,EMI1 PE,XPE 01,Bond provision / verify hardware,E01B,PE2,HOLD,
+J,XAC,120 VAC distribution,XAC L00,EMI1 LOAD L,Filtered line,E01,AC0,HOLD,Filter load side. Separate line and neutral rails. Confirm VFD input rating before release.
+J,XAC,120 VAC distribution,XAC L01,PS1 5 L,QF1 DIN breaker / PS1,E01,AC4,HOLD,Filter load side. Separate line and neutral rails. Confirm VFD input rating before release.
+J,XAC,120 VAC distribution,XAC L02,PS2 5 L,QF2 DIN breaker / PS2,E01,AC5,HOLD,Filter load side. Separate line and neutral rails. Confirm VFD input rating before release.
+J,XAC,120 VAC distribution,XAC L03,PS3 TB1.3 L,QF3 DIN breaker / PS3,E01,AC2,HOLD,Filter load side. Separate line and neutral rails. Confirm VFD input rating before release.
+J,XAC,120 VAC distribution,XAC L04,VFD L TBD,QF4 DIN breaker / split feed option,E01,AC3,HOLD,Filter load side. Separate line and neutral rails. Confirm VFD input rating before release.
+J,XAC,120 VAC distribution,XAC L05,No wire,Unallocated landing,—,—,Spare,Filter load side. Separate line and neutral rails. Confirm VFD input rating before release.
+J,XAC,120 VAC distribution,XAC N00,EMI1 LOAD N,Filtered neutral,E01,AC0N,HOLD,Filter load side. Separate line and neutral rails. Confirm VFD input rating before release.
+J,XAC,120 VAC distribution,XAC N01,PS1 6 N,Matched neutral,E01,AC4N,HOLD,Filter load side. Separate line and neutral rails. Confirm VFD input rating before release.
+J,XAC,120 VAC distribution,XAC N02,PS2 6 N,Matched neutral,E01,AC5N,HOLD,Filter load side. Separate line and neutral rails. Confirm VFD input rating before release.
+J,XAC,120 VAC distribution,XAC N03,PS3 TB1.2 N,Matched neutral,E01,AC2N,HOLD,Filter load side. Separate line and neutral rails. Confirm VFD input rating before release.
+J,XAC,120 VAC distribution,XAC N04,VFD N TBD,Matched neutral,E01,AC3N,HOLD,Filter load side. Separate line and neutral rails. Confirm VFD input rating before release.
+J,XAC,120 VAC distribution,XAC N05,No wire,Unallocated landing,—,—,Spare,Filter load side. Separate line and neutral rails. Confirm VFD input rating before release.
+J,XPE,Protective earth,XPE 00,Inlet PE,Protective earth entry,E01B,PE1,HOLD,
+J,XPE,Protective earth,XPE 01,EMI1 PE,Bond provision / verify hardware,E01B,PE2,HOLD,
+J,XPE,Protective earth,XPE 02,Cabinet bond,Bond provision / verify hardware,E01B,PE3,HOLD,
+J,XPE,Protective earth,XPE 03,Door bond,Bond provision / verify hardware,E01B,PE4,HOLD,
+J,XPE,Protective earth,XPE 04,Backplate bond,Bond provision / verify hardware,E01B,PE5,HOLD,
+J,XPE,Protective earth,XPE 05,PS3 TB1.1 FG,Bond provision / verify hardware,E01B,PE6,HOLD,
+J,XPE,Protective earth,XPE 06,VFD PE,Bond provision / verify hardware,E01B,PE7,HOLD,
+J,XPE,Protective earth,XPE 07,Machine frame,Bond provision / verify hardware,E01B,PE8,HOLD,
+J,XPE,Protective earth,XPE 08,No wire,Unallocated landing,—,—,Spare,
+J,XPE,Protective earth,XPE 09,No wire,Unallocated landing,—,—,Spare,
+J,HW1,X handwheel,HW1 0 V,X5 R02,X wheel / 0 V,E06D,P00.4,Proposed,
+J,HW1,X handwheel,HW1 A,A3 P2.14 ENC0A,XT2.14 / C3 / X wheel / A,E06D,P00.1,Proposed,
+J,HW1,X handwheel,HW1 B,A3 P2.15 ENC0B,XT2.15 / C3 / X wheel / B,E06D,P00.2,Proposed,
+J,HW1,X handwheel,HW1 V+,X5 P02,X wheel / V+,E06D,P00.3,HOLD,
+J,HW2,Y handwheel,HW2 0 V,X5 R03,Y wheel / 0 V,E06D,P01.4,Proposed,
+J,HW2,Y handwheel,HW2 A,A3 P2.16 ENC1A,XT2.16 / C3 / Y wheel / A,E06D,P01.1,Proposed,
+J,HW2,Y handwheel,HW2 B,A3 P2.17 ENC1B,XT2.17 / C3 / Y wheel / B,E06D,P01.2,Proposed,
+J,HW2,Y handwheel,HW2 V+,X5 P03,Y wheel / V+,E06D,P01.3,HOLD,
+J,HW3,Z handwheel,HW3 0 V,X5 R04,Z wheel / 0 V,E06D,P02.4,Proposed,
+J,HW3,Z handwheel,HW3 A,A3 P2.18 ENC2A,XT2.18 / C3 / Z wheel / A,E06D,P02.1,Proposed,
+J,HW3,Z handwheel,HW3 B,A3 P2.19 ENC2B,XT2.19 / C3 / Z wheel / B,E06D,P02.2,Proposed,
+J,HW3,Z handwheel,HW3 V+,X5 P04,Z wheel / V+,E06D,P02.3,HOLD,
+J,SW1,Rapid selector,SW1 1,A3 P1.11 IN16,XT1.11 / C2 / Rapid / 5%,E06E,P05.1,Proposed,
+J,SW1,Rapid selector,SW1 2,A3 P1.12 IN17,XT1.12 / C2 / Rapid / 25%,E06E,P05.2,Proposed,
+J,SW1,Rapid selector,SW1 3,A3 P1.13 IN18,XT1.13 / C2 / Rapid / 50%,E06E,P05.3,Proposed,
+J,SW1,Rapid selector,SW1 4,A3 P1.14 IN19,XT1.14 / C2 / Rapid / 100%,E06E,P05.4,Proposed,
+J,SW1,Rapid selector,SW1 5,A3 P2.7 IN4,XT2.7 / C3 / Reserved / external pull-up TBD,E06E,P05.5,HOLD,
+J,SW1,Rapid selector,SW1 6,A3 P2.8 IN5,XT2.8 / C3 / Reserved / external pull-up TBD,E06E,P05.6,HOLD,
+J,SW1,Rapid selector,SW1 C,A3 P1.1 GND,XT1.1 / C2 / Rapid / Common,E06E,P05.0,Proposed,
+J,SW2,Jog selector,SW2 1,A3 P1.15 IN20,XT1.15 / C2 / Jog / 1,E06E,P06.1,Proposed,
+J,SW2,Jog selector,SW2 2,A3 P1.16 IN21,XT1.16 / C2 / Jog / 2,E06E,P06.2,Proposed,
+J,SW2,Jog selector,SW2 3,A3 P1.17 IN22,XT1.17 / C2 / Jog / 3,E06E,P06.3,Proposed,
+J,SW2,Jog selector,SW2 4,A3 P1.18 IN23,XT1.18 / C2 / Jog / 4,E06E,P06.4,Proposed,
+J,SW2,Jog selector,SW2 5,A3 P2.9 IN6,XT2.9 / C3 / Reserved / external pull-up TBD,E06E,P06.5,HOLD,
+J,SW2,Jog selector,SW2 6,A3 P2.10 IN7,XT2.10 / C3 / Reserved / external pull-up TBD,E06E,P06.6,HOLD,
+J,SW2,Jog selector,SW2 C,A3 P1.2 GND,XT1.2 / C2 / Jog / Common,E06E,P06.0,Proposed,
+J,RV1,Feed override,RV1 CCW,A3 P2.1 GND,XT2.1 / C3 / Feed / low,E06F,P03.1,Proposed,
+J,RV1,Feed override,RV1 CW,A3 P2.11 AVDD,XT2.11 / C3 / Feed / high,E06F,P03.3,Proposed,
+J,RV1,Feed override,RV1 Wiper,A3 P2.3 IN0,XT2.3 / C3 / Feed / demand,E06F,P03.2,Proposed,
+J,RV2,Spindle override,RV2 CCW,A3 P2.2 GND,XT2.2 / C3 / Spindle / low,E06F,P04.1,Proposed,
+J,RV2,Spindle override,RV2 CW,A3 P2.12 AVDD,XT2.12 / C3 / Spindle / high,E06F,P04.3,Proposed,
+J,RV2,Spindle override,RV2 Wiper,A3 P2.4 IN1,XT2.4 / C3 / Spindle / demand,E06F,P04.2,Proposed,
+J,D1,X drive,D1 +5 common,A1 TB3.6 5VP,X / protected +5 V,E04,VX,Proposed,
+J,D1,X drive,D1 DIR-,A1 TB3.4 DIR0-,X / direction,E04,M02,Proposed,
+J,D1,X drive,D1 ENA pair,A1 TB5.15(-) / TB5.16(+),Optional enable interface,E04,O01,HOLD,
+J,D1,X drive,D1 PUL-,A1 TB3.2 STEP0-,X / step,E04,M01,Proposed,
+J,D1,X drive,D1 VIN+ TBD,XDRV P01,X / branch protection TBD,E02B,DVXP,HOLD,
+J,D1,X drive,D1 VIN- TBD,XDRV R01,X / dedicated return,E02B,DVXR,HOLD,
+J,D2,Y drive,D2 +5 common,A1 TB3.12 5VP,Y / protected +5 V,E04,VY,Proposed,
+J,D2,Y drive,D2 DIR-,A1 TB3.10 DIR1-,Y / direction,E04,M04,Proposed,
+J,D2,Y drive,D2 ENA pair,A1 TB5.17(-) / TB5.18(+),Optional enable interface,E04,O02,HOLD,
+J,D2,Y drive,D2 PUL-,A1 TB3.8 STEP1-,Y / step,E04,M03,Proposed,
+J,D2,Y drive,D2 VIN+ TBD,XDRV P02,Y / branch protection TBD,E02B,DVYP,HOLD,
+J,D2,Y drive,D2 VIN- TBD,XDRV R02,Y / dedicated return,E02B,DVYR,HOLD,
+J,D3,Z drive,D3 +5 common,A1 TB3.18 5VP,Z / protected +5 V,E04,VZ,Proposed,
+J,D3,Z drive,D3 DIR-,A1 TB3.16 DIR2-,Z / direction,E04,M06,Proposed,
+J,D3,Z drive,D3 ENA pair,A1 TB5.19(-) / TB5.20(+),Optional enable interface,E04,O03,HOLD,
+J,D3,Z drive,D3 PUL-,A1 TB3.14 STEP2-,Z / step,E04,M05,Proposed,
+J,D3,Z drive,D3 VIN+ TBD,XDRV P03,Z / branch protection TBD,E02B,DVZP,HOLD,
+J,D3,Z drive,D3 VIN- TBD,XDRV R03,Z / dedicated return,E02B,DVZR,HOLD,
+J,VFD,Spindle drive,VFD 10V,A2 TB2.3 SP+,Reference supplied by VFD,E05A,A03,Proposed,
+J,VFD,Spindle drive,VFD AI1,A2 TB2.2 SPV,Speed demand,E05A,A02,Proposed,
+J,VFD,Spindle drive,VFD GND,A2 TB2.1 SP-,Analog low,E05A,A01,Proposed,
+J,VFD,Spindle drive,VFD L TBD,XAC L04,QF4 DIN breaker / split feed option,E01,AC3,HOLD,
+J,VFD,Spindle drive,VFD N TBD,XAC N04,Matched neutral,E01,AC3N,HOLD,
+J,VFD,Spindle drive,VFD PE,XPE 06,Bond provision / verify hardware,E01B,PE7,HOLD,
+J,VFD,Spindle drive,VFD X1 / COM,K1 isolated NO contact,Verify X1 mode and COM,E05B,R02,HOLD,
+J,VFD,Spindle drive,VFD motor PE TBD,Spindle frame PE,Verify motor cable protective conductor,E01B,PE9,HOLD,
+J,VFD,Spindle drive,VFD run / energy removal,Existing hardware stop,Trace actual interruption,E03,ST2,HOLD,
+J,K1,Spindle run interface,K1 interface input,A2 TB2.5(-) / TB2.6(+) ENA,Isolated sensing stage,E05B,R01,HOLD,
+J,K1,Spindle run interface,K1 isolated NO contact,VFD X1 / COM,Verify X1 mode and COM,E05B,R02,HOLD,
+J,PUMPS,Manual pumps,Spindle cooling,Pump supply unknown,Existing manual switch / no Mesa control,E01B,AC6,HOLD,Both pumps are manual. AC6 and AC7 identify survey paths only. Neither has a Mesa connection.
+J,PUMPS,Manual pumps,Tool coolant,Pump supply unknown,Manual switch / no Mesa control,E01B,AC7,HOLD,Both pumps are manual. AC6 and AC7 identify survey paths only. Neither has a Mesa connection.
+J,FIELD,Field contacts and probes,E04 drive fault interface,X24B P06 / A1 TB5.1 IN16,Trace both sides,E03,I16,HOLD,
+J,FIELD,Field contacts and probes,Healthy auxiliary / status only NO,X24B P02 / A1 TB6.14 IN9,Trace both sides,E03,I09,Proposed,
+J,FIELD,Field contacts and probes,Isolated sensing adapter,Work probe / A1 TB6.19 IN12,Trace both sides,E06B,I12,HOLD,
+J,FIELD,Field contacts and probes,Isolated sensing adapter,Tool setter / A1 TB6.20 IN13,Trace both sides,E06B,I13,HOLD,
+J,FIELD,Field contacts and probes,No switch fitted,X24A P01 / A1 TB6.1 IN0,Trace both sides,E06A,I00,Absent · leave open,
+J,FIELD,Field contacts and probes,No switch fitted,X24A P03 / A1 TB6.4 IN2,Trace both sides,E06A,I02,Absent · leave open,
+J,FIELD,Field contacts and probes,No switch fitted,X24A P05 / A1 TB6.7 IN4,Trace both sides,E06A,I04,Absent · leave open,
+J,FIELD,Field contacts and probes,No switch fitted,X24A P07 / A1 TB6.10 IN6,Trace both sides,E06A,I06,Absent · leave open,
+J,FIELD,Field contacts and probes,No switch fitted,X24A P08 / A1 TB6.11 IN7,Trace both sides,E06A,I07,Absent · leave open,
+J,FIELD,Field contacts and probes,No switch fitted,X24B P01 / A1 TB6.13 IN8,Trace both sides,E06B,I08,Absent · leave open,
+J,FIELD,Field contacts and probes,Optional ready contact NO,X24B P07 / A1 TB5.2 IN17,Trace both sides,E03,I17,Proposed,
+J,FIELD,Field contacts and probes,Prove isolated fault contact,X24B P05 / A1 TB6.22 IN14,Trace both sides,E05B,I14,HOLD,
+J,FIELD,Field contacts and probes,X+ / home NC,X24A P02 / A1 TB6.2 IN1,Trace both sides,E06A,I01,Positive limit and home · NC unverified,
+J,FIELD,Field contacts and probes,Y+ / home NC,X24A P04 / A1 TB6.5 IN3,Trace both sides,E06A,I03,Positive limit and home · NC unverified,
+J,FIELD,Field contacts and probes,Z+ / home NC,X24A P06 / A1 TB6.8 IN5,Trace both sides,E06A,I05,Positive limit and home · NC unverified,
+J,POWER,Power and bonding,EMI1 LOAD L,XAC L00,Filtered line,E01,AC0,HOLD,
+J,POWER,Power and bonding,EMI1 LOAD N,XAC N00,Filtered neutral,E01,AC0N,HOLD,
+J,POWER,Power and bonding,Inlet L,EMI1 LINE L,QF0 DIN main provision / disconnect TBD,E01,AC1,HOLD,
+J,POWER,Power and bonding,Inlet N,EMI1 LINE N,Neutral / disconnect review,E01,AC1N,HOLD,
+J,POWER,Power and bonding,Inlet PE,XPE 00,Protective earth entry,E01B,PE1,HOLD,
+J,POWER,Power and bonding,Pump supply unknown,Spindle cooling,Existing manual switch / no Mesa control,E01B,AC6,HOLD,
+J,POWER,Power and bonding,Pump supply unknown,Tool coolant,Manual switch / no Mesa control,E01B,AC7,HOLD,
+J,POWER,Power and bonding,VFD motor PE TBD,Spindle frame PE,Verify motor cable protective conductor,E01B,PE9,HOLD,
+J,POWER,Power and bonding,XAC L01,PS1 5 L,QF1 DIN breaker / PS1,E01,AC4,HOLD,
+J,POWER,Power and bonding,XAC L02,PS2 5 L,QF2 DIN breaker / PS2,E01,AC5,HOLD,
+J,POWER,Power and bonding,XAC L03,PS3 TB1.3 L,QF3 DIN breaker / PS3,E01,AC2,HOLD,
+J,POWER,Power and bonding,XAC L04,VFD L TBD,QF4 DIN breaker / split feed option,E01,AC3,HOLD,
+J,POWER,Power and bonding,XAC N01,PS1 6 N,Matched neutral,E01,AC4N,HOLD,
+J,POWER,Power and bonding,XAC N02,PS2 6 N,Matched neutral,E01,AC5N,HOLD,
+J,POWER,Power and bonding,XAC N03,PS3 TB1.2 N,Matched neutral,E01,AC2N,HOLD,
+J,POWER,Power and bonding,XAC N04,VFD N TBD,Matched neutral,E01,AC3N,HOLD,
+J,POWER,Power and bonding,XPE 01,EMI1 PE,Bond provision / verify hardware,E01B,PE2,HOLD,
+J,POWER,Power and bonding,XPE 02,Cabinet bond,Bond provision / verify hardware,E01B,PE3,HOLD,
+J,POWER,Power and bonding,XPE 03,Door bond,Bond provision / verify hardware,E01B,PE4,HOLD,
+J,POWER,Power and bonding,XPE 04,Backplate bond,Bond provision / verify hardware,E01B,PE5,HOLD,
+J,POWER,Power and bonding,XPE 05,PS3 TB1.1 FG,Bond provision / verify hardware,E01B,PE6,HOLD,
+J,POWER,Power and bonding,XPE 06,VFD PE,Bond provision / verify hardware,E01B,PE7,HOLD,
+J,POWER,Power and bonding,XPE 07,Machine frame,Bond provision / verify hardware,E01B,PE8,HOLD,
+J,STOP,Stop and reset,Existing hardware stop,Axis power / inhibit,Trace actual interruption,E03,ST1,HOLD,
+J,STOP,Stop and reset,Existing hardware stop,VFD run / energy removal,Trace actual interruption,E03,ST2,HOLD,
+J,STOP,Stop and reset,Existing reset path,Machine permissive,Check restart prevention,E03,ST3,HOLD,

@@ -2,6 +2,7 @@
 from collections import defaultdict
 from pathlib import Path
 import csv
+import io
 import power
 import re
 import sys
@@ -296,7 +297,7 @@ def diagnostic_index(rows, register, lookup=None, traces=None):
     return result + [""]
 
 
-def build(candidate=None):
+def build(candidate=None, export=None):
     with (ROOT / "paths.csv").open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.reader(f))[1:]
     data = defaultdict(list)
@@ -385,7 +386,7 @@ def build(candidate=None):
                                       "Leave field side open", "—", "—", "Unused"))
     rev = ET.parse(ROOT / "qet/3040.qet").getroot().get("title").split()[-4]
     lines = [f"# 3040 wiring legend · Review {rev}", "",
-             f"{len(rows)} scheduled paths · [QElectroTech](qet/3040.qet) · [E07 schedule](connections.md) · [Conductor worksheet](conductors.csv) · [BOM](../panel-selections.md)", "",
+             f"{len(rows)} scheduled paths · [Filterable device legend](legend.csv) · [QElectroTech](qet/3040.qet) · [E07 schedule](connections.md) · [Conductor worksheet](conductors.csv) · [BOM](../panel-selections.md)", "",
              "Search a terminal such as **TB6.16** or follow a device link. Match the sheet and path at both ends. A contact or inline fuse splits a path into **a** before and **b** after the contact. The opposite endpoint can be beyond a switch, fuse or interface. A row does not imply a direct jumper.", "",
              "**HOLD** means unresolved or intentionally unused. Proposed routes are unverified. Trace only with hazardous energy isolated. Unlisted pins have no documented assignment here. See the [power map](power.md). Bus numbers are placeholders. 00 is the feed. P and R are positive and return.", "",
              " · ".join(f"[{tag} {name}](#{tag.lower()})" for tag,name in NAMES.items()), ""]
@@ -407,19 +408,29 @@ def build(candidate=None):
         "PUMPS": "Both pumps are manual. AC6 and AC7 identify survey paths only. Neither has a Mesa connection.",
         "A3": "P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.",
     }
+    if export is not None:
+        export.writerow(["Review", "Device", "Component", "Local pin or point",
+                         "Other endpoint", "Via or function", "Sheet", "Path", "State", "Device notes"])
     for tag,name in NAMES.items():
         lines += [f"## {tag}", "", f"**{name}**", ""]
+        note_start = len(lines)
         if tag in ("XT1", "XT2"):
             lines += ["Proposed 1:1 numbering. Read the printed odd/even terminal IDs. Verify the disconnected assembly before use. Unused pins may carry power. [Cable checks](../panel-bom.md#ribbon-breakouts) · [Mesa pin tables](https://www.mesanet.com/pdf/parallel/7i73man.pdf)", ""]
         if tag in notes:
             lines += [notes[tag], ""]
         if tag in ("SB1", "SB2"):
             lines += ["Harness colors from listing only. Verify actual contact continuity and LED polarity. Red and black are separate leads.", ""]
+        note = " ".join(lines[note_start:]).strip()
+        note = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", note)
         lines += ["| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |",
                   "|---|---|---|---|---|---|"]
         if not data[tag]:
             raise ValueError(tag)
         for row in sorted(data[tag], key=key):
+            if export is not None:
+                fields = [rev, tag, name, *row, note]
+                export.writerow(["'" + v if v.lstrip().startswith(("=", "+", "-", "@")) else v
+                                 for v in fields])
             lines.append("| " + " | ".join(row) + " |")
         lines.append("")
     lines += ["Generated from E07. Run `python docs/hardware/schematics/legend.py --write` after changes, then run `python docs/hardware/schematics/qet/check.py`.", ""]
@@ -433,10 +444,14 @@ if __name__ == "__main__":
         candidate = Path(sys.argv[2])
     elif sys.argv[1:] not in ([], ["--write"]):
         raise SystemExit("Usage: legend.py [--write | --hal PATH]")
-    result = build(candidate)
+    buffer = io.StringIO()
+    result = build(candidate, csv.writer(buffer, lineterminator="\n"))
+    spreadsheet = file.with_suffix(".csv")
     if sys.argv[1:] == ["--write"]:
         file.write_bytes(result.encode("utf8"))
-    elif file.read_text(encoding="utf8") != result:
+        spreadsheet.write_bytes(buffer.getvalue().encode("utf-8-sig"))
+    elif (file.read_text(encoding="utf8") != result or
+          not spreadsheet.exists() or spreadsheet.read_text(encoding="utf-8-sig") != buffer.getvalue()):
         raise SystemExit("Stale wiring legend. Run legend.py --write")
     print("Wiring legend matches E07")
     if candidate is not None:

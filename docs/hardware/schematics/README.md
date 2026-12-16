@@ -1,6 +1,8 @@
 # 3040 electrical drawings | Review J
 
-[Wiring legend by device, pin and bus](legend.md)
+[Wiring legend by device, pin and bus](legend.md) · [Excel-compatible device list](legend.csv)
+
+Filter the CSV by Device, Local pin or point, or Path. For example, filter Device to A1 for the 7I95T. Filter Path to LSX.3 to compare the scale and controller endpoints. Rows repeat a path for each component involved. Use the conductor worksheet for wire counts. Proposed and HOLD entries remain unverified. Read Via or function and Device notes before interpreting the endpoints. Regenerate both legends with `python -B legend.py --write` from this directory.
 
 Open the [offline wiring finder](finder.html) in a browser. Download the raw HTML first if viewing on GitHub. Search a terminal, conductor ID, function or device. All search terms must match the same path. For example, TB6.16 returns both legs of Cycle Start, XT1.11 shows the breakout and 7I73 header, and TB4.13 shows both proposed return branches. Filter by sheet or state and print just the visible paths. A HOLD row has no proposed conductor ID.
 
