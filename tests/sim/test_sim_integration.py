@@ -199,6 +199,44 @@ def test_04_invalid_knob_disables_wheels(backend):
     assert backend.poll().axes[0].machine_in == pytest.approx(x0, abs=1e-9)
 
 
+def test_stale_poll_does_not_defer_mdi(backend):
+    '''A stalled GUI cannot queue a unit change for the next fresh poll.'''
+    from machine.interface import Freshness
+    from machine.live_backend import STALE_AFTER_S
+
+    ensure_on_and_homed(backend)
+    poll_for(backend, 10, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
+    before = backend.poll()
+    original = before.program_units
+    assert original in ("G20", "G21") and before.freshness is Freshness.FRESH
+    target = "G21" if original == "G20" else "G20"
+    try:
+        time.sleep(STALE_AFTER_S + 0.2)
+        refusal = backend.mdi(target)
+        print("Delayed GUI", original, target, refusal)
+        assert not refusal.ok and "machine data stale" in refusal.reason.lower()
+        assert backend.command_log[-1][1] == refusal
+        assert gets("mode-is-manual") == "TRUE"
+        until = time.monotonic() + 1
+        while True:
+            current = backend.poll()
+            assert current.freshness is Freshness.FRESH
+            assert current.program_units == original and current.at_rest
+            if time.monotonic() >= until:
+                break
+            time.sleep(0.02)
+        assert gets("mode-is-manual") == "TRUE"
+        print("Recovered without replay", current.program_units)
+        backend.poll()
+        mdi_wait(backend, target)
+        assert backend.poll().program_units == target
+        print("Explicit retry", target)
+    finally:
+        if backend.poll().program_units != original:
+            mdi_wait(backend, original)
+    assert backend.poll().program_units == original
+
+
 def test_05_mdi_returns_to_manual_so_wheels_work(backend):
     ensure_on_and_homed(backend)
     ok(backend.mdi("G53 G0 X2 Y2 Z-1"))
