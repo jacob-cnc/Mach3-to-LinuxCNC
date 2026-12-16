@@ -33,4 +33,10 @@ With hazardous energy isolated and absence of voltage verified by a qualified pe
 | F08 | Fixed XYZ panel selected | Confirm wheel type, knob spacing, screen size, forward-only spindle policy and representative reference job | Panel prototype and acceptance |
 | F09 | Two existing scales and one TOAUTO order, nominal 5 µm | Per axis record model, [mounted endpoints and allowances](linear-scales.md#f09-scale-fit-before-wiring), stroke, DE9 key and pins, output levels, current, jumper positions, signed count change over measured travel and shield termination | [E04B and joint feedback](linear-scales.md) |
 
+### Individual field device IDs
+
+Use a private copy of [field-items.csv](field-items.csv) for F05 and F06. The IDs distinguish the two manual pumps, three combined positive limit and home switches and two optional instruments within the [grouped BOM](exceptions.csv). Use the same ID on both endpoint records and the corresponding photo. The IDs add no quantities or controller channels. Retain the existing E07 path as the join to [migration.csv](schematics/migration.csv).
+
+Record one row per observed core, repeating the device ID as needed. If a pump has no cabinet connection, record the actual destination or mark it unknown. Mark optional devices absent only when confirmed. Otherwise record unknown. Drawing state describes the proposal only. Leave the source template blank and keep raw evidence private.
+
 For each axis record motor → connector → drive → switch bank → controller. Preserve original dimensions with units. For each field cable record both endpoints, core IDs and any shared common in the [register](io-register.md). Do not infer signal identity from wire color.

@@ -1,0 +1,8 @@
+Item ID,Legend group,Device,Scope,Disposition,Survey,Sheet,Path,Drawing state,Observed cable and core,Observed device end,Observed cabinet end,Evidence ID,Deviation or unknown
+PUMP-SPINDLE,PUMPS,Spindle cooling,Manual,retain,F05,E01B,AC6,HOLD,,,,,
+PUMP-TOOL,PUMPS,Tool coolant,Manual,retain,F05,E01B,AC7,HOLD,,,,,
+HOME-X,FIELD,X+ shared home and limit,Reported,investigate,F06,E06A,I01,Proposed,,,,,
+HOME-Y,FIELD,Y+ shared home and limit,Reported,investigate,F06,E06A,I03,Proposed,,,,,
+HOME-Z,FIELD,Z+ shared home and limit,Reported,investigate,F06,E06A,I05,Proposed,,,,,
+PROBE-WORK,FIELD,Work probe,Optional,investigate,F06,E06B,I12,HOLD,,,,,
+SETTER-TOOL,FIELD,Tool setter,Optional,investigate,F06,E06B,I13,HOLD,,,,,
