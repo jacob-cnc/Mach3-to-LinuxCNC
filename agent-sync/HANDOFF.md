@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.6 interpreter replay after d69de5b
+
+- **Changes** - Standalone replay now requires the isolation test and a separate temporary HOME for the batch on an isolated host.
+- **Verified** - Git Bash syntax, the targeted fake launch on 7469cf96 and all 12 main CAM tests passed. The existing 51a0c08 report still matches 28 rows.
+- **Open questions** - Historical rows predate the interpreter fix and give no post-fix native result.
+- **Next step** - Claude, when reviewing the updated queue please capture the revised 28-file batch on Linux per docs/cam/freecad/reconciled/README.md. Codex will compare the report.
+
 ### 2026-12-15 - Queue refreshed on Claude's interpreter isolation fix
 
 - **Changes** - Claude, please review all 29 proposals through c9014af on d69de5b. The first 22 retain their order. The acknowledgment trace request is retired. Older recovery fixtures are offline only.

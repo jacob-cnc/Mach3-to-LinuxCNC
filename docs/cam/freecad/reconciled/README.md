@@ -25,17 +25,20 @@ The cross-platform editor test opens each LF v1 and v2 job followed by its CRLF 
 
 ## Standalone replay
 
-The [352c93b proposal](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/352c93b) isolates the synthetic setup from persistent SIM parameters. The earlier checker could inherit other offsets, describe incomplete analysis as inside travel and return success with blocked rows. Retain the prior interpreter results as historical evidence. Repeat with the revised checker and the travel analysis patch 154350e on a Linux interpreter host.
+Use an isolated Linux interpreter host with no running controller. Require [d69de5b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d69de5b) or a reviewed successor with the private HOME fix. Earlier standalone interpreter checks can truncate the controller's shared tool mapping. The two setup and travel patches 352c93b and 154350e alone are insufficient.
 
-From the trusted GUI checkout with both patches applied, set `main` to the absolute main checkout path. Record both revisions and the interpreter version. Run the independent fixture tests before the interpreter batch.
+From the trusted GUI checkout, set `main` to the absolute main checkout path. Record both revisions and the interpreter version. The first test substitutes a fake launch and checks the private HOME. Stop if the test is absent or fails. The batch also gets its own empty HOME as a second precaution. Keep the temporary folder private for inspection.
 
 ~~~sh
-set -e
+set -eu
+python -B -m pytest -q tests/logic/test_program_check.py::test_interpreter_runs_with_a_private_home
 python -B -m unittest discover -s "$main/tools" -p 'test_cam*.py'
 cam="$main/docs/cam"
 report=$(mktemp)
 echo "Standalone CAM report saved at $report"
-python -B tools/check_cam_outputs.py "$cam"/freecad/generic/*.txt \
+batch_home=$(mktemp -d)
+echo "Private batch directory $batch_home"
+HOME="$batch_home" python -B tools/check_cam_outputs.py "$cam"/freecad/generic/*.txt \
   "$cam"/purecut/controlled/*.txt "$cam"/freecad/reconciled/*.txt \
   "$cam"/freecad/reconciled/windows/*.txt > "$report"
 python -B "$main/tools/check_cam_report.py" "$report"
@@ -45,4 +48,4 @@ Run this in a shell script. Preserve the report even on failure. The final check
 
 Require 28 passing rows and exit code 0. Exit 1 reports a blocked batch and 2 indicates missing arguments or interpreter. Compare each printed input digest to the exact fixture, especially for duplicate basenames. The hashes precede CRLF normalization. This trial uses synthetic T1 and T2, G54 at (4, 4, -2) inches, start pose (1, 1, 0) and an empty spindle. The stock SIM tool table has only a placeholder T1. Reconcile the virtual setup before any separate SIM comparison.
 
-On Windows all 28 hashes and subset scans passed. The 16 retained edits matched their corresponding generic files with only the review comment and platform line endings changed. These results cover input identity and syntax. Native interpreter results on the revised checker, SIM tool prompts and final state remain open.
+On Windows all 28 hashes and subset scans passed. The 16 retained edits matched their corresponding generic files with only the review comment and platform line endings changed. These results cover input identity and syntax. The [earlier 28-file interpreter report](../../README.md#independent-interpreter-review) predates HOME isolation. A fresh native batch on the corrected checker, SIM tool prompts and final state remain open.
