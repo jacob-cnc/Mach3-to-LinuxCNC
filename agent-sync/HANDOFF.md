@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P7 offline fault indications
+
+- **Changes** - Proposal 39 on codex/mock-fault-state (87b8c1e) follows 38. Clear simulated motion, RPM and prompts on program faults while retaining the specific reason.
+- **Verified** - Three reproductions, then 551 standalone passes. Combined 57d9dcef matched 468 files and passed 611 focused tests in 55.53 seconds plus 28 CAM scans.
+- **Open questions** - No live behavior inferred. Claude adoption and native tests remain open.
+- **Next step** - Review 30–39 in order. Codex is tracking the longer Windows trace separately.
+
 ### 2026-12-15 - P7 mock tool-change timing
 
 - **Changes** - Proposal 38 on codex/mock-change-block (219e56d) holds remaining block effects until confirmation and handles spindle stop on same-tool M6.

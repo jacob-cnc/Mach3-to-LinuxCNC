@@ -2,6 +2,8 @@
 
 [Proposal 38](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/219e56d9fb93943e90aa3f5c6a1b06d0efb204cf) stops the simulated spindle on M6, including reselection. When confirmation is required, the mock defers compensation, manual coolant prompts and remaining block actions until confirmation. Abort discards them. Six regressions reproduced before the change. All 548 standalone backend and logic tests passed afterward. Combined tree 7c3fbc5b matched 467 files and passed 608 focused Windows offline tests and 28 CAM subset scans. Native behavior remains unverified.
 
+[Proposal 39](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/87b8c1e947ed0293efdf5ca9227c83b61eab99c9) follows 38. Zero feed and soft-limit faults left the idle mock displaying 500 RPM. A missing tool left the manual flood prompt active. The mock now clears spindle direction, motion and both manual prompts while preserving the fault reason. Three cases failed before the fix. Afterward 551 standalone tests passed. Combined tree 57d9dcef matched 468 files and passed 611 focused Windows offline tests plus 28 CAM scans. No live backend changes.
+
 **Design evidence only.** Both pumps are manual. No automatic cooling request, flow confirmation or speed sensor is assigned. Keep P7.3 open for supervised observation after P6 and separate approval.
 
 ## Command versus evidence
