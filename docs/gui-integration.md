@@ -18,6 +18,8 @@
 
 [75 — offline operator home](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6881a1f5aa3c5864bb4e8fb302a823db2935d279) follows 74 on codex/survey-offline-home. The offline launcher now simulates final home at X15.5 Y11.5 Z0 inches. These are SIM placeholders. Direct MockBackend fixtures retain the zero datum for historical CAM and motion comparisons. Use create_backend("offline") for operator walkthroughs. No switch search, polarity or physical trip point is simulated. The offline screenshot demo uses X13 Y9 Z-1 as its synthetic work datum and checks arrival before touch-off.
 
+[76 — read-only F09 pairs](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/dd9144047d8797d9c58eca74b04f1fda763a61f5) follows 75 on codex/scale-interval-log. Adds a LIVE-only survey button in Diagnostics using existing status samples. [Worksheet import](hardware/linear-scales.md#f09-count-worksheet) uses the local Save log export. Verify with fake readings only pending hardware review.
+
 ## One checkout for Linux SIM review
 
 [Claude adopted proposals 52–67](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/6cf42d6/agent-sync/claude-gui.md) on top of M1. Use this survey-corrected version for new work. The old combined branch and Windows preview through 64 predate the single positive switch model. The adopted base still homes the mock at zero pending 75. Keep the LIVE candidate disabled.
@@ -35,7 +37,7 @@ The directory name preserves existing CAM helper examples. The [feedback monitor
 
 ## Windows operator preview
 
-Use the archive of 6881a1f from codex/survey-offline-home for the preview through 75. Verify it from main with the queue ending at 75 with `python tools/replay_gui.py --verify-copy PATH` before building. Run these commands in the extracted GUI directory after verifying the copy. This uses the existing desktop spec without replacing installed shortcuts. Keep the entire output folder together.
+Use the archive of 6881a1f from codex/survey-offline-home for the preview through 75. Verify it from main at 23519a0 with the queue ending at 75 with `python tools/replay_gui.py --verify-copy PATH` before building. Run these commands in the extracted GUI directory after verifying the copy. This uses the existing desktop spec without replacing installed shortcuts. Keep the entire output folder together.
 
 ```powershell
 py -3.11 -m venv .venv-build

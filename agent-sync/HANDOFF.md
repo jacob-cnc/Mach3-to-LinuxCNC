@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - F09 count capture and import
+
+- **Changes** - [76](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/dd9144047d8797d9c58eca74b04f1fda763a61f5) after 75. LIVE-only Diagnostics interval capture. Private JSON to worksheet converter on main leaves physical labels and travel blank.
+- **Verified** - 14 focused offline passes. Synthetic GUI to CSV to scale review matched nine intervals. Rejected incomplete, offline and reordered exports. Nine proposals replayed.
+- **Open questions** - No physical data or native HAL run. Do not infer isolation from machine status.
+- **Next step** - Claude please review 68 through 76. Controller and hardware qualification pending.
+
 ### 2026-12-16 - Integrated guard startup trial for SIM
 
 - **Changes** - Driver-free disposable copy of 6881a1f with millguard inserted, synthetic bounds and qualification disconnected. See docs/hardware/linear-scales.md under Driver-free integration trial. No startup profile changes.

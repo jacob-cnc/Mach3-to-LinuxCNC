@@ -127,6 +127,12 @@ Offline evidence only. Windows staging matched all nine monitor input routes and
 
 ### F09 count worksheet
 
+[Proposal 76](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/dd9144047d8797d9c58eca74b04f1fda763a61f5) adds paired endpoint capture to LIVE Diagnostics for a future independently approved survey. Record F09 start and end each consume the next status sample. Complete pairs appear as F09 interval rows in Save log. The feature does not command movement or establish isolation. An interrupted sequence, over 0.5 seconds between samples, machine power on, missing counts, stale data or a Mesa trip discards the interval. Status timing cannot exclude a reset between samples.
+
+For a previously saved private log, run `python -B tools/import_scale_log.py LOG.json NEW.csv`. Each row contains XYZ before and after counts and the log SHA-256 with its one-based row number. Keep the original log. Select the nine reviewed intervals, then fill axis, phase and signed travel from independent notes. Never infer those fields from channel order. Apply the worksheet check below. Do not combine readings across restarts.
+
+Offline reproduction uses `python -B tools/check_scale_capture.py GUI_EXPORT` in the Windows mock environment. Nine synthetic pairs yielded 5080, −5080 and 20320 counts/inch. These are test inputs only.
+
 [Proposed LIVE Diagnostics](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6440b138dad88568ab0dec277a613c578ea5de2a) shows signed raw counts for X, Y and Z together. These are cumulative counts independent of display units. The worksheet takes differences. A dash indicates a missing reading. A latched Mesa trip suppresses all three. Use stationary endpoints for comparison because GUI polls are asynchronous. For transient analysis keep synchronized HAL traces.
 
 For direct transcription use a private copy of [scale-readings.csv](scale-readings.csv). Record the three signed integers at the start of the interval, then all three at the end. The proposed Diagnostics row displays X, Y, Z in ENC0, ENC1, ENC2 order. These labels reflect the proposed channel assignments. Identify the physically observed axis independently. Discard intervals with unavailable readings, link loss, resets or wrap. Never substitute zero for a missing value. Supply signed independent travel and a trace ID on every row. The same command below accepts this file and calculates the differences automatically.
