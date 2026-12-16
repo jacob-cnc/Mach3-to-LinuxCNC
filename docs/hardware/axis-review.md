@@ -80,6 +80,12 @@ On a disposable LinuxCNC SIM profile, capture the raw selector, converted code, 
 
 Run `python -B tools/axis_review.py docs/hardware/axes.csv` from the repository root. Output uses exact integers or rational strings. Exit 1 indicates missing data or exhausted headroom. Exit 2 indicates invalid input. Exit 0 only means all fields were supplied and calculated demand was below the three supplied ceilings for each axis. The tool cannot validate the evidence, direction, installed firmware or suitability of a configuration.
 
+## Reading the F09 capture display
+
+In [proposal 86](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/a9657078acc03708910e75f6e675f3a322ce9e34), Diagnostics shows signed X, Y and Z changes from the first accepted sample until capture ends. For example, X −2, Y +3 and Z +0 means two channels changed. Flag unexpected channel movement for review. The signs describe raw counters before calibration. Display units have no effect.
+
+Stale data clears the comparison. A sampled change of at least 2^31 counts from the start discards the interval as a possible wrap or reset. Smaller resets may go undetected. Retain the original endpoint log and independent travel measurements for the worksheet.
+
 ## Compare a proposed profile
 
 Append `--candidate-ini path/to/industry-mill-live.ini` to the capacity review command. The report identifies the input by SHA-256. The checker reads a flat inch profile with literal decimal values and rejects includes and continuations. Missing, repeated or unresolved compared assignments hold the review. Repeated unrelated keys such as HALFILE are allowed.

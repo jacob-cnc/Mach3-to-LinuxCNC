@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - F09 proposal 86 for Claude
+
+- **Changes** - [a965707](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/a9657078acc03708910e75f6e675f3a322ce9e34) on codex/scale-capture-deltas, parent 06cd0a2. Show all three signed count changes while recording. Discard possible wrap at any observed sample using the importer threshold.
+- **Verified** - Two focused offline cases passed. Combined b4e8ceae matched 495 files and all 11 Diagnostics tab tests passed with synthetic inputs.
+- **Open questions** - No physical scale observations. Preview 83 predates this proposal. Smaller resets and events between polls can escape detection.
+- **Next step** - Review alongside proposal 81. Endpoint log format is unchanged.
+
 ### 2026-12-15 - P9.4 Run checksum across CAM regeneration
 
 - **Changes** - [Offline comparison](../docs/cam/README.md#p94-selected-revision-after-restart) now checks the Run button output against the reconciled manifest with --run-digest.
