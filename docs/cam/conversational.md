@@ -6,18 +6,30 @@
 
 Conversational has its own top-level tab alongside Edit. Plan for LinuxCNC canned cycles where usable and equivalent expanded output elsewhere. Agree on the backend before designing toolpaths. No engine, implementation sequence or library is approved yet.
 
-**Stage 1 is open.** Review the lathe lessons below with Jacob. Capture what worked in routine use, what needed workarounds and what he would change. The later sections are discussion material.
+**Stage 1 is open.** Jacob wants an engineering retrospective. Recover the choices that caused repeated fixes or enabled new features. The lathe's revolved profile and operator workflow are outside the mill requirements. Later sections are discussion material.
 
-## Lathe evidence and questions
+## Lathe engineering retrospective
 
-Reviewed Industry CAM Engine at ff97050. These are observations from source, regression cases and commit history. No tests were run for this planning review.
+Source review of Industry CAM Engine at ff97050. Priorities reflect recurring defects, consequence and breadth of change. The history does not establish engineering hours. No lathe tests or hardware were run.
 
-| Evidence | Question for the mill |
-| --- | --- |
-| [Restore tests](https://github.com/jacob-cnc/Industry-CAM-Engine/blob/ff97050/tests/unit/test_conversational_program_restore.py) cover active block identity, stale output, optional fields and rejection of malformed jobs. | When reopening a job, what should return exactly as saved, and what should be refreshed from the machine? |
-| [Program tab](https://github.com/jacob-cnc/Industry-CAM-Engine/blob/ff97050/gui/program_tab.py) saves and restores form state when switching blocks. [Unit tests](https://github.com/jacob-cnc/Industry-CAM-Engine/blob/ff97050/tests/unit/test_segment_list_unit_conversion.py) distinguish display changes from geometry edits. | Which values should follow an operation when it is copied, and which should remain shared? |
-| [Cleanup approach correction](https://github.com/jacob-cnc/Industry-CAM-Engine/commit/f3bc794) documents a clearance failure between passes. [Material sweep tests](https://github.com/jacob-cnc/Industry-CAM-Engine/blob/ff97050/tests/unit/test_material_sweep.py) distinguish a cut, a rub and a rapid through stock. | What did the operator need to see before trusting a transition between operations? |
-| [Arc correction](https://github.com/jacob-cnc/Industry-CAM-Engine/commit/86e38c9) documents geometry that changed meaning after output rounding. | How should the GUI distinguish design intent, posted output and controller interpretation? |
+### What cost the most rework
+
+1. **Geometry had several owners.** The [arc investigation](https://github.com/jacob-cnc/Industry-CAM-Engine/blob/ff97050/docs/handoffs/2026-11-10-arc-segment-strategy.md) found at least four centre-selection implementations and three direction tests. A long sweep could become a short sweep. A wrong part outline could hide the same error in the gouge check. The [preview correction](https://github.com/jacob-cnc/Industry-CAM-Engine/commit/63dea5f) removed another independent construction. Give geometry one authoritative meaning, including plane, orientation, units and tolerance. Render from it. Test against independently specified reference shapes.
+2. **The writer was still planning.** [Compensation extraction](https://github.com/jacob-cnc/Industry-CAM-Engine/commit/bc01228) moved decisions on entry, exit and corner treatment upstream. [Output rounding](https://github.com/jacob-cnc/Industry-CAM-Engine/commit/86e38c9) exposed another gap when a tiny arc became a complete circle after formatting. Validate both the intended operation and the controller's interpretation of the exact exported revision. A post must report unrepresentable geometry, never silently invent a substitute.
+3. **The gap between operations was under-modelled.** A [cleanup approach](https://github.com/jacob-cnc/Industry-CAM-Engine/commit/f3bc794) crossed material left after the last roughing pass. A locally valid operation did not establish a valid transition. Require explicit incoming and outgoing state, including remaining material, active tool assembly and coordinate frame. Invalidate dependent results after upstream changes.
+4. **Feature ownership preceded the data model.** A [DXF design review](https://github.com/jacob-cnc/Industry-CAM-Engine/blob/ff97050/docs/handoffs/2026-06-11-csv-import-export-and-dxf-architecture.md) deferred import because the editor could represent only part of a multi-feature drawing at once. Establish how one source model supports multiple selections and operations before selecting file translators.
+5. **Requested and confirmed state diverged.** [Run From](https://github.com/jacob-cnc/Industry-CAM-Engine/commit/1254c9b) could act on the original program after requesting a different file. [Restore cases](https://github.com/jacob-cnc/Industry-CAM-Engine/blob/ff97050/tests/unit/test_conversational_program_restore.py) cover stale output and partial job state. Keep editable source, generated revision and controller-confirmed revision independently identifiable.
+
+### What enabled later features
+
+- **A small geometry interface.** The [architecture record](https://github.com/jacob-cnc/Industry-CAM-Engine/blob/ff97050/validation/architecture_baseline.json) documents centralizing kernel access and reducing dependency violations from 62 to 2. Its [regression rule](https://github.com/jacob-cnc/Industry-CAM-Engine/blob/ff97050/tests/architecture/test_architecture_ratchet.py) prevented new violations. The counts describe static rule findings, not machine errors. Evaluate the interface pattern independently of the OCP/build123d library choice.
+- **One interpreter feeding several views.** [Cycle timing](https://github.com/jacob-cnc/Industry-CAM-Engine/commit/cd8bd7f) exposed a [G76 incompatibility](https://github.com/jacob-cnc/Industry-CAM-Engine/commit/2eaaf5e). [Simulation](https://github.com/jacob-cnc/Industry-CAM-Engine/commit/2dfa011) tied interpreted movement to source lines, tool and offsets. Reuse this principle for future native cycles. Keep an operation-to-source map even when one source line expands into many motions.
+- **Tool geometry as data.** [Tool graphics](https://github.com/jacob-cnc/Industry-CAM-Engine/commit/b5ab130) enabled [swept material and interference checks](https://github.com/jacob-cnc/Industry-CAM-Engine/commit/c5d1ce6). Preserve cutting versus non-cutting geometry. The lathe's 2D insert sweep and thresholds do not establish mill behaviour.
+- **Real parts as regression cases.** [Saved-job comparison](https://github.com/jacob-cnc/Industry-CAM-Engine/commit/4ca8277) separated textual differences from changed motion and changed material. Retain troublesome parts, expected dimensions and explicit failures. Two generations of the same faulty algorithm can agree, so include independent expected results.
+
+### Decision to discuss
+
+Should each physical part have a persistent geometric identity independent of the operations that reference it, while allowing simple jobs without a finished CAD model? This question precedes choosing stock, geometry, exchange formats or a toolpath backend.
 
 ## Operator experience example for discussion
 
