@@ -1932,3 +1932,39 @@ def test_46_retained_cam_snapshot_checks(backend, tmp_path_factory, monkeypatch)
         assert gate.start_block_reason(s) == "", gate.outcome.summary()
         assert s.program_file == gate.loaded.path and Path(s.program_file).read_bytes() == data
         print("SIM CAM Check", name, expected[name], s.program_file, gate.outcome.summary())
+
+
+@pytest.mark.skipif(os.environ.get("MILL_SIM_WHEEL_RECOVERY") != "1",
+                    reason="isolated SIM only, streamer takes over wheel signals")
+def test_wheel_recovery_stream(backend):
+    """Run alone in a fresh SIM session. No hardware writer may be present."""
+    from machine.jog import JogMode
+    assert backend.mode is OperatingMode.SIM
+    ensure_on_and_homed(backend)
+    ok(backend.set_jog_mode(JogMode.INCREMENTAL))
+    sets("jog-select", 2)
+    mdi_wait(backend, "G20 G90 G53 G0 X1 Y1 Z-1")
+    start = (1., 1., -1.)
+    def xyz():
+        return tuple(a.machine_in for a in poll_for(backend, 0.5).axes[:3])
+
+    assert xyz() == pytest.approx(start)
+    assert gets("jog-enable") == "TRUE"
+    halcmd("loadrt", "streamer", "depth=1000", "cfg=bsss")
+    halcmd("setp", "streamer.0.enable", "0")
+    for i, name in enumerate(("wheel-data-valid", "mpg-x", "mpg-y", "mpg-z")):
+        halcmd("net", name, f"streamer.0.pin.{i}")
+    halcmd("addf", "streamer.0", "servo-thread", "1")
+
+    def stream(data):
+        subprocess.run(["halstreamer"], input=data, text=True, check=True, timeout=10)
+        halcmd("setp", "streamer.0.enable", "1")
+        pos = xyz()
+        halcmd("setp", "streamer.0.enable", "0")
+        return pos
+
+    assert stream("0 21 -32 43\n0 55 -66 77\n") == pytest.approx(start)
+    assert gets("jog-enable") == "FALSE"
+    assert stream("1 -100 200 -300\n") == pytest.approx(start)
+    assert gets("jog-enable") == "TRUE"
+    assert stream("1 -99 199 -299\n") == pytest.approx((1.001, 0.999, -0.999))

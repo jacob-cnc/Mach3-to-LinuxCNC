@@ -11,3 +11,5 @@ sets spindle-override 1.0
 # Rapids at 25 % (code 2) for first motion; raise to code 4 (100 %) later.
 sets rapid-select 2
 # I09 and I14 validity comes from the Mesa status gates in hm2-7i95t.hal.
+
+sets wheel-data-valid 0
