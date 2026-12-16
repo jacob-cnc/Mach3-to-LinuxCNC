@@ -2,15 +2,16 @@ from dataclasses import replace
 
 import pytest
 
-from gui.manual.manual_tab import ManualTab
-from gui.unit_state import UnitState
-from machine.interface import Freshness, HalPin, OperatingMode
+from gui.components.cycle_status import CabinetLamps
+from machine.interface import Freshness, HalPin, OperatingMode, link_block_reason
 
 
 @pytest.mark.parametrize("mode", [OperatingMode.SIM, OperatingMode.LIVE])
 def test_cabinet_inputs_have_independent_availability(qtbot, mock, mode):
-    tab = ManualTab(mock, UnitState(), None)
+    tab = CabinetLamps()
     qtbot.addWidget(tab)
+    show = tab.update_snapshot
+    tab.update_snapshot = lambda s: show(s, link_block_reason(s))
     start = HalPin("cycle-start", "BIT", "IN", True, True)
     pause = HalPin("cycle-pause", "BIT", "IN", True, False)
     panel = replace(mock.snapshot.panel, connected=False, knob_state="absent",

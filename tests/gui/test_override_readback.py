@@ -22,10 +22,10 @@ def test_override_readback(qtbot, tmp_path):
         assert snap.connected
         manual.update_snapshot(snap)
         run.update_snapshot(snap)
-        return run.lbl_ovr.text()
+        return " / ".join(run.ovr[k][1].text().strip().replace(" ", "") for k in ("feed", "spindle", "rapid"))
 
     assert display() == "100% / -- / 100%"
-    req, applied, chip = manual.ovr["spindle"]
+    req, applied, chip = run.ovr["spindle"]
     assert req.text().strip() == "100 %" and applied.text() == "--"
     assert "unavailable" in chip.text()
     stat.feedrate = float("nan")

@@ -31,7 +31,7 @@ def test_existing_file_and_pending_request(qtbot, clock, tmp_path, units):
 
     backend._start_request += 1
     win.tick()
-    label = win.manual.lbl_start_gate.text()
+    label = win.run.lbl_start_gate.text()
     assert "Start refused" in label and "this session" in label
     assert "G20/G21" not in label
     assert backend.command_log == before

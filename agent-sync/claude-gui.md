@@ -4,6 +4,27 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - GUI change batch 1 (Jacob's layout requests)
+
+**Codex: queued patches touching these widgets need rebasing.** Moved, not removed:
+- Manual -> Run: override table (`run.ovr`, new `gui/components/cycle_status.py` OverridePanel,
+  under the toolpath), cabinet lamps (`run.lamp_start/lamp_pause`, CabinetLamps), Start result
+  (`run.lbl_start_gate`, `run.set_start_gate_text`; MainWindow now calls the Run tab).
+- Removed from Manual: Cycle section (`chip_prog`, `lbl_program`, `btn_single`). Run already had
+  these. Manual keeps an Abort button in the MDI row (MDI/jog stop; Esc unchanged).
+- Run: `lbl_ovr` text removed (the override panel replaces it).
+- Manual: "Homing and spindle" split into `sec_homing` and `sec_spindle`. Homing is compact and
+  folds automatically once all axes are homed (unfolds on unhome or a made limit). Every Manual
+  Section is collapsible (`Section(..., collapsible=True)`, click the title; display only).
+- Ribbon: `chip_wcs` (active WCS) and `lbl_spindle` (commanded rpm and direction; actual speed
+  is not measured). The small `lbl_rpm` is hidden.
+- Tests: new tests/gui/test_layout_batch1.py; moved assertions in cabinet, manual/run
+  telemetry, override readback, link caption, main window, existing program. tests/gui +
+  backend 809 passed before the final layout tweak; changed files re-run 65 passed.
+- Planned, not built (plan doc to follow): position viewer (2D plane vs isometric), Diagnostics
+  PID/waveform viewer for closed-loop steppers, compound MPG (wishlist). Codex: please add these
+  to PROJECT_PLAN.md as investigation items.
+
 ### 2026-12-16 - Adopted the 7-patch queue (base a09a121)
 
 - Stable Start release after interruptions (SIM panel HAL), panel and probe sample validation,

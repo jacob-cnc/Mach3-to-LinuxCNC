@@ -19,10 +19,27 @@ MONO = f"{FONTS['mono_family']}, {FONTS['fallback_mono']}"
 
 
 class Section(QGroupBox):
-    """Titled panel used to group controls (lathe ribbon look)."""
+    """Titled panel used to group controls (lathe ribbon look).
 
-    def __init__(self, title: str, parent: Optional[QWidget] = None) -> None:
+    ``collapsible=True`` puts an arrow before the title; clicking the title
+    row hides or shows the contents. Collapsing only hides widgets; it never
+    changes what they do or what the machine does.
+    """
+
+    toggled_collapsed = pyqtSignal(bool)
+    TITLE_ROW_PX = 26
+
+    def __init__(self, title: str, parent: Optional[QWidget] = None,
+                 collapsible: bool = False) -> None:
         super().__init__(title, parent)
+        self._title = title
+        self.collapsible = collapsible
+        self.collapsed = False
+        self._hidden_by_collapse: list = []
+        if collapsible:
+            self.setTitle(f"\u25be  {title}")
+            self.setCursor(Qt.PointingHandCursor)
+            self.setToolTip("Click the title to hide or show this section")
         self.setStyleSheet(
             f"QGroupBox {{ background-color: {COLORS['bg_panel']};"
             f" border: 1px solid {COLORS['border_normal']}; border-radius: 6px;"
@@ -32,6 +49,32 @@ class Section(QGroupBox):
             f"QLabel {{ background: transparent; }}")
         self.body = QVBoxLayout(self)
         self.body.setSpacing(6)
+
+    def set_collapsed(self, collapsed: bool) -> None:
+        if not self.collapsible or collapsed == self.collapsed:
+            return
+        self.collapsed = collapsed
+        if collapsed:
+            self._hidden_by_collapse = [
+                w for w in self.findChildren(QWidget, options=Qt.FindDirectChildrenOnly)
+                if not w.isHidden()]
+            for w in self._hidden_by_collapse:
+                w.hide()
+        else:
+            for w in self._hidden_by_collapse:
+                w.show()
+            self._hidden_by_collapse = []
+        arrow = "\u25b8" if collapsed else "\u25be"
+        self.setTitle(f"{arrow}  {self._title}")
+        self.toggled_collapsed.emit(collapsed)
+
+    def mousePressEvent(self, ev) -> None:
+        if self.collapsible and ev.button() == Qt.LeftButton and \
+                ev.pos().y() <= self.TITLE_ROW_PX:
+            self.set_collapsed(not self.collapsed)
+            ev.accept()
+            return
+        super().mousePressEvent(ev)
 
 
 class Chip(QLabel):

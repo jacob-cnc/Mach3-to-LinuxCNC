@@ -80,7 +80,7 @@ def test_start_without_program_is_refused(win, clock):
     step(win, clock, 0.1)
     b.panel_buttons(start=False)
     step(win, clock, 0.05)
-    assert "no program loaded" in win.manual.lbl_start_gate.text()
+    assert "no program loaded" in win.run.lbl_start_gate.text()
     assert b.snapshot.program_state is ProgramState.IDLE
 
 
@@ -108,7 +108,7 @@ def test_validated_start_runs_once_and_edit_blocks_restart(win, clock):
     step(win, clock, 0.1)
     b.panel_buttons(start=False)
     step(win, clock, 0.05)
-    assert "unsaved or unloaded edits" in win.manual.lbl_start_gate.text()
+    assert "unsaved or unloaded edits" in win.run.lbl_start_gate.text()
 
 
 def test_edit_invalidates_preview_and_needs_save_to_load(win, tmp_path):
@@ -158,7 +158,7 @@ def test_disconnect_shows_lock(win, clock):
     win.sim_panel.chk["link"].setChecked(True)
     step(win, clock, 0.05)
     assert win.ribbon.chip_link.text() == "NO LINK"
-    assert "Commands locked" in win.manual.lbl_start_gate.text()
+    assert "Commands locked" in win.run.lbl_start_gate.text()
 
 
 def test_sim_window_has_no_simulated_panel(qtbot):
@@ -289,7 +289,7 @@ def test_reserved_selector_throws_in_the_gui(win, clock):
     p = win.backend.snapshot.panel
     assert p.knob_state == "reserved" and p.rapid_state == "reserved"
     assert "unassigned position" in win.manual.lbl_per_count.text()
-    assert win.manual.ovr["rapid"][2].text() == "unassigned position: Start blocked"
+    assert win.run.ovr["rapid"][2].text() == "unassigned position: Start blocked"
     ed = EditorStatus(loaded_path="x.ngc", dirty=False, preview_current=True, units_declared=True)
     s = win.backend.snapshot
     assert "rapid selector on an unassigned position" in validate_start(

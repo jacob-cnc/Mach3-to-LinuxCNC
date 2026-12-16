@@ -1,5 +1,11 @@
-"""Manual tab: handwheels, jog mode, overrides, cycle, homing, spindle, MDI,
-touch-off and measuring-device status.
+"""Manual tab: operator setup work. Handwheels and jog mode, spindle, touch-off,
+MDI, measuring-device status and homing.
+
+Jacob, 2026-12-16: Manual is for interacting with the machine during setup
+(jogging, touch-off, edge finding, simple cuts, MDI, faults). Program-runtime
+items (cycle lamps, overrides, Single Block, Start result) live on the Run
+tab. Homing happens once a session, so it is a small section that folds away
+once every axis is homed. Every section can be collapsed from its title.
 
 Rebuilt for the fixed 7I73 panel. Kept from the Industry CAM / prototype
 Manual tab: splitter-free sectioned layout, 44 px touch targets, MDI history,
@@ -27,7 +33,6 @@ from gui.components.widgets import (
     Chip, Lamp, LengthEntry, Section, big_button, caption, value_label,
 )
 from gui.unit_state import UnitState
-from machine.cycle import ProgramState
 from machine.interface import OperatingMode
 from machine.interface import (
     AXIS_LETTERS, CommandResult, CommandStatus, MachineBackend, MachineSnapshot, OperatingMode,
@@ -53,18 +58,18 @@ class ManualTab(QWidget):
         root.setContentsMargins(8, 8, 8, 8)
         root.setSpacing(8)
 
+        self._all_homed: Optional[bool] = None
         col1 = QVBoxLayout()
         col1.addWidget(self._build_wheels())
-        col1.addWidget(self._build_overrides())
+        col1.addWidget(self._build_spindle())
         col1.addStretch(1)
         col2 = QVBoxLayout()
-        col2.addWidget(self._build_cycle())
-        col2.addWidget(self._build_homing_spindle())
         col2.addWidget(self._build_touch_off())
+        col2.addWidget(self._build_measuring())
+        col2.addWidget(self._build_homing())
         col2.addStretch(1)
         col3 = QVBoxLayout()
         col3.addWidget(self._build_mdi(), 1)
-        col3.addWidget(self._build_measuring())
         for c, stretch in ((col1, 4), (col2, 3), (col3, 3)):
             w = QWidget()
             w.setLayout(c)
@@ -81,7 +86,7 @@ class ManualTab(QWidget):
 
     # ------------------------------------------------------------------ UI
     def _build_wheels(self) -> QWidget:
-        sec = Section("Handwheels  (P00 X • P01 Y • P02 Z)")
+        sec = self.sec_wheels = Section("Handwheels  (P00 X • P01 Y • P02 Z)", collapsible=True)
         mode_row = QHBoxLayout()
         mode_row.addWidget(caption("Jog mode"))
         self.btn_incr = big_button("Incremental", checkable=True)
@@ -140,60 +145,8 @@ class ManualTab(QWidget):
         sec.body.addWidget(self.lbl_jog_block)
         return sec
 
-    def _build_overrides(self) -> QWidget:
-        sec = Section("Overrides  (P03 feed • P04 spindle • P05 rapid)")
-        grid = QGridLayout()
-        for col, text in enumerate(("", "Requested", "Applied", "")):
-            grid.addWidget(caption(text), 0, col)
-        self.ovr = {}
-        for row, (key, label) in enumerate((("feed", "Feed"), ("spindle", "Spindle"),
-                                            ("rapid", "Rapid")), 1):
-            req, app, chip = value_label("", 13), value_label("", 13), Chip("", "idle")
-            grid.addWidget(caption(label), row, 0)
-            grid.addWidget(req, row, 1)
-            grid.addWidget(app, row, 2)
-            grid.addWidget(chip, row, 3)
-            self.ovr[key] = (req, app, chip)
-        sec.body.addLayout(grid)
-        note = caption("Ranges are simulated until ergonomic and spindle tests.")
-        note.setWordWrap(True)
-        sec.body.addWidget(note)
-        return sec
-
-    def _build_cycle(self) -> QWidget:
-        sec = Section("Cycle  (I10 Start • I11 Pause)")
-        row = QHBoxLayout()
-        self.lamp_start = Lamp("START ?")
-        self.lamp_pause = Lamp("PAUSE ?")
-        row.addWidget(self.lamp_start)
-        row.addWidget(self.lamp_pause)
-        self.chip_prog = Chip("", "idle")
-        row.addWidget(self.chip_prog, 1)
-        sec.body.addLayout(row)
-        self.lbl_program = caption("No program loaded")
-        self.lbl_program.setWordWrap(True)
-        self.lbl_program.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-        sec.body.addWidget(self.lbl_program)
-        self.lbl_start_gate = caption("")
-        self.lbl_start_gate.setObjectName("startGate")
-        self.lbl_start_gate.setWordWrap(True)
-        sec.body.addWidget(self.lbl_start_gate)
-        row2 = QHBoxLayout()
-        self.btn_single = big_button("Single Block", checkable=True)
-        self.btn_single.clicked.connect(lambda on: self._send(self.backend.set_single_block(on)))
-        self.btn_abort = big_button("Abort", "btn_danger")
-        self.btn_abort.clicked.connect(lambda: self._send(self.backend.abort()))
-        row2.addWidget(self.btn_single)
-        row2.addWidget(self.btn_abort)
-        sec.body.addLayout(row2)
-        hint = caption("Start and Pause are panel buttons. Start in idle asks the GUI to "
-                       "validate a run from line one. Pause holds and never resumes.")
-        hint.setWordWrap(True)
-        sec.body.addWidget(hint)
-        return sec
-
-    def _build_homing_spindle(self) -> QWidget:
-        sec = Section("Homing and spindle")
+    def _build_homing(self) -> QWidget:
+        sec = self.sec_homing = Section("Homing", collapsible=True)
         row = QHBoxLayout()
         self.btn_home = big_button("Home All")
         self.btn_home.clicked.connect(lambda: self._send(self.backend.home_all()))
@@ -210,6 +163,10 @@ class ManualTab(QWidget):
         self.lbl_limits = caption("")
         self.lbl_limits.setWordWrap(True)
         sec.body.addWidget(self.lbl_limits)
+        return sec
+
+    def _build_spindle(self) -> QWidget:
+        sec = self.sec_spindle = Section("Spindle", collapsible=True)
         srow = QHBoxLayout()
         self.spin_rpm = QSpinBox()
         self.spin_rpm.setRange(6000, 24000)
@@ -248,7 +205,7 @@ class ManualTab(QWidget):
         return self._send(self.backend.touch_off(axis, self.touch_entries[axis].value_in()))
 
     def _build_touch_off(self) -> QWidget:
-        sec = Section("Work offset touch-off (active WCS)")
+        sec = self.sec_touch = Section("Work offset touch-off (active WCS)", collapsible=True)
         grid = QGridLayout()
         self.touch_entries = []
         self.touch_buttons = []
@@ -267,7 +224,7 @@ class ManualTab(QWidget):
         return sec
 
     def _build_mdi(self) -> QWidget:
-        sec = Section("MDI")
+        sec = self.sec_mdi = Section("MDI", collapsible=True)
         self.mdi_history = QListWidget()
         self.mdi_history.itemDoubleClicked.connect(lambda it: self.mdi_line.setText(it.text()))
         sec.body.addWidget(self.mdi_history, 1)
@@ -280,6 +237,10 @@ class ManualTab(QWidget):
         btn.clicked.connect(self._send_mdi)
         row.addWidget(self.mdi_line, 1)
         row.addWidget(btn)
+        self.btn_abort = big_button("Abort", "btn_danger")
+        self.btn_abort.setToolTip("Stop MDI, jog or program motion (Esc does the same)")
+        self.btn_abort.clicked.connect(lambda: self._send(self.backend.abort()))
+        row.addWidget(self.btn_abort)
         sec.body.addLayout(row)
         note = caption("MDI text is literal: it follows the interpreter's G20/G21, "
                        "not the display selector.")
@@ -288,7 +249,8 @@ class ManualTab(QWidget):
         return sec
 
     def _build_measuring(self) -> QWidget:
-        sec = Section("Probing and tool height  (I12 • I13)")
+        sec = self.sec_measuring = Section("Probing and tool height  (I12 • I13)",
+                                             collapsible=True)
         self.probe_rows = {}
         for sid, label, kind in (("I12", "Work probe", "work"), ("I13", "Tool setter", "tool")):
             row = QHBoxLayout()
@@ -348,7 +310,7 @@ class ManualTab(QWidget):
         self.btn_send.setToolTip(why_mdi)
         self.mdi_line.setToolTip(why_mdi)
         unavailable = link_block_reason(s)
-        for button in (self.btn_single, self.btn_incr, self.btn_vel):
+        for button in (self.btn_incr, self.btn_vel):
             button.setEnabled(not unavailable)
             button.setToolTip(unavailable)
         # Jog mode and knob. Cabinet buttons and fixed overrides remain available.
@@ -432,54 +394,7 @@ class ManualTab(QWidget):
             self.lbl_jog_block.setText(f"Wheel counts unavailable: {', '.join(missing)}")
         else:
             self.lbl_jog_block.setText("Wheels active. Counts turned while locked are discarded.")
-        # Overrides.
-        for key, ch in (("feed", p.feed), ("spindle", p.spindle), ("rapid", p.rapid)):
-            req, app, chip = self.ovr[key]
-            if unavailable:
-                req.setText("--")
-                app.setText("--")
-                chip.set("unavailable", "warn")
-                continue
-            req.setText("--" if ch.requested is None else f"{ch.requested * 100:5.0f} %")
-            app.setText("--" if ch.applied is None else f"{ch.applied * 100:5.0f} %")
-            if key == "rapid" and p.rapid_state == "settling":
-                chip.set("settling: holding last", "warn")
-            elif key == "rapid" and p.rapid_state == "reserved":
-                chip.set("unassigned position: Start blocked", "error")
-            elif ch.applied is None:
-                chip.set("applied unavailable", "warn")
-            elif ch.stale:
-                chip.set("stale", "warn")
-            elif not ch.valid:
-                chip.set("invalid: holding last", "error")
-            else:
-                chip.set("ok", "ok")
-        # Cycle.
-        # Cabinet contacts are independent of the optional 7I73 panel.
-        for lamp, label, pin, pressed, color in (
-                (self.lamp_start, "START", "cycle-start", p.start_pressed, "status_ok"),
-                (self.lamp_pause, "PAUSE", "cycle-pause", p.pause_pressed, "status_warning")):
-            readable = not unavailable and (s.mode is OperatingMode.OFFLINE or any(
-                sample.name == pin and sample.bound and sample.value is not None
-                for sample in s.hal_pins))
-            state = ("pressed" if pressed else "released") if readable else "unavailable"
-            lamp.setText(label if readable else label + " ?")
-            lamp.setToolTip(f"{pin} {state}")
-            lamp.setAccessibleName(f"{label} {state}")
-            lamp.set(readable and pressed, color)
-        level = {ProgramState.RUNNING: "ok", ProgramState.PAUSED: "warn",
-                 ProgramState.STEP_WAIT: "info", ProgramState.FAULTED: "error"}
-        if unavailable:
-            self.chip_prog.set("UNKNOWN", "warn")
-            self.lbl_program.setText(f"Program unavailable ({unavailable})")
-        else:
-            self.chip_prog.set(s.program_state.value.replace("_", " ").upper(),
-                               level.get(s.program_state, "idle"))
-            if s.program_file:
-                self.lbl_program.setText(f"{s.program_file}  •  line {s.program_line}")
-            else:
-                self.lbl_program.setText("No program loaded (Edit tab → Load to controller)")
-        self.btn_single.setChecked(not unavailable and s.single_block)
+        self.btn_abort.setEnabled(s.connected)
         # Homing.
         for chip, ax, letter in zip(self.homed_chips, s.axes, AXIS_LETTERS):
             if unavailable:
@@ -488,6 +403,11 @@ class ManualTab(QWidget):
                 chip.set(f"{letter} LIMIT", "error")
             else:
                 chip.set(letter, "ok" if ax.homed else "warn")
+        all_homed = (not unavailable and all(a.homed for a in s.axes)
+                     and not any(a.on_limit for a in s.axes))
+        if all_homed != self._all_homed:     # fold once homed, unfold when needed
+            self.sec_homing.set_collapsed(all_homed)
+            self._all_homed = all_homed
         home_why = home_block_reason(s)
         self.btn_home.setEnabled(not home_why)
         self.btn_home.setToolTip(home_why)
@@ -518,9 +438,3 @@ class ManualTab(QWidget):
                 chip.set("contact", "warn")
             else:
                 chip.set("ready, no contact", "info")
-
-    def set_start_gate_text(self, text: str, level: str = "idle") -> None:
-        color = {"error": COLORS["status_warning"], "ok": COLORS["status_ok"]}.get(
-            level, COLORS["text_secondary"])
-        self.lbl_start_gate.setStyleSheet(f"color: {color};")
-        self.lbl_start_gate.setText(text)

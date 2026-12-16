@@ -138,6 +138,24 @@ class StatusRibbon(QWidget):
         self.chip_gunits.setToolTip("Interpreter units (G20/G21). Independent of the display selector.")
         pcol.addWidget(self.chip_gunits)
         row.addLayout(pcol)
+        # Active work offset and spindle speed, always in view (Jacob, 2026-12-16).
+        wcol = QVBoxLayout()
+        wcol.addWidget(caption("Work offset"))
+        self.chip_wcs = Chip("--", "info")
+        self.chip_wcs.setMinimumWidth(84)
+        self.chip_wcs.setToolTip("Active work coordinate system (G54-G59.3)")
+        wcol.addWidget(self.chip_wcs)
+        row.addLayout(wcol)
+        scol = QVBoxLayout()
+        scol.addWidget(caption("Spindle (commanded)"))
+        self.lbl_spindle = QLabel("--")
+        self.lbl_spindle.setMinimumWidth(170)
+        self.lbl_spindle.setToolTip("Commanded speed and direction. Actual speed is not "
+                                    "measured on this machine.")
+        self.lbl_spindle.setStyleSheet(f"color: {COLORS['text_primary']}; font-family: {MONO};"
+                                       f" font-size: 16pt; font-weight: bold;")
+        scol.addWidget(self.lbl_spindle)
+        row.addLayout(scol)
 
         # Readouts
         rcol = QVBoxLayout()
@@ -147,6 +165,7 @@ class StatusRibbon(QWidget):
         for lab in (self.lbl_feed, self.lbl_rpm, self.lbl_tool):
             lab.setStyleSheet(f"color: {COLORS['text_primary']}; font-family: {MONO};")
             rcol.addWidget(lab)
+        self.lbl_rpm.hide()          # the larger Spindle readout replaces it
         row.addLayout(rcol)
         row.addStretch(1)
         lcol = QVBoxLayout()
@@ -218,6 +237,12 @@ class StatusRibbon(QWidget):
             self.lbl_feed.setText(f"F  {u.feed(s.current_feed_in_min)}")
             self.lbl_rpm.setText(f"S  {s.spindle_rpm_cmd:5.0f} rpm cmd {d}")
         self.lbl_tool.setText("T  --" if old else f"T  {s.tool}")
+        self.chip_wcs.set("--" if old else s.active_wcs, "warn" if old else "info")
+        if old:
+            self.lbl_spindle.setText("-- rpm")
+        else:
+            self.lbl_spindle.setText(f"{s.spindle_rpm_cmd:.0f} rpm {d or 'OFF'}"
+                                     if s.spindle_dir else "OFF")
         self.chip_link.setToolTip(s.fault_reason)
         if not s.connected:
             self.chip_link.set("NO LINK", "error")

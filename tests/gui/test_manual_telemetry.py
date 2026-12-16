@@ -17,29 +17,18 @@ def test_panel_recovery(qtbot, mock, lost):
     snap = replace(mock.snapshot, program_state=ProgramState.RUNNING,
                    program_file="old.ngc", program_line=17, single_block=True)
     tab.update_snapshot(snap)
-    assert "17" in tab.lbl_program.text()
     bad = replace(snap, connected=False) if lost else replace(snap, freshness=Freshness.STALE)
     tab.update_snapshot(bad)
     for _ in range(2):
         units.toggle()
-        assert "unavailable" in tab.lbl_program.text()
-        assert "old.ngc" not in tab.lbl_program.text()
-        assert tab.chip_prog.text() == "UNKNOWN"
         assert "unavailable" in tab.lbl_per_count.text()
-        for button in (tab.btn_single, tab.btn_incr, tab.btn_vel):
+        for button in (tab.btn_incr, tab.btn_vel):
             assert not button.isEnabled()
             assert not button.isChecked()
-        for req, applied, chip in tab.ovr.values():
-            assert req.text() == applied.text() == "--"
-            assert chip.text() == "unavailable"
         for label in (*tab.wheel_vel, *tab.wheel_counts):
             assert label.text() == "--"
     tab.update_snapshot(replace(snap, program_line=21))
-    assert "21" in tab.lbl_program.text()
-    assert tab.chip_prog.text() == "RUNNING"
-    assert tab.btn_single.isEnabled() and tab.btn_single.isChecked()
     assert tab.btn_incr.isChecked() != tab.btn_vel.isChecked()
-    assert all(app.text() != "--" for _, app, _ in tab.ovr.values())
     assert not mock.command_log
 
 

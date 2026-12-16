@@ -37,8 +37,11 @@ def test_run_telemetry_recovery(qtbot, mock, tmp_path, state, lost):
         units.toggle()
         assert tab.lbl_units.text() == "G21"
         assert tab.lbl_controller_units.text() == "--"
-        for label in (tab.lbl_feed, tab.lbl_rpm, tab.lbl_line, tab.lbl_elapsed, tab.lbl_ovr):
+        for label in (tab.lbl_feed, tab.lbl_rpm, tab.lbl_line, tab.lbl_elapsed):
             assert label.text() == "--"
+        for req, applied, chip in tab.ovr.values():
+            assert req.text() == applied.text() == "--"
+            assert chip.text() == "unavailable"
         assert "M8" not in tab.lbl_coolant.text()
         assert "manual" in tab.lbl_coolant.text()
     tab.update_snapshot(replace(snap, current_feed_in_min=5.0, program_line=1))
@@ -46,5 +49,6 @@ def test_run_telemetry_recovery(qtbot, mock, tmp_path, state, lost):
     assert tab.lbl_line.text().startswith("1 of ")
     assert tab.listing.extraSelections()
     assert tab.btn_single.isEnabled() and tab.btn_single.isChecked()
+    assert all(app.text() != "--" for _, app, _ in tab.ovr.values())
     assert "M8" in tab.lbl_coolant.text()
     assert not mock.command_log

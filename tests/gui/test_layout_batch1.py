@@ -1,0 +1,79 @@
+"""GUI change batch 1 (Jacob, 2026-12-16): collapsible Manual sections, Homing
+and Spindle split, runtime items on Run, work offset and spindle in the ribbon."""
+
+from dataclasses import replace
+
+from PyQt5.QtCore import QPoint, Qt
+from PyQt5.QtTest import QTest
+from PyQt5.QtWidgets import QGroupBox
+
+from gui.components.widgets import Section
+from gui.manual.manual_tab import ManualTab
+from gui.unit_state import UnitState
+from tests.gui.test_main_window import make_ready, step, win  # noqa: F401
+
+
+def titles(tab):
+    return [b.title() for b in tab.findChildren(QGroupBox)]
+
+
+def test_manual_holds_setup_work_only(qtbot, mock):
+    tab = ManualTab(mock, UnitState(), None)
+    qtbot.addWidget(tab)
+    text = " ".join(titles(tab))
+    assert "Cycle" not in text and "Overrides" not in text
+    assert any(t.endswith("Homing") for t in titles(tab))
+    assert any(t.endswith("Spindle") for t in titles(tab))
+    for attr in ("ovr", "lamp_start", "btn_single", "lbl_program"):
+        assert not hasattr(tab, attr), attr
+    assert all(s.collapsible for s in tab.findChildren(Section))
+
+
+def test_title_click_collapses_and_restores(qtbot, mock):
+    tab = ManualTab(mock, UnitState(), None)
+    qtbot.addWidget(tab)
+    tab.show()
+    sec = tab.sec_mdi
+    assert tab.btn_send.isVisibleTo(tab)
+    QTest.mouseClick(sec, Qt.LeftButton, pos=QPoint(40, 8))
+    assert sec.collapsed and not tab.btn_send.isVisibleTo(tab)
+    assert sec.title().startswith("▸")
+    QTest.mouseClick(sec, Qt.LeftButton, pos=QPoint(40, 8))
+    assert not sec.collapsed and tab.btn_send.isVisibleTo(tab)
+    assert not mock.command_log
+
+
+def test_homing_folds_once_homed_and_unfolds_on_a_limit(win, clock):
+    m = win.manual
+    step(win, clock, 0.05)
+    assert not m.sec_homing.collapsed
+    make_ready(win, clock)
+    assert m.sec_homing.collapsed
+    m.sec_homing.set_collapsed(False)              # operator choice is kept
+    step(win, clock, 0.1)
+    assert not m.sec_homing.collapsed
+    s = win.backend.snapshot
+    axes = (replace(s.axes[0], on_limit=True),) + tuple(s.axes[1:])
+    m.sec_homing.set_collapsed(True)
+    m.update_snapshot(replace(s, axes=axes))
+    assert not m.sec_homing.collapsed
+
+
+def test_run_shows_overrides_lamps_and_start_result(win, clock):
+    make_ready(win, clock)
+    r = win.run
+    assert set(r.ovr) == {"feed", "spindle", "rapid"}
+    assert r.ovr["feed"][1].text().strip() == "100 %"
+    assert r.lamp_start.text() == "START"
+    r.set_start_gate_text("Start refused: test", "error")
+    assert r.lbl_start_gate.text() == "Start refused: test"
+
+
+def test_ribbon_shows_work_offset_and_spindle(win, clock):
+    make_ready(win, clock)
+    rb = win.ribbon
+    assert rb.chip_wcs.text() == win.backend.snapshot.active_wcs
+    assert rb.lbl_spindle.text() == "OFF"
+    assert win.backend.spindle(1, 12000).ok
+    step(win, clock, 0.2)
+    assert rb.lbl_spindle.text() == "12000 rpm FWD"

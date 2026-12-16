@@ -268,10 +268,10 @@ class MainWindow(QMainWindow):
         reason = link_block_reason(s)
         if reason:
             detail = reason if s.connected else s.fault_reason or "no link"
-            self.manual.set_start_gate_text(f"Commands locked: {detail}", "error")
+            self.run.set_start_gate_text(f"Commands locked: {detail}", "error")
         elif self._link_caption:
             # Clear only on recovery, before any new Start result is displayed.
-            self.manual.set_start_gate_text("")
+            self.run.set_start_gate_text("")
         self._link_caption = bool(reason)
 
     def _handle_start_request(self, s) -> None:
@@ -284,7 +284,7 @@ class MainWindow(QMainWindow):
         if previous is None or req == previous:
             return
         if req <= 0 or req != previous + 1:
-            self.manual.set_start_gate_text(
+            self.run.set_start_gate_text(
                 "Start counter changed unexpectedly. Check panel before a new press.", "error")
             return
         # Consume the request counter above even when the modal review blocks
@@ -294,7 +294,7 @@ class MainWindow(QMainWindow):
                or validate_start(s, self.run.resume_editor_status(s) or self.edit.editor_status())
                or self.gate.start_block_reason(s))
         if why:
-            self.manual.set_start_gate_text(f"Start refused: {why}", "error")
+            self.run.set_start_gate_text(f"Start refused: {why}", "error")
             self.show_message(f"Cycle Start refused: {why}", "error")
             return
         r = self.backend.run_program(req)
@@ -302,7 +302,7 @@ class MainWindow(QMainWindow):
             self.gate.note_started()
         self._show(r)
         resumed = self.run.resume_editor_status(s) is not None
-        self.manual.set_start_gate_text(
+        self.run.set_start_gate_text(
             ("Resume started" if resumed else "Started from line one") if r.ok
             else f"Start refused: {r.reason}",
             "ok" if r.ok else "error")

@@ -80,7 +80,7 @@ def test_pause_and_single_block_states(win, clock):
     step(win, clock, 0.1)
     assert b.snapshot.single_block
     assert "Single block" in win.run.chip_state.text()
-    assert win.manual.btn_single.isChecked()               # one source of truth
+    assert win.run.btn_single.isChecked()
 
 
 def test_abort_returns_to_idle_and_keeps_run_time(win, clock):

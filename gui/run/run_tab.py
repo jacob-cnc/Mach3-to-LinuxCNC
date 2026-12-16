@@ -35,6 +35,7 @@ from PyQt5.QtWidgets import (
 
 from gui.colors import COLORS, FONTS
 from gui.components.widgets import Chip, Section, big_button, caption, value_label
+from gui.components.cycle_status import CabinetLamps, OverridePanel
 from gui.edit.edit_tab import PreviewPlot, read_text_file
 from gui.edit.editor_widgets import GCodeEditor
 from gui.unit_state import UnitState
@@ -131,7 +132,15 @@ class RunTab(QWidget):
         prev = Section("Toolpath  (loaded program, work coordinates)")
         self.preview = PreviewPlot(self.units)
         prev.body.addWidget(self.preview, 1)
-        root.addWidget(prev, 3)
+        left = QVBoxLayout()
+        left.setSpacing(10)
+        left.addWidget(prev, 1)
+        self.overrides = OverridePanel()
+        self.ovr = self.overrides.ovr
+        left.addWidget(self.overrides)
+        lcol = QWidget()
+        lcol.setLayout(left)
+        root.addWidget(lcol, 3)
 
         right = QVBoxLayout()
         right.setSpacing(10)
@@ -185,7 +194,6 @@ class RunTab(QWidget):
         self.lbl_feed = value_label("-")
         self.lbl_rpm = value_label("-")
         self.lbl_rpm.setToolTip("Commanded speed only. Actual spindle speed is not measured.")
-        self.lbl_ovr = value_label("-")
         self.lbl_coolant = value_label("-")
         self.lbl_coolant.setToolTip("What the program asks for. Both coolant pumps are "
                                     "switched by hand; the controller does not run them "
@@ -193,7 +201,6 @@ class RunTab(QWidget):
         for i, (cap, lab) in enumerate((("Line", self.lbl_line), ("Run time", self.lbl_elapsed),
                                         ("File units", self.lbl_units),
                                         ("Feed", self.lbl_feed), ("Spindle", self.lbl_rpm),
-                                        ("Overrides F / S / R", self.lbl_ovr),
                                         ("Coolant", self.lbl_coolant),
                                         ("Controller units", self.lbl_controller_units))):
             grid.addWidget(caption(cap), i // 2, (i % 2) * 2)
@@ -211,6 +218,14 @@ class RunTab(QWidget):
         for b in (self.btn_single, self.btn_abort):
             row.addWidget(b)
         sec.body.addLayout(row)
+        self.cabinet = CabinetLamps()
+        self.lamp_start, self.lamp_pause = self.cabinet.lamp_start, self.cabinet.lamp_pause
+        sec.body.addWidget(self.cabinet)
+        self.lbl_start_gate = caption("")
+        self.lbl_start_gate.setObjectName("startGate")
+        self.lbl_start_gate.setWordWrap(True)
+        self.lbl_start_gate.hide()                   # shown with the first Start result
+        sec.body.addWidget(self.lbl_start_gate)
         row2 = QHBoxLayout()
         row2.addWidget(caption("Resume at line"))
         self.spin_line = QSpinBox()
@@ -233,6 +248,14 @@ class RunTab(QWidget):
         note.setStyleSheet(f"color: {COLORS['text_subtle']}; font-size: {FONTS['small_size']}pt;")
         sec.body.addWidget(note)
         return sec
+
+    def set_start_gate_text(self, text: str, level: str = "idle") -> None:
+        """Result of the last panel Start press (accepted or why refused)."""
+        color = {"error": COLORS["status_warning"], "ok": COLORS["status_ok"]}.get(
+            level, COLORS["text_secondary"])
+        self.lbl_start_gate.setStyleSheet(f"color: {color};")
+        self.lbl_start_gate.setText(text)
+        self.lbl_start_gate.setVisible(bool(text))
 
     # ------------------------------------------------------------ actions
     def _send(self, r: CommandResult) -> CommandResult:
@@ -601,7 +624,7 @@ class RunTab(QWidget):
         if blocked:
             reason = blocked if s.connected else f"No link: {s.fault_reason or blocked}"
             self.chip_state.set(reason, "error")
-            for label in (self.lbl_elapsed, self.lbl_line, self.lbl_ovr, self.lbl_rpm):
+            for label in (self.lbl_elapsed, self.lbl_line, self.lbl_rpm):
                 label.setText("--")
             self.lbl_coolant.setText("Request unavailable (pumps are manual)")
         else:
@@ -610,14 +633,10 @@ class RunTab(QWidget):
             self.chip_state.set(*STATE_CHIPS.get(state, (state.value, "idle")))
             self.lbl_line.setText(f"{line} of {self._line_count}" if line else
                                   (f"- of {self._line_count}" if self._line_count else "-"))
-            p = s.panel
-
-            def pct(ch):
-                return f"{ch.applied * 100:.0f}%" if ch.applied is not None else "--"
-
-            self.lbl_ovr.setText(f"{pct(p.feed)} / {pct(p.spindle)} / {pct(p.rapid)}")
             self.lbl_rpm.setText(f"{s.spindle_rpm_cmd:.0f} rpm cmd")
             self.lbl_coolant.setText(coolant_text(s))
+        self.overrides.update_snapshot(s, link_block_reason(s))
+        self.cabinet.update_snapshot(s, link_block_reason(s))
         self.btn_single.setEnabled(not blocked)
         self.btn_single.setChecked(not blocked and s.single_block)
         self.btn_abort.setEnabled(s.connected)
