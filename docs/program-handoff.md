@@ -2,6 +2,10 @@
 
 **Proposed SIM acceptance contract.** Applies to a new cycle from the beginning. No live operation is released. The [GUI snapshot](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/e824b69) checks editor text and reports interpreter results. The following requirements go beyond that implementation.
 
+## Guided circle restart rehearsal
+
+Run `python -B tools/check_resume_prompts.py TRUSTED_GUI_ROOT --circles -v` with the GUI test dependencies. Use the combined review tree through proposal 44 (a8794e2c). All five manual coolant cases and four circle cases passed offline. Each circle compares uninterrupted playback with a restart on line 6 in G20 or G21, clockwise or counterclockwise. Check the generated N60 block for explicit direction, the sampled radius and full signed revolution, and feed after display unit changes. The previous tree through 43 failed all four explicit direction checks. This comparison covers the mock GUI only. Native interpreter acceptance remains open.
+
 ## Snapshot regression checks
 
 See the [offline review patches](gui-integration.md#additional-proposals-on-6f14f21). In SIM, replace the staged copy with different bytes of the same length and timestamp before Check, during Check and after a pass. Also remove it after a pass. Verify refusal before dispatch and require a new review after a detected mismatch. Distinguish edits to the original file from changes to the staged copy.

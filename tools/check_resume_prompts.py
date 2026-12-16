@@ -1,4 +1,5 @@
 """Compare full and guided runs in a trusted offline GUI review tree."""
+import math
 import os
 from pathlib import Path
 import sys
@@ -7,6 +8,90 @@ import unittest
 
 
 class PromptReview(unittest.TestCase):
+    def test_replay_circles(self):
+        if not circles:
+            self.skipTest("Pass --circles for proposals 42 through 44")
+        for units, scale in (("G20", 1), ("G21", 25.4)):
+            for direction in ("G2", "G3"):
+                with self.subTest(units=units, direction=direction), tempfile.TemporaryDirectory() as tmp:
+                    path = Path(tmp) / "circle.ngc"
+                    radius = .5 * scale
+                    lines = [f"{units} G17 G90 G91.1 G94 G54", "T1 M6", "G43 H1",
+                             f"G0 X{scale} Y{radius} Z0", f"{direction} I-{radius} F{10*scale}",
+                             f"N60 I-{radius}", "M2"]
+                    path.write_bytes(("\n".join(lines) + "\n").encode())
+                    self.compare_circle(path, direction, units)
+
+    def compare_circle(self, path, direction, units):
+        clock = FakeClock()
+        backend = MockBackend(clock=clock)
+        win = MainWindow(backend, start_timer=False)
+        tab = win.run
+
+        def execute():
+            press_start(win, clock)
+            samples = []
+            for _ in range(650):
+                clock.advance(.1)
+                win.tick()
+                snap = backend.snapshot
+                if snap.program_state == ProgramState.IDLE:
+                    break
+                if tab._line != 6:
+                    continue
+                self.assertEqual(tab.preview._hl_line, 6)
+                self.assertEqual(snap.program_units, units)
+                if len(samples) in (0, 75, 150):
+                    log = list(backend.command_log)
+                    win.units.toggle()
+                    self.assertEqual(list(backend.command_log), log)
+                self.assertEqual(tab.lbl_feed.text(), "254 mm/min" if win.units.is_metric else "10.0 in/min")
+                x, y, z = (axis.work_in for axis in snap.axes)
+                self.assertAlmostEqual(z, 0)
+                # The mock follows chords with at most ten degrees per segment.
+                r = math.hypot(x - .5, y - .5)
+                self.assertGreaterEqual(r, .5 * math.cos(math.radians(5)) - 1e-9)
+                self.assertLessEqual(r, .5 + 1e-9)
+                samples.append((x, y))
+            no_faults(backend)
+            self.assertEqual(snap.program_state, ProgramState.IDLE)
+            self.assertGreater(len(samples), 150)
+            self.assertEqual(samples[0][1] > .5, direction == "G3")
+            previous = sweep = 0.0
+            sign = 1 if direction == "G3" else -1
+            for x, y in samples:
+                angle = math.atan2(y - .5, x - .5)
+                delta = sign * math.remainder(angle - previous, math.tau)
+                self.assertGreaterEqual(delta, -1e-9)
+                self.assertLess(delta, .05)
+                sweep += delta
+                previous = angle
+            self.assertAlmostEqual(sweep, math.tau)
+            self.assertAlmostEqual(snap.axes[0].work_in, 1)
+            self.assertAlmostEqual(snap.axes[1].work_in, .5)
+            return samples
+
+        try:
+            ready_with_program(win, clock, str(path))
+            original = win.gate.loaded
+            baseline = execute()
+            tab.spin_line.setValue(6)
+            tab.confirm = lambda plan: True
+            plan = tab.request_resume()
+            self.assertIsNotNone(plan, tab.chip_resume.text())
+            self.assertIn(f"N60 {direction} I", plan.body[0])
+            self.assertEqual(Path(original.path).read_bytes(), path.read_bytes())
+            step(win, clock, .1)
+            replay = execute()
+            for a, b in zip(baseline, replay, strict=True):
+                self.assertAlmostEqual(a[0], b[0])
+                self.assertAlmostEqual(a[1], b[1])
+            self.assertEqual(sum(r.command == "run_program" for _, r, _ in backend.command_log), 2)
+        finally:
+            win.close()
+            win.deleteLater()
+            app.processEvents()
+
     def exercise(self, path, expected):
         clock = FakeClock()
         b = MockBackend(clock=clock)
@@ -76,6 +161,9 @@ class PromptReview(unittest.TestCase):
 if __name__ == "__main__":
     os.environ["QT_QPA_PLATFORM"] = "offscreen"
     sys.path.insert(0, str(Path(sys.argv.pop(1)).resolve(strict=True)))
+    circles = "--circles" in sys.argv
+    if circles:
+        sys.argv.remove("--circles")
     from PyQt5.QtWidgets import QApplication
     from gui.main_window import MainWindow
     from machine.cycle import ProgramState

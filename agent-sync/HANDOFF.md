@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Guided circle restart rehearsal
+
+- **Changes** - Added --circles to the offscreen prompt check and documented replay in docs/program-handoff.md.
+- **Verified** - All four G20/G21 direction cases caught the missing explicit arc on tree 43. All four passed on 44 alongside five manual coolant cases. Full offline through 43 passed 1,026 with both collections and 472 source files verified.
+- **Open questions** - Native restart acceptance remains with Claude.
+- **Next step** - Finish full Windows run through 44 and check same-block unit conversion.
+
 ### 2026-12-15 - P4.6 / P8.3 independent CAM restart comparison
 
 - **Changes** - Extended check_cam_resume.py to verify retained digests and derive setup values from literal decimal words in 12 FreeCAD and PureCutCNC files.
