@@ -100,15 +100,15 @@ net cycle-pause => debounce.0.1.in
 net cycle-start-db debounce.0.0.out
 net cycle-pause-db debounce.0.1.out
 
-loadrt edge names=start-edge,pause-edge,tc-ack-edge
+loadrt edge names=start-edge,pause-edge,tc-ack-edge,resume-out,step-out,hold-out
 addf start-edge servo-thread
 addf pause-edge servo-thread
 setp start-edge.in-edge 0
 setp pause-edge.in-edge 0
-# halui is a userspace poller: a one-servo-period pulse can be missed, so the
-# edges are stretched to 100 ms. Every consumer acts on the rising edge only.
-setp start-edge.out-width-ns 100000000
-setp pause-edge.out-width-ns 100000000
+# Decide the action on one servo tick. Stretch only the routed HALUI
+# outputs so a later state or single-block change cannot reuse the press.
+setp start-edge.out-width-ns 0
+setp pause-edge.out-width-ns 0
 net cycle-start-db => start-edge.in
 net cycle-pause-db => pause-edge.in
 net start-rise start-edge.out
@@ -139,15 +139,27 @@ net program-is-paused halui.program.is-paused => start-resume-a.in1 start-step-a
 net start-rise => start-resume-a.in0 start-step-a.in0
 net start-paused-1 start-resume-a.out => start-resume-b.in0
 net not-single-block => start-resume-b.in1
-net cycle-resume start-resume-b.out => halui.program.resume
+addf resume-out servo-thread
+setp resume-out.in-edge 0
+setp resume-out.out-width-ns 100000000
+net resume-event start-resume-b.out => resume-out.in
+net cycle-resume resume-out.out => halui.program.resume
 net start-paused-2 start-step-a.out => start-step-b.in0
 net mill-single-block => start-step-b.in1
-net cycle-step start-step-b.out => halui.program.step
+addf step-out servo-thread
+setp step-out.in-edge 0
+setp step-out.out-width-ns 100000000
+net step-event start-step-b.out => step-out.in
+net cycle-step step-out.out => halui.program.step
 
 # Pause: feed hold while running. Never a toggle.
 net pause-rise => pause-hold.in0
 net program-is-running halui.program.is-running => pause-hold.in1
-net cycle-hold pause-hold.out => halui.program.pause
+addf hold-out servo-thread
+setp hold-out.in-edge 0
+setp hold-out.out-width-ns 100000000
+net hold-event pause-hold.out => hold-out.in
+net cycle-hold hold-out.out => halui.program.pause
 
 # ---- overrides (decoded fractions, simulated) ------------------------------
 loadrt scale names=feed-pct,spindle-pct,rapid-pct
