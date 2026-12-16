@@ -114,7 +114,7 @@ class ProbingTab(QWidget):
         self.calibration: Optional[tuple] = None
         self.measurement: Optional[Measurement] = None
         from gui.probing.calibration import CalibrationPanel  # noqa: PLC0415
-        self.cal = CalibrationPanel(backend, units, self.settings)
+        self.cal = CalibrationPanel(backend, units, self.settings, self.settings_pending)
         self.cal.message.connect(self.message)
         self._build()
         self._on_cycle_changed()
@@ -225,6 +225,8 @@ class ProbingTab(QWidget):
     def tool_block_reason(self, s: Optional[MachineSnapshot]) -> str:
         if s is None:
             return "no data"
+        if self.settings_pending():
+            return "Finish editing probe settings"
         ini = self.backend.controller_files()
         limits = getattr(ini, "limits", ()) or None
         return probe_block_reason(s, self.backend.mode, self.backend.probe_config(),
@@ -497,8 +499,11 @@ class ProbingTab(QWidget):
                               "error")
         return r
 
+    def settings_pending(self) -> bool:
+        return any(e.edit.isModified() for e in self.entries.values())
+
     def settings(self) -> ProbeSettings:
-        for e in (*self.entries.values(), self.surface):
+        for e in self.entries.values():
             e.resolve_before_unit_change()       # take what is typed, unfinished or not
         return ProbeSettings(**{k: e.value_in() for k, e in self.entries.items()})
 
@@ -537,6 +542,8 @@ class ProbingTab(QWidget):
     def block_reason(self, s: Optional[MachineSnapshot]) -> str:
         if s is None:
             return "no data"
+        if self.settings_pending():
+            return "Finish editing probe settings"
         ini = self.backend.controller_files()
         limits = getattr(ini, "limits", ()) or None    # mock: checked on send
         if limits is None and self.backend.mode is OperatingMode.OFFLINE:
@@ -574,6 +581,8 @@ class ProbingTab(QWidget):
         return tip_diameter(s, self.backend.probe_config()) or 0.0
 
     def apply_block_reason(self, s: Optional[MachineSnapshot]) -> str:
+        if self.surface.edit.isModified():
+            return "Finish editing the surface position"
         m = self.measurement
         if m is None:
             return "no measurement"
