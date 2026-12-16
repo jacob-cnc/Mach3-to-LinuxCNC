@@ -268,7 +268,8 @@ class EditorReview(unittest.TestCase):
                 with self.subTest(source=source, code=code), tempfile.TemporaryDirectory() as tmp:
                     posts = [root / "generic" / f"plate-{source}-v{v}-G{code}.txt" for v in (1, 2)]
                     saved = [Path(tmp) / f"edit{v}.ngc" for v in (1, 2)]
-                    backend = MockBackend()
+                    clock = FakeClock() if playback else None
+                    backend = MockBackend(clock=clock) if playback else MockBackend()
                     ed = EditTab(backend, UnitState())
                     try:
                         # Synthetic offline edit to only the first pocket plunge.
@@ -307,10 +308,66 @@ class EditorReview(unittest.TestCase):
                         verify_revisions(retained, *revisions)
                         self.assertTrue(compare(retained, Path(backend.poll().program_file))["matches"])
                         self.assertEqual(len(backend.command_log), 1)
+                        if playback:
+                            self.play_revision(backend, clock, retained)
                     finally:
                         ed.close()
                         ed.deleteLater()
                         app.processEvents()
+
+    def play_revision(self, backend, clock, report):
+        """Run the selected disposable edit only in the clock-driven mock."""
+        path = Path(backend.snapshot.program_file)
+        self.assertTrue(compare(report, path)["matches"])
+        lines = path.read_text().splitlines()
+        plunges = [i for i, line in enumerate(lines, 1) if line.startswith("G1 Z-")]
+        first, depth = plunges[:2]
+        ready(backend, clock)
+        for entry in (ToolEntry(1, 1., .125), ToolEntry(2, .75, .25)):
+            self.assertTrue(backend.set_tool(entry).ok)
+        self.assertTrue(backend.set_work_offset("G54", {0: 3., 1: 3., 2: -2.}).ok)
+        setup = run(backend, clock, .1)
+        self.assertEqual(setup.program_file, str(path))
+        self.assertTrue(compare(report, path)["matches"])
+        backend.panel_buttons(start=True)
+        request = run(backend, clock, .1).pending_start_request
+        self.assertTrue(request)
+        self.assertTrue(backend.run_program(request).ok)
+        backend.panel_buttons(start=False)
+        changes, feeds, levels = [], [], []
+        for _ in range(24000):
+            clock.advance(.05)
+            snap = backend.poll()
+            self.assertEqual(snap.program_file, str(path))
+            for message in snap.messages:
+                self.assertNotIn("not simulated", message)
+                self.assertNotIn("Program stopped", message)
+            self.assertIsNot(snap.program_state, ProgramState.FAULTED)
+            if snap.tool_change_request is not None:
+                changes.append(snap.tool_change_request)
+                self.assertEqual(snap.spindle_dir, 0)
+                self.assertTrue(backend.confirm_tool_change(changes[-1]).ok)
+            if snap.program_line == first and snap.current_feed_in_min:
+                feeds.append(snap.current_feed_in_min)
+            if snap.program_line == depth:
+                levels.append(snap.axes[2].work_in)
+            if snap.program_state is ProgramState.IDLE:
+                break
+        else:
+            self.fail(f"mock did not finish at line {snap.program_line}")
+        self.assertEqual(changes, [1, 2, 1])
+        self.assertTrue(feeds and levels)
+        for feed in feeds:
+            self.assertAlmostEqual(feed, 3.)
+        self.assertAlmostEqual(min(levels), -.15, places=6)
+        for axis, expected in zip(snap.axes, (0., -1.0625, 5 / 25.4), strict=True):
+            self.assertAlmostEqual(axis.work_in, expected, places=6)
+        self.assertEqual(snap.offsets.wcs, setup.offsets.wcs)
+        self.assertEqual(snap.tools, setup.tools)
+        self.assertEqual(snap.spindle_dir, 0)
+        self.assertFalse(snap.flood_requested or snap.mist_requested)
+        self.assertTrue(compare(report, path)["matches"])
+        self.assertEqual(sum(r.command == "run_program" for _, r, _ in backend.command_log), 1)
 
     def exercise(self, path, folder):
         backend = MockBackend()
@@ -367,6 +424,11 @@ if __name__ == "__main__":
     from machine.cycle import ProgramState
     from machine.mock_backend import MockBackend
     from machine.program_subset import scan
+    playback = "--playback" in sys.argv
+    if playback:
+        sys.argv.remove("--playback")
+        from machine.interface import ToolEntry
+        from tests.conftest import FakeClock, ready, run
 
     app = QApplication([])
     with tempfile.TemporaryDirectory() as staging:

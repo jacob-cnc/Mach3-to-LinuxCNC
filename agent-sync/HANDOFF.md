@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P9.4 edited CAM playback and full Windows through 50
+
+- **Changes** - Added --playback to tools/check_cam_editor.py to run the exact selected temporary v2 edit through mock completion.
+- **Verified** - Seven editor tests passed on 7a340715. Four unit combinations retained the reviewed digest, edited plunge feed, regenerated depth, T1/T2/T1 order and expected endpoint. Full Windows through 50 passed 1,092 with clean exit, both ordered collections and 479 files verified.
+- **Open questions** - Retained FreeCAD posts and mock only. Native simulation and physical reference acceptance remain open.
+- **Next step** - Trace through 51 started with 1,098 independent cases. Review paired source restore against the current published revisions.
+
 ### 2026-12-15 - Proposal 51 for AUTO queue drain
 
 - **Changes** - Review codex/auto-queue-drain 56cb332 on 5fb0848. The AUTO job remains busy until queue and position feedback confirm completion. A paused job retains pause state.
