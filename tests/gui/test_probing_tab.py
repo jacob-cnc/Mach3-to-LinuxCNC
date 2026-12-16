@@ -747,3 +747,31 @@ def test_changed_search_stops_next_calibration_pass(win, clock):
     run_calibration(win, clock)
     assert p.cal.tip is None
     assert "settings changed" in p.cal.chip.text()
+
+
+def test_changed_ring_reference_discards_passes(win, clock):
+    p, b = _in_ring(win, clock)
+    before = b.snapshot.tools
+    assert p.cal.start_tip().ok
+    p.cal.ring_id.set_value_in(p.cal.ring_id.value_in() + 0.01)
+    run_calibration(win, clock)
+    assert p.cal.tip is None and "Ring diameter" in p.cal.chip.text()
+    assert not p.cal.btn_apply.isEnabled() and b.snapshot.tools == before
+
+
+def test_changed_plane_reference_refuses_apply_before_next_poll(win, clock):
+    p = ready_probe(win, clock, z=-0.5)
+    b = win.backend
+    assert b.set_work_offset("G54", {2: -3.0}).ok
+    b.sim_surface_z = -0.55
+    p.cal.plane.set_value_in(0.25)
+    step(win, clock, 0.1)
+    assert p.cal.start_length().ok
+    run_calibration(win, clock)
+    assert p.cal.length is not None
+    before = b.snapshot.tools
+    p.cal.plane.set_value_in(0.5)
+    assert p.cal.apply() is None
+    step(win, clock, 0.1)
+    assert p.cal.length is None and "Plane height" in p.cal.chip.text()
+    assert not p.cal.btn_apply.isEnabled() and b.snapshot.tools == before
