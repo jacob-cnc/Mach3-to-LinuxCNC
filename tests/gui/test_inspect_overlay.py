@@ -46,7 +46,7 @@ def test_sheet_writes_every_tab_and_a_name_list(win, tmp_path):
     assert len(pngs) == win.tabs.count()
     assert len([f for f in files if f.endswith("-plain.png")]) == win.tabs.count()
     text = (tmp_path / "names.txt").read_text(encoding="utf-8")
-    assert "manual.btn_home" in text and "## Tab 8" in text and "\tmanual.btn_home\t" in text
+    assert "manual.btn_send" in text and "## Tab 8" in text and "\tmanual.btn_send\t" in text
     assert not win.inspect_overlay.isVisible()
 
 
@@ -79,6 +79,6 @@ def test_overlay_draws_codes_and_legend_lists_them(shown):
     assert shown.inspect_overlay.isVisible()
     t = shown.inspect_legend.table
     codes = {t.item(r, 0).text() for r in range(t.rowCount())}
-    assert shown.inspect_overlay.codes["manual.btn_home"] in codes
+    assert shown.inspect_overlay.codes["manual.btn_send"] in codes
     shown.inspect_legend.toggle()
     assert not shown.inspect_legend.isVisible()
