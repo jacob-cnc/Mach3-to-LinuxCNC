@@ -1,0 +1,17 @@
+START
+92f518bab5879ddea6ba3e94dafdb9de05cb561276e56b0748907e09f9b042da  count.hal
+beeb16e970f75a6950414059066dc251ebd17ee4aa5cfa7c2c24d864b413db87  observe_loop.py
+2af3bcdec70eca797a2eea4283032444dd98c970c1cdf9f6ed295f8c28611181  observe_counts.py
+66f573ba30d8e1e923292e1d8450ec3566a14d6dd7a4f12e3397954fd256720b  /usr/lib/linuxcnc/modules/simcount.so
+5e773ea52673f46f8231d17d5ac049627301bd242c688eb7f6dd2b1b192ff064  /usr/lib/linuxcnc/modules/millguard.so
+Note: Using POSIX non-realtime
+loop-sim inhibited (False, False, 0, 0) [(0.0, 0.0, 0.0, False), (0.0, 0.0, 0.0, False), (0.0, 0.0, 0.0, False)]
+loop-sim qualified (True, False, 0, 0) [(0.0, 0.0, 0.0, False), (0.0, 0.0, 0.0, False), (0.0, 0.0, 0.0, False)]
+counts unfiltered [(102, 410, 102.0, -0.0029527559055062685, 101.50000000003652, True), (-85, 848, -85.00000000000001, -0.0019685039370014035, -85.49999999996237, True), (62, 476, 62.0, 0.0029527559055036318, 62.49999999995275, True)] transitions [126, 252, 126]
+counts settled [(101, 431, 101.00000000000001, 0.0, 101.48500000003797, True), (-86, 889, -86.0, 0.0, -85.50999999996093, True), (63, 497, 63.0, 0.0, 62.514999999950945, True)] transitions [0, 0, 0]
+counts corrected [(101, 440, 101.00000000000001, 0.0, 93.49860000003483, True), (-86, 896, -86.0, 0.0, -80.4927999999524, True), (63, 502, 63.0, 0.0, 59.48779999994161, True)] transitions [0, 0, 0]
+counts reversed [(-101, 559, -101.00000000000001, 0.0, -108.50779999998659, True), (85, 1007, 85.00000000000001, 0.0, 90.51020000004999, True), (-63, 598, -63.0, 0.0, -66.50100000005816, True)] transitions [0, 0, 0]
+Note: Using POSIX non-realtime
+RESULT 0
+DONE
+[   16.282298] reboot: Power down

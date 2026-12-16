@@ -111,6 +111,22 @@ All values are in arbitrary model units. If PID followed the pulse estimate alon
 
 To reproduce in a fresh disposable non-root guest with only the simulation module installed, run `halrun -f loop-sim.hal` from config/review. Never source this standalone fixture into another HAL session. The [observer](../../config/review/observe_loop.py) requires three settled samples at each checkpoint. Each row records permit, fault, reason and channel followed by pulse estimate, measured position, velocity and enable for X, Y and Z. The ideal model omits pulse quantization, 5 µm count resolution, latency, acceleration limits, gravity and backlash. Its gains and tolerances have no machine qualification.
 
+### Discrete 5 µm scale model
+
+[LinuxCNC 2.9.4 guest results](count-sim-123.txt) assume 5 µm per decoded count, or 5,080 counts/inch. Verify that assumption on each physical scale. The [quantizer](../../config/review/simcount.comp) rounds the synthetic table position to the nearest signed count before both PID and millguard read it. This model keeps the pulse estimate continuous.
+
+| Steady command in counts | X | Y | Z |
+| --- | ---: | ---: | ---: |
+| Target | 101.25 | −85.5 | 62.75 |
+| Count transitions during one zero-deadband observation | 126 | 252 | 126 |
+| Reported counts with 0.51 count model deadband | 101 | −86 | 63 |
+| Reported after simulated displacement of +8, −6, +4 counts | 101 | −86 | 63 |
+| Reported after command reversal | −101 | 85 | −63 |
+
+The last three observations each had zero count transitions over the sampled interval and zero final PID velocity. The observer waits 0.25 guest seconds between samples. Transition totals depend on scheduling. A stable reading does not establish sub-count accuracy. After reversal, Y read 85 counts for a target of 85.5 while model position was 90.5102 − 6 = 84.5102 counts, approximately 4.95 µm short. Compare independent measurements from both approach directions during qualification. Leave physical deadband and gains unset.
+
+To reproduce use the same isolated guest procedure as the ideal model. Build simcount.comp with the matching guest headers and translator as for millguard. Include both modules only in the disposable image. From a scratch copy of config/review generate the trial with `python3 -B count_model.py > count.hal` and run `halrun -f count.hal` there. The [generator](../../config/review/count_model.py) reuses the ideal model startup. The [observer](../../config/review/observe_counts.py) records count, cumulative transitions, feedback in counts, velocity in inches per second, pulse estimate in counts and enable for each axis. No live profile changes.
+
 ### Driver-free integration trial
 
 After the standalone trial has exited, use the same disposable, non-root LinuxCNC 2.9.6 SIM image with the reviewed millguard module installed. No hardware access, other controller or shared HAL session. From main set GUI to the absolute path of the trusted 6881a1f GUI export. The [stager](../../tools/stage_guard_trial.py) checks the seven input file digests before creating a new folder. It substitutes the GUI branch fake Mesa component, inserts the monitor before the restart logic, and supplies synthetic scale bounds with zero gains. Qualification remains disconnected. No changes to either source profile.

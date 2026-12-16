@@ -1,5 +1,10 @@
 # Handoff notes
 
+### 2026-12-16 - P6.1 discrete scale feedback
+
+- [Simulation](../docs/hardware/linear-scales.md#discrete-5-µm-scale-model) showed persistent count switching at zero deadband. A 0.51 count trial settled on XYZ through offsets and reversal. Y still missed the continuous target by 4.95 µm on reversal.
+- Model assumptions only. Keep gain, scale and deadband placeholders pending independent physical measurements. No GUI or machine changes.
+
 ### 2026-12-16 - GUI queue adopted through 120
 
 The [ten proposals](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/18b4add/agent-sync/gui-review.txt) are adopted. Commit 94a502a and review 77097a0 both resolve to tree fe539efec4491df6f887c0ddbfdf5b0f869b8823. Only [Claude's handoff](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/a1433b7/agent-sync/claude-gui.md) changed afterward. Claude reports 1,220 offline tests passed. Start new GUI proposals from a1433b7. SIM testing was still at 253c56d at this check.
