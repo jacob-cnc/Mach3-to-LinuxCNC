@@ -109,7 +109,10 @@ class ManualTab(QWidget):
 
     def _build_wheels(self) -> QWidget:
         sec = self.sec_wheels = Section("Handwheels  (P00 X • P01 Y • P02 Z)", collapsible=True)
-        # One row: jog mode buttons, then the knob lamps (Jacob: compact M31).
+        # Left: jog mode, per-count, wheel grid. Right: knob P06 lamps stacked
+        # vertically (Jacob 2026-12-16: compact M31, no dead space).
+        outer = QHBoxLayout()
+        left = QVBoxLayout()
         mode_row = QHBoxLayout()
         self.btn_incr = big_button("Incremental", checkable=True)
         self.btn_vel = big_button("Velocity", checkable=True)
@@ -122,22 +125,23 @@ class ManualTab(QWidget):
         self.btn_incr.clicked.connect(lambda: self._send(self.backend.set_jog_mode(JogMode.INCREMENTAL)))
         self.btn_vel.clicked.connect(lambda: self._send(self.backend.set_jog_mode(JogMode.VELOCITY)))
         self._show_jog_mode(None, None)
-        mode_row.addSpacing(12)
-        mode_row.addWidget(caption("Knob P06"))
+        left.addLayout(mode_row)
+        knob = QVBoxLayout()
+        knob.setSpacing(6)
+        knob.addWidget(caption("Knob P06"), 0, Qt.AlignHCenter)
         self.knob_lamps = {}
         for d in KNOB_DETENTS:
             lamp = Lamp(str(d.id))
-            lamp.setMinimumWidth(40)
-            lamp.setMaximumHeight(36)
+            lamp.setMinimumSize(56, 32)
+            lamp.setMaximumHeight(32)
             self.knob_lamps[d.id] = lamp
-            mode_row.addWidget(lamp)
-        mode_row.addStretch(1)
-        sec.body.addLayout(mode_row)
+            knob.addWidget(lamp, 0, Qt.AlignHCenter)
+        knob.addStretch(1)
         self.lbl_per_count = value_label("", 13)
         self.lbl_per_count.setObjectName("perCount")
         self.lbl_per_count.setWordWrap(True)
         self.lbl_per_count.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-        sec.body.addWidget(self.lbl_per_count)
+        left.addWidget(self.lbl_per_count)
 
         # Axis | velocity | state dot, packed left (Jacob: no counts, less width).
         grid = QGridLayout()
@@ -159,10 +163,15 @@ class ManualTab(QWidget):
             self.wheel_vel.append(v)
             self.wheel_state.append(st)
         grid.setColumnStretch(3, 1)
-        sec.body.addLayout(grid)
+        left.addLayout(grid)
         self.lbl_jog_block = caption("")
         self.lbl_jog_block.setWordWrap(True)
-        sec.body.addWidget(self.lbl_jog_block)
+        self.lbl_jog_block.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        left.addWidget(self.lbl_jog_block)
+        outer.addLayout(left, 1)
+        outer.addSpacing(8)
+        outer.addLayout(knob)
+        sec.body.addLayout(outer)
         return sec
 
     def _build_homing(self) -> QWidget:

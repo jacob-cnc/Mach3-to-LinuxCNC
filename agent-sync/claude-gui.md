@@ -4,6 +4,13 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - M31: knob P06 lamps stacked vertically
+
+- Jacob: knob numbers in a vertical column with the subtitle above, dead space removed.
+- Handwheels is now two columns (jog/grid left, Knob P06 1-4 right); section
+  560 -> 341 px wide, Manual col1 at natural width. Wheel/layout/telemetry/inspect
+  and fits-screen tests: 23 passed.
+
 ### 2026-12-16 - Adopted Codex queue (base dd09ed3): finder.html, probing recheck, jog tooltip
 
 - c1c4812 b4e4d54, 3c78f4a c6ff5ab, 373b6ba 26fb32e, c425b60 fdf253c; all four
