@@ -6,6 +6,12 @@ The [29-proposal rehearsal](offline-recovery.md#recovery-of-29-pending-proposals
 
 ## Reproduce the inventory
 
+### Published source restore at 463e9a8 and 5fb0848
+
+On Windows, two inventories verified the same archive pair and returned SHA-256 `9b009d0193789cb9a5c9138b9d0c07dade795162e35637e9a33bc5133a117934`. Main 463e9a85e9ecd768daf44a765d7c56fecd7461c2 supplied 508 files. GUI 5fb08489098f32647819c69e2d1287ff0b9c596f supplied 472 files through proposal 43. The later GUI review queue and the new [maintenance checklist](maintenance-guide.md) are outside this archive pair.
+
+The restore verified all 980 files. A fresh Python 3.11.9 environment installed from the local wheel cache with hashes required and no package index. The dependency check passed. Main ran 136 tests with 135 passes and one POSIX mode skip. All seven offline diagnostic checks passed. Git Bash parsed the five entry scripts. All 980 files still matched at this checkpoint. This records a source rehearsal only. Target permissions, installed firmware, private backups and physical release remain unverified.
+
 The main inventory cross-checks the committed [Mesa checksum list](../reference/mesa/SHA256SUMS) against the Git bytes of both 7i95T firmware and pin-file pairs and all three manuals. Every additional file under reference/mesa also needs one matching checksum. Missing, empty, duplicate or mismatched entries stop report creation. This checks internal consistency only. Vendor provenance, installed firmware and board identity require separate evidence.
 
 On Windows, main 5e4a1ab and GUI 3d4ec76 passed paired archive verification for 503 and 461 files respectively. The resulting inventory SHA-256 was `a48b9b7df25e75726500fb1d3b1d6b842c77a4b183572b371ce8d1c248119a22`. The historical 404/390-file example below also reproduced its original digest with the check enabled. Neither pair includes the ten pending GUI proposals.

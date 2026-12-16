@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P10 published source rehearsal and operator checklist
+
+- **Changes** - Added a draft shift and service checklist linked from P10 with backup custody, escalation, proposed review triggers and private handoff fields. Recorded the published 463e9a8 and 5fb0848 archive pair separately from pending proposals.
+- **Verified** - Two identical inventories, all 980 files, offline locked install, dependency check, 135 main passes with one POSIX skip, seven diagnostics and five shell syntax checks. Checklist links verified.
+- **Open questions** - Actual service intervals and procedures require site records. No native or physical release.
+- **Next step** - Complete both Windows traces and repeat the restored source comparison after GUI exit.
+
 ### 2026-12-15 - P9.4 edited CAM playback and full Windows through 50
 
 - **Changes** - Added --playback to tools/check_cam_editor.py to run the exact selected temporary v2 edit through mock completion.

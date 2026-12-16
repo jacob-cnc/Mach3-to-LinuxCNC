@@ -317,7 +317,7 @@ Each phase depends on the previous accepted phase unless listed otherwise. Offli
 
 ### P10 Release and maintain
 
-**Requires** P9. **Deliverable** reproducible release, recovery guide and operator checklist.
+**Requires** P9. **Deliverable** [release inventory](docs/release-inventory.md), [recovery guide](docs/offline-recovery.md) and [operator and maintenance checklist](docs/maintenance-guide.md).
 
 - [ ] **P10.1** Build a release manifest linking drawings, pin table, firmware, software revision, approved parameters, tests and known limitations.
 - [ ] **P10.2** Prepare operator and maintenance guides covering normal operation, escalation, service access, backups and recovery.
