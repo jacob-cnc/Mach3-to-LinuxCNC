@@ -248,6 +248,12 @@ declare G20 or G21 before their first move, or Start is refused.</p>
 They stay in counts when you switch between inches and millimetres. They are
 neither work coordinates nor handwheel requests. OFFLINE and SIM do not report
 physical scale readings.</p>
+<p>In the LIVE HAL table, each axis has three inch readings. For X,
+x-pos-cmd is the motor position request, x-pos-fb is scaled table feedback,
+and x-pulse-estimate is the position estimated from generated steps.
+The pulse estimate can have a different origin. Compare changes over the
+same interval. These samples are for inspection and do not qualify the scale.
+A dash means unavailable. The values stay in inches across display changes.</p>
 <p>F09 start and end record the next available sample at each endpoint in Diagnostics.
 A complete pair appears as an interval in Save log. Discard interrupted observations.
 The controls require fresh counts and machine off or E-stop status. This display cannot
