@@ -18,6 +18,7 @@ def review(rows, first=None):
     stacks, modes = {}, {}
     waits, overlaps, errors, connections = [], [], [], set()
     timeout = poll = None
+    pending, captures = {}, []
     for line, row in enumerate(rows, 1):
         event, conn, thread = row["event"], row["connection"], row["thread"]
         if any(type(row[key]) is not int or row[key] < 0
@@ -32,9 +33,15 @@ def review(rows, first=None):
         if conn not in connections:
             raise ValueError(f"Unknown connection at line {line}")
         if event == "poll_after_timeout":
-            if timeout and conn == timeout["connection"] and poll is None:
-                poll = dict(line=line, connected=row["connected"], freshness=row["freshness"],
-                            cached=row["cached"], serial=row["serial"])
+            lines = pending.pop(conn, [])
+            # A concurrent poll can be logged before the wait records its end.
+            # Preserve unmatched observations without guessing a pairing.
+            capture = dict(line=line, connection=conn, timeout_end_lines=lines,
+                           connected=row["connected"], freshness=row["freshness"],
+                           cached=row["cached"], serial=row["serial"])
+            captures.append(capture)
+            if timeout and timeout["end_line"] in lines:
+                poll = capture
             continue
         stack = stacks.setdefault((conn, thread), [])
         method = row["method"]
@@ -65,13 +72,17 @@ def review(rows, first=None):
         elif method == "wait_complete":
             call["result"] = row["result"]
             waits.append(call)
-            if row["result"] == -1 and timeout is None:
-                timeout = call
-    if first is not None and (poll is None or poll["line"] != len(first)):
+            if row["result"] == -1:
+                pending.setdefault(conn, []).append(line)
+                if timeout is None:
+                    timeout = call
+    if first is not None and (not captures or captures[0]["line"] != len(first)):
         raise ValueError("First capture does not end at first timeout poll")
     return dict(events=len(rows), connections=len(connections), waits=len(waits),
                 timeouts=sum(w["result"] == -1 for w in waits), first_timeout=timeout,
                 next_poll=poll, mode_during_wait_lines=overlaps, errors=errors,
+                timeout_polls=captures, unpolled_timeout_end_lines=sorted(
+                    line for lines in pending.values() for line in lines),
                 unfinished=[call for stack in stacks.values() for call in stack])
 
 

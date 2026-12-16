@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - SIM acknowledgment trace review across reconnects
+
+- **Changes** - Track every timeout poll by connection and list timeout ends without a subsequent recorded poll. Accept a first capture from a later connection while keeping the original missing poll visible.
+- **Verified** - Windows main suite ran 101 tests with one skip. Synthetic traces cover coalesced waits, poll logging before wait end and reconnect.
+- **Open questions** - No new native trace. The intermittent SIM wait remains open.
+- **Next step** - Claude can use the same ack_review.py command with the private trace pair.
+
 ### 2026-12-15 - P4.6 pocket arc sensitivity
 
 - **Changes** - Recorded eight offline PureCutCNC trials across both revisions. Near-integer arc rounding delayed the original link mismatch to move 605. Only altered link geometry plus rounding and grid adjustments agreed.
