@@ -6,6 +6,14 @@ The [29-proposal rehearsal](offline-recovery.md#recovery-of-29-pending-proposals
 
 ## Reproduce the inventory
 
+### Windows offline preview 81
+
+From main `8e95f2f`, use `python -B tools/replay_gui.py --verify-copy <extracted-tree>` against tree `2cfac493cb5fa1832e82f2feba3b02f6332c9e50` (GUI 06cd0a2 plus proposals 77 through 81). All 495 source paths and digests matched. Built with PyInstaller using packaging/industry_mill.spec.
+
+Local `Mill-Offline-81/Industry Mill 3040/Industry Mill 3040.exe` SHA-256 is `e8df8e80e817f04250a7c8facaa5ddcb3c43f730b5d97145aa279004d46f4fab`. Keep the whole folder together. Launch via Open Offline.cmd. F12 identifies controls for feedback.
+
+Both offscreen packaged invocations exited zero with `--mode offline --demo` and either `--inspect-sheet shots` or `--screenshot demo.png`. Eight plain and annotated pairs decoded at 1920 by 1080 and each pair differed. The widget index includes OFFLINE MOCK. This checks rendering and packaging only. No native SIM or hardware results.
+
 ### MVP 79 source recovery
 
 Use main `f255d4ee34d3475044aa39882ae85e3f530a16b5` and GUI `913a49bb458a7985e118e2aebb30c648882f5a89` in the archive procedure below. GUI includes proposals 77–79 pending adoption. The review inventory links file digests to these two revisions. See the [evidence index](#evidence-index) for the physical release gaps. No installed firmware or approved parameters are included.

@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Windows preview 81
+
+- **Changes** - Built a local [offline preview](../docs/release-inventory.md#windows-offline-preview-81) with F12, sampled ranges and diagnostic history.
+- **Verified** - 495 source hashes matched. Packaged demo and all eight tab pairs rendered offscreen.
+- **Open questions** - Proposals 77 through 81 await adoption on GUI 06cd0a2.
+- **Next step** - Leave native SIM setup to Claude on 9835267. Continue the offline axis configuration review.
+
 ### 2026-12-15 - Spindle direction review
 
 - **Changes** - Documented the reason for the M4 hold in the spindle review. No configuration change.
