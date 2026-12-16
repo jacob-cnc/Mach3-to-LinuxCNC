@@ -22,7 +22,7 @@ _WORD = re.compile(r"([A-Za-z])\s*([-+]?(?:\d+\.?\d*|\.\d+))")
 _PAREN = re.compile(r"\([^)]*\)")
 
 SUPPORTED_G = {0, 1, 2, 3, 4, 17, 20, 21, 40, 43, 49, 53, 54, 55, 56, 57, 58, 59,
-               59.1, 59.2, 59.3, 80, 90, 91, 94}
+               59.1, 59.2, 59.3, 80, 90, 91, 91.1, 94}
 WCS_CODES = (54, 55, 56, 57, 58, 59, 59.1, 59.2, 59.3)
 SUPPORTED_M = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 30}
 
@@ -174,7 +174,9 @@ class Reader:
         if axes and dwell:
             blk.unsupported.append("axis words with G4")
             axes = {}
-        if axes:
+        # A centre-only XY arc returns to its start, including modal repeats.
+        circle = self.motion in (2, 3) and ij and not dwell
+        if axes or circle:
             start = tuple(self.pos)
             end = list(self.pos)
             for i, v in axes.items():
@@ -210,10 +212,22 @@ def arc_points(start, end, i, j, cw: bool, seg_deg: float = 10.0) -> list:
         sweep -= 2 * math.pi
     elif not cw and sweep <= 0:
         sweep += 2 * math.pi
+    # atan2 can represent the negative X axis as either +pi or -pi.
+    if sweep == 0:
+        sweep = -math.tau if cw else math.tau
     n = max(2, int(abs(math.degrees(sweep)) / seg_deg) + 1)
+    # A uniform chord mesh can miss the X/Y extrema between samples.
+    # Insert only quadrants inside this directed sweep, interpolating Z
+    # at the same fraction as the regular points.
+    fractions = {k / n for k in range(1, n + 1)}
+    for quadrant in range(4):
+        delta = quadrant * math.pi / 2 - a0
+        travel = (-delta if cw else delta) % math.tau
+        t = travel / abs(sweep)
+        if 0 < t < 1 and abs(t * n - round(t * n)) > 1e-12:
+            fractions.add(t)
     pts = []
-    for k in range(1, n + 1):
-        t = k / n
+    for t in sorted(fractions):
         a = a0 + sweep * t
         z = start[2] + (end[2] - start[2]) * t
         pts.append((cx + r * math.cos(a), cy + r * math.sin(a), z))
