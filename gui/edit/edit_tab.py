@@ -99,10 +99,13 @@ class PreviewPlot(QWidget):
         self._bounds = None
         self.incomplete = False
         lay.addWidget(self.ranges)
-        note = QLabel("Rough preview only, not the LinuxCNC interpreter. It cannot approve a run.")
-        note.setWordWrap(True)
-        note.setStyleSheet(f"color: {COLORS['text_subtle']}; font-size: {FONTS['small_size']}pt;")
-        lay.addWidget(note)
+        self.origin_note = QLabel("Rough plot assumes work X0 Y0 Z0. "
+                                  "Verify the actual approach separately. "
+                                  "This plot cannot approve a run.")
+        self.origin_note.setWordWrap(True)
+        self.origin_note.setStyleSheet(
+            f"color: {COLORS['text_subtle']}; font-size: {FONTS['small_size']}pt;")
+        lay.addWidget(self.origin_note)
         units.changed.connect(lambda _u: self.redraw())
 
     def set_segments(self, segments: list, *, incomplete=False) -> None:
