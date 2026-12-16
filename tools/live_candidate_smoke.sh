@@ -15,6 +15,11 @@ sed -i -e '/^loadrt hostmot2$/d' \
        -e 's|^loadrt \[HM2\]DRIVER.*|loadusr -Wn hm2_7i95t.0 python3 fake_hm2.py hm2-7i95t.hal.orig|' \
        -e '/^addf hm2_7i95t\.0\.\(read\|write\)/d' "$live/hm2-7i95t.hal"
 sed -i 's|^DISPLAY = dummy|DISPLAY = ../sim/display.sh|' "$live/industry-mill-live.ini"
+# Fill only the disposable no-driver copy. Never permit motion.
+grep -q '^loadusr -Wn hm2_7i95t.0 python3 fake_hm2.py' "$live/hm2-7i95t.hal"
+if grep -Eq '^loadrt (hostmot2|hm2_eth|\[HM2\])' "$live/hm2-7i95t.hal"; then exit 1; fi
+sed -i -e 's/^ENCODER_SCALE = TBD$/ENCODER_SCALE = 5080/' \
+       -e 's/^\(P\|I\|D\|FF1\|DEADBAND\|MAX_OUTPUT\|MAX_ERROR\) = TBD$/\1 = 0/' "$live/industry-mill-live.ini"
 export MILL_HEADLESS=1 MILL_HEADLESS_STOP="$run/stop"
 (cd "$live" && linuxcnc industry-mill-live.ini > "$run/linuxcnc.log" 2>&1) &
 for _ in $(seq 1 40); do sleep 1; halcmd show sig mill-start-request >/dev/null 2>&1 && break; done

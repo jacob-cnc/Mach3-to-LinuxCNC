@@ -15,7 +15,6 @@ loadrt [HM2]DRIVER board_ip=[HM2]BOARD_IP config=[HM2]CONFIG
 addf hm2_7i95t.0.read          servo-thread
 addf motion-command-handler    servo-thread
 addf motion-controller         servo-thread
-addf hm2_7i95t.0.write         servo-thread
 
 # Watchdog: outputs (drive enables, spindle) drop if the host stops servicing
 # the board for 5 ms. TBD: confirm against the E03 independent stop design.
@@ -23,50 +22,106 @@ setp hm2_7i95t.0.watchdog.timeout_ns 5000000
 setp hm2_7i95t.0.dpll.01.timer-us -100
 setp hm2_7i95t.0.stepgen.timer-number 1
 
-# ---- M01-M06 step/dir: SG0 = X, SG1 = Y, SG2 = Z (open-loop steppers) -------
-# Position mode: the stepgen follows motor-pos-cmd and reports its own count as
-# feedback. PLACEHOLDER: Jacob has XYZ linear scales (7I95T TB1 enc 0/1/2), and
-# Codex owns the mill feedback HAL template (velocity stepgens + PID on scale
-# position, as in Industry industry-cam.hal). That template replaces this
-# section: the x/y/z-pos-cmd, -pos-fb and -enable nets below are its seam.
-setp hm2_7i95t.0.stepgen.00.dirsetup        [JOINT_0]DIRSETUP
-setp hm2_7i95t.0.stepgen.00.dirhold         [JOINT_0]DIRHOLD
-setp hm2_7i95t.0.stepgen.00.steplen         [JOINT_0]STEPLEN
-setp hm2_7i95t.0.stepgen.00.stepspace       [JOINT_0]STEPSPACE
-setp hm2_7i95t.0.stepgen.00.position-scale  [JOINT_0]STEP_SCALE
-setp hm2_7i95t.0.stepgen.00.maxvel          [JOINT_0]STEPGEN_MAXVEL
-setp hm2_7i95t.0.stepgen.00.maxaccel        [JOINT_0]STEPGEN_MAXACCEL
-setp hm2_7i95t.0.stepgen.00.control-type    0
-setp hm2_7i95t.0.stepgen.00.step_type       0
-net x-pos-cmd joint.0.motor-pos-cmd => hm2_7i95t.0.stepgen.00.position-cmd
-net x-pos-fb  hm2_7i95t.0.stepgen.00.position-fb => joint.0.motor-pos-fb
-net x-enable  joint.0.amp-enable-out => hm2_7i95t.0.stepgen.00.enable
+# ---- E04B linear scales, velocity stepgens and M01-M06 ----
+loadrt pid names=pid.x,pid.y,pid.z
+loadrt logic names=estop-chain,permit-x,permit-y,permit-z personality=0x103,0x102,0x102,0x102
 
-setp hm2_7i95t.0.stepgen.01.dirsetup        [JOINT_1]DIRSETUP
-setp hm2_7i95t.0.stepgen.01.dirhold         [JOINT_1]DIRHOLD
-setp hm2_7i95t.0.stepgen.01.steplen         [JOINT_1]STEPLEN
-setp hm2_7i95t.0.stepgen.01.stepspace       [JOINT_1]STEPSPACE
-setp hm2_7i95t.0.stepgen.01.position-scale  [JOINT_1]STEP_SCALE
-setp hm2_7i95t.0.stepgen.01.maxvel          [JOINT_1]STEPGEN_MAXVEL
-setp hm2_7i95t.0.stepgen.01.maxaccel        [JOINT_1]STEPGEN_MAXACCEL
-setp hm2_7i95t.0.stepgen.01.control-type    0
-setp hm2_7i95t.0.stepgen.01.step_type       0
-net y-pos-cmd joint.1.motor-pos-cmd => hm2_7i95t.0.stepgen.01.position-cmd
-net y-pos-fb  hm2_7i95t.0.stepgen.01.position-fb => joint.1.motor-pos-fb
-net y-enable  joint.1.amp-enable-out => hm2_7i95t.0.stepgen.01.enable
+addf estop-chain servo-thread
+# No permit writer. Keep false pending latched fault handling and F03-F09.
+net xyz-feedback-permit => estop-chain.in-02
 
-setp hm2_7i95t.0.stepgen.02.dirsetup        [JOINT_2]DIRSETUP
-setp hm2_7i95t.0.stepgen.02.dirhold         [JOINT_2]DIRHOLD
-setp hm2_7i95t.0.stepgen.02.steplen         [JOINT_2]STEPLEN
-setp hm2_7i95t.0.stepgen.02.stepspace       [JOINT_2]STEPSPACE
-setp hm2_7i95t.0.stepgen.02.position-scale  [JOINT_2]STEP_SCALE
-setp hm2_7i95t.0.stepgen.02.maxvel          [JOINT_2]STEPGEN_MAXVEL
-setp hm2_7i95t.0.stepgen.02.maxaccel        [JOINT_2]STEPGEN_MAXACCEL
-setp hm2_7i95t.0.stepgen.02.control-type    0
-setp hm2_7i95t.0.stepgen.02.step_type       0
-net z-pos-cmd joint.2.motor-pos-cmd => hm2_7i95t.0.stepgen.02.position-cmd
-net z-pos-fb  hm2_7i95t.0.stepgen.02.position-fb => joint.2.motor-pos-fb
-net z-enable  joint.2.amp-enable-out => hm2_7i95t.0.stepgen.02.enable
+# X / E04B LSX
+addf permit-x servo-thread
+addf pid.x.do-pid-calcs servo-thread
+setp hm2_7i95t.0.encoder.00.counter-mode 0
+setp hm2_7i95t.0.encoder.00.filter 1
+setp hm2_7i95t.0.encoder.00.scale [JOINT_0]ENCODER_SCALE
+setp hm2_7i95t.0.stepgen.00.step_type 0
+setp hm2_7i95t.0.stepgen.00.control-type 1
+setp hm2_7i95t.0.stepgen.00.position-scale [JOINT_0]STEP_SCALE
+setp hm2_7i95t.0.stepgen.00.maxvel [JOINT_0]STEPGEN_MAXVEL
+setp hm2_7i95t.0.stepgen.00.maxaccel [JOINT_0]STEPGEN_MAXACCEL
+setp hm2_7i95t.0.stepgen.00.dirsetup [JOINT_0]DIRSETUP
+setp hm2_7i95t.0.stepgen.00.dirhold [JOINT_0]DIRHOLD
+setp hm2_7i95t.0.stepgen.00.steplen [JOINT_0]STEPLEN
+setp hm2_7i95t.0.stepgen.00.stepspace [JOINT_0]STEPSPACE
+setp pid.x.Pgain [JOINT_0]P
+setp pid.x.Igain [JOINT_0]I
+setp pid.x.Dgain [JOINT_0]D
+setp pid.x.FF1 [JOINT_0]FF1
+setp pid.x.deadband [JOINT_0]DEADBAND
+setp pid.x.maxoutput [JOINT_0]MAX_OUTPUT
+setp pid.x.maxerror [JOINT_0]MAX_ERROR
+net x-amp-request joint.0.amp-enable-out => permit-x.in-00
+net xyz-feedback-permit => permit-x.in-01
+net x-enable permit-x.and => pid.x.enable hm2_7i95t.0.stepgen.00.enable
+net x-pos-cmd joint.0.motor-pos-cmd => pid.x.command
+net x-pos-fb hm2_7i95t.0.encoder.00.position => pid.x.feedback joint.0.motor-pos-fb
+net x-pid-out pid.x.output => hm2_7i95t.0.stepgen.00.velocity-cmd
+net x-pulse-estimate hm2_7i95t.0.stepgen.00.position-fb
+net x-scale-counts hm2_7i95t.0.encoder.00.rawcounts
+
+# Y / E04B LSY
+addf permit-y servo-thread
+addf pid.y.do-pid-calcs servo-thread
+setp hm2_7i95t.0.encoder.01.counter-mode 0
+setp hm2_7i95t.0.encoder.01.filter 1
+setp hm2_7i95t.0.encoder.01.scale [JOINT_1]ENCODER_SCALE
+setp hm2_7i95t.0.stepgen.01.step_type 0
+setp hm2_7i95t.0.stepgen.01.control-type 1
+setp hm2_7i95t.0.stepgen.01.position-scale [JOINT_1]STEP_SCALE
+setp hm2_7i95t.0.stepgen.01.maxvel [JOINT_1]STEPGEN_MAXVEL
+setp hm2_7i95t.0.stepgen.01.maxaccel [JOINT_1]STEPGEN_MAXACCEL
+setp hm2_7i95t.0.stepgen.01.dirsetup [JOINT_1]DIRSETUP
+setp hm2_7i95t.0.stepgen.01.dirhold [JOINT_1]DIRHOLD
+setp hm2_7i95t.0.stepgen.01.steplen [JOINT_1]STEPLEN
+setp hm2_7i95t.0.stepgen.01.stepspace [JOINT_1]STEPSPACE
+setp pid.y.Pgain [JOINT_1]P
+setp pid.y.Igain [JOINT_1]I
+setp pid.y.Dgain [JOINT_1]D
+setp pid.y.FF1 [JOINT_1]FF1
+setp pid.y.deadband [JOINT_1]DEADBAND
+setp pid.y.maxoutput [JOINT_1]MAX_OUTPUT
+setp pid.y.maxerror [JOINT_1]MAX_ERROR
+net y-amp-request joint.1.amp-enable-out => permit-y.in-00
+net xyz-feedback-permit => permit-y.in-01
+net y-enable permit-y.and => pid.y.enable hm2_7i95t.0.stepgen.01.enable
+net y-pos-cmd joint.1.motor-pos-cmd => pid.y.command
+net y-pos-fb hm2_7i95t.0.encoder.01.position => pid.y.feedback joint.1.motor-pos-fb
+net y-pid-out pid.y.output => hm2_7i95t.0.stepgen.01.velocity-cmd
+net y-pulse-estimate hm2_7i95t.0.stepgen.01.position-fb
+net y-scale-counts hm2_7i95t.0.encoder.01.rawcounts
+
+# Z / E04B LSZ
+addf permit-z servo-thread
+addf pid.z.do-pid-calcs servo-thread
+setp hm2_7i95t.0.encoder.02.counter-mode 0
+setp hm2_7i95t.0.encoder.02.filter 1
+setp hm2_7i95t.0.encoder.02.scale [JOINT_2]ENCODER_SCALE
+setp hm2_7i95t.0.stepgen.02.step_type 0
+setp hm2_7i95t.0.stepgen.02.control-type 1
+setp hm2_7i95t.0.stepgen.02.position-scale [JOINT_2]STEP_SCALE
+setp hm2_7i95t.0.stepgen.02.maxvel [JOINT_2]STEPGEN_MAXVEL
+setp hm2_7i95t.0.stepgen.02.maxaccel [JOINT_2]STEPGEN_MAXACCEL
+setp hm2_7i95t.0.stepgen.02.dirsetup [JOINT_2]DIRSETUP
+setp hm2_7i95t.0.stepgen.02.dirhold [JOINT_2]DIRHOLD
+setp hm2_7i95t.0.stepgen.02.steplen [JOINT_2]STEPLEN
+setp hm2_7i95t.0.stepgen.02.stepspace [JOINT_2]STEPSPACE
+setp pid.z.Pgain [JOINT_2]P
+setp pid.z.Igain [JOINT_2]I
+setp pid.z.Dgain [JOINT_2]D
+setp pid.z.FF1 [JOINT_2]FF1
+setp pid.z.deadband [JOINT_2]DEADBAND
+setp pid.z.maxoutput [JOINT_2]MAX_OUTPUT
+setp pid.z.maxerror [JOINT_2]MAX_ERROR
+net z-amp-request joint.2.amp-enable-out => permit-z.in-00
+net xyz-feedback-permit => permit-z.in-01
+net z-enable permit-z.and => pid.z.enable hm2_7i95t.0.stepgen.02.enable
+net z-pos-cmd joint.2.motor-pos-cmd => pid.z.command
+net z-pos-fb hm2_7i95t.0.encoder.02.position => pid.z.feedback joint.2.motor-pos-fb
+net z-pid-out pid.z.output => hm2_7i95t.0.stepgen.02.velocity-cmd
+net z-pulse-estimate hm2_7i95t.0.stepgen.02.position-fb
+net z-scale-counts hm2_7i95t.0.encoder.02.rawcounts
 
 # O01-O03 drive enables (conditional, register). TBD: whether the installed
 # drives use an enable input at all, and Z holding behaviour when disabled.
@@ -93,8 +148,6 @@ net z-limit-max hm2_7i95t.0.inm.00.input-05-not => joint.2.pos-lim-sw-in joint.2
 # ---- I09 estop-ok gates LinuxCNC's enable (monitor only) ---------------------
 # The independent stop chain (E03) removes power by itself; this only tells
 # LinuxCNC. A software E-stop latches until reset, as in SIM.
-loadrt logic names=estop-chain personality=0x102
-addf estop-chain servo-thread
 net estop-ok hm2_7i95t.0.inm.00.input-09 => estop-chain.in-00
 net estop-user-enable iocontrol.0.user-enable-out => estop-chain.in-01
 net estop-enable estop-chain.and => iocontrol.0.emc-enable-in
@@ -122,3 +175,5 @@ net tool-change-request iocontrol.0.tool-change
 net tool-change-number iocontrol.0.tool-prep-number
 
 # Coolant (review D): both pumps manual. O04, O05 and I15 stay spare.
+
+addf hm2_7i95t.0.write servo-thread
