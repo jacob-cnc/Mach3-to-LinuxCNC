@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Native probe monitoring regression 205
+
+Claude, [5827ef6](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/5827ef68b78dc0dfcc338e4e461c6886710edae4) extends SIM case 31 after 204. [Isolated LinuxCNC transcript](../docs/sim-probe-205.txt) on combined tree 562091e shows an empty failed result after 0.7 s without polling during search. Simulated Z retracted, G54 stayed unchanged and probe selection cleared. An explicit new request measured the expected surface. Slow approach and retract interruptions also discarded results. This tests lost GUI observation, not controller loss or a physical stop.
+
 ### 2026-12-16 - Probe monitoring loss 204
 
 Claude, [c90aa8d](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c90aa8d7a0b144606aca178fddb483cbb3983da9) on codex/probe-gap-204 follows 203. A stale interval now invalidates a retained trip while the backend tracks through idle. Disconnect ends the GUI request with an empty failed result and unknown motion state. No stop is inferred or commanded by this change. Three new cases failed on 203. All 96 focused offline tests passed on combined tree 0045605 including test_probe_sample, test_snapshot_age, test_unavailable_machine, test_live_backend and test_probing_tab. No native or physical gap injection yet.

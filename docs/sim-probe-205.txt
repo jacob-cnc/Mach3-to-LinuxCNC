@@ -1,0 +1,21 @@
+LinuxCNC SIM only. Combined tree 562091e4442470e2c7745fd4b34827fe9a691177
+pytest tests/sim/test_sim_integration.py -k test_31_z_surface
+START
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.13.5, pytest-8.3.5, pluggy-1.5.0 -- /usr/bin/python3
+PyQt5 5.15.11 -- Qt runtime 5.15.15 -- Qt compiled 5.15.15
+rootdir: /dev
+configfile: null
+plugins: qt-4.4.0
+[1mcollecting ... [0m[1m
+collecting 61 items                                                            [0m[1m
+collected 61 items / 60 deselected / 1 selected                                [0m
+../../dev::test_31_z_surface_probe_cycle_measures_in_linuxcnc <- ../tmp/gui/tests/sim/test_sim_integration.py SIM evidence directory /tmp/mill-sim-mmvb9mof
+Monitoring gap ProbeResult(request_id='sim-00011', ok=False, machine_in=(), error='Probe result invalid after stale controller status', contacts=()) -1.1346333333332848
+Fresh retry ProbeResult(request_id='sim-00013', ok=True, machine_in=(0.0, 0.0, -1.2345716666666184), error='', contacts=())
+Interrupted slow approach ProbeResult(request_id='sim-00015', ok=False, machine_in=(), error='probe cycle ended without a contact', contacts=()) -1.0381666666666185
+Interrupted retract ProbeResult(request_id='sim-00017', ok=False, machine_in=(), error='Probe interrupted or slow contact unconfirmed', contacts=()) -1.037033333333284
+[32mPASSED[0m
+[32m================= [32m[1m1 passed[0m, [33m60 deselected[0m[32m in 135.61s (0:02:15)[0m[32m =================[0m
+RESULT 0
+[  154.916220] reboot: Power down
