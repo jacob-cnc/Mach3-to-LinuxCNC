@@ -50,6 +50,14 @@ For the local MVP 98 transfer from main e0352ed and GUI 253c56d, the helper was 
 | review.json | `9e263f1429b80c53d304e76a1d23b7b9189c60846f6dc384c6d9f69171b8c90c` |
 | Mill-review.zip | `91fe6fcbae411716d0c88e49e1173b9b332b8dcedb7e1c70523ac13ac0afc4f2` |
 
+## Windows offline preview 164
+
+Extract Mill-Offline-164.zip to a short local path. Run **Open Offline.cmd**, confirm OFFLINE MOCK and use the [setup card](offline-setup.md). Use the bundled Wiring folder for proposed terminal routes. The four samples match the retained [LinuxCNC cycles](program-handoff.md#full-sim-cycles-112). These are offline examples.
+
+The ZIP is 61,355,859 bytes with SHA-256 1885da9fb73445a09de6e31960cf6fd20f2ebf4ee4ddfb2cd9d8071c8d84031f. The queue at main 3cde1db combines GUI cd31b21 with setter return and wheel recovery proposals 114763e, a23e470 and 24d34d2. The clean source export matched 504 files in tree 6ed10d37. Both offline captures succeeded. All 365 files matched after extraction and again after the restored executable rendered the demo. Optional pyqtgraph.opengl was unavailable.
+
+This checks packaging and offline rendering. The Windows mock cannot exercise the LinuxCNC HAL changes, establish physical wheel validity or verify clearance.
+
 ## Windows offline preview 148
 
 Extract Mill-Offline-148.zip locally and launch **Open Offline.cmd**. Confirm OFFLINE MOCK. Follow the [setup card](offline-setup.md). Inspect the motor coordinates in Diagnostics and the probe calibration units. This build includes the adopted probe fixes through 139. The Windows mock cannot exercise HAL or prove physical motion.

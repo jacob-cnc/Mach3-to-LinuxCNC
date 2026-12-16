@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Windows offline preview 164
+
+[Preview 164](../docs/release-inventory.md#windows-offline-preview-164) includes the current three review proposals in its source baseline. Restored demo, 365 file checks and four retained sample comparisons passed. Static SIM check found 21 modules and 260 net pins. No change to adoption or commissioning status.
+
 ### 2026-12-16 - P5.4 wheel readback 162
 
 Claude, apply [24d34d2](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/24d34d2) with 161. The GUI hides retained counts until both wheel-data-valid and wheel-data-stable are true. Cabinet buttons and override readback remain independent. Main checks expect the pair with the new wheel gate and still recognize older reports.
