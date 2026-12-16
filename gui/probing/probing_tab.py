@@ -235,12 +235,14 @@ class ProbingTab(QWidget):
     def start_tool(self) -> Optional[CommandResult]:
         kind = self.tool_kind(self._snap)
         r = self._send(self.backend.probe_cycle(kind, self.settings()))
+        self.tool_measurement = self.calibration = None
+        self.btn_apply_tool.setEnabled(False)
         if r.ok:
             self._tool_request = r.request_id
             self._tool_kind = kind
-            self.tool_measurement = None
-            self.calibration = None
             self.chip_tool_result.set("Measuring...", "info")
+        else:
+            self.chip_tool_result.set(f"No measurement: {r.reason}", "error")
         return r
 
     def ini_line(self) -> str:
@@ -559,12 +561,15 @@ class ProbingTab(QWidget):
     def start_probe(self) -> Optional[CommandResult]:
         st = self.cycle_settings()
         r = self._send(self.backend.probe_cycle(self.kind, st))
+        self.measurement = None
+        self.btn_apply.setEnabled(False)
         if r.ok:
             self._request = r.request_id
             self._started_kind = self.kind
             self._started_dirs = st.outside.dirs if st.outside else (1, 1)
-            self.measurement = None
             self.chip_result.set("Probing...", "info")
+        else:
+            self.chip_result.set(f"No measurement: {r.reason}", "error")
         return r
 
     def proposed(self):
@@ -581,8 +586,6 @@ class ProbingTab(QWidget):
         return tip_diameter(s, self.backend.probe_config()) or 0.0
 
     def apply_block_reason(self, s: Optional[MachineSnapshot]) -> str:
-        if self.surface.edit.isModified():
-            return "Finish editing the surface position"
         m = self.measurement
         if m is None:
             return "no measurement"
@@ -592,6 +595,8 @@ class ProbingTab(QWidget):
         current = tuple(offsets[:2]) if isinstance(m, BoreMeasurement) else offsets[m.axis]
         if current != m.g5x:
             return _OFFSET_CHANGED
+        if self.surface.edit.isModified():
+            return "Finish editing the surface position"
         if not m.same_setup(s, self._tip_d(s)):
             return "tool, tool length, tip size, work system or G92 changed: probe again"
         if s.probe_busy or not s.at_rest:
