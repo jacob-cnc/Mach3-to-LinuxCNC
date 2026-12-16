@@ -90,6 +90,26 @@ The [isolated test](../wheel-142-fixture.txt) was appended to tests/sim/test_sim
 
 The live profile still holds jog-select at zero. Verify actual read, decode, enable and motion order separately before any live release. XYZ coverage in both modes and display directions remains open.
 
+### P6.4 XYZ display comparison 143
+
+[Results](../wheel-143.txt) · [SIM fixture](../wheel-143-fixture.txt) · proposal 2c56c76
+
+LinuxCNC 2.9.4 in isolated Debian 13 sampled 39,600 consecutive servo cycles with zero sampler overruns. The three wheel inputs advanced together in X+, Y+ and Z−. Both incremental and velocity modes covered all six selector positions. Each mode used steady inches (attempt 0), IN to MM (1) and MM to IN (2). The two numbers following each position in the log bracket the Qt ribbon click in local sample indices, followed by signed XYZ motor command changes in inches. Baseline markers have no click. The ribbon used an existing SIM snapshot per batch. No physical panel or full-window polling loop was involved.
+
+| Position | Incremental XYZ magnitude in inches | Velocity X and Y magnitude | Velocity Z magnitude |
+| --- | --- | --- | --- |
+| 1 | 0.002 | 0.010 | 0.010 |
+| 2 | 0.020 | 0.040 | 0.040 |
+| 3 | 0.200 | 0.181652 | 0.108595 |
+| 4 | 0.200 | 0.109960 | 0.063341 |
+| 5 and 6 | 0 | 0 | 0 |
+
+The table summarizes these input bursts only. Positions 1–3 received 20 counts. Position 4 received two incremental or eight velocity counts. Velocity mode can discard distance when the wheel stops. Both reserved positions held still through return to position 2. All final 200 samples per case were stationary, including 150 after the return. The active cases showed movement around the click window. Every tick checked selector, converted code, scale, validity, enables, mode and raw counts.
+
+Relative to each segment's own starting point, the largest observed component difference across display runs was one printed digit (0.000001 inch). Different absolute starts and six-decimal sampler output limit the comparison. Exact equality, separate axis isolation, live response and stopping distances remain open. Do not use emulator timing for acceptance.
+
+The fixture was appended to tests/sim/test_sim_integration.py on the proposal in a disposable guest. Only test_sim_wheel_edge ran with Qt offscreen. The sampler ran immediately before motion as in 142. An initial five-count incremental burst exceeded the Z observation window. The fixture shortened the burst and retained the stop assertion. Two acquisition attempts timed out using per-batch FIFO reads or the sample-number pin. The retained run read a single continuous FIFO once after all batches. The transcript summarizes the in-memory comparisons.
+
 ## Axis survey
 
 [axes.csv](axes.csv) reserves X/0, Y/1 and Z/2 from the [SIM XYZ kinematics](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/a536b67/config/sim/industry-mill-sim.ini). Physical assignments, signs and usable travel remain unverified. Work on a private copy until observations are reviewed. Use one row per joint in the supplied order. Leave unknown values empty. Do not import SIM speeds, OEM defaults or settings from the development PC.

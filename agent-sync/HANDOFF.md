@@ -1,5 +1,10 @@
 # Handoff notes
 
+### 2026-12-16 - P6.4 XYZ native SIM 143
+
+[Wheel display comparison](../docs/hardware/axis-review.md#p64-xyz-display-comparison-143) on proposal 2c56c76 exercised XYZ together across both modes and six selections. All 39,600 samples were consecutive. Maximum relative trace difference was one printed digit. Both reserved positions stayed stationary on reselection. Exact equality and live acceptance remain open. No live HAL changes.
+
+
 ### 2026-12-16 - P6.4 SIM selector timing 142
 
 [2c56c76](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/2c56c76fe43fc73a266c0818f86380267865143f) is independent of the probe series on 2963636. [X transition evidence](../docs/hardware/axis-review.md#p64-x-selector-transition-142) shows a 0.100 inch SIM command on entry to reserved throw 5, corrected to zero in the proposal. Review the scheduling before enabling any physical wheel path. Live selection remains disabled. Five static wheel tests passed.

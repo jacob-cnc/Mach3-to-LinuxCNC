@@ -1,0 +1,115 @@
+def test_sim_wheel_edge(backend, qapp):
+    assert backend.mode is OperatingMode.SIM
+    ensure_on_and_homed(backend)
+    poll_for(backend, 0.5)
+    assert gets("jog-enable") == "TRUE"
+    def run(args, data=None):
+        p = subprocess.run(args.split(), input=data, text=True, capture_output=True, timeout=40)
+        assert not p.returncode, (args, p.stdout, p.stderr)
+        return p.stdout
+    def h(args):
+        return run("halcmd " + args)
+    h("loadrt streamer depth=45000 cfg=ssssb")
+    h("loadrt sampler depth=45000 cfg=sufbbsssfffb")
+    h("setp streamer.0.enable 0")
+    for i, sig in enumerate(("jog-select", "mpg-x", "mpg-y", "mpg-z", "trace-on")):
+        h(f"net {sig} streamer.0.pin.{i}")
+    h("net trace-on sampler.0.enable")
+    for i, sig in enumerate(("jog-select", "jog-select-code", "jog-scale",
+                             "jog-select-valid", "jog-enable", "mpg-x", "mpg-y", "mpg-z", "x-pos-cmd", "y-pos-cmd", "z-pos-cmd", "mill-jog-vel-mode")):
+        h(f"net {sig} sampler.0.pin.{i}")
+    h("addf streamer.0 servo-thread 1")
+    h("addf sampler.0 servo-thread 12")
+    print(h("show thread"))
+    import hal
+    from machine.jog import JogMode
+    from gui.components.status_ribbon import StatusRibbon
+    from gui.unit_state import UnitState
+    units = UnitState()
+    ribbon = StatusRibbon(OperatingMode.SIM, units)
+    ribbon.update_snapshot(backend.poll())
+    depth = lambda: int(hal.get_value("sampler.0.curr-depth")) - num
+    count = 0
+    num = 0
+    batches = []
+    for mode, scales in [(JogMode.INCREMENTAL, [.0001,.001,.01,.1,0,0]),
+                         (JogMode.VELOCITY, [.0005,.002,.01,.04,0,0])]:
+        ok(backend.set_jog_mode(mode))
+        poll_for(backend, 0.4)
+        for attempt in range(3):
+            ribbon.update_snapshot(backend.poll())
+            seq = []
+            marks = []
+            for code in range(1,7):
+                for t in range(1100):
+                    if (t in (30, 230) if code == 4 and mode == JogMode.INCREMENTAL else
+                        (30 <= t < 430 and (t-30) % (50 if code == 4 else 20) == 0)):
+                        count += 1
+                    seq.append(f"{code if t < 950 else 2} {count} {count} {-count} 1")
+            run("halstreamer", "\n".join(seq + [f"2 {count} {count} {-count} 0"]) + "\n")
+            print("begin",mode,attempt,depth())
+            h("setp streamer.0.enable 1")
+            deadline = time.monotonic() + 25
+            for j in range(6):
+                while depth() < j*1100 + 240:
+                    assert time.monotonic() < deadline, (depth(),getp("streamer.0.curr-depth"),getp("sampler.0.curr-depth"),getp("streamer.0.empty"))
+                    time.sleep(0.002)
+                lo = depth()
+                if attempt:
+                    (ribbon.btn_mm if attempt == 1 else ribbon.btn_in).click()
+                    assert units.is_metric == (attempt == 1)
+                marks.append((lo, depth()))
+                if attempt:
+                    while depth() < j*1100 + 850:
+                        assert time.monotonic() < deadline, (depth(),getp("streamer.0.curr-depth"),getp("sampler.0.curr-depth"),getp("streamer.0.empty"))
+                        time.sleep(0.003)
+                    (ribbon.btn_in if attempt == 1 else ribbon.btn_mm).click()
+            while depth() < len(seq):
+                assert time.monotonic() < deadline, (depth(),getp("streamer.0.curr-depth"),getp("sampler.0.curr-depth"),getp("streamer.0.empty"))
+                time.sleep(0.003)
+            time.sleep(0.05)
+            h("setp streamer.0.enable 0")
+            batches.append((mode, scales, attempt, marks, seq))
+            num += len(seq)
+            poll_for(backend,0.3)
+            if attempt == 1:
+                ribbon.btn_mm.click()
+            else:
+                ribbon.btn_in.click()
+    rows = run(f"halsampler -t -n {num}").splitlines()
+    assert len(rows) == num and getp("sampler.0.overruns") == "0"
+    assert [int(r.split()[0]) for r in rows] == list(range(num))
+    print("samples", num)
+    for batch, (mode, scales, attempt, marks, seq) in enumerate(batches):
+            trace = []
+            for j, scale in enumerate(scales):
+                part = rows[batch*6600+j*1100:batch*6600+(j+1)*1100]
+                xyz = []
+                for t, line in enumerate(part):
+                    n, raw, code, k, v, en, x, y, z, px, py, pz, vel = line.split()
+                    assert int(vel) == (mode == JogMode.VELOCITY)
+                    assert [raw,x,y,z] == seq[j*1100+t].split()[:4]
+                    assert raw == code and v == en == str(int(int(code) <= 4))
+                    assert float(k) == scales[int(code)-1]
+                    xyz.append(tuple(map(float,(px,py,pz))))
+                delta = [tuple(round(a-b,6) for a,b in zip(pt,xyz[0])) for pt in xyz]
+                trace.extend(delta)
+                lo, hi = (a-j*1100 for a in marks[j])
+                print(mode.value,attempt,j+1,lo,hi,delta[-1])
+                assert 230 <= lo <= hi < 530
+                assert all(p == delta[-1] for p in delta[900:])
+                if not scale:
+                    assert not any(any(p) for p in delta)
+                else:
+                    assert all(a != b for a,b in zip(delta[lo-30],delta[hi+30]))
+                    assert all(a > 0 for a in (*delta[-1][:2],-delta[-1][2]))
+                    if mode == JogMode.INCREMENTAL:
+                        d = scale*(2 if j == 3 else 20)
+                        assert delta[-1] == pytest.approx((d,d,-d),abs=2e-6)
+            if attempt == 0:
+                baseline = trace
+            else:
+                err = max(abs(a-b) for p,q in zip(trace,baseline) for a,b in zip(p,q))
+                print("max difference",err)
+                assert err <= 0.0000011
+    ribbon.close()
