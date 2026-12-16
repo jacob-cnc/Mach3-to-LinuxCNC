@@ -167,6 +167,9 @@ def _hover_at(plot, x, y):
     vb = plot.getViewBox()
     scene = vb.mapViewToScene(pg.Point(x, y))
     plot.hover.on_moved(scene)
+    assert not plot.hover.label.isVisible()      # only after the cursor rests
+    plot.hover.timer.stop()
+    plot.hover.show_label()
     return plot.hover
 
 
@@ -194,3 +197,19 @@ def test_every_graph_shows_hover_coordinates(win, clock):
     assert h.vline.scene() is not None and "work" in h.label.text()
     h.hide()
     assert not h.label.isVisible()
+
+
+def test_hover_label_waits_two_seconds_still(qtbot):
+    from gui.components.hover_readout import HOVER_DELAY_MS
+    view = PositionView(UnitState(), lambda: C.TRAVEL_IN)
+    qtbot.addWidget(view)
+    view.resize(600, 600)
+    view.show()
+    h = view.plot.hover
+    vb = view.plot.getViewBox()
+    h.on_moved(vb.mapViewToScene(pg.Point(3.0, 2.0)))
+    assert HOVER_DELAY_MS == 2000 and h.timer.isActive() and h.vline.isVisible()
+    assert not h.label.isVisible()
+    qtbot.waitUntil(h.label.isVisible, timeout=3000)
+    h.on_moved(vb.mapViewToScene(pg.Point(4.0, 2.0)))     # moving hides it again
+    assert not h.label.isVisible() and h.timer.isActive()
