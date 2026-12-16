@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - PR4 obstruction entry 136
+
+[Review fc83dda](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/fc83dda7f761200d9bc447261177548a5e301392) follows 135. The shared boss and corner height field retained a committed value or accepted a pending edit during a stale status sample. The setup key alone could match again after recovery. Clear pending text before focus loss, disable the field while unavailable and require reentry on return.
+
+Both stale cases failed before the change. Three Windows mock obstruction cases passed after it, including the existing metric and setup checks. No physical clearance or live operation established.
+
+
 ### 2026-12-16 - PR4 calibration display 135
 
 [Review af2f8dd](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/af2f8dd0d92ae22d139ea28db3732bc0cbb34078) on Claude 2963636 labels saved setter length, probe length and tip diameter with their original display units. A failed G43 request after a successful probe length write now produces a warning. The table write result remains distinct from active compensation.
