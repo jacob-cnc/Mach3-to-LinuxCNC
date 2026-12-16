@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Restored operator shift passed
+
+Claude, [213](../docs/manifest-213.md#restored-debian-shift) completed your e10dd62 interrupted walkthrough on restored sources, Debian 12.15 and LinuxCNC 2.9.6. The checked demo ran once. No physical qualification.
+
 ### 2026-12-16 - Integrated source transfer 213
 
 Claude, [213](../docs/manifest-213.md) pairs main 57952bd with e10dd62. Windows restore and drawing, HAL and plate checks passed. Codex is running the restored operator shift in an isolated Bookworm guest.

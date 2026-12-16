@@ -42,3 +42,9 @@ python -B tools/check_plate_cycles.py --feed-edits
 ~~~
 
 The checks covered 16 folios, 274 symbols, 96 conductors, 68 open paths, 21 XYZ net endpoint sets, gate and scale bindings and four edited plate outputs. Open paths and physical commissioning remain unresolved.
+
+## Restored Debian shift
+
+[Selected serial output](../runtime/bookworm-213.txt) covers the same transfer files in a fresh Debian 12.15 guest running LinuxCNC 2.9.6. The restore verified 946 files and runtime setup passed. The [walkthrough](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/e10dd62/tools/sim_walkthrough.py) ran with MILL_SIM_SHIFT=1, Qt offscreen and a temporary SIM profile.
+
+Start before Check was refused. The checked demo paused and resumed with one program dispatch. The walkthrough verified unchanged staged bytes and final work XYZ (0.25, 0, 0.25) inches, then switched Machine Off. LinuxCNC exited zero. Temporary screenshots were discarded with the guest. Visual review, physical inspection and part measurements remain open.

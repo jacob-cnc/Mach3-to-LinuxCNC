@@ -1,0 +1,21 @@
+installed ok 1:2.9.6
+Verified 946 review files in mill
+Runtime checks passed
+STEP start | tool 0 tlo 0.0 g54z 0.0 workz 0.0
+STEP reset + machine on | tool 0 tlo 0.0 g54z 0.0 workz 0.0
+STEP home all | tool 0 tlo 0.0 g54z 0.0 workz 0.0
+STEP MDI to work datum | tool 0 tlo 0.0 g54z 0.0 workz 0.0
+STEP tool 1 in spindle | tool 0 tlo 0.0 g54z 0.0 workz -1.2
+STEP touch off X Y Z = 0 | tool 1 tlo 1.0 g54z 0.0 workz -2.2
+STEP open + load program in Edit | tool 1 tlo 1.0 g54z -2.2 workz -0.0
+STEP Cycle Start before Check is refused | tool 1 tlo 1.0 g54z -2.2 workz -0.0
+REFUSED 'Start refused: press Check first: a fresh Start needs a passing check in SIM'
+STEP Check on Run tab | tool 1 tlo 1.0 g54z -2.2 workz -0.0
+SHIFT staged 804f92c91097f66c9c60194556aa637e07ba5e68e6334c6aed343b65c1039ce8
+STEP panel Cycle Start | tool 1 tlo 1.0 g54z -2.2 workz -0.0
+SHIFT paused 8 (3.25, 3.0, -1.2125000000000041)
+SHIFT resumed 9
+SHIFT off off one program dispatch
+WALK OK
+CONTROLLER EXIT 0
+FINISHED 0

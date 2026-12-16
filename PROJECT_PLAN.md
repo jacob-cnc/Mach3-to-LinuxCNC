@@ -324,7 +324,7 @@ Coordinate with Claude before implementation. These proposals do not gate the co
 
 **Requires** P8 and owner-approved tolerances. **Deliverable** [measurement report and exception log](docs/measurement-record.md) plus a reference program.
 
-- [ ] **P9.1** Rehearse a complete shift from cold start through setup, inspection and shutdown. Include a controlled interruption and documented recovery. [Interrupted SIM demo and shutdown](docs/measurement-record.md#p91-interrupted-sim-shift-187) completed. Physical inspection remains open.
+- [ ] **P9.1** Rehearse a complete shift from cold start through setup, inspection and shutdown. Include a controlled interruption and documented recovery. [Interrupted SIM demo and shutdown](docs/measurement-record.md#p91-interrupted-sim-shift-187) completed. Physical inspection remains open. [Restored Debian shift 213](docs/manifest-213.md#restored-debian-shift) covers software interruption and shutdown. Physical inspection remains open.
 - [ ] **P9.2** Compare preview, commanded path, indicated motion and part measurements. Separate geometry, tooling, workholding and control errors.
   - [Plate preview comparison](docs/cam/README.md#p92-preview-and-interpreter) covers 524 interpreter endpoints and identifies two origin-dependent approach lines per file. Indicated motion and physical inspection remain open.
 - [ ] **P9.3** Repeat the reference job after a restart and compare against the same acceptance limits.
