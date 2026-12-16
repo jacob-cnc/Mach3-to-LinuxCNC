@@ -1,8 +1,8 @@
 """Controller status can retain a trip even when a current HAL read fails."""
 import pytest
 
-from machine.interface import OperatingMode
-from machine.live_backend import LiveBackend
+from machine.interface import Freshness, OperatingMode
+from machine.live_backend import LiveBackend, STALE_AFTER_S
 from machine.probing import ProbeConfig
 from tests.backend.test_live_backend import FakeComp, fake_linuxcnc, write_ini
 
@@ -45,3 +45,37 @@ def test_probe_completion_requires_current_evidence(tmp_path, loss):
     assert backend._comp["probe-select"] == 0
     if loss in backend._bound:
         assert "abort" in calls
+
+
+@pytest.mark.parametrize("failure", ["timer", "read", "disconnect"])
+def test_probe_monitoring_gap_invalidates_retained_trip(tmp_path, failure):
+    module, st, calls = fake_linuxcnc(write_ini(tmp_path, "sim"))
+    now = [100.0]
+    backend = LiveBackend(OperatingMode.SIM, linuxcnc_module=module, clock=lambda: now[0])
+    backend._probe_cfg = ProbeConfig(work_probe=True, tool_setter=True)
+    backend._comp = FakeComp({"probe-work": False, "probe-tool": False,
+                              "probe-select": 1, "probe-fault": False})
+    backend._bound = set(backend._comp)
+    backend._probe_run = dict(kind="work", select=1, started=True, id="gap",
+                              other=["mill_work_slow_touch_ok"])
+    st.inpos = False
+    assert backend.poll().probe_busy
+    st.probe_tripped = True
+    st.probed_position = (1., 2., -0.6)
+    if failure == "disconnect":
+        backend.poll_failed("lost")
+        assert not backend.poll().connected
+    else:
+        if failure == "read":
+            st.poll = lambda: now.__setitem__(0, now[0] + STALE_AFTER_S + .01)
+            assert backend.poll().freshness is Freshness.STALE
+            st.poll = lambda: None
+        else:
+            now[0] += STALE_AFTER_S + .01
+        assert backend.poll().probe_busy
+        st.inpos = True
+    snap = backend.poll()
+    assert not snap.probe_busy and snap.probe_result.request_id == "gap"
+    assert not snap.probe_result.ok and not snap.probe_result.machine_in
+    assert not snap.probe_result.contacts
+    assert backend._comp["probe-select"] == 0

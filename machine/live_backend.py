@@ -268,6 +268,9 @@ class LiveBackend(MachineBackend):
                                      messages=())
                 return self._snap
             previous = self.snapshot
+            if self._probe_run is not None and previous.freshness is Freshness.STALE:
+                # Keep tracking until idle, but the missed interval cannot be recovered.
+                self._probe_run["monitoring_gap"] = True
             previous_count = self._start_counter
             self._last_ok = now
             self._seq += 1
@@ -284,6 +287,12 @@ class LiveBackend(MachineBackend):
         self._connect_error = reason
         self._eligible_start = None
         self._disarm_probe()
+        if self._probe_run is not None:
+            from machine.interface import ProbeResult  # noqa: PLC0415
+            self._probe_result = ProbeResult(self._probe_run["id"], False, (),
+                                             "Probe monitoring lost. Motion state unknown.")
+            self._probe_run = None
+            self._snap = replace(self._snap, probe_busy=False, probe_result=self._probe_result)
         self._snap = replace(self._snap, connected=False, freshness=Freshness.MISSING,
                              panel=replace(self._snap.panel, connected=False),
                              messages=(), fault_reason=reason)
@@ -1055,6 +1064,10 @@ class LiveBackend(MachineBackend):
         if tripped and "controller_error" in run:
             tripped, pos, contacts = False, (), ()
             error = "Probe result invalid after controller error: " + run["controller_error"]
+            msgs.append(error)
+        if tripped and (run.get("monitoring_gap") or self._clock() - now > STALE_AFTER_S):
+            tripped, pos, contacts = False, (), ()
+            error = "Probe result invalid after stale controller status"
             msgs.append(error)
         self._disarm_probe()
         self._probe_result = ProbeResult(run["id"], tripped, pos, error, contacts)
