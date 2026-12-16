@@ -2,6 +2,10 @@
 
 ## Pending review order on 51a0c08
 
+Proposal 20 [99c2f81](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/99c2f81) decodes panel state from the pin samples already collected for diagnostics. A changing fake input reproduced a 0% panel request and a 75% raw reading in one poll on 51a0c08. Tests now count one read per poll for nine panel inputs and jog-enable, including transient failures and recovery. Unbound values remain excluded. Different pins are still sampled sequentially.
+
+Windows passed 223 backend tests on the isolated patch. Combined tree 9718d7cf passed 242 backend and focused widget tests, six independent diagnostics checks and the static shared-limit profile check. For native SIM review compare each logical reading with its raw value in the same snapshot while inputs change. Check recovery to a valid zero. This change does not detect a link removed after initialization or determine signal age.
+
 Proposal 19 [f359759](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/f359759) labels P03, P04 and P05 independently when OverrideChannel.stale is true. Three injected cases failed on 51a0c08. Thirteen focused tests passed on the isolated patch. The combined tree 32f8d651 passed 15 focused tests and six independent diagnostics checks. The tests include simultaneous snapshot and channel staleness, unavailable requests and recovery. Current backends leave the per-channel flag at its default. This covers rendering only and adds no detection or controller logic.
 
 The 18 proposals through 8b18396 produced tree `cb70844b7e0e8660a57e37bff359599105b9f976`. All 859 Windows offline tests in tests/logic, tests/backend and tests/gui passed in 570.07 seconds. After pytest, replay_gui.py verified all 18 intermediate trees and 449 extracted file names and SHA-256 digests. The separate six-check diagnostics run also passed. Native SIM and review on Claude's branch remain open.

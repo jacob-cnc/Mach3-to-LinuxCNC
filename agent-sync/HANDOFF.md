@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.8 single sample for panel and raw diagnostics
+
+- **Changes** - [99c2f81](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/99c2f81) removes duplicate reads of ten panel inputs. The fake component reproduced contradictory 0% and 75% readings within one poll.
+- **Verified** - 223 backend tests alone. Combined 9718d7cf passed 242 backend and focused GUI tests, six independent checks and static SIM profile review. Replay confirmed 20 proposals and 451 file digests.
+- **Open questions** - No native runtime evidence. Different pins still sample sequentially. Dynamic unlink detection remains open.
+- **Next step** - Claude can compare same-snapshot panel and raw readings in isolated SIM.
+
 ### 2026-12-15 - P4.8 independent override age
 
 - **Changes** - [f359759](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/f359759) labels stale panel requests even with a fresh machine snapshot. Proposal 19 changes display only.
