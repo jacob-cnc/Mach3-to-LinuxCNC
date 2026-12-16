@@ -125,7 +125,7 @@ def test_compound_05_back_to_back_polls_after_a_switch_move_nothing(backend):
     sets("jog-select", 1)                              # 0.0001 in per count
     poll_for(b, 0.3)
     sets("mpg-x", int(gets("mpg-x")) + 3000)           # large raw wheel count
-    s0 = poll_for(b, 10, lambda s: s.at_rest and s.axes[0].machine_in > 4.29)
+    s0 = poll_for(b, 10, lambda s: s.at_rest and abs(s.axes[0].machine_in - 4.3) < 1e-6)
     assert abs(int(gets("mpg-x"))) >= 3000
     before = [a.machine_in for a in s0.axes]
     jog = CompoundJog(b, lambda: _limits(b))
@@ -137,14 +137,14 @@ def test_compound_05_back_to_back_polls_after_a_switch_move_nothing(backend):
     assert jog.state == "arming"                       # engine waits for the release
     s = poll_for(b, 0.5, lambda s: (jog.update(s), False)[1])
     assert jog.state == "active" and gets("compound-jog-inhibit") == "FALSE"
-    assert [a.machine_in for a in s.axes] == pytest.approx(before, abs=1e-9)
+    assert [a.machine_in for a in s.axes] == pytest.approx(before, abs=1e-6)   # a jump is >= 1e-4
     jog.deactivate("test done")                        # switch off
     b.poll()
     b.poll()
     assert gets("compound-jog-inhibit") == "TRUE"
     s = poll_for(b, 0.5)
     assert gets("compound-jog-inhibit") == "FALSE"
-    assert [a.machine_in for a in s.axes] == pytest.approx(before, abs=1e-9)
+    assert [a.machine_in for a in s.axes] == pytest.approx(before, abs=1e-6)   # a jump is >= 1e-4
 
 
 def test_compound_06_gui_exit_while_routed_leaves_direct_wheels(backend):
