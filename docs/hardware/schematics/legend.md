@@ -56,6 +56,18 @@ Look up the GUI ID in the [register](../io-register.md). The sheet here is the a
 | P05 | RAPID SELECT | rapid-select | 7I73 selector A | E06E P05.0<br>E06E P05.1<br>E06E P05.2<br>E06E P05.3<br>E06E P05.4<br>E06E P05.5 HOLD<br>E06E P05.6 HOLD | — |
 | P06 | JOG SELECT | jog-select | 7I73 selector B | E06E P06.0<br>E06E P06.1<br>E06E P06.2<br>E06E P06.3<br>E06E P06.4<br>E06E P06.5 HOLD<br>E06E P06.6 HOLD | — |
 
+### Raw scale counts
+
+The LIVE draft shows these signed counts above the HAL table in Diagnostics. The 7I73 handwheels P00–P02 request jogs. They do not measure table position. Offline and SIM cannot confirm physical feedback.
+
+| E04B scale | A1 TB1 pins in DE9 order (+5 V, 0 V, A, B) | Raw HAL signal | F09 start / end | Position feedback |
+|---|---|---|---|---|
+| [LSX](#lsx) / ENC0 | 6, 3, 1, 4 | `x-scale-counts` | `enc0_start` / `enc0_end` | `x-pos-fb` → PID X and joint 0 |
+| [LSY](#lsy) / ENC1 | 14, 11, 9, 12 | `y-scale-counts` | `enc1_start` / `enc1_end` | `y-pos-fb` → PID Y and joint 1 |
+| [LSZ](#lsz) / ENC2 | 22, 19, 17, 20 | `z-scale-counts` | `enc2_start` / `enc2_end` | `z-pos-fb` → PID Z and joint 2 |
+
+Use the [F09 worksheet](../scale-readings.csv) with [independent travel evidence](../linear-scales.md). Discard interrupted readings. Leave DE9 pins 5–9 open.
+
 ## LSX
 
 **X linear scale**

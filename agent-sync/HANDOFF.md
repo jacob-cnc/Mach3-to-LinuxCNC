@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - E04B diagnostic lookup
+
+- **Changes** - [Scale lookup](../docs/hardware/schematics/legend.md#raw-scale-counts) links the LIVE diagnostics row to DE9 order, Mesa terminals, worksheet columns and joint feedback. The generator checks all twelve E04B paths.
+- **Verified** - Compared against aafab5ab HAL and F09 headers. Two diagnostic index tests passed. Review H structural check passed on 16 folios and 109 conductors.
+- **Open questions** - No physical wiring, polarity or travel evidence.
+- **Next step** - Keep the raw readings separate from the 7I73 wheel diagnostics during F09.
+
 ### 2026-12-15 - Windows offline review through 64
 
 - **Changes** - [Proposal 64](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/ead7e704787bd59a0f4929e3b1dc923c5a74627f) distinguishes the offline simulated buttons from SIM and LIVE. Local Mill-Offline preview includes 52 through 64.

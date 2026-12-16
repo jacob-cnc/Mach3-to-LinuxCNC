@@ -21,7 +21,7 @@ The [machine baseline](../machine-baseline.md) records two limit switches per ax
 | Routed step generators | 3 of 5 on candidate image | 3 and 4 spare. Position 5 is reserved for PWM and direction. |
 | Smart Serial | One channel requested for 7I73 | Channel 0 proposed, channel 1 unallocated in supplied pin report. Verify live enumeration. |
 | 7I73 | Three wheel counters, two analog channels, two selector functions | One potential wheel counter. Final digital count depends on switch encoding and mode. |
-| Machine encoders | [E04B scale feedback](linear-scales.md) | LSX/LSY/LSZ on TB1 ENC0/1/2 respectively. TB2 ENC3–5 spare. Independent of panel MPGs. |
+| Machine encoders | [E04B scale feedback](linear-scales.md) | LSX/LSY/LSZ on TB1 ENC0/1/2 respectively. TB2 ENC3–5 spare. [Raw counts and F09 columns](schematics/legend.md#raw-scale-counts) are independent of panel MPGs. |
 
 ### Desk review
 

@@ -38,6 +38,38 @@ def key(row):
     return re.sub(r"\d+", lambda m: m[0].zfill(5), row[0])
 
 
+def scale_index(rows):
+    paths = {r[1]: r for r in rows if r[0] == "E04B"}
+    result = [
+        "### Raw scale counts", "",
+        "The LIVE draft shows these signed counts above the HAL table in Diagnostics. "
+        "The 7I73 handwheels P00–P02 request jogs. They do not measure table position. "
+        "Offline and SIM cannot confirm physical feedback.", "",
+        "| E04B scale | A1 TB1 pins in DE9 order (+5 V, 0 V, A, B) | Raw HAL signal | F09 start / end | Position feedback |",
+        "|---|---|---|---|---|",
+    ]
+    for i, axis in enumerate("xyz"):
+        tag = "LS" + axis.upper()
+        pins = []
+        for n, (leg, offset, terminal) in enumerate((
+                ("+5V", 6, "+5V"), ("0V", 3, "GND"),
+                ("A", 1, f"QA{i}"), ("B", 4, f"QB{i}")), 1):
+            path = f"{tag}.{n}"
+            pin = 8 * i + offset
+            row = paths.get(path)
+            if not row or tuple(row[2:5]) != (
+                    f"{tag} DE9.{n} {leg}", f"{axis.upper()} scale / ENC{i} / {leg}",
+                    f"A1 TB1.{pin} {terminal}"):
+                raise ValueError(f"Review E04B mapping for {path}")
+            pins.append(str(pin))
+        result.append(f"| [{tag}](#{tag.lower()}) / ENC{i} | {', '.join(pins)} | "
+                      f"`{axis}-scale-counts` | `enc{i}_start` / `enc{i}_end` | "
+                      f"`{axis}-pos-fb` → PID {axis.upper()} and joint {i} |")
+    return result + ["", "Use the [F09 worksheet](../scale-readings.csv) with "
+                     "[independent travel evidence](../linear-scales.md). "
+                     "Discard interrupted readings. Leave DE9 pins 5–9 open.", ""]
+
+
 def diagnostic_index(rows, register):
     paths = {r[1]: r for r in rows}
     signals = {}
@@ -208,6 +240,7 @@ def build():
              " · ".join(f"[{tag} {name}](#{tag.lower()})" for tag,name in NAMES.items()), ""]
     lines += ["[Axis switch evidence](../io-register.md#axis-switch-evidence) · F06 is open. Two limits per axis are documented. The shared input model is for SIM. I06–I08 reserve space only. No dedicated home contacts are documented.", ""]
     lines += diagnostic_index(rows, (ROOT.parent / "io-register.md").read_text(encoding="utf8"))
+    lines += scale_index(rows)
     notes = {
         **{"LS" + axis: "DE9 pins 5–9 open. Verify each scale independently. See [feedback design](../linear-scales.md)." for axis in "XYZ"},
         "X5": "F3 auxiliary branch. P01/R01 serve A2, 02–04 serve the wheels and R05 returns the enable switch. A1 has its own supply pair.",
