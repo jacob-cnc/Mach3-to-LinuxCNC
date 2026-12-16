@@ -28,13 +28,26 @@ net tool-change-number iocontrol.0.tool-prep-number
 
 # I09 estop-ok (register name) gates LinuxCNC's enable. Simulated healthy;
 # tests open it with:  halcmd sets estop-ok 0
-# The enable is estop-ok AND iocontrol's user-enable-out, so a software
-# E-stop latches (task goes to ESTOP) and needs a reset, as on a real chain.
+# Mirror the LIVE reset latch and outstanding request interlock.
+# SIM has no board freshness or physical feedback qualification.
+loadrt estop_latch names=restart
 # sim-block, sim-pocket-nand, sim-pocket and sim-work-any are the probe-sim.hal
 # part models; the logic module can be loaded only once.
-loadrt logic names=estop-chain,sim-block,sim-pocket-nand,sim-pocket,sim-work-any personality=0x102,0x103,0x802,0x102,0x202
+loadrt logic names=estop-chain,sim-block,sim-pocket-nand,sim-pocket,sim-work-any,amp-any,reset-block personality=0x102,0x103,0x802,0x102,0x202,0x203,0x102
 addf estop-chain servo-thread
+# Reject reset with outstanding requests. Sample the previous latch state.
+addf amp-any servo-thread
+addf reset-block servo-thread
+addf restart servo-thread
+net amp-pending amp-any.or => reset-block.in-00
+net restart-required restart.fault-out => reset-block.in-01
+net reset-blocked reset-block.and => restart.fault-in
+net chain-ready estop-chain.and => restart.ok-in
+net x-amp-request joint.0.amp-enable-out => amp-any.in-00
+net y-amp-request joint.1.amp-enable-out => amp-any.in-01
+net z-amp-request joint.2.amp-enable-out => amp-any.in-02
 net estop-ok => estop-chain.in-00
 net estop-user-enable iocontrol.0.user-enable-out => estop-chain.in-01
-net estop-enable estop-chain.and => iocontrol.0.emc-enable-in
+net reset-request iocontrol.0.user-request-enable => restart.reset
+net estop-enable restart.ok-out => iocontrol.0.emc-enable-in
 sets estop-ok 1
