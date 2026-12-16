@@ -78,12 +78,12 @@ class ManualTab(QWidget):
         left.addWidget(self._build_wheels())
         left.addWidget(self._build_spindle())
         left.addWidget(self._build_homing())
+        left.addWidget(self._build_touch_off())      # Jacob: M30 below Homing M26
         left.addStretch(1)
         centre = QVBoxLayout()
         self.sec_position, self.position_view = position_section(units, backend)
         centre.addWidget(self.sec_position, 1)
         right = QVBoxLayout()
-        right.addWidget(self._build_touch_off())
         right.addWidget(self._build_measuring())
         right.addWidget(self._build_mdi())
         right.addStretch(1)
