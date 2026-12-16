@@ -21,7 +21,7 @@ span:before{content:"A  ";font-weight:700;color:#60788a;white-space:pre}span+spa
 <h1>3040 wiring finder · Review @REV@</h1>
 <p>Design review only. Proposed routes are unverified. HOLD paths are unresolved or unused. A and B identify drawing ends, not polarity. Keep hazardous energy isolated during tracing.</p>
 <aside>
-<input type="search" id="query" aria-label="Search all path details" placeholder="Search TB6.16, Cycle Start, LSX or XT1.11">
+<input type="search" id="query" aria-label="Search all path details" placeholder="Search cycle-start, TB6.16, x-scale-counts or XT1.11">
 <select id="sheet" aria-label="Drawing sheet"><option value="">All sheets</option>@SHEETS@</select>
 <select id="state" aria-label="Path state"><option value="">All states</option><option>Proposed</option><option>HOLD</option></select>
 <button id="clear">Reset</button><button onclick="window.print()">Print results</button>

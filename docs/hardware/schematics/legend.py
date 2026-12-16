@@ -131,7 +131,7 @@ def feedback_index(rows, candidate=None):
                      "See [scale evidence](../linear-scales.md) for the separate following-error display.", ""]
 
 
-def scale_index(rows):
+def scale_index(rows, lookup=None):
     paths = {r[1]: r for r in rows if r[0] == "E04B"}
     result = [
         "### Raw scale counts", "",
@@ -155,6 +155,9 @@ def scale_index(rows):
                     f"A1 TB1.{pin} {terminal}"):
                 raise ValueError(f"Review E04B mapping for {path}")
             pins.append(str(pin))
+            if lookup is not None:
+                lookup.setdefault(path, []).append(
+                    f"Feedback · {axis}-scale-counts · {axis}-pos-fb · joint {i}")
         result.append(f"| [{tag}](#{tag.lower()}) / ENC{i} | {', '.join(pins)} | "
                       f"`{axis}-scale-counts` | `enc{i}_start` / `enc{i}_end` | "
                       f"`{axis}-pos-fb` → PID {axis.upper()} and joint {i} |")
@@ -163,7 +166,7 @@ def scale_index(rows):
                      "Discard interrupted readings. Leave DE9 pins 5–9 open.", ""]
 
 
-def diagnostic_index(rows, register):
+def diagnostic_index(rows, register, lookup=None):
     paths = {r[1]: r for r in rows}
     signals = {}
     for line in register.splitlines():
@@ -195,6 +198,7 @@ def diagnostic_index(rows, register):
               "|---|---|---|---|---|---|"]
     for sid, (_, _, label, _, resource, role, _) in signals.items():
         ids, common = [sid], "—"
+        shared = None
         if sid.startswith(("M", "S", "O")):
             pair = re.fullmatch(r"(TB[0-9]+)[.]([0-9]+)/([0-9]+)", resource.split()[-1])
             if not pair:
@@ -212,7 +216,8 @@ def diagnostic_index(rows, register):
                 if sid.startswith("S"):
                     signal = "PWM0+" if sid == "S01" else "DIR+"
                     wanted = (f"A1 {block}.{high} {signal}",)
-                    common = reference("S03")
+                    shared = "S03"
+                    common = reference(shared)
                 else:
                     generator, kind, _ = resource.split()
                     wanted = (f"A1 {block}.{low} {kind.upper()}{generator[2:]}-",)
@@ -230,11 +235,17 @@ def diagnostic_index(rows, register):
             if (" ".join(paths[sid][4].split()) != f"A1 {terminal} {pin}"
                     or " ".join(paths[ret][4].split()) != f"A1 {block}.{com} COM{first}/{first + 1}"):
                 raise ValueError(f"Register terminal or shared return mismatch for {sid}")
-            common = reference(ret) + f" ({block}.{com})"
+            shared = ret
+            common = reference(shared) + f" ({block}.{com})"
             if sid in ("I00", "I02", "I04", "I06", "I07", "I08"):
                 label += " · reserved only, absent"
             elif sid in ("I01", "I03", "I05"):
                 label += " · also home"
+        if lookup is not None:
+            for path in ids:
+                lookup.setdefault(path, []).append(f"{sid} · {role} · {label}")
+            if shared:
+                lookup.setdefault(shared, []).append(f"Shared return for {sid} · {role}")
         result.append("| " + " | ".join((sid, label, role, resource,
                       "<br>".join(map(reference, ids)), common)) + " |")
     return result + [""]

@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P3.2 and P4.8 diagnostic lookup
+
+- **Changes** - [Wiring finder](../docs/hardware/schematics/finder.html) uses the legend's diagnostic mapping, including shared return paths and XYZ scale aliases. No HAL changes.
+- **Verified** - QET check passed. Headless Edge returned the expected paths for eight signal searches at 360 and 1200 pixels. Print mode kept I10 and C11 together for cycle-start.
+- **Open questions** - Signal roles and physical terminations remain proposed.
+- **Next step** - Use the unfiltered sheet and state selectors for full diagnostic traces. Regenerate after register changes.
+
 ### 2026-12-16 - P3.2 offline wiring finder
 
 - **Changes** - [Search and print](../docs/hardware/schematics/finder.html) by path, wire, device, terminal, sheet and state. Fuse and contact legs stay together. Breakouts retain their original headers.
