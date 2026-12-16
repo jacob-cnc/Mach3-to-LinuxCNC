@@ -79,6 +79,9 @@ class ProgramCheck:
     notes: list = field(default_factory=list)
     complete: bool = True        # False when part of the path was not analysed
 
+    start_machine: Optional[tuple] = None
+    first_moves: list = field(default_factory=list)  # line, canon motion, machine XYZ inches
+
     @property
     def passed(self) -> bool:
         return self.available and self.ok and self.complete and not self.limit_problems
@@ -238,6 +241,8 @@ def parse_canon(output: str, limits: tuple = (), commanded: Optional[dict] = Non
                 pts = [end]
             for p in pts:
                 res.extents.add([p[k] + off[k] for k in range(3)], last_line, known)
+            if last_line > 0 and commanded is None and len(res.first_moves) < 2:
+                res.first_moves.append((last_line, call, tuple(end[k] + off[k] for k in range(3))))
             pos = end
             res.moves += 1
     if res.extents.empty:
@@ -394,6 +399,8 @@ def check_program(text: str, ini: IniFiles, tool: int = 0, tlo_active: bool = Fa
             return ProgramCheck(False, error=f"Cannot verify interpreter source files: {exc}")
     res = parse_canon(out.stdout + out.stderr, ini.limits,
                       None if pose_in is not None else axis_words(text))
+    if pose_in is not None:
+        res.start_machine = tuple(pose_in)
     if res.ok and out.returncode != 0 and not res.error:
         res.ok = False
         res.error = f"interpreter exit status {out.returncode}"
