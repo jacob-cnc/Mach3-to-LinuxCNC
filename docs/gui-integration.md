@@ -1,5 +1,11 @@
 # GUI integration queue
 
+## Review 103 program end
+
+[Program end patch](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/0d2dbf089e3bc3ab3278a06905605eab6921ede8) on 253c56d. For literal programs in the supported subset, the mock completes motion on the M2 or M30 block before clearing manual coolant requests. Preview stops at that block. Guided resume refuses a selection beyond it. The source listing stays intact. Both pumps remain manual.
+
+[LinuxCNC execution order](https://linuxcnc.org/docs/stable/html/gcode/overview.html) places motion before stop. [Program end](https://linuxcnc.org/docs/stable/html/gcode/m-code.html) excludes subsequent lines. Native SIM comparison remains open. The offline parser does not resolve general control flow.
+
 ## Review 102 override readback
 
 [Independent proposal](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/4908eee7e079a1ce43a1c1d87eb76bfcd1f2397c) on 253c56d. The fixed panel request may still be 100% when controller readback is missing. Manual shows the request separately. Run and Manual show -- for missing, negative or nonfinite applied fractions. Zero remains a reading. The display uses the [LinuxCNC status fields](https://linuxcnc.org/docs/stable/html/config/python-interface.html) feedrate, spindle[0] override and rapidrate. OverrideChannel.applied can now be None. No command or HAL change.

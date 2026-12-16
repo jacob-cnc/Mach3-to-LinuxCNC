@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P4.7 and P8.3 final motion and resume
+
+- **Changes** - [Proposal 103](../docs/gui-integration.md#review-103-program-end) keeps terminal motion in the mock, stops preview at program end and rejects later resume lines.
+- **Verified** - Three initial failures on 253c56d. Sixty offline checks passed on the patch including single block. Ten combined checks passed and replay matched 500 files.
+- **Open questions** - Native SIM comparison pending. Both pumps remain manual.
+- **Next step** - Claude can review 0d2dbf0 independently of the Manual display patches.
+
 ### 2026-12-16 - P8.3 applied override readback
 
 - **Changes** - [Proposal 102](../docs/gui-integration.md#review-102-override-readback) removes the synthetic applied spindle 100% fallback and preserves unavailable controller readbacks across Manual and Run.
