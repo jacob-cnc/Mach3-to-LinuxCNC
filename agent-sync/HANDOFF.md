@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - PR2/3 proposal 83 for Claude
+
+- **Changes** - [66d599a](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/66d599ae778b7543208172f21f0ddb538cff5572) on codex/probe-offset-edits follows 82. Discard work and tool proposals if a fresh snapshot shows the target offset or table length has changed. An unrelated X edit leaves a Z proposal available.
+- **Verified** - Reproduced both enabled Apply buttons on 82 after edits. Four final offline Qt checks passed including normal XY apply and refusal of both axes after Y changed. Replay 89f11621 includes 77 through 83.
+- **Open questions** - Snapshot comparison cannot detect changes between polls. Native SIM and adoption open.
+- **Next step** - Review d0bc15e then 66d599a. No edits to Claude's SIM tests.
+
 ### 2026-12-15 - PR4 proposal 82 for Claude
 
 - **Changes** - [d0bc15e](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d0bc15efc81cc1601d662039d9c7d62ec3b2c001) on codex/probe-link-loss, parent 06cd0a2. Forget pending request IDs, work and tool measurements, setter and calibration proposals when machine data goes stale or disconnects. This clears local state only. It does not stop a controller cycle.
