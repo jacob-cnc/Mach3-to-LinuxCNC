@@ -1,0 +1,26 @@
+START
+c780d55624d85b9c69a1a750eff33f3f5bd0204a68dcb1ac346d38a7fd084a37  machine/probing.py
+8708924fa6d44bde4bd65ad0f562b7df034bc9cace60334d29e198f438e2d753  gui/run/run_tab.py
+1c7d29278eff38adf2f9a6d8442aec52f05beb854b3699a0608302768f074639  tests/bounds_display.py
+88595fd1c89f87c2506b35e6923e86d435d9798ac22477f7b33e221380e6a046  tests/sim/test_sim_integration.py
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-user'
+<PyQt5.QtWidgets.QApplication object at 0x7f4031c8dd00>
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.13.5, pytest-8.3.5, pluggy-1.5.0 -- /usr/bin/python3
+PyQt5 5.15.11 -- Qt runtime 5.15.15 -- Qt compiled 5.15.15
+rootdir: /dev
+configfile: null
+plugins: qt-4.4.0
+[1mcollecting ... [0m[1m
+collecting 53 items                                                            [0m[1m
+collected 53 items / 51 deselected / 2 selected                                [0m
+
+../../dev::test_31_z_surface_probe_cycle_measures_in_linuxcnc SIM evidence directory /tmp/mill-sim-ew8peh03
+[32mPASSED[0m
+../../dev::test_36_probe_select_passes_only_the_selected_device [32mPASSED[0m
+
+[32m================= [32m[1m2 passed[0m, [33m51 deselected[0m[32m in 116.31s (0:01:56)[0m[32m =================[0m
+cat: can't open '/tmp/linuxcnc_debug.txt': No such file or directory
+cat: can't open '/tmp/linuxcnc_print.txt': No such file or directory
+DONE
+[  161.975647] reboot: Power down

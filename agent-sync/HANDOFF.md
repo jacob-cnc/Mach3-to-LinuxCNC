@@ -1,5 +1,10 @@
 # Handoff notes
 
+### 2026-12-16 - PR4 LinuxCNC SIM 119
+
+- Isolated Debian LinuxCNC 2.9.4 on 83f8077 with machine/probing.py from 990c39b passed cases 31 and 36. Guest digest matches combined 17e4f94. See [transcript](../docs/sim-probe-119.txt).
+- Covers pre-trigger, two-pass measurement, miss, wrong device and stuck contact. Abort evidence remains on 117. No physical test or release.
+
 ### 2026-12-16 - PR4 display parity
 
 - [120](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/237371780e12d48909a3d6c2fcd9c0c5c1779c67) adds a standalone Qt regression alongside 119. All 502 files matched combined 77097a0.

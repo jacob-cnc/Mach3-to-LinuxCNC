@@ -137,6 +137,7 @@ Use [Probe Basic's workflow guide](https://github.com/kcjengr/probe_basic/blob/8
 - [ ] **PR2** Workpiece probe — calibrate effective tip size and length against known references. Start with single-edge and Z surface measurements, then corners and bore/boss centers. Show measured coordinates separately from the proposed work offset.
 - [ ] **PR3** Tool height setter — choose fixed or removable mounting, verify travel clearance and establish a reference height. Measure tool length relative to that datum. Verify tool identity, compensation and persistence without overwriting work zero.
 - [ ] **PR4** Simulate pre-trigger, missed contact, failure to release, abort and wrong-device cases. Require bounded travel, verified clearance, stopped spindle and no offset write on failure. Test inch and metric display parity.
+  - [LinuxCNC SIM 119](docs/sim-probe-119.txt) passed cases 31 and 36 with the two-pass guard. [Abort](docs/sim-probe-117.txt) ran on 117. [Offline Z display parity](docs/gui-integration.md#review-120-probe-display-parity) passed. Physical standstill and fixture clearance remain unverified.
 - [ ] **PR5** Prove each device independently on a known artifact. Record repeated results against agreed tolerances and recheck the work datum after changing tools. Keep unqualified functions unavailable.
 
 ### Mesa allocation worksheet
