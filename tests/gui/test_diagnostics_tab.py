@@ -133,6 +133,14 @@ def test_scale_counts_and_board_trip(tab, tmp_path):
     tab.update_snapshot(snap)
     assert "X -0.000200 / 0.000500" in tab.following.text()
     assert "Y -- / --" in tab.following.text() and "Z -- / --" in tab.following.text()
+    # SIM tester: LiveBackend must report joint velocity (Manual "Jog feed").
+    assert snap.axes[0].velocity_in_s == 0
+    st.joint[0]["velocity"] = 0.5
+    st.joint[1]["velocity"] = float("nan")
+    moving = b.poll()
+    assert moving.axes[0].velocity_in_s == 0.5 and moving.axes[0].moving
+    assert moving.axes[1].velocity_in_s == 0.0
+    st.joint[0]["velocity"] = st.joint[1]["velocity"] = 0
     tab.update_snapshot(dataclasses.replace(snap, freshness=Freshness.STALE))
     assert "unavailable" in tab.following.text()
     assert reading("x-pulse-estimate") == "--"

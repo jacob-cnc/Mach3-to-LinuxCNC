@@ -472,6 +472,10 @@ class LiveBackend(MachineBackend):
             error = joint.get("ferror_current")
             peak = joint.get("ferror_highmark")
             inches = self._ini.linear_units in ("inch", "in")
+            vel = joint.get("velocity")
+            scale = 1.0 if inches else (1 / 25.4 if self._ini.linear_units in ("mm", "metric") else None)
+            velocity_in_s = (vel * scale if scale is not None and type(vel) in (float, int)
+                             and isfinite(vel) else 0.0)
             axes.append(AxisState(
                 machine_in=m, work_in=m - g5x[i] - g92[i] - tlo[i],
                 following_error_in=(error if inches and type(error) in (float, int)
@@ -479,6 +483,7 @@ class LiveBackend(MachineBackend):
                 following_peak_in=(peak if inches and type(peak) in (float, int)
                                    and isfinite(peak) and peak >= 0 else None),
                 homed=bool(st.homed[i]),
+                velocity_in_s=velocity_in_s,
                 moving=abs(st.joint[i]["velocity"]) > 1e-9 if hasattr(st, "joint") else False,
                 on_limit=(bool(st.joint[i]["min_hard_limit"] or st.joint[i]["max_hard_limit"])
                           if hasattr(st, "joint") else None),

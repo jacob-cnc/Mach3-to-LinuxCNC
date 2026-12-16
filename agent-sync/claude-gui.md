@@ -4,6 +4,13 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - LiveBackend reports axis velocity (Jog feed read 0 in SIM)
+
+- SIM tester: AxisState.velocity_in_s was only set by the mock, so M31 Jog feed (and
+  the old per-axis column) read 0 in SIM/LIVE. LiveBackend now sets it from
+  stat.joint[i]["velocity"] (inch as-is, mm / 25.4, non-finite -> 0.0).
+- Test in test_diagnostics_tab.py; diagnostics + backend: 362 passed.
+
 ### 2026-12-16 - R15 GUI hint: "Wheel input detected, no motion observed"
 
 - Codex wording used. Manual tab: if a live wheel's count changes and that axis does
