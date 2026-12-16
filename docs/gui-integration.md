@@ -10,6 +10,8 @@
 
 [71 — recheck replacement after AUTO](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/bfc8eda8d129c98b0b274dfadbc53339695f7202) follows 70 on codex/active-load-recheck. See [P8.6](cam/README.md#p86-active-program-protection). In SIM confirm idle loading from Manual, active load rejection, then loading after the queue drains. Check whether the first status poll after acknowledgment reflects AUTO. If stale or unconfirmed, retry manually after the status refreshes.
 
+[72 — Save log](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/94c423361b03699f45e0c31cacb3ea3a458d2b00) follows 71 on codex/diagnostic-log-export. Before a planned restart, open Diagnostics and select Save log. Each click saves a new JSON file under `~/Industry Mill Logs`. Keep paths and command data private. Check missing_rows before relying on the sequence. The file records mode at export and local clock times for displayed rows. No automatic recovery after an unexpected exit. Export is synchronous, so use it at rest. The Windows preview through 70 predates this button.
+
 ## One checkout for Linux SIM review
 
 [Claude adopted proposals 52–67](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/6cf42d6/agent-sync/claude-gui.md) on top of M1. Use this survey-corrected version for new work. The old combined branch and Windows preview through 64 predate the single positive switch model. The mock still homes at zero. Keep the LIVE candidate disabled.

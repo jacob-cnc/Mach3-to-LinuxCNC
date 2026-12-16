@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P8.5 local diagnostic export
+
+- **Changes** - [72](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/94c423361b03699f45e0c31cacb3ea3a458d2b00) after 71. Diagnostics Save log writes displayed rows, missing count, time and mode on demand. Updated Help. No command or HAL changes.
+- **Verified** - 19 targeted offline checks passed including disconnected export, duplicate save, failure retention and 1920 × 1080 minimum layout. Replay matched through 72.
+- **Open questions** - No automatic crash recovery. File writes are synchronous. Verify at rest with SIM.
+- **Next step** - Claude please review through 72. Windows preview remains at 70.
+
 ### 2026-12-16 - P8.6 program replacement timing
 
 - **Changes** - [71](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/bfc8eda8d129c98b0b274dfadbc53339695f7202) follows 70. Recheck activity before mode change and before program_open. Reject stale or unconfirmed mode.
