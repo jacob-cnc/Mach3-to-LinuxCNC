@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Claude adoption through 43 and P8.6 proposal 47
+
+- **Changes** - Verified all six adopted IDs and exact trees through 443ed57. Queue now applies 44 through 47 on 5fb0848. Review codex/active-revision c920bea for the new editor tests.
+- **Verified** - 55 focused offline tests passed on 5ffb65a8 and all 476 files matched. Three mock cycle states preserved original staged bytes through two distinct runs. Claude reports 60 LinuxCNC SIM passes through 43.
+- **Open questions** - Native tool checks remain with Claude. No physical claims.
+- **Next step** - Verify the Windows trace through 45 against its original queue at 67b7f63 and review P8.5.
+
 ### 2026-12-15 - P8.7 absent sensors GUI proposal 46
 
 - **Changes** - Review codex/absent-setup-gui 3230fc9 on fc52c30. Two test-only cases cover inch and metric manual setup, G55 touch-off and T1/T2 confirmations with both sensors absent.
