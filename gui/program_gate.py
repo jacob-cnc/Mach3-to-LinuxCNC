@@ -178,6 +178,7 @@ class ProgramGate:
         self.outcome: Optional[Outcome] = None
         self._checked_files = None
         self._was_active = False
+        self._closed = False
         self._pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="gate-check")
         self._snap: Optional[MachineSnapshot] = None
         self.on_result: Optional[Callable[[Outcome], None]] = None
@@ -197,6 +198,12 @@ class ProgramGate:
             return None
         return Identity(self.session, L.load, L.digest,
                         setup_revision(s, self.backend.controller_files()), self.profile)
+
+    def close(self) -> None:
+        self._closed = True
+        self.on_result = None
+        self.invalidate()
+        self._pool.shutdown(wait=False, cancel_futures=True)
 
     def invalidate(self) -> None:
         self._checked_files = None
@@ -224,6 +231,8 @@ class ProgramGate:
 
     # ----------------------------------------------------------- checking
     def check_block_reason(self, s: Optional[MachineSnapshot]) -> str:
+        if self._closed:
+            return "display closed"
         if not self.enforced:
             return "Offline mock: no LinuxCNC interpreter to check with"
         if self.backend.controller_files() is None:
