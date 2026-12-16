@@ -214,6 +214,24 @@ This tests the shared control editor offline. Native CAM editing, programming-st
 
 ## P9.4 offline revision rehearsal
 
+### Retained FreeCAD mock jobs
+
+[Download the four review cases](FreeCAD-Mock-Review.zip) from GUI tree `aafab5ab`. Archive SHA-256 is `34ddc5fc499c3c55b9de188a6309500ed24eedfa1106fd5fe7ed5bf400fa5060`. **Synthetic setup for offline review only. Never run on hardware.** The archive preserves the exact edited bytes used in Windows playback. The folder prefix identifies the model units. The suffix identifies program units. Each case matched 6,488 samples after a fresh process restart with T1, T2, T1 prompts.
+
+For an independent revision check, extract into an empty directory. From main, set `d` to the extracted inch-G20 folder and `selected` to a separate copy selected for review. Keep the original evidence unchanged. A match establishes file identity only.
+
+```bash
+python3 -B tools/check_staged_cam.py "$d/edit2.json" "$selected" --revisions \
+  "$d/plate-inch-v2.FCStd" "$d/plate-inch-v1-G20.txt" "$d/edit1.ngc" \
+  "$d/plate-inch-v2-G20.txt" "$d/edit2.ngc"
+```
+
+For a new packet, use the offline Qt environment and a new destination. The export includes restart playback. Regeneration can change line endings and ZIP timestamps. Keep the new digest with its own results.
+
+```bash
+python -B tools/check_cam_editor.py TRUSTED_GUI_ROOT --packet review.zip EditorReview.test_feed_edit_across_regeneration
+```
+
 Run `python -B tools/check_cam_editor.py TRUSTED_GUI_ROOT --playback -v` with the offline GUI environment. All seven tests passed on 7a340715. Playback extends the feed edit trial through completion for both FreeCAD source systems crossed with G20 and G21 output. The trial uses retained posts, temporary edited copies and a clock-driven mock. It does not invoke FreeCAD or the native interpreter.
 
 Each selected v2 copy matched its review digest before Start and after completion. A single dispatch produced the T1, T2, T1 confirmation sequence with the simulated spindle stopped at each prompt. The mock reported the edited first plunge at 3 in/min and reached the regenerated second depth of −0.15 inch. Final work XYZ was (0, −1.0625, 5/25.4) inches to six decimal places. The tool table and work offsets were unchanged. The simulated setup, including tool lengths and G54, is synthetic. These values are regression expectations only. Native simulation, clearance, measured geometry and owner acceptance remain open.

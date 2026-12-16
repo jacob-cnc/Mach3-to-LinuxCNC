@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from zipfile import ZipFile, ZIP_DEFLATED
 
 from cam_review import review
 from check_staged_cam import compare, read_report, verify_revisions
@@ -265,6 +266,7 @@ class EditorReview(unittest.TestCase):
     def test_feed_edit_across_regeneration(self):
         root = CAM / "freecad"
         by_output = {}
+        packets = {}
         for source in ("inch", "mm"):
             for code in (20, 21):
                 with self.subTest(source=source, code=code), tempfile.TemporaryDirectory() as tmp:
@@ -319,6 +321,10 @@ class EditorReview(unittest.TestCase):
                                                check=True, timeout=120)
                                 replay = json.loads(output.read_text(encoding="utf8"))
                                 self.assertEqual(initial, replay)
+                                if packet_path:
+                                    packets[f"{source}-G{code}"] = {
+                                        p.name: p.read_bytes() for p in (*revisions, record, output)
+                                    }
                                 # The CAD documents differ, but for a given post unit the
                                 # two source systems describe the same synthetic plate.
                                 signature = (initial["samples"], initial["trace_sha256"])
@@ -332,6 +338,18 @@ class EditorReview(unittest.TestCase):
 
         if restart:
             self.assertEqual(set(by_output), {20, 21})
+            if packet_path:
+                self.assertEqual(len(packets), 4)
+                with ZipFile(packet_path, "x", compression=ZIP_DEFLATED) as archive:
+                    archive.writestr("README.txt",
+                        "OFFLINE REVIEW ONLY. Synthetic setup. Never run on a machine.\n"
+                        "Each folder contains the v2 model, both original posts, edit1.ngc "
+                        "(v1 edit), edit2.ngc (reviewed v2 edit), edit2.json (comparison) "
+                        "and replay.json (mock restart result). Preserve exact bytes.\n"
+                        "Folder prefix is CAD source units. G20/G21 is the output mode.\n")
+                    for folder, files in packets.items():
+                        for name, data in files.items():
+                            archive.writestr(f"{folder}/{name}", data)
 
     def reopen(self, record, output, *revisions):
         report = read_report(record)
@@ -482,6 +500,15 @@ if __name__ == "__main__":
     from machine.mock_backend import MockBackend
     from machine.program_subset import scan
     child = sys.argv[1:2] == ["--reopen"]
+    packet_path = None
+    if not child and "--packet" in sys.argv:
+        index = sys.argv.index("--packet")
+        packet_path = Path(sys.argv[index + 1]).resolve()
+        del sys.argv[index:index + 2]
+        if packet_path.exists() or packet_path.suffix.lower() != ".zip":
+            raise SystemExit("Supply a new .zip path for --packet")
+        if "--restart" not in sys.argv:
+            sys.argv.append("--restart")
     restart = "--restart" in sys.argv
     if restart:
         sys.argv.remove("--restart")

@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P9.4 preserved FreeCAD revisions
+
+- **Changes** - [Four review cases](../docs/cam/README.md#retained-freecad-mock-jobs) preserve both edited revisions, original posts, v2 model, review and mock restart evidence. Optional --packet export.
+- **Verified** - Each case matched 6,488 samples after restart on aafab5ab. Recomputed all four extracted reviews and compared exact program digests to the restart results. Earlier edits rejected.
+- **Open questions** - Synthetic mock evidence only. Native SIM, clearance and actual setup remain open.
+- **Next step** - Compare the chosen review copy with the retained edit2 report before isolated simulation. Never use this packet on hardware.
+
 ### 2026-12-15 - E04B diagnostic lookup
 
 - **Changes** - [Scale lookup](../docs/hardware/schematics/legend.md#raw-scale-counts) links the LIVE diagnostics row to DE9 order, Mesa terminals, worksheet columns and joint feedback. The generator checks all twelve E04B paths.
