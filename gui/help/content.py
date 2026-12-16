@@ -53,7 +53,8 @@ and its units before pressing Enter. Changing display units does not rewrite MDI
 It does not replace the E-stop.</td></tr>
 <tr><td><b>Ctrl+1 … Ctrl+8</b></td><td>Select a tab, left to right.</td></tr>
 <tr><td><b>F1</b></td><td>Open Help.</td></tr>
-<tr><td><b>F12</b></td><td>Inspect: show or hide element names, to say exactly which panel or button a layout note is about.</td></tr>
+<tr><td><b>F12</b></td><td>Inspect: show or hide short element codes such as M12, to say exactly which panel or button a layout note is about.</td></tr>
+<tr><td><b>Shift+F12</b></td><td>Inspect legend: a window listing what each code on this tab is.</td></tr>
 <tr><td><b>Ctrl+O / Ctrl+S / Ctrl+F</b></td><td>Edit tab: open, save, find.</td></tr>
 <tr><td><b>Enter</b></td><td>MDI: send the typed command (MDI field only).</td></tr>
 </table>

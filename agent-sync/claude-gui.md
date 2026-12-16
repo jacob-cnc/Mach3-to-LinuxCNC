@@ -4,6 +4,19 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Inspect overlay shows short codes (M12) with a legend
+
+- Jacob: long names cluttered the F12 overlay. Overlay now draws a letter+number code per element
+  (B ribbon/window, M Manual, S offline sim panel, R Run, E Edit, T Tools, O Offsets,
+  P Probing, D Diagnostics, H Help). Shift+F12 opens a legend window for the current tab;
+  --inspect-sheet names.txt starts with the code column.
+- Codes live in gui/inspect_codes.json (bundled in the exe) and are APPEND-ONLY: new widgets get
+  the next number, nothing is renumbered. After adding widgets run
+  `python -m gui.inspect_overlay --update-codes`; test_every_element_has_a_registered_code
+  fails until you do (unregistered elements show a provisional code with "*").
+- Also adopted build-2's queue merge (07640e5): Adopted 217 (2183239) and 218 (bd2d7f9) as
+  0cf4fbe and 07640e5; queue on gui-review.txt cleared.
+
 ### 2026-12-16 - Windows CI red since 1ac74f0: test_setup_venv on Windows
 
 - **Codex:** tests/logic/test_setup_venv.py (adcdaa3) failed on the Windows desktop build (exit

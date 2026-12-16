@@ -13,7 +13,8 @@ a = Analysis(
     [os.path.join(ROOT, "packaging", "mill_launcher.py")],
     pathex=[ROOT],
     datas=[(os.path.join(ROOT, "examples"), "examples"),
-           (os.path.join(ROOT, "gui", "fonts"), os.path.join("gui", "fonts"))]
+           (os.path.join(ROOT, "gui", "fonts"), os.path.join("gui", "fonts")),
+           (os.path.join(ROOT, "gui", "inspect_codes.json"), "gui")]
           + ([(wiring, drawings)] if os.path.isfile(wiring) else [])
           + ([(replay, drawings)] if os.path.isfile(replay) else []),
     hiddenimports=["machine.mock_backend", "machine.live_backend", "gui.manual.sim_panel",

@@ -17,14 +17,16 @@ Display only: nothing here reads or writes machine state.
 
 from __future__ import annotations
 
+import json
 import os
 import re
+from typing import Optional
 
 from PyQt5.QtCore import QEvent, QPoint, QRect, Qt
 from PyQt5.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen
 from PyQt5.QtWidgets import (QAbstractButton, QAbstractSpinBox, QApplication, QComboBox,
                              QFrame, QGroupBox, QLabel, QLineEdit, QPlainTextEdit,
-                             QAbstractItemView, QTabWidget, QTextEdit, QWidget)
+                             QAbstractItemView, QTabBar, QTabWidget, QTextEdit, QWidget)
 
 PROP = "inspectName"
 
@@ -43,7 +45,7 @@ _FALLBACK = ((QAbstractButton, "b"), (QGroupBox, "box"), (QComboBox, "combo"),
 
 
 # Children Qt builds inside these are implementation detail, not panels.
-_QT_INTERNAL = (QAbstractSpinBox, QAbstractItemView, QComboBox, QTabWidget)
+_QT_INTERNAL = (QAbstractSpinBox, QAbstractItemView, QComboBox, QTabWidget, QTabBar)
 
 
 def _slug(text: str, words: int = 3) -> str:
@@ -54,6 +56,67 @@ def _slug(text: str, words: int = 3) -> str:
 def name_of(w: QWidget) -> str:
     v = w.property(PROP)
     return v if isinstance(v, str) else ""
+
+
+# ---------------------------------------------------------------- short codes
+# Jacob, 2026-12-16: the overlay shows a short letter+number code (M12) and a
+# legend maps codes to elements. Codes are kept in inspect_codes.json and are
+# append-only, so "M12" means the same control in every later build.
+LETTERS = {"ribbon": "B", "toolchange": "B", "main": "B", "manual": "M", "panel": "S",
+           "run": "R", "edit": "E", "tools": "T", "offsets": "O", "probing": "P",
+           "diag": "D", "help": "H"}
+CODES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "inspect_codes.json")
+_registry: Optional[dict] = None
+
+
+def load_codes(path: str = CODES_FILE) -> dict:
+    """{letter: {name: number}} from the committed registry ({} if missing)."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def _letter(name: str) -> str:
+    return LETTERS.get(name.split(".", 1)[0], "X")
+
+
+def assign_codes(names, registry: Optional[dict] = None) -> dict:
+    """{name: code}. Unregistered names get a provisional code marked '*'."""
+    global _registry
+    if registry is None:
+        if _registry is None:
+            _registry = load_codes()
+        registry = _registry
+    out, extra = {}, {}
+    for name in sorted(names):
+        letter = _letter(name)
+        table = registry.get(letter, {})
+        if name in table:
+            out[name] = f"{letter}{table[name]}"
+        else:
+            n = max(table.values(), default=0) + 1 + extra.get(letter, 0)
+            extra[letter] = extra.get(letter, 0) + 1
+            out[name] = f"{letter}{n}*"
+    return out
+
+
+def update_codes(names, path: str = CODES_FILE) -> int:
+    """Append codes for names not yet registered; never renumber. Returns how many."""
+    registry = load_codes(path)
+    added = 0
+    for name in sorted(names):
+        table = registry.setdefault(_letter(name), {})
+        if name not in table:
+            table[name] = max(table.values(), default=0) + 1
+            added += 1
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump({k: registry[k] for k in sorted(registry)}, f, indent=1, sort_keys=False)
+        f.write("\n")
+    global _registry
+    _registry = None
+    return added
 
 
 def _walk_attrs(obj, prefix: str, taken: dict, seen: set) -> None:
@@ -119,6 +182,9 @@ def assign_names(win) -> dict:
     overlay = getattr(win, "inspect_overlay", None)
     if overlay is not None:
         seen.add(id(overlay))
+    legend = getattr(win, "inspect_legend", None)
+    if legend is not None:
+        seen.add(id(legend))
     for attr, prefix in ROOTS:
         root = getattr(win, attr, None)
         if isinstance(root, QWidget):
@@ -166,11 +232,12 @@ class InspectOverlay(QWidget):
         super().__init__(win)
         self.win = win
         self.names: dict = {}
+        self.codes: dict = {}
         self.setAttribute(Qt.WA_TransparentForMouseEvents)
         self.setAttribute(Qt.WA_NoSystemBackground)
         self.setFocusPolicy(Qt.NoFocus)
         self.font_ = QFont()
-        self.font_.setPixelSize(12)
+        self.font_.setPixelSize(13)
         self.font_.setBold(True)
         win.installEventFilter(self)
         self.hide()
@@ -183,6 +250,7 @@ class InspectOverlay(QWidget):
     def set_on(self, on: bool) -> None:
         if on:
             self.names = assign_names(self.win)
+            self.codes = assign_codes(self.names)
             self.setGeometry(self.win.rect())
             self.raise_()
             self.show()
@@ -228,7 +296,7 @@ class InspectOverlay(QWidget):
             p.setPen(QPen(edge, 1, Qt.DashLine if container else Qt.SolidLine))
             p.setBrush(Qt.NoBrush)
             p.drawRect(r.adjusted(0, 0, -1, -1))
-            text = name
+            text = self.codes.get(name, name)
             tw, th = fm.horizontalAdvance(text) + 6, fm.height() + 2
             box = QRect(r.left(), r.top(), tw, th)
             if container:                       # panel names go top-right
@@ -246,10 +314,65 @@ class InspectOverlay(QWidget):
         p.end()
 
 
+class InspectLegend(QWidget):
+    """Shift+F12: a separate window listing the codes on the current tab."""
+
+    def __init__(self, win, overlay: "InspectOverlay") -> None:
+        super().__init__(None, Qt.Tool | Qt.WindowStaysOnTopHint)
+        from PyQt5.QtWidgets import QTableWidget, QVBoxLayout
+        self.win, self.overlay = win, overlay
+        self.setWindowTitle("Inspect legend")
+        self.table = QTableWidget(0, 3)
+        self.table.setHorizontalHeaderLabels(("Code", "Element", "Text"))
+        self.table.verticalHeader().hide()
+        self.table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.table.horizontalHeader().setStretchLastSection(True)
+        QVBoxLayout(self).addWidget(self.table)
+        self.resize(560, 720)
+        win.tabs.currentChanged.connect(lambda _i: self.isVisible() and self.refresh())
+
+    def refresh(self) -> None:
+        from PyQt5.QtWidgets import QTableWidgetItem
+        if not self.overlay.isVisible():
+            self.overlay.set_on(True)
+        else:
+            self.overlay.set_on(True)            # re-read names for the new tab
+        rows = [line.split("\t") for line in describe(self.win, self.overlay)]
+        self.table.setRowCount(len(rows))
+        for r, (code, name, _cls, _geo, text) in enumerate(rows):
+            for c, v in enumerate((code, name, text)):
+                self.table.setItem(r, c, QTableWidgetItem(v))
+        self.table.resizeColumnsToContents()
+
+    def toggle(self) -> bool:
+        if self.isVisible():
+            self.hide()
+        else:
+            self.refresh()
+            self.show()
+        return self.isVisible()
+
+
 def install(win) -> InspectOverlay:
     overlay = InspectOverlay(win)
     win.inspect_overlay = overlay
+    win.inspect_legend = InspectLegend(win, overlay)
     return overlay
+
+
+def _update_codes_main() -> int:
+    """python -m gui.inspect_overlay --update-codes: register new element names."""
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from gui.main_window import MainWindow
+    from machine.factory import create_backend
+    app = QApplication.instance() or QApplication([])
+    win = MainWindow(create_backend("offline"), start_timer=False)
+    names = assign_names(win)
+    added = update_codes(names)
+    print(f"{added} new code(s); {len(names)} elements; {CODES_FILE}")
+    win.close()
+    del app
+    return 0
 
 
 def describe(win, overlay: InspectOverlay) -> list[str]:
@@ -257,9 +380,10 @@ def describe(win, overlay: InspectOverlay) -> list[str]:
     for name, w, r in overlay.visible_items():
         text = _fallback_text(w) if not isinstance(w, QLabel) else w.text()
         text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", text or ""))[:60]
-        lines.append(f"{name}\t{type(w).__name__}\t{r.x()},{r.y()} {r.width()}x{r.height()}"
+        code = overlay.codes.get(name, "")
+        lines.append(f"{code}\t{name}\t{type(w).__name__}\t{r.x()},{r.y()} {r.width()}x{r.height()}"
                      f"\t{text}")
-    return sorted(lines)
+    return sorted(lines, key=lambda l: (l[0], int(re.sub(r"\D", "", l.split("\t")[0]) or 0)))
 
 
 def capture_sheet(win, outdir: str, settle=None) -> list[str]:
@@ -289,6 +413,14 @@ def capture_sheet(win, outdir: str, settle=None) -> list[str]:
     overlay.set_on(False)
     txt = os.path.join(outdir, "names.txt")
     with open(txt, "w", encoding="utf-8") as f:
-        f.write("name\tclass\tx,y wxh\ttext\n" + "\n".join(names_txt))
+        f.write("code\tname\tclass\tx,y wxh\ttext\n" + "\n".join(names_txt))
     written.append(txt)
     return written
+
+
+if __name__ == "__main__":
+    import sys
+    if sys.argv[1:] == ["--update-codes"]:
+        sys.exit(_update_codes_main())
+    print("usage: python -m gui.inspect_overlay --update-codes", file=sys.stderr)
+    sys.exit(2)

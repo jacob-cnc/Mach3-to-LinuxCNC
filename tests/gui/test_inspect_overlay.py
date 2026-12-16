@@ -46,5 +46,39 @@ def test_sheet_writes_every_tab_and_a_name_list(win, tmp_path):
     assert len(pngs) == win.tabs.count()
     assert len([f for f in files if f.endswith("-plain.png")]) == win.tabs.count()
     text = (tmp_path / "names.txt").read_text(encoding="utf-8")
-    assert "manual.btn_home" in text and "## Tab 8" in text
+    assert "manual.btn_home" in text and "## Tab 8" in text and "\tmanual.btn_home\t" in text
     assert not win.inspect_overlay.isVisible()
+
+
+def test_every_element_has_a_registered_code(win):
+    """New widgets need codes: run `python -m gui.inspect_overlay --update-codes`."""
+    from gui.inspect_overlay import assign_codes
+    codes = assign_codes(assign_names(win))
+    missing = sorted(n for n, c in codes.items() if c.endswith("*"))
+    assert not missing, missing
+    assert len(set(codes.values())) == len(codes)
+    assert codes["manual.btn_home"].startswith("M")
+    assert codes["ribbon.btn_estop"].startswith("B")
+
+
+def test_codes_are_append_only(tmp_path):
+    from gui.inspect_overlay import assign_codes, load_codes, update_codes
+    path = str(tmp_path / "codes.json")
+    update_codes(["manual.b", "manual.c"], path)
+    before = load_codes(path)
+    update_codes(["manual.a", "manual.b", "run.x"], path)
+    after = load_codes(path)
+    assert after["M"]["manual.b"] == before["M"]["manual.b"]
+    assert after["M"]["manual.c"] == before["M"]["manual.c"]
+    assert after["M"]["manual.a"] == 3 and after["R"]["run.x"] == 1
+    assert assign_codes(["manual.z"], after)["manual.z"] == "M4*"
+
+
+def test_overlay_draws_codes_and_legend_lists_them(shown):
+    shown.inspect_legend.toggle()
+    assert shown.inspect_overlay.isVisible()
+    t = shown.inspect_legend.table
+    codes = {t.item(r, 0).text() for r in range(t.rowCount())}
+    assert shown.inspect_overlay.codes["manual.btn_home"] in codes
+    shown.inspect_legend.toggle()
+    assert not shown.inspect_legend.isVisible()

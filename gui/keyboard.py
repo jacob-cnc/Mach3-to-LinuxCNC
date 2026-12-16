@@ -28,7 +28,8 @@ KEYS = (
     ("Esc", "Abort the program, MDI or jog (stops; never starts motion)"),
     ("Ctrl+1 … Ctrl+8", "Select a tab, left to right"),
     ("F1", "Open Help"),
-    ("F12", "Inspect: show or hide element names (for reporting layout issues)"),
+    ("F12", "Inspect: show or hide short element codes such as M12 (for layout notes)"),
+    ("Shift+F12", "Inspect legend: list what each code on this tab is"),
     ("Ctrl+O / Ctrl+S / Ctrl+F", "Edit tab: open, save, find"),
     ("Enter", "MDI: send the typed command (MDI field only)"),
 )
@@ -69,4 +70,5 @@ def install(win) -> list[QShortcut]:
     overlay = getattr(win, "inspect_overlay", None)
     if overlay is not None:
         add(Qt.Key_F12, overlay.toggle)
+        add(Qt.SHIFT + Qt.Key_F12, win.inspect_legend.toggle)
     return made
