@@ -18,9 +18,11 @@ def test_run_telemetry_recovery(qtbot, mock, tmp_path, state, lost):
     tab = RunTab(mock, units)
     qtbot.addWidget(tab)
     snap = replace(mock.snapshot, program_file=str(path), program_state=state,
-                   program_line=2, current_feed_in_min=10.0, single_block=True,
+                   program_line=2, program_units="G20", current_feed_in_min=10.0, single_block=True,
                    flood_requested=True, spindle_rpm_cmd=900.0)
     tab.update_snapshot(snap)
+    assert tab.lbl_units.text() == "G21"
+    assert tab.lbl_controller_units.text() == "G20"
     assert tab.listing.extraSelections()
     assert tab.lbl_feed.text() == units.feed(10)
     assert "M8" in tab.lbl_coolant.text()
@@ -33,6 +35,8 @@ def test_run_telemetry_recovery(qtbot, mock, tmp_path, state, lost):
     assert tab.btn_abort.isEnabled() == bad.connected
     for _ in range(3):
         units.toggle()
+        assert tab.lbl_units.text() == "G21"
+        assert tab.lbl_controller_units.text() == "--"
         for label in (tab.lbl_feed, tab.lbl_rpm, tab.lbl_line, tab.lbl_elapsed, tab.lbl_ovr):
             assert label.text() == "--"
         assert "M8" not in tab.lbl_coolant.text()
