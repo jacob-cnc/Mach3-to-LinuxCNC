@@ -151,6 +151,8 @@ def _scan(lines: list[str], upto: int, checkpoint=None) -> Modal:
                     pass
             elif k == "M":
                 mm = int(v)
+                if mm in (2, 30):
+                    raise ResumeError(f"line {upto} is after program end M{mm} on line {n}")
                 if mm in (3, 4, 5):
                     m.spindle = f"M{mm}"
                 elif mm == 7:

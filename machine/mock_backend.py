@@ -353,10 +353,8 @@ class MockBackend(MachineBackend):
             # per-axis velocity component, so a hold decelerates along the path
             ax.vel = 0.0 if not self._path or dt <= 0 else (p - ax.pos) / dt
             ax.pos = ax.target = p
-        if not self._path:
-            if self._single_block:
-                self._prog_state = ProgramState.STEP_WAIT
-            # else next poll continues with the next block
+        if not self._path and self._single_block and self._line_idx < len(self._program_text):
+            self._prog_state = ProgramState.STEP_WAIT
 
     def _next_block(self) -> bool:
         """Load the next block with motion. Returns False at program end."""
@@ -387,7 +385,11 @@ class MockBackend(MachineBackend):
             if blk.unsupported:
                 self._msg(f"Line {blk.line}: not simulated by mock: {', '.join(blk.unsupported)}")
             if blk.end_program:
-                break
+                # Motion and dwell on this block precede M2/M30. Never fetch
+                # another source line after the final block completes.
+                self._line_idx = len(self._program_text)
+                if not blk.moves and not blk.dwell_s:
+                    break
             if blk.dwell_s:
                 self._dwell_until = self._clock() + blk.dwell_s
                 return False
