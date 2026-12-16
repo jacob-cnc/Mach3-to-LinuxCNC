@@ -342,7 +342,7 @@ Coordinate with Claude before implementation. These proposals do not gate the co
 
 **Requires** P9. **Deliverable** [release inventory](docs/release-inventory.md), [recovery guide](docs/offline-recovery.md) and [operator and maintenance checklist](docs/maintenance-guide.md).
 
-- [ ] **P10.1** Build a release manifest linking drawings, pin table, firmware, software revision, approved parameters, tests and known limitations. [Review 190 manifest](docs/manifest-190.md) pins the integrated SIM sources. Approval records remain open.
+- [ ] **P10.1** Build a release manifest linking drawings, pin table, firmware, software revision, approved parameters, tests and known limitations. [Review 228 manifest](docs/manifest-228.md#p101-controlled-files) pins the integrated SIM sources and candidate hardware files. Approval records remain open.
 - [x] **P10.2** Prepare operator and maintenance guides covering normal operation, escalation, service access, backups and recovery. [Guide](docs/maintenance-guide.md)
 - [x] **P10.3** Record change ownership and a retest matrix for firmware, electrical, motion, UI and tooling changes. [Guide](docs/release-inventory.md#p103-change-ownership-and-retest)
 
