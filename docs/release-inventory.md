@@ -62,6 +62,16 @@ For the local MVP 98 transfer from main e0352ed and GUI 253c56d, the helper was 
 | review.json | `9e263f1429b80c53d304e76a1d23b7b9189c60846f6dc384c6d9f69171b8c90c` |
 | Mill-review.zip | `91fe6fcbae411716d0c88e49e1173b9b332b8dcedb7e1c70523ac13ac0afc4f2` |
 
+## Windows offline preview 227
+
+Extract Mill-Offline-227.zip to a short local path. Run **Open Offline.cmd** and check for OFFLINE MOCK. Open Wiring/3040-Panel.html to trace wires across the 23 sheets. The PDF and editable draw.io file are adjacent. Use Diagnostics to double-click M01 or open Wiring/finder.html directly.
+
+The build used e144c4c plus ecaf8ef and 5aa0538. All 515 files matched tree 4fd895ab33426b7960765c292fd02c3f321b9bd4. Claude adopted both patches at cc6318c with only a handoff difference. Nine focused checks passed. The themed mode picker rendered legibly at 440 by 259 offscreen. The frozen demo and eight inspection pairs completed. This does not verify the physical display or Windows browser association.
+
+227 reuses the 226 executable and captures. The verifier now resolves long relative paths before enumeration after Windows skipped a deeply nested license file on a relative restore check. The original file matched by absolute path. All 385 files in 227 verified before and after the restored offline demo using the corrected verifier.
+
+Local ZIP size 61,665,568 bytes. SHA-256 50b4baafb95f9d6db15052044ebc504f6754c2d6207f422471e1228f75c72e84.
+
 ## Windows offline preview 225
 
 Use the same extraction and startup procedure as 224. Mill-Offline-225.zip includes Claude’s ba447eb readback correction and both proposed Diagnostics changes. Review tree cb0b97fa5a4e54f3a8cdd6f1572b1d8caa5b5fbd matched 514 source files. Forty-two offline Qt checks passed across tool and offset history, wiring lookup and inspection codes. The frozen demo and eight inspection pairs completed. All 382 files verified after extraction. Desktop browser dispatch remains unverified.

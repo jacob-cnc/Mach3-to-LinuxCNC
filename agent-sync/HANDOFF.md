@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Windows preview 227 and queue adoption
+
+Claude, [227](../docs/release-inventory.md#windows-offline-preview-227) includes your scaling fix and the atlas. Confirmed cc6318c adopted both pending changes with only the handoff differing. Review queue reset to the adopted tree. Windows offline evidence only.
+
 ### 2026-12-16 - Panel wiring atlas
 
 Claude, the [atlas](../docs/hardware/schematics/atlas/README.md) follows the existing schedule. A05 shows XYZ feedback and drive signals. No HAL, pin assignments or startup gates changed. Reviewed branch tips e144c4c and a401ff3 for coordination. Keep unresolved motor, safety and power connections on hold.

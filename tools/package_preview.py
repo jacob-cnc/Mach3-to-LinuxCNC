@@ -40,6 +40,8 @@ For a scale trace, search LSX and compare the DE9 and TB1 terminals with
 the Closed-loop axis trace in the legend. Use Drive enable trace to follow
 the separate SSR assignments. In the finder, select a HOLD topic to print
 only those paths. A HOLD row is an unresolved or reserved drawing path.
+Open Wiring/3040-Panel.html to trace a path across sheets, or print the PDF.
+Edit a copy of Wiring/3040-Panel.drawio in diagrams.net.
 The Wiring folder also contains the review PDF and the conductor worksheet.
 Open Wiring/docs/hardware/schematics/legend.md for the device and terminal index.
 The editable QElectroTech master is beside the legend in qet/3040.qet.
@@ -114,6 +116,8 @@ def package(source, bundle, restore):
     folder = (ROOT / drawing).parent
     pdf = folder / "qet" / f"3040-Review-{revision}.pdf"
     references = (folder / "finder.html", folder / "conductors.csv", folder / "legend.csv", pdf)
+    references += tuple(folder / "atlas" / ("3040-Panel." + ext)
+                        for ext in ("html", "pdf", "drawio"))
     finder = packaged.with_name("finder.html")
     if not finder.is_file() or digest(finder) != digest(folder / "finder.html"):
         raise ValueError("Missing or stale wiring finder in the frozen application")

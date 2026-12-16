@@ -13,6 +13,8 @@ def digest(path):
 
 
 def inventory(root):
+    # Windows can silently skip a deep file when a relative path exceeds MAX_PATH.
+    root = root.resolve(strict=True)
     rows = []
     for path in sorted(root.rglob("*"), key=lambda p: p.relative_to(root).as_posix()):
         if path.is_symlink() or not path.resolve().is_relative_to(root.resolve()):
