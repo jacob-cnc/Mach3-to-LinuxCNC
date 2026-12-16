@@ -294,3 +294,18 @@ def test_sim_needs_complete_ini_limits(kind):
     for limits in (None, (), LIMITS[:2], ((0, float("nan")), *LIMITS[1:]),
                    (*LIMITS[:2], (0, 0)), (*LIMITS[:2], (0, -1))):
         assert "travel limits in SIM" in why(kind=kind, limits=limits)
+
+
+def test_setter_reserves_slow_pass_and_checks_both_mdi_encodings():
+    def check(cfg=CFG, limits=LIMITS):
+        return why(tool_snap(), cfg=cfg, limits=limits, kind="tool")
+
+    assert check(replace(CFG, setter_search_in=2.95)) == ""
+    assert "leave Z travel" in check(replace(CFG, setter_search_in=2.96))
+    assert "leave Z travel" in check(replace(CFG, setter_search_in=2.94996),
+                                    LIMITS[:2] + ((-2.99998, 0.0),))
+    assert "Z top" in check(limits=LIMITS[:2] + ((-3.0, -0.00004),))
+    assert "X/Y travel" in check(replace(CFG, setter_xy=(14.50006, 10.5)),
+                                  ((0, 14.50007),) + LIMITS[1:])
+    for invalid in (-0.1, 0.00001, float("nan")):
+        assert check(replace(CFG, setter_search_in=invalid))
