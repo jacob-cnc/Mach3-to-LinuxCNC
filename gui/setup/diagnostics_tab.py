@@ -345,7 +345,9 @@ class DiagnosticsTab(QWidget):
             unbound += not p.bound
             value = _fmt(p.value) if p.bound else "--"
             if p.name.endswith(("-pos-cmd", "-pos-fb", "-pulse-estimate")):
-                value = (f"{p.value:+.6f} in" if connected and not stale and p.bound
+                # joint motor-pos-cmd/fb are motor coordinates (home and motor offsets
+                # included), not the machine DRO: compare these rows with each other only.
+                value = (f"{p.value:+.6f} in motor" if connected and not stale and p.bound
                          and p.value is not None else "--")
             if stale and value != "--":
                 value = f"stale: {value}"

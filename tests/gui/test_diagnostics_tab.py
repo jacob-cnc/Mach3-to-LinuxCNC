@@ -120,13 +120,13 @@ def test_scale_counts_and_board_trip(tab, tmp_path):
                   axis + "-pulse-estimate": 4.5})
     tab.update_snapshot(b.poll())
     for axis in "xyz":
-        assert reading(axis + "-pos-cmd") == "+0.125000 in"
-        assert reading(axis + "-pos-fb") == "-0.250000 in"
-        assert reading(axis + "-pulse-estimate") == "+4.500000 in"
+        assert reading(axis + "-pos-cmd") == "+0.125000 in motor"
+        assert reading(axis + "-pos-fb") == "-0.250000 in motor"
+        assert reading(axis + "-pulse-estimate") == "+4.500000 in motor"
     c["x-pos-fb"] = float("nan")
     tab.update_snapshot(b.poll())
     assert reading("x-pos-fb") == "--"
-    assert reading("x-pulse-estimate") == "+4.500000 in"
+    assert reading("x-pulse-estimate") == "+4.500000 in motor"
     st.joint[0].update(ferror_current=-0.0002, ferror_highmark=0.0005)
     st.joint[1].update(ferror_current=float("nan"), ferror_highmark=-1.0)
     snap = b.poll()
