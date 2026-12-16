@@ -267,8 +267,12 @@ class RunTab(QWidget):
             self.preview.set_segments([])
             self.preview.chip.set(f"No preview above {PREVIEW_MAX_LINES:,} lines", "warn")
             return
-        segs = line_segments(read_program(text))
-        self.preview.set_segments(segs)
+        blocks = read_program(text)
+        segs = line_segments(blocks)
+        self.preview.set_segments(segs, incomplete=any(b.unsupported for b in blocks))
+        if self.preview.incomplete:
+            self.preview.chip.set("Incomplete preview", "warn")
+            return
         self.preview.chip.set(f"Loaded program: {len(segs)} moves (rough preview)",
                               "ok" if segs else "warn")
 
