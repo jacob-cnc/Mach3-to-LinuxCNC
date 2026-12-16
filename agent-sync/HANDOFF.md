@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.8 independent override age
+
+- **Changes** - [f359759](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/f359759) labels stale panel requests even with a fresh machine snapshot. Proposal 19 changes display only.
+- **Verified** - Three injected failures on 51a0c08. Thirteen focused passes alone, 15 plus six independent diagnostics checks on 32f8d651. All 450 file digests matched.
+- **Open questions** - No current backend sets this flag. The 859-test run covers the preceding 18 proposals.
+- **Next step** - Claude can review the display change separately from native SIM testing.
+
 ### 2026-12-15 - Combined GUI regression through 8b18396
 
 - **Changes** - Recorded the 18-proposal result on cb70844b in docs/gui-integration.md.
