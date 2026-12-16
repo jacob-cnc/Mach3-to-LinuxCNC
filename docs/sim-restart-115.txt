@@ -1,0 +1,38 @@
+START
+f712aac38c72e606ab1314cd1980816ba932b2f493de237cc4580f07fb69a708  tests/sim/test_cold_restart.py
+8708924fa6d44bde4bd65ad0f562b7df034bc9cace60334d29e198f438e2d753  gui/run/run_tab.py
+1c7d29278eff38adf2f9a6d8442aec52f05beb854b3699a0608302768f074639  tests/bounds_display.py
+88595fd1c89f87c2506b35e6923e86d435d9798ac22477f7b33e221380e6a046  tests/sim/test_sim_integration.py
+write controller launcher 148
+write backend 149 PowerState.ESTOP G54 (ToolEntry(number=1, z_offset_in=1.0, diameter_in=0.25, comment='sim end mill placeholder'),) (0.0, 0.0, 0.0)
+read controller launcher 480
+read backend 481 PowerState.ESTOP G54 (ToolEntry(number=1, z_offset_in=1.0, diameter_in=0.25, comment='sim end mill placeholder'), ToolEntry(number=4, z_offset_in=0.4860472440944882, diameter_in=0.25, comment='metric entry'), ToolEntry(number=5, z_offset_in=-1.23456789012345, diameter_in=0.0625, comment='negative')) (1.5, -0.25, 0.125)
+startup industry-mill-sim.ini 46416410424fcf67fa1d966dde450ddd0544a713c8e53461bc46c1a39069f6cc
+startup tool.tbl 70f6ffad594fdf58d818f65f771e9b1d874dabfec9820a74f71850a5b2215e5c
+startup sim.var absent
+shutdown industry-mill-sim.ini 46416410424fcf67fa1d966dde450ddd0544a713c8e53461bc46c1a39069f6cc
+shutdown tool.tbl 1e761e270a920a35bcca2ed235e4db43a70014fdc19800eeb5ba88aabdc07542
+shutdown sim.var 6d4a67e6a198432f568c8e8edeecd1ff6d3bc49286e82a8074f5d4c34c671b2b
+startup industry-mill-sim.ini 46416410424fcf67fa1d966dde450ddd0544a713c8e53461bc46c1a39069f6cc
+startup tool.tbl 1e761e270a920a35bcca2ed235e4db43a70014fdc19800eeb5ba88aabdc07542
+startup sim.var 6d4a67e6a198432f568c8e8edeecd1ff6d3bc49286e82a8074f5d4c34c671b2b
+shutdown industry-mill-sim.ini 46416410424fcf67fa1d966dde450ddd0544a713c8e53461bc46c1a39069f6cc
+shutdown tool.tbl 1e761e270a920a35bcca2ed235e4db43a70014fdc19800eeb5ba88aabdc07542
+shutdown sim.var 6d4a67e6a198432f568c8e8edeecd1ff6d3bc49286e82a8074f5d4c34c671b2b
+
+[32m.[0m
+[32m[32m[1m1 passed[0m[32m in 94.37s (0:01:34)[0m[0m
+startup industry-mill-sim.ini 46416410424fcf67fa1d966dde450ddd0544a713c8e53461bc46c1a39069f6cc
+startup tool.tbl 70f6ffad594fdf58d818f65f771e9b1d874dabfec9820a74f71850a5b2215e5c
+startup sim.var absent
+shutdown industry-mill-sim.ini 46416410424fcf67fa1d966dde450ddd0544a713c8e53461bc46c1a39069f6cc
+shutdown tool.tbl 1e761e270a920a35bcca2ed235e4db43a70014fdc19800eeb5ba88aabdc07542
+shutdown sim.var 6d4a67e6a198432f568c8e8edeecd1ff6d3bc49286e82a8074f5d4c34c671b2b
+startup industry-mill-sim.ini 46416410424fcf67fa1d966dde450ddd0544a713c8e53461bc46c1a39069f6cc
+startup tool.tbl 1e761e270a920a35bcca2ed235e4db43a70014fdc19800eeb5ba88aabdc07542
+startup sim.var 6d4a67e6a198432f568c8e8edeecd1ff6d3bc49286e82a8074f5d4c34c671b2b
+shutdown industry-mill-sim.ini 46416410424fcf67fa1d966dde450ddd0544a713c8e53461bc46c1a39069f6cc
+shutdown tool.tbl 1e761e270a920a35bcca2ed235e4db43a70014fdc19800eeb5ba88aabdc07542
+shutdown sim.var 6d4a67e6a198432f568c8e8edeecd1ff6d3bc49286e82a8074f5d4c34c671b2b
+DONE
+[  113.096833] reboot: Power down

@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P8.5 cold SIM restart
+
+- **Changes** - [Trial 115](../docs/offline-recovery.md#linuxcnc-sim-restart-115) adds one opt-in restart case on 8a5a483. No production changes.
+- **Verified** - Two clean controller launches with fresh backend processes retained T1, metric T4, negative T5 and G55. Exact tool and parameter file hashes held across the read session.
+- **Open questions** - No physical restart or power-loss behavior established.
+- **Next step** - Reconcile P8.3 current-line and preview evidence against active simulator runs.
+
 ### 2026-12-16 - P4.8 panel and HAL acceptance
 
 - **Changes** - [SIM results](../docs/software-interface.md#controller-sim-acceptance-on-16-december-2026) on 83f8077. The independent verifier now requires the observed I/O direction for tc-ack-latch.out only.

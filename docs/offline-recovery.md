@@ -41,7 +41,23 @@ Windows passed both fresh-process window sequences. Each first process moved the
 - The previous JSON remained byte-identical. A new display session showed only the freshly injected Y limit message. The unsaved message was absent. This tests explicit export and session separation. There is no automatic crash journal.
 - Six offset scenarios passed, including missing, duplicated and incomplete records. Four tool edit scenarios retained exact dimensions and comments across process restarts after simulated acknowledgement or timeout.
 
-These are offline results with mock status and fixture files. Native display recovery and controller persistence remain separate checks. Do not infer what a real controller did during an outage from the new display session.
+These offline checks use mock status and fixture files. Do not infer what a real controller did during an outage from the new display session.
+
+### LinuxCNC SIM restart 115
+
+On December 16 the [restart test](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/8a5a483bb4b5792117871505058ab77825524211/tests/sim/test_cold_restart.py) passed in an isolated Debian 13 guest running LinuxCNC 2.9.4. The [serial transcript](sim-restart-115.txt) records separate launcher and backend process IDs, readback and file hashes. The first session started with only T1 and no parameter file. It wrote T4, T5 and an inactive G55 using the SIM backend, then shut down cleanly. A new controller and backend opened the same disposable profile without sending any backend command in the read session.
+
+| Record | Readback after restart |
+|---|---|
+| T1 | Original length, diameter and comment unchanged |
+| T4 | 12.3456 mm length converted to inches, 0.25 inch diameter, comment “metric entry” |
+| T5 | −1.23456789012345 inch length, 0.0625 inch diameter, comment “negative” |
+| G55 | XYZ (1.5, −0.25, 0.125) inches in saved data. G54 remained active. |
+| Startup | E-stop, homing incomplete, no prior backend commands |
+
+The first shutdown, second startup and second shutdown hashes matched for both tool.tbl and sim.var. To repeat on a dedicated SIM host with the trial checkout, run `MILL_SIM_RESTART=1 bash tools/run_sim_tests.sh -s -k test_cold_tool_offset_restart` as a normal user with the test environment configured.
+
+This covers clean controller restart. [Window recovery](gui-integration.md#review-110-start-pose) separately covered display faults while the controller stayed up. [Command history](cam/gates-112.txt) covered interpreter refusal after a command was accepted. No power-loss, filesystem corruption or physical machine recovery was tested.
 
 ## Maintainer rehearsal
 
