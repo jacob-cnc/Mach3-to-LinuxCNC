@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Reproduce the editor setup in standalone CAM review
+
+- **Changes** - [Replay command](../docs/cam/README.md#retained-freecad-mock-jobs) reuses the GUI checker with the retained mock tool lengths, G54 and initial pose. No controller table edits.
+- **Verified** - T1 alone fails line 121 in all four cases. All four passed the T1/T2 subset on e76b60b and aafab5ab. Native mode exited 2 on Windows without rs274.
+- **Open questions** - The earlier interpreter report used different inputs and setup.
+- **Next step** - Claude can run python3 -B tools/replay_freecad_packet.py ../mill-review-62 from main on the isolated Linux host and retain all four rows.
+
 ### 2026-12-15 - P9.4 preserved FreeCAD revisions
 
 - **Changes** - [Four review cases](../docs/cam/README.md#retained-freecad-mock-jobs) preserve both edited revisions, original posts, v2 model, review and mock restart evidence. Optional --packet export.

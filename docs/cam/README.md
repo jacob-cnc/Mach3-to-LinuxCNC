@@ -216,6 +216,16 @@ This tests the shared control editor offline. Native CAM editing, programming-st
 
 ### Retained FreeCAD mock jobs
 
+From main, use the [combined GUI checkout](../gui-integration.md#one-checkout-for-linux-sim-review) as the second path below. Run on a dedicated offline LinuxCNC interpreter host with no controller session. The script only calls the standalone review helper.
+
+```bash
+python3 -B tools/replay_freecad_packet.py ../mill-review-62
+```
+
+The stock SIM table at e76b60b lacks T2. All four retained edits fail the subset scan on line 121 with only T1. The generic CAM comparison also used different offsets. This replay checks the archive and program digests, then supplies temporary synthetic tools and parameters matching the editor rehearsal. In inches, T1 length and diameter are 1 and 0.125, T2 values are 0.75 and 0.25, G54 is (3, 3, -2) and machine XYZ starts at (0, 0, 0) with an empty spindle. Keep the controller files unchanged.
+
+Append `--subset-only` for a portable scan. All four passed that scan on aafab5ab. Without the flag, retain the four interpreter rows with their hashes and bounds. Exit 2 means the interpreter was unavailable. Neither mode dispatches a cycle.
+
 [Download the four review cases](FreeCAD-Mock-Review.zip) from GUI tree `aafab5ab`. Archive SHA-256 is `34ddc5fc499c3c55b9de188a6309500ed24eedfa1106fd5fe7ed5bf400fa5060`. **Synthetic setup for offline review only. Never run on hardware.** The archive preserves the exact edited bytes used in Windows playback. The folder prefix identifies the model units. The suffix identifies program units. Each case matched 6,488 samples after a fresh process restart with T1, T2, T1 prompts.
 
 For an independent revision check, extract into an empty directory. From main, set `d` to the extracted inch-G20 folder and `selected` to a separate copy selected for review. Keep the original evidence unchanged. A match establishes file identity only.
