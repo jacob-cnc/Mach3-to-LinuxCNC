@@ -949,7 +949,7 @@ class LiveBackend(MachineBackend):
             return False
         lc, st = self._lc, self._stat
         from machine.interface import ProbeResult  # noqa: PLC0415
-        from machine.probing import release_fault, selection_fault  # noqa: PLC0415
+        from machine.probing import TOOL_KINDS, release_fault, selection_fault  # noqa: PLC0415
         work, tool = bool(self._get("probe-work", False)), bool(self._get("probe-tool", False))
         fault = selection_fault(int(self._get("probe-select", 0)), work, tool)
         if not fault and run["select"] != self._get("probe-select"):
@@ -981,6 +981,10 @@ class LiveBackend(MachineBackend):
                 and not run["other"]:
             return True                       # not picked up yet (an error ends it)
         tripped = bool(getattr(st, "probe_tripped", False)) and run["started"]
+        if run["kind"] in TOOL_KINDS:
+            # The first contact alone can leave probe_tripped set even when
+            # backoff was impossible. Require the slow pass confirmation.
+            tripped = tripped and any("mill_second_touch_ok" in m for m in run["other"])
         if not tripped and not run["errors"]:
             # The operator message can arrive a poll after the interpreter idles.
             run["idle_at"] = run.get("idle_at") or now

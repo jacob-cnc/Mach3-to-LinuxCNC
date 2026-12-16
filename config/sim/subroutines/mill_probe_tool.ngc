@@ -12,17 +12,24 @@ o<mill_probe_tool> sub
   G90
   G53 G0 Z#3
   G53 G0 X#1 Y#2
+  #<top> = #5422
   #<z> = #5422
   G38.3 Z[#<z> - #4] F#5
   o101 if [#5070 EQ 0]
     (msg, Tool setter: no contact within the search distance)
   o101 else
     #<z> = #5422
-    G0 Z[#<z> + #7]
-    G38.3 Z[#<z> - #7] F#6
-    o102 if [#5070 EQ 0]
-      (msg, Tool setter: no contact on the slow pass)
-    o102 endif
+    o103 if [[#<z> + #7] GT #<top>]
+      (msg, Tool setter: insufficient backoff below Z top)
+    o103 else
+      G0 Z[#<z> + #7]
+      G38.3 Z[#<z> - #7] F#6
+      o102 if [#5070 EQ 0]
+        (msg, Tool setter: no contact on the slow pass)
+      o102 else
+        (DEBUG, mill_second_touch_ok)
+      o102 endif
+    o103 endif
   o101 endif
   G53 G0 Z#3
   M72
