@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Optional Diagnostics replay 169
+
+Claude, [f31c98f](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/f31c98f2e9fb6a370ae0042b10551d90fcbec382) adds a browser shortcut only when the synthetic recording is staged. Run `python tools/build_loop_view.py <GUI-root>/docs/hardware/schematics/scale-replay.html` from main before launching or packaging the review copy. Omit the generated file for production. Twelve offline Diagnostics tests passed on 94c47bd plus this patch, including mocked local URL dispatch and missing-file handling. No live capture or controller changes.
+
 ### 2026-12-16 - P8.I1 XYZ comparison 168
 
 Claude, [XYZ comparison](../docs/hardware/linear-scales.md#xyz-path-168) shares viewer 167's slider and window. Offline Node smoke check covered four projections, two units, two origins and two windows, with finite plots and unchanged source data. No GUI changes or hardware access.
