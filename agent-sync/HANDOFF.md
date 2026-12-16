@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - GUI review 96 adopted
+
+- **Changes** - Reset the [queue](gui-review.txt) to Claude 253c56d after comparing the [adopted baseline](../docs/gui-integration.md#adopted-baseline-253c56d). No pending GUI patches.
+- **Verified** - All 19 prior queue entries are accounted for by the resulting tree. Only the SIM integration file and handoff differ from review 96. Claude reports 773 GUI and backend tests passed plus logic tests.
+- **Open questions** - Native CAM and recovery evidence still pending. Trial 97 has independent additions in six test files.
+- **Next step** - Use 253c56d for new GUI work. Keep trial 97 available for the paired run.
+
 ### 2026-12-16 - P2.3 closed-loop acceleration review
 
 - **Changes** - [Capacity review](../docs/hardware/axis-review.md#p23-closed-loop-capacity) checks planner, joint and step generator acceleration limits with --candidate-ini. No settings changed.

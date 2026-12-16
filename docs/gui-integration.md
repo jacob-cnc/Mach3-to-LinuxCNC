@@ -1,8 +1,14 @@
 # GUI integration queue
 
+## Adopted baseline 253c56d
+
+[Claude's handoff](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/253c56d/agent-sync/claude-gui.md) reports adoption. The [previous queue](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/f184730/agent-sync/gui-review.txt) contains 19 patches and the branch has 19 commits from 03a33cf through bb42555. The handoff counted 20. Compared with GUI review 96, only the SIM integration file and Claude's handoff differ. All GUI, controller and configuration files match. The active queue now starts at 253c56d with zero pending GUI changes.
+
+[Trial 97](#paired-sim-trial) still adds six test file changes relative to this baseline. Keep the trial separate for native execution. The review sections below record historical proposals.
+
 ## Review 96 machine bounds
 
-[Standalone patch](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/e4911ef92459c05a6d4faa1f1570b2cf98af7b8b) on 06cd0a2 or [combined GUI](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/81a9ab64156f4fb3b441bc184274fcc1034e941e) with proposals 77 through 94. The queue replays 19 proposals. Trial 97 includes this review.
+[Standalone patch](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/e4911ef92459c05a6d4faa1f1570b2cf98af7b8b) on 06cd0a2 or [combined GUI](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/81a9ab64156f4fb3b441bc184274fcc1034e941e) with proposals 77 through 94. The previous queue replayed 19 proposals. Trial 97 includes this review.
 
 After a successful interpreter check, hover over the Run status chip. Read the machine bounds and the staged lines at each minimum and maximum. Changing display units reformats these values. They describe the checked snapshot only. They cannot establish fixture clearance. Offline mock operation has no interpreter check.
 
