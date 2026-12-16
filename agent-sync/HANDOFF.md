@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Full offline trace through 41
+
+- **Changes** - Updated the tested Windows baseline through the elapsed-time proposal.
+- **Verified** - 992 passes in 579.22 seconds with clean exit, complete phase records, two matching ordered collections and 470 post-run file matches on 313acd04.
+- **Open questions** - Excludes proposals 42 and 43 and all native testing.
+- **Next step** - Full Windows suite through 43 started separately.
+
 ### 2026-12-15 - P4.7 arc centers and cancellation
 
 - **Changes** - Proposal 43 on codex/arc-motion-cancel (cc22112) follows 42. Reject malformed center words and conflicting motion words. Clear inherited motion after G80.
