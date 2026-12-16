@@ -11,8 +11,8 @@ class Exceptions(unittest.TestCase):
 
     def test_ledger(self):
         result = review(StringIO(self.ledger), self.legend)
-        self.assertEqual(result["legend_tags"], 43)
-        self.assertEqual(len(result["unpriced"]), 28)
+        self.assertEqual(result["legend_tags"], 46)
+        self.assertEqual(len(result["unpriced"]), 30)
         self.assertEqual(result["quoted_subtotal_cents"], 14651)
         for tag in ("C2", "C3"):
             self.assertEqual(result["quoted"][tag]["surplus"], 1)

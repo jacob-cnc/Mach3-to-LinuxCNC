@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Reconcile E04B with procurement
+
+- **Changes** - Removed the deferred feedback entry. Accounted for LSX, LSY, LSZ and three DE9 harness sets separately.
+- **Verified** - Reproduced missing scale tags before correction. Three ledger tests passed afterward, covering 46 legend tags and 30 unpriced groups. Priced subset remains $146.51.
+- **Open questions** - F09 must establish individual strokes, mating connectors and electrical compatibility.
+- **Next step** - Preserve the existing scale inventory when quoting harnesses.
+
 ### 2026-12-15 - Combined Windows MVP preview
 
 - **Changes** - Packaged Claude 04201b9 plus 52 through 59 (tree effbd44b) locally with the existing Windows spec. Rebuild instructions in docs/gui-integration.md.

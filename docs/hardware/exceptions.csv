@@ -34,3 +34,5 @@ F1 F2 F3 F4A F4B,Inline holders and fuses,investigate,5,,,F02,Branch ratings pen
 QF0,Main breaker provision,investigate,1,,,F01,Conditional space reservation
 QF1 QF2 QF3 QF4,DIN branch breakers,investigate,4,,,F01,Revisit if spindle circuit changes
 K1,Spindle run interface,investigate,1,,,F05,Confirm interface and isolation
+LSX LSY LSZ,XYZ linear scales,retain,3,,,F09,Two in stock and one ordered. Verify all three strokes and output types
+DE9-X DE9-Y DE9-Z,Scale mating harnesses,investigate,3,,,F09,Check mates and strain relief against each E04B cable
