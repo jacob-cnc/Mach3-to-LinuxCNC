@@ -21,13 +21,27 @@ The [initial setup failure](sim-129-initial.txt) compared G54 floats exactly. Th
 
 ## P9.4 selected revision after restart
 
+### Retained SIM selection 181
+
+From main in the offline Qt environment, use a clean GUI export. The four [retained comparison plates](freecad/reconciled/README.md) contain a review comment and the regenerated depth. Open without resaving to preserve the exact bytes.
+
+~~~text
+python -B tools/check_cam_editor.py TRUSTED_GUI_ROOT --run-digest --restart EditorReview.test_retained_sim_selection
+~~~
+
+On GUI aaa1030 each of the four staged programs and each Run checksum matched its [LinuxCNC SIM cycle record](../program-handoff.md#full-sim-cycles-112) in two independent mock processes. The checker validates the manifest and SIM transcript before comparing all 64 SHA-256 characters. It also rejects the earlier edited version, the unedited regeneration and the Windows line-ending variant for each program. The Run button writes to a substitute clipboard during this test.
+
+This links current offline selection to prior controller runs 112 and 132. It does not exercise a controller restart or establish a production job. Recheck edited files independently, even if only line endings changed.
+
+### Separate feed edit rehearsal
+
 With proposal 85 present, run this from the repository in the offline Qt environment.
 
 ```text
 python -B tools/check_cam_editor.py TRUSTED_GUI_ROOT --run-digest --restart EditorReview.test_feed_edit_across_regeneration
 ```
 
-The trial edits a plunge feed, reconciles the edit with regenerated output, and checks the selected file against the reconciled manifest. It clicks Run's checksum button with a substitute clipboard and compares all 64 characters with that same manifest. A fresh mock process repeats selection and playback. Omit `--run-digest` for older GUIs that lack the button.
+The trial edits a plunge feed, reconciles the edit with regenerated output, and checks the selected file against the temporary review record for that feed edit. It clicks Run's checksum button with a substitute clipboard and compares all 64 characters with that record. The retained SIM cycle hashes above do not cover this modified plunge feed. A fresh mock process repeats selection and playback. Omit `--run-digest` for older GUIs that lack the button.
 
 On combined GUI tree `ae00318015105865bde697af332a4ea8e5429516`, all eight selections matched across inch and metric sources, G20 and G21 posts, and both process starts. Each case reproduced its own 6,488 samples after restart. These are offline comparison plate results. The owner reference job remains open. The separate native restart check below covers one comparison plate.
 

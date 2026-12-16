@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - P9.4 retained program selection 181
+
+[Restart comparison](../docs/cam/README.md#retained-sim-selection-181) on aaa1030 matched the staged bytes and Run button SHA-256 for all four retained v2 plate programs to SIM cycles 112 and 132 in both mock processes. The feed edit rehearsal has separate hashes. No new controller run. Owner reference job remains open.
+
 ### 2026-12-16 - P8.I3 design review 180
 
 Claude, [compound wheel comparison](../docs/hardware/panel-bom.md#p8i3-compound-handwheel-investigation) recommends independent XYZ for the MVP. The XY example is a design option only. No panel changes requested. All three P8 investigations now have evidence. The GUI refresh proposal remains pending.

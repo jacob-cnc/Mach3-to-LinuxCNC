@@ -287,6 +287,43 @@ class EditorReview(unittest.TestCase):
                     ed.deleteLater()
                     app.processEvents()
 
+    def test_retained_sim_selection(self):
+        """Compare Run and staged bytes with actual SIM logs, preserving LF on Windows."""
+        from check_plate_cycles import checked_samples
+
+        root = CAM / "freecad"
+        kept = root / "reconciled"
+        hashes = checked_samples(kept)
+        self.assertEqual(len(hashes), 4)
+        for name, digest in hashes.items():
+            with self.subTest(name=name):
+                old = name.replace("-v2-", "-v1-")
+                source = root / (Path(name).stem.rsplit("-", 1)[0] + ".FCStd")
+                report = review(source, root / "generic" / old, kept / old,
+                                root / "generic" / name, reconciled=kept / name,
+                                job=Path(name).stem, units="mm" if "G21" in name else "inch",
+                                origin="G54", tools="T1,T2", post="FreeCAD generic")
+                self.assertEqual(report["files"]["reconciled"]["sha256"], digest)
+                backend = MockBackend()
+                self.assertFalse(backend.poll().program_file)
+                ed = EditTab(backend, UnitState())
+                try:
+                    self.assertTrue(ed.open_file(str(kept / name)))
+                    self.assertTrue(ed.load_to_controller().ok)
+                    self.assert_selected(backend, ed.gate.loaded, digest)
+                    self.check_selection(report, backend, ed)
+                    for candidate in (kept / old, root / "generic" / name, kept / "windows" / name):
+                        self.assertFalse(compare(report, candidate)["matches"])
+                    print(name, digest, flush=True)
+                finally:
+                    ed.close()
+                    ed.deleteLater()
+                    app.processEvents()
+        if restart:
+            subprocess.run([sys.executable, "-B", __file__, gui_root,
+                            *(["--run-digest"] if run_digest else []),
+                            "EditorReview.test_retained_sim_selection"], check=True, timeout=120)
+
     def test_feed_edit_across_regeneration(self):
         root = CAM / "freecad"
         by_output = {}
