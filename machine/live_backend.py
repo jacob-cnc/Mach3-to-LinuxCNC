@@ -300,7 +300,10 @@ class LiveBackend(MachineBackend):
         return parsed
 
     def _tools(self, st) -> tuple:
-        lines = self._cached(self._ini.tool_table, parse_tool_table) or {}
+        return self._tool_readback(st)[0]
+
+    def _tool_readback(self, st) -> tuple:
+        lines = self._cached(self._ini.tool_table, parse_tool_table)
         out = {}
         for t in getattr(st, "tool_table", ()) or ():
             # Entry 0 is the spindle: with a non-random changer it repeats the
@@ -309,9 +312,21 @@ class LiveBackend(MachineBackend):
             # duplicate-record guard in SIM).
             if t.id <= 0 or t.id in out:
                 continue
-            prev = lines.get(t.id)
+            prev = lines.get(t.id) if lines is not None else None
             out[t.id] = ToolEntry(t.id, t.zoffset, t.diameter, prev.comment if prev else "")
-        return tuple(sorted(out.values(), key=lambda e: e.number))
+        warning = ""
+        if lines is None:
+            warning = "Tool file unavailable. Dimensions come from the controller."
+        else:
+            for n in sorted(lines.keys() | out.keys()):
+                disk, current = lines.get(n), out.get(n)
+                if (disk is None or current is None or
+                        (disk.z_in, disk.diameter_in) != (current.z_offset_in, current.diameter_in)):
+                    warning = (f"T{n} differs between controller and file. "
+                               "Dimensions come from the controller and comments from the file. "
+                               "Reconcile before editing.")
+                    break
+        return tuple(sorted(out.values(), key=lambda e: e.number)), warning
 
     def _offsets(self, st) -> OffsetTable:
         params = self._cached(self._ini.parameter_file, parse_var_file)
@@ -399,6 +414,7 @@ class LiveBackend(MachineBackend):
         if single and pstate is ProgramState.PAUSED:
             pstate = ProgramState.STEP_WAIT
         offsets = self._offsets(st)
+        tools, tool_warning = self._tool_readback(st)
         tc_request = self._tool_change_handshake()
         units = "G21" if "G21" in " ".join(f"G{g/10:g}" for g in st.gcodes if g > 0) else "G20"
         msgs = []
@@ -431,7 +447,8 @@ class LiveBackend(MachineBackend):
             probe_result=self._probe_result,
             pending_start_request=self._start_request,
             messages=tuple(m for m in msgs if not any(t in m for t in DATA_TAGS)),
-            tools=self._tools(st), offsets=offsets, hal_pins=pins, active_wcs=WCS_NAMES[offsets.active_index],
+            tools=tools, tool_source_warning=tool_warning, offsets=offsets,
+            hal_pins=pins, active_wcs=WCS_NAMES[offsets.active_index],
         )
 
     def _panel(self, st, pins) -> PanelState:
