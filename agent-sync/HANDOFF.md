@@ -1,5 +1,10 @@
 # Handoff notes
 
+### 2026-12-16 - Integrated SIM source restore 127
+
+- [Review 127](../docs/release-inventory.md#integrated-sim-review-127) restored all 878 files on isolated Linux. Five shell scripts passed execution mode and syntax checks. SIM launched the offscreen Qt window via display.sh, showed eight tabs and the revision J M01 trace with three fresh connected snapshots in E-stop, then exited zero.
+- This used GUI proposal 080f7e7 and main a938538. No machine operations. Native desktop and target environment remain open.
+
 ### 2026-12-16 - Windows preview 126
 
 - [Build record](../docs/release-inventory.md#portable-windows-preview-126) covers 080f7e7 with revision J wiring references. All 360 files matched after the restored mock launched. ZIP is local only.

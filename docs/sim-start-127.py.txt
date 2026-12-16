@@ -1,0 +1,55 @@
+"""Disposable guest observer. Invoked only by the SIM interpreter wrapper."""
+import sys
+import time
+from PyQt5.QtCore import QTimer
+from PyQt5.QtWidgets import QApplication
+from gui.app import main
+from gui.main_window import MainWindow
+from machine.interface import Freshness, OperatingMode, PowerState
+
+if sys.argv[1:] != ["-m", "gui.app", "--mode", "sim"]:
+    raise SystemExit("Unexpected launcher arguments")
+
+original = QApplication.exec_
+
+
+def observed(app):
+    window, = [w for w in app.topLevelWidgets() if isinstance(w, MainWindow)]
+    start = time.monotonic()
+    sequences = set()
+    timer = QTimer(app)
+
+    def check():
+        s = window.backend.snapshot
+        if time.monotonic() - start > 60:
+            print("Timed out", s.mode, s.connected, s.freshness, s.power, flush=True)
+            app.exit(2)
+            return
+        if (s.mode is OperatingMode.SIM and s.connected and
+                s.freshness is Freshness.FRESH and s.power is PowerState.ESTOP):
+            sequences.add(s.sequence)
+        if len(sequences) < 3:
+            return
+        if not window.isVisible() or window.tabs.count() != 8:
+            app.exit(3)
+            return
+        tab = window.diagnostics
+        window.tabs.setCurrentWidget(tab)
+        tab.table.setCurrentCell(tab._row["M01"], 0)
+        text = tab.wiring.toPlainText()
+        if not all(term in text for term in ("Drawing J", "x-pos-cmd", "LSX.4")):
+            print("Trace unavailable", ascii(text), flush=True)
+            app.exit(4)
+            return
+        print("SIM-GUI verified", sorted(sequences), s.power, window.tabs.count(),
+              "tabs, M01 and LSX.4", flush=True)
+        timer.stop()
+        window.close()
+
+    timer.timeout.connect(check)
+    timer.start(250)
+    return original()
+
+
+QApplication.exec_ = observed
+sys.exit(main(["--mode", "sim"]))

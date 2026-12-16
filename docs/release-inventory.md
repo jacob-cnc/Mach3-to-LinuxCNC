@@ -16,6 +16,20 @@ The integrated ZIP is a source snapshot for engineering review. It combines the 
 
 Extract to a short path. In the extracted root run `python -B docs/hardware/schematics/qet/check.py` and consult [offline setup](offline-setup.md). The GUI requires its own Python dependencies. Physical startup remains inhibited. The separate [paired SIM trial](gui-integration.md#paired-sim-trial) includes additional tests.
 
+### Integrated SIM review 127
+
+Local Mill-SIM-127 combines main a938538 with GUI proposal 080f7e7, including review J traces. Rebuild with `python -B tools/integration_archive.py a938538 080f7e7 ../Mill-SIM-127` in a new destination. The reviewed tree was 3eecfecb7dd583c92596aaaeb855046f98346e7e.
+
+| File | SHA-256 |
+| --- | --- |
+| review.json | `9ea059566a2b6b959ecb886fd172117f0e40955a4fa5d3f346510a81fbe34051` |
+| restore.pyz | `595ec5af34aa2fb0e8b1c356f282d5621f5ff9a195f0fc5814d7c30f3f4dbf7f` |
+| Mill-review.zip | `f3a1a0008df7310b7cb9f0fd37e53175b3099f4c900c98f6fccefa169501da5c` |
+
+[Guest transcript](sim-start-127.txt) records an isolated Debian 13 LinuxCNC 2.9.4 restore as a non-root user. All 878 files passed digest and mode checks. All five launch scripts passed executable and Bash syntax checks. The SIM INI started display.sh and launch_gui.sh without MILL_HEADLESS. The temporary MILL_PYTHON wrapper set QT_QPA_PLATFORM=offscreen and invoked the [observer](sim-start-127.py.txt) in the restored root with the original launcher arguments. An earlier attempt without the wrapper's Qt setting exited 134 because the guest had no X display. The successful run used guest system Python and emitted a Python 3.13 reserved-path deprecation warning.
+
+The observer checked three fresh connected SIM snapshots in E-stop, eight tabs and the M01 trace through LSX.4. It closed the window and LinuxCNC returned zero. No physical device, motion, virtual environment installation, target PC, graphical desktop or real-time performance was tested. This supersedes the historical native permission-check gap below for this archive only.
+
 ### Restore the integrated source without Git
 
 Transfer Mill-review.zip, review.json and restore.pyz together. Keep the builder's printed SHA-256 values separately. Verify restore.pyz against that record **before executing it**. From the transfer directory, use Python 3.11 with a new destination under a short, existing path. Substitute the separately recorded inventory digest for INVENTORY_HASH.
