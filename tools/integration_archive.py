@@ -58,13 +58,29 @@ def build(main, gui, destination):
     print(tree, len(expected), "files", record["archive_sha256"])
 
 
+def bundle(destination, output):
+    """Wrap only the verified transfer files, with fixed metadata and no recompression."""
+    names = ("Mill-review.zip", "restore.pyz", "review.json")
+    with ZipFile(output, "x") as package:
+        for name in names:
+            package.writestr(ZipInfo(name), (destination / name).read_bytes())
+    with ZipFile(output) as package:
+        for name in names:
+            if package.read(name) != (destination / name).read_bytes():
+                raise ValueError(f"Transfer copy differs for {name}")
+    print(output.name, sha256(output.read_bytes()).hexdigest())
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("main")
     parser.add_argument("gui")
     parser.add_argument("destination", type=Path)
+    parser.add_argument("--bundle", type=Path, help="Also create a new transfer ZIP for the three files")
     args = parser.parse_args()
     try:
         build(args.main, args.gui, args.destination)
+        if args.bundle:
+            bundle(args.destination, args.bundle)
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         parser.error(str(exc))

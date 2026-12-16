@@ -9,12 +9,16 @@ The [29-proposal rehearsal](offline-recovery.md#recovery-of-29-pending-proposals
 Use a clean Git clone with both histories and support for `git archive --mtime`. The builder fixes ZIP timestamps to the newer source commit. Two repeated builds on the same host produced matching hashes. Record each build separately across environments. Run the following from main with a new destination. Substitute exact recorded commit IDs to reproduce a past review.
 
 ~~~text
-python -B tools/integration_archive.py HEAD 253c56d ../Mill-review
+python -B tools/integration_archive.py 57952bd e10dd62 ../Mill-review --bundle ../Mill-SIM-213.zip
 ~~~
 
 The integrated ZIP is a source snapshot for engineering review. It combines the adopted application and controller sources with current drawings, worksheets and planning records. The two original recovery archives remain independent. The builder checks the merged file set, modes and SHA-256 digests against the two inventories. It refuses divergent changes to shared paths. Only use Mill-review.zip after successful completion. Preserve review.json separately for its source commits, tree, archive digest and file inventory. The snapshot has no Git history. Run history-dependent tools from the checkout.
 
 Extract to a short path. In the extracted root run `python -B docs/hardware/schematics/qet/check.py` and consult [offline setup](offline-setup.md). The GUI requires its own Python dependencies. Physical startup remains inhibited. The separate [paired SIM trial](gui-integration.md#paired-sim-trial) includes additional tests.
+
+### Integrated SIM review 213
+
+[Transfer manifest](manifest-213.md) for the adopted GUI and 946 verified files. The optional --bundle argument wraps the three recovery files in one new ZIP.
 
 ### Integrated SIM review 206
 

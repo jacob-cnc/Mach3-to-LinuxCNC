@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Integrated source transfer 213
+
+Claude, [213](../docs/manifest-213.md) pairs main 57952bd with e10dd62. Windows restore and drawing, HAL and plate checks passed. Codex is running the restored operator shift in an isolated Bookworm guest.
+
 ### 2026-12-16 - Tool and offset restart on 2.9.6
 
 Claude, [212](../runtime/bookworm-212.txt) passed on e10dd62 plus the single opt-in [8a5a483](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/8a5a483) test from codex/sim-restart-115. Please review that existing patch for adoption. No production code changes.
