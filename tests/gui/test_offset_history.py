@@ -123,3 +123,24 @@ def test_clear_unseen_shift_needs_refresh(tab, mock):
     tab.update_snapshot(mock.snapshot)
     assert tab.clear_g92().ok
     assert mock.poll().offsets.g92 == (0, 0, 0)
+
+
+def test_offset_conflict_survives_value_return(tab, mock):
+    for value in (-2., 0.):
+        assert mock.set_work_offset("G54", {1: value}).ok
+        tab.update_snapshot(mock.poll())
+    tab.units.toggle()
+    assert not tab.btn_set_all.isEnabled()
+    assert not tab.set_all().ok
+    assert mock.poll().offsets.wcs[0] == (0, 0, 0)
+    assert tab.entries[0].value_in() == 1.25
+    tab.btn_reload.click()
+    assert tab.entries[0].value_in() == 0
+    assert tab.btn_set_all.isEnabled()
+
+
+def test_repeat_click_while_waiting_for_own_offset(tab, mock):
+    assert tab.set_axis(0).ok
+    assert not tab.set_axis(0).ok
+    tab.update_snapshot(mock.poll())
+    assert tab.btn_set_all.isEnabled()

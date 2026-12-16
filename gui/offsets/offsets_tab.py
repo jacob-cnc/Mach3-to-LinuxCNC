@@ -40,6 +40,7 @@ class OffsetsTab(QWidget):
         self.units = units
         self._table: Optional[OffsetTable] = None
         self._selected = 0
+        self._reload_required = False
         self._baseline = None
         self._rounded = None
         self._available = False
@@ -157,7 +158,11 @@ class OffsetsTab(QWidget):
     def _conflict(self, s: MachineSnapshot) -> str:
         if not s.offsets.wcs_available[self._selected]:
             return f"{self.selected_name} offsets unavailable. Check the source."
-        if self._baseline != s.offsets.wcs[self._selected]:
+        changed = self._baseline != s.offsets.wcs[self._selected]
+        # A second click can still see the old row before our own readback.
+        if changed and self._rounded is None:
+            self._reload_required = True
+        if changed or self._reload_required:
             return f"{self.selected_name} changed. Reload the row before setting or activating offsets."
         return ""
 
@@ -229,6 +234,7 @@ class OffsetsTab(QWidget):
             return
         self._selected = index
         if self._table is not None:
+            self._reload_required = False
             self._baseline = self._table.wcs[index]
             self._rounded = None
             for a, e in enumerate(self.entries):
