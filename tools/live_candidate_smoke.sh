@@ -12,11 +12,11 @@ live="$run/config/live"
 cp "$root/tools/live_smoke/fake_hm2.py" "$live/"
 cp "$live/hm2-7i95t.hal" "$live/hm2-7i95t.hal.orig"
 sed -i -e '/^loadrt hostmot2$/d' \
-       -e 's|^loadrt \[HM2\]DRIVER.*|loadusr -Wn hm2_7i95t.0 python3 fake_hm2.py hm2-7i95t.hal.orig|' \
-       -e '/^addf hm2_7i95t\.0\.\(read\|write\)/d' "$live/hm2-7i95t.hal"
+       -e 's|^loadrt \[HM2\]DRIVER.*|loadusr -Wn hm2_7i95.0 python3 fake_hm2.py hm2-7i95t.hal.orig|' \
+       -e '/^addf hm2_7i95\.0\.\(read\|write\)/d' "$live/hm2-7i95t.hal"
 sed -i 's|^DISPLAY = dummy|DISPLAY = ../sim/display.sh|' "$live/industry-mill-live.ini"
 # Fill only the disposable no-driver copy. Never permit motion.
-grep -q '^loadusr -Wn hm2_7i95t.0 python3 fake_hm2.py' "$live/hm2-7i95t.hal"
+grep -q '^loadusr -Wn hm2_7i95.0 python3 fake_hm2.py' "$live/hm2-7i95t.hal"
 if grep -Eq '^loadrt (hostmot2|hm2_eth|\[HM2\])' "$live/hm2-7i95t.hal"; then exit 1; fi
 sed -i -e 's/^ENCODER_SCALE = TBD$/ENCODER_SCALE = 5080/' \
        -e 's/^\(P\|I\|D\|FF1\|DEADBAND\|MAX_OUTPUT\|MAX_ERROR\) = TBD$/\1 = 0/' "$live/industry-mill-live.ini"
