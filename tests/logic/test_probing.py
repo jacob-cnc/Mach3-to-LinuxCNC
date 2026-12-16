@@ -72,7 +72,7 @@ def test_live_tool_and_unknown_kinds_refuse():
 def test_search_must_stay_inside_travel():
     low = snap(axes=snap().axes[:2] + (AxisState(-2.5, homed=True),))
     assert "leave Z travel" in why(low)
-    assert why(low, limits=None) == ""
+    assert "missing X travel" in why(low, limits=None)
     edge = snap(axes=(AxisState(15.0, homed=True),) + snap().axes[1:],
                 tools=(ToolEntry(99, 2.5, 0.157),))
     assert "leave X travel" in why(edge, kind="x_plus")
@@ -254,3 +254,43 @@ def test_probe_length_from_a_known_plane():
     assert probe_length_from_plane(-0.25, 0.25, -3.0, 0.0) == pytest.approx(2.5)
     assert probe_length_from_plane(-0.25, 0.25, -3.1, 0.1) == pytest.approx(2.5)
     assert ring_id_problem(1.0) == "" and ring_id_problem(0.1) and ring_id_problem(5)
+
+
+@pytest.mark.parametrize("kind", ["work", "z_down", "x_plus", "bore", "corner", "boss",
+                                  "tool", "setter_cal"])
+def test_probe_requires_stopped_spindle(kind):
+    for direction, rpm in ((1, 0), (-1, 0), (0, 1200), (0, -1200), (0, float("nan"))):
+        assert "spindle is commanded on" in why(
+            snap(spindle_dir=direction, spindle_rpm_cmd=rpm), kind=kind)
+
+
+@pytest.mark.parametrize("z,reason", [
+    (-1.98, "search and latch"), (-0.12, "backoff and retract"),
+    (-1.95, ""), (-0.15, ""), (float("nan"), "invalid Z"),
+])
+def test_two_pass_clearance(z, reason):
+    s = snap(axes=snap().axes[:2] + (AxisState(z, homed=True),))
+    assert why(s).startswith(reason) if reason else why(s) == ""
+
+
+def test_edge_clearance_and_rotation():
+    s = snap(axes=(AxisState(0.12, homed=True),) + snap().axes[1:],
+             tools=(ToolEntry(99, 2.5, 0.157),))
+    assert "backoff" in why(s, kind="x_plus")
+    rotated = replace(s, offsets=replace(s.offsets, rotation_deg=45))
+    assert "rotated" in why(rotated, kind="x_plus")
+    assert why(rotated) == ""
+    assert "missing Z" in why(limits=LIMITS[:2])
+
+
+@pytest.mark.parametrize("search,room", [(1.00006, 1.05008), (1.000002, 1.050003)])
+def test_clearance_includes_mdi_rounding(search, room):
+    s = snap(axes=snap().axes[:2] + (AxisState(-3 + room, homed=True),))
+    assert "search and latch" in why(s, settings=ProbeSettings(search_in=search))
+
+@pytest.mark.parametrize("kind", ["z_down", "x_plus", "bore", "corner", "boss",
+                                  "tool", "setter_cal"])
+def test_sim_needs_complete_ini_limits(kind):
+    for limits in (None, (), LIMITS[:2], ((0, float("nan")), *LIMITS[1:]),
+                   (*LIMITS[:2], (0, 0)), (*LIMITS[:2], (0, -1))):
+        assert "travel limits in SIM" in why(kind=kind, limits=limits)
