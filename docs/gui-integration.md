@@ -391,6 +391,12 @@ The link column records attachment time. It cannot establish that the current co
 
 ### P8.5 display restart
 
+The [owner decision](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/582e1cc/PROJECT_PLAN.md#L104) requires inches at every launch. Display units reset even if the previous session ended in metric. Keep program approval and command history scoped to the session. The controller and its files supply setup data.
+
+Run `python -B tools/check_offset_restart.py TRUSTED_GUI_ROOT` with the GUI test environment. All six fresh-process cases passed on 5fb0848 and combined 8dd1629b. Each case checks all nine work systems in IN, MM, IN and MM. Synthetic G54 controller data overrides disagreeing file values. G55 survives reopening, disappears when its XYZ is incomplete or duplicated, and returns with new values after replacement. G59.3 remains readable when only G55 is invalid. With the file missing, only G54 remains available. Unknown rows show dashes and disable writes and activation. No commands were logged through close. The temporary file contents remained unchanged by each process.
+
+On 8dd1629b, `tools/check_tool_restart.py` with `MILL_CHECK_TOOL_WARNING=1` also passed comment and metric edits with both acknowledgment and timeout. These tests use fake bindings. They verify file readback and display behavior. Native controller writeback, retained offsets after shutdown and live reattachment require separate evidence.
+
 Run `python -B tools/check_window_restart.py GUI_ROOT` with the GUI environment and a trusted checkout. Both Claude's 8905d4e and the combined e05e8b8 tree passed on Windows. Each case uses two fresh offscreen Qt processes sharing a temporary profile and staging directory. The first switches to metric and stages a program with no motion, then closes normally or exits without cleanup. The second opens with the same mock Y limit injected before window construction.
 
 In both cases the staged bytes survived, the display started in inches, the Y limit appeared and the new backend logged no commands through close. The new window had no loaded program or passed check. The prior load was the only command recorded in the first window before exit. Treat the command history as session-local.

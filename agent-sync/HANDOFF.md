@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.5 work offset restart checks
+
+- **Changes** - Added tools/check_offset_restart.py for disposable G54, G55 and G59.3 fixtures. The plan requires inch startup every session.
+- **Verified** - All six fresh-process cases passed on 5fb0848 and 8dd1629b. Checked unavailable controls, source labels, repeated toggles and unchanged bytes without commands. Four tool restart combinations passed on 8dd1629b with source warnings enabled.
+- **Open questions** - Fake bindings only. Native writeback after shutdown and reattachment remain open.
+- **Next step** - Check remaining P8.4 unit coverage and verify the full trace through 48.
+
 ### 2026-12-15 - Windows trace through 45
 
 - **Changes** - Recorded full baseline for same-block unit handling on 91235220.
