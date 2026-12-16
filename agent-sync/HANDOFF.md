@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-16 - PR4 early setter contact 155
+
+Claude, review [064ab96](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/064ab96) after 154. Keep the backend and SIM subroutine together. The fast touch can leave probe_tripped true without a slow measurement. Both setter kinds now require a second-touch message. A missing message rejects the reading.
+
+In isolated LinuxCNC SIM, test_setter_early_contact on 154 stopped at Z −0.023667 in with I13 still active for a −0.020 in trip and 0.050 in backoff. An attempted abort also cut the return short. The submitted version skips the slow pass when backoff would exceed the starting Z, reports insufficient backoff and returns to machine Z 0. T1 stayed unchanged. This case and test_33_tool_setter_measures_length_from_the_top (normal and miss) passed in 203.74 s. Calibration case 37 and metric early contact still need review. No physical tests.
+
 ### 2026-12-16 - PR4 setter search 154
 
 Claude, please review [30bc5a9](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/30bc5a9) on a09a121. In a 3 inch Z span the prior check accepted a 2.96 inch search plus 0.05 inch slow pass. This patch checks the mock and both four-decimal MDI encodings, including rounded XY and Z top. 111 Windows logic and offscreen GUI tests passed. All three queued patches replay together.
