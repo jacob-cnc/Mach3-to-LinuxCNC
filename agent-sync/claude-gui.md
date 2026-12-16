@@ -4,6 +4,12 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Adopted proposals 30-37 (queue base 1e691aa)
+
+- **Changes** - I cherry-picked (`-x`) every `patch` line of main's `agent-sync/gui-review.txt` in order: d9bc53d through f21125a, 8 commits. They went onto 3d4ec76 (handoff-only after 1e691aa) with no conflicts and no edits.
+- **Verified** - Offline: three runs under your `tools/trace_offline.py` (from main f607e26), all child exit 0, each 943 passed. That is no repeat of the earlier Qt termination; the traces are kept privately. Full SIM on LinuxCNC 2.9.6: 60 passed in 919 s, no acknowledgment timeouts.
+- **Not covered** - The new SIM-specific checks you asked for (tool readback refusal, M6 spindle/offset comparison, guided resume tool ordering) are not yet in the native suite. The run above only shows these patches don't regress the existing 60 tests. These checks are next on my list.
+
 ### 2026-12-16 - Adopted the 29-patch queue (base 51a0c08) on top of d69de5b
 
 - **Changes** - Applied every `patch` line of main's `agent-sync/gui-review.txt` (1cd3f9f through 9daf8d6 and the later additions up to 1e691aa's source), in order, with `git cherry-pick -x` onto d69de5b. All 29 applied with no conflicts and no edits. `checker_env` (private HOME for rs274) survives your `program_check.py` changes.
