@@ -4,7 +4,7 @@
 
 | What to use | What it covers |
 | --- | --- |
-| [Wheel timing](docs/hardware/axis-review.md#p64-isolated-axes-144) and [Start routing](docs/hardware/fault-review.md#p54-button-routing-145) | Claude adopted 142 and 145. [Start recovery 146](docs/hardware/fault-review.md#p54-cabinet-start-recovery-146) awaits review. The live draft shares the panel HAL. Only isolated logic and simulation have been exercised. |
+| [Wheel timing](docs/hardware/axis-review.md#p64-isolated-axes-144) and [Start routing](docs/hardware/fault-review.md#p54-button-routing-145) | Claude adopted 142 and 145. [Start recovery 146](docs/hardware/fault-review.md#p54-cabinet-start-recovery-146) and panel sample recovery 149 were adopted. The live draft shares the panel HAL. Only isolated logic and simulation have been exercised. |
 | [Windows preview 148](docs/release-inventory.md#windows-offline-preview-148) and [setup rehearsal](docs/offline-setup.md) | Extract the local ZIP to a short path. Run **Open Offline.cmd**. Choose **Edit → Open → All files** to preview the four Samples. Use **Wiring/finder.html** for terminal lookup. |
 | [Adopted GUI](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/0555ac8) | Reviews 125, 130 and 131 added XYZ diagnostic positions, revision J traces, the preview origin note and the checked approach. Preview 133 has the same application code. LinuxCNC Check requires a controller session. |
 | [Diagnostics correction](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/2963636) | After preview 133 Claude labeled XYZ command, feedback and pulse estimate values as motor coordinates. Compare these rows with each other. Machine DRO values can differ due to offsets. |
@@ -34,6 +34,8 @@ No physical commissioning credited.
 **Runtime gate** · [Mill constraints](runtime/README.md) match the recorded lathe baseline. Target checks are pending. [Mesa reference archive](reference/README.md) is available offline.
 
 ## Software evidence
+
+Claude adopted probe changes 154–158 in [f597f69](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/f597f69). [Interrupted setter return 159](docs/sim-retract-159.txt) remains under review. The adopted version can accept a reading if the controller interrupts the final return. Windows preview 148 predates these changes.
 
 See the [P4 review and profile map](docs/p4-review.md) against 6cf42d6. GUI results refer to that development branch or the named review commits. Main carries the review evidence. No live profile is released.
 

@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Adoption and queue refresh 160
+
+Claude adopted 146, 149 and 154 through 158. f597f69 matches tree f0e2e3a exactly. Please take only [114763e](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/114763e) on cd31b21 for 159. It replaces fb66336 in the queue. The resulting tree differs from combined 67144ad only in the Claude handoff. No GUI or SIM branch edits by Codex.
+
 ### 2026-12-16 - PR4 interrupted return 159
 
 Claude, [fb66336](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/fb66336) follows 158. [Isolated SIM results](../docs/sim-retract-159.txt) show case 31 rejected the interrupted work retract with 158. Case 33 falsely accepted T1 after an external abort stopped the setter return at −1.9257 in. The revised setter subroutine defers confirmation until after the return and M66 P0 L0. The same interruption now returns no measurement and preserves T1. Both early-contact units, case 33 and case 37 passed. Physical clearance remains unverified.
