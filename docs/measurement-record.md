@@ -105,6 +105,12 @@ Save the JSON alongside the raw evidence. Exit 2 indicates malformed or conflict
 
 ## Paired feature comparison
 
+For the [retained FreeCAD v2 rehearsal](cam/README.md#retained-freecad-mock-jobs), start with a private copy of the [24-feature inspection plan](cam/plate-v2-inspection.csv) instead of the generic template in step 1. The blank limits intentionally block comparison until reviewed. Use separate copies for different program digests. These nominal dimensions describe the synthetic design. They do not authorize a cut.
+
+Use G54 at stock top centre. Depth is positive downward from that face. H1 through H4 follow the four drilling locations in program order, starting at negative X and negative Y. They are inspection IDs, unrelated to tool length registers. Measure each pair's spacing along the named axis. Check each centre against the same independent datum so a common shift cannot disappear in the spacing calculation.
+
+The outside pass is only 0.125 inch deep in 0.5 inch stock. Compare the inner wall of that groove around the retained island, away from rounded corners, with the 3 by 2 inch design. The 3.125 by 2.125 inch cutter-centre spans and 3.5 by 2.5 inch stock are different quantities. For the pocket use the final 0.150 inch depth, not the first 0.125 inch pass. The drill tip endpoint alone does not define full-diameter hole depth. Record unavailable stage values as `?` and retain the measurement method for each radius and diameter.
+
 Use [feature_review.py](../tools/feature_review.py) for linear dimensions on the initial part and the part made after a restart. Run these commands from main with a private folder outside the repository. The tool reads files only. It cannot establish which program actually ran.
 
 1. Create the candidate plan with `python -B tools/feature_review.py PRIVATE/limits.csv --template`. Replace the sample rows with the owner's approved feature IDs, units (`in` or `mm`), nominal and absolute lower and upper values. Each ID must be unique. For a signed hole position include the datum and axis in the ID. For a linear deviation such as squareness record the reference span separately. Never enter angles, spindle speeds or unrelated physical quantities as lengths.

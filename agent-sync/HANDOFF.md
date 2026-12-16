@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P9.2 reference inspection plan
+
+- **Changes** - [24 nominal features](../docs/cam/plate-v2-inspection.csv) for paired initial and restart review. Distinguish the shallow contour, stock and cutter-centre spans.
+- **Verified** - All four hole locations matched each of the four retained edited posts. The comparison tool rejected blank limits and parsed all 24 IDs with temporary synthetic bounds in memory.
+- **Open questions** - No production limits, actual measurements or physical acceptance. Native LinuxCNC remains unavailable on this host.
+- **Next step** - Keep the inspection plan linked to the chosen reviewed program digest.
+
 ### 2026-12-15 - Reproduce the editor setup in standalone CAM review
 
 - **Changes** - [Replay command](../docs/cam/README.md#retained-freecad-mock-jobs) reuses the GUI checker with the retained mock tool lengths, G54 and initial pose. No controller table edits.
