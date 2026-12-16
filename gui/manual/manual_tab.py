@@ -32,7 +32,8 @@ from gui.colors import COLORS
 from gui.components.widgets import (
     Chip, Lamp, LengthEntry, Section, big_button, caption, value_label,
 )
-from gui.components.position_view import position_section
+from gui.components.position_view import position_section, travel_limits_in
+from gui.manual.compound_section import CompoundSection
 from gui.unit_state import UnitState
 from machine.interface import OperatingMode
 from machine.interface import (
@@ -86,6 +87,10 @@ class ManualTab(QWidget):
         right = QVBoxLayout()
         right.addWidget(self._build_homing())        # M26 swapped to the right column
         right.addWidget(self._build_mdi())
+        self.sec_compound = CompoundSection(backend, units, lambda: travel_limits_in(backend),
+                                            self.position_view.set_overlay)
+        self.sec_compound.message.connect(self.message)
+        right.addWidget(self.sec_compound)
         right.addStretch(1)
         for c, stretch in ((left, 0), (centre, 5), (right, 3)):   # left at its natural width
             w = QWidget()
@@ -350,6 +355,7 @@ class ManualTab(QWidget):
         previous = self._snap
         self._snap = s
         self.position_view.update_snapshot(s)
+        self.sec_compound.update_snapshot(s)
         why_touch = touch_off_block_reason(s)
         for axis, b in enumerate(self.touch_buttons):
             if b.isDown() and (why_touch or previous is None or

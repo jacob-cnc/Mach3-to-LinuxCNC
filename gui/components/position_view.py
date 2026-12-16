@@ -53,6 +53,7 @@ class PositionView(QWidget):
         self._work_zero: Optional[tuple] = None    # machine inches
         self._fitted = False
         self._homed: Optional[bool] = None
+        self._overlay: list = []          # compound jog path, machine inches
 
         lay = QVBoxLayout(self)
         lay.setContentsMargins(0, 0, 0, 0)
@@ -155,6 +156,8 @@ class PositionView(QWidget):
                 span = max(hi - lo for lo, hi in box) or 1.0
                 self._triad = add_triad(self.plot, tuple(lo for lo, _ in box),
                                         max(span * 0.12, 0.5), k)
+        self._overlay_item = self.plot.plot(
+            [], [], pen=pg.mkPen(COLORS["graph_rapid"], width=2, style=Qt.DashDotLine))
         self._trail_item = self.plot.plot(
             [], [], pen=pg.mkPen(COLORS["graph_feed"], width=2))
         self._zero_item = pg.ScatterPlotItem(
@@ -171,9 +174,19 @@ class PositionView(QWidget):
         if refit or not self._fitted:
             self.fit()
 
+    def set_overlay(self, points: list) -> None:
+        """Compound jog path (3D machine-inch points); [] hides it."""
+        points = list(points)
+        if points == self._overlay:
+            return
+        self._overlay = points
+        self._draw_dynamic()
+
     def _draw_dynamic(self) -> None:
         view = self._view()
         k = self.units.to_display(1.0)
+        if getattr(self, "_overlay_item", None) is not None:
+            self._overlay_item.setData(*project_all(view, self._overlay, k))
         if self._trail_item is not None:
             pts = self._trail
             self._trail_item.setData(*project_all(view, pts, k) if len(pts) > 1 else ([], []))

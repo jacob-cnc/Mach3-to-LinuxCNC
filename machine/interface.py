@@ -448,6 +448,22 @@ class MachineBackend(ABC):
         interpreter; read-only."""
         return None
 
+    # -- compound jog (machine/compound.py) --------------------------------
+    def compound_unavailable_reason(self) -> str:
+        """Why this backend cannot route compound counts ('' = it can)."""
+        return "compound jog is not available in this mode"
+
+    def set_compound_route(self, axes: tuple) -> CommandResult:
+        """Route compound counts to ``axes`` (axis indices) in place of their
+        wheels; () returns every axis to its own wheel. The switch must not
+        move anything: counts change only while wheel jogging is held off."""
+        why = self.compound_unavailable_reason()
+        return self._finish("set_compound_route", ",".join(map(str, axes)),
+                            CommandStatus.REJECTED if why else CommandStatus.ACCEPTED, why)
+
+    def set_compound_counts(self, totals: tuple) -> None:
+        """Cumulative compound jog counts for X, Y, Z since the route started."""
+
     # -- request plumbing --------------------------------------------------
     def _new_id(self) -> str:
         return f"{self.mode.value[:3]}-{next(self._ids):05d}"

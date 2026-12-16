@@ -1,0 +1,68 @@
+# Compound jog routing, SIM ONLY (machine/compound.py; lathe design adapted).
+# Loaded after mill-panel-sim.hal by the SIM INI only, so the LIVE candidate's
+# HAL graph is untouched (Codex review pending before any LIVE use).
+#
+# Per axis, jog-counts become
+#     wheel * 1  +  compound * gain  +  wheel * cancel
+# gain/cancel are 0/0 (wheel only, the default) or 1/-1 (compound only), set by
+# the GUI's mill-gui.compound-<axis>-gain/-cancel pins. compound-<axis>-jog is
+# the GUI's cumulative compound count. All terms are exact integers.
+#
+# Switching changes jog-counts in a step. Motion updates its old-count copy
+# while jog-enable is FALSE (control.c, LinuxCNC 2.9.6), so the GUI raises
+# compound-jog-inhibit around every switch: jog-enable = jog-enable AND NOT
+# inhibit, and the jump causes no motion. With no GUI attached every compound
+# signal reads 0 and the wheels work exactly as without this file.
+
+loadrt scaled_s32_sums names=compound-x-sum,compound-y-sum,compound-z-sum
+loadrt lut5 names=compound-gate
+# lut5 truth table: out = in-0 AND NOT in-1 (index 1 only).
+setp compound-gate.function 0x2
+
+# Wheel counts: replace the direct wheel -> jog-counts links of mill-panel-sim.hal.
+unlinkp axis.x.jog-counts
+unlinkp axis.y.jog-counts
+unlinkp axis.z.jog-counts
+unlinkp axis.x.jog-enable
+unlinkp axis.y.jog-enable
+unlinkp axis.z.jog-enable
+
+net mpg-x => compound-x-sum.in0 compound-x-sum.in2
+net mpg-y => compound-y-sum.in0 compound-y-sum.in2
+net mpg-z => compound-z-sum.in0 compound-z-sum.in2
+net compound-x-jog => compound-x-sum.in1
+net compound-y-jog => compound-y-sum.in1
+net compound-z-jog => compound-z-sum.in1
+net compound-x-gain => compound-x-sum.scale1
+net compound-y-gain => compound-y-sum.scale1
+net compound-z-gain => compound-z-sum.scale1
+net compound-x-cancel => compound-x-sum.scale2
+net compound-y-cancel => compound-y-sum.scale2
+net compound-z-cancel => compound-z-sum.scale2
+# The scale pins default to 1.0, and an unwritten signal takes the first
+# linked pin's value: force the wheel-only default explicitly.
+sets compound-x-gain 0
+sets compound-y-gain 0
+sets compound-z-gain 0
+sets compound-x-cancel 0
+sets compound-y-cancel 0
+sets compound-z-cancel 0
+setp compound-x-sum.scale0 1.0
+setp compound-y-sum.scale0 1.0
+setp compound-z-sum.scale0 1.0
+setp compound-x-sum.scale3 0.0
+setp compound-y-sum.scale3 0.0
+setp compound-z-sum.scale3 0.0
+net x-jog-counts compound-x-sum.out-s => axis.x.jog-counts
+net y-jog-counts compound-y-sum.out-s => axis.y.jog-counts
+net z-jog-counts compound-z-sum.out-s => axis.z.jog-counts
+
+net jog-enable => compound-gate.in-0
+net compound-jog-inhibit => compound-gate.in-1
+net compound-jog-enable compound-gate.out => axis.x.jog-enable axis.y.jog-enable axis.z.jog-enable
+
+# Same servo tick as the wheel chain: after wheel-ready, before motion-controller.
+addf compound-x-sum servo-thread 13
+addf compound-y-sum servo-thread 14
+addf compound-z-sum servo-thread 15
+addf compound-gate servo-thread 16

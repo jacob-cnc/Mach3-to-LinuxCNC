@@ -107,6 +107,8 @@ class MockBackend(MachineBackend):
         self._messages: list[str] = []
         # panel
         self._wheels = [0, 0, 0]
+        self._compound_axes: tuple = ()
+        self._compound_counts = [0, 0, 0]
         # Raw panel readings, decoded per the panel contract each cycle.
         self._cal = {"feed": PotCalibration(), "spindle": PotCalibration()}
         self._pot_volts = {"feed": self._cal["feed"].center,      # center detent = 100 %
@@ -242,7 +244,11 @@ class MockBackend(MachineBackend):
                      else "panel disconnected")
         if self._homing_until is not None:
             jog_block = "homing"
-        reqs = self._jog.process(tuple(self._wheels), self._knob,
+        # Compound jog: routed axes take the GUI's cumulative counts in place
+        # of their own wheel (the HAL muxes in SIM do the same).
+        raw = tuple(self._compound_counts[i] if i in self._compound_axes else self._wheels[i]
+                    for i in range(3))
+        reqs = self._jog.process(raw, self._knob,
                                  eligible=not jog_block, reason=jog_block)
         for r in reqs:
             ax = self._axes[r.axis]
@@ -588,6 +594,27 @@ class MockBackend(MachineBackend):
                 ax.homed = False
             self._homing_until = self._clock() + C.HOMING_TIME_S
         return self._run("home_all", "", home_block_reason(self._live()), act)
+
+    def compound_unavailable_reason(self) -> str:
+        return ""
+
+    def set_compound_route(self, axes: tuple) -> CommandResult:
+        def act():
+            if any(a not in (0, 1, 2) for a in axes) or len(set(axes)) != len(axes):
+                return "invalid compound axes"
+            self._compound_axes = tuple(axes)
+            self._compound_counts = [0, 0, 0]
+            # Rebase every channel before the next jog cycle: the count source
+            # changed, and the jump must not become motion (HAL: jog inhibit).
+            self._jog.disable()
+            return None
+        block = link_block_reason(self._live())
+        if axes:
+            block = block or manual_block_reason(self._live())
+        return self._run("set_compound_route", ",".join(map(str, axes)), block, act)
+
+    def set_compound_counts(self, totals: tuple) -> None:
+        self._compound_counts = [int(v) for v in totals]
 
     def set_jog_mode(self, mode: JogMode) -> CommandResult:
         def act():

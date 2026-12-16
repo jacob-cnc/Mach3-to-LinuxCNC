@@ -249,3 +249,39 @@ def test_isometric_view_in_manual_and_previews(win, clock):
         assert preview._hover_text(0.5, 0.5) == ""
         preview.set_tool((0.5, 0.0, 0.0))
         assert len(preview._tool_item.getData()[0]) == 1
+
+
+def test_compound_section_routes_and_draws_the_path(win, clock):
+    b = win.backend
+    assert b.estop_reset().ok and b.machine_on().ok and b.home_all().ok
+    step(win, clock, 1.5)
+    sec = win.manual.sec_compound
+    sec.set_collapsed(False)
+    sec.angle.setValue(45.0)
+    assert sec.btn_on.isEnabled(), sec.btn_on.toolTip()
+    sec.btn_on.click()
+    step(win, clock, 0.2)
+    assert sec.jog.state == "active" and "Compound ON" in sec.btn_on.text()
+    assert len(win.manual.position_view._overlay) == 2
+    b.panel_turn(0, 30)
+    step(win, clock, 2.0)
+    s = b.snapshot
+    assert s.axes[0].machine_in > 0 and s.axes[0].machine_in == pytest.approx(s.axes[1].machine_in, abs=0.002)
+    sec.mode.setCurrentIndex(1)                # switching to arc restarts from here
+    step(win, clock, 0.2)
+    assert sec.jog.state == "active" and sec.jog.engine.mode == "arc"
+    assert len(win.manual.position_view._overlay) > 10
+    sec.btn_on.click()
+    step(win, clock, 0.1)
+    assert sec.jog.state == "off" and win.manual.position_view._overlay == []
+
+
+def test_compound_refused_in_velocity_mode(win, clock):
+    from machine.jog import JogMode
+    b = win.backend
+    assert b.estop_reset().ok and b.machine_on().ok and b.home_all().ok
+    step(win, clock, 1.5)
+    b.set_jog_mode(JogMode.VELOCITY)
+    step(win, clock, 0.2)
+    sec = win.manual.sec_compound
+    assert not sec.btn_on.isEnabled() and "Incremental" in sec.btn_on.toolTip()

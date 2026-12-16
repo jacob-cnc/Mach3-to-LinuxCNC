@@ -95,6 +95,17 @@ SCALE_PINS = (
 )
 
 
+# Compound jog routing (machine/compound.py, config/sim/compound-jog-sim.hal).
+# SIM only until Codex reviews the HAL change for the LIVE candidate.
+COMPOUND_PINS = (
+    *((f"compound-{a}-jog", "S32", "OUT") for a in "xyz"),
+    *((f"compound-{a}-gain", "FLOAT", "OUT") for a in "xyz"),
+    *((f"compound-{a}-cancel", "FLOAT", "OUT") for a in "xyz"),
+    ("compound-jog-inhibit", "BIT", "OUT"),
+)
+COMPOUND_NAMES = frozenset(name for name, _, _ in COMPOUND_PINS)
+
+
 SPINDLE_MONITORS = (
     ("spindle-on", "BIT", "IN"), ("spindle-run-enable", "BIT", "IN"),
     ("spindle-speed", "FLOAT", "IN"), ("spindle-forward", "BIT", "IN"),
@@ -125,7 +136,9 @@ class LiveBackend(MachineBackend):
         if mode is OperatingMode.OFFLINE:
             raise ValueError("LiveBackend serves SIM or LIVE only")
         super().__init__(mode)
-        self._gui_pins = GUI_PINS + (SCALE_PINS + SPINDLE_MONITORS if mode is OperatingMode.LIVE else ())
+        self._gui_pins = GUI_PINS + (SCALE_PINS + SPINDLE_MONITORS if mode is OperatingMode.LIVE
+                                     else COMPOUND_PINS)
+        self._compound_release = False
         self._panel_absent = False
         self._clock = clock
         self._lc = linuxcnc_module
@@ -174,6 +187,14 @@ class LiveBackend(MachineBackend):
                 # The shared HAL creates empty wheel nets even without drivers.
                 self._gui_pins = tuple(p for p in self._gui_pins if not p[0].startswith("mpg-"))
             self._comp = self._make_component()
+            if self._comp is not None and COMPOUND_NAMES <= self._bound:
+                # Start from wheel-only routing, absorbed with jogging held off.
+                self._comp["compound-jog-inhibit"] = True
+                for axis in "xyz":
+                    self._comp[f"compound-{axis}-jog"] = 0
+                    self._comp[f"compound-{axis}-gain"] = 0.0
+                    self._comp[f"compound-{axis}-cancel"] = 0.0
+                self._compound_release = True
             self._connected = True
             self._last_ok = self._clock()
         except ImportError:
@@ -218,6 +239,16 @@ class LiveBackend(MachineBackend):
         self._connect_error = "closed"
         self._disarm_probe()
         comp, self._comp = self._comp, None
+        if comp is not None and COMPOUND_NAMES <= self._bound:
+            try:
+                # Leave wheel jogging held off: a later attach releases it after
+                # the switch back to the wheels has been absorbed.
+                comp["compound-jog-inhibit"] = True
+                for axis in "xyz":
+                    comp[f"compound-{axis}-gain"] = 0.0
+                    comp[f"compound-{axis}-cancel"] = 0.0
+            except Exception:  # noqa: BLE001 - closing must never raise
+                pass
         self._bound = set()
         if comp is not None:
             try:
@@ -494,6 +525,11 @@ class LiveBackend(MachineBackend):
             self._start_request = int(self._start_counter)
         at_rest = not any(a.moving for a in axes)
         self._apply_pending_jog_mode(at_rest)
+        if self._compound_release and self._comp is not None:
+            # A full poll (>= 50 servo periods) after the switch: motion has
+            # absorbed the count jump while jogging was held off.
+            self._comp["compound-jog-inhibit"] = False
+            self._compound_release = False
         single = bool(self._get("mill-single-block", False))
         if single and pstate is ProgramState.PAUSED:
             pstate = ProgramState.STEP_WAIT
@@ -697,6 +733,38 @@ class LiveBackend(MachineBackend):
             self._mode(self._lc.MODE_MANUAL)
             self._cmd.override_limits()
         return self._run("override_limits", "", override_limits_block_reason(self._snap), act)
+
+    def compound_unavailable_reason(self) -> str:
+        if self.mode is not OperatingMode.SIM:
+            return "compound jog is SIM only until the HAL routing is reviewed for LIVE"
+        if self._comp is None or not COMPOUND_NAMES <= getattr(self, "_bound", set()):
+            return "compound jog HAL routing not found in this configuration"
+        return ""
+
+    def set_compound_route(self, axes: tuple) -> CommandResult:
+        def act():
+            if any(a not in (0, 1, 2) for a in axes) or len(set(axes)) != len(axes):
+                return "invalid compound axes"
+            if why := self.compound_unavailable_reason():
+                return why
+            comp = self._comp
+            comp["compound-jog-inhibit"] = True       # hold wheel jogging off first
+            for i, axis in enumerate("xyz"):
+                comp[f"compound-{axis}-jog"] = 0
+                comp[f"compound-{axis}-gain"] = 1.0 if i in axes else 0.0
+                comp[f"compound-{axis}-cancel"] = -1.0 if i in axes else 0.0
+            self._compound_release = True             # released on the next poll
+            return None
+        block = link_block_reason(self._snap)
+        if axes:
+            block = block or manual_block_reason(self._snap)
+        return self._run("set_compound_route", ",".join(map(str, axes)), block, act)
+
+    def set_compound_counts(self, totals: tuple) -> None:
+        if self._comp is None or not COMPOUND_NAMES <= getattr(self, "_bound", set()):
+            return
+        for axis, value in zip("xyz", totals):
+            self._comp[f"compound-{axis}-jog"] = int(value)
 
     def set_jog_mode(self, mode: JogMode) -> CommandResult:
         def act():
