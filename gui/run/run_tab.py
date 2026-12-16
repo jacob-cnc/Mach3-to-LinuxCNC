@@ -531,8 +531,16 @@ class RunTab(QWidget):
             line = None
         if line != self._line:
             self._show_line(line)
-        if active and self._run_started is None:
-            self._run_started = s.timestamp
+        # An outage can hide a finish or even another start. Only time
+        # transitions witnessed from a fresh inactive snapshot.
+        if blocked:
+            self._run_started = None
+            self._elapsed = None
+        elif active and self._run_started is None:
+            if self._snap is not None and not link_block_reason(self._snap) and self._state not in ACTIVE:
+                self._run_started = s.timestamp
+            else:
+                self._elapsed = None
         if self._run_started is not None:
             self._elapsed = s.timestamp - self._run_started
             if not active:
@@ -547,7 +555,8 @@ class RunTab(QWidget):
                 label.setText("--")
             self.lbl_coolant.setText("Request unavailable (pumps are manual)")
         else:
-            self.lbl_elapsed.setText(format_elapsed(self._elapsed) if self._elapsed else "-")
+            self.lbl_elapsed.setText("--" if self._elapsed is None else
+                                     format_elapsed(self._elapsed) if self._elapsed else "-")
             self.chip_state.set(*STATE_CHIPS.get(state, (state.value, "idle")))
             self.lbl_line.setText(f"{line} of {self._line_count}" if line else
                                   (f"- of {self._line_count}" if self._line_count else "-"))
