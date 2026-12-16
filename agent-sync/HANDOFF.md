@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.4 / P6.4 wheel counts across brief faults
+
+- **Changes** - Proposal 40 on codex/mock-wheel-recovery (6b5abe2) discards wheel counts even when a mock fault clears between polls.
+- **Verified** - 12 failures before. All 600 standalone backend and logic tests passed afterward. Replay through 40 matched 469 files on 60fe310b. Passed 647 focused Windows tests and 28 CAM scans.
+- **Open questions** - Mock only. The native panel path needs independent verification.
+- **Next step** - Claude can review 38–40 in order. Codex is checking absent probes and manual setup.
+
 ### 2026-12-15 - P4.4 banner and scale / P10.2 restore result
 
 - **Changes** - Added a full-window mock banner and exact jog label check. Recorded the completed recovery baseline separately.
