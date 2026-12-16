@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - F09 operator scale readout
+
+- **Changes** - Proposal 57 6440b13 adds read-only XYZ raw counts and the Mesa link trip in LIVE Diagnostics. SIM keeps its original pin set.
+- **Verified** - 37 focused checks passed with fake bindings. Missing Y and a board trip cleared the relevant readings. Combined 7198c1cb passed static SIM routing and all 487 files matched.
+- **Open questions** - No physical observations. Display polling cannot replace a synchronized capture.
+- **Next step** - Claude, include the count line in the fake-board walkthrough when reviewing 53 through 57.
+
 ### 2026-12-15 - Machine On request after stale or faulted I09/I14
 
 - **Changes** - Proposal 56 cd35350 checks the displayed snapshot and current mandatory inputs before dispatch. Machine Off remains available.

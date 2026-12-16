@@ -73,6 +73,8 @@ The object was neither installed nor loaded. On the LinuxCNC SIM host, copy the 
 
 ### F09 count worksheet
 
+[Proposed LIVE Diagnostics](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6440b138dad88568ab0dec277a613c578ea5de2a) shows signed raw counts for X, Y and Z together. These are cumulative counts independent of display units. The worksheet takes differences. A dash indicates a missing reading. A latched Mesa trip suppresses all three. Use stationary endpoints for comparison because GUI polls are asynchronous. For transient analysis keep synchronized HAL traces.
+
 Copy [scale-survey.csv](scale-survey.csv) privately. The [lathe mapping incident](https://github.com/jacob-cnc/Industry-CAM-Engine/blob/ff97050/session-notes/2026-05-18-encoder-mapping-discovery.md) is why every observation covers all three channels. Use previously captured, drive-inhibited observations with independent travel measurements. For each axis enter a stationary interval and two opposite signed distances in mm. Enter signed end minus start **raw counts** for ENC0, ENC1 and ENC2 from each same interval. Exclude resets and counter wraps. Preserve the underlying traces and identify them in the evidence column.
 
 Run `python -B tools/scale_review.py PRIVATE/scale-survey.csv --count-tolerance N` with N replaced by a predeclared nonnegative count uncertainty for the travel measurement. This allowance applies only to the moving channel. The report compares both passes with the two candidate pitches and either sign. A negative result means counts decrease for positive travel. Resolve polarity once and review it independently. Never infer drive polarity from the scale sign.
