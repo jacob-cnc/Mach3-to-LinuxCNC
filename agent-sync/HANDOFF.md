@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P1.2 ribbon endpoint records
+
+- **Changes** - Added a 74-contact C2/C3 worksheet from the legend and private observation checker. C1 remains separate. All four selector holds and 48 unused contacts are preserved.
+- **Verified** - 115 Windows main tests passed with one skip. Blank sheet flags all 74 contacts. Synthetic cases covered opens, shorts, swaps, changed references and missing evidence.
+- **Open questions** - No continuity observations or hardware approval. The 22 proposed contacts remain unverified.
+- **Next step** - Keep the worksheet synchronized with legend changes.
+
 ### 2026-12-15 - P1 planning inventory and cost coverage
 
 - **Changes** - Added exceptions.csv, aligned the breakout tags with XT1 and XT2 and linked the ledger from the project plan. Seven historical screenshot quotes total $146.51 before tax and shipping for a complete priced subset.

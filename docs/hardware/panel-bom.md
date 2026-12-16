@@ -69,6 +69,12 @@ Cross-check the [7I95T TB4 table](https://www.mesanet.com/pdf/parallel/7i95tman.
 
 ## Ribbon breakouts
 
+Use a private copy of the [C2 and C3 continuity worksheet](schematics/ribbons.csv) for each pair of disconnected ribbon and breakout assemblies. The first eight columns come from the legend. The socket column names the intended A3 header position. C1 is a separate powered harness with shared branches and is excluded.
+
+Record every observed screw terminal by its printed ID in `observed_terminals`, for example `XT1.1`. Use `OPEN` for no continuity or list all terminal IDs separated by spaces for multiple paths. Enter a traceable record in `evidence_id`. Leave unobserved cells blank. Include unused contacts. The template contains 22 proposed, four held and 48 unused field assignments. Matching continuity cannot release held circuits or authorize field wiring.
+
+Run `python -B tools/ribbon_review.py --observations PRIVATE_COPY.csv` from the repository root. Exit 1 reports incomplete or mismatched observations. Exit 2 indicates a changed reference or input error. Exit 0 means the reported mappings agree. Review source records separately. Without arguments the script checks only the blank template against the legend. After a design change, generate a new file with `--generate NEW_TEMPLATE.csv` and compare it before replacing the template. Preserve completed records with their original revision.
+
 Review G uses one of each item below. The owner screenshots identify the selected variants. Verify delivered parts against the [Mesa connector tables](https://www.mesanet.com/pdf/parallel/7i73man.pdf). The ribbon and adapter are passive extensions in E06D–F. The drawing labels identify the intermediate screw terminal and cable, not additional electrical nodes in the CAD netlist.
 
 | Tag | Candidate | Route and evidence |
