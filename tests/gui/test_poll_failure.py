@@ -65,3 +65,61 @@ def test_live_adapter_drops_last_valid_sample(qtbot, tmp_path, monkeypatch):
     assert not backend.snapshot.connected
     assert "poll failed" in backend.snapshot.fault_reason
     assert window.ribbon.chip_link.text() == "NO LINK"
+
+
+@pytest.mark.parametrize("page", ["ribbon", "diagnostics"])
+def test_paint_failure_requires_fresh_ack_and_drops_start(win, clock, monkeypatch, page):
+    make_ready(win, clock)
+    b = win.backend
+    before = list(b.command_log)
+    generation = win.gate.generation
+    win.run._confirm_key = object()
+    with monkeypatch.context() as patch:
+        patch.setattr(getattr(win, page), "update_snapshot", lambda s: failure())
+        win.tick()
+        assert win._last_request_seen is None and not win.tabs.isEnabled()
+        assert not win.display_warning.isHidden() and not win.restore_display.isEnabled()
+        assert win.ribbon.btn_estop.isEnabled() and not win.ribbon.btn_power.isEnabled()
+        assert win.gate.generation > generation and win.run._confirm_key is False
+    win.run._confirm_key = None
+    win.tick()
+    assert win.restore_display.isEnabled() and not win.tabs.isEnabled()
+    win.restore_display.click()
+    b.inject_stale(True)
+    win.tick()
+    assert not win.tabs.isEnabled()
+    b.inject_stale(False)
+    win.tick()
+    assert not win.tabs.isEnabled()
+    b._start_request += 1
+    win.restore_display.click()
+    win.tick()
+    assert win.tabs.isEnabled() and win.display_warning.isHidden()
+    assert win._last_request_seen == b.snapshot.pending_start_request
+    assert list(b.command_log) == before
+
+
+def test_display_failure_during_mock_cycle_keeps_abort(win, clock, monkeypatch):
+    from machine.cycle import ProgramState
+    from tests.gui.test_main_window import EXAMPLE
+    make_ready(win, clock)
+    b = win.backend
+    assert b.mdi("G0 X2 Y2 Z-1").ok
+    step(win, clock, 8.0)
+    for axis in range(3):
+        assert b.touch_off(axis, 0.0).ok
+    assert win.edit.open_file(EXAMPLE)
+    assert win.edit.load_to_controller().ok
+    b.panel_buttons(start=True)
+    step(win, clock, 0.1)
+    b.panel_buttons(start=False)
+    before = len(b.command_log)
+    monkeypatch.setattr(win.manual, "update_snapshot", lambda s: failure())
+    win.tick()
+    assert b.snapshot.program_state is ProgramState.RUNNING
+    assert len(b.command_log) == before
+    assert not win.display_abort.isHidden() and win.display_abort.isEnabled()
+    win.display_abort.click()
+    step(win, clock, 0.5)
+    assert b.snapshot.program_state is not ProgramState.RUNNING
+    assert [r.command for _, r, _ in list(b.command_log)[before:]] == ["abort"]

@@ -21,7 +21,7 @@ import sys
 from PyQt5.QtCore import QEvent, QPoint, Qt, QTimer
 from PyQt5.QtGui import QColor, QPalette
 from PyQt5.QtWidgets import (
-    QApplication, QLabel, QMainWindow, QTabWidget, QVBoxLayout, QWidget,
+    QApplication, QLabel, QMainWindow, QPushButton, QTabWidget, QVBoxLayout, QWidget,
 )
 
 from gui.fonts import load_bundled_fonts
@@ -72,6 +72,18 @@ class MainWindow(QMainWindow):
         lay.setSpacing(0)
         self.ribbon = StatusRibbon(backend.mode, self.units)
         lay.addWidget(self.ribbon)
+        self._display_failed = False
+        self._retry_display = False
+        self.display_warning = QLabel("Display update failed. Readings may be stale. "
+                                      "Machine may still be running. Esc requests abort.")
+        self.display_warning.setStyleSheet("background: #831d16; color: white; padding: 6px")
+        self.display_abort = QPushButton("Request Abort")
+        self.display_abort.clicked.connect(lambda: self._show(self.backend.abort()))
+        self.restore_display = QPushButton("Acknowledge and refresh display")
+        self.restore_display.clicked.connect(self._request_refresh)
+        for widget in (self.display_warning, self.display_abort, self.restore_display):
+            lay.addWidget(widget)
+            widget.hide()
         self.tool_change = ToolChangeBanner(backend, self.units)
         lay.addWidget(self.tool_change)
         self.tabs = QTabWidget()
@@ -198,6 +210,43 @@ class MainWindow(QMainWindow):
             self.gate.invalidate()
             self.show_message("Backend poll failed: link lost, commands locked", "error")
             # Paint the missing sample everywhere, including the request gate.
+        retry, self._retry_display = self._retry_display, False
+        try:
+            self._paint_snapshot(s)
+        except Exception:  # A failed widget must not escape the Qt timer callback.
+            if not self._display_failed:
+                logger.exception("display refresh failed")
+            self._last_request_seen = None
+            self.gate.invalidate()
+            self.run.cancel_confirmation()
+            self._lock_display(True)
+            self.restore_display.setEnabled(False)
+            return
+        if self._display_failed:
+            self._last_request_seen = None
+            fresh = s.connected and s.freshness is Freshness.FRESH
+            self.restore_display.setEnabled(fresh)
+            if not (retry and fresh):
+                return
+            self._lock_display(False)
+            self.show_message("Display refreshed. Verify machine state before continuing.")
+        self._handle_start_request(s)
+
+    def _request_refresh(self):
+        self._retry_display = True
+
+    def _lock_display(self, locked):
+        self._display_failed = locked
+        self.display_warning.setVisible(locked)
+        self.display_abort.setVisible(locked)
+        self.restore_display.setVisible(locked)
+        # Leave the independent window Escape shortcut and E-stop button accessible.
+        for widget in (self.tabs, self.tool_change, self.ribbon.btn_reset,
+                       self.ribbon.btn_power, self.ribbon.btn_coords,
+                       self.ribbon.btn_in, self.ribbon.btn_mm):
+            widget.setEnabled(not locked)
+
+    def _paint_snapshot(self, s):
         self.gate.poll(s)
         self.ribbon.update_snapshot(s)
         self.manual.update_snapshot(s)
@@ -211,7 +260,6 @@ class MainWindow(QMainWindow):
         for m in s.messages:
             self.show_message(m)
         self._update_link_caption(s)
-        self._handle_start_request(s)
 
     def _update_link_caption(self, s) -> None:
         from machine.interface import link_block_reason
