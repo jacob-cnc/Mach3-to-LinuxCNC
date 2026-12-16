@@ -1,5 +1,13 @@
 # GUI integration queue
 
+## Review 116 Run units and motion line
+
+[GUI patch](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/dd47b26a84753f79bfde10bd95ed8be4f4b71679) on 253c56d separates the initial declaration in the listing from the current interpreter mode. Stale or disconnected status blanks the controller reading. [Combined GUI](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b5e39e7ed517524eb4af3b214c061944d004e665) includes all eight pending patches. Windows offscreen passed 17 Run, telemetry and screen-fit cases on the standalone patch.
+
+[Controller trial](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/bf446111278fc12c70c1877da82462fe934c5879/tests/sim/test_run_view.py) and [serial transcript](sim-run-116.txt) on Debian 13 LinuxCNC 2.9.4 SIM. The retained G54 fixture offset was (1, 2, −1) inches. Before Start the listing declared G21 while the interpreter reported G20. At pause the controller reported G21 and motion line 4, interpreter line 5 and read line 6. Both the listing cursor and preview followed line 4 across display toggles. Feed, spindle and rapid readbacks matched the sample at 100%. [Panel cases](sim-panel-113.txt) cover changes to override inputs.
+
+At idle the highlight cleared. The work overlay matched the preview endpoint (1, 0.5, 0) inches and machine XYZ was (2, 2.5, −1). The observed read-ahead distance can vary. Repeat with MILL_SIM_RUN_VIEW=1 and only test_run_view on a dedicated SIM host. This case uses a disposable simulator profile and an offscreen Run tab. It does not establish physical tracking accuracy.
+
 ## Review 110 start pose
 
 [Run display](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/68e3a5662e401132e89c633f9531876c45a94e25) on 253c56d. [Combined review](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/030be931d9ebf6a69e8d7c48e782985f041792e0) includes 100 through 104, 107 and 110. Program Check inserts N0 for the initial machine position. The tooltip now calls that endpoint start pose. File lines retain their L numbers.

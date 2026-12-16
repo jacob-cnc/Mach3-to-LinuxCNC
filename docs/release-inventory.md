@@ -36,6 +36,10 @@ For the local MVP 98 transfer from main e0352ed and GUI 253c56d, the helper was 
 
 ## Reproduce the inventory
 
+### Portable Windows preview 116
+
+Local Mill-Offline-116.zip (61,234,807 bytes) combines b5e39e7 with main drawing data from cff8556. SHA-256 is `d8eeb6aa791bd1085e4c2809a12309bf3675cf571abe9798e357823152066690`. Extract and launch **Open Offline.cmd**. Run now separates file and controller units and identifies start pose in bounds. Both captures exited zero and 357 restored files matched. As in preview 107, optional OpenGL imports were unavailable. This package is an offline mock.
+
 ### Portable Windows preview 108
 
 Local Mill-Offline-108.zip (61,234,890 bytes) reuses the preview 107 executable with updated diagnostic-wiring.json and fresh offline captures. SHA-256 is `77d49b93363f1320627dbc9365d276f5e7aeaab029941e9395bba30fe03a854d`. Extract and run **Open Offline.cmd**. In Diagnostics select M01/M02 for X, M03/M04 for Y or M05/M06 for Z. Scroll within the trace for E04B scale feedback. These references describe the design only. Both captures exited zero and 357 files matched after extraction.

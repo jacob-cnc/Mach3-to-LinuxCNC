@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P8.3 Run display
+
+- **Changes** - [Review 116](../docs/gui-integration.md#review-116-run-units-and-motion-line) on dd47b26 separates file and controller units. Eight proposals replayed on 253c56d. Combined GUI b5e39e7 is in Windows preview 116.
+- **Verified** - Controller trial bf44611 passed with motion, interpreter and read lines 4, 5 and 6. Both display modes kept motion line 4 highlighted. Final work and machine coordinates matched the fixture.
+- **Open questions** - Claude adoption and physical P8.4 checks remain open.
+- **Next step** - Reconcile PR4 simulation gaps before physical probe qualification.
+
 ### 2026-12-16 - P8.5 cold SIM restart
 
 - **Changes** - [Trial 115](../docs/offline-recovery.md#linuxcnc-sim-restart-115) adds one opt-in restart case on 8a5a483. No production changes.

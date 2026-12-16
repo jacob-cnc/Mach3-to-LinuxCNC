@@ -1,0 +1,20 @@
+START
+18741fa8b2876102f162133168a75044b82afebee474c92d8a17df63f465651a  tests/sim/test_run_view.py
+29733558341dcbf0fbc485d5d00fe71043686eac326b44a21a617ccf72440e61  gui/run/run_tab.py
+1c7d29278eff38adf2f9a6d8442aec52f05beb854b3699a0608302768f074639  tests/bounds_display.py
+88595fd1c89f87c2506b35e6923e86d435d9798ac22477f7b33e221380e6a046  tests/sim/test_sim_integration.py
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-user'
+SIM evidence directory /tmp/mill-sim-ry4lzi0k
+Loaded G21 G20
+Paused motion, interpreter, read 4 5 6 display 4 of 6 G21 100% / 100% / 100%
+Idle work (1.0, 0.5000000000000002, 0.0) machine (2.0, 2.5, -0.9999999999999999)
+[32m.[0m
+[32m[32m[1m1 passed[0m[32m in 129.06s (0:02:09)[0m[0m
+startup industry-mill-sim.ini 46416410424fcf67fa1d966dde450ddd0544a713c8e53461bc46c1a39069f6cc
+startup tool.tbl 70f6ffad594fdf58d818f65f771e9b1d874dabfec9820a74f71850a5b2215e5c
+startup sim.var absent
+shutdown industry-mill-sim.ini 46416410424fcf67fa1d966dde450ddd0544a713c8e53461bc46c1a39069f6cc
+shutdown tool.tbl 70f6ffad594fdf58d818f65f771e9b1d874dabfec9820a74f71850a5b2215e5c
+shutdown sim.var 2a2d4846dcffe3e7a3ff8d9ff98e5b69a42b970e5558d3623b5b807a98b80dc4
+DONE
+[  148.038972] reboot: Power down

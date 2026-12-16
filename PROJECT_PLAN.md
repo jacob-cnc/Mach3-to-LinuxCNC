@@ -295,7 +295,7 @@ The [dated review](docs/p4-review.md) covers independent specification, implemen
 
 - [x] **P8.1** Review [existing Manual tab behavior](docs/manual-states.md) and reusable tests. Specify enabled controls for offline, unhomed, ready, running, paused and faulted states.
 - [x] **P8.2** Build the operator sequence around homing, work origin, tool table, length compensation, manual tool changes and safe cancellation. [Guide](docs/offline-setup.md)
-- [ ] **P8.3** Qualify file loading, modal state, coordinate overlays, preview extents, current line, overrides and program completion.
+- [x] **P8.3** Qualify file loading, modal state, coordinate overlays, preview extents, current line, overrides and program completion. [Run display in SIM](docs/gui-integration.md#review-116-run-units-and-motion-line), [checked extents](docs/gui-integration.md#trial-111-portable-runner) and [completed cycles](docs/program-handoff.md#full-sim-cycles-112) cover software behavior. Physical qualification remains open.
 - [ ] **P8.4** Run the same inch and metric fixture in both display units through simulation and live operation. Check that toggles preserve offsets, jog intent and machine state.
   - [SIM display results](docs/sim-panel-113.txt) cover paused and resumed readings plus both fixture endpoints in work and machine frames. Live evidence remains open.
 - [x] **P8.5** Validate persistent settings, readable fault messages, event logs and recovery after display failure. [Offline restart evidence](docs/offline-recovery.md#p85-restart-evidence), [SIM display recovery](docs/gui-integration.md#review-110-start-pose) and [controller restart](docs/offline-recovery.md#linuxcnc-sim-restart-115) cover software behavior. Physical qualification remains separate.
