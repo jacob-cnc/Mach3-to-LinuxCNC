@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - F09 pre-install worksheet 198
+
+[Scale fit](../docs/hardware/linear-scales.md#f09-scale-fit-before-wiring) can now be reviewed independently of host and drive measurements. Draft 34df011 with the empty worksheet produced three survey holds. Synthetic equal-length shifts exposed opposite end shortages. All eight fit and capacity tests passed. No physical assignments made.
+
 ### 2026-12-16 - Homing travel 197
 
 The offline capacity comparison now includes HOME and HOME_OFFSET. [Draft 34df011 minimum spans](../docs/hardware/axis-review.md#minimum-scale-span-including-homing) are 394.97, 293.37 and 77.47 mm. No installed scale assignment or overshoot allowance is assumed. Synthetic checks covered latch points beyond either limit, unresolved coordinates and adequate stroke. No profile edits.

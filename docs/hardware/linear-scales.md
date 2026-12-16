@@ -4,6 +4,22 @@
 
 Jacob has two scales and ordered a third. Plan one nominal 5 µm readhead per axis. Only the purchased listing shows 400 mm. Compare usable strokes with the [minimum spans including homing](axis-review.md#minimum-scale-span-including-homing) and allow for end clearance. The image for TOAUTO B08Y17JX41 shows DE9 1 = +5 V, 2 = 0 V, 3 = A, 4 = B, 5–9 blank. Check each existing unit separately. Connector views can be mirrored. Use molded numbers and verify the mating harness with power isolated.
 
+## F09 scale fit before wiring
+
+Copy [scale-fit.csv](scale-fit.csv) privately. This check reads the proposed inch INI and needs no connected controller, motor settings or host timing run. From main, substitute the actual GUI checkout and worksheet paths.
+
+~~~text
+python -B tools/scale_fit.py GUI_ROOT/config/live/industry-mill-live.ini PRIVATE/scale-fit.csv
+~~~
+
+A blank sheet reports the required coordinate range for each axis and leaves three holds. Enter a unique physical tag per scale, even for identical models. Use decimal millimetres for all four measurement columns.
+
+- Record low and high usable readhead endpoints expressed in machine coordinates for the proposed mounting. Preserve negative coordinates. A catalogue length alone cannot place the endpoints.
+- Enter separate positive allowances at the low and high ends. Support both with the evidence ID for the mounting survey, uncertainty and travel beyond the nominal latch or limits. Leave unresolved values blank.
+- Compare the low margin (required low minus usable low minus low allowance) and high margin (usable high minus required high minus high allowance). A surplus at one end cannot offset a shortfall at the other.
+
+The report includes the INI digest. Exit 1 signals review holds, including zero remaining margin. Exit 2 indicates invalid input. Exit 0 covers the supplied geometry only. Physical clearance, stopping behavior, electrical compatibility and scale calibration remain separate checks.
+
 ## E04B · proposed TB1 allocation
 
 | Device | Joint / encoder / stepgen | DE9 1 → +5 V | 2 → GND | 3 → QA | 4 → QB | A/B jumper pair | Leave TB1 open |

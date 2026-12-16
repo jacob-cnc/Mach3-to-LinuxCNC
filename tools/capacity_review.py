@@ -71,10 +71,8 @@ def compare(limits, axes, scales, host, period_ns):
     return dict(servo_period_ns=period_ns, host=host, axes=result, holds=holds)
 
 
-def check_ini(report, raw):
-    """Compare literal values only. Never expand includes or execute a profile."""
-    report["candidate_sha256"] = hashlib.sha256(raw).hexdigest()
-    holds = report["holds"]
+def literal_reader(raw, holds):
+    """Return a literal field checker shared with the pre-install scale survey."""
     values = {}
     section = None
     for n, line in enumerate(raw.decode("utf-8-sig").splitlines(), 1):
@@ -121,6 +119,14 @@ def check_ini(report, raw):
         if not ok:
             holds.append(f"{label} found {literal!r}, expected {mode} {expected}")
 
+    return check
+
+
+def check_ini(report, raw):
+    """Compare literal values only. Never expand includes or execute a profile."""
+    report["candidate_sha256"] = hashlib.sha256(raw).hexdigest()
+    holds = report["holds"]
+    check = literal_reader(raw, holds)
     check("TRAJ", "LINEAR_UNITS", "inch")
     check("EMCMOT", "SERVO_PERIOD", report["servo_period_ns"])
     for i, axis in enumerate("XYZ"):
