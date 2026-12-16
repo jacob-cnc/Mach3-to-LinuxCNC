@@ -26,6 +26,11 @@ def test_checked_bounds(qtbot, mock, monkeypatch, tmp_path):
     assert "Y  no measured range" in tab.chip_gate.toolTip()
     units.toggle()
     assert "+50.800 (L9)" in tab.chip_gate.toolTip()
+    ext.add([-3, 0, 2], 0, (True, False, True))
+    tab._refresh_bounds("ok")
+    hint = tab.chip_gate.toolTip()
+    assert "-76.200 (start pose) to +50.800 (L9)" in hint
+    assert "+50.800 (start pose)" in hint and "L0" not in hint
     tab._refresh_bounds("warn")
     assert tab.chip_gate.toolTip() == original
     for bad in (replace(snap, connected=False), replace(snap, program_file="other")):

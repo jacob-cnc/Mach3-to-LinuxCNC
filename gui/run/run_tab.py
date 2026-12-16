@@ -650,8 +650,10 @@ class RunTab(QWidget):
                     rows.append(f"{axis}  no measured range")
                     continue
                 a, b = ext.lines[i]
-                rows.append(f"{axis}  {self.units.length(low)} (L{a}) to "
-                            f"{self.units.length(high)} (L{b})")
+                start = "start pose" if a == 0 else f"L{a}"
+                end = "start pose" if b == 0 else f"L{b}"
+                rows.append(f"{axis}  {self.units.length(low)} ({start}) to "
+                            f"{self.units.length(high)} ({end})")
             hint += "\n\n" + "\n".join(rows)
         self.chip_gate.setToolTip(hint)
 
