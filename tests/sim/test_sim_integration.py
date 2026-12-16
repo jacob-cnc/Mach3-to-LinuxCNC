@@ -1089,7 +1089,8 @@ def test_32_x_and_y_edges_measure_contact_plus_tip_radius(backend):
 
 
 @pytest.mark.parametrize("units", ["G20", "G21"])
-def test_setter_early_contact(backend, units):
+@pytest.mark.parametrize("fault", ["early", "stuck", "retrip"])
+def test_setter_contact_fault(backend, units, fault):
     from machine.probing import ProbeSettings
     ensure_on_and_homed(backend)
     poll_for(backend, 10, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
@@ -1106,17 +1107,52 @@ def test_setter_early_contact(backend, units):
     try:
         mdi_wait(backend, units)
         poll_for(backend, 5, lambda s: s.program_units == units and s.at_rest)
-        halcmd("setp", "sim-tool-setter.in1", "-0.02")
+        before = tuple(backend.poll().offsets.wcs[0])
+        halcmd("setp", "sim-tool-setter.in1", "-0.02" if fault == "early" else "-2.25")
         poll_for(backend, 5, lambda s: not s.probes["I13"].active)
         request = backend.probe_cycle("tool", ProbeSettings())
         ok(request)
+        if fault == "stuck":
+            # Latch the signal on the slow pass and keep it through the retract.
+            poll_for(backend, 60, lambda s: s.axes[2].machine_in < -2.23)
+            last = backend.poll().axes[2].machine_in
+            rising = False
+            end = time.monotonic() + 15
+            while time.monotonic() < end:
+                z = backend.poll().axes[2].machine_in
+                if z > last + 1e-4:
+                    rising = True
+                elif rising and z < last - 1e-5:
+                    break
+                last = z
+                time.sleep(0.02)
+            else:
+                pytest.fail("Slow approach was not observed")
+            halcmd("setp", "sim-tool-setter.in1", "10")
+        elif fault == "retrip":
+            # Wait beyond the short backoff so only the final return is affected.
+            hit = poll_for(backend, 60, lambda s: s.axes[2].machine_in < -2.23)
+            assert hit.axes[2].machine_in < -2.23
+            leaving = poll_for(backend, 15, lambda s: s.axes[2].machine_in > -2.0)
+            assert leaving.probe_busy and leaving.axes[2].machine_in < -0.5
+            halcmd("setp", "sim-tool-setter.in1", "10")
         s = _probe_settle(backend, 90)
         result = s.probe_result
         assert s.program_units == units
-        print("Early contact", units, result, s.axes[2].machine_in)
+        print("Setter", fault, units, result, s.axes[2].machine_in)
         assert result.request_id == request.request_id and not result.ok
-        assert "insufficient backoff" in result.error.lower()
-        assert s.axes[2].machine_in == pytest.approx(0.0, abs=1e-6)
+        assert not result.machine_in
+        assert s.offsets.wcs[0] == pytest.approx(before)
+        if fault == "retrip":
+            assert "non-probe move" in result.error.lower()
+            assert -2.0 < s.axes[2].machine_in < 0.0
+        else:
+            error = "did not release" if fault == "stuck" else "insufficient backoff"
+            assert error in result.error.lower()
+            assert s.axes[2].machine_in == pytest.approx(0.0, abs=1e-6)
+        if fault != "early":
+            assert s.probes["I13"].active
+            assert not backend.probe_cycle("tool", ProbeSettings()).ok
         assert next(t.z_offset_in for t in s.tools if t.number == 1) == pytest.approx(table)
     finally:
         halcmd("setp", "sim-tool-setter.in1", "-100")
