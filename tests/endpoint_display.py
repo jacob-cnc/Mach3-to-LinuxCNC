@@ -19,6 +19,11 @@ def check_display(snapshot):
                 (ribbon.btn_mm if metric else ribbon.btn_in).click()
                 assert units.is_metric == metric
                 assert ribbon.dro_caption.text() == frame
+                assert ribbon.chip_gunits.text() == snapshot.program_units
+                assert ribbon.chip_state.text() == snapshot.program_state.value.replace("_", " ").upper()
+                feed = snapshot.current_feed_in_min
+                expected_feed = f"{feed * 25.4:.0f} mm/min" if metric else f"{feed:.1f} in/min"
+                assert ribbon.lbl_feed.text() == "F  " + expected_feed
                 for letter, axis in zip("XYZ", snapshot.axes):
                     inches = axis.work_in if frame == "WORK" else axis.machine_in
                     expected = f"{inches * 25.4:+.3f}" if metric else f"{inches:+.4f}"
