@@ -1,7 +1,7 @@
 name: Windows desktop build
 
 # Builds the Industry Mill 3040 desktop bundle on Windows with Python 3.11 and
-# the lathe-matched pins, runs the offline test suite, and uploads the zip.
+# the lathe-matched pins, uploads the zip, then runs the offline test suite.
 on:
   push:
     branches: ["claude/mill-gui-foundation"]
@@ -20,15 +20,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: pip
+          cache-dependency-path: packaging/requirements-windows-test.txt
       - name: Install pinned dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r packaging/requirements-windows-test.txt
           python -m pip freeze
-      - name: Offline test suite
-        env:
-          QT_QPA_PLATFORM: offscreen
-        run: python -m pytest -q
       - name: Build bundle
         run: python -m PyInstaller --noconfirm --clean --distpath dist --workpath build\pyinstaller packaging\industry_mill.spec
       - name: Smoke test the exe
@@ -46,3 +44,9 @@ jobs:
             dist/Industry Mill 3040/
             smoke.png
           retention-days: 30
+      # Tests run after the upload so the exe is available in ~3 min instead of
+      # ~10 (Jacob, 2026-12-16). A test failure still fails the run.
+      - name: Offline test suite
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m pytest -q
