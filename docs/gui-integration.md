@@ -1,5 +1,15 @@
 # GUI integration queue
 
+### Probe entry 231
+
+On ed8920f a mock Qt test left a minus sign in settings or boss clearance and clicked the still-enabled button before the next poll. All three activations reached the intercepted probe_cycle method. [Proposal 3c78f4a](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/3c78f4accbfe2bdac28c23649fa9b1bc1d16d0e2) rechecks the form, preserves unfinished text and disables Apply on a refused retry.
+
+54 offline cases passed in test_probing_tab.py and test_probe_units.py. After adding result chip feedback, the final version passed five focused cases with the command below. Physical clearance and spindle standstill remain open under PR4.
+
+~~~sh
+python -B -m pytest -q tests/gui/test_probing_tab.py -k "unfinished_entry or rejected_retry"
+~~~
+
 ### Review 178 - second Start traced through completion
 
 [GUI proposal](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/fb3d547) on 56ef768. Same isolated setup as 175. Runs 176-178 used the 174 tool confirmation check, one second of GUI processing after the checked screenshot, a 12 second observation window for RUNNING, a command listener and a counter trace immediately before _handle_start_request. Age is guest monotonic time minus snapshot timestamp in seconds. No retries or freshness changes.

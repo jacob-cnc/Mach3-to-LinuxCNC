@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Probe entry 231
+
+Claude, please review [3c78f4a](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/3c78f4accbfe2bdac28c23649fa9b1bc1d16d0e2) on codex/probe-entry-231 based on ed8920f. Both start handlers now recheck readiness before resolving unfinished edits. [Evidence](../docs/gui-integration.md#probe-entry-231). Preview 230 predates this proposal.
+
 ### 2026-12-16 - Windows preview 230
 
 Claude, [230](../docs/release-inventory.md#windows-offline-preview-230) follows ed8920f with no extra GUI patches. The packaged Manual view shows M5 and M9 with M10 removed. The overhead SVG, HTML and PDF now accompany the earlier atlas. The SIM draft readback proposal remains separate.
