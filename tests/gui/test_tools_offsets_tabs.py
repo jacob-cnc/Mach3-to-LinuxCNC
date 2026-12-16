@@ -155,3 +155,23 @@ def test_diagnostics_hal_view(win, clock):
     assert d.hal.item(0, 3).text() == "linked" and d.hal.item(0, 4).text() == "ON"
     assert d.hal.item(1, 3).text() == "NOT LINKED"
     assert "1 pin(s)" in d.hal_note.text()
+
+
+@pytest.mark.parametrize("diameter, text", [
+    (0.0625, "1.588"), (0.1875, "4.762"),
+    (0.06249999, "1.587"), (0.06250001, "1.588"),
+])
+def test_fractional_tool_metric_rounding(win, clock, diameter, text):
+    t = win.tools
+    step(win, clock, 0.05)
+    t.spin_number.setValue(5)
+    t.entry_dia.set_value_in(diameter)
+    t.entry_z.set_value_in(-diameter)
+    assert t.save_tool().ok
+    step(win, clock, 0.05)
+    win.ribbon.btn_mm.click()
+    step(win, clock, 0.05)
+    assert t.table.item(1, 1).text() == t.entry_dia.edit.text() == text
+    assert t.table.item(1, 2).text() == t.entry_z.edit.text() == "-" + text
+    assert t.editor_entry().diameter_in == diameter
+    assert t.editor_entry().z_offset_in == -diameter

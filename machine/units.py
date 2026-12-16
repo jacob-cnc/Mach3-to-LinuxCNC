@@ -9,6 +9,7 @@ switching the display unit is purely presentational.
 
 from __future__ import annotations
 
+from decimal import Decimal
 from enum import Enum
 
 MM_PER_INCH = 25.4
@@ -36,9 +37,12 @@ def length_decimals(units: DisplayUnits) -> int:
 
 def format_length(value_in: float, units: DisplayUnits, sign: bool = True) -> str:
     """Format a position or offset for a DRO."""
-    v = to_display(value_in, units)
+    # Convert before display rounding in decimal so 1/16 in is exactly
+    # 1.5875 mm at the tie. Keep the original inch value for all commands.
+    v = (Decimal(str(value_in)) * Decimal("25.4")
+         if units is DisplayUnits.MM else value_in)
     d = length_decimals(units)
-    if abs(v) < 0.5 * 10 ** -d:
+    if abs(v) < (Decimal("0.0005") if units is DisplayUnits.MM else 0.00005):
         v = 0.0  # avoid "-0.0000"
     return f"{v:+.{d}f}" if sign else f"{v:.{d}f}"
 
