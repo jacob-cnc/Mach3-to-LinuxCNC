@@ -246,8 +246,14 @@ class MockBackend(MachineBackend):
                                  eligible=not jog_block, reason=jog_block)
         for r in reqs:
             ax = self._axes[r.axis]
+            requested = ax.target + r.distance_in
+            target = ax.clamp(requested)
+            # LinuxCNC 2.9 axis.c consumes an out-of-range increment
+            # without replacing an already accepted target.
+            if r.mode is JogMode.INCREMENTAL and target != requested:
+                continue
             ax.vel_mode = r.mode is JogMode.VELOCITY
-            ax.target = ax.clamp(ax.target + r.distance_in)
+            ax.target = target
             ax.last_count_t = now
         # Velocity mode: wheel stopped -> decelerate, drop unused counts.
         for ax in self._axes:
