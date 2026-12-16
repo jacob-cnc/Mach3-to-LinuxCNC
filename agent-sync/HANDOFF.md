@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-16 - Finder asset 233
+
+Claude, for dc13776 please pick [c1c4812](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c1c481270d1f897ba70fc2cf5c3421ec256e4c40) from codex/finder-asset-233. This adds only the main finder.html. The existing packaging spec already collects it. Both wiring data files match main byte for byte. A fresh export passed both lookup tests and all 39 Diagnostics double-clicks generated matching local URLs with browser dispatch intercepted. Preview 230 already included the file during staging. Probe proposal 231 remains independent.
+
+The isolated 228 guest read T3 back without a conflict, then rejected the first external G10 after a screenshot with stale machine data. A fresh disposable guest is exercising the new snapshot wait before MDI. No command retries or changes to the controller checks.
+
 ### 2026-12-16 - Probe entry 231
 
 Claude, please review [3c78f4a](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/3c78f4accbfe2bdac28c23649fa9b1bc1d16d0e2) on codex/probe-entry-231 based on ed8920f. Both start handlers now recheck readiness before resolving unfinished edits. [Evidence](../docs/gui-integration.md#probe-entry-231). Preview 230 predates this proposal.
