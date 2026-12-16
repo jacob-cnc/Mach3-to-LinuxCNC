@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.8 full register recovery comparison
+
+- **Changes** - Extended check_diagnostics.py to require stale marking, loss and recovery across all 39 rows plus synthetic linked zero and unlinked HAL values.
+- **Verified** - Windows offscreen f40797b failed connected MISSING. All six passed with 88774d6 alone applied to an extracted copy and on combined cb70844b.
+- **Open questions** - No HAL or machine evidence. Original branch still awaits adoption.
+- **Next step** - Keep 88774d6 in the existing queue. No additional GUI patch needed for this finding.
+
 ### 2026-12-15 - SIM acknowledgment trace review across reconnects
 
 - **Changes** - Track every timeout poll by connection and list timeout ends without a subsequent recorded poll. Accept a first capture from a later connection while keeping the original missing poll visible.

@@ -145,6 +145,45 @@ class Diagnostics(unittest.TestCase):
         self.assertEqual(reading(snap), ("ON", "off"))
         self.assertEqual(tab.log.rowCount(), 0)
 
+    def test_full_register_recovery(self):
+        tab = self.tab
+        snap = MockBackend().snapshot
+        # Populate even the direction rows omitted by the mock. These values
+        # exercise display transitions only, never a machine binding.
+        data = dict(snap.diagnostics)
+        for i, sid in enumerate(("M02", "M04", "M06")):
+            data[sid] = Diagnostic(bool(i), None, "")
+        pins = (HalPin("sample-zero", "s32", "in", True, 0),
+                HalPin("sample-unlinked", "bit", "in", False, True))
+        panel = replace(snap.panel, knob_detent=2, knob_state="ok",
+                        wheel_counts=(-12, 0, 18), start_pressed=True)
+        snap = replace(snap, diagnostics=data, panel=panel, hal_pins=pins)
+
+        def read(sample):
+            tab.update_snapshot(sample)
+            values = {sid: tuple(tab.table.item(row, c).text() for c in (4, 5))
+                      for sid, row in tab._row.items()}
+            raw = [tab.hal.item(r, 4).text() for r in range(tab.hal.rowCount())]
+            return values, raw
+
+        values, raw = read(snap)
+        self.assertEqual(len(values), 39)
+        self.assertEqual([sid for sid, pair in values.items()
+                          if all(v in ("", "--") for v in pair)], [])
+        self.assertEqual(raw, ["0", "--"])
+        self.assertEqual(values["P00"], ("", "-12 counts"))
+        self.assertEqual(values["I10"], ("", "pressed"))
+        self.assertEqual(values["M02"], ("off", "--"))
+        stale = {sid: tuple(v if v in ("", "--") else "stale: " + v for v in pair)
+                 for sid, pair in values.items()}
+        empty = {sid: ("", "--") for sid in values}
+        for loss in (replace(snap, freshness=Freshness.MISSING),
+                     replace(snap, connected=False)):
+            self.assertEqual(read(replace(snap, freshness=Freshness.STALE)),
+                             (stale, ["stale: 0", "--"]))
+            self.assertEqual(read(loss), (empty, []))
+            self.assertEqual(read(snap), (values, raw))
+
     def test_feedback(self):
         tab = self.tab
         snap = MockBackend().snapshot
@@ -166,7 +205,7 @@ if __name__ == "__main__":
     from gui.main_window import MainWindow
     from tests.conftest import FakeClock
     from gui.setup.diagnostics_tab import DiagnosticsTab
-    from machine.interface import CommandStatus, Diagnostic, Freshness
+    from machine.interface import CommandStatus, Diagnostic, Freshness, HalPin
     from machine.mock_backend import MockBackend
 
     app = QApplication([])
