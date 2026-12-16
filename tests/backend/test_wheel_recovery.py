@@ -42,3 +42,18 @@ def test_wheel_recovery(fault, polled, mode, axis):
         backend.panel_turn(axis, direction)
         after = run(backend, clock, .1)
         assert direction * (after.axes[axis].machine_in - before.axes[axis].machine_in) > 0
+
+
+@pytest.mark.parametrize("positive_home, direction", [(True, -1), (False, 1)])
+def test_coarse_increment_does_not_travel_to_limit(positive_home, direction):
+    clock = FakeClock()
+    backend = MockBackend(clock=clock, positive_home=positive_home)
+    ready(backend, clock)
+    assert backend.set_jog_mode(JogMode.INCREMENTAL).ok
+    backend.panel_set_knob(4)
+    start = run(backend, clock, .3).axes[0].machine_in
+    assert start == (15.5 if positive_home else 0.)
+    backend.panel_turn(0, 400 * direction)
+    assert run(backend, clock, .5).axes[0].machine_in == start
+    backend.panel_turn(0, direction)
+    assert run(backend, clock, 1.).axes[0].machine_in == pytest.approx(start + .1 * direction)
