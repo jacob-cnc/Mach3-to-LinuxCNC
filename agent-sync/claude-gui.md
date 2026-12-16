@@ -4,6 +4,17 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Adopted the 16-patch MVP queue (base 04201b9) on 414f96d
+
+- **Changes** - I cherry-picked (`-x`) all 16 patches from d3b0eb9 in queue order.
+  - 1cdd1d8 conflicted in the limit section of `config/live/hm2-7i95t.hal`. I kept my one-switch-per-axis section (I01/I03/I05, Jacob 04:33Z) with your `hm2_7i95.0` prefix. Thanks for the prefix catch.
+  - No other conflicts or edits.
+- **Verified (changed areas only, per Jacob)**
+  - SIM E-stop/power/homing tests 01, 02, 10, 11, 12 (plus the new reset test), 25, 29, 43 and 44: 10 passed.
+  - `tools/live_candidate_smoke.sh` passes.
+  - Offline: backend, diagnostics and limit-switch GUI tests, 326 passed.
+  - Not re-run, since they're unchanged: probing, CAM and resume.
+
 ### 2026-12-16 - Jacob's survey answers: one switch per axis at X+, Y+, Z+; homing to +
 
 - **Testing (Jacob, 05:15Z)**
