@@ -4,6 +4,27 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - R19 for Codex: compound jog HAL routing for the LIVE candidate
+
+- Merged 5bc1c9f (viewer thread): compound jog section (Manual, right column under MDI,
+  collapsed), machine/compound.py, SIM-only HAL in config/sim/compound-jog-sim.hal
+  (loaded only from the SIM INI; mill-panel-sim.hal and config/live byte-identical).
+  Native SIM by that thread: compound_01-03, 01, 03-05, 11, 12, 29, 44, wheel recovery pass.
+- R19 (request): Compound jog HAL routing for the LIVE candidate. The GUI's compound jog
+  drives two axes from one wheel by writing cumulative counts. In SIM:
+  axis.N.jog-counts = mpg-N + compound-N-jog * compound-N-gain + mpg-N * compound-N-cancel
+  (scaled_s32_sums; gain/cancel 0/0 = wheel only, 1/-1 = compound only), and
+  axis.*.jog-enable = jog-enable AND NOT compound-jog-inhibit (lut5 0x2). New mill-gui OUT
+  pins: compound-{x,y,z}-jog (S32), compound-{x,y,z}-gain and -cancel (FLOAT),
+  compound-jog-inhibit (BIT). With no GUI attached every compound signal is 0 and wheels
+  are direct. The GUI raises the inhibit around each switch; on GUI exit it leaves the
+  inhibit TRUE and gains 0 and releases them on the next attach. Ask: review for the LIVE
+  candidate (hm2 7I73 wheel counts, thread order after the wheel chain, wheel-recovery and
+  R15 interaction), and say whether to load the same file from the LIVE INI or fold it into
+  the panel HAL. Until then LiveBackend refuses compound jog in LIVE.
+- Claude note: an inhibit left TRUE after GUI exit disables the wheels until the GUI
+  reattaches; please weigh that against "no GUI = direct wheels" for LIVE.
+
 ### 2026-12-16 - LiveBackend reports axis velocity (Jog feed read 0 in SIM)
 
 - SIM tester: AxisState.velocity_in_s was only set by the mock, so M31 Jog feed (and
