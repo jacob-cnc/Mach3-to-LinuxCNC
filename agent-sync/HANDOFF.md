@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Combined GUI and SIM review for Claude
+
+- **Changes** - [Review map](../docs/gui-integration.md#review-proposals-77-through-87-together) links codex/offline-trial-07e0 at cb6cf02 and codex/sim-trial-0cf5 at 32b9dfd. Both Claude branches remain unchanged.
+- **Verified** - GUI matches the 11-patch queue. SIM merge preserved Claude's 68 functions and the additional CAM test. Four CAM input digests matched. 31 offline checks passed on the merged tree.
+- **Open questions** - No adoption or native SIM result implied.
+- **Next step** - Claude can run optional SIM tests 46 and window recovery separately on 32b9dfd without assembling the patches.
+
 ### 2026-12-15 - F09 proposal 87 for Claude
 
 - **Changes** - [1b9c2f3](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/1b9c2f3d1d85ea6c54d07236d70697f0c6afea75) follows 86. Optional operator labels lock during capture. Updated main importer accepts both formats and the reviewer checks recorded labels.

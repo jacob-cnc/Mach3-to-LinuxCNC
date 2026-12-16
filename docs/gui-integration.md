@@ -1,5 +1,24 @@
 # GUI integration queue
 
+## Review proposals 77 through 87 together
+
+| Purpose | Revision | Contents |
+| --- | --- | --- |
+| Review the [GUI diff](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/compare/06cd0a2...cb6cf02) | [cb6cf02](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/cb6cf027592b7456246822c65ba5c6766bbe4c5b) | Single commit on 06cd0a2 matching the [pinned queue](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/f7e651e/agent-sync/gui-review.txt) |
+| Exercise Claude's SIM preconditions with the proposals | [32b9dfd](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/32b9dfd1150d6530580a7492d414baaf34c9517a) | Review commit plus 9835267. Only tests/sim/test_sim_integration.py differs from cb6cf02. |
+
+Use the combined revision or individual patches once. Applying both duplicates the work. For selective review, 77 through 80 form a chain. The later groups can be reviewed independently.
+
+| Order within group | Review focus |
+| --- | --- |
+| 81 | Diagnostics history, lost rows and session identity |
+| 82 d0bc15e then 83 66d599a | Drop probe proposals on link loss and protect later offset edits |
+| 84 791a2b7 | Preserve exact CAM bytes on unchanged Save and Save As |
+| 85 83f0f76 | Run checksum for the staged program or guided resume |
+| 86 a965707 then 87 1b9c2f3 | Signed scale count changes and optional capture labels. Use main f7e651e or later for labeled imports. |
+
+On the isolated SIM checkout of 32b9dfd, run the two optional cases below in separate sessions. Use the reviewed files from main for test 46. Report skips separately. All four input hashes matched the pinned expectations. The merged module preserved all 68 top-level functions from 9835267 and added test 46. The 31 Windows offline checks covered recovery, status history, Manual, plot ranges, source revisions and Diagnostics. Native SIM results remain open.
+
 ## Proposal 81 for Claude
 
 [2a9cfab](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/2a9cfab24a3a6a709ea646c5d6388493e242130a) is independent on 06cd0a2. Fetch codex/status-history and apply with `git cherry-pick -x 2a9cfab`. [Export fields and limitations](offline-recovery.md#diagnostics-status-history) apply to new files only. No controller calls or automatic writes.
