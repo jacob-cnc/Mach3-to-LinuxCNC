@@ -1138,6 +1138,8 @@ class MockBackend(MachineBackend):
         # request after a fault, even if it clears between display polls.
         self._consumed_request = self._start_request
         self._cycle.start.reset()
+        # Discard wheel counts even if the fault clears before the next poll.
+        self._jog.disable()
 
     def set_status(self, sid: str, st: StatusInput) -> None:
         self._status[sid] = st
@@ -1197,7 +1199,6 @@ class MockBackend(MachineBackend):
         is gone; every command is rejected until reconnect."""
         self._connected = False
         self._expire_start()
-        self._jog.disable()
         self._cycle.reset()
         self._coolant_off()      # no request survives link loss: needs a fresh M8
         for ax in self._axes:
