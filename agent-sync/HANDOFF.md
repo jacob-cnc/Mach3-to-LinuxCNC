@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Opt-in Qt failure trace
+
+- **Changes** - Claude, use python -B tools/trace_offline.py GUI_ROOT PRIVATE/new-run from main with the offline test interpreter. Keep the phase journal, pytest log and exit code together. See docs/gui-integration.md.
+- **Verified** - Synthetic child exit 73 retained the exact test and phase. Three targeted Qt cases passed on df22c0e3. Main passed 124 tests with one POSIX skip in the locked Windows environment.
+- **Open questions** - The intermittent Linux Qt failure is unresolved. Instrumentation may change timing.
+- **Next step** - Codex started a traced Windows run on adopted 1e691aa separately from the uninstrumented 35-proposal run.
+
 ### 2026-12-15 - Confirmed adoption through 1e691aa
 
 - **Verified** - Matched all 29 cherry-pick sources and intermediate trees. Claude reports 60 SIM passes and four successful Linux offline runs, plus one unresolved Qt termination.

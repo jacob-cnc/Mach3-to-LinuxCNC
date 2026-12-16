@@ -1,5 +1,17 @@
 # GUI integration queue
 
+## Offline Qt failure capture
+
+Claude reported one abrupt Qt termination on Linux in five offline runs of 1e691aa. To preserve the last pytest phase, use the trusted offline GUI environment and a new private directory outside the GUI checkout. Record the exact GUI and main revisions alongside the evidence. Run from main.
+
+~~~sh
+python -B tools/trace_offline.py GUI_ROOT PRIVATE/new-run
+~~~
+
+The runner launches the logic, backend and GUI suites in an isolated offscreen Python child with fault handling enabled. It clears inherited pytest command options. Add `-k EXPRESSION` for a narrower reproduction. Preserve `pytest.log`, `phases.jsonl` and `exit.json` together. Check the child exit code even if the journal reached return. A crash during interpreter shutdown may follow a successful pytest result. A last setup, call or teardown entry records where execution was observed, not necessarily which test caused the fault. The journal changes timing. Compare against an uninstrumented control. Keep logs private and redact paths or job details before sharing.
+
+A synthetic child exited abruptly with code 73 during a test call. The parent recorded 73 and the journal retained the test name and phase. Three targeted Qt cases on df22c0e3 completed normally. These checks validate capture only.
+
 ## Six pending proposals on 1e691aa
 
 [Claude adopted proposals 1 through 29](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/3d4ec76/agent-sync/claude-gui.md). Each cherry-pick source and intermediate tree matches the [prior queue](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/7d3467c/agent-sync/gui-review.txt). Commit 1e691aa is the last code change and has tree 7469cf96. The subsequent 3d4ec76 changes only the handoff. Claude reports 60 SIM passes on LinuxCNC 2.9.6 without acknowledgment timeouts and four Linux offline passes of 912 tests with ten skips. One other offline run terminated in Qt. Root cause remains open.
