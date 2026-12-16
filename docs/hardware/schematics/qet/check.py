@@ -182,5 +182,6 @@ for row in schedule:
                normalized(note.get("text")) for note in page.findall("inputs/input")), endpoint
 
 subprocess.run([sys.executable, "-B", str(root.parent / "legend.py")], check=True)
+subprocess.run([sys.executable, "-B", str(root.parents[3] / "tools/wire_finder.py")], check=True)
 print(len(pages), "folios,", len(definitions), "symbols,", sum(actual.values()), "conductors,",
       sum(r["State"] == "HOLD" for r in schedule), "open paths checked at both ends")

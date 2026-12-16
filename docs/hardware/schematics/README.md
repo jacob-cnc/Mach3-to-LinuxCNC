@@ -2,6 +2,10 @@
 
 [Wiring legend by device, pin and bus](legend.md)
 
+Open the [offline wiring finder](finder.html) in a browser. Download the raw HTML first if viewing on GitHub. Search a terminal, conductor ID, function or device. All search terms must match the same path. For example, TB6.16 returns both legs of Cycle Start, XT1.11 shows the breakout and 7I73 header, and TB4.13 shows both proposed return branches. Filter by sheet or state and print just the visible paths. A HOLD row has no proposed conductor ID.
+
+After a drawing revision, refresh the wire-end schedule first, then run `python -B tools/wire_finder.py --write` from the repository root. The QET check rejects a stale finder.
+
 The [closed-loop trace](legend.md#closed-loop-axis-trace) connects E04B scale references to E04 drive terminals. Run `python -B docs/hardware/schematics/legend.py --hal GUI_ROOT/config/live/hm2-7i95t.hal` from main to compare the 15 literal signal endpoint sets with the review fragment. The same command checks the [panel defaults](legend.md#cabinet-buttons-and-panel-defaults) against the adjacent industry-mill-live.ini and no-panel.hal and checks both cabinet button inputs. It reads literal assignments without loading HAL. Extra endpoints require review. This does not verify firmware pin assignments, signal polarity, physical wiring or performance.
 
 ## P3.1 migration worksheet

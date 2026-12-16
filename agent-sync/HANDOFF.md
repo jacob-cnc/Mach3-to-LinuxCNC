@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P3.2 offline wiring finder
+
+- **Changes** - [Search and print](../docs/hardware/schematics/finder.html) by path, wire, device, terminal, sheet and state. Fuse and contact legs stay together. Breakouts retain their original headers.
+- **Verified** - Headless Edge at 360 and 1200 pixels showed all 152 paths, 68 HOLD paths and 12 proposed E04B paths. TB6.16 returned both I10 conductors. Print mode retained the filtered path.
+- **Open questions** - Drawn routes remain unverified. Shared TB4.13 return termination remains open.
+- **Next step** - Regenerate with wire_finder.py after wire-end changes. No GUI or HAL changes.
+
 ### 2026-12-16 - P4.7 terminal arc trial 105
 
 - **Changes** - [Trial 105](../docs/gui-integration.md#paired-sim-trial) includes review 104, the trial 97 tests and a standalone rs274 comparison. The portable runner accepts --interpreter-only with a test Python path.
