@@ -205,3 +205,16 @@ def test_absent_panel_preserves_cabinet_inputs_and_fixed_overrides(tab, tmp_path
     st.joint[0]["override_limits"] = False
     b.poll()
     assert b.machine_on().ok
+
+
+@pytest.mark.parametrize("axis", range(3))
+def test_mock_limit_status_tracks_injected_switch(tab, clock, axis):
+    backend = MockBackend(clock=clock)
+    for made in (True, False):
+        backend.inject_limit(axis, made)
+        snapshot = backend.poll()
+        tab.update_snapshot(snapshot)
+        for i, sid in enumerate(("I01", "I03", "I05")):
+            tripped = made and i == axis
+            assert snapshot.axes[i].on_limit == tripped
+            assert cell(tab, sid) == ("home switch tripped" if tripped else "home switch clear")
