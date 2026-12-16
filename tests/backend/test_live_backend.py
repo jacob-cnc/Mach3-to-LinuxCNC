@@ -279,3 +279,26 @@ def test_sim_missing_limits_refuses_before_dispatch(tmp_path, last_max):
     result = backend.probe_cycle("z_down")
     assert not result.ok and "travel limits in SIM" in result.reason
     assert calls == [] and backend._probe_run is None
+
+
+def test_compound_handback_is_not_blocked_by_stale_data(tmp_path):
+    """SIM tester (R19): data going STALE ended the session in the GUI, but the
+    handback was refused by the link check, leaving HAL routed and the X/Y
+    wheels dead. The handback is local HAL writes, like abort."""
+    from dataclasses import replace
+    from machine.interface import Freshness
+    from machine.live_backend import COMPOUND_NAMES
+    mod, _st, _ = fake_linuxcnc(write_ini(tmp_path, "sim"))
+    b = LiveBackend(OperatingMode.SIM, linuxcnc_module=mod)
+    comp = FakeComp({n: 0 for n in COMPOUND_NAMES})
+    comp.update({"compound-x-gain": 1.0, "compound-x-cancel": -1.0,
+                 "compound-y-gain": 1.0, "compound-y-cancel": -1.0,
+                 "compound-jog-inhibit": False})
+    b._comp, b._bound = comp, set(comp)
+    b.poll()
+    b._snap = replace(b._snap, freshness=Freshness.STALE)
+    b._last_ok = -1e9                                # make the snapshot read as stale
+    assert b.set_compound_route((0, 1)).status is CommandStatus.REJECTED
+    assert b.set_compound_route(()).ok
+    assert comp["compound-x-gain"] == 0.0 and comp["compound-y-cancel"] == 0.0
+    assert comp["compound-jog-inhibit"] is True      # released after COMPOUND_SETTLE_S

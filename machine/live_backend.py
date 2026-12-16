@@ -289,7 +289,10 @@ class LiveBackend(MachineBackend):
         # elapsed time again even if nobody has requested a snapshot since.
         if not self._connected:
             block = "not connected"
-        elif command not in ("abort", "machine_off", "estop") and not spindle_stop:
+        elif (command not in ("abort", "machine_off", "estop") and not spindle_stop
+              and not (command == "set_compound_route" and args == "")):
+            # The compound handback (route ()) is like abort: local HAL writes
+            # that return the wheels to their axes, so stale data never blocks it.
             block = link_block_reason(self.snapshot) or block
         return super()._run(command, args, block, action)
 
@@ -770,9 +773,7 @@ class LiveBackend(MachineBackend):
             self._compound_release = True             # released after COMPOUND_SETTLE_S
             self._compound_switch_t = self._clock()
             return None
-        block = link_block_reason(self._snap)
-        if axes:
-            block = block or manual_block_reason(self._snap)
+        block = (link_block_reason(self._snap) or manual_block_reason(self._snap)) if axes else None
         return self._run("set_compound_route", ",".join(map(str, axes)), block, act)
 
     def compound_settling(self) -> bool:
