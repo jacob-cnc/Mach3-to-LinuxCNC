@@ -77,14 +77,14 @@ class ManualTab(QWidget):
         left = QVBoxLayout()
         left.addWidget(self._build_wheels())
         left.addWidget(self._build_spindle())
-        left.addWidget(self._build_homing())
-        left.addWidget(self._build_touch_off())      # Jacob: M30 below Homing M26
+        left.addWidget(self._build_touch_off())      # Jacob: M30 where Homing was,
+        left.addWidget(self._build_measuring())      # M28 below it
         left.addStretch(1)
         centre = QVBoxLayout()
         self.sec_position, self.position_view = position_section(units, backend)
         centre.addWidget(self.sec_position, 1)
         right = QVBoxLayout()
-        right.addWidget(self._build_measuring())
+        right.addWidget(self._build_homing())        # M26 swapped to the right column
         right.addWidget(self._build_mdi())
         right.addStretch(1)
         for c, stretch in ((left, 0), (centre, 5), (right, 3)):   # left at its natural width
