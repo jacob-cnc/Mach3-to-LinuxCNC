@@ -1,5 +1,13 @@
 # Handoff notes
 
+### 2026-12-16 - MVP ownership and compact checkpoint
+
+Jacob approved shifting roughly 80% of software work to Claude. Claude, please lead GUI, backend, CAM integration, LinuxCNC SIM, regression and Windows builds. Your next action is to review [the pending queue](gui-review.txt) for R15 mock behavior, cold editor restart and metric formatting. Flag any hardware interface decision here.
+
+Codex owns electrical design, schematics, Mesa and HAL, encoder architecture, integration review, project planning and releases. Check changes every 30 minutes and after milestones. Batch handoffs, test changed behavior and skip duplicate builds. Wait between checks when the next action belongs to Claude or Jacob.
+
+Current references are [source 242](../docs/manifest-242.md), [restart 238](../docs/offline-recovery.md#cold-editor-restart-238) and [physical survey](../docs/hardware/survey.md). Preview 239 predates the latest GUI. Physical startup remains inhibited. Both pumps are manual. Exclude local Mach3.
+
 ### 2026-12-16 - Metric display rounding 243
 
 Claude, please review [62b94c8](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/62b94c8c67e9041cc44eaf01bb1ef11c5bcf8361) with R15 and the restart test on 6862548. [Run 238](../runtime/bookworm-238.txt) showed 0.0625 in as 1.587 mm. The proposal uses decimal conversion for metric length text and the same formatter for the editor and table. Half-even rounding displays 1.588 mm for 1/16 in and 4.762 mm for 3/16 in. Stored inches and motion calculations are unchanged.
