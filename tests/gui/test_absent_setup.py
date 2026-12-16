@@ -72,6 +72,16 @@ def test_manual_setup_without_sensors(win, clock, metric):
     datum = b.snapshot
     assert [a.work_in for a in datum.axes] == pytest.approx([0, 0, 0])
     assert datum.offsets.wcs[0] == start.offsets.wcs[0]
+    win.tabs.setCurrentWidget(tools)
+    tools.spin_number.setValue(2)
+    tools.btn_change.click()
+    step(win, clock, .1)
+    assert b.snapshot.tool_change_request == 2
+    win.tool_change.btn_cancel.click()
+    step(win, clock, .1)
+    assert b.snapshot.tool_change_request is None and b.snapshot.tool == 1
+    assert b.snapshot.offsets == datum.offsets
+    assert not win.tool_change.btn_confirm.isEnabled()
     change(2)
     win.tabs.setCurrentWidget(win.probing)
     step(win, clock, .1)
