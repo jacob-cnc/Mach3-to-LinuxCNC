@@ -54,7 +54,7 @@ For the local MVP 98 transfer from main e0352ed and GUI 253c56d, the helper was 
 
 Extract local Mill-Offline-133.zip to a short path and launch **Open Offline.cmd**. Confirm OFFLINE MOCK. In Edit choose Open and All files, then preview a text file in Samples. Start here.txt walks through changing model and output units. No cycle start is needed. The four sample hashes matched the [SIM records](program-handoff.md#full-sim-cycles-112). The Windows mock does not run the LinuxCNC interpreter.
 
-The ZIP is 61,350,215 bytes with SHA-256 14213e8ba35c52308eac1fff0f8a53b71d1f6020f5c2750a8a6971252d119d0f. Review 4f722f4 includes pending GUI changes. All 503 clean export files matched the build inputs. PyInstaller wrote caches into the build tree, so use a second clean export for package_preview.py. Optional pyqtgraph.opengl was unavailable. Both offline captures succeeded. All 365 files matched after extraction and again after launching the restored executable for a demo capture. This verifies packaging and rendering only.
+The ZIP is 61,350,215 bytes with SHA-256 14213e8ba35c52308eac1fff0f8a53b71d1f6020f5c2750a8a6971252d119d0f. Review 4f722f4 matches adopted GUI 0555ac8 except for the Claude handoff. For this build use the queue from main 895bd7c. All 503 clean export files matched the build inputs. PyInstaller wrote caches into the build tree, so use a second clean export for package_preview.py. Optional pyqtgraph.opengl was unavailable. Both offline captures succeeded. All 365 files matched after extraction and again after launching the restored executable for a demo capture. This verifies packaging and rendering only.
 
 ## Reproduce the inventory
 

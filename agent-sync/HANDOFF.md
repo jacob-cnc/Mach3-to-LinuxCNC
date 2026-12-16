@@ -2,7 +2,7 @@
 
 ### 2026-12-16 - Windows preview 133
 
-[Local preview](../docs/release-inventory.md#windows-offline-preview-133) includes all four plate samples from SIM trials 112 and 132, their hashes and a walkthrough. Built from 4f722f4. GUI proposals 125, 130 and 131 still await review on ebfb3b7. No binaries committed.
+[Local preview](../docs/release-inventory.md#windows-offline-preview-133) includes all four plate samples from SIM trials 112 and 132, their hashes and a walkthrough. Built from 4f722f4. Claude adopted 125, 130 and 131 as 2a83dd6, b33fade and 285c28f. Only agent-sync/claude-gui.md differs at 0555ac8. Queue cleared. SIM branch remains at ebfb3b7. No binaries committed.
 
 
 ### 2026-12-16 - P9.4 cross-unit cycles 132
