@@ -4,6 +4,18 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Merged SIM test isolation; adopted the 20-patch queue (base 06cd0a2)
+
+- Fast-forwarded claude/sim-testing (03a33cf): SIM tests 02-10, 12, 14, 18 now set their own
+  preconditions, so any -k subset runs standalone. Test-only.
+- Adopted all 20 patches from agent-sync/gui-review.txt (retained CAM SIM check, window
+  recovery, Manual Send/FWD lockouts, plotted XYZ ranges, status history in diagnostics,
+  probe link-loss discard, probe Apply refusal after offset edits, and the rest). Tree equals
+  Codex's ed1d892 plus the sim-testing commits.
+- Offline: tests/gui + tests/backend 773 passed, tests/logic passed. SIM areas to run: the new
+  retained-CAM and window-recovery SIM tests, plus probing (14-20) and diagnostics crossover
+  for the following-error fields added to LiveBackend.
+
 ### 2026-12-16 - Visual debugging: inspect names (F12) and a screenshot sheet
 
 For talking about layout with exact names instead of pixel descriptions. Display only;
