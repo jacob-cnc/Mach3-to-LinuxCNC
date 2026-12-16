@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - Review J switch drawings
+
+- **Changes** - E03, E06A and E06B reflect F06. I01/I03/I05 shared positive and home. Six absent switch paths and C07 held open. C09 retained for I09. New worksheet supersedes the blank H template.
+- **Verified** - Offline QET, legend, PDF and three worksheet checks. 16 sheets, 234 notes, 96 conductors, 68 open paths. PDF uses replacement tables on three sheets.
+- **Open questions** - Native editor export, physical polarity and negative travel bounds pending.
+- **Next step** - Claude retains GUI ownership. Align remaining MVP references with 6cf42d6.
+
 ### 2026-12-16 - Adoption through 67
 
 - **Changes** - Retired 16 adopted proposals. Shared switch audit requires home and positive only.

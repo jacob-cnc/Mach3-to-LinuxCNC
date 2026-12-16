@@ -32,9 +32,9 @@ for page in pages:
     code = page.get("title").split()[0]
     labels = " ".join(i.get("text") for i in page.findall("inputs/input"))
     if code == "E06A":
-        assert "I06-I08 reserved only" in labels and "independent inputs unverified" in labels
+        assert "No negative switches" in labels and "NC assumed" in labels
     if code == "E06B":
-        assert "I08 Z home is reserved only" in labels
+        assert "I08 unused" in labels
     pins = {}
     for item in page.findall("elements/element"):
         symbol = definitions[item.get("type")]
@@ -73,7 +73,7 @@ for line in markdown.splitlines():
 assert table == [list(row.values()) for row in schedule], "E07 Markdown and CSV differ"
 by_id = {r["Path"]: r for r in schedule}
 assert len(by_id) == len(schedule)
-for key in ("I15", "O04", "O05", "AC6", "AC7", "SB1L", "SB2L",
+for key in ("I00", "I02", "I04", "I06", "I07", "I08", "C07", "I15", "O04", "O05", "AC6", "AC7", "SB1L", "SB2L",
             "P05.5", "P05.6", "P06.5", "P06.6"):
     assert by_id[key]["State"] == "HOLD", key
 for key in ("I15", "O04", "O05"):

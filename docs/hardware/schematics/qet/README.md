@@ -1,6 +1,6 @@
-# QElectroTech | 3040 review H
+# QElectroTech | 3040 review J
 
-**Current master** — Sheet E04B adds LSX, LSY and LSZ on TB1. The first 15 sheets retain their G revisions. See the [feedback design](../../linear-scales.md). The historical G PDF omits E04B.
+**Current master** — [Review J PDF](3040-Review-J.pdf) replaces E03, E06A and E06B with connection tables rendered from the master and E07. Other pages retain their earlier revisions. Native editor round-trip and export remain pending.
 
 [Wiring legend by device, pin and bus](../legend.md)
 
@@ -16,7 +16,7 @@ After each export, run `python -B check_pdf.py` here with PyMuPDF installed. The
 
 ## Review G decisions
 
-The [switch evidence update](../../io-register.md#axis-switch-evidence) changes annotations only. E06A reserves separate paths for estimating capacity. The six documented limits may share inputs by axis. I06–I08 are undocumented home switch reservations, including the Z provision on E06B. E03 identifies the corresponding C09 reference. The legend flags these reservations at each endpoint. The original E07 route IDs remain searchable while F06 is open.
+The [switch survey](../../io-register.md#axis-switch-evidence) identifies only I01, I03 and I05. Six absent switches and C07 retain their endpoint reservations with no conductors. C09 serves I09 only.
 
 [Protection schedule](../power.md#protection-schedule) covers QF0–4 DIN provisions on E01 and five inline fuse symbols on E02. The fuse path suffixes a and b mean source and load respectively. AC gaps are intentional. No drive DC protection choice is implied.
 
@@ -27,7 +27,7 @@ Keep this project, its embedded symbols, standalone library and both E07 schedul
 - Both pumps are manual. AC6 and AC7 are survey references. O04, O05 and I15 are spare.
 - E02 and E06 use the [owner candidates](../../panel-selections.md). Two LED rings and four reserved selector contacts remain open. The four live candidate throws retain their existing functions.
 - Existing PDF and Draw.io pages cannot be used to interpret G.
-- The checker compares both endpoints on all 61 HOLD rows, including the specific open lug on a multi-terminal symbol. Run without Python optimization so the checks stay enabled. A matching drawing does not establish physical continuity.
+- The checker compares both endpoints on all 68 HOLD rows, including the specific open lug on a multi-terminal symbol. Run without Python optimization so the checks stay enabled. A matching drawing does not establish physical continuity.
 
 ## Native save and reopen
 

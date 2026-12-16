@@ -37,4 +37,4 @@ def check(master, export):
 
 
 if __name__ == "__main__":
-    check(ROOT / "3040.qet", ROOT / "3040-Review-H.pdf")
+    check(ROOT / "3040.qet", ROOT / "3040-Review-J.pdf")

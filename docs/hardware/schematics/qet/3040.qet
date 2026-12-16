@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<project version="0.100.0" title="3040 | Control cabinet | H - REVIEW ONLY">
+<project version="0.100.0" title="3040 | Control cabinet | J - REVIEW ONLY">
   <diagram version="0.100.0" order="1" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E00 Distribution overview / conceptual" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="G" date="null">
     <elements>
       <element type="embed://import/power_overview.elmt" uuid="{2d72cb1b-d48a-5cda-a2e1-27891854971d}" orientation="0" x="50" y="40" z="10">
@@ -689,7 +689,7 @@
       <input x="52" y="812" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Drive power is independent of E04 signal terminals. Keep the drive branch on hold until F02 and F03.&lt;/p&gt;" />
     </inputs>
   </diagram>
-  <diagram version="0.100.0" order="6" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E03 Existing stop circuit and status contacts" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="G" date="null">
+  <diagram version="0.100.0" order="6" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E03 Existing stop circuit and status contacts" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="J" date="null">
     <elements>
       <element type="embed://import/out_Existing_hardware_stop.elmt" uuid="{11ee1a5c-d1ee-52b5-a661-24f7c167743d}" orientation="0" x="60" y="120" z="10">
         <terminals>
@@ -812,12 +812,12 @@
     </conductors>
     <inputs>
       <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E03 Existing stop circuit and status contacts&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;G   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;J   /   NOT FOR WIRING&lt;/p&gt;" />
       <input x="350" y="105" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;ST1    HOLD    /    Trace actual interruption&lt;/p&gt;" />
       <input x="350" y="185" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;ST2    HOLD    /    Trace actual interruption&lt;/p&gt;" />
       <input x="350" y="265" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;ST3    HOLD    /    Check restart prevention&lt;/p&gt;" />
       <input x="510" y="326" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Healthy auxiliary  /  status only NO&lt;/p&gt;" />
-      <input x="320" y="411" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;I08 reserved / E06B&lt;/p&gt;" />
+      <input x="320" y="411" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;I09 status return&lt;/p&gt;" />
       <input x="510" y="486" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Optional ready contact NO&lt;/p&gt;" />
       <input x="350" y="585" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;I16    HOLD    /    E04 drive fault interface&lt;/p&gt;" />
       <input x="320" y="651" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Shared field common&lt;/p&gt;" />
@@ -1263,7 +1263,7 @@
       <input x="52" y="812" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;AC6   Spindle cooling is manually switched. I15 and O04 remain spare.&lt;/p&gt;" />
     </inputs>
   </diagram>
-  <diagram version="0.100.0" order="10" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06A Travel limits and optional homes" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="G" date="null">
+  <diagram version="0.100.0" order="10" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06A Positive limits and shared homes" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="J" date="null">
     <elements>
       <element type="embed://import/from_X24A_P01.elmt" uuid="{e9e16598-ed09-5eda-818b-b3cd689105c3}" orientation="0" x="60" y="120" z="10">
         <terminals>
@@ -1274,13 +1274,6 @@
       <element type="embed://import/in_A1_TB6_1_IN0.elmt" uuid="{2138843b-bc5c-5f0e-88c3-1f532feae951}" orientation="0" x="1180" y="120" z="10">
         <terminals>
           <terminal x="-230" y="0" orientation="3" id="1" />
-        </terminals>
-        <inputs />
-      </element>
-      <element type="embed://import/contact_NC.elmt" uuid="{647f8c4b-2d06-5525-8467-f4548e7b952a}" orientation="0" x="620" y="120" z="10">
-        <terminals>
-          <terminal x="-40" y="0" orientation="3" id="2" />
-          <terminal x="40" y="0" orientation="1" id="3" />
         </terminals>
         <inputs />
       </element>
@@ -1327,13 +1320,6 @@
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/contact_NC.elmt" uuid="{4cf3f838-9cdb-5041-855f-aac660de6d71}" orientation="0" x="620" y="270" z="10">
-        <terminals>
-          <terminal x="-40" y="0" orientation="3" id="12" />
-          <terminal x="40" y="0" orientation="1" id="13" />
-        </terminals>
-        <inputs />
-      </element>
       <element type="embed://import/from_X24A_P04.elmt" uuid="{5da831b1-eac0-5829-affb-166f005e0e9f}" orientation="0" x="60" y="320" z="10">
         <terminals>
           <terminal x="230" y="0" orientation="1" id="14" />
@@ -1374,13 +1360,6 @@
       <element type="embed://import/in_A1_TB6_7_IN4.elmt" uuid="{53f21212-1c10-593f-ae8d-77d435bbf141}" orientation="0" x="1180" y="420" z="10">
         <terminals>
           <terminal x="-230" y="0" orientation="3" id="21" />
-        </terminals>
-        <inputs />
-      </element>
-      <element type="embed://import/contact_NC.elmt" uuid="{432b8fbe-9607-5589-a25d-1c2df17d1274}" orientation="0" x="620" y="420" z="10">
-        <terminals>
-          <terminal x="-40" y="0" orientation="3" id="22" />
-          <terminal x="40" y="0" orientation="1" id="23" />
         </terminals>
         <inputs />
       </element>
@@ -1427,13 +1406,6 @@
         </terminals>
         <inputs />
       </element>
-      <element type="embed://import/contact_NC.elmt" uuid="{d0fee44b-a455-500d-9335-97862c8637a2}" orientation="0" x="620" y="570" z="10">
-        <terminals>
-          <terminal x="-40" y="0" orientation="3" id="32" />
-          <terminal x="40" y="0" orientation="1" id="33" />
-        </terminals>
-        <inputs />
-      </element>
       <element type="embed://import/from_X24A_P08.elmt" uuid="{81bcf92a-88b5-50c3-beb4-b2a0269c7309}" orientation="0" x="60" y="620" z="10">
         <terminals>
           <terminal x="230" y="0" orientation="1" id="34" />
@@ -1443,13 +1415,6 @@
       <element type="embed://import/in_A1_TB6_11_IN7.elmt" uuid="{bfb7fa7c-9f1e-5650-afee-54982816f084}" orientation="0" x="1180" y="620" z="10">
         <terminals>
           <terminal x="-230" y="0" orientation="3" id="35" />
-        </terminals>
-        <inputs />
-      </element>
-      <element type="embed://import/contact_NC.elmt" uuid="{9a408543-011d-5760-9fc1-f09cce9c4862}" orientation="0" x="620" y="620" z="10">
-        <terminals>
-          <terminal x="-40" y="0" orientation="3" id="36" />
-          <terminal x="40" y="0" orientation="1" id="37" />
         </terminals>
         <inputs />
       </element>
@@ -1467,48 +1432,37 @@
       </element>
     </elements>
     <conductors>
-      <conductor element1="{e9e16598-ed09-5eda-818b-b3cd689105c3}" terminal1="{3473e391-7040-5005-9912-cd67c7b31a51}" element2="{647f8c4b-2d06-5525-8467-f4548e7b952a}" terminal2="{729271be-16ee-5fad-862b-77ccb6a8f4ae}" type="multi" num="I00a" formula="I00a" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-      <conductor element1="{647f8c4b-2d06-5525-8467-f4548e7b952a}" terminal1="{c2b22266-75ed-5273-914b-71c45a83bff2}" element2="{2138843b-bc5c-5f0e-88c3-1f532feae951}" terminal2="{9e70dd6c-6593-5a3b-a516-9cb766c85bd1}" type="multi" num="I00b" formula="I00b" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
       <conductor element1="{40ef4a65-327c-5fa3-b216-76d4c6793eee}" terminal1="{8211f6f4-da9e-515a-bf36-cc10d2ccce99}" element2="{28db6da9-4f13-56df-aa2e-02f7ad98e49e}" terminal2="{729271be-16ee-5fad-862b-77ccb6a8f4ae}" type="multi" num="I01a" formula="I01a" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
       <conductor element1="{28db6da9-4f13-56df-aa2e-02f7ad98e49e}" terminal1="{c2b22266-75ed-5273-914b-71c45a83bff2}" element2="{7125285b-cc11-5a6d-a51c-466ddc1d0f4a}" terminal2="{c4b25a45-2cc8-51e0-a14c-4d1968228ed1}" type="multi" num="I01b" formula="I01b" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
       <conductor element1="{16fa554e-97b0-5bb1-b316-33f65dbd5b4e}" terminal1="{8a145126-b5db-5c35-a99a-11722fa09711}" element2="{223d0447-9878-5c38-ae08-53acba02cc69}" terminal2="{dbc1abb2-5b84-5a73-b768-02f71e37a03c}" type="multi" num="C01" formula="C01" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-      <conductor element1="{b4528e58-f4c9-5ff9-9fdf-c06d29cc3500}" terminal1="{2718f080-26bb-5af4-9f39-03c70afba3e8}" element2="{4cf3f838-9cdb-5041-855f-aac660de6d71}" terminal2="{729271be-16ee-5fad-862b-77ccb6a8f4ae}" type="multi" num="I02a" formula="I02a" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-      <conductor element1="{4cf3f838-9cdb-5041-855f-aac660de6d71}" terminal1="{c2b22266-75ed-5273-914b-71c45a83bff2}" element2="{a910bc4b-bcde-501e-8fb5-3c05cce15d74}" terminal2="{4fcdb918-70d0-55f3-bc66-d8c1c4f33956}" type="multi" num="I02b" formula="I02b" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
       <conductor element1="{5da831b1-eac0-5829-affb-166f005e0e9f}" terminal1="{5daf2551-b0f6-59ce-93c5-34aeabc8c190}" element2="{d20a56d5-ed53-54ff-a3bf-b3cf0c89ab0b}" terminal2="{729271be-16ee-5fad-862b-77ccb6a8f4ae}" type="multi" num="I03a" formula="I03a" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
       <conductor element1="{d20a56d5-ed53-54ff-a3bf-b3cf0c89ab0b}" terminal1="{c2b22266-75ed-5273-914b-71c45a83bff2}" element2="{bfa184ba-ceeb-5396-a5b2-49ae10c686cd}" terminal2="{4983df57-64ae-5079-b976-9dc3275b31c2}" type="multi" num="I03b" formula="I03b" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
       <conductor element1="{d927e0ed-57c1-5a54-b3fa-be2cc1d7d231}" terminal1="{a121fc5e-fe59-5477-bd90-a64cb3fbcb19}" element2="{1f2aa5f4-d345-5474-b7df-06f4df5d6f72}" terminal2="{366c1db0-7e77-53c6-b7be-b4e4cadfc676}" type="multi" num="C03" formula="C03" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-      <conductor element1="{1a6de9d5-7910-51c3-b3b3-1f6cb3e7f36e}" terminal1="{3f633a93-00cc-551b-8fa2-3286aa13d8ef}" element2="{432b8fbe-9607-5589-a25d-1c2df17d1274}" terminal2="{729271be-16ee-5fad-862b-77ccb6a8f4ae}" type="multi" num="I04a" formula="I04a" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-      <conductor element1="{432b8fbe-9607-5589-a25d-1c2df17d1274}" terminal1="{c2b22266-75ed-5273-914b-71c45a83bff2}" element2="{53f21212-1c10-593f-ae8d-77d435bbf141}" terminal2="{e54d675a-ab19-5449-973d-e4b0e535baaf}" type="multi" num="I04b" formula="I04b" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
       <conductor element1="{754d2467-35c4-5867-a2de-4fcb940de8b2}" terminal1="{1d8f1005-e1e7-5935-947d-213d4a857f8b}" element2="{080e22b0-0abd-5eda-ad63-437f2d8ecf94}" terminal2="{729271be-16ee-5fad-862b-77ccb6a8f4ae}" type="multi" num="I05a" formula="I05a" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
       <conductor element1="{080e22b0-0abd-5eda-ad63-437f2d8ecf94}" terminal1="{c2b22266-75ed-5273-914b-71c45a83bff2}" element2="{9bd94c52-f571-53e2-9485-4b8963fac7fe}" terminal2="{0fbba903-36cb-5019-a61f-1be1aba4185e}" type="multi" num="I05b" formula="I05b" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
       <conductor element1="{6071fcdc-dbf6-51eb-93e2-bd799141284a}" terminal1="{52ea12f5-3e1c-5d7e-b7a9-9febefffc507}" element2="{0639fa21-bfe0-5b78-9cb6-b05160eb05bf}" terminal2="{0cd49d87-5921-5bfb-bce6-d1e333a66eb2}" type="multi" num="C05" formula="C05" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-      <conductor element1="{5b8e4727-620d-55b3-8650-3ce2d9b1ecb2}" terminal1="{8f9d5d67-8d48-5126-9d14-c914ab432eca}" element2="{d0fee44b-a455-500d-9335-97862c8637a2}" terminal2="{729271be-16ee-5fad-862b-77ccb6a8f4ae}" type="multi" num="I06a" formula="I06a" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-      <conductor element1="{d0fee44b-a455-500d-9335-97862c8637a2}" terminal1="{c2b22266-75ed-5273-914b-71c45a83bff2}" element2="{314c3300-942d-5b20-a242-c3501dd21929}" terminal2="{d811f9d4-c06e-5a6d-b04b-f04ba463b101}" type="multi" num="I06b" formula="I06b" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-      <conductor element1="{81bcf92a-88b5-50c3-beb4-b2a0269c7309}" terminal1="{f693a028-dfb2-582d-afda-87bb1d0ba5b5}" element2="{9a408543-011d-5760-9fc1-f09cce9c4862}" terminal2="{729271be-16ee-5fad-862b-77ccb6a8f4ae}" type="multi" num="I07a" formula="I07a" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-      <conductor element1="{9a408543-011d-5760-9fc1-f09cce9c4862}" terminal1="{c2b22266-75ed-5273-914b-71c45a83bff2}" element2="{bfb7fa7c-9f1e-5650-afee-54982816f084}" terminal2="{3a291a1b-b9db-5e9e-b983-ada9cdba117f}" type="multi" num="I07b" formula="I07b" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-      <conductor element1="{d4345adf-9fc9-586f-b1b9-eae18f17ef7e}" terminal1="{4a419274-2622-5778-ae62-629fa3312ff9}" element2="{a2b4e013-c1b0-50d3-b07e-d14577b0cffa}" terminal2="{1db29655-8f2b-5a3b-b4c7-4203522ad189}" type="multi" num="C07" formula="C07" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-    </conductors>
+      </conductors>
     <inputs>
-      <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E06A Travel limits and optional homes&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;G   /   NOT FOR WIRING&lt;/p&gt;" />
-      <input x="510" y="86" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;X minimum NC&lt;/p&gt;" />
-      <input x="510" y="136" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;X maximum NC&lt;/p&gt;" />
+      <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E06A Positive limits and shared homes&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;J   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="350" y="105" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;I00    HOLD    /    No switch fitted&lt;/p&gt;" />
+      <input x="510" y="136" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;X+ / home NC&lt;/p&gt;" />
       <input x="320" y="191" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Pair return&lt;/p&gt;" />
-      <input x="510" y="236" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Y minimum NC&lt;/p&gt;" />
-      <input x="510" y="286" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Y maximum NC&lt;/p&gt;" />
+      <input x="350" y="255" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;I02    HOLD    /    No switch fitted&lt;/p&gt;" />
+      <input x="510" y="286" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Y+ / home NC&lt;/p&gt;" />
       <input x="320" y="341" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Pair return&lt;/p&gt;" />
-      <input x="510" y="386" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Z minimum NC&lt;/p&gt;" />
-      <input x="510" y="436" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Z maximum NC&lt;/p&gt;" />
+      <input x="350" y="405" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;I04    HOLD    /    No switch fitted&lt;/p&gt;" />
+      <input x="510" y="436" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Z+ / home NC&lt;/p&gt;" />
       <input x="320" y="491" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Pair return&lt;/p&gt;" />
-      <input x="510" y="536" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;X home (optional) NC&lt;/p&gt;" />
-      <input x="510" y="586" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Y home (optional) NC&lt;/p&gt;" />
-      <input x="320" y="641" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Pair return&lt;/p&gt;" />
-      <input x="52" y="760" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;I00-I05: two limits per axis documented. NC and independent inputs unverified. Confirm grouping and contact type at F06.&lt;/p&gt;" />
-      <input x="52" y="786" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;I06-I08 reserved only. No separate home switches documented. I08 on E06B, C09 on E03. Open wiring must inhibit travel.&lt;/p&gt;" />
+      <input x="350" y="555" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;I06    HOLD    /    No switch fitted&lt;/p&gt;" />
+      <input x="350" y="605" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;I07    HOLD    /    No switch fitted&lt;/p&gt;" />
+      <input x="350" y="655" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;C07    HOLD    /    Unused return&lt;/p&gt;" />
+      <input x="52" y="760" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;I01 / I03 / I05 share positive limit and home. NC assumed. Verify polarity and trip positions at F06.&lt;/p&gt;" />
+      <input x="52" y="786" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;No negative switches. Leave HOLD rows open at both ends. Confirm negative travel bounds before motion.&lt;/p&gt;" />
       <input x="52" y="812" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;These are control inputs. Mechanical overtravel and independent safety provisions require separate review.&lt;/p&gt;" />
     </inputs>
   </diagram>
-  <diagram version="0.100.0" order="11" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06B Cycle controls and measurement inputs" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="G" date="null">
+  <diagram version="0.100.0" order="11" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06B Cycle controls and measurement inputs" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="J" date="null">
     <elements>
       <element type="embed://import/from_X24B_P01.elmt" uuid="{9a0b28a1-e53d-5d7d-b0f4-89ed385cc773}" orientation="0" x="60" y="120" z="10">
         <terminals>
@@ -1519,13 +1473,6 @@
       <element type="embed://import/in_A1_TB6_13_IN8.elmt" uuid="{844df2ab-2a55-55a8-af7e-60b451e176bd}" orientation="0" x="1180" y="120" z="10">
         <terminals>
           <terminal x="-230" y="0" orientation="3" id="1" />
-        </terminals>
-        <inputs />
-      </element>
-      <element type="embed://import/contact_NC.elmt" uuid="{9a88d21d-a760-57e6-a275-727a4b376d2b}" orientation="0" x="620" y="120" z="10">
-        <terminals>
-          <terminal x="-40" y="0" orientation="3" id="2" />
-          <terminal x="40" y="0" orientation="1" id="3" />
         </terminals>
         <inputs />
       </element>
@@ -1641,8 +1588,6 @@
       </element>
     </elements>
     <conductors>
-      <conductor element1="{9a0b28a1-e53d-5d7d-b0f4-89ed385cc773}" terminal1="{4943d8db-fe9e-5a09-a477-bb9e41c76108}" element2="{9a88d21d-a760-57e6-a275-727a4b376d2b}" terminal2="{729271be-16ee-5fad-862b-77ccb6a8f4ae}" type="multi" num="I08a" formula="I08a" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
-      <conductor element1="{9a88d21d-a760-57e6-a275-727a4b376d2b}" terminal1="{c2b22266-75ed-5273-914b-71c45a83bff2}" element2="{844df2ab-2a55-55a8-af7e-60b451e176bd}" terminal2="{6b2076fc-1da8-504b-969c-533e6dee255f}" type="multi" num="I08b" formula="I08b" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
       <conductor element1="{582f01b4-23d2-5e4c-a017-a01e52cd9b77}" terminal1="{4b0b3cf8-c6d5-557c-bebd-e1766ca70559}" element2="{9435e005-d71c-56ca-bed3-54bddfc97014}" terminal2="{81161a35-9c1e-53ea-8906-98d4f890f944}" type="multi" num="I10a" formula="I10a" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
       <conductor element1="{9435e005-d71c-56ca-bed3-54bddfc97014}" terminal1="{5b2ce743-29cd-5a96-a8b6-4d15dce40680}" element2="{1616a76d-aef9-5c70-a642-b61b11011574}" terminal2="{7c4d94e5-edc9-56cf-8f38-a7801d1f50c5}" type="multi" num="I10b" formula="I10b" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
       <conductor element1="{9f695053-ebd9-5666-ae13-9849acb256e1}" terminal1="{462e7cb3-0378-5242-9ede-91442b135977}" element2="{71b97ae6-9140-58ac-8efa-c2b361ad17a3}" terminal2="{81161a35-9c1e-53ea-8906-98d4f890f944}" type="multi" num="I11a" formula="I11a" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
@@ -1651,8 +1596,8 @@
     </conductors>
     <inputs>
       <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E06B Cycle controls and measurement inputs&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;G   /   NOT FOR WIRING&lt;/p&gt;" />
-      <input x="510" y="86" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Z home (optional) NC&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;J   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="350" y="105" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;I08    HOLD    /    No switch fitted&lt;/p&gt;" />
       <input x="510" y="156" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;SB1   C-NO   Cycle Start NO&lt;/p&gt;" />
       <input x="350" y="245" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;SB1L    HOLD    /    Ring current and indication TBD&lt;/p&gt;" />
       <input x="510" y="296" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;SB2   C-NO   Cycle Pause NO&lt;/p&gt;" />
@@ -1662,7 +1607,7 @@
       <input x="350" y="595" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;I13    HOLD    /    Isolated sensing adapter&lt;/p&gt;" />
       <input x="350" y="665" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;C13    HOLD    /    Verify both sensor types&lt;/p&gt;" />
       <input x="52" y="760" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Gebildet 19 mm momentary pair. SB1 green START, SB2 red PAUSE. Verify sockets before use.&lt;/p&gt;" />
-      <input x="52" y="812" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;I08 Z home is reserved only. No separate home switch documented. See E06A and F06.&lt;/p&gt;" />
+      <input x="52" y="812" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;I08 unused. C09 serves I09 only on E03. No separate home switches.&lt;/p&gt;" />
       <input x="52" y="786" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Listing only   green common, yellow NO, white NC unused. Both 12-24 V LED rings remain isolated.&lt;/p&gt;" />
     </inputs>
   </diagram>

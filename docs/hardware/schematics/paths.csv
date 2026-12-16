@@ -45,7 +45,7 @@ E03,ST1,Existing hardware stop,Trace actual interruption,Axis power / inhibit,HO
 E03,ST2,Existing hardware stop,Trace actual interruption,VFD run / energy removal,HOLD
 E03,ST3,Existing reset path,Check restart prevention,Machine permissive,HOLD
 E03,I09,X24B P02,Healthy auxiliary  /  status only NO,A1  TB6.14   IN9,Proposed
-E03,C09,X24B R01,Shared with Z home E06A,A1  TB6.15   COM8/9,Proposed
+E03,C09,X24B R01,I09 status return,A1  TB6.15   COM8/9,Proposed
 E03,I17,X24B P07,Optional ready contact NO,A1  TB5.2   IN17,Proposed
 E03,I16,X24B P06,E04 drive fault interface,A1  TB5.1   IN16,HOLD
 E03,C17,X24B R04,Shared field common,A1  TB5.3   COM16/17,Proposed
@@ -78,19 +78,19 @@ E05B,I15,Unassigned,Spare / no spindle cooling I/O,A1  TB6.23   IN15,HOLD
 E05B,C15,X24B R03,Shared return,A1  TB6.24   COM14/15,Proposed
 E05B,O04,A1  TB5.21(-) / 22(+),Spare / no spindle cooling I/O,Unassigned,HOLD
 E05B,O05,A1  TB5.23(-) / 24(+),Spare / no machining coolant I/O,Unassigned,HOLD
-E06A,I00,X24A P01,X minimum NC,A1  TB6.1   IN0,Proposed
-E06A,I01,X24A P02,X maximum NC,A1  TB6.2   IN1,Proposed
+E06A,I00,X24A P01,No switch fitted,A1  TB6.1   IN0,HOLD
+E06A,I01,X24A P02,X+ / home NC,A1  TB6.2   IN1,Proposed
 E06A,C01,X24A R01,Pair return,A1  TB6.3   COM0/1,Proposed
-E06A,I02,X24A P03,Y minimum NC,A1  TB6.4   IN2,Proposed
-E06A,I03,X24A P04,Y maximum NC,A1  TB6.5   IN3,Proposed
+E06A,I02,X24A P03,No switch fitted,A1  TB6.4   IN2,HOLD
+E06A,I03,X24A P04,Y+ / home NC,A1  TB6.5   IN3,Proposed
 E06A,C03,X24A R02,Pair return,A1  TB6.6   COM2/3,Proposed
-E06A,I04,X24A P05,Z minimum NC,A1  TB6.7   IN4,Proposed
-E06A,I05,X24A P06,Z maximum NC,A1  TB6.8   IN5,Proposed
+E06A,I04,X24A P05,No switch fitted,A1  TB6.7   IN4,HOLD
+E06A,I05,X24A P06,Z+ / home NC,A1  TB6.8   IN5,Proposed
 E06A,C05,X24A R03,Pair return,A1  TB6.9   COM4/5,Proposed
-E06A,I06,X24A P07,X home (optional) NC,A1  TB6.10   IN6,Proposed
-E06A,I07,X24A P08,Y home (optional) NC,A1  TB6.11   IN7,Proposed
-E06A,C07,X24A R04,Pair return,A1  TB6.12   COM6/7,Proposed
-E06B,I08,X24B P01,Z home (optional) NC,A1  TB6.13   IN8,Proposed
+E06A,I06,X24A P07,No switch fitted,A1  TB6.10   IN6,HOLD
+E06A,I07,X24A P08,No switch fitted,A1  TB6.11   IN7,HOLD
+E06A,C07,X24A R04,Unused return,A1  TB6.12   COM6/7,HOLD
+E06B,I08,X24B P01,No switch fitted,A1  TB6.13   IN8,HOLD
 E06B,I10,X24B P03,SB1   C-NO   Cycle Start NO,A1  TB6.16   IN10,Proposed
 E06B,SB1L,SB1 LED+ red,Ring current and indication TBD,SB1 LED- black,HOLD
 E06B,I11,X24B P04,SB2   C-NO   Cycle Pause NO,A1  TB6.17   IN11,Proposed

@@ -2,11 +2,11 @@
 
 **MVP under review. Hardware startup is inhibited.** The [engineering dashboard](STATUS.md) tracks the adopted GUI revision and [pending integration patches](docs/gui-integration.md). The [GUI branch](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/claude/mill-gui-foundation) contains the application. Main holds the drawings, survey, project plan and verification tools.
 
-## Cabinet drawings · Review H
+## Cabinet drawings · Review J
 
-[QElectroTech master](docs/hardware/schematics/qet/3040.qet) · [16-sheet PDF](docs/hardware/schematics/qet/3040-Review-H.pdf) · [Wiring legend by device and pin](docs/hardware/schematics/legend.md) · [Connection schedule](docs/hardware/schematics/connections.md) · [Power distribution](docs/hardware/schematics/power.md)
+[QElectroTech master](docs/hardware/schematics/qet/3040.qet) · [16-sheet PDF](docs/hardware/schematics/qet/3040-Review-J.pdf) · [Wiring legend by device and pin](docs/hardware/schematics/legend.md) · [Connection schedule](docs/hardware/schematics/connections.md) · [Power distribution](docs/hardware/schematics/power.md)
 
-E04B on page 16 adds the [XYZ linear scales](docs/hardware/linear-scales.md). The first 15 sheets retain their G title blocks. These are proposals for verification against the [owner survey](docs/hardware/survey.md). Earlier PDFs and Draw.io files are historical.
+E04B on page 16 adds the [XYZ linear scales](docs/hardware/linear-scales.md). E03, E06A and E06B now reflect one positive switch per axis. Other folios retain their previous revisions. These are proposals for verification against the [owner survey](docs/hardware/survey.md). Earlier PDFs and Draw.io files are historical.
 
 [Project notes](docs/hardware/schematics/qet/README.md) cover native drawing checks and revision history.
 

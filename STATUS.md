@@ -1,14 +1,14 @@
 # Engineering status
 
-**MVP motion** - [XYZ linear scales](docs/hardware/linear-scales.md) now own actual feedback. Review H adds E04B. HAL templates remain inhibited pending F09 and fault integration.
+**MVP motion** - [XYZ linear scales](docs/hardware/linear-scales.md) now own actual feedback. E04B shows the scale connections. HAL templates remain inhibited pending F09 and fault integration.
 
 **GUI review** - [Claude adopted all proposals through 67](docs/gui-integration.md) at 6cf42d6. M1 on 414f96d passed 60 SIM tests per Claude. After adoption Claude reports 10 targeted SIM passes, 326 offline passes and a successful driver-free candidate load. The main queue is clear.
 
-**Simulation gate** - [F06](docs/hardware/io-register.md#axis-switch-evidence) confirms one positive-end home and limit per axis. No negative switches. The mock still homes at zero. Review H E06A shows superseded routes pending drawing revision. Physical commissioning and native scale monitor integration remain open.
+**Simulation gate** - [F06](docs/hardware/io-register.md#axis-switch-evidence) confirms one positive-end home and limit per axis. No negative switches. The mock still homes at zero. Review J aligns E06A with the survey. Physical commissioning and native scale monitor integration remain open.
 
 **Earlier investigation** - [Claude's Linux report](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/d69de5b/agent-sync/claude-gui.md) links the acknowledgment hang to a shared tool mapping truncated by the standalone interpreter. Claude isolated the interpreter's HOME and reports 60 SIM passes after also correcting a probe test setup. Require this isolation for future interpreter checks. Exclude earlier builds from controller sessions.
 
-**QElectroTech review H** - [16 sheets](docs/hardware/schematics/qet/3040-Review-H.pdf), including E04B, and [109 proposed conductors](docs/hardware/schematics/conductors.csv).
+**QElectroTech review J** - [16 sheets](docs/hardware/schematics/qet/3040-Review-J.pdf), including E04B, and [96 proposed conductors](docs/hardware/schematics/conductors.csv).
 
 No physical commissioning credited.
 

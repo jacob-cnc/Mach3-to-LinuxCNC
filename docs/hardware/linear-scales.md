@@ -1,6 +1,6 @@
 # XYZ scale feedback · MVP design review
 
-[Sheet E04B, page 16](schematics/qet/3040-Review-H.pdf#page=16) · [Wiring legend](schematics/legend.md) · [HAL](../../config/review/xyz-scales.hal.in) · [INI fields](../../config/review/xyz-scales.ini.in)
+[Sheet E04B, page 16](schematics/qet/3040-Review-J.pdf#page=16) · [Wiring legend](schematics/legend.md) · [HAL](../../config/review/xyz-scales.hal.in) · [INI fields](../../config/review/xyz-scales.ini.in)
 
 Jacob has two scales and ordered a third. Plan one nominal 5 µm readhead per axis. Only the purchased listing shows 400 mm. Match usable strokes to actual travels and allow for end clearance. The image for TOAUTO B08Y17JX41 shows DE9 1 = +5 V, 2 = 0 V, 3 = A, 4 = B, 5–9 blank. Check each existing unit separately. Connector views can be mirrored. Use molded numbers and verify the mating harness with power isolated.
 

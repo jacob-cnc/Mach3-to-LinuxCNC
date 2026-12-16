@@ -1,6 +1,6 @@
 # E07 | Connection schedule
 
-Revision H. Review only. Each row is a proposed path. HOLD rows reserve interfaces only. Repeated rail names identify distribution nodes. Contact and inline fuse paths use suffix a before and b after the contact. Pin numbers on field devices require inspection.
+Revision J. Review only. Each row is a proposed path. HOLD rows reserve interfaces only. Repeated rail names identify distribution nodes. Contact and inline fuse paths use suffix a before and b after the contact. Pin numbers on field devices require inspection.
 
 ## E01 / 120 VAC  /  filtered distribution
 
@@ -72,7 +72,7 @@ Revision H. Review only. Each row is a proposed path. HOLD rows reserve interfac
 | ST2 | Existing hardware stop | Trace actual interruption | VFD run / energy removal | HOLD |
 | ST3 | Existing reset path | Check restart prevention | Machine permissive | HOLD |
 | I09 | X24B P02 | Healthy auxiliary  /  status only NO | A1  TB6.14   IN9 | Proposed |
-| C09 | X24B R01 | Shared with Z home E06A | A1  TB6.15   COM8/9 | Proposed |
+| C09 | X24B R01 | I09 status return | A1  TB6.15   COM8/9 | Proposed |
 | I17 | X24B P07 | Optional ready contact NO | A1  TB5.2   IN17 | Proposed |
 | I16 | X24B P06 | E04 drive fault interface | A1  TB5.1   IN16 | HOLD |
 | C17 | X24B R04 | Shared field common | A1  TB5.3   COM16/17 | Proposed |
@@ -121,28 +121,28 @@ Revision H. Review only. Each row is a proposed path. HOLD rows reserve interfac
 | O04 | A1  TB5.21(-) / 22(+) | Spare / no spindle cooling I/O | Unassigned | HOLD |
 | O05 | A1  TB5.23(-) / 24(+) | Spare / no machining coolant I/O | Unassigned | HOLD |
 
-## E06A / Travel limits and optional homes
+## E06A / Positive limits and shared homes
 
 | Path | Endpoint A | Function or contact | Endpoint B | State |
 |---|---|---|---|---|
-| I00 | X24A P01 | X minimum NC | A1  TB6.1   IN0 | Proposed |
-| I01 | X24A P02 | X maximum NC | A1  TB6.2   IN1 | Proposed |
+| I00 | X24A P01 | No switch fitted | A1  TB6.1   IN0 | HOLD |
+| I01 | X24A P02 | X+ / home NC | A1  TB6.2   IN1 | Proposed |
 | C01 | X24A R01 | Pair return | A1  TB6.3   COM0/1 | Proposed |
-| I02 | X24A P03 | Y minimum NC | A1  TB6.4   IN2 | Proposed |
-| I03 | X24A P04 | Y maximum NC | A1  TB6.5   IN3 | Proposed |
+| I02 | X24A P03 | No switch fitted | A1  TB6.4   IN2 | HOLD |
+| I03 | X24A P04 | Y+ / home NC | A1  TB6.5   IN3 | Proposed |
 | C03 | X24A R02 | Pair return | A1  TB6.6   COM2/3 | Proposed |
-| I04 | X24A P05 | Z minimum NC | A1  TB6.7   IN4 | Proposed |
-| I05 | X24A P06 | Z maximum NC | A1  TB6.8   IN5 | Proposed |
+| I04 | X24A P05 | No switch fitted | A1  TB6.7   IN4 | HOLD |
+| I05 | X24A P06 | Z+ / home NC | A1  TB6.8   IN5 | Proposed |
 | C05 | X24A R03 | Pair return | A1  TB6.9   COM4/5 | Proposed |
-| I06 | X24A P07 | X home (optional) NC | A1  TB6.10   IN6 | Proposed |
-| I07 | X24A P08 | Y home (optional) NC | A1  TB6.11   IN7 | Proposed |
-| C07 | X24A R04 | Pair return | A1  TB6.12   COM6/7 | Proposed |
+| I06 | X24A P07 | No switch fitted | A1  TB6.10   IN6 | HOLD |
+| I07 | X24A P08 | No switch fitted | A1  TB6.11   IN7 | HOLD |
+| C07 | X24A R04 | Unused return | A1  TB6.12   COM6/7 | HOLD |
 
 ## E06B / Cycle controls and measurement inputs
 
 | Path | Endpoint A | Function or contact | Endpoint B | State |
 |---|---|---|---|---|
-| I08 | X24B P01 | Z home (optional) NC | A1  TB6.13   IN8 | Proposed |
+| I08 | X24B P01 | No switch fitted | A1  TB6.13   IN8 | HOLD |
 | I10 | X24B P03 | SB1   C-NO   Cycle Start NO | A1  TB6.16   IN10 | Proposed |
 | SB1L | SB1 LED+ red | Ring current and indication TBD | SB1 LED- black | HOLD |
 | I11 | X24B P04 | SB2   C-NO   Cycle Pause NO | A1  TB6.17   IN11 | Proposed |
