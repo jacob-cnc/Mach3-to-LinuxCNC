@@ -100,8 +100,8 @@ LinuxCNC 2.9.4 in isolated Debian 13 sampled 39,600 consecutive servo cycles wit
 | --- | --- | --- | --- |
 | 1 | 0.002 | 0.010 | 0.010 |
 | 2 | 0.020 | 0.040 | 0.040 |
-| 3 | 0.200 | 0.181652 | 0.108595 |
-| 4 | 0.200 | 0.109960 | 0.063341 |
+| 3 | 0.200 | 0.181651 to 0.181652 | 0.108595 |
+| 4 | 0.200 | 0.109960 to 0.109961 | 0.063341 |
 | 5 and 6 | 0 | 0 | 0 |
 
 The table summarizes these input bursts only. Positions 1–3 received 20 counts. Position 4 received two incremental or eight velocity counts. Velocity mode can discard distance when the wheel stops. Both reserved positions held still through return to position 2. All final 200 samples per case were stationary, including 150 after the return. The active cases showed movement around the click window. Every tick checked selector, converted code, scale, validity, enables, mode and raw counts.
