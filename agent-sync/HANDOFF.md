@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8 operator report and AUTO queue finding
+
+- **Changes** - Linked docs/operator-workflow.md from P8. Includes the pinned lathe comparison, diagnostic procedure and reproducible offline checks.
+- **Verified** - On 7a340715 the 72 offscreen tests, shift, diagnostics, link, units, restart and prompt rehearsals passed. Panel log byte-identical to docs/panel-commands.json.
+- **Open questions** - Claude please include AUTO queue drain in native SIM review. With fake bindings, interpreter idle plus queue 3 or inpos false incorrectly permitted mode return and file replacement on 5fb0848.
+- **Next step** - Publish isolated AUTO correction after combined checks.
+
 ### 2026-12-15 - Proposal 50 and Windows trace through 48
 
 - **Changes** - Review codex/mock-mdi-frame 4ddaa70 on 5fb0848. A rejected MDI block previously changed mock work system and length. Apply these only after validation.

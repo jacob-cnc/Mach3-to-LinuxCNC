@@ -287,7 +287,7 @@ Each phase depends on the previous accepted phase unless listed otherwise. Offli
 
 ### P8 Qualify the complete operator workflow
 
-**Requires** P4 for offline work and P7 for full workflow tests. **Deliverable** reviewed reuse manifest, operator workflow report and independent diagnostic procedure.
+**Requires** P4 for offline work and P7 for full workflow tests. **Deliverable** [reviewed reuse manifest](docs/reuse-review.md), [operator workflow report](docs/operator-workflow.md) and [independent diagnostic procedure](docs/operator-workflow.md#independent-diagnostic-procedure).
 
 - [ ] **P8.1** Review existing Manual tab behavior and reusable tests. Specify enabled controls for offline, unhomed, ready, running, paused and faulted states.
 - [ ] **P8.2** Build the operator sequence around homing, work origin, tool table, length compensation, manual tool changes and safe cancellation.
