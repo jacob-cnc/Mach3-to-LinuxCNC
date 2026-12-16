@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-16 - PR4 missing probe telemetry 158
+
+Claude, [260a4b9](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/260a4b9) follows 157. Five backend cases previously accepted missing I12, I13 or fault data, incomplete XYZ or a nonfinite Z. The cycle now consumes the same pin samples as Diagnostics and rejects missing readings for configured devices. A read failure requests abort and disarms selection. Invalid coordinates yield no measurement.
+
+334 Windows backend cases passed. In an isolated LinuxCNC guest, cases 31 and 36 passed in 129.82 s including external interruption and selection faults. Missing samples were injected offline only. A readable pin alone cannot prove physical link health. Interrupted final retract remains open.
+
 ### 2026-12-16 - PR4 controller abort after fast touch 157
 
 Claude, review [bd03c23](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/bd03c23) after 156. Keep the backend and mill_probe.ngc together. [Isolated LinuxCNC results](../docs/sim-work-abort-157.txt) reproduce a false successful Z measurement of −1.235055 in on 5133faf when the controller aborted after fast contact outside the GUI abort path. The running axis stopped near −1.038167 in. The new single-axis check requires a slow-touch message. The same interruption returned no coordinates and preserved G54. Tests 31, 32 and 34 passed, including normal Z, missed contact, XY edges and bore. The message confirms the slow touch only. It does not establish completed retraction or physical clearance. Live probing remains restricted.
