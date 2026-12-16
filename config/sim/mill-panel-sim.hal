@@ -31,12 +31,12 @@ net mpg-z => axis.z.jog-counts
 # (reserved throws, review C). mux_generic clamps an out-of-range selection to
 # its LAST entry, so the last entries must be the invalid ones, never 100 %.
 loadrt mux_generic config="ff7,ff7,bb7,ff7,bb7"
-addf mux-gen.00 servo-thread
-addf mux-gen.01 servo-thread
-addf mux-gen.02 servo-thread
 # The register carries jog-select as a signed logical code; the mux wants u32.
 loadrt conv_s32_u32 names=jog-select-u,rapid-select-raw-u,rapid-select-u
 addf jog-select-u servo-thread
+addf mux-gen.00 servo-thread
+addf mux-gen.01 servo-thread
+addf mux-gen.02 servo-thread
 setp mux-gen.00.in-float-00 0.0
 setp mux-gen.00.in-float-01 0.0001
 setp mux-gen.00.in-float-02 0.001
