@@ -238,11 +238,23 @@ def scan(text: str, tools: Optional[set] = None, restart_preamble_lines: int = 0
         elif "H" in letters:
             bad(n, "H word without G43")
         motion = [g for g in gs if g in (0, 1, 2, 3)]
+        if len(motion) + gs.count(80) > 1:
+            bad(n, "conflicting motion words")
+        if 80 in gs:
+            modal = None
         if motion:
             modal = motion[-1]
-        moving = bool(axes) and modal is not None
+        centers = [(w, v) for w, v in words if w in ("I", "J")]
+        if centers:
+            if modal not in (2, 3):
+                bad(n, "I/J outside G2/G3")
+            elif len({w for w, _ in centers}) != len(centers):
+                bad(n, "duplicate arc centre word")
+            elif not any(v for _, v in centers):
+                bad(n, "arc needs a nonzero centre offset")
+        moving = bool(axes or centers) and modal is not None
         if axes and modal is None and not (pre and 53 in gs):
-            bad(n, "axis words before any G0/G1/G2/G3")
+            bad(n, "axis words before any G0/G1/G2/G3 or motion cancelled by G80")
         if (motion or axes) and not (pre and 53 in gs):
             if not moved:
                 missing = [r for r in SETUP_REQUIRED if r not in seen_setup]

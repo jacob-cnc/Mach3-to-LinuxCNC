@@ -98,6 +98,8 @@ class Reader:
                 return blk
         axes: dict = {}
         ij: dict = {}
+        duplicate_center = False
+        motion_words = 0
         machine = False
         dwell = g43 = False
         h_word = None
@@ -107,7 +109,11 @@ class Reader:
                 g = round(v, 1)
                 gi = int(g) if g == int(g) else g
                 if gi in (0, 1, 2, 3):
+                    motion_words += 1
                     self.motion = gi
+                elif gi == 80:
+                    motion_words += 1
+                    self.motion = None
                 elif gi == 4:
                     dwell = True
                 elif gi == 53:
@@ -155,6 +161,8 @@ class Reader:
             elif w in "XYZ":
                 axes["XYZ".index(w)] = self._len(v)
             elif w in "IJ":
+                if w in ij:
+                    duplicate_center = True
                 ij[w] = self._len(v)
             elif w == "T":
                 self.tool_select = int(v)
@@ -181,6 +189,21 @@ class Reader:
         if axes and dwell:
             blk.unsupported.append("axis words with G4")
             axes = {}
+        if motion_words > 1:
+            blk.unsupported.append("conflicting motion words")
+            return blk
+        if axes and self.motion is None:
+            blk.unsupported.append("motion cancelled by G80")
+            return blk
+        if ij and self.motion not in (2, 3):
+            blk.unsupported.append("I/J outside G2/G3")
+            return blk
+        if duplicate_center:
+            blk.unsupported.append("duplicate arc centre word")
+            return blk
+        if self.motion in (2, 3) and (axes or ij) and not any(ij.values()):
+            blk.unsupported.append("arc needs a nonzero centre offset")
+            return blk
         # A centre-only XY arc returns to its start, including modal repeats.
         circle = self.motion in (2, 3) and ij and not dwell
         if axes or circle:
