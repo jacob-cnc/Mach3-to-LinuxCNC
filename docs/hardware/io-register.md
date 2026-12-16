@@ -1,22 +1,26 @@
 # Master I/O register · revision A
 
-[Drawing review G and path schedule](schematics/README.md) expand these reservations. I16 appears on E03 with I17 and O05 on E05B alongside spare O04. Sheet IDs here identify functional ownership.
+[Drawing review H and path schedule](schematics/README.md) expand these reservations. I16 appears on E03 with I17 and O05 on E05B alongside spare O04. Sheet IDs here identify functional ownership.
 
 **Proposed reservations only. No wiring released.** Physical positions follow the [7I95T manual, TB3–TB6](https://www.mesanet.com/pdf/parallel/7i95tman.pdf). Firmware roles depend on the [audited candidate](../../PROJECT_PLAN.md#hardware-audit-reconciliation). Verify board revision, firmware readback and all field devices before binding pins. A terminal pair denotes a resource, not a connection instruction.
 
 ## Axis switch evidence
 
-The [machine baseline](../machine-baseline.md) records two limit switches per axis on manual page 21. Pages 11, 14–15 and 20 give conflicting input examples. Distinguish switch count from independent input count.
+[Jacob’s survey relayed by Claude](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/414f96d/agent-sync/claude-gui.md) supersedes the OEM examples. Each axis has **one positive-end switch**. It serves both positive limit and home. No negative or separate home contact exists. Retain the legacy diagnostic IDs for compatibility.
 
-- **I00–I05** represent six limit functions. For planning, assume one shared home and limit signal per axis as in [SIM 8905d4e](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/8905d4e). The three pairs are I00/I01, I02/I03 and I04/I05. Shared feedback alone cannot identify which end tripped. Keep the six input reservations until F06 confirms the installed topology.
-- **I06–I08** have no documented dedicated switches. Leave these reservations unassigned. E06A optional home paths and NC labels are placeholders. Do not infer installed contacts or polarity from the drawing.
-- **F06 remains open** for the installed switch identities, contact type, grouping and independent input count by axis. Keep live bindings open pending that evidence. Do not transfer simulated positions or speeds to the machine.
+| Axis | Home and positive limit | Unused minimum | Unused separate home |
+| --- | --- | --- | --- |
+| X | I01 | I00 | I06 |
+| Y | I03 | I02 | I07 |
+| Z | I05 | I04 | I08 |
+
+Review H E06A still depicts superseded paths. Leave all six unused inputs unconnected. F06 remains open for physical assignment, polarity, contact type and fault response. See the [negative travel review](cabinet-architecture.md#negative-travel).
 
 ## Capacity budget
 
 | Resource | Reserved | Remaining under this proposal |
 | --- | --- | --- |
-| 7I95T isolated inputs | 17 of 24 including optional sensors | IN15 and IN18–23, subject to common grouping |
+| 7I95T isolated inputs | 11 of 24 including optional sensors, six more held unused | IN15 and IN18–23, subject to common grouping |
 | Isolated outputs | 4 of 6 including three conditional drive enables | **O04 and O05 spare**. Review the enable design before adding any load. |
 | Routed step generators | 3 of 5 on candidate image | 3 and 4 spare. Position 5 is reserved for PWM and direction. |
 | Smart Serial | One channel requested for 7I73 | Channel 0 proposed, channel 1 unallocated in supplied pin report. Verify live enumeration. |
@@ -41,15 +45,15 @@ Direction is relative to LinuxCNC. Names are proposed logical signals, not drive
 | M06 | E04 | Z dir | OUT | SG2 dir TB3.16/17 | z-dir | Drive ID, polarity and timing |
 | S01 | E05 | Speed | OUT | PWM0 TB4.8/9 | spindle-pwm | Reference and scaling |
 | S02 | E05 | Direction | OUT | PWM0 DIR TB4.10/11 | spindle-dir | Defined forward state |
-| I00 | E06 | X LIMIT MIN | IN | IN0 TB6.1 COM 3 | x-limit-min | Trace contact and direction |
-| I01 | E06 | X LIMIT MAX | IN | IN1 TB6.2 COM 3 | x-limit-max | Trace contact and direction |
-| I02 | E06 | Y LIMIT MIN | IN | IN2 TB6.4 COM 6 | y-limit-min | Trace contact and direction |
-| I03 | E06 | Y LIMIT MAX | IN | IN3 TB6.5 COM 6 | y-limit-max | Trace contact and direction |
-| I04 | E06 | Z LIMIT MIN | IN | IN4 TB6.7 COM 9 | z-limit-min | Trace contact and direction |
-| I05 | E06 | Z LIMIT MAX | IN | IN5 TB6.8 COM 9 | z-limit-max | Trace contact and direction |
-| I06 | E06 | X HOME | IN | IN6 TB6.10 COM 12 | x-home | Undocumented separate home. Reserve only |
-| I07 | E06 | Y HOME | IN | IN7 TB6.11 COM 12 | y-home | Undocumented separate home. Reserve only |
-| I08 | E06 | Z HOME | IN | IN8 TB6.13 COM 15 | z-home | Undocumented separate home. Reserve only |
+| I00 | E06 | X LIMIT MIN | IN | IN0 TB6.1 COM 3 | x-limit-min | Absent. Leave unconnected |
+| I01 | E06 | X LIMIT MAX | IN | IN1 TB6.2 COM 3 | x-limit-max | Positive limit and home. Verify polarity |
+| I02 | E06 | Y LIMIT MIN | IN | IN2 TB6.4 COM 6 | y-limit-min | Absent. Leave unconnected |
+| I03 | E06 | Y LIMIT MAX | IN | IN3 TB6.5 COM 6 | y-limit-max | Positive limit and home. Verify polarity |
+| I04 | E06 | Z LIMIT MIN | IN | IN4 TB6.7 COM 9 | z-limit-min | Absent. Leave unconnected |
+| I05 | E06 | Z LIMIT MAX | IN | IN5 TB6.8 COM 9 | z-limit-max | Positive limit and home. Verify polarity |
+| I06 | E06 | X HOME | IN | IN6 TB6.10 COM 12 | x-home | Absent. Leave unconnected |
+| I07 | E06 | Y HOME | IN | IN7 TB6.11 COM 12 | y-home | Absent. Leave unconnected |
+| I08 | E06 | Z HOME | IN | IN8 TB6.13 COM 15 | z-home | Absent. Leave unconnected |
 | I09 | E03 | ESTOP OK | IN | IN9 TB6.14 COM 15 | estop-ok | Monitor only, independent stop |
 | I10 | E06 | CYCLE START | IN | IN10 TB6.16 COM 18 | cycle-start | Fresh edge, no restart |
 | I11 | E06 | CYCLE PAUSE | IN | IN11 TB6.17 COM 18 | cycle-pause | HAL hold, no resume |
@@ -89,15 +93,15 @@ Use the row ID as the test key and cross-reference it on the [cabinet drawings](
 | M06 | — | — | — | — | — | — | — | Proposed |
 | S01 | — | — | — | — | — | — | — | Proposed |
 | S02 | — | — | — | — | — | — | — | Proposed |
-| I00 | — | — | — | — | — | — | — | Proposed |
+| I00 | — | — | — | — | — | — | — | Absent |
 | I01 | — | — | — | — | — | — | — | Proposed |
-| I02 | — | — | — | — | — | — | — | Proposed |
+| I02 | — | — | — | — | — | — | — | Absent |
 | I03 | — | — | — | — | — | — | — | Proposed |
-| I04 | — | — | — | — | — | — | — | Proposed |
+| I04 | — | — | — | — | — | — | — | Absent |
 | I05 | — | — | — | — | — | — | — | Proposed |
-| I06 | — | — | — | — | — | — | — | Proposed |
-| I07 | — | — | — | — | — | — | — | Proposed |
-| I08 | — | — | — | — | — | — | — | Proposed |
+| I06 | — | — | — | — | — | — | — | Absent |
+| I07 | — | — | — | — | — | — | — | Absent |
+| I08 | — | — | — | — | — | — | — | Absent |
 | I09 | — | — | — | — | — | — | — | Proposed |
 | I10 | — | — | — | — | — | — | — | Proposed |
 | I11 | — | — | — | — | — | — | — | Proposed |

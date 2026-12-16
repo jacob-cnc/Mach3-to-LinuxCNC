@@ -8,7 +8,7 @@ Search a terminal such as **TB6.16** or follow a device link. Match the sheet an
 
 [LSX X linear scale](#lsx) · [LSY Y linear scale](#lsy) · [LSZ Z linear scale](#lsz) · [F1 Inline control fuse](#f1) · [F2 Inline control fuse](#f2) · [F3 Inline control fuse](#f3) · [F4A Inline control fuse](#f4a) · [F4B Inline control fuse](#f4b) · [QF0 DIN breaker provision](#qf0) · [QF1 DIN breaker provision](#qf1) · [QF2 DIN breaker provision](#qf2) · [QF3 DIN breaker provision](#qf3) · [QF4 DIN breaker provision](#qf4) · [A1 Mesa 7I95T](#a1) · [A2 Mesa SPINX1A](#a2) · [A3 Mesa 7I73](#a3) · [XT1 40-pin breakout · C2](#xt1) · [XT2 34-pin breakout · C3](#xt2) · [SB1 Cycle Start · green](#sb1) · [SB2 Cycle Pause · red](#sb2) · [PS1 5 V logic supply](#ps1) · [X5 5 V auxiliary bus](#x5) · [PS2 24 V field supply](#ps2) · [X24A Limits and homes](#x24a) · [X24B Field contacts and status](#x24b) · [PS3 Drive supply candidate](#ps3) · [XDRV Drive bus](#xdrv) · [EMI1 Inlet filter](#emi1) · [XAC 120 VAC distribution](#xac) · [XPE Protective earth](#xpe) · [HW1 X handwheel](#hw1) · [HW2 Y handwheel](#hw2) · [HW3 Z handwheel](#hw3) · [SW1 Rapid selector](#sw1) · [SW2 Jog selector](#sw2) · [RV1 Feed override](#rv1) · [RV2 Spindle override](#rv2) · [D1 X drive](#d1) · [D2 Y drive](#d2) · [D3 Z drive](#d3) · [VFD Spindle drive](#vfd) · [K1 Spindle run interface](#k1) · [PUMPS Manual pumps](#pumps) · [FIELD Field contacts and probes](#field) · [POWER Power and bonding](#power) · [STOP Stop and reset](#stop)
 
-[Axis switch evidence](../io-register.md#axis-switch-evidence) · F06 is open. Two limits per axis are documented. The shared input model is for SIM. I06–I08 reserve space only. No dedicated home contacts are documented.
+[F06 survey](../io-register.md#axis-switch-evidence) supersedes E06A. Only I01, I03 and I05 are fitted as positive limits and homes. Leave I00, I02, I04 and I06–I08 open.
 
 ## Diagnostic index
 
@@ -24,15 +24,15 @@ Look up the GUI ID in the [register](../io-register.md). The sheet here is the a
 | M06 | Z dir | z-dir | SG2 dir TB3.16/17 | E04 M06 | — |
 | S01 | Speed | spindle-pwm | PWM0 TB4.8/9 | E05A S01 | E05A S03 |
 | S02 | Direction | spindle-dir | PWM0 DIR TB4.10/11 | E05A S02 | E05A S03 |
-| I00 | X LIMIT MIN | x-limit-min | IN0 TB6.1 COM 3 | E06A I00a / I00b | E06A C01 (TB6.3) |
-| I01 | X LIMIT MAX | x-limit-max | IN1 TB6.2 COM 3 | E06A I01a / I01b | E06A C01 (TB6.3) |
-| I02 | Y LIMIT MIN | y-limit-min | IN2 TB6.4 COM 6 | E06A I02a / I02b | E06A C03 (TB6.6) |
-| I03 | Y LIMIT MAX | y-limit-max | IN3 TB6.5 COM 6 | E06A I03a / I03b | E06A C03 (TB6.6) |
-| I04 | Z LIMIT MIN | z-limit-min | IN4 TB6.7 COM 9 | E06A I04a / I04b | E06A C05 (TB6.9) |
-| I05 | Z LIMIT MAX | z-limit-max | IN5 TB6.8 COM 9 | E06A I05a / I05b | E06A C05 (TB6.9) |
-| I06 | X HOME · reserved only | x-home | IN6 TB6.10 COM 12 | E06A I06a / I06b | E06A C07 (TB6.12) |
-| I07 | Y HOME · reserved only | y-home | IN7 TB6.11 COM 12 | E06A I07a / I07b | E06A C07 (TB6.12) |
-| I08 | Z HOME · reserved only | z-home | IN8 TB6.13 COM 15 | E06B I08a / I08b | E03 C09 (TB6.15) |
+| I00 | X LIMIT MIN · reserved only, absent | x-limit-min | IN0 TB6.1 COM 3 | E06A I00a / I00b | E06A C01 (TB6.3) |
+| I01 | X LIMIT MAX · also home | x-limit-max | IN1 TB6.2 COM 3 | E06A I01a / I01b | E06A C01 (TB6.3) |
+| I02 | Y LIMIT MIN · reserved only, absent | y-limit-min | IN2 TB6.4 COM 6 | E06A I02a / I02b | E06A C03 (TB6.6) |
+| I03 | Y LIMIT MAX · also home | y-limit-max | IN3 TB6.5 COM 6 | E06A I03a / I03b | E06A C03 (TB6.6) |
+| I04 | Z LIMIT MIN · reserved only, absent | z-limit-min | IN4 TB6.7 COM 9 | E06A I04a / I04b | E06A C05 (TB6.9) |
+| I05 | Z LIMIT MAX · also home | z-limit-max | IN5 TB6.8 COM 9 | E06A I05a / I05b | E06A C05 (TB6.9) |
+| I06 | X HOME · reserved only, absent | x-home | IN6 TB6.10 COM 12 | E06A I06a / I06b | E06A C07 (TB6.12) |
+| I07 | Y HOME · reserved only, absent | y-home | IN7 TB6.11 COM 12 | E06A I07a / I07b | E06A C07 (TB6.12) |
+| I08 | Z HOME · reserved only, absent | z-home | IN8 TB6.13 COM 15 | E06B I08a / I08b | E03 C09 (TB6.15) |
 | I09 | ESTOP OK | estop-ok | IN9 TB6.14 COM 15 | E03 I09a / I09b | E03 C09 (TB6.15) |
 | I10 | CYCLE START | cycle-start | IN10 TB6.16 COM 18 | E06B I10a / I10b | E06B C11 (TB6.18) |
 | I11 | CYCLE PAUSE | cycle-pause | IN11 TB6.17 COM 18 | E06B I11a / I11b | E06B C11 (TB6.18) |
@@ -250,19 +250,19 @@ L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a
 | A1 TB5.19(-) / TB5.20(+) | D3 ENA pair | Optional enable interface | E04 | O03 | HOLD |
 | A1 TB5.21(-) / TB5.22(+) | Unassigned | Spare / no spindle cooling I/O | E05B | O04 | HOLD |
 | A1 TB5.23(-) / TB5.24(+) | Unassigned | Spare / no machining coolant I/O | E05B | O05 | HOLD |
-| A1 TB6.1 IN0 | X24A P01 | X minimum NC | E06A | I00b | Proposed · grouping and NC unverified |
-| A1 TB6.2 IN1 | X24A P02 | X maximum NC | E06A | I01b | Proposed · grouping and NC unverified |
+| A1 TB6.1 IN0 | X24A P01 | X minimum NC | E06A | I00b | Absent · leave open |
+| A1 TB6.2 IN1 | X24A P02 | X maximum NC | E06A | I01b | Positive limit and home · NC unverified |
 | A1 TB6.3 COM0/1 | X24A R01 | Pair return | E06A | C01 | Proposed |
-| A1 TB6.4 IN2 | X24A P03 | Y minimum NC | E06A | I02b | Proposed · grouping and NC unverified |
-| A1 TB6.5 IN3 | X24A P04 | Y maximum NC | E06A | I03b | Proposed · grouping and NC unverified |
+| A1 TB6.4 IN2 | X24A P03 | Y minimum NC | E06A | I02b | Absent · leave open |
+| A1 TB6.5 IN3 | X24A P04 | Y maximum NC | E06A | I03b | Positive limit and home · NC unverified |
 | A1 TB6.6 COM2/3 | X24A R02 | Pair return | E06A | C03 | Proposed |
-| A1 TB6.7 IN4 | X24A P05 | Z minimum NC | E06A | I04b | Proposed · grouping and NC unverified |
-| A1 TB6.8 IN5 | X24A P06 | Z maximum NC | E06A | I05b | Proposed · grouping and NC unverified |
+| A1 TB6.7 IN4 | X24A P05 | Z minimum NC | E06A | I04b | Absent · leave open |
+| A1 TB6.8 IN5 | X24A P06 | Z maximum NC | E06A | I05b | Positive limit and home · NC unverified |
 | A1 TB6.9 COM4/5 | X24A R03 | Pair return | E06A | C05 | Proposed |
-| A1 TB6.10 IN6 | X24A P07 | X home (optional) NC | E06A | I06b | Reserved only · undocumented home |
-| A1 TB6.11 IN7 | X24A P08 | Y home (optional) NC | E06A | I07b | Reserved only · undocumented home |
+| A1 TB6.10 IN6 | X24A P07 | X home (optional) NC | E06A | I06b | Absent · leave open |
+| A1 TB6.11 IN7 | X24A P08 | Y home (optional) NC | E06A | I07b | Absent · leave open |
 | A1 TB6.12 COM6/7 | X24A R04 | Pair return | E06A | C07 | Proposed |
-| A1 TB6.13 IN8 | X24B P01 | Z home (optional) NC | E06B | I08b | Reserved only · undocumented home |
+| A1 TB6.13 IN8 | X24B P01 | Z home (optional) NC | E06B | I08b | Absent · leave open |
 | A1 TB6.14 IN9 | X24B P02 | Healthy auxiliary / status only NO | E03 | I09b | Proposed |
 | A1 TB6.15 COM8/9 | X24B R01 | Shared with Z home E06A | E03 | C09 | Proposed |
 | A1 TB6.16 IN10 | SB1 NO | SB1 C-NO Cycle Start NO | E06B | I10b | Proposed |
@@ -516,14 +516,14 @@ Same PS2 source as X24B. P and R are separate rails.
 | Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
 |---|---|---|---|---|---|
 | X24A P00 | F4A output | F4A inline fuse / X24A | E02 | F01b | Proposed |
-| X24A P01 | A1 TB6.1 IN0 | X minimum NC | E06A | I00a | Proposed · grouping and NC unverified |
-| X24A P02 | A1 TB6.2 IN1 | X maximum NC | E06A | I01a | Proposed · grouping and NC unverified |
-| X24A P03 | A1 TB6.4 IN2 | Y minimum NC | E06A | I02a | Proposed · grouping and NC unverified |
-| X24A P04 | A1 TB6.5 IN3 | Y maximum NC | E06A | I03a | Proposed · grouping and NC unverified |
-| X24A P05 | A1 TB6.7 IN4 | Z minimum NC | E06A | I04a | Proposed · grouping and NC unverified |
-| X24A P06 | A1 TB6.8 IN5 | Z maximum NC | E06A | I05a | Proposed · grouping and NC unverified |
-| X24A P07 | A1 TB6.10 IN6 | X home (optional) NC | E06A | I06a | Reserved only · undocumented home |
-| X24A P08 | A1 TB6.11 IN7 | Y home (optional) NC | E06A | I07a | Reserved only · undocumented home |
+| X24A P01 | A1 TB6.1 IN0 | X minimum NC | E06A | I00a | Absent · leave open |
+| X24A P02 | A1 TB6.2 IN1 | X maximum NC | E06A | I01a | Positive limit and home · NC unverified |
+| X24A P03 | A1 TB6.4 IN2 | Y minimum NC | E06A | I02a | Absent · leave open |
+| X24A P04 | A1 TB6.5 IN3 | Y maximum NC | E06A | I03a | Positive limit and home · NC unverified |
+| X24A P05 | A1 TB6.7 IN4 | Z minimum NC | E06A | I04a | Absent · leave open |
+| X24A P06 | A1 TB6.8 IN5 | Z maximum NC | E06A | I05a | Positive limit and home · NC unverified |
+| X24A P07 | A1 TB6.10 IN6 | X home (optional) NC | E06A | I06a | Absent · leave open |
+| X24A P08 | A1 TB6.11 IN7 | Y home (optional) NC | E06A | I07a | Absent · leave open |
 | X24A P09 | No wire | Unallocated landing | — | — | Spare |
 | X24A P10 | No wire | Unallocated landing | — | — | Spare |
 | X24A R00 | PS2 1 0F | Field return | E02 | F02 | Proposed |
@@ -547,7 +547,7 @@ Shares PS2 with X24A. The status and button returns are shared per Mesa input pa
 | Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
 |---|---|---|---|---|---|
 | X24B P00 | F4B output | F4B inline fuse / X24B | E02 | F03b | Proposed |
-| X24B P01 | A1 TB6.13 IN8 | Z home (optional) NC | E06B | I08a | Reserved only · undocumented home |
+| X24B P01 | A1 TB6.13 IN8 | Z home (optional) NC | E06B | I08a | Absent · leave open |
 | X24B P02 | A1 TB6.14 IN9 | Healthy auxiliary / status only NO | E03 | I09a | Proposed |
 | X24B P03 | SB1 C | SB1 C-NO Cycle Start NO | E06B | I10a | Proposed |
 | X24B P04 | SB2 C | SB2 C-NO Cycle Pause NO | E06B | I11a | Proposed |
@@ -820,15 +820,15 @@ Both pumps are manual. AC6 and AC7 identify survey paths only. Neither has a Mes
 | Isolated sensing adapter | Tool setter / A1 TB6.20 IN13 | Trace both sides | E06B | I13 | HOLD |
 | Optional ready contact NO | X24B P07 / A1 TB5.2 IN17 | Trace both sides | E03 | I17 | Proposed |
 | Prove isolated fault contact | X24B P05 / A1 TB6.22 IN14 | Trace both sides | E05B | I14 | HOLD |
-| X home (optional) NC | X24A P07 / A1 TB6.10 IN6 | Trace both sides | E06A | I06 | Reserved only · undocumented home |
-| X maximum NC | X24A P02 / A1 TB6.2 IN1 | Trace both sides | E06A | I01 | Proposed · grouping and NC unverified |
-| X minimum NC | X24A P01 / A1 TB6.1 IN0 | Trace both sides | E06A | I00 | Proposed · grouping and NC unverified |
-| Y home (optional) NC | X24A P08 / A1 TB6.11 IN7 | Trace both sides | E06A | I07 | Reserved only · undocumented home |
-| Y maximum NC | X24A P04 / A1 TB6.5 IN3 | Trace both sides | E06A | I03 | Proposed · grouping and NC unverified |
-| Y minimum NC | X24A P03 / A1 TB6.4 IN2 | Trace both sides | E06A | I02 | Proposed · grouping and NC unverified |
-| Z home (optional) NC | X24B P01 / A1 TB6.13 IN8 | Trace both sides | E06B | I08 | Reserved only · undocumented home |
-| Z maximum NC | X24A P06 / A1 TB6.8 IN5 | Trace both sides | E06A | I05 | Proposed · grouping and NC unverified |
-| Z minimum NC | X24A P05 / A1 TB6.7 IN4 | Trace both sides | E06A | I04 | Proposed · grouping and NC unverified |
+| X home (optional) NC | X24A P07 / A1 TB6.10 IN6 | Trace both sides | E06A | I06 | Absent · leave open |
+| X maximum NC | X24A P02 / A1 TB6.2 IN1 | Trace both sides | E06A | I01 | Positive limit and home · NC unverified |
+| X minimum NC | X24A P01 / A1 TB6.1 IN0 | Trace both sides | E06A | I00 | Absent · leave open |
+| Y home (optional) NC | X24A P08 / A1 TB6.11 IN7 | Trace both sides | E06A | I07 | Absent · leave open |
+| Y maximum NC | X24A P04 / A1 TB6.5 IN3 | Trace both sides | E06A | I03 | Positive limit and home · NC unverified |
+| Y minimum NC | X24A P03 / A1 TB6.4 IN2 | Trace both sides | E06A | I02 | Absent · leave open |
+| Z home (optional) NC | X24B P01 / A1 TB6.13 IN8 | Trace both sides | E06B | I08 | Absent · leave open |
+| Z maximum NC | X24A P06 / A1 TB6.8 IN5 | Trace both sides | E06A | I05 | Positive limit and home · NC unverified |
+| Z minimum NC | X24A P05 / A1 TB6.7 IN4 | Trace both sides | E06A | I04 | Absent · leave open |
 
 ## POWER
 

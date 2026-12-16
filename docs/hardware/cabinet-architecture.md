@@ -20,7 +20,7 @@ flowchart LR
   PC["LinuxCNC PC and custom GUI"] <-->|Dedicated Ethernet| MC["7I95T"]
   MC <-->|Smart Serial candidate| Panel["7I73 • XYZ handwheels and knobs"]
   Buttons["Start and Pause"] -->|I10 and I11| MC
-  Sensors["Limits, reserved homes and optional metrology"] -->|I00–I08 and I12–I13| MC
+  Sensors["Positive limits shared with home and optional metrology"] -->|I01 I03 I05 I12 I13| MC
   MC -->|M01–M06| Drives["XYZ drives"]
   Drives --> Motors["XYZ motors"] --> Travel["Actual axis travel"]
   Travel --> Scales["LSX / LSY / LSZ"]
@@ -51,6 +51,10 @@ flowchart LR
 | E05 | Spindle, S01–S02, O00, I14 | Record VFD settings, reference loading, run circuit, cooling sequence and fault contacts. Verify SPINX1A current margin and loss-of-command behavior. |
 | E06 | Field panel and sensing, I00–I08, I10–I13, P00–P06 | Record contact topology, knob encoding, panel power, manual pump provisions and two independent measurement provisions. Keep manual setup available. |
 | E07 | Terminal, cable and purchasing schedules | Cross-reference every register ID with terminal and conductor IDs. Include spares, removals, retained hardware and drawing revision. |
+
+## Negative travel
+
+The F06 survey confirms no negative-end switch on any axis. The incremental scales cannot establish absolute machine position at startup. Before homing, after lost position or with invalid feedback, give negative soft limits no protection credit. Hold ordinary travel until the reference is valid. Review wrong-way homing, stuck contacts, loss of counts and Z restraint independently before motion. After homing the negative boundary depends on the configured soft limit and valid position. Record usable travel and stopping clearance separately for each axis. No physical protection at that end has been demonstrated.
 
 ## Decisions before purchases
 

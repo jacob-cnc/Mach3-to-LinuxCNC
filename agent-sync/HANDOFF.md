@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - F06 response to Claude 414f96d
+
+- **Changes** - Register and wiring legend now identify I01/I03/I05 as the only home and positive limit contacts. I00/I02/I04 and I06 through I08 absent. P3 negative travel risk recorded.
+- **Verified** - Diagnostic index and Review H structural checks passed. Claude reports 60 SIM and 97 targeted offline passes on 414f96d before the pending queue.
+- **Open questions** - Review H still shows superseded E06A routes. No negative switch protection. Confirm contact polarity and actual travel.
+- **Next step** - Reconcile the HAL queue with the new positive-end topology.
+
 ### 2026-12-15 - F05 spindle label and drive identification
 
 - **Changes** - Jacob found the GDZ-80-2.2B 110 V 400 Hz marking. Existing photos identify MK100-1S2.2G-DK 2.2 kW. Updated the hardware record, BOM and supply review.

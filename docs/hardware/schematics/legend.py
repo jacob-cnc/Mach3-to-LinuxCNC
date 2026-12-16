@@ -138,8 +138,10 @@ def diagnostic_index(rows, register):
                     or " ".join(paths[ret][4].split()) != f"A1 {block}.{com} COM{first}/{first + 1}"):
                 raise ValueError(f"Register terminal or shared return mismatch for {sid}")
             common = reference(ret) + f" ({block}.{com})"
-            if sid in ("I06", "I07", "I08"):
-                label += " · reserved only"
+            if sid in ("I00", "I02", "I04", "I06", "I07", "I08"):
+                label += " · reserved only, absent"
+            elif sid in ("I01", "I03", "I05"):
+                label += " · also home"
         result.append("| " + " | ".join((sid, label, role, resource,
                       "<br>".join(map(reference, ids)), common)) + " |")
     return result + [""]
@@ -163,10 +165,10 @@ def build():
         a, b = expand(a), expand(b)
 
         def add(tag, pin, peer, purpose=via, suffix="", status=state):
-            if path in ("I06", "I07", "I08"):
-                status = "Reserved only · undocumented home"
-            elif path in ("I00", "I01", "I02", "I03", "I04", "I05"):
-                status = "Proposed · grouping and NC unverified"
+            if path in ("I00", "I02", "I04", "I06", "I07", "I08"):
+                status = "Absent · leave open"
+            elif path in ("I01", "I03", "I05"):
+                status = "Positive limit and home · NC unverified"
             data[tag].append((pin, peer, purpose, sheet, path + suffix, status))
 
         match = re.fullmatch(r"A3 P([12])\.(\d+) (.+)", b)
@@ -238,7 +240,7 @@ def build():
              "Search a terminal such as **TB6.16** or follow a device link. Match the sheet and path at both ends. A contact or inline fuse splits a path into **a** before and **b** after the contact. The opposite endpoint can be beyond a switch, fuse or interface. A row does not imply a direct jumper.", "",
              "**HOLD** means unresolved or intentionally unused. Proposed routes are unverified. Trace only with hazardous energy isolated. Unlisted pins have no documented assignment here. See the [power map](power.md). Bus numbers are placeholders. 00 is the feed. P and R are positive and return.", "",
              " · ".join(f"[{tag} {name}](#{tag.lower()})" for tag,name in NAMES.items()), ""]
-    lines += ["[Axis switch evidence](../io-register.md#axis-switch-evidence) · F06 is open. Two limits per axis are documented. The shared input model is for SIM. I06–I08 reserve space only. No dedicated home contacts are documented.", ""]
+    lines += ["[F06 survey](../io-register.md#axis-switch-evidence) supersedes E06A. Only I01, I03 and I05 are fitted as positive limits and homes. Leave I00, I02, I04 and I06–I08 open.", ""]
     lines += diagnostic_index(rows, (ROOT.parent / "io-register.md").read_text(encoding="utf8"))
     lines += scale_index(rows)
     notes = {
