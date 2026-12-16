@@ -31,6 +31,33 @@ Source review of Industry CAM Engine at ff97050. Priorities reflect recurring de
 
 Should each physical part have a persistent geometric identity independent of the operations that reference it, while allowing simple jobs without a finished CAD model? This question precedes choosing stock, geometry, exchange formats or a toolpath backend.
 
+## Bracket exercise for discussion
+
+Jacob wants routine work to stay faster than equivalent CAM work while retaining useful collision checks. CAD scope and override policy remain open.
+
+Imagine an existing bracket located from a known corner. The operator needs one rectangular pocket from a dimensioned print. The outside contour is unknown. Enter the pocket location, size, corner radius and depth. Now change its width from 30 to 35 mm. Finally add two holes that must stay 5 mm from the right wall.
+
+Compare three paper workflows against the same job in familiar CAM software.
+
+- Operation forms only. Can the operator keep the holes related to the wall without recalculating coordinates?
+- Sketch first. How much drawing and constraint entry does the first pocket require?
+- Form first with optional geometry editing. The form and drawing edit one definition. Offer a wall reference when placing holes. Show which features move before accepting an edit.
+
+Repeat the width edit with the left wall fixed and with the center fixed. Does the operator know which edge will move? Count time to first usable draft, mandatory fields, interruptions and manual recalculations after the edit. Include setup time and compare equivalent verification coverage.
+
+### Proposed handling of missing information
+
+Separate saving a draft, calculating a result, checking it and authorizing execution. For each missing value identify the specific result or check affected.
+
+| Situation | Proposed response |
+| --- | --- |
+| Feed supplied directly, flute count unknown | Leave chip load unavailable. Ask for flute count if calculating feed from chip load. |
+| Shank, holder or fixture geometry missing | Identify exactly which collision checks are unavailable. Keep partial coverage visible on review. |
+| Required dimension missing or geometry impossible | Preserve the draft and explain which calculation cannot proceed. An acknowledgement cannot supply a value. |
+| Known interference | Show the conflicting objects separately from incomplete checks. Leave override eligibility unresolved. |
+
+Open questions include whether incomplete coverage needs acknowledgement, what changes invalidate it, and which conflicts require correction. No override or execution policy is approved.
+
 ## Operator experience example for discussion
 
 Imagine a four-hole mounting plate. Open Conversational, choose a rectangular pattern, enter its centre, pitch and row/column counts, then pick a drill from Tools. Show four numbered centres, the origin, dimensions and travel order immediately. Allow a one-hole pattern without an artificial pitch. Add a pocket, duplicate it, or suppress a step without editing text. Changing pitch should flag dependent operations for review.
