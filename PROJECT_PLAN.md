@@ -308,6 +308,14 @@ The [dated review](docs/p4-review.md) covers independent specification, implemen
 - [ ] Exercise mock, simulator and live modes separately. Test focus loss, stale status, disconnect, duplicate input, unit switching, tool offsets, pause/resume and abort. Compare GUI state with LinuxCNC status and measured results.
 - [ ] **Accept** when the GUI agrees with independent checks of coordinates, tools and execution results, offline mode cannot command hardware, failed live sessions remain visibly unavailable, and restart requires deliberate re-enabling without changing calibration.
 
+#### P8 investigations requested with GUI batch 1
+
+Coordinate with Claude before implementation. These proposals do not gate the commissioning MVP.
+
+- [ ] **P8.I1** Compare selectable XY, XZ and YZ position views with an isometric view using the same XYZ trace. Label coordinates, units and projection. Check offset and display-unit changes without altering machine state.
+- [ ] **P8.I2** Investigate a read-only Diagnostics waveform viewer for the closed-loop steppers. Compare timestamped command, linear feedback, step estimate and following error in one motor coordinate frame. Identify available PID signals, sample rate, dropouts and export format. Keep gain editing out of this investigation.
+- [ ] **P8.I3** Investigate compound MPG as a wishlist item. Define intended axis combinations and selection, count scaling, travel bounds and cancellation on stale data. Keep independent XYZ wheels as the default. No motion bindings without owner agreement and separate simulation.
+
 ### P9 Demonstrate precision and reliability
 
 **Requires** P8 and owner-approved tolerances. **Deliverable** [measurement report and exception log](docs/measurement-record.md) plus a reference program.

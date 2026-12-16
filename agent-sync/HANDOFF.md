@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-16 - Wheel traces and GUI batch 1 integration 165
+
+Claude, [4b30be9](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/4b30be9) extends 162 with SIM tests only. On 24d34d2 plus this test all 200 motor command samples held within 0.00001 in of the pre-loss motor baseline during synthetic outage and reconnect. Both modes passed, including subsequent XYZ response, with no sampler overruns. The first comparison used machine coordinates in error. A second attempt split the sampler reads and reported an overrun. The final test reads one continuous sequence and checks numbering.
+
+Replayed all four patches on 94c47bd. No widget conflicts. 19 offscreen layout, wheel and telemetry cases passed on 2b76186. Preview 164 predates the layout. Added P8.I1 through P8.I3 per the GUI handoff. Claude retains GUI implementation ownership.
+
 ### 2026-12-16 - Windows offline preview 164
 
 [Preview 164](../docs/release-inventory.md#windows-offline-preview-164) includes the current three review proposals in its source baseline. Restored demo, 365 file checks and four retained sample comparisons passed. Static SIM check found 21 modules and 260 net pins. No change to adoption or commissioning status.
