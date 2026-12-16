@@ -2,6 +2,10 @@
 
 **MVP under review. Hardware startup is inhibited.** The [engineering dashboard](STATUS.md) tracks the adopted GUI revision and [pending integration patches](docs/gui-integration.md). The [GUI branch](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/claude/mill-gui-foundation) contains the application. Main holds the drawings, survey, project plan and verification tools.
 
+## Try the MVP
+
+For a Windows walkthrough, use [offline preview 126](docs/release-inventory.md#portable-windows-preview-126) and the [setup card](docs/offline-setup.md). The ZIP is a local build. For a reproducible LinuxCNC SIM source snapshot, use [review 127](docs/release-inventory.md#integrated-sim-review-127). The [manifest](docs/manifest-127.md) lists the exact software revisions, drawings and outstanding approvals.
+
 ## Cabinet drawings · Review J
 
 [QElectroTech master](docs/hardware/schematics/qet/3040.qet) · [16-sheet PDF](docs/hardware/schematics/qet/3040-Review-J.pdf) · [Wiring legend by device and pin](docs/hardware/schematics/legend.md) · [Connection schedule](docs/hardware/schematics/connections.md) · [Power distribution](docs/hardware/schematics/power.md)

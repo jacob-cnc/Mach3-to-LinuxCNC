@@ -1,12 +1,17 @@
 # Engineering status
 
-**MVP motion** - [XYZ linear scales](docs/hardware/linear-scales.md) now own actual feedback. E04B shows the scale connections. HAL templates remain inhibited pending F09 and fault integration.
+**16 December 2026 · Offline review and simulation available. Physical startup is inhibited.**
 
-**GUI review** - [Claude adopted the full queue through review 96](docs/gui-integration.md#adopted-baseline-253c56d). The application and controller sources match the reviewed build. Claude reports 773 offline GUI and backend tests passed plus the logic suite. [Windows preview 94](docs/release-inventory.md#portable-windows-preview-94) predates the checked machine bounds tooltip. Use the [offline setup card](docs/offline-setup.md).
+| What to use | What it covers |
+| --- | --- |
+| [Windows preview 126](docs/release-inventory.md#portable-windows-preview-126) and [setup rehearsal](docs/offline-setup.md) | Extract the local ZIP to a short path. Open **Open Offline.cmd** for mock setup or **Wiring/finder.html** for terminal lookup. |
+| [Adopted GUI through 120](docs/gui-integration.md#adoption-through-review-120) | Claude reports 1,220 offline passes. The adopted application tree matches review 120. |
+| [GUI proposal 125](docs/gui-integration.md#review-125-position-diagnostics-with-wiring-data) | Adds XYZ position diagnostics and revision J traces. Included in previews 126 and 127. Adoption pending. |
+| [Integrated manifest 127](docs/manifest-127.md) | All 878 files restored in isolated Debian. LinuxCNC 2.9.4 launched the eight-tab GUI offscreen in E-stop. This was a startup check only. |
 
-**Pending native checks** - [Trial 105](docs/gui-integration.md#paired-sim-trial) checks terminal arcs and pairs the retained CAM files and Run bounds display with status loss, log export and window restart checks. Windows staging and mock tests are complete. Native trial results are outstanding.
+**Axis feedback.** [E04B](docs/hardware/linear-scales.md) assigns XYZ table scales to position feedback. The [synthetic loop](docs/hardware/linear-scales.md#closed-loop-model-in-linuxcnc-294) corrected independent displacements. The [discrete model](docs/hardware/linear-scales.md#discrete-5-µm-scale-model) showed residual error even with stable counts. The fake-board trial verified inhibition. Actual counts, scale directions, gains, qualification and stopping performance remain open.
 
-**Simulation gate** - [F06](docs/hardware/io-register.md#axis-switch-evidence) confirms one positive-end home and limit per axis. No negative switches. Proposal 75 aligns offline operator home with the SIM endpoints. Review J aligns E06A with the survey. Physical commissioning and native scale monitor integration remain open.
+**Cabinet.** [F06](docs/hardware/io-register.md#axis-switch-evidence) records one positive-end home and limit switch per axis and no negative switches. Both pumps remain manual. Use the [survey](docs/hardware/survey.md) to record observed hardware and keep unresolved paths on hold.
 
 **Earlier investigation** - [Claude's Linux report](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/d69de5b/agent-sync/claude-gui.md) links the acknowledgment hang to a shared tool mapping truncated by the standalone interpreter. Claude isolated the interpreter's HOME and reports 60 SIM passes after also correcting a probe test setup. Require this isolation for future interpreter checks. Exclude earlier builds from controller sessions.
 
@@ -19,7 +24,7 @@ No physical commissioning credited.
 | P0–P1 | [Recovery manifest and owner survey](docs/hardware/survey.md) ready | Private backups, F01–F09 observations and recovery check |
 | P2 | [Register](docs/hardware/io-register.md) has 36 functions and three spares | [Candidate routing checked](docs/hardware/firmware.md). Confirm installed image and live panel discovery |
 | P3 | [Concept](docs/hardware/cabinet-architecture.md), [native sheets](docs/hardware/schematics/qet/3040.qet) and [load schedule](docs/hardware/bom-loads.md) | Check [bus capacity](docs/hardware/schematics/power.md) and [paths](docs/hardware/schematics/connections.md) against as-found endpoints. Check the [native project and legend](docs/hardware/schematics/qet/README.md) and [E04B routes](docs/hardware/firmware.md). |
-| P4 | [Software evidence below](#software-evidence) | Acceptance and integration pending |
+| P4 | [Software evidence below](#software-evidence) | P4 software tasks complete on the recorded revisions. Review 125 adoption and target checks remain open. |
 | P5–P10 | [Manual state proposal](docs/manual-states.md) and [offline revision rehearsal](docs/cam/README.md#p94-offline-revision-rehearsal) and [inventory and change control](docs/release-inventory.md) | No physical work released |
 
 **Runtime gate** · [Mill constraints](runtime/README.md) match the recorded lathe baseline. Target checks are pending. [Mesa reference archive](reference/README.md) is available offline.
@@ -32,11 +37,11 @@ See the [P4 review and profile map](docs/p4-review.md) against 6cf42d6. GUI resu
 | --- | --- | --- |
 | P4.1 | [Reuse audit](docs/reuse-review.md) and launcher tests | Launcher patch adopted in 1506561. Verify target environment |
 | P4.2–3 | [Interface decisions](docs/software-interface.md) and separate mock and LinuxCNC SIM runs | Reconcile installed bindings after hardware survey |
-| P4.4 | Claude confirmed the display matrix in 6efacc0 and window unit checks in c9ba977. [Four full-window mock cases](docs/software-interface.md#p84-running-and-paused-display-units) passed on 3bc1e62 and 356d90f | Repeat in SIM |
+| P4.4 | Claude confirmed the display matrix in 6efacc0 and window unit checks in c9ba977. [Four full-window mock cases](docs/software-interface.md#p84-running-and-paused-display-units) passed on 3bc1e62 and 356d90f | [Run units in SIM](docs/sim-run-116.txt) passed on the reviewed fixture. P8.4 still requires physical comparison. |
 | P4.5 | Unavailable command checks in cc2b37d. [Unexpected poll exception](docs/gui-integration.md#unexpected-poll-failure) reproduced offline. Poll exception fix adopted as a0c83da. Static audit on 6cf42d6 covered 20 modules, 228 net pins and all 25 GUI declarations | Verify runtime linkage on the integrated candidate |
-| P4.6 | [Three CAM trials](docs/cam/README.md), [28 verified interpreter report rows](docs/cam/README.md#independent-interpreter-review) and 12 mock editor round trips | Review [standalone FreeCAD proposal](docs/cam/decision.md) and confirm [retained revisions](docs/cam/freecad/reconciled/README.md) in SIM |
+| P4.6 | [Three CAM trials](docs/cam/README.md), [28 verified interpreter report rows](docs/cam/README.md#independent-interpreter-review) and 12 mock editor round trips | Review [standalone FreeCAD proposal](docs/cam/decision.md) with the owner. [Trial 111](docs/cam/sim-111.txt) checked all four retained revisions in SIM after failures in [105](docs/cam/sim-105.txt) and [110](docs/cam/sim-110.txt). Matching bounds alone cannot prove path equivalence. |
 | P4.7 | [Program handoff](docs/program-handoff.md), guided resume through tool change in SIM test 19 and setup invalidation in test 35 | Review actual setup and clearance assumptions separately |
-| P4.8 | Panel patch e8340b7 adopted. [Diagnostics matrix](docs/software-interface.md#p48-commissioning-display-acceptance) and offline reconnect checks | Stale reading fix adopted as 367a24d. Verify remaining display changes in SIM. R7 needs owner review |
+| P4.8 | Panel patch e8340b7 adopted. [Diagnostics matrix](docs/software-interface.md#p48-commissioning-display-acceptance) and offline reconnect checks | Stale reading fix adopted as 367a24d. [Panel and DRO acceptance](docs/software-interface.md#controller-sim-acceptance-on-16-december-2026) passed in SIM. Physical P5 checks and R7 owner review remain open. |
 
 The [Windows restore rehearsal](docs/offline-recovery.md#windows-rehearsal-evidence) passed 751 tests on the adopted GUI with all 896 restored files unchanged. The [GUI integration queue](docs/gui-integration.md) lists proposals and targeted regression tests. The [manual setup rehearsal](docs/manual-states.md#manual-setup-without-measuring-devices) covers cancellation and retry. The [paired feature comparison](docs/measurement-record.md#paired-feature-comparison) has synthetic coverage only. Owner limits and physical measurements remain open.
 
