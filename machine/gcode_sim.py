@@ -83,12 +83,19 @@ class Reader:
     def _len(self, v: float) -> float:
         return v / MM_PER_INCH if self.units == "G21" else v
 
-    def read_line(self, line_no: int, raw: str) -> Block:
+    def read_line(self, line_no: int, raw: str, *, hold_change_from: Optional[int] = None) -> Block:
         blk = Block(line_no, raw.rstrip("\n"))
         code = strip_comment(raw)
         if not code or code.startswith("%"):
             return blk
         words = [(w.upper(), float(v)) for w, v in _WORD.findall(code)]
+        # During mock execution, leave the reader and modal hook untouched
+        # until the selected tool is confirmed. Preview reads remain immediate.
+        if hold_change_from is not None and any(w == "M" and v == 6 for w, v in words):
+            selected = next((int(v) for w, v in reversed(words) if w == "T"), self.tool_select)
+            if selected != hold_change_from:
+                blk.tool_change = selected
+                return blk
         axes: dict = {}
         ij: dict = {}
         machine = False

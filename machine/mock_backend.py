@@ -359,9 +359,21 @@ class MockBackend(MachineBackend):
         """Load the next block with motion. Returns False at program end."""
         while self._line_idx < len(self._program_text):
             raw = self._program_text[self._line_idx]
-            self._line_idx += 1
-            blk = self._reader.read_line(self._line_idx, raw)
+            blk = self._reader.read_line(self._line_idx + 1, raw, hold_change_from=self._tool)
             self._current_line = blk.line
+            if blk.tool_change is not None:
+                self._spindle_dir = 0
+            if blk.tool_change is not None and blk.tool_change != self._tool:
+                n = blk.tool_change
+                if n not in self._tools:
+                    self._fault_program(f"Line {blk.line}: T{n} not in the tool table")
+                    return False
+                self._tc_request = n
+                self._tc_g43 = False
+                self._msg(f"Line {blk.line}: tool change: insert T{n}, then confirm")
+                return False
+            # A held request returns above. Read that same line after confirmation.
+            self._line_idx += 1
             if blk.units:
                 self._units = blk.units
             if blk.spindle is not None:
@@ -373,16 +385,6 @@ class MockBackend(MachineBackend):
                 self._msg(f"Line {blk.line}: not simulated by mock: {', '.join(blk.unsupported)}")
             if blk.end_program:
                 break
-            if blk.tool_change is not None and blk.tool_change != self._tool:
-                n = blk.tool_change
-                if n not in self._tools:
-                    self._fault_program(f"Line {blk.line}: T{n} not in the tool table")
-                    return False
-                self._spindle_dir = 0                 # M6 stops the spindle
-                self._tc_request = n
-                self._tc_g43 = False
-                self._msg(f"Line {blk.line}: tool change: insert T{n}, then confirm")
-                return False
             if blk.dwell_s:
                 self._dwell_until = self._clock() + blk.dwell_s
                 return False
