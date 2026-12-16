@@ -24,7 +24,7 @@ The six-patch build through 35 passed all 939 Windows offline tests in 550.17 se
 
 [Proposal 36](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/ea1a116) applies directly to 1e691aa. Closing the main window previously left the editor timer active and the loaded-program check pending. Both cases failed on the adopted build and passed on the isolated patch. Close now stops the timer, detaches the result callback, invalidates prior passes and cancels queued interpreter work. Already running checks can finish without updating the closed display. Window close does not wait for them. Python process exit can still wait for worker completion.
 
-Replay through 36 matched 465 files on d98ded91. These are independent shutdown findings. They do not identify the cause of the intermittent Linux Qt termination.
+The traced Windows suite through 36 passed 941 tests in 580.66 seconds. All 941 IDs had passing setup, call and teardown results. Pytest and the child process returned zero. Post-run replay matched 465 files on d98ded91. These are independent shutdown findings. They do not identify the cause of the intermittent Linux Qt termination.
 
 [Proposal 37](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/f21125a) follows 36. Closing the display invalidates guided resume review before backend shutdown. Previously a late confirmation armed a resume in the mock, and a planning dialog could still progress to confirmation. Both new tests failed on 36 and passed on 37. The tests require unchanged command history, no armed plan and the same loaded snapshot. This covers pending review only. Closing the display is never a command to stop an active job.
 

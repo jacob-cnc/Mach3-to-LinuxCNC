@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-15 - Traced Windows regression through 36
+
+- **Verified** - 941 tests passed in 580.66 seconds with 941 complete setup, call and teardown records. Both return codes were zero. All 465 files matched d98ded91 after testing. Separately all seven diagnostics passed through 37.
+- **Open questions** - Linux Qt failure not reproduced in either traced Windows run. Native review still open.
+- **Next step** - Full traced Windows suite through 37 is running.
+
 ### 2026-12-15 - P5.2 diagnostic ID index
 
 - **Changes** - The wiring legend now links 39 diagnostic IDs to E07 sheet locations, drawing conductors, open paths and input pair returns. I06 through I08 remain reservations.
