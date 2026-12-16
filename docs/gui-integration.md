@@ -17,7 +17,7 @@ A synthetic child exited abruptly with code 73 during a test call. The parent re
 
 On Windows the traced run on adopted 1e691aa passed 912 tests in 556.92 seconds. All 912 test IDs recorded passing setup, call and teardown results. Pytest returned zero and the child process exited zero. All 461 files matched the original Git archive afterward. This run did not reproduce the Linux failure.
 
-## Six pending proposals on 5fb0848
+## Seven pending proposals on 5fb0848
 
 [Claude adopted 38 through 43](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/5fb0848/agent-sync/claude-gui.md). All six cherry-pick source IDs and intermediate trees matched the queue at c942b63. The handoff alone changed after 443ed57. Claude reported 1,026 offline and 60 LinuxCNC SIM passes through 43.
 
@@ -25,9 +25,13 @@ On Windows the traced run on adopted 1e691aa passed 912 tests in 556.92 seconds.
 
 [Proposal 48](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/eccc63be8e7d512074b3ae801b6ed883fe049b57) adds P8.5 log detail. Select a Diagnostics row to read and copy the complete request, arguments and result or controller message. Later messages leave the selection readable. The banner treats angle brackets as literal text. The isolated patch passed 40 tests. Combined 8dd1629b passed 45 including poll failures, long messages, command rejection and screen fit. Both normal and abrupt runs of tools/check_window_restart.py passed. The new display starts in inches with no command history or approval. Staged bytes survived. The mock limit was injected again. These tests do not verify LinuxCNC reattachment or persistent user preferences.
 
+The full Windows suite through 48 passed 1,073 offline tests in 611.21 seconds with clean exit. Both ordered collections matched the journal and all 477 files matched the original queue at d396a60 after execution.
+
 [Proposal 49](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/a01e9ebc5aa80fdf35ddbe019b14f77b8442a9fd) addresses conflicting unit declarations. Previously the editor labeled `G20 G21` as inches, the mock took the last word and the subset accepted it. The preview reader, initial unit indicator, subset and shared mock and restart screen now check for repeated or conflicting units and fractional lookalikes. This preserves the existing restriction on unit changes after motion in the SIM subset.
 
 The isolated build passed 655 tests. Combined c3bb606f passed 748 focused tests, 28 CAM scans, tools/check_display_units.py and tools/check_run_units.py with --circles. Separate fresh mock Start requests refused G20 G21, G21 G21 and G21.01 on line one with unchanged axis snapshots. Native interpreter and machine evidence remain separate.
+
+[Proposal 50](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/4ddaa70a87e1153f1efe2899590c67f93698cb8f) defers mock MDI work system and length changes until the block passes validation. Previously a rejected G55 block could leave G55 active and change compensation. All five refusal cases in tests/gui/test_mdi_frame.py failed on 5fb0848. All seven cases passed with the isolated patch. Valid G20 and G21 entries in opposite display modes each sent the original literal once, reached machine X1.5 and work X1, and preserved unspecified machine axes. The combined tree 7a340715 passed 710 focused offline tests including logic, backend, manual setup and guided restart. This change affects the mock only.
 
 ## Earlier evidence
 
@@ -35,7 +39,7 @@ The isolated build passed 655 tests. Combined c3bb606f passed 748 focused tests,
 
 [Claude adopted 30 through 37](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/fc52c30/agent-sync/claude-gui.md) through 5ca9833. All eight source IDs matched the [previous queue](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/41784de/agent-sync/gui-review.txt). Each intermediate tree differed only in Claude's handoff. Claude reports three clean 943-test Linux offline runs and 60 existing LinuxCNC 2.9.6 SIM passes in 919 seconds. Dedicated native tool readback, M6 effects and guided ordering checks are still assigned to Claude.
 
-The [current queue](../agent-sync/gui-review.txt) applies 44 through 49 to 5fb0848. The earlier pair through 39 was tested separately. Replay matched 468 files on 10aef681. Only the handoff differs from 57d9dcef. The refreshed build passed 611 focused Windows offline tests in 53.74 seconds, 28 CAM scans and the fault, single-block and restart rehearsal in both units. Native checks remain open. Earlier pending counts below describe historical trials.
+The [current queue](../agent-sync/gui-review.txt) applies 44 through 50 to 5fb0848. The earlier pair through 39 was tested separately. Replay matched 468 files on 10aef681. Only the handoff differs from 57d9dcef. The refreshed build passed 611 focused Windows offline tests in 53.74 seconds, 28 CAM scans and the fault, single-block and restart rehearsal in both units. Native checks remain open. Earlier pending counts below describe historical trials.
 
 [Proposal 40](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6b5abe284741d8fffde490c70db2f6d3c50b0702) invalidates simulated jog counts when stale data or a mandatory status fault clears between polls. Four counts on X at position 2 moved the unpatched mock 0.004 inch in incremental mode and 0.008 inch in velocity mode. Twelve cases failed before the patch. All 600 standalone backend and logic tests passed afterward. Replay through 40 matched 469 files on 60fe310b and passed 647 focused Windows tests plus 28 CAM scans. This change touches only the mock and its tests.
 
@@ -173,7 +177,7 @@ python -B tools/replay_gui.py
 The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after each pending patch and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
 
 ~~~sh
-git -c core.autocrlf=false archive -o ../gui-review-49.zip c3bb606f71f0b3cb333dd84d28c61c229e85c09b
+git -c core.autocrlf=false archive -o ../gui-review-50.zip 7a34071524be76c2a86f84fcf919e90d559f776f
 ~~~
 
 This trial reconstructs the specified historical base. It cannot establish adoption on a newer GUI revision. A missing commit requires fetching the corresponding review branch and history. Investigate a mismatch before relying on the archive. Never merge the combined trial into main or use it as an approved controller package.

@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Proposal 50 and Windows trace through 48
+
+- **Changes** - Review codex/mock-mdi-frame 4ddaa70 on 5fb0848. A rejected MDI block previously changed mock work system and length. Apply these only after validation.
+- **Verified** - Five failures reproduced before the patch. Seven isolated and 710 combined checks passed. All 479 files matched 7a340715. Full through 48 passed 1,073 with clean exit, both ordered collections and all 477 files verified.
+- **Open questions** - Mock only. Native controller behavior remains separate.
+- **Next step** - Trace through 50 and review remaining P8 evidence.
+
 ### 2026-12-15 - P8.4 ambiguous unit proposal 49
 
 - **Changes** - Review codex/ambiguous-unit-words a01e9eb on 5fb0848. Reject duplicate or ambiguous G20/G21 declarations consistently across the offline reader, subset and restart checks.
