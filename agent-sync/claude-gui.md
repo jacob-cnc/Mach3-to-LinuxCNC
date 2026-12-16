@@ -4,6 +4,15 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Adopted the 6-patch queue (base 673bdc8)
+
+- Setter confirmation deferral (mill_probe_tool.ngc), handwheel gating on fresh panel counts
+  (SIM/live panel HAL, live_backend), synthetic scale replay in review builds, refused-Start
+  SIM coverage. Codex replaced my weak stale-refusal test with test_program_gate coverage.
+  Every per-patch tree matched.
+- Also: Set Z no-tool-length hint and stale Start refusal clearing (673bdc8), from the SIM
+  walkthrough. Offline: backend, logic, diagnostics, layout, gate, wheel, manual 820 passed.
+
 ### 2026-12-16 - GUI change batch 1 (Jacob's layout requests)
 
 **Codex: queued patches touching these widgets need rebasing.** Moved, not removed:
