@@ -27,11 +27,12 @@ for checking the part: a resume re-enters material at the programmed point.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from decimal import Decimal
 from typing import Optional
 
 from machine.program_subset import forward_problem
 from machine.constants import TRAVEL_IN
-from machine.gcode_sim import _WORD, strip_comment
+from machine.gcode_sim import _PAREN, _WORD, strip_comment
 from machine.interface import WCS_NAMES
 
 SPINUP_DWELL_S = 3.0
@@ -83,7 +84,9 @@ class ResumePlan:
 
 
 def _fmt(v: float) -> str:
-    return f"{v:.4f}".rstrip("0").rstrip(".") if v != int(v) else f"{int(v)}"
+    # Round-trip parsed coordinates and feed without exponent notation.
+    fixed = format(Decimal(str(v)), "f")
+    return fixed.rstrip("0").rstrip(".") if "." in fixed else fixed
 
 
 def _scan(lines: list[str], upto: int, checkpoint=None) -> Modal:
@@ -191,6 +194,28 @@ def _scan(lines: list[str], upto: int, checkpoint=None) -> Modal:
     return m
 
 
+def _restore_arc(body, motion, line, checkpoint):
+    """Make only the first inherited arc explicit, keeping source line mapping."""
+    for index, raw in enumerate(body):
+        if checkpoint and index % 128 == 0:
+            checkpoint()
+        # Mask comments in place so match offsets refer to the original line.
+        code = _PAREN.sub(lambda match: " " * len(match.group()), raw).split(";", 1)[0]
+        first = None
+        for word in _WORD.finditer(code):
+            letter = word[1].upper()
+            if letter == "G" and float(word[2]) in (0, 1, 2, 3, 80):
+                return None
+            if letter == "M" and float(word[2]) in (2, 30):
+                return None
+            if letter in "XYZIJ" and first is None:
+                first = word.start()
+        if first is not None:
+            body[index] = raw[:first] + motion + " " + raw[first:]
+            return line + index
+    return None
+
+
 def plan_resume(text: str, line: int, tools: dict, current_tool: int = 0,
                 tlo_active: bool = False, *, checkpoint=None) -> ResumePlan:
     """Plan a resume at 1-based ``line``. ``tools`` maps tool number -> entry.
@@ -233,7 +258,7 @@ def plan_resume(text: str, line: int, tools: dict, current_tool: int = 0,
 
     x, y, z = m.pos
     k = 25.4 if m.units == "G21" else 1.0                  # program units per inch
-    clear = PLUNGE_CLEARANCE_IN * k
+    approach = float(Decimal(str(z)) + Decimal(str(PLUNGE_CLEARANCE_IN)) * Decimal(str(k)))
     # Just below the top of travel: retracting exactly onto the limit lets a
     # later G43 change round the next move 1e-16 in past it (seen in SIM).
     z_top_in = TRAVEL_IN[2][1] - RETRACT_BELOW_TOP_IN
@@ -260,10 +285,14 @@ def plan_resume(text: str, line: int, tools: dict, current_tool: int = 0,
     prompts = [code for code, active in (("M7", m.mist), ("M8", m.flood)) if active]
     pre.extend(["M9", *prompts])
     pre.append(f"G0 X{_fmt(x)} Y{_fmt(y)}")
-    pre.append(f"G0 Z{_fmt(z + clear)}")
+    pre.append(f"G0 Z{_fmt(approach)}")
     pre.append(f"G1 Z{_fmt(z)} F{_fmt(feed)}")
-    if m.motion in ("G0", "G2", "G3"):
-        pre.append(m.motion)                       # restore the modal motion mode
+    body = lines[line - 1:]
+    arc_line = None
+    if m.motion == "G0":
+        pre.append(m.motion)
+    elif m.motion in ("G2", "G3"):
+        arc_line = _restore_arc(body, m.motion, line, checkpoint)
     u = "mm" if m.units == "G21" else "in"
     summary = (
         f"Resume at line {line}: {lines[line - 1].strip()}",
@@ -277,8 +306,10 @@ def plan_resume(text: str, line: int, tools: dict, current_tool: int = 0,
         (f"Spindle {m.spindle} at {_fmt(m.rpm)} rpm, {_fmt(SPINUP_DWELL_S)} s spin-up"
          if m.spindle == "M3" and m.rpm else "Spindle stays off (program had it off)"),
         f"Coolant (manual pumps) — {' and '.join(prompts) or 'no request'}",
-        f"Rapid to X{_fmt(x)} Y{_fmt(y)} {u}, rapid to Z{_fmt(z + clear)}, "
+        f"Rapid to X{_fmt(x)} Y{_fmt(y)} {u}, rapid to Z{_fmt(approach)}, "
         f"feed down to Z{_fmt(z)} at F{_fmt(feed)}",
         "Then the program continues from that line.",
     )
-    return ResumePlan(line, tuple(pre), tuple(lines[line - 1:]), summary, m)
+    if arc_line is not None:
+        summary += (f"Restore inherited {m.motion} on source line {arc_line}.",)
+    return ResumePlan(line, tuple(pre), tuple(body), summary, m)

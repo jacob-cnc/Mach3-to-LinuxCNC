@@ -32,7 +32,7 @@ def test_plan_restores_state_and_moves_to_start():
     assert "G55 G17 G20 G90" in pre
     assert "S12000 M3" in pre and "G4 P3" in pre and "M8" in pre
     assert pre.index("S12000 M3") < pre.index("G0 X2 Y0.25")
-    assert p.preamble[-3:] == ("G0 Z0.05", "G1 Z-0.05 F20", "G3")   # modal G3 restored
+    assert p.preamble[-2:] == ("G0 Z0.05", "G1 Z-0.05 F20")  # next block sets G1
     assert p.body[0] == "G1 Y0.75"
     assert p.modal.pos == [2.0, 0.25, -0.05]
     assert any("T2" in line for line in p.summary)
@@ -70,7 +70,8 @@ def test_metric_program_clearance_in_mm():
 def test_restores_modal_arc_or_rapid_mode():
     prog = "G20 G90\nT1 M6\nF5\nG0 X0 Y0 Z0\nG2 X1 Y0 I0.5 J0\nX0 Y0 I-0.5 J0\n"
     p = plan_resume(prog, 6, TOOLS, current_tool=1)
-    assert p.preamble[-1] == "G2"
+    assert p.body[0] == "G2 X0 Y0 I-0.5 J0"
+    assert "Restore inherited G2 on source line 6." in p.summary
 
 
 @pytest.mark.parametrize("prog, line, why", [
