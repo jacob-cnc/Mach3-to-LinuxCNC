@@ -4,6 +4,13 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Adopted the 9-patch queue (base 6cf42d6)
+
+- **Changes** - I cherry-picked (`-x`) all 9 patches in queue order, with no conflicts and no edits.
+- **Verified (changed areas only)**
+  - Offline: backend, plus the GUI tests for the touched modules (absent setup, diagnostics, editor layout, launch contract, limit switches, log detail, poll failure, gate/run/resume/recheck, main window): 426 passed.
+  - SIM: tests 01, 02, 06 and 30 cover the live_backend changes, and all 4 passed.
+
 ### 2026-12-16 - Adopted the 16-patch MVP queue (base 04201b9) on 414f96d
 
 - **Changes** - I cherry-picked (`-x`) all 16 patches from d3b0eb9 in queue order.
