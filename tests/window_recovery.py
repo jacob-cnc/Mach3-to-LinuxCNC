@@ -25,6 +25,13 @@ def check_recovery(factory, monkeypatch, *, require_hal=False):
                 if require_hal:
                     assert diag.hal.rowCount() == 25
                     assert all(pin.bound for pin in backend.snapshot.hal_pins)
+                # Use the existing poll. Never synthesize zero for absent status.
+                for i, name in enumerate("XYZ"):
+                    joint = backend._stat.joint[i]
+                    current, peak = joint["ferror_current"], joint["ferror_highmark"]
+                    axis = backend.snapshot.axes[i]
+                    assert (axis.following_error_in, axis.following_peak_in) == (current, peak)
+                    assert f"{name} {current:+.6f} / {peak:.6f}" in diag.following.text()
                 assert len(readings()) == 39
                 assert any(value != "--" for _, value in readings())
                 assert not backend.command_log
@@ -53,6 +60,8 @@ def check_recovery(factory, monkeypatch, *, require_hal=False):
                 assert "last received" in ribbon.dro_caption.text()
                 assert all(v in ("", "--") or v.startswith("stale: ")
                            for row in readings() for v in row)
+                assert "unavailable" in diag.following.text()
+                assert diag._transitions[-1]["following"] is None
                 assert not window.tools.btn_save.isEnabled()
             window.tick()
             fresh()
@@ -69,6 +78,8 @@ def check_recovery(factory, monkeypatch, *, require_hal=False):
                 assert [ribbon.dro[a].text() for a in "XYZ"] == pose
                 assert readings() == [("", "--")] * 39
                 assert diag.hal.rowCount() == 0
+                assert "unavailable" in diag.following.text()
+                assert diag._transitions[-1]["following"] is None
                 assert not window.tools.btn_save.isEnabled()
                 assert not backend.command_log
                 window.tick()

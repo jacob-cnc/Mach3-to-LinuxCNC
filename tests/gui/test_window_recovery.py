@@ -8,6 +8,12 @@ from tests.window_recovery import check_recovery
 
 def test_window_recovery(qapp, tmp_path, monkeypatch):
     monkeypatch.setitem(sys.modules, "hal", None)
-    module, _, commands = fake_linuxcnc(write_ini(tmp_path, "sim"))
+    ini = write_ini(tmp_path, "sim")
+    with open(ini, "a") as profile:
+        profile.write("[TRAJ]\nLINEAR_UNITS = inch\n")
+    module, stat, commands = fake_linuxcnc(ini)
+    stat.joint = [dict(velocity=0, min_hard_limit=False, max_hard_limit=False,
+                       override_limits=False, ferror_current=-i * 0.0001,
+                       ferror_highmark=i * 0.0002) for i in (1, 2, 3)]
     check_recovery(lambda: LiveBackend(OperatingMode.SIM, linuxcnc_module=module), monkeypatch)
     assert not commands
