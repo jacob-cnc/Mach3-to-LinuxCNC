@@ -8,6 +8,8 @@ import unittest
 
 
 @unittest.skipUnless(shutil.which("bash"), "needs bash")
+@unittest.skipIf(os.name == "nt", "Linux setup script: Windows CI's bash cannot run the "
+                 "fixture's POSIX interpreters (runs on the Linux checks)")
 class SetupContract(unittest.TestCase):
     def test_modes_and_exit_status(self):
         with tempfile.TemporaryDirectory() as tmp:
