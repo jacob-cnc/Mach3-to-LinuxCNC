@@ -296,3 +296,24 @@ def test_f09_signed_changes_and_interrupted_capture(tab):
     assert tab.capture.text() == "Record F09 start"
     assert "wrap" in tab.log.item(tab.log.rowCount() - 1, 4).text()
     assert "Since start" not in tab.scale_note.text()
+
+
+def test_optional_scale_replay(qtbot, tmp_path, monkeypatch):
+    from gui.setup import diagnostics_tab as mod
+
+    path = tmp_path / "scale recording.html"
+    monkeypatch.setattr(mod, "REPLAY", path)
+    missing = DiagnosticsTab()
+    qtbot.addWidget(missing)
+    assert not hasattr(missing, "replay")
+    path.write_text("fixture")
+    calls = []
+    monkeypatch.setattr(mod.QDesktopServices, "openUrl", lambda url: calls.append(url) or True)
+    view = DiagnosticsTab()
+    qtbot.addWidget(view)
+    view.replay.click()
+    assert len(calls) == 1 and calls[0].isLocalFile()
+    assert mod.Path(calls[0].toLocalFile()) == path
+    path.unlink()
+    view.replay.click()
+    assert len(calls) == 1 and "unavailable" in view.replay.text()
