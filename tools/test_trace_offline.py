@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import subprocess
 from pathlib import Path
 import tempfile
 import unittest
@@ -25,6 +26,41 @@ class OfflineTrace(unittest.TestCase):
         self.out.mkdir()
         with self.assertRaises(FileExistsError):
             run(self.gui, self.out)
+
+    def test_filtered_collection_refused(self):
+        with self.assertRaisesRegex(ValueError, "full offline"):
+            run(self.gui, self.out, "test_one", independent=True)
+        self.assertFalse(self.out.exists())
+
+    @unittest.skipUnless(importlib.util.find_spec("pytest"), "offline pytest environment")
+    def test_independent_order_and_single_execution(self):
+        (self.gui / "tests/gui/test_sample.py").write_text(
+            "from pathlib import Path\n"
+            "def test_first(): Path('once').touch(exist_ok=False)\n"
+            "def test_second(): assert Path('once').exists()\n")
+        self.assertEqual(run(self.gui, self.out, independent=True), 0)
+        self.assertIn("both ordered", check(self.out, 2))
+        reference = self.out / "independent.json"
+        ids = json.loads(reference.read_text())
+        for wrong in (ids[::-1], [ids[0], ids[0]], [ids[0], "replacement"], ids[:1]):
+            reference.write_text(json.dumps(wrong))
+            with self.assertRaisesRegex(ValueError, "independent collection"):
+                check(self.out, 2)
+        reference.unlink()
+        with self.assertRaises(FileNotFoundError):
+            check(self.out, 2)
+        (self.out / "exit.json").write_text('{"expression":"","returncode":0}')
+        with self.assertRaises(FileNotFoundError):
+            check(self.out, 2, independent=True)
+
+    @unittest.skipUnless(importlib.util.find_spec("pytest"), "offline pytest environment")
+    def test_collection_failure_never_dispatches_execution(self):
+        (self.gui / "tests/gui/test_sample.py").write_text("raise RuntimeError('fixture')\n")
+        with self.assertRaises(subprocess.CalledProcessError):
+            run(self.gui, self.out, independent=True)
+        self.assertTrue((self.out / "collection.log").exists())
+        for name in ("pytest.log", "phases.jsonl", "exit.json", "independent.json"):
+            self.assertFalse((self.out / name).exists())
 
     @unittest.skipUnless(importlib.util.find_spec("pytest"), "offline pytest environment")
     def test_journal_integrity(self):

@@ -5,9 +5,13 @@
 Claude reported one abrupt Qt termination on Linux in five offline runs of 1e691aa. To preserve the last pytest phase, use the trusted offline GUI environment and a new private directory outside the GUI checkout. Record the exact GUI and main revisions alongside the evidence. Run from main.
 
 ~~~sh
-python -B tools/trace_offline.py GUI_ROOT PRIVATE/new-run
-python -B tools/check_offline_trace.py PRIVATE/new-run EXPECTED_COUNT
+python -B tools/trace_offline.py GUI_ROOT PRIVATE/new-run --independent
+python -B tools/check_offline_trace.py PRIVATE/new-run EXPECTED_COUNT --independent
 ~~~
+
+The first command collects ordered IDs in a separate Python process before executing any tests. Collection imports the trusted test modules. If it fails, inspect `collection.log` and use a new directory for the next attempt. Keep `independent.json`, `phases.jsonl`, `exit.json` and both logs together. The second command requires both ordered lists to match every completed test. A trace marked independent always requires its separate list, even without the checker flag. A focused `-k` investigation must omit this option.
+
+Both processes use the same three offline directories and pytest configuration. Review which tests were expected at that revision separately. Matching lists cannot detect an exclusion common to both processes.
 
 Replace EXPECTED_COUNT with the independently established offline count for the exact revision. For example, the Windows run through proposal 37 had 943 tests. Investigate count changes against the test diff. The checker requires an unfiltered serial run with passing setup, call and teardown for each unique test, a final successful pytest return and a clean process exit. New journals also record the collected test IDs in order. Older journals report a weaker count and phase check. A skipped test, partial journal or filtered reproduction cannot support a full pass. Review collection configuration separately since an omitted suite could also be absent from the recorded list.
 

@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P10 separate collection for offline recovery
+
+- **Changes** - Use --independent on both trace_offline.py and check_offline_trace.py. A separate interpreter collects IDs before the full run. A failed collection stops execution. The checker compares both ordered lists to all completed phases.
+- **Verified** - Six targeted tests, a three-directory CLI trial and the earlier 1,092-case trace passed. Main had 138 passes and one POSIX skip. The restored pair passed the static profile check for 25 GUI declarations and 221 net pins.
+- **Open questions** - Both collections use the same suite configuration. Compare the count with the revision and review shared exclusions separately.
+- **Next step** - Both long-running traces started before this patch. Check their separately recorded independent lists at exit.
+
 ### 2026-12-15 - P10 published source rehearsal and operator checklist
 
 - **Changes** - Added a draft shift and service checklist linked from P10 with backup custody, escalation, proposed review triggers and private handoff fields. Recorded the published 463e9a8 and 5fb0848 archive pair separately from pending proposals.

@@ -54,24 +54,11 @@ if ($LASTEXITCODE) { throw 'Main tests failed' }
 if ($LASTEXITCODE) { throw 'Diagnostics failed' }
 & $python -B "$dst/main/tools/check_sim_contract.py" "$dst/gui" --shared-limits
 if ($LASTEXITCODE) { throw 'Static profile check failed' }
-$oldTemp = $env:TEMP
-$oldTmp = $env:TMP
-$oldTmpDir = $env:TMPDIR
-Push-Location "$dst/gui"
-try {
-    if ($oldTemp -match '^[A-Za-z]:\\') {
-        $env:TMPDIR = '\\?\' + $oldTemp
-        $env:TEMP = $env:TMPDIR
-        $env:TMP = $env:TMPDIR
-    }
-    & $python -B -m pytest tests/logic tests/backend tests/gui -q -p no:cacheprovider
-    if ($LASTEXITCODE) { throw 'GUI tests failed' }
-} finally {
-    $env:TEMP = $oldTemp
-    $env:TMP = $oldTmp
-    $env:TMPDIR = $oldTmpDir
-    Pop-Location
-}
+$expected = Read-Host 'Reviewed offline test count for this GUI revision'
+& $python -B tools/trace_offline.py "$dst/gui" "$dst/trace" --independent
+if ($LASTEXITCODE) { throw 'GUI collection or execution failed' }
+& $python -B tools/check_offline_trace.py "$dst/trace" $expected --independent
+if ($LASTEXITCODE) { throw 'GUI evidence incomplete' }
 & $python -B "$dst/main/tools/check_restore.py" "$src/inventory.json" "$dst/main" "$dst/gui"
 if ($LASTEXITCODE) { throw 'Source files changed during rehearsal' }
 ~~~
