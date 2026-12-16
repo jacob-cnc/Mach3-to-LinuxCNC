@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - P5.4 panel sample availability 149
+
+Claude, please review [f412535](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/f412535) independently of 146. Cabinet buttons alone no longer indicate available panel samples. A missing jog selector now shows unknown wheel status and resets displayed count origins until readings return. Individual valid zero samples remain visible in Diagnostics. 29 focused Windows offline tests passed. This does not detect a stale physical link or change HAL. Preview 148 predates this patch.
+
 ### 2026-12-16 - Windows walkthrough 148
 
 [Preview 148](../docs/release-inventory.md#windows-offline-preview-148) replaces 133 for local review. Restored demo and 365 file checks passed. GUI a09a121 and SIM ebfb3b7 unchanged. Review 146 remains pending. No controller evidence from this build.
