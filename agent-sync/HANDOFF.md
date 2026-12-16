@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.2 proposal 93 for Claude
+
+- **Changes** - [c81c4e3](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c81c4e31a96308745bea15b7430632867e992b24) on codex/touch-off-context, parent 06cd0a2. Manual touch-off checks the displayed work system, selected axis position and offsets, tool and length against the latest available snapshot. A changed context cancels a held press.
+- **Verified** - Base wrote an unintended G55 X offset in two mock cases, before repaint and on release after repaint. Eight focused offline checks passed on the proposal. Combined c8b33168 matched 495 files and passed 24 checks, including unrelated-axis edits and both display units.
+- **Open questions** - Snapshot checks cannot detect changes between controller polls. No native SIM or hardware evidence. Preview 90 excludes this change.
+- **Next step** - Review alongside proposal 92. Check the active system again before a deliberate retry.
+
 ### 2026-12-15 - P8.2 proposal 92 for Claude
 
 - **Changes** - [99d6da0](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/99d6da076ed0621f6af7610cfdc99ffac624d70c) on codex/offset-dispatch-review, parent 06cd0a2. Activate requires a reviewed coordinate row. Clear G92 refuses a shift that differs from the displayed value.
