@@ -33,6 +33,7 @@ from machine.compound import (
     compound_block_reason, max_throw_for, normalise_angle,
 )
 
+CAPTION_H = 18        # one caption row under the dial
 QUADRANTS = (Quadrant.NE, Quadrant.NW, Quadrant.SW, Quadrant.SE)
 
 
@@ -66,7 +67,7 @@ class DirectionDial(QWidget):
         self.update()
 
     def _geometry(self):
-        side = min(self.width() - 64, self.height() - 50)
+        side = min(self.width() - 64, self.height() - 2 * CAPTION_H - 14)
         c = QPointF(self.width() / 2, self.height() / 2)
         return c, max(side / 2, 10)
 
@@ -149,9 +150,11 @@ class DirectionDial(QWidget):
             p.setPen(QPen(QColor(COLORS["text_primary"]), 1))
             p.drawEllipse(dot, 6, 6)
             p.setPen(QColor(COLORS["text_primary"]))
-            p.drawText(QRectF(4, self.height() - 20, self.width() - 8, 18), Qt.AlignCenter,
-                       f"From {self.quadrant.name}, {self.quarters} quarter"
-                       f"{'s' if self.quarters > 1 else ''} "
+            # Two rows (Jacob 23:27Z): one row was cut off in the narrow dial.
+            p.drawText(QRectF(4, self.height() - 2 * CAPTION_H - 2, self.width() - 8,
+                              2 * CAPTION_H), Qt.AlignHCenter | Qt.AlignBottom,
+                       f"{self.quadrant.name}, {self.quarters} quarter"
+                       f"{'s' if self.quarters > 1 else ''}\n"
                        f"{'CCW' if direction > 0 else 'CW'}, dot = tool")
         p.end()
 
