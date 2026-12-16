@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P5.3 limit recovery without handwheels
+
+- **Changes** - Proposal 59 02be471 follows 58. The draft had directed operators to jog off a limit using absent wheels. Block that path and require recovery review.
+- **Verified** - Reproduced the enabled override with fake LIVE. All 28 focused tests passed after correction. Eight proposals replayed to effbd44b.
+- **Open questions** - No independent physical recovery method established. Keep startup inhibited. Do not assume keyboard or screen jogging exists.
+- **Next step** - Claude, retain the no-panel restriction in the walkthrough and distinguish it from the existing SIM wheel path.
+
 ### 2026-12-15 - P5.4 initial absent-panel profile
 
 - **Changes** - Proposal 58 59b1b75 pairs the no-panel draft with disabled Smart Serial channels and explicit absent wheel indications. Fixed overrides stay visible. Keep I10/I11 and A1 scale diagnostics independent.

@@ -253,7 +253,7 @@ Each phase depends on the previous accepted phase unless listed otherwise. Offli
 
 - [ ] **P5.1** Stage cabinet work by circuit group. Record deviations on drawings and label both ends before retiring old connections.
 - [ ] **P5.2** Reconcile every physical point against the register, LinuxCNC diagnostics and expected state. Record discrepancies by signal ID.
-- [ ] **P5.3** Close drawing corrections and obtain a separate release for first motion.
+- [ ] **P5.3** Close drawing corrections and obtain a separate release for first motion. For the initial no-panel profile, resolve recovery from a made limit before first motion. There is no wheel, keyboard or on-screen jog path. Require a reviewed recovery method or defer that stage until the panel is qualified.
 - [ ] **P5.4** With motion inhibited, verify button edges, wheel assignment, knob scaling, loss of panel communications and recovery. Held buttons must not restart a job.
 
 - [ ] Preserve rollback labels. Have qualified personnel verify wiring, grounding, supplies and isolation before controlled testing. Keep axis and spindle energy inhibited during logic checks.
