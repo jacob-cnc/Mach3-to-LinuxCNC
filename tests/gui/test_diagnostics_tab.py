@@ -110,6 +110,23 @@ def test_scale_counts_and_board_trip(tab, tmp_path):
     c.update({"mesa-link-trip": False, "x-scale-counts": 0,
               "y-scale-counts": -1234, "z-scale-counts": 5678})
     tab.update_snapshot(b.poll())
+
+    def reading(pin):
+        return next(tab.hal.item(r, 4).text() for r in range(tab.hal.rowCount())
+                    if tab.hal.item(r, 0).text() == pin)
+
+    for axis in "xyz":
+        c.update({axis + "-pos-cmd": 0.125, axis + "-pos-fb": -0.25,
+                  axis + "-pulse-estimate": 4.5})
+    tab.update_snapshot(b.poll())
+    for axis in "xyz":
+        assert reading(axis + "-pos-cmd") == "+0.125000 in"
+        assert reading(axis + "-pos-fb") == "-0.250000 in"
+        assert reading(axis + "-pulse-estimate") == "+4.500000 in"
+    c["x-pos-fb"] = float("nan")
+    tab.update_snapshot(b.poll())
+    assert reading("x-pos-fb") == "--"
+    assert reading("x-pulse-estimate") == "+4.500000 in"
     st.joint[0].update(ferror_current=-0.0002, ferror_highmark=0.0005)
     st.joint[1].update(ferror_current=float("nan"), ferror_highmark=-1.0)
     snap = b.poll()
@@ -118,6 +135,7 @@ def test_scale_counts_and_board_trip(tab, tmp_path):
     assert "Y -- / --" in tab.following.text() and "Z -- / --" in tab.following.text()
     tab.update_snapshot(dataclasses.replace(snap, freshness=Freshness.STALE))
     assert "unavailable" in tab.following.text()
+    assert reading("x-pulse-estimate") == "--"
     tab.update_snapshot(b.poll())
     assert cell(tab, "I01") == cell(tab, "I05") == "home switch clear"
     assert cell(tab, "I03") == "home switch tripped"
@@ -156,8 +174,10 @@ def test_scale_counts_and_board_trip(tab, tmp_path):
     c["spindle-run-enable"] = True
     tab.update_snapshot(b.poll())
     assert cell(tab, "O00", 4) == "ON" and cell(tab, "O00") == "--"
+    b._bound.remove("x-pos-cmd")
     b._bound.remove("y-scale-counts")
     tab.update_snapshot(b.poll())
+    assert reading("x-pos-cmd") == "--"
     assert "Y --" in tab.scale_note.text()
     assert not tab.capture.isEnabled()
     c["mesa-link-trip"] = True
@@ -170,6 +190,7 @@ def test_scale_counts_and_board_trip(tab, tmp_path):
     for row in range(tab.hal.rowCount()):
         if tab.hal.item(row, 0).text().endswith("-scale-counts"):
             assert tab.hal.item(row, 4).text() == "--"
+    assert reading("y-pos-fb") == reading("z-pulse-estimate") == "--"
     b._bound.remove("mesa-link-trip")
     tab.update_snapshot(b.poll())
     assert tab.scale_note.text() == "Scale counts unavailable"

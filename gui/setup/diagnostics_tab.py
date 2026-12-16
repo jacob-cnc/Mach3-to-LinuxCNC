@@ -37,7 +37,7 @@ def _drawing_traces():
         rev, rows = data["revision"], data["signals"]
         if not isinstance(rev, str) or not rev.strip() or not isinstance(rows, dict):
             return {}
-        return {s.id: f"Drawing {rev} · {s.id} · design only, unverified\n{row['text']}"
+        return {s.id: f"Drawing {rev} Â· {s.id} Â· design only, unverified\n{row['text']}"
                 for s in SIGNALS if isinstance(row := rows.get(s.id), dict)
                 and row.get("signal") == s.name and isinstance(row.get("text"), str)
                 and row["text"].strip()}
@@ -344,6 +344,9 @@ class DiagnosticsTab(QWidget):
         for r, p in enumerate(pins):
             unbound += not p.bound
             value = _fmt(p.value) if p.bound else "--"
+            if p.name.endswith(("-pos-cmd", "-pos-fb", "-pulse-estimate")):
+                value = (f"{p.value:+.6f} in" if connected and not stale and p.bound
+                         and p.value is not None else "--")
             if stale and value != "--":
                 value = f"stale: {value}"
             for c, v in enumerate((p.name, p.type.lower(), p.direction.lower(),
@@ -370,7 +373,7 @@ class DiagnosticsTab(QWidget):
 
         A row the snapshot does not report reads '--' rather than keeping an
         older reading. Disconnected: everything clears. Stale link: the last
-        readings stay visible but each is labelled stale.
+        readings are labelled stale except axis position pins, which clear.
         """
         self._log_mode = s.mode.value
         usable = self._record_status(s)

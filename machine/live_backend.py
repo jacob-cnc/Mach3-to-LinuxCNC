@@ -85,9 +85,12 @@ GUI_PINS = (
 
 
 # E04B survey readings. SIM has no linear scales or Mesa trip signal.
+POSITION_NAMES = tuple(f"{axis}-{field}" for axis in "xyz"
+                       for field in ("pos-cmd", "pos-fb", "pulse-estimate"))
 SCALE_PINS = (
     ("x-scale-counts", "S32", "IN"), ("y-scale-counts", "S32", "IN"),
     ("z-scale-counts", "S32", "IN"), ("mesa-link-trip", "BIT", "IN"),
+    *((name, "FLOAT", "IN") for name in POSITION_NAMES),
 )
 
 
@@ -387,12 +390,15 @@ class LiveBackend(MachineBackend):
                 value = self._comp[name]
             except Exception:  # noqa: BLE001
                 value = None
+            if name in POSITION_NAMES and (type(value) not in (float, int) or not isfinite(value)):
+                value = None
             out.append(HalPin(name, typ, direction, name in self._bound, value))
         trip = next((p.value for p in out if p.name == "mesa-link-trip" and p.bound), None)
         if self.mode is OperatingMode.LIVE and trip != 0:
             # A latched board loss can leave old raw counts in otherwise fresh polls.
             out = [HalPin(p.name, p.type, p.direction, p.bound, None)
-                   if p.name.endswith("-scale-counts") or p.name in SPINDLE_NAMES
+                   if (p.name.endswith("-scale-counts") or p.name in SPINDLE_NAMES
+                       or p.name in POSITION_NAMES)
                    else p for p in out]
         return tuple(out)
 
