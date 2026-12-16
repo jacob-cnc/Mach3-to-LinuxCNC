@@ -4,6 +4,14 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Adopted Codex queue (base ba447eb): Diagnostics wiring finder, D20
+
+- ecaf8ef -> a0a11ff (tree 2ad5ab35 matched): Diagnostics row double-click opens the
+  local finder.html when it indexes this exact wiring file; spec bundles finder.html.
+- 5aa0538 -> f221f07 (tree cb0b97fa matched): D20 reserved in inspect_codes.json.
+- Rebased onto e144c4c (true-size fix) without conflicts. Wiring lookup, inspect,
+  true-size and diagnostics tests: 28 passed.
+
 ### 2026-12-16 - True size never shrinks (mode picker opened tiny)
 
 - Jacob: exe 4a6ef72 opened the mode picker as a tiny window with clipped text.
