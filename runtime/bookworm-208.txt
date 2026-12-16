@@ -1,0 +1,44 @@
+Guest 1 - missing bindings
+START
+Python 3.11.2
+dpkg: package linuxcnc-uspace depends on python3, which is not installed or flagged to be installed
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'linuxcnc'
+Looking in links: /tmp/wheels
+Processing /tmp/wheels/numpy-2.4.5-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+Processing /tmp/wheels/pyqtgraph-0.14.0-py3-none-any.whl
+Processing /tmp/wheels/colorama-0.4.6-py2.py3-none-any.whl
+Installing collected packages: numpy, colorama, pyqtgraph
+Successfully installed colorama-0.4.6 numpy-2.4.5 pyqtgraph-0.14.0
+No broken requirements found.
+PyQt5.QtCore /usr/lib/python3/dist-packages/PyQt5/QtCore.abi3.so
+numpy /tmp/mill/.venv-mill/lib/python3.11/site-packages/numpy/__init__.py
+pyqtgraph /tmp/mill/.venv-mill/lib/python3.11/site-packages/pyqtgraph/__init__.py
+linuxcnc: No module named 'linuxcnc'
+hal: No module named 'hal'
+verify LinuxCNC 2.9.6 package
+RESULT 1
+[  139.410841] reboot: Power down
+Guest 2 - extracted bindings
+START
+Python 3.11.2
+Debian dpkg-query package management program query tool version 1.21.23 (amd64).
+5.15.9
+Looking in links: /tmp/wheels
+Processing /tmp/wheels/numpy-2.4.5-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+Processing /tmp/wheels/pyqtgraph-0.14.0-py3-none-any.whl
+Processing /tmp/wheels/colorama-0.4.6-py2.py3-none-any.whl
+Installing collected packages: numpy, colorama, pyqtgraph
+Successfully installed colorama-0.4.6 numpy-2.4.5 pyqtgraph-0.14.0
+No broken requirements found.
+PyQt5.QtCore /usr/lib/python3/dist-packages/PyQt5/QtCore.abi3.so
+linuxcnc /usr/lib/python3/dist-packages/linuxcnc.cpython-311-x86_64-linux-gnu.so
+hal /usr/lib/python3/dist-packages/hal.py
+numpy /tmp/mill/.venv-mill/lib/python3.11/site-packages/numpy/__init__.py
+pyqtgraph /tmp/mill/.venv-mill/lib/python3.11/site-packages/pyqtgraph/__init__.py
+verify LinuxCNC 2.9.6 package
+SETUP-EXIT 1
+2.4.5 0.14.0 5.15.9 /usr/lib/python3/dist-packages/linuxcnc.cpython-311-x86_64-linux-gnu.so /usr/lib/python3/dist-packages/hal.py
+IMPORT-EXIT 0
+[  146.640935] reboot: Power down

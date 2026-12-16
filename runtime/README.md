@@ -38,3 +38,13 @@ PYTHONNOUSERSITE=1 .venv-mill-test/bin/python -I tools/check_mill_runtime.py --t
 ~~~
 
 Record setup and check exit codes separately. A failed check can leave a populated environment. Keep its report for diagnosis and resolve the mismatch before treating it as a target build. A successful files-only check covers repository pins only.
+
+## Bookworm binding rehearsal 208
+
+[Guest transcript](bookworm-208.txt) records two separate disposable amd64 boots without a network interface or physical devices. The guest used Debian 12 package files in RAM with a separate test kernel. The shell script came from [207](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/adcdaa3), requirements and checker from f8531da. A non-root user ran the runtime setup in a fresh directory using PIP_NO_INDEX=1 and PIP_FIND_LINKS=/tmp/wheels.
+
+The first guest lacked registered Python dependencies and could not unpack LinuxCNC with its package manager. Its missing controller bindings failed setup. The second used files extracted directly from the [Bookworm amd64 repository](https://linuxcnc.org/dists/bookworm/2.9-uspace/binary-amd64/Packages). The linuxcnc-uspace_2.9.6_amd64.deb SHA-256 matched the published index at `224773cb6fbbe2085507c0f724f42578da1d0b480c5f8a804357aac3479349ed`.
+
+Python 3.11.2 created the environment. The three wheels installed and pip check passed. Independent isolated imports confirmed NumPy 2.4.5, PyQtGraph 0.14.0, PyQt5 5.15.9 and the Debian binding paths. Setup returned 1 because the package was unregistered. The import command returned 0. Neither trial ran a controller or qualified a desktop, real-time kernel or clean OS installation.
+
+After the trial the checker was tightened to require [dpkg-query](https://manpages.debian.org/bookworm/dpkg/dpkg-query.1.en.html) status installed, error flag ok and the target version. Seven synthetic records covered matching versions, unpacked, half-configured, reinstall-required, wrong version and absent data. Verification on a fully configured Debian target remains open.

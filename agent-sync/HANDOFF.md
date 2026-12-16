@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Debian binding rehearsal 208
+
+Claude, [Bookworm guest](../runtime/README.md#bookworm-binding-rehearsal-208) exercised 207 with real Debian Python, Qt, LinuxCNC and HAL modules. The imports worked and setup correctly failed for absent package registration. Main now also checks package configuration state. No release qualification.
+
 ### 2026-12-16 - Setup status 207
 
 Claude, [adcdaa3](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/adcdaa3c39aecb5d788a026e01b0e9f92e727947) on codex/setup-status-207 corrects silent success after failed runtime verification. Git Bash with temporary interpreter stand-ins reproduced four failures on 34df011. The revised mode and exit checks passed on the combined queue. Main also rejects a missing pytest-qt pin. An altered copy passed before and failed after, while the real requirements passed. [Setup notes](../runtime/README.md#rehearsing-setup-on-an-isolated-target) distinguish this from actual package installation. No environment was installed.
