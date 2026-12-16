@@ -93,7 +93,10 @@ def test_scale_counts_and_board_trip(tab, tmp_path):
     from tests.backend.test_hal_connection_result import Component
     from tests.backend.test_live_backend import fake_linuxcnc, write_ini
 
-    mod, st, calls = fake_linuxcnc(write_ini(tmp_path, "live"))
+    profile = write_ini(tmp_path, "live")
+    with open(profile, "a") as stream:
+        stream.write("[TRAJ]\nLINEAR_UNITS = inch\n")
+    mod, st, calls = fake_linuxcnc(profile)
     c = Component()
     hal = SimpleNamespace(
         HAL_BIT=1, HAL_FLOAT=2, HAL_S32=3, HAL_IN=4, HAL_OUT=5,
@@ -106,6 +109,15 @@ def test_scale_counts_and_board_trip(tab, tmp_path):
                      override_limits=False) for i in range(3)]
     c.update({"mesa-link-trip": False, "x-scale-counts": 0,
               "y-scale-counts": -1234, "z-scale-counts": 5678})
+    tab.update_snapshot(b.poll())
+    st.joint[0].update(ferror_current=-0.0002, ferror_highmark=0.0005)
+    st.joint[1].update(ferror_current=float("nan"), ferror_highmark=-1.0)
+    snap = b.poll()
+    tab.update_snapshot(snap)
+    assert "X -0.000200 / 0.000500" in tab.following.text()
+    assert "Y -- / --" in tab.following.text() and "Z -- / --" in tab.following.text()
+    tab.update_snapshot(dataclasses.replace(snap, freshness=Freshness.STALE))
+    assert "unavailable" in tab.following.text()
     tab.update_snapshot(b.poll())
     assert cell(tab, "I01") == cell(tab, "I05") == "home switch clear"
     assert cell(tab, "I03") == "home switch tripped"
@@ -152,6 +164,7 @@ def test_scale_counts_and_board_trip(tab, tmp_path):
     tab.update_snapshot(b.poll())
     assert cell(tab, "I03") == "--"
     assert "fault latched" in tab.scale_note.text()
+    assert "unavailable" in tab.following.text()
     assert cell(tab, "S01", 4) == cell(tab, "S02", 4) == ""
     assert cell(tab, "O00", 4) == "" and cell(tab, "O00") == "--"
     for row in range(tab.hal.rowCount()):
