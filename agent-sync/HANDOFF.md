@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - P9.4 regenerated file comparison 153
+
+[Compare a regenerated plate](../docs/cam/decision.md#compare-a-regenerated-v2-plate) identifies the first differing command and expected operation. All four reopened posts required renewed review. Eight temporary missing-pass edits were detected, including four retaining the plunge. Offline file comparison only.
+
 ### 2026-12-16 - P4.6 FreeCAD revision 152
 
 [Saved job rehearsal](../docs/cam/decision.md#saved-job-revision-152) found an operation-only depth edit lost the second pass. Updating the model and operation, saving, reopening and recalculating reproduced all four 163-line references except path and time. Offscreen only. No controller changes.

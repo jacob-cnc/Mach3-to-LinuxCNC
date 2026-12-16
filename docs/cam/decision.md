@@ -59,6 +59,18 @@ $env:PLATE_OUT = Join-Path $env:FREECAD_USER_HOME "revision-152"
 
 The automated revision took 1.110 seconds for the metric model and 1.101 seconds for the inch model, including two posts and two comment round trips per model. Timing excludes startup and v1 construction. The harness handled disk I/O offscreen. Human desktop timing, native file dialogs and SIM execution of these newly timestamped copies remain unverified.
 
+### Compare a regenerated v2 plate
+
+From the repository root, select the retained reference by model and post units. For example, compare the metric model posted in millimeters after the rehearsal above.
+
+~~~powershell
+python -B tools/check_plate_cycles.py --compare plate-mm-v2-G21.txt "$env:PLATE_OUT/plate-mm-v2-G21.txt"
+~~~
+
+Only exact bytes matching the retained SIM sample return 0. A changed file returns 1 and prints its SHA-256. For a changed command, inspect the first difference at the reported candidate line and expected operation. A value of 2 indicates a usage, file or evidence error. The diagnostic comparison skips blank lines and standalone parenthesized comments. It cannot establish semantic equivalence or approve a program.
+
+All four reopened posts matched command lines but had new file digests. For each reference the comparison detected removal of the second pass both with and without its plunge. The plunge-only case still reaches the expected minimum Z, so depth alone cannot show that the pocket was cleared.
+
 ## Before selection
 
 1. Time a desktop revision including explicit units, post setup, comment edit, Save As and reopen. If native reopen is unavailable, demonstrate a standalone companion on the programming station and obtain owner acceptance.
