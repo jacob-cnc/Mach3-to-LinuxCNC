@@ -54,3 +54,9 @@ On Windows all 28 hashes and subset scans passed. The 16 retained edits matched 
 ## Reposting to the same filename
 
 The Windows offline editor suite passed all seven tests on adopted GUI 1e691aa (20.142 seconds) and combined tree 57d9dcef (20.270 seconds). In the same-path test, each of eight v1 copies was loaded from a temporary plate.ngc. A replacement file containing the corresponding v2 bytes took its place. Loading from the stale editor was refused. Reopening and previewing the replacement kept the v1 path and digest selected until an explicit second load selected the v2 digest. The original staged v1 bytes survived. These trials cover both LF and CRLF fixture sets on Windows. Controller selection in LinuxCNC SIM remains open.
+
+## Guided resume after arcs
+
+Run `python -B tools/check_cam_resume.py TRUSTED_GUI_ROOT` from main against the combined review through proposal 44. The fixture uses the four retained LF v2 files and synthetic tool entries. For each file it selects twelve source lines immediately after arcs, checks the generated text against the restart subset and compares every remaining parsed move and source-line number with the original.
+
+Through proposal 43 all 48 plans failed the subset check because a standalone arc had no center. Correcting that alone left 24 path mismatches. Four-decimal formatting shifted some starting coordinates by up to 0.00005 inch. Combined tree a8794e2c passed all 48 comparisons. This is an offline comparison using the same reader for both paths. It does not check native interpretation, clearance, physical motion or operator approval.

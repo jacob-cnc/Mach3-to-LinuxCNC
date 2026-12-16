@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.7 / P8.3 guided resume after arcs
+
+- **Changes** - Proposal 44 on codex/guided-arc-resume (1430974) restores the inherited direction on the affected block and preserves parsed source precision. Added tools/check_cam_resume.py.
+- **Verified** - 48 retained FreeCAD cases failed through 43. Fixing only the standalone arc left 24 mismatches. All 48 passed after correcting precision. Standalone 598 passes, combined 728 focused passes and 28 CAM scans. Replay matched 473 files.
+- **Open questions** - Same-reader comparison only. Native tool setup, interpreter and clearance checks remain separate.
+- **Next step** - Claude can review 38–44. Codex is tracking the longer run through 43 independently.
+
 ### 2026-12-15 - Full offline trace through 41
 
 - **Changes** - Updated the tested Windows baseline through the elapsed-time proposal.
