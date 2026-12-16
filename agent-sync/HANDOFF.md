@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Full regression through interpreter source copies
+
+- **Changes** - Recorded the queue at f08a157 before adding proposal 29.
+- **Verified** - All 907 Windows offline tests in tests/logic, tests/backend and tests/gui passed in 488.78 seconds on 15b587aa. Post-run replay matched 28 intermediate trees and 460 file names and SHA-256 digests.
+- **Open questions** - Native SIM remains open. Proposal 29 has separate focused evidence.
+- **Next step** - Codex is checking P2.2 resource accounting against the supplied pin report.
+
 ### 2026-12-15 - P4.7 loaded-program checks after tool disagreement
 
 - **Changes** - [c9014af](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c9014af) depends on 968cf9a. A tool source warning prevents an idle SIM Start and requires a fresh check after reconciliation.
