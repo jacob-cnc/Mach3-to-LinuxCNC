@@ -233,10 +233,16 @@ class ProbingTab(QWidget):
                                   self.settings(), limits, self.tool_kind(s))
 
     def start_tool(self) -> Optional[CommandResult]:
-        kind = self.tool_kind(self._snap)
-        r = self._send(self.backend.probe_cycle(kind, self.settings()))
+        # The button state may predate a pending edit. Check before reading settings.
+        why = self.tool_block_reason(self._snap)
         self.tool_measurement = self.calibration = None
         self.btn_apply_tool.setEnabled(False)
+        if why:
+            self.chip_tool_result.set(f"No measurement: {why}", "error")
+            self.message.emit(f"Probe refused: {why}", "error")
+            return None
+        kind = self.tool_kind(self._snap)
+        r = self._send(self.backend.probe_cycle(kind, self.settings()))
         if r.ok:
             self._tool_request = r.request_id
             self._tool_kind = kind
@@ -559,10 +565,16 @@ class ProbingTab(QWidget):
                                   self.cycle_settings(), limits, self.kind)
 
     def start_probe(self) -> Optional[CommandResult]:
-        st = self.cycle_settings()
-        r = self._send(self.backend.probe_cycle(self.kind, st))
+        # The button state may predate a pending edit. Check before reading settings.
+        why = self.block_reason(self._snap)
         self.measurement = None
         self.btn_apply.setEnabled(False)
+        if why:
+            self.chip_result.set(f"No measurement: {why}", "error")
+            self.message.emit(f"Probe refused: {why}", "error")
+            return None
+        st = self.cycle_settings()
+        r = self._send(self.backend.probe_cycle(self.kind, st))
         if r.ok:
             self._request = r.request_id
             self._started_kind = self.kind
