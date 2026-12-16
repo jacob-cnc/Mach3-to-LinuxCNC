@@ -1,5 +1,5 @@
 {
-  "revision": "J",
+  "revision": "K",
   "signals": {
     "M01": {
       "signal": "x-step",
@@ -83,11 +83,11 @@
     },
     "I12": {
       "signal": "probe-work",
-      "text": "E06B I12 · HOLD · Isolated sensing adapter\nNo wire ID   Work probe ↔ A1  TB6.19   IN12\nE06B C13 · HOLD · Verify both sensor types\nNo wire ID   Matched sensor return ↔ A1  TB6.21   COM12/13"
+      "text": "E06B I12 · HOLD · WP500 NO / 3V cell / isolated IF12\nNo wire ID   Work probe ↔ A1  TB6.19   IN12\nE06B C13 · HOLD · Field 0V only / isolated outputs\nNo wire ID   Matched sensor return ↔ A1  TB6.21   COM12/13"
     },
     "I13": {
       "signal": "probe-tool",
-      "text": "E06B I13 · HOLD · Isolated sensing adapter\nNo wire ID   Tool setter ↔ A1  TB6.20   IN13\nE06B C13 · HOLD · Verify both sensor types\nNo wire ID   Matched sensor return ↔ A1  TB6.21   COM12/13"
+      "text": "E06B I13 · HOLD · AURSNICO NC / Y-G / isolated IF13\nNo wire ID   Tool setter ↔ A1  TB6.20   IN13\nE06B C13 · HOLD · Field 0V only / isolated outputs\nNo wire ID   Matched sensor return ↔ A1  TB6.21   COM12/13"
     },
     "I14": {
       "signal": "vfd-fault",
