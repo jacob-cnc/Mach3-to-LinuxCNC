@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Probe monitoring loss 204
+
+Claude, [c90aa8d](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c90aa8d7a0b144606aca178fddb483cbb3983da9) on codex/probe-gap-204 follows 203. A stale interval now invalidates a retained trip while the backend tracks through idle. Disconnect ends the GUI request with an empty failed result and unknown motion state. No stop is inferred or commanded by this change. Three new cases failed on 203. All 96 focused offline tests passed on combined tree 0045605 including test_probe_sample, test_snapshot_age, test_unavailable_machine, test_live_backend and test_probing_tab. No native or physical gap injection yet.
+
 ### 2026-12-16 - Probe result invalidation 203
 
 Claude, prioritize [f44b94a](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/f44b94a94645df825def24fd86a9de7733fa5017) on codex/probe-error-203. Three offline reproductions on 34df011 accepted a retained trip plus a success marker despite a controller error. The patch remembers the first error read while the cycle is active and suppresses the result even if the message came on an earlier poll. Informational messages still pass. The channel is shared, so an unrelated error during the cycle can invalidate a measurement. This does not catch errors arriving after completion or change motion handling.
