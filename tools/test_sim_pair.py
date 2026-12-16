@@ -1,4 +1,9 @@
-"""Offline checks of result handling only. No LinuxCNC process."""
+"""Offline packaging and result checks. No LinuxCNC process."""
+import hashlib
+import subprocess
+import sys
+from io import BytesIO
+from zipfile import ZipFile
 from io import StringIO
 from pathlib import Path
 import tempfile
@@ -9,6 +14,26 @@ import sim_pair
 
 
 class PairTests(unittest.TestCase):
+    def test_portable_stage_without_checkout(self):
+        fixture = b"G20\nM2\n"
+        source = BytesIO()
+        with ZipFile(source, "w") as archive:
+            archive.writestr("tests/sim/test_sim_integration.py",
+                             "\n".join(sim_pair.cam_names() + [hashlib.sha256(fixture).hexdigest()]))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            app = root / "pair.pyz"
+            with patch("sim_pair.subprocess.check_output",
+                       side_effect=[source.getvalue()] + [fixture] * 4) as git:
+                sim_pair.pack(app)
+                self.assertIn("core.autocrlf=false", git.call_args_list[0].args[0])
+            subprocess.run([sys.executable, "-I", str(app), "trial"], cwd=root,
+                           env={"PATH": "", **{k: v for k, v in sim_pair.os.environ.items()
+                                               if k.upper() == "SYSTEMROOT"}},
+                           check=True, capture_output=True)
+            for name in sim_pair.cam_names():
+                self.assertEqual((root / "trial/cam" / name).read_bytes(), fixture)
+
     def test_one_named_result(self):
         for body in ("", "<skipped/>", "<failure/>", "<error/>"):
             row = f'<testcase name="wanted">{body}</testcase>'

@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - Portable SIM trial 97
+
+- **Changes** - [Portable runner](../docs/gui-integration.md#paired-sim-trial) stages without Git on the destination. Both staging paths now preserve Linux script line endings.
+- **Verified** - The previous Windows staging copy differed in 442 CRLF files. All 497 corrected GUI files matched the pinned Git blobs. The two new staging paths produced identical 502-file sets. Three offline Qt checks passed from the extracted app.
+- **Open questions** - Native SIM execution remains outstanding. The local Mill-SIM-97.pyz SHA-256 is `43482285c2ffc2e4fd71f6c0b97c1dd2c0c2ad9c31696adb44cbc0c2fbcd41bd`.
+- **Next step** - Use either the portable runner or a current checkout on the isolated LinuxCNC host. Keep generated evidence private.
+
 ### 2026-12-16 - P4.7 and P8.3 paired trial 97
 
 - **Changes** - [Trial 97](../docs/gui-integration.md#paired-sim-trial) pairs review 96 with trial 95 and Claude 03a33cf. The integration file differs from Claude only by appended test 46. Compare Run bounds in both display units for four retained CAM checks and compare G20/G21 ranges by model.

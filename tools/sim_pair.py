@@ -8,12 +8,39 @@ from pathlib import Path
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
-from zipfile import ZipFile
+from zipfile import ZipFile, ZipInfo
+from zipimport import zipimporter
 
 ROOT = Path(__file__).resolve().parents[1]
 GUI = "684b3cdd53bc70e7e4501701e87c6ac29e16cd6b"
 MAIN = "679f8fde3e32bb35072debe023da09d804b62bb0"
 CASES = ("test_46_retained_cam_snapshot_checks", "test_sim_window_recovery")
+
+
+def payload(name):
+    if isinstance(__loader__, zipimporter):
+        with ZipFile(__loader__.archive) as archive:
+            return archive.read(name)
+    if name == "gui.zip":
+        command = ["git", "-c", "core.autocrlf=false", "archive", "--format=zip", GUI]
+    else:
+        command = ["git", "show", f"{MAIN}:docs/cam/freecad/reconciled/{name}"]
+    return subprocess.check_output(command, cwd=ROOT)
+
+
+def pack(path):
+    if isinstance(__loader__, zipimporter):
+        raise ValueError("Build from the main checkout")
+    with ZipFile(path, "x") as archive:
+        archive.writestr(ZipInfo("__main__.py"), Path(__file__).read_bytes().replace(b"\r\n", b"\n"))
+        archive.writestr(ZipInfo("gui.zip"), payload("gui.zip"))
+        for name in cam_names():
+            archive.writestr(ZipInfo(name), payload(name))
+    print(path, hashlib.sha256(path.read_bytes()).hexdigest())
+
+
+def cam_names():
+    return [f"plate-{units}-v2-G{code}.txt" for units in ("inch", "mm") for code in (20, 21)]
 
 
 def stage(folder):
@@ -22,14 +49,11 @@ def stage(folder):
     cam = folder / "cam"
     cam.mkdir()
     files = {}
-    for units in ("inch", "mm"):
-        for code in (20, 21):
-            name = f"plate-{units}-v2-G{code}.txt"
-            data = subprocess.check_output(
-                ["git", "show", f"{MAIN}:docs/cam/freecad/reconciled/{name}"], cwd=ROOT)
-            (cam / name).write_bytes(data)
-            files[name] = hashlib.sha256(data).hexdigest()
-    raw = subprocess.check_output(["git", "archive", "--format=zip", GUI], cwd=ROOT)
+    for name in cam_names():
+        data = payload(name)
+        (cam / name).write_bytes(data)
+        files[name] = hashlib.sha256(data).hexdigest()
+    raw = payload("gui.zip")
     with ZipFile(io.BytesIO(raw)) as archive:
         for item in archive.infolist():
             if item.is_dir():
@@ -76,9 +100,16 @@ def run(folder, python):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path)
-    parser.add_argument("--run-isolated-sim", type=Path, metavar="PYTHON")
+    actions = parser.add_mutually_exclusive_group()
+    if not isinstance(__loader__, zipimporter):
+        actions.add_argument("--pack", action="store_true",
+                             help="Create a portable Python zipapp at destination instead of staging")
+    actions.add_argument("--run-isolated-sim", type=Path, metavar="PYTHON")
     args = parser.parse_args()
     folder = args.destination.resolve()
+    if getattr(args, "pack", False):
+        pack(folder)
+        raise SystemExit(0)
     if args.run_isolated_sim:
         python = args.run_isolated_sim.absolute()
         if sys.platform != "linux" or os.geteuid() == 0 or not python.is_file():

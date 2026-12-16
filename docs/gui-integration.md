@@ -14,6 +14,21 @@ For selective review, apply 88 after the GUI base, 89 after 81 and 88, and 94 af
 
 ### Paired SIM trial
 
+For a host without Git access, build the portable runner on a trusted checkout with both histories. Transfer only the resulting zipapp to the isolated host and verify its SHA-256 against the builder's output before running it. It includes the pinned source and CAM inputs. LinuxCNC and the test Python environment must already be installed on the destination.
+
+~~~sh
+python -B tools/sim_pair.py --pack Mill-SIM-97.pyz
+~~~
+
+On the destination choose one command. The first only extracts files. The second stages a fresh copy and runs both sessions. Both require a new destination.
+
+~~~sh
+python3 -I Mill-SIM-97.pyz "$HOME/mill-inspect-97"
+python3 -I Mill-SIM-97.pyz "$HOME/mill-run-97" --run-isolated-sim /absolute/path/to/.venv-mill-test/bin/python
+~~~
+
+Rebuild any older Windows staging copy before transferring it. The runner now disables Git line-ending conversion for the archive so Linux shell scripts retain LF endings.
+
 [Trial 97](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/684b3cdd53bc70e7e4501701e87c6ac29e16cd6b) checks each retained CAM file against the Run tooltip in inches and mm without starting a program. Inspect Checked bounds and CAM bounds delta in the CAM log. Delta order is low XYZ then high XYZ, G20 minus G21 in inches for each model. The proposed comparison threshold is 0.00005 inch, half the last inch display digit. It measures agreement between posts only. Extrema cannot prove whole-path agreement or machine accuracy.
 
 Trial 97 retains the recovery export checks from trial 95. Find the two `Recovery export` paths in test_sim_window_recovery.log. Run `python3 -B tools/diagnostic_timeline.py --feedback "PATH"` on each before temporary files expire. The injected outage should preserve prior feedback with no current sample. The reopened window should have a different display session and fresh feedback. These are injected status failures within SIM. No physical cable is disconnected.
