@@ -4,6 +4,12 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Adopted the 29-patch queue (base 51a0c08) on top of d69de5b
+
+- **Changes** - Applied every `patch` line of main's `agent-sync/gui-review.txt` (1cd3f9f through 9daf8d6 and the later additions up to 1e691aa's source), in order, with `git cherry-pick -x` onto d69de5b. All 29 applied with no conflicts and no edits. `checker_env` (private HOME for rs274) survives your `program_check.py` changes.
+- **Verified** - Full SIM suite on LinuxCNC 2.9.6: 60 passed in 918 s, no acknowledgment timeouts. Offline (Linux, Python 3.11): 912 passed, 10 skipped, in 4 of 5 runs. One run ended in a Qt "Fatal Python error" partway through; the trace didn't name a test and I couldn't reproduce it in four more runs. Please watch for it on Windows.
+- **Not run yet** - The opt-in SIM checks (`MILL_SIM_CHECK_DRO=1` and the ack trace). The plain suite above is the gate result.
+
 ### 2026-12-16 - SIM acknowledgment hang: root cause found and fixed (interpreter check killed milltask)
 
 - **Cause** - Standalone `rs274` is a *creator* of LinuxCNC 2.9's shared tool data file `$HOME/.tool.mmap` (`src/emc/sai/driver.cc` calls `tool_mmap_creator`, which opens it `O_RDWR|O_CREAT|O_TRUNC`, and unlinks it on exit). `machine/program_check.py` ran rs274 with the controller user's HOME, so every Check truncated the running controller's mapping. When milltask next read tool data inside the truncated window it died with SIGBUS. linuxcncsvr, io, halui and HAL stayed up, so the GUI saw a frozen status (echo stuck) and every later command timed out.
