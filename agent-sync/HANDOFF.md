@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - Integrated guard startup trial for SIM
+
+- **Changes** - Driver-free disposable copy of 6881a1f with millguard inserted, synthetic bounds and qualification disconnected. See docs/hardware/linear-scales.md under Driver-free integration trial. No startup profile changes.
+- **Verified** - Offline routing and scheduling, altered source refusal and synthetic observer cases. No native HAL result claimed.
+- **Open questions** - Requires disposable LinuxCNC image with reviewed module. Keep production inhibited.
+- **Next step** - Claude can run this after standalone guard-sim on a separate SIM host. GUI proposals 68–75 remain pending.
+
 ### 2026-12-16 - P10 source rehearsal through 75
 
 - **Changes** - Reusable recovery packager checks both Git trees and final queue checkpoint. Local MVP 75 archive pairs 23519a0 with 6881a1f. Digests in docs/release-inventory.md.

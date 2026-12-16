@@ -90,6 +90,39 @@ From config/review in that image run `halrun guard-sim.hal` with [halrun](https:
 
 Proposal 61 uses the previous latch fault output to block reset with any outstanding amplifier request. This lets normal requests pass after reset. At GUI commit 6cf42d6 the fixture mirrors the five-input chain and final spindle run gate. It injects validity and readiness directly and keeps the synthetic spindle request high through the Y fault. Only the running checkpoint expects spindle-run.and true. The fixture omits upstream spindle qualification, iocontrol, physical stop circuitry, PID, stepgens and the board. A Windows C replay with substitute pin storage and the 2.9.6 logic, estop_latch and millguard function bodies matched all 17 checkpoints with nine values each. Native loading, actual reset pulse timing, independent Machine On and physical stop performance remain unverified.
 
+### Driver-free integration trial
+
+After the standalone trial has exited, use the same disposable, non-root LinuxCNC 2.9.6 SIM image with the reviewed millguard module installed. No hardware access, other controller or shared HAL session. From main set GUI to the absolute path of the trusted 6881a1f GUI export. The [stager](../../tools/stage_guard_trial.py) checks the seven input file digests before creating a new folder. It substitutes the GUI branch fake Mesa component, inserts the monitor before the restart logic, and supplies synthetic scale bounds with zero gains. Qualification remains disconnected. No changes to either source profile.
+
+~~~sh
+set -eu
+trial=$(mktemp -d)/guard
+python3 -B tools/stage_guard_trial.py "$GUI" "$trial"
+(
+  export HOME="$trial/home" MILL_HEADLESS=1 MILL_HEADLESS_STOP="$trial/stop"
+  cd "$trial/config/trial"
+  exec linuxcnc "$trial/config/trial/trial.ini"
+) >"$trial/controller.log" 2>&1 &
+pid=$!
+trap 'touch "$trial/stop"' EXIT
+printf 'Trial directory %s\n' "$trial"
+for i in $(seq 1 40); do
+  kill -0 "$pid"
+  if halcmd getp millguard.permit >/dev/null 2>&1; then break; fi
+  sleep 1
+done
+sleep 3
+kill -0 "$pid"
+HOME="$trial/home" python3 -B tools/observe_guard_trial.py "$trial"
+touch "$trial/stop"
+wait "$pid"
+trap - EXIT
+~~~
+
+The [observer](../../tools/observe_guard_trial.py) requires the staged INI path and E-stop state before and after 22 settled reads. Expect three synthetic bounds and 19 false bits, including both axis and spindle gates and the corresponding fake output pins. Preserve the log and exit status. These observations cannot establish field polarity, fault reaction time or actual output state. Do not reset or enable this trial.
+
+Offline evidence only. Windows staging matched all nine monitor input routes and the function order. Synthetic readings exercised the expected state and rejection of unexpected qualification, spindle output, Y PID enable, Z bound and controller state. Changed INI bytes were rejected before staging. Native integration remains pending.
+
 ## Minimum release evidence
 
 ### F09 count worksheet
