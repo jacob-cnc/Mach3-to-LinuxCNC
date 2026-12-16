@@ -77,6 +77,10 @@ class PositionView(QWidget):
         self.plot.setMenuEnabled(False)
         self.plot.hideButtons()
         self.plot.scene().sigMouseClicked.connect(self._on_click)
+        # Keep the envelope framed as the section resizes, until the operator
+        # pans or zooms by hand; Fit envelope (or double-click) re-arms it.
+        self.auto_fit = True
+        self.plot.getViewBox().sigRangeChangedManually.connect(self._manual_range)
         lay.addWidget(self.plot, 1)
 
         self.note = QLabel("")
@@ -170,14 +174,28 @@ class PositionView(QWidget):
         vb = self.plot.getViewBox()
         if box:
             (a0, a1), (b0, b1) = box
-            vb.setRange(xRange=(a0 * k, a1 * k), yRange=(b0 * k, b1 * k), padding=0.08)
+            vb.setRange(xRange=(a0 * k, a1 * k), yRange=(b0 * k, b1 * k), padding=0.04)
             self._fitted = True
+            self.auto_fit = True
         elif self._pos is not None:
             a, b = self._axes()
             span = 1.0 * k
             vb.setRange(xRange=(self._pos[a] * k - span, self._pos[a] * k + span),
                         yRange=(self._pos[b] * k - span, self._pos[b] * k + span))
             self._fitted = True
+
+    def _manual_range(self, *_args) -> None:
+        self.auto_fit = False
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        if self.auto_fit:
+            self.fit()
+
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        if self.auto_fit:
+            self.fit()
 
     def clear_trail(self) -> None:
         self._trail.clear()

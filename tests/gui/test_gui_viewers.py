@@ -145,3 +145,18 @@ def test_offline_error_is_labelled_synthetic(win, clock):
 def test_waveform_page_has_no_editable_gain(win):
     gains = win.diagnostics.waveforms.gains
     assert gains.editTriggers() == gains.NoEditTriggers
+
+
+def test_view_refits_on_resize_until_operator_zooms(qtbot):
+    view = PositionView(UnitState(), lambda: C.TRAVEL_IN)
+    qtbot.addWidget(view)
+    view.resize(300, 300)
+    view.show()
+    view.resize(700, 900)
+    assert view.auto_fit
+    (x0, x1), _ = view.plot.getViewBox().viewRange()
+    assert x0 <= 0.0 and x1 >= 15.5 and (x1 - x0) < 15.5 * 1.2
+    view._manual_range()
+    assert not view.auto_fit
+    view.btn_fit.click()
+    assert view.auto_fit
