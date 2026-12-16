@@ -161,6 +161,17 @@ class CalibrationPanel(QObject):
         self._kind, self._plane, self._ctx = "length", self.plane.value_in(), CalContext.of(s)
         return self._send("z_down")
 
+    def _reference_change(self) -> str:
+        if self._kind == "tip" or self.tip is not None:
+            field, expected, name = self.ring_id, self._ring, "Ring diameter"
+        elif self._kind == "length" or self.length is not None:
+            field, expected, name = self.plane, self._plane, "Plane height"
+        else:
+            return ""
+        if field.edit.isModified() or field.value_in() != expected:
+            return f"{name} changed. Repeat calibration."
+        return ""
+
     def apply_block_reason(self, s: Optional[MachineSnapshot]) -> str:
         if self.tip is None and self.length is None:
             return "no calibration"
@@ -172,7 +183,7 @@ class CalibrationPanel(QObject):
             return "wait for the machine to stop"
         if self.tip is not None and self.tip.problem():
             return self.tip.problem()
-        return ""
+        return self._reference_change()
 
     def apply(self) -> Optional[CommandResult]:
         s = self._snap
@@ -210,6 +221,9 @@ class CalibrationPanel(QObject):
         if self._ctx is not None and CalContext.of(s) != self._ctx and not s.probe_busy \
                 and (self._request or self.tip or self.length):
             self._discard("Setup changed: calibration discarded")
+        # Invalidate the proposal or remaining passes, leaving any active move alone.
+        if self._ctx is not None and (why := self._reference_change()):
+            self._discard(why)
         res = s.probe_result
         if self._request and res is not None and res.request_id == self._request \
                 and not s.probe_busy:
