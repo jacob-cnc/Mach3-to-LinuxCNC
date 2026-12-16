@@ -333,11 +333,20 @@ def tool_block_reason(s: MachineSnapshot, mode: OperatingMode, cfg: ProbeConfig,
         return why
     if limits and len(limits) > 2:
         (x0, x1), (y0, y1), (z0, z1) = limits[:3]
-        x, y = cfg.setter_xy
-        if not (x0 <= x <= x1 and y0 <= y <= y1):
-            return "the setter position is outside X/Y travel"
-        if z1 - cfg.setter_search_in < z0 - 1e-9:
-            return "the setter search would leave Z travel"
+        # mill_probe_tool searches down from the top, then latches
+        # below the first trip. Check the mock and both MDI encodings.
+        values = (*cfg.setter_xy, z1, cfg.setter_search_in, settings.latch_in)
+        for k in (None, 1.0, 25.4):
+            x, y, top, search, latch = (values if k is None else
+                tuple(float(f"{v * k:.4f}") / k for v in values))
+            if not (x0 <= x <= x1 and y0 <= y <= y1):
+                return "the setter position is outside X/Y travel"
+            if not z0 <= top <= z1:
+                return "the commanded Z top is outside Z travel"
+            if not math.isfinite(search) or search <= 0:
+                return "the setter search must be positive and finite"
+            if top - search - latch < z0 - 1e-9:
+                return "the setter search and slow pass would leave Z travel"
     return ""
 
 
