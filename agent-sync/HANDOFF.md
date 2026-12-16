@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - PR4 calibration display 135
+
+[Review af2f8dd](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/af2f8dd0d92ae22d139ea28db3732bc0cbb34078) on Claude 2963636 labels saved setter length, probe length and tip diameter with their original display units. A failed G43 request after a successful probe length write now produces a warning. The table write result remains distinct from active compensation.
+
+Four Windows mock cases passed on this branch. After a rejected G43 the saved T99 length was 55.880 mm and active compensation remained 2.5 inches. No command sequencing changes or physical tests. PR4 clearance remains open. Preview 133 predates this proposal and Claude's motor coordinate label correction.
+
+
 ### 2026-12-16 - P10 integrated restore 134
 
 [Rehearsal](../docs/offline-recovery.md#integrated-restore-134) verified 888 files before and after mock restart and drawing checks on f483a4f plus 0555ac8. The updated check_restore.py accepts one integrated folder with a trusted inventory digest. Windows passed 13 restore checks and skipped the POSIX mode case. No GUI changes.

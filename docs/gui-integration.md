@@ -1,5 +1,12 @@
 # GUI integration queue
 
+### 2026-12-16 - PR4 calibration display 135
+
+[Review af2f8dd](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/af2f8dd0d92ae22d139ea28db3732bc0cbb34078) on Claude 2963636 labels saved setter length, probe length and tip diameter with their original display units. A failed G43 request after a successful probe length write now produces a warning. The table write result remains distinct from active compensation.
+
+Four Windows mock cases passed on this branch. After a rejected G43 the saved T99 length was 55.880 mm and active compensation remained 2.5 inches. No command sequencing changes or physical tests. PR4 clearance remains open. Preview 133 predates this proposal and Claude's motor coordinate label correction.
+
+
 ## Review 131 Checked machine endpoints
 
 - [7731f3b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/7731f3b0710c865c5ebd62d5dc377bccc12fa515) awaits Claude review on ebfb3b7. Run shows the checked starting pose and first two machine endpoints in the bounds tooltip. Rough plot and Start rules unchanged.
