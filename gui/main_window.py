@@ -11,13 +11,14 @@ backend auto-selection (now explicit), lathe tabs and cycle-button polling.
 
 from __future__ import annotations
 
+from html import escape
 import logging
 from typing import Optional
 
 import os
 import sys
 
-from PyQt5.QtCore import QEvent, QPoint, QTimer
+from PyQt5.QtCore import QEvent, QPoint, Qt, QTimer
 from PyQt5.QtGui import QColor, QPalette
 from PyQt5.QtWidgets import (
     QApplication, QLabel, QMainWindow, QTabWidget, QVBoxLayout, QWidget,
@@ -78,6 +79,7 @@ class MainWindow(QMainWindow):
         # Messages sit in the empty right side of the tab row, as on the lathe,
         # so they cost no vertical space on the 1080-line screen.
         self.message_label = QLabel("", self.tabs)
+        self.message_label.setTextFormat(Qt.PlainText)
         self.message_label.setObjectName("messageLine")
         self._style_message(COLORS["text_secondary"])
         self.tabs.installEventFilter(self)
@@ -143,7 +145,8 @@ class MainWindow(QMainWindow):
             level, COLORS["text_secondary"])
         self._style_message(color)
         self.message_label.setText(text)
-        self.message_label.setToolTip(text)
+        self.message_label.setToolTip(
+            "<qt>" + escape(text).replace("\n", "<br>") + "</qt>" if "<" in text else text)
 
     def eventFilter(self, obj, event):  # noqa: N802 (Qt naming)
         if obj in (getattr(self, "tabs", None), getattr(getattr(self, "tabs", None), "tabBar",

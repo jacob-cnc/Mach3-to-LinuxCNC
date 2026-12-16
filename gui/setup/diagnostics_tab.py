@@ -12,7 +12,7 @@ import time
 from typing import Optional
 
 from PyQt5.QtWidgets import (
-    QHBoxLayout, QHeaderView, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
+    QHBoxLayout, QHeaderView, QPlainTextEdit, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
 from gui.components.widgets import Section, caption
@@ -52,7 +52,7 @@ class DiagnosticsTab(QWidget):
                                    "Unknown values read '--' and never count as permissive."))
         root.addWidget(reg, 3)
 
-        log = Section("Command log (request ID, result)")
+        log = Section("Command log (select a row for details)")
         self.log = QTableWidget(0, 5)
         self.log.setHorizontalHeaderLabels(["Time", "Request", "Command", "Result", "Detail"])
         self.log.verticalHeader().setVisible(False)
@@ -64,6 +64,14 @@ class DiagnosticsTab(QWidget):
         self.log_warning.hide()
         log.body.addWidget(self.log_warning)
         log.body.addWidget(self.log)
+        self.log_detail = QPlainTextEdit()
+        self.log_detail.setReadOnly(True)
+        self.log_detail.setAccessibleName("Selected log entry")
+        self.log_detail.setFixedHeight(88)
+        self.log_detail.hide()
+        log.body.addWidget(self.log_detail)
+        self.log.currentCellChanged.connect(self._show_entry)
+        self.log.cellClicked.connect(self._show_entry)
         right = QVBoxLayout()
         right.addWidget(log, 1)
 
@@ -81,6 +89,15 @@ class DiagnosticsTab(QWidget):
         col = QWidget()
         col.setLayout(right)
         root.addWidget(col, 2)
+
+    def _show_entry(self, row: int, *_args) -> None:
+        cells = [self.log.item(row, c) for c in range(5)]
+        if any(cell is None for cell in cells):
+            self.log_detail.hide()
+            return
+        stamp, request, command, result, detail = (cell.text() for cell in cells)
+        self.log_detail.setPlainText(f"{stamp}  {request}  {command}  {result}\n{detail}")
+        self.log_detail.show()
 
     def add_command(self, res: CommandResult, args: str) -> None:
         detail = " ".join(x for x in (args, res.reason) if x)
