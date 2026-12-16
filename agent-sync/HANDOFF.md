@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-15 - P10 fresh-environment recovery regression finished
+
+- **Verified** - All 911 restored offline GUI tests passed in 553.79 seconds on local fixture 19a0089. Post-test verification matched 496 main and 460 GUI files. The inventory digest was unchanged.
+- **Scope** - Historical Windows recovery evidence only. The fixture predates interpreter isolation and must stay offline.
+- **Next step** - Track the separate regression for 7469cf96 on d69de5b.
+
 ### 2026-12-15 - P4.8 test 29 capture compatibility
 
 - **Changes** - Added a synthetic round trip through the GUI capture helper and main verifier. Reject duplicate JSON keys in capture metadata. Updated the native capture instructions.

@@ -109,6 +109,8 @@ Keep these two revisions in place of the sample IDs in the [archive procedure](r
 
 Main passed 115 tests with one platform skip. Six diagnostics, four tool restart scenarios with warning checks enabled, static shared-limit checks and Bash syntax checks on five scripts passed. These results cover local Windows recovery only. Independent backup media, native SIM and controller recovery remain open.
 
+The restored GUI passed all 911 tests in `tests/logic`, `tests/backend` and `tests/gui` in 553.79 seconds. After pytest exited successfully, `check_restore.py` again matched all 496 main and 460 GUI files. The inventory digest was unchanged. This is the pre-isolation fixture, distinct from the newer queue on d69de5b.
+
 ### Published branch rehearsal
 
 For [main d2ffd95](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/d2ffd95) and [GUI f40797b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/f40797b), the generated inventory SHA-256 was `bd2bbb4d918e96ca9f8ef1fc86f1feba1beb5a42b0e34056d35b8ce5c2afbabd`. Both extracted trees matched (466 main and 430 GUI files). The fresh Python 3.11.9 environment installed 13 hash-checked packages from the offline cache and passed pip check. This was a local rehearsal using a newly generated digest, without an independently held backup.
