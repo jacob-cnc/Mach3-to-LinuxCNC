@@ -1,12 +1,14 @@
 # Engineering inventory and change control
 
-**Review only.** P9, an integrated release revision, approved parameters, installed firmware evidence, a clean restore regression and owner sign-off are outstanding. Neither archive is an installation package. Keep the two trees separate. The GUI branch contains an older copy of the hardware documents.
+**Review only.** P9, an integrated release revision, approved parameters, installed firmware evidence, a target installation restore regression and owner sign-off are outstanding. Neither archive is an installation package. Keep the two trees separate. The GUI branch contains an older copy of the hardware documents.
 
 The [29-proposal rehearsal](offline-recovery.md#recovery-of-29-pending-proposals) uses a local fixture to exercise the pending GUI changes. Keep its evidence separate from the published branch baseline.
 
 ## Reproduce the inventory
 
 ### Published source restore at 463e9a8 and 5fb0848
+
+The restored GUI passed 1,026 offline tests in 702.80 seconds. Both ordered collections matched the execution journal. After testing, all 508 main and 472 GUI files still matched the inventory.
 
 On Windows, two inventories verified the same archive pair and returned SHA-256 `9b009d0193789cb9a5c9138b9d0c07dade795162e35637e9a33bc5133a117934`. Main 463e9a85e9ecd768daf44a765d7c56fecd7461c2 supplied 508 files. GUI 5fb08489098f32647819c69e2d1287ff0b9c596f supplied 472 files through proposal 43. The later GUI review queue and the new [maintenance checklist](maintenance-guide.md) are outside this archive pair.
 

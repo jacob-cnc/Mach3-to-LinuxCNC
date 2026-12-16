@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P6.4 wheel directions and Windows source restore
+
+- **Changes** - Exercise reverse wheel bursts on all three mock axes.
+- **Verified** - Five checks passed through proposal 51, 480 files matched. Separate published restore through 43 passed 1,026 offline GUI tests and retained all 980 file hashes.
+- **Open questions** - Native timing and installed recovery remain unverified.
+- **Next step** - Review SIM selector scheduling.
+
 ### 2026-12-15 - P9.3 edited plate restart and full trace through 51
 
 - **Changes** - Added --restart to tools/check_cam_editor.py. The fresh process independently verifies source revisions, opens and loads the edit, and repeats the mock job with the same setup.

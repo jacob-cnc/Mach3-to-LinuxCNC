@@ -29,6 +29,8 @@ The JSON reports observed minus planned endpoints, the largest absolute command 
 
 ## P6.4 Offline wheel traces
 
+Through proposal 51 (tree b77f97a9), all five offline checks passed. The additional X−, Y− and Z+ cases start inside the mock travel envelope. Together the two directions cover 222 traces and 148 unit comparisons, including the original clipping cases. All 480 source files matched after testing. Native SIM timing and physical wheel direction remain open.
+
 Run `python -B tools/check_wheel_trace.py TRUSTED_GUI_ROOT` from main with the GUI test dependencies. The offscreen Qt window uses a fake clock and the offline mock. On 15 December 2026, both f40797b and the proposed 6b4dbc15 tree passed 76 comparisons each.
 
 Each build produced 114 traces. For X+, Y+ and Z−, both modes and six selector positions, compare steady inches with each direction of unit change using the ribbon 1 ms after the burst. The first four selections must already be moving. The two reserved selections must stay still even after returning to position two. Two additional velocity cases check clipping at the mock Y and Z limits.

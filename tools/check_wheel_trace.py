@@ -96,10 +96,15 @@ class WheelTrace(unittest.TestCase):
             win.deleteLater()
             app.processEvents()
 
-    def trace(self, axis, mode, position, switch, clipped=None):
+    def trace(self, axis, mode, position, switch, clipped=None, *, reverse=False):
         clock = FakeClock()
         b = MockBackend(clock=clock)
         ready(b, clock)
+        if reverse:
+            self.assertTrue(b.mdi("G20 G90 G0 X1 Y1 Z-1").ok)
+            setup = run(b, clock, 4.)
+            self.assertTrue(setup.at_rest)
+            self.assertEqual([a.machine_in for a in setup.axes], [1., 1., -1.])
         self.assertTrue(b.set_jog_mode(mode).ok)
         b.panel_set_knob(position)
         run(b, clock, .3)
@@ -117,7 +122,7 @@ class WheelTrace(unittest.TestCase):
             count = 3 if mode is JogMode.INCREMENTAL else (400, 100, 20, 5, 10, 10)[position - 1]
             if clipped is not None:
                 count = 300
-            if axis == 2:
+            if (axis == 2) != reverse:
                 count = -count
             log = list(b.command_log)
             b.panel_turn(axis, count)
@@ -181,13 +186,20 @@ class WheelTrace(unittest.TestCase):
                 self.assertEqual(self.trace(axis, JogMode.VELOCITY, 4, switch, limit), baseline)
 
     def test_all_wheels(self):
+        self.compare_wheels(reverse=False)
+
+    def test_opposite_directions(self):
+        self.compare_wheels(reverse=True)
+
+    def compare_wheels(self, reverse):
         for axis in range(3):
             for mode in (JogMode.INCREMENTAL, JogMode.VELOCITY):
                 for position in range(1, 7):
                     with self.subTest(axis=axis, mode=mode, position=position):
-                        baseline = self.trace(axis, mode, position, None)
+                        baseline = self.trace(axis, mode, position, None, reverse=reverse)
                         for switch in ("in-mm", "mm-in"):
-                            self.assertEqual(self.trace(axis, mode, position, switch), baseline,
+                            self.assertEqual(self.trace(axis, mode, position, switch,
+                                                        reverse=reverse), baseline,
                                              f"changed trace with {switch}")
 
 
