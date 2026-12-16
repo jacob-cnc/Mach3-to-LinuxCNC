@@ -94,15 +94,18 @@ class ManualTab(QWidget):
                 border, tip = f"3px solid {COLORS['text_primary']}", "Active jog mode"
             else:
                 border, tip = f"1px solid {COLORS['border_normal']}", ""
+            if b.isEnabled():
+                b.setToolTip(tip or "Jog mode")
+            state = "pending" if mode is pending else "active" if mode is active else ""
+            if b.property("jogState") == state:
+                continue
             b.setStyleSheet(
                 f"QPushButton {{ background-color: {COLORS['btn_primary']}; color: {COLORS['text_primary']};"
                 f" border: {border}; border-radius: 4px; padding: 6px 12px; font-weight: bold; }}"
                 f"QPushButton:checked {{ background-color: {COLORS['tab_active']}; }}"
                 f"QPushButton:disabled {{ background-color: {COLORS['bg_surface']};"
                 f" color: {COLORS['text_disabled']}; }}")
-            b.setToolTip(tip if b.isEnabled() else b.toolTip())
-            b.setProperty("jogState", "pending" if mode is pending else
-                          "active" if mode is active else "")
+            b.setProperty("jogState", state)
 
     def _build_wheels(self) -> QWidget:
         sec = self.sec_wheels = Section("Handwheels  (P00 X • P01 Y • P02 Z)", collapsible=True)
@@ -110,7 +113,6 @@ class ManualTab(QWidget):
         mode_row = QHBoxLayout()
         self.btn_incr = big_button("Incremental", checkable=True)
         self.btn_vel = big_button("Velocity", checkable=True)
-        self.btn_incr.setToolTip("Jog mode")
         grp = QButtonGroup(self)
         grp.setExclusive(True)
         for b in (self.btn_incr, self.btn_vel):
@@ -342,7 +344,8 @@ class ManualTab(QWidget):
         unavailable = link_block_reason(s)
         for button in (self.btn_incr, self.btn_vel):
             button.setEnabled(not unavailable)
-            button.setToolTip(unavailable)
+            if unavailable:
+                button.setToolTip(unavailable)
         # Jog mode and knob. Cabinet buttons and fixed overrides remain available.
         absent = p.knob_state == "absent"
         pins = {pin.name for pin in s.hal_pins if pin.bound and pin.value is not None}

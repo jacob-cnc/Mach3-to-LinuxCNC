@@ -102,3 +102,25 @@ def test_jog_mode_shown_by_button_border_not_a_chip(qtbot, mock):
     tab._show_jog_mode(JogMode.INCREMENTAL, JogMode.VELOCITY)
     assert tab.btn_vel.property("jogState") == "pending"
     assert "dashed" in tab.btn_vel.styleSheet()
+
+
+def test_jog_refresh_keeps_help_without_restyling(qtbot, mock, monkeypatch):
+    from machine.jog import JogMode
+    tab = ManualTab(mock, UnitState(), None)
+    qtbot.addWidget(tab)
+    tab._show_jog_mode(JogMode.INCREMENTAL, None)
+    calls = []
+    for button in (tab.btn_incr, tab.btn_vel):
+        monkeypatch.setattr(button, "setStyleSheet", calls.append)
+    tab._show_jog_mode(JogMode.INCREMENTAL, None)
+    assert tab.btn_vel.toolTip() == "Jog mode"
+    tab.btn_incr.setEnabled(False)
+    tab.btn_incr.setToolTip("No link")
+    tab._show_jog_mode(JogMode.INCREMENTAL, None)
+    assert tab.btn_incr.toolTip() == "No link"
+    tab.btn_incr.setEnabled(True)
+    tab._show_jog_mode(JogMode.INCREMENTAL, None)
+    assert tab.btn_incr.toolTip() == "Active jog mode"
+    assert not calls
+    tab._show_jog_mode(JogMode.INCREMENTAL, JogMode.VELOCITY)
+    assert len(calls) == 1 and "dashed" in calls[0]
