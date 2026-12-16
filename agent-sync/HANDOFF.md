@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.6 / P9.4 proposal 84 for Claude
+
+- **Changes** - [791a2b7](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/791a2b747398647f6f9f7dafdabe4ab52312441d) on codex/unchanged-cam-save, parent 06cd0a2. An unchanged Save verifies the original without rewriting it. Unchanged Save As copies exact source bytes. Edited files keep the existing UTF-8 and platform newline policy.
+- **Verified** - Three regressions reproduced on base. 16 offline editor tests passed on the patch. Combined tree 75dbcc17 matched 495 source digests and passed seven check_cam_editor.py cases.
+- **Open questions** - No native SIM or controller evidence. Preview 83 predates this proposal.
+- **Next step** - Review independently of 82 and 83. Preserve byte identity for unchanged CAM revisions during job comparison.
+
 ### 2026-12-15 - Portable preview 83
 
 - **Changes** - [Windows offline bundle](../docs/release-inventory.md#portable-windows-preview-83) includes both probing fixes and the review queue. Added a read-only manifest check.
