@@ -295,7 +295,7 @@ The [dated review](docs/p4-review.md) covers independent specification, implemen
 - [x] **P8.2** Build the operator sequence around homing, work origin, tool table, length compensation, manual tool changes and safe cancellation. [Guide](docs/offline-setup.md)
 - [ ] **P8.3** Qualify file loading, modal state, coordinate overlays, preview extents, current line, overrides and program completion.
 - [ ] **P8.4** Run the same inch and metric fixture in both display units through simulation and live operation. Check that toggles preserve offsets, jog intent and machine state.
-- [ ] **P8.5** Validate persistent settings, readable fault messages, event logs and recovery after display failure.
+- [ ] **P8.5** Validate persistent settings, readable fault messages, event logs and recovery after display failure. [Offline restart evidence](docs/offline-recovery.md#p85-restart-evidence) is complete. Native recovery remains open.
 - [x] **P8.6** Demonstrate editing in the control GUI and, if separate, in the programming environment. Verify explicit reload, changed-file warnings and protection of the active job. [Offline record](docs/operator-workflow.md#review-79-editor-and-panel-evidence)
 - [x] **P8.7** Test idle start, pause, resume, single block, fault, stale GUI and reconnect against the lathe behavior table. Verify manual setup with both probing devices absent. [Offline record](docs/operator-workflow.md#review-79-editor-and-panel-evidence)
 

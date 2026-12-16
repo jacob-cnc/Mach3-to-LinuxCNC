@@ -21,6 +21,24 @@ See [MVP 79 source recovery](release-inventory.md#mvp-79-source-recovery) for th
 3. Read `status_changes` in array order. The first sample and subsequent changes in mode, link, freshness, reported reason, power or program state are retained. An entry with `after_rows` equal to 3 was observed after the first three displayed rows. It may precede a message from that same poll. This gives display order only.
 4. Compare `observed_utc` with the local export offset and log times. The sequence number can repeat on a lost or delayed poll. Power and program state are null while disconnected or stale. Treat the reported reason as display context. Neither the clock nor the log proves when a physical event occurred or whether a command completed.
 
+## P8.5 restart evidence
+
+From main with the offline GUI dependencies and a trusted export of review tree `2cfac493cb5fa1832e82f2feba3b02f6332c9e50` (06cd0a2 plus 77–81), run the following. The history option requires proposal 81. Earlier GUI snapshots can run the original window check without that option.
+
+~~~text
+python -B tools/check_window_restart.py GUI_ROOT --history
+python -B tools/check_offset_restart.py GUI_ROOT
+python -B tools/check_tool_restart.py GUI_ROOT
+~~~
+
+Windows passed both fresh-process window sequences. Each first process moved the editor split to about 63%, wrote a temporary draft, exported a log, added an unsaved message, selected metric, loaded a mock file and seeded a synthetic approval marker. One process closed normally. The other exited without Qt or Python cleanup after processing the layout event. The checks use temporary Qt settings and private test directories.
+
+- The split was restored within two percentage points. Only editorPercent was stored in the layout file. Both new windows started in inches without draft, selected job, approval or command replay, even though the staged program still existed.
+- The previous JSON remained byte-identical. A new display session showed only the freshly injected Y limit message. The unsaved message was absent. This tests explicit export and session separation. There is no automatic crash journal.
+- Six offset scenarios passed, including missing, duplicated and incomplete records. Four tool edit scenarios retained exact dimensions and comments across process restarts after simulated acknowledgement or timeout.
+
+These are offline results with mock status and fixture files. Native display recovery and controller persistence remain separate checks. Do not infer what a real controller did during an outage from the new display session.
+
 ## Maintainer rehearsal
 
 Use ordinary extracted files. The verifier rejects regular files with multiple hard links, even if their digests match. An edit through one name can change a backup through another. If a check reports a hard link, leave the original untouched and extract into a fresh directory. A clean check cannot establish independent storage media.

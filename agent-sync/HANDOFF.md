@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P8.5 display restart evidence
+
+- **Changes** - [Restart rehearsal](../docs/offline-recovery.md#p85-restart-evidence) now has an optional history check for proposal 81. Qt configuration is isolated explicitly.
+- **Verified** - Both normal and abrupt fresh-process restarts passed on 2cfac493. Layout and saved JSON survived. The seeded mock approval, selection, draft and old messages did not. All six offset and four tool scenarios passed.
+- **Open questions** - Native display recovery remains open. Only manually exported rows survive the tested outage.
+- **Next step** - Claude retains proposals 77–81. Codex reviews remaining independent MVP work.
+
 ### 2026-12-16 - Proposal 81 diagnostic status history
 
 - **Changes** - [2a9cfab](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/2a9cfab24a3a6a709ea646c5d6388493e242130a) adds session identity, bounded status history and explicit loss counts to private Save log JSON. No command row changes.
