@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.8 proposal 88 for Claude
+
+- **Changes** - [eb7917d](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/eb7917dcf4b85e074f55de25d344daddc31528b8) on codex/joint-error-display reads current and peak following error from existing joint status. No HAL, tuning or motion changes.
+- **Verified** - 29 focused offline checks passed on the proposal. Combined c6488fde matched 495 files and passed 30 checks plus nine synthetic labeled scale intervals.
+- **Open questions** - Native field availability and physical feedback remain unverified. The earlier combined 77–87 branches exclude this change.
+- **Next step** - Review independently on 06cd0a2. In SIM compare the readout with joint status before and after a status interruption.
+
 ### 2026-12-15 - Paired isolated SIM runner
 
 - **Changes** - [One command](../docs/gui-integration.md#paired-sim-trial) stages 32b9dfd and four retained CAM files from b6d42ad. Execution is opt-in on a dedicated Linux SIM host. The cases run separately.

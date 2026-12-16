@@ -127,6 +127,10 @@ Offline evidence only. Windows staging matched all nine monitor input routes and
 
 ### F09 count worksheet
 
+The [proposed Diagnostics display](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/eb7917dcf4b85e074f55de25d344daddc31528b8) separates raw F09 counts from following error. X, Y and Z correspond to joints 0, 1 and 2. Each pair shows current error and the controller's peak magnitude in machine inches, independent of the display unit toggle. See the [LinuxCNC joint fields](https://linuxcnc.org/docs/2.9/html/config/python-interface.html) `ferror_current` and `ferror_highmark`.
+
+Missing or invalid values show `--`. Stale data or a live Mesa trip clears the readings. The high mark comes from the controller and may predate the current capture. These readings cannot establish which sensor supplies position feedback, and a simulated reading provides no physical tracking evidence.
+
 [Proposal 76](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/dd9144047d8797d9c58eca74b04f1fda763a61f5) adds paired endpoint capture to LIVE Diagnostics for a future independently approved survey. Record F09 start and end each consume the next status sample. Complete pairs appear as F09 interval rows in Save log. The feature does not command movement or establish isolation. An interrupted sequence, over 0.5 seconds between samples, machine power on, missing counts, stale data or a Mesa trip discards the interval. Status timing cannot exclude a reset between samples.
 
 [Proposal 87](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/1b9c2f3d1d85ea6c54d07236d70697f0c6afea75) adds an optional F09 label. Select the observed axis and phase before recording the start. The label locks for that interval and clears on completion or discard. The importer copies the label and leaves travel blank. Check labels against independent notes. A mislabeled interval needs a new observation because the reviewer rejects edits to recorded labels. Older unlabeled intervals still work.
