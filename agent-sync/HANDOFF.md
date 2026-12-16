@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.8 following error history
+
+- **Changes** - tools/diagnostic_timeline.py --feedback shows paired XYZ samples in inches at each status transition and retains gap warnings.
+- **Verified** - Five reader tests and offline GUI 6a02efe feedback_before_trip passed. Read the mock export through the CLI. Trip history retained X -0.0002 inch from the prior poll.
+- **Open questions** - Synthetic LIVE mode in this fixture supplies no controller evidence.
+- **Next step** - Compare the native SIM export with controller status during recovery when available.
+
 ### 2026-12-15 - Portable preview 94
 
 - **Changes** - [Windows mock build](../docs/release-inventory.md#portable-windows-preview-94) includes the pending tool-change, offset and touch-off proposals plus the joint recovery test source in the reviewed tree. ZIP stays local.

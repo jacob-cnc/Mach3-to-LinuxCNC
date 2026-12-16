@@ -1,6 +1,6 @@
 import unittest
 
-from diagnostic_timeline import timeline
+from diagnostic_timeline import feedback_view, timeline
 
 
 class TimelineTest(unittest.TestCase):
@@ -29,3 +29,25 @@ class TimelineTest(unittest.TestCase):
             self.data["status_changes"][1]["after_rows"] = offset
             with self.assertRaises(ValueError):
                 timeline(self.data)
+
+    def test_feedback_outage(self):
+        reading = dict(sequence=7, timestamp=2.5, current_in=[-.001, None, 0],
+                       peak_in=[.002, None, .003])
+        first, lost = self.data["status_changes"]
+        first.update(following=reading)
+        lost.update(previous_following=reading, following=None)
+        view = feedback_view(timeline(self.data))
+        self.assertFalse(view["warnings"])
+        outage = view["observations"][1]
+        self.assertIsNone(outage["following"])
+        self.assertEqual(outage["previous_following"]["current_in"],
+                         {"X": -.001, "Y": None, "Z": 0})
+        for invalid in ([1], [True, 0, 0], [0, 0, float("nan")]):
+            reading["peak_in"] = invalid
+            with self.assertRaises(ValueError):
+                feedback_view(timeline(self.data))
+
+    def test_legacy_feedback_absent(self):
+        report = timeline(self.data)
+        self.assertTrue(feedback_view(report)["warnings"])
+        self.assertFalse(report["warnings"])
