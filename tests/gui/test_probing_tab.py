@@ -8,7 +8,7 @@ import pytest
 
 from machine.units import DisplayUnits
 from gui.probing.probing_tab import ProbingTab
-from machine.interface import ToolEntry
+from machine.interface import CommandResult, CommandStatus, ToolEntry
 from tests.gui.test_main_window import make_ready, step, win  # noqa: F401
 
 PROBE_LEN = 2.5
@@ -210,7 +210,9 @@ def test_tool_length_is_measured_and_applied(win, clock):
     s = win.backend.snapshot
     assert next(t for t in s.tools if t.number == 1).z_offset_in == pytest.approx(1.25)
     assert s.offsets.tool_length_in == pytest.approx(1.25)   # G43 re-applied
-    assert "length set" in p.chip_tool_result.text()
+    win.units.set_units(DisplayUnits.MM)
+    step(win, clock, 0.05)
+    assert "1.2500 in" in p.chip_tool_result.text()
 
 
 def test_tool_measure_refusals(win, clock):
@@ -437,7 +439,7 @@ def test_tip_calibration_on_a_ring_proposes_then_applies_the_diameter(win, clock
     step(win, clock, 0.1)
     t99 = next(t for t in b.snapshot.tools if t.number == 99)
     assert t99.diameter_in == pytest.approx(0.157) and t99.z_offset_in == pytest.approx(PROBE_LEN)
-    assert cal.tip is None and "tip diameter set" in cal.chip.text()
+    assert cal.tip is None and "0.1570 in" in cal.chip.text()
 
 
 def test_a_failed_pass_or_a_setup_change_discards_the_calibration(win, clock):
@@ -458,7 +460,8 @@ def test_a_failed_pass_or_a_setup_change_discards_the_calibration(win, clock):
     assert cal.apply() is None
 
 
-def test_length_calibration_on_a_known_plane(win, clock):
+@pytest.mark.parametrize("reject", [False, True])
+def test_length_calibration_on_a_known_plane(win, clock, monkeypatch, reject):
     p = ready_probe(win, clock, z=-0.5)
     b = win.backend
     assert b.set_work_offset("G54", {2: -3.0}).ok                 # G54 Z at machine -3
@@ -473,11 +476,21 @@ def test_length_calibration_on_a_known_plane(win, clock):
     assert length == pytest.approx(true_len, abs=1e-9) and plane == 0.25
     assert next(t for t in b.snapshot.tools if t.number == 99).z_offset_in == \
         pytest.approx(PROBE_LEN)                                  # nothing written yet
+    win.units.set_units(DisplayUnits.MM)
+    if reject:
+        def refused(command):
+            assert command == "G43 H99"
+            return CommandResult("fixture", command, CommandStatus.REJECTED, "refused")
+        monkeypatch.setattr(b, "mdi", refused)
     assert p.cal.apply().ok
+    win.units.set_units(DisplayUnits.INCH)
     step(win, clock, 0.1)
     s = b.snapshot
     assert next(t for t in s.tools if t.number == 99).z_offset_in == pytest.approx(true_len)
-    assert s.offsets.tool_length_in == pytest.approx(true_len)    # G43 re-applied
+    assert "55.880 mm" in p.cal.chip.text()
+    assert p.cal.chip.level == ("warn" if reject else "ok")
+    assert ("G43" in p.cal.chip.text()) == reject
+    assert s.offsets.tool_length_in == pytest.approx(PROBE_LEN if reject else true_len)
     assert s.offsets.wcs[0][2] == pytest.approx(-3.0)             # work zero kept
 
 

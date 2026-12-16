@@ -283,7 +283,7 @@ class ProbingTab(QWidget):
         if r.ok:
             g43 = self._send(self.backend.mdi(f"G43 H{n}"))   # apply it now
             self.chip_tool_result.set(
-                f"T{n} length set to {self.units.length(length)}"
+                f"T{n} length set to {self.units.length(length)} {self.units.suffix}"
                 + ("" if g43.ok else ": G43 not re-applied, do it before cutting"),
                 "ok" if g43.ok else "warn")
             self.tool_measurement = None

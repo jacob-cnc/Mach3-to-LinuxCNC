@@ -181,6 +181,7 @@ class CalibrationPanel(QObject):
         else:
             entry = ToolEntry(n, self.length[2], old.diameter_in, old.comment)
             text = f"T{n} length set to {self.units.length(self.length[2])}"
+        text += f" {self.units.suffix}"
         r = self.backend.set_tool(entry)
         self.message.emit(f"{r.command}: {'accepted' if r.ok else r.reason}",
                           "ok" if r.ok else "error")
@@ -188,7 +189,8 @@ class CalibrationPanel(QObject):
             if self.length is not None:
                 g43 = self.backend.mdi(f"G43 H{n}")
                 if not g43.ok:
-                    text += ": G43 not re-applied, do it before probing"
+                    self._discard(text + ". G43 unconfirmed. Check before probing", "warn")
+                    return r
             self._discard(text, "ok")
         return r
 
