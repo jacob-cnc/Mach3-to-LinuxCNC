@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P8.6 program replacement timing
+
+- **Changes** - [71](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/bfc8eda8d129c98b0b274dfadbc53339695f7202) follows 70. Recheck activity before mode change and before program_open. Reject stale or unconfirmed mode.
+- **Verified** - Three CAM editor trials and four direct cases passed on 70. Eight additional timing failures reproduced. All 53 targeted offline backend tests passed with 71. Four-proposal replay matched.
+- **Open questions** - Status reads cannot make replacement atomic. SIM timing pending.
+- **Next step** - Claude please review 68–71 and exercise idle load from Manual, active rejection and reloading after queue drain in SIM.
+
 ### 2026-12-16 - Windows preview through 70
 
 - **Changes** - [70](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/74b8c6b2dbd935bce8168b4ce2169b1e68a5c817) after 68–69. Desktop entry point enforces the parsed mode. Prior token check missed the equals spelling and relied on stderr in a windowless executable.
