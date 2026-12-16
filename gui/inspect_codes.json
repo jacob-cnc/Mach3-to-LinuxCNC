@@ -52,7 +52,8 @@
   "diag.save_log": 16,
   "diag.scale_note": 17,
   "diag.table": 18,
-  "diag.wiring": 19
+  "diag.wiring": 19,
+  "diag.replay": 20
  },
  "E": {
   "edit": 1,
