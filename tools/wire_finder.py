@@ -2,6 +2,7 @@
 import argparse
 import csv
 import json
+from hashlib import sha256
 import sys
 from collections import defaultdict
 from html import escape
@@ -169,6 +170,8 @@ def render():
     choices = "".join(f'<option value="{sid}">{sid} · {escape(role)}</option>'
                       for sid, (role, _) in sorted(traces.items()))
     template = template.replace("@GROUPS@", groups).replace("@SIGNALS@", choices)
+    digest = sha256((data + "\n").encode()).hexdigest()
+    template = template.replace("@TRACE_HASH@", digest)
     return data + "\n", template.replace("@REV@", escape(revision)).replace("@SHEETS@", options).replace(
         "@CARDS@", "\n".join(cards))
 

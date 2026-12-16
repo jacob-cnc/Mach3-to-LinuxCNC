@@ -20,6 +20,12 @@ Open the [offline wiring finder](finder.html) in a browser. Download the raw HTM
 
 Search a terminal, conductor ID, function or device. All search terms must match the same path. For example, TB6.16 returns both legs of Cycle Start, XT1.11 shows the breakout and 7I73 header, and TB4.13 shows both proposed return branches. Filter by sheet or state and print just the visible paths. A HOLD row has no proposed conductor ID.
 
+### Open one signal directly
+
+Append `#signal=M01` to the local finder URL to start with X step and feedback. Use the exact uppercase Diagnostics ID. An unknown ID initially hides all paths and displays a warning. Reset clears the filters.
+
+[Optional Diagnostics shortcut](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/ecaf8ef033ddc6b457410173ee19330ac15c1afd) requires the GUI patch and a matching finder.html beside diagnostic-wiring.json. When the double-click hint appears, select a register row for the inline trace or double-click it to open the filtered local page. Standalone GUI builds without the finder retain inline traces. The embedded digest checks trace version consistency only.
+
 ### Review J hold filters
 
 Use the state dropdown in [the finder](finder.html) to select a HOLD topic. Add a sheet or terminal search and print the filtered list. Each held path has one topic and a review note. The 68 rows are drawing paths, not 68 missing wires or independent decisions. For example L07 summarizes C1.7 and C1.8.

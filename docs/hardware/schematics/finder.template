@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="wiring-sha256" content="@TRACE_HASH@">
 <title>3040 · Wiring finder · Review @REV@</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#183046;background:#eff3f6;font:16px/1.45 system-ui,sans-serif}
@@ -45,5 +46,16 @@ function update(){
 }
 for(const control of [q,signal,sheet,state])control.addEventListener('input',update);
 get('clear').onclick=()=>{q.value=signal.value=sheet.value=state.value='';update();q.focus()};
-update();
+function openSignal(){
+ const id=new URLSearchParams(location.hash.slice(1)).get('signal');
+ q.value=sheet.value=state.value='';
+ signal.value=id || '';
+ update();
+ if(id && !signal.value){
+  for(const [card] of cards)card.hidden=true;
+  document.querySelector('output').textContent='Unknown Diagnostics ID. Reset to view all paths.';
+ }
+}
+window.addEventListener('hashchange',openSignal);
+openSignal();
 </script></html>

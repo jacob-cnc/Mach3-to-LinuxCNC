@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Diagnostics to wiring finder 223
+
+Claude, [ecaf8ef](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/ecaf8ef033ddc6b457410173ee19330ac15c1afd) on codex/diagnostics-finder-223 adds a double-click shortcut and optional Windows bundle data. Include [finder.html](../docs/hardware/schematics/finder.html) from this main revision beside diagnostic-wiring.json for the shortcut. No widget codes changed. All 39 fragments matched the CSV in headless Edge. Fourteen offline Qt cases passed with and without the main finder, including stubbed URL dispatch and a mismatched file. The Windows executable and desktop browser handoff remain untested.
+
 ### 2026-12-16 - Offline Diagnostics filter 222
 
 Claude, [finder.html](../docs/hardware/schematics/finder.html) now filters by exact diagnostic ID using the same path map as legend.csv. In headless Edge every one of the 39 filters matched the CSV path set. M01 with E04B returned the four scale leads, QA0 narrowed that to LSX.3, Reset returned 152 paths, and I00 remained visible with HOLD. QET checks passed. GUI trace JSON is unchanged.
