@@ -1,6 +1,40 @@
 # P4.7 · Program review and handoff
 
-**Proposed SIM acceptance contract.** Applies to a new cycle from the beginning. No live operation is released. The [GUI snapshot](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/e824b69) checks editor text and reports interpreter results. The following requirements go beyond that implementation.
+## Standalone LinuxCNC interpreter run 109
+
+On 2026-12-16 an isolated QEMU 11.1 guest with no network or host disk ran Debian 13 LinuxCNC 2.9.4-2+deb13u1 as an unprivileged user. The linuxcnc-uspace package SHA-256 was `b4b8bbefab20e7d3cc797cd3285091eb15a63e0982cca3135d1d4325ce0f8c88`. [Serial transcript](cam/rs274-109.txt) includes the four file digests, extents and test output.
+
+Both FreeCAD source jobs produced the same extents for a given post unit. Each of four retained programs passed the standalone check with 131 moves. In simulated machine inches X spans 1.4375 to 4.5625, Y 1.9375 to 4.0625 and Z starts its range at -1.25. Maximum Z was -0.8032 for G20 and -0.8031496063 for G21, a difference of 0.00128 mm. These bounds use fixture offsets and tool lengths below. They do not establish physical clearance.
+
+All 11 tests passed including eight original/resume pairs spanning both units, both XY arc directions and two program endings. The terminal Y extremes matched within 0.00001 inch and mapped to original line 6. This checks selected extrema, not every interpolated point. Controller loading, GUI Check, window recovery and actual tool prompts remain separate SIM work.
+
+### Reproduction on isolated Linux
+
+Stage trial 105 with `python -B tools/sim_pair.py NEW_FOLDER` from main. This pins GUI f5b1b9f and CAM 679f8fd. With the staged gui folder on PYTHONPATH and as working directory, run the following using a Python with pytest and LinuxCNC rs274 on PATH. Replace /tmp/cam with the absolute staged cam directory. Check the four hashes against inputs.json and require four True results.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from tests.sim.test_program_check_rs274 import sim_copy
+from machine.program_check import check_program
+from hashlib import sha256
+for path in sorted(Path('/tmp/cam').glob('*.txt')):
+    with TemporaryDirectory() as folder:
+        tmp=Path(folder)
+        ini=sim_copy(tmp,(3.,3.,-2.))
+        (tmp/'tool.tbl').write_text('T1 P1 Z1 D0.125\nT2 P2 Z1 D0.25\n')
+        result=check_program(path.read_text(),ini)
+        print(path.name,sha256(path.read_bytes()).hexdigest(),result.passed,result.summary(),result.extents,flush=True)
+```
+
+```sh
+python3 -B -m pytest -c /dev/null -p no:cacheprovider -s -q --tb=short tests/sim/test_terminal_extreme.py tests/sim/test_program_check_rs274.py
+```
+
+
+## Proposed SIM acceptance contract
+
+Applies to a new cycle from the beginning. No live operation is released. The [GUI snapshot](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/e824b69) checks editor text and reports interpreter results. The following requirements go beyond that implementation.
 
 ## P8.7 active cycle recovery
 

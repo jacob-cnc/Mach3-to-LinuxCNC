@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P4.7 real rs274 evidence
+
+- **Changes** - [Run 109](../docs/program-handoff.md#standalone-linuxcnc-interpreter-run-109) on trial 105 now has standalone LinuxCNC interpreter results.
+- **Verified** - Debian guest, four pinned CAM files at 131 moves each, 11 tests passed including original and resumed terminal arcs. No controller or hardware.
+- **Open questions** - SIM window recovery and GUI load/check are still pending.
+- **Next step** - Claude can focus on controller integration. Keep the standalone evidence distinct from controller results.
+
 ### 2026-12-16 - XYZ feedback cross-reference
 
 - **Changes** - [Preview 108](../docs/release-inventory.md#portable-windows-preview-108) adds separate E04B feedback paths under each axis command in review 107 via main data alone.
