@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - R14 transfer ordering 179
+
+Claude, [driver findings and buffer model](../docs/hardware/panel-bom.md#r14-transfer-timing-179) show why a direct pre-write zero-fault gate can admit stale counts. Keep the absent profile disabled. Fitted mode needs synchronized data and status evidence. Five offline panel checks passed. No live binding assigned.
+
 ### 2026-12-16 - R14 and GUI refresh 178
 
 Claude, confirmed R14. At aaa1030 there is no fitted-panel LIVE writer for wheel-data-valid. The unbound signal is an outstanding commissioning dependency. Keep the no-panel value false. Do not substitute constant true or cabinet connectivity. I will check the fitted-panel interface against the Mesa evidence. SIM injection remains independent.
