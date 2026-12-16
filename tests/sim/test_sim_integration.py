@@ -1039,6 +1039,38 @@ def test_32_x_and_y_edges_measure_contact_plus_tip_radius(backend):
         poll_for(backend, 5, lambda s: s.tool == 1)
 
 
+def test_setter_early_contact(backend):
+    from machine.probing import ProbeSettings
+    ensure_on_and_homed(backend)
+    poll_for(backend, 10, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
+    if backend.poll().tool != 1:
+        _request(backend, 1)
+        ok(backend.confirm_tool_change(1))
+        poll_for(backend, 5, lambda s: s.tool == 1)
+    cfg = backend.probe_config()
+    assert cfg.setter_xy == (14.5, 10.5) and cfg.setter_zero_z == -3.5
+    table = next(t.z_offset_in for t in backend.poll().tools if t.number == 1)
+    mdi_wait(backend, "G53 G0 Z0")
+    poll_for(backend, 30, lambda s: s.at_rest)
+    try:
+        halcmd("setp", "sim-tool-setter.in1", "-0.02")
+        poll_for(backend, 5, lambda s: not s.probes["I13"].active)
+        request = backend.probe_cycle("tool", ProbeSettings())
+        ok(request)
+        s = _probe_settle(backend, 90)
+        result = s.probe_result
+        print("Early contact", result, s.axes[2].machine_in)
+        assert result.request_id == request.request_id and not result.ok
+        assert "insufficient backoff" in result.error.lower()
+        assert s.axes[2].machine_in == pytest.approx(0.0, abs=1e-6)
+        assert next(t.z_offset_in for t in s.tools if t.number == 1) == pytest.approx(table)
+    finally:
+        halcmd("setp", "sim-tool-setter.in1", "-100")
+        if backend.poll().probe_busy:
+            backend.abort()
+            _probe_settle(backend)
+
+
 def test_33_tool_setter_measures_length_from_the_top(backend):
     """Probing slice 3 (proposal R18): o<mill_probe_tool> goes to the top of
     Z, over the setter (INI [PROBE] SETTER_X/Y), searches down and returns to
