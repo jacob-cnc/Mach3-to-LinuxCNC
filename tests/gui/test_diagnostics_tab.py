@@ -105,7 +105,17 @@ def test_scale_counts_and_board_trip(tab, tmp_path):
     tab.update_snapshot(b.poll())
     assert tab.scale_note.text().split() == ["Raw", "scale", "counts", "X", "0",
                                             "Y", "-1234", "Z", "5678"]
-    c.update({"spindle-on": True, "spindle-run-enable": False})
+    c.update({"spindle-on": True, "spindle-run-enable": False,
+              "spindle-speed": 7500.5, "spindle-forward": False, "spindle-reverse": True})
+    tab.update_snapshot(b.poll())
+    assert cell(tab, "S01", 4) == "7500.5 rpm cmd"
+    assert cell(tab, "S02", 4) == "REV request"
+    assert cell(tab, "S01") == cell(tab, "S02") == "--"
+    c.update({"spindle-speed": float("nan"), "spindle-forward": True})
+    tab.update_snapshot(b.poll())
+    assert cell(tab, "S01", 4) == ""
+    assert cell(tab, "S02", 4) == "conflicting requests"
+    c.update({"spindle-speed": 7500.5, "spindle-reverse": False})
     tab.update_snapshot(b.poll())
     assert cell(tab, "O00", 4) == "off (inhibited)"
     assert cell(tab, "O00") == "--"
@@ -118,6 +128,7 @@ def test_scale_counts_and_board_trip(tab, tmp_path):
     c["mesa-link-trip"] = True
     tab.update_snapshot(b.poll())
     assert "fault latched" in tab.scale_note.text()
+    assert cell(tab, "S01", 4) == cell(tab, "S02", 4) == ""
     assert cell(tab, "O00", 4) == "" and cell(tab, "O00") == "--"
     for row in range(tab.hal.rowCount()):
         if tab.hal.item(row, 0).text().endswith("-scale-counts"):
