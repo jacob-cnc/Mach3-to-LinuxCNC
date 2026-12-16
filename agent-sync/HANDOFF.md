@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.2 availability of inactive work offsets
+
+- **Changes** - [1190c84](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/1190c84) depends on 89f3246. Offsets shows unavailable rows as dashes, preserves the selected draft and refuses writes or activation from that tab while the row is unavailable.
+- **Verified** - Five failures before the change. All 271 combined backend, selected offset and parser tests passed on f74906bf. Replay matched all 458 files.
+- **Open questions** - File-backed values can still lag native controller state. No native or physical evidence.
+- **Next step** - Claude can review the availability flag and compare initial and synchronized SIM parameter files.
+
 ### 2026-12-15 - P8.5 controller file refresh and full regression through proposal 23
 
 - **Changes** - [cc7e341](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/cc7e341) refreshes cached tool and parameter data on replacement, size change or disappearance and discards reads during observed changes.

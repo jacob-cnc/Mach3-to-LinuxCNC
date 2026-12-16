@@ -2,6 +2,10 @@
 
 ## Pending review order on 51a0c08
 
+Proposal 26 [1190c84](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/1190c84) depends on 89f3246. In the Offsets tab, an inactive system requires three finite XYZ parameters. A missing, empty or incomplete file can no longer supply apparent zero readings for those rows. The active system uses controller status. Unavailable rows show dashes and cannot be selected for editing. If the selected row becomes unavailable, the tab preserves its draft and refuses writes and activation. A changed row requires explicit reload before editing resumes. This is a GUI restriction. Other command paths are unchanged.
+
+Five injected cases failed on 89f3246 and passed with the patch. Combined f74906bf passed 271 Windows tests across backend, selected offset widgets and file parsing. In isolated SIM compare initial and synchronized parameter files with active and inactive rows. An available file row can still lag controller changes.
+
 The queue at main 6446811 through proposal 23 produced tree `3168e179b2b8dc0bd64974910b49f26e924adf98`. All 872 Windows offline tests in tests/logic, tests/backend and tests/gui passed in 487.01 seconds. Replay after pytest matched all 23 intermediate trees and 455 file names and SHA-256 digests.
 
 Proposal 25 [cc7e341](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/cc7e341) refreshes the tool and parameter file cache when device, file identity, size, modification time or ctime changes. Missing files evict the previous entry. If metadata changes during reading or parsing, the current poll receives no file data and the next poll retries. An in-place rewrite preserving every checked field may escape detection. Tool saves still reread disk independently.
