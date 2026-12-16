@@ -80,7 +80,10 @@ class _Axis:
 
 
 class MockBackend(MachineBackend):
-    def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
+    def __init__(self, clock: Callable[[], float] = time.monotonic, *,
+                 positive_home: bool = False) -> None:
+        # Factory uses F06. Direct synthetic fixtures retain their zero datum.
+        self._home_in = tuple(hi for _, hi in C.TRAVEL_IN) if positive_home else C.HOME_IN
         super().__init__(OperatingMode.OFFLINE)
         self._clock = clock
         self._t = clock()
@@ -219,7 +222,7 @@ class MockBackend(MachineBackend):
         # Homing.
         if self._homing_until is not None and now >= self._homing_until:
             for i, ax in enumerate(self._axes):
-                ax.pos = ax.target = C.HOME_IN[i]
+                ax.pos = ax.target = self._home_in[i]
                 ax.vel = 0.0
                 ax.homed = True
             self._homing_until = None

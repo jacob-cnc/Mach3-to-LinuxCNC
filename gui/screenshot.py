@@ -26,8 +26,12 @@ def run_demo(win) -> None:
     b.machine_on()
     b.home_all()
     settle(win, 1.3)
-    b.mdi("G0 X2 Y2 Z-1")
+    # Keep the demo datum within a short mock move of positive-end home.
+    b.mdi("G0 X13 Y9 Z-1")
     settle(win, 5.0)
+    if not b.snapshot.at_rest or any(abs(a.machine_in - expected) > 1e-5
+                                     for a, expected in zip(b.snapshot.axes, (13, 9, -1))):
+        raise RuntimeError("Offline demo did not reach its work datum")
     for axis in range(3):
         b.touch_off(axis, 0.0)
     win.sim_panel.knob.setCurrentIndex(2)       # throw 3, via the on-screen knob

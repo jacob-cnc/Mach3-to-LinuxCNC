@@ -36,7 +36,9 @@ E-stop contact alone must leave the controller in <b>E-STOP</b>.</li>
 refused, check Diagnostics for the cause before proceeding.</li>
 <li>Use <b>Machine On</b> separately when ready to enable the axes.</li>
 <li>Press <b>Home All</b> on the Manual tab. The homing order comes from the machine's INI
-(the SIM profile homes Z first, then X and Y).</li>
+(the SIM profile homes Z first, then X and Y). Offline Home All simulates only the
+final position at the positive travel limits. Move toward smaller coordinates to
+leave room for the job before setting work zero.</li>
 <li>Check the DRO in Machine view, then switch back to Work view.</li>
 </ol>
 <p>Jogging, MDI and programs are refused until every axis is homed. The refusal reason
