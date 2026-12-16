@@ -116,6 +116,7 @@ class RunTab(QWidget):
         self._confirm_key = None
         self._resume_ran = False
         self._check_when_loaded = False
+        self._recheck_after_run = False   # MVP: next part needs no extra press
         self.confirm: Callable[[ResumePlan], bool] = self._confirm_dialog
         self._build()
         units.changed.connect(lambda _u: self._refresh_units())
@@ -516,6 +517,12 @@ class RunTab(QWidget):
             self._load_listing(listing_file)
         state = s.program_state
         active = state in ACTIVE
+        if (self._state in ACTIVE and not active and not resumed and self.gate.enforced
+                and self.gate.loaded is not None and s.program_file == self.gate.loaded.path):
+            # The end of a run revokes its pass (the setup may have moved).
+            # Re-check the same bytes automatically once the machine is at
+            # rest, so running the next part needs only Cycle Start.
+            self._recheck_after_run = True
         if resumed and self._state in ACTIVE and not active:
             self.chip_resume.set("Resume finished: load the program again for a full run",
                                  "idle")
@@ -575,6 +582,10 @@ class RunTab(QWidget):
         self.btn_cancel_resume.setEnabled(self._can_cancel(s))
         if self._check_when_loaded and resumed and not self.gate.check_block_reason(s):
             self._check_when_loaded = False
+            self.check_loaded()
+        elif (self._recheck_after_run and not active and s.at_rest and self.gate.passed is None
+              and not self.gate.checking and not self.gate.check_block_reason(s)):
+            self._recheck_after_run = False
             self.check_loaded()
         text, kind = self.gate.status(s)
         self.chip_gate.set(text, kind)

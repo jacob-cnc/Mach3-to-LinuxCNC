@@ -30,6 +30,7 @@ import json
 import math
 import os
 import tempfile
+import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Callable, Optional
@@ -178,6 +179,7 @@ class ProgramGate:
         self.outcome: Optional[Outcome] = None
         self._checked_files = None
         self._was_active = False
+        self._start_grace_until = 0.0    # see note_started
         self._closed = False
         self._pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="gate-check")
         self._snap: Optional[MachineSnapshot] = None
@@ -205,7 +207,17 @@ class ProgramGate:
         self.invalidate()
         self._pool.shutdown(wait=False, cancel_futures=True)
 
+    START_GRACE_S = 3.0
+
+    def note_started(self) -> None:
+        """A Start was dispatched from this pass. Motion can begin a poll or
+        two before the controller reports the program active; that motion is
+        the run itself, not a setup change, so it must not show the operator
+        "changed since the Check" for a run that is going normally."""
+        self._start_grace_until = time.monotonic() + self.START_GRACE_S
+
     def invalidate(self) -> None:
+        self._start_grace_until = 0.0
         self._checked_files = None
         self.generation += 1
         self._pending = None
@@ -334,6 +346,10 @@ class ProgramGate:
         # A later return to the same setup cannot revive an old approval.
         # (Not while a program runs: its own motion changes the pose, and the
         # end of the run invalidates the pass anyway.)
+        if active:
+            self._start_grace_until = 0.0
+        elif self.passed is not None and time.monotonic() < self._start_grace_until:
+            return                                # dispatched, not yet reported active
         expected = self._pending[1] if self._pending else self.passed
         unusable = s.freshness is not Freshness.FRESH or not s.at_rest
         if expected is not None and (
@@ -418,6 +434,9 @@ class ProgramGate:
         tag = f"{self.loaded.name} (snapshot {self.loaded.digest[:8]}, load #{self.loaded.load})"
         if self._pending is not None:
             return f"Checking {tag}...", "info"
+        if s is not None and s.program_state in ACTIVE and self.passed is not None:
+            # Its own motion changes the pose: not a setup change (walkthrough).
+            return f"Running {tag}: checked before Start", "ok"
         why = self._start_state_reason(s) if s is not None else "no data"
         if not why:
             return f"Check passed for {tag}: bytes rechecked at Start", "ok"

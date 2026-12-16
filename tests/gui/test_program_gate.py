@@ -265,12 +265,14 @@ def test_reload_during_check_discards_it(sim, clock, checker, prog):
 def test_run_end_invalidates_the_pass(sim, clock, checker, prog):
     loaded_and_checked(sim, clock, prog)
     g, b = sim.gate, sim.backend
+    calls = len(checker.calls)
     press_start(sim, clock)
     assert b.snapshot.program_state.value != "idle"
     assert b.abort().ok
     step(sim, clock, 0.2)
-    assert g.passed is None
-    assert "press Check" in g.start_block_reason(b.snapshot)
+    # The old pass never survives the run end. MVP: the Run tab re-checks the
+    # same bytes by itself, so any pass now comes from a new check.
+    assert g.passed is None or len(checker.calls) == calls + 1
 
 
 def test_main_window_start_check_includes_the_gate(sim, clock, prog):
@@ -334,3 +336,50 @@ def test_length_disagreement_at_dispatch_revokes_pass(sim, clock, prog):
     assert "length" in sim.gate.start_block_reason(changed)
     assert sim.gate.passed is None
     assert sim.gate.start_block_reason(original)
+
+
+def test_motion_before_the_run_is_reported_is_not_a_setup_change(sim, clock, prog):
+    """Found in the SIM walkthrough: the axes start moving a poll before the
+    controller reports the program active, and the Run tab showed "setup or
+    program changed since the Check" in red for a run going normally."""
+    loaded_and_checked(sim, clock, prog)
+    g = sim.gate
+    s = sim.backend.snapshot
+    moving = replace(s, axes=tuple(replace(a, moving=True) for a in s.axes))
+    g.note_started()
+    g.poll(moving)
+    assert g.passed is not None and g.outcome.check.ok
+    g._start_grace_until = 0.0              # no active report within the grace
+    g.poll(moving)
+    assert g.passed is None and "changed since the Check" in g.outcome.check.error
+
+
+def test_run_end_rechecks_the_same_program_automatically(sim, clock, checker, prog):
+    """MVP: after a run ends the pass is revoked as before, and the Run tab
+    checks the same loaded bytes again by itself, so the next part needs only
+    Cycle Start (no Check press)."""
+    loaded_and_checked(sim, clock, prog)
+    g, b = sim.gate, sim.backend
+    calls = len(checker.calls)
+    press_start(sim, clock)
+    assert b.snapshot.program_state.value != "idle"
+    assert b.abort().ok
+    for _ in range(50):
+        step(sim, clock, 0.1)
+        if g._pending is not None or g.passed is not None:
+            break
+    finish(sim, clock)
+    assert len(checker.calls) == calls + 1
+    assert g.start_block_reason(b.snapshot) == "", g.status(b.snapshot)
+
+
+def test_running_program_shows_its_check_not_a_setup_change(sim, clock, prog):
+    """Walkthrough: during a normal run the Run tab said "setup or program
+    changed since the Check" in red, because the pose moves while it runs."""
+    loaded_and_checked(sim, clock, prog)
+    press_start(sim, clock)
+    step(sim, clock, 0.3)
+    s = sim.backend.snapshot
+    assert s.program_state.value != "idle"
+    text, kind = sim.gate.status(s)
+    assert kind == "ok" and text.startswith("Running"), text

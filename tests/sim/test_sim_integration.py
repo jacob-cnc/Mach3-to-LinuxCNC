@@ -153,8 +153,9 @@ def test_02_estop_reset_power_and_home(backend):
     ok(backend.machine_on())
     assert poll_for(backend, 1, lambda s: s.power is PowerState.ON).power is PowerState.ON
     ok(backend.home_all())
-    # Homing moves now: Z first to its top switch, then X and Y to their min
-    # switches (limits-sim.hal). No axis reads homed until its search ends.
+    # Homing moves: Z first to its top switch, then X and Y to their + end
+    # switches (one switch per axis, limits-sim.hal). No axis reads homed
+    # until its search ends.
     seen_moving = False
     end = time.monotonic() + HOME_WAIT_S
     while time.monotonic() < end:
@@ -164,9 +165,10 @@ def test_02_estop_reset_power_and_home(backend):
             break
         time.sleep(0.05)
     assert seen_moving and all(a.homed for a in s.axes)
-    assert [a.machine_in for a in s.axes] == pytest.approx([0.0, 0.0, 0.0], abs=1e-6)
+    assert [a.machine_in for a in s.axes] == pytest.approx([15.5, 11.5, 0.0], abs=1e-6)
     for axis in "xyz":
         assert gets(f"sim-limit-{axis}") == "FALSE"            # pulled off the switch
+    park_at_origin(backend)
 
 
 def test_03_wheel_jogs_by_knob_scale(backend):
@@ -311,6 +313,15 @@ def ensure_on_and_homed(b):
     if not b.poll().all_homed:
         ok(b.home_all())
         poll_for(b, HOME_WAIT_S, lambda s: s.all_homed and s.at_rest)
+        park_at_origin(b)
+
+
+def park_at_origin(b):
+    """Homing ends at the + switches (X 15.5, Y 11.5, Z 0). The tests were
+    written from machine X0 Y0, so park there after every home."""
+    ok(b.mdi("G53 G0 X0 Y0"))
+    poll_for(b, 60, lambda s: s.at_rest and abs(s.axes[0].machine_in) < 1e-6
+             and abs(s.axes[1].machine_in) < 1e-6 and gets("mode-is-manual") == "TRUE")
 
 
 def test_13_tool_table_add_edit_delete_through_the_file(sim, backend):
@@ -1674,10 +1685,15 @@ def test_43_unhomed_machine_refuses_mdi_and_setup_but_allows_home_all(backend):
 
 
 def test_44_limit_switch_stops_unhomed_motion(backend):
-    """The shared limit/home switch (OEM manual: two limits per axis, one
-    input) stops an unhomed joint jog in LinuxCNC; homing clears it again."""
+    """The single X+ limit/home switch (Jacob: one switch per axis, at the +
+    end) stops an unhomed joint jog in LinuxCNC; homing clears it again."""
     ensure_on_and_homed(backend)
     poll_for(backend, 10, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
+    if backend.poll().program_state is not ProgramState.IDLE:
+        ok(backend.abort())
+        poll_for(backend, 5, lambda s: s.program_state is ProgramState.IDLE)
+    mdi_wait(backend, "G53 G0 X15.3")                 # near the X+ switch
+    poll_for(backend, 30, lambda s: s.at_rest and abs(s.axes[0].machine_in - 15.3) < 1e-6)
     lc, cmd = backend._lc, backend._cmd
     cmd.mode(lc.MODE_MANUAL)
     cmd.wait_complete()
@@ -1687,7 +1703,7 @@ def test_44_limit_switch_stops_unhomed_motion(backend):
     cmd.wait_complete()
     poll_for(backend, 2, lambda s: not s.axes[0].homed)
     msgs = []
-    cmd.jog(lc.JOG_CONTINUOUS, True, 0, -0.5)         # joint jog toward X min switch
+    cmd.jog(lc.JOG_CONTINUOUS, True, 0, 0.5)          # joint jog toward the X+ switch
     end = time.monotonic() + 5
     while time.monotonic() < end:
         s = backend.poll()
@@ -1699,7 +1715,7 @@ def test_44_limit_switch_stops_unhomed_motion(backend):
     assert gets("sim-limit-x") == "TRUE"
     s = poll_for(backend, 1)
     msgs += s.messages
-    assert s.axes[0].machine_in == pytest.approx(-0.05, abs=0.02)   # stopped at the switch
+    assert s.axes[0].machine_in == pytest.approx(15.55, abs=0.02)   # stopped at the switch
     assert any("limit" in m.lower() for m in msgs), msgs
     # LinuxCNC drops machine power on a limit trip and refuses power while
     # the switch is made. Recovery: override limits (power on, jog away only),
@@ -1718,13 +1734,14 @@ def test_44_limit_switch_stops_unhomed_motion(backend):
     assert s.power is PowerState.ON
     cmd.teleop_enable(0)
     cmd.wait_complete()
-    cmd.jog(lc.JOG_INCREMENT, True, 0, 0.3, 0.2)            # off the switch
+    cmd.jog(lc.JOG_INCREMENT, True, 0, -0.3, 0.2)           # off the switch (velocity sign = direction)
     poll_for(backend, 3, lambda s: gets("sim-limit-x") == "FALSE" and s.at_rest)
     assert gets("sim-limit-x") == "FALSE"
     ok(backend.home_all())
     s = poll_for(backend, HOME_WAIT_S, lambda s: s.all_homed and s.at_rest)
     assert s.all_homed and gets("sim-limit-x") == "FALSE"
-    assert s.axes[0].machine_in == pytest.approx(0.0, abs=1e-6)
+    assert s.axes[0].machine_in == pytest.approx(15.5, abs=1e-6)
+    park_at_origin(backend)
 
 
 def test_45_interpreter_check_leaves_the_controller_tool_data_alone(sim, backend):

@@ -249,6 +249,8 @@ class MainWindow(QMainWindow):
             self.show_message(f"Cycle Start refused: {why}", "error")
             return
         r = self.backend.run_program(req)
+        if r.ok:
+            self.gate.note_started()
         self._show(r)
         resumed = self.run.resume_editor_status(s) is not None
         self.manual.set_start_gate_text(

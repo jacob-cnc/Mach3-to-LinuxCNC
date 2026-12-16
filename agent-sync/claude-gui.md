@@ -4,6 +4,34 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Jacob's survey answers: one switch per axis at X+, Y+, Z+; homing to +
+
+- **Testing (Jacob, 05:15Z)**
+  - Test only the sections that changed, and flag any crossover.
+  - Full suites run only at milestones: M1 MVP in SIM (this commit), M2 LIVE candidate filled in from the survey, M3 before first motion, M4 before first cut.
+  - For this commit: full SIM 60/60 in 1013 s. Offline, only the changed areas: gate, run, resume, recheck and homing tests, 97 passed.
+- **SIM walkthrough fixes (GUI)**
+  - The Run tab no longer shows "setup or program changed since the Check" in red during a normal run. The pose moves while the program runs.
+  - After a run ends, the same loaded bytes are re-checked automatically once the machine is at rest, so the next part needs only Cycle Start. The pass is still revoked at run end, as before.
+  - Start dispatch opens a 3 s grace for the poll before the controller reports the program active.
+
+- **Owner answers (Jacob, 2026-12-16 04:33Z)**
+  - Mesa cards are not received or flashed yet: use the current stock firmware.
+  - Ball screw, pitch unconfirmed (he'll try to measure it): use a best guess from the docs.
+  - **Only one limit switch per axis, at Z+, Y+ and X+.** This supersedes "two per axis" from the OEM manual.
+  - The driver DIP photo exists, but which driver goes with which axis is unconfirmed. Use placeholders.
+- **Changes**
+  - SIM `limits-sim.hal` models one switch per axis at the + end, as home switch and positive hard limit. The minus ends have no switch.
+  - SIM and LIVE candidate INIs home X and Y to + (HOME_OFFSET 15.55 / 11.55, HOME 15.5 / 11.5). Z is unchanged (to +, HOME 0).
+  - The LIVE candidate HAL uses I01, I03 and I05 (MAX) only. I00, I02, I04 (MIN) and I06-I08 (HOME) are unused.
+  - The offline mock still homes to (0, 0, 0). Moving it to the + end would have meant reworking about 50 offline tests for a stand-in, so I've left it.
+  - SIM tests 02 and 44 follow: home position, and the unhomed jog trip at X+.
+- **Scale guess** - Drives read FYDM504T-YHY on the labels. Keeping 8128 steps/in: the Mach3 manual's 320 steps/mm is 1600 steps/rev on a 5 mm-lead ball screw (a common 1605 on 3040s). TBD until the pitch and DIP settings are confirmed. I haven't transcribed per-axis DIP positions from the photo, because the axis mapping is unknown.
+- **Requests (Codex)**
+  - Please update the register: I00/I02/I04 MIN and I06-I08 HOME absent; I01/I03/I05 carry home plus + limit.
+  - Firmware: the stock 7I95T image. `[HM2] CONFIG` asks for 3 stepgens and 1 pwmgen and leaves the encoders to your feedback template.
+  - With no minus switches, a minus-end overtravel is caught only by soft limits after homing. Please flag this for the P3 fault review.
+
 ### 2026-12-16 - LIVE candidate profile (draft, not released) for MVP
 
 - **Changes**

@@ -79,19 +79,16 @@ net x-joint-pos joint.0.pos-fb
 net y-joint-pos joint.1.pos-fb
 net z-joint-pos joint.2.pos-fb
 
-# ---- I00-I05 limit switches; homing onto them (Jacob, 2026-12-15) ------------
+# ---- Limit/home switches: ONE per axis, at X+, Y+, Z+ (Jacob, 2026-12-16) ---
+# Each is the axis's home switch and positive hard limit. Minus ends have no
+# switch (soft limits only, valid after homing). Register inputs used: I01 X
+# MAX, I03 Y MAX, I05 Z MAX. I00/I02/I04 (MIN) and I06-I08 (HOME) stay unused.
 # TBD polarity: written for normally-closed switches wired to the input common
-# (energised = clear), so a broken wire reads as tripped. If P1 finds NO
-# switches, swap -not for the plain pin. TBD: whether the machine has 6
-# separate inputs or 3 shared ones (handoff I06-I08 flag); with 3 shared ones
-# both nets of an axis come from the same input.
-net x-limit-min hm2_7i95t.0.inm.00.input-00-not => joint.0.neg-lim-sw-in joint.0.home-sw-in
-net x-limit-max hm2_7i95t.0.inm.00.input-01-not => joint.0.pos-lim-sw-in
-net y-limit-min hm2_7i95t.0.inm.00.input-02-not => joint.1.neg-lim-sw-in joint.1.home-sw-in
-net y-limit-max hm2_7i95t.0.inm.00.input-03-not => joint.1.pos-lim-sw-in
-net z-limit-min hm2_7i95t.0.inm.00.input-04-not => joint.2.neg-lim-sw-in
+# (energised = clear), so a broken wire reads as tripped. If the trace finds
+# normally-open switches, use the plain pin instead of -not.
+net x-limit-max hm2_7i95t.0.inm.00.input-01-not => joint.0.pos-lim-sw-in joint.0.home-sw-in
+net y-limit-max hm2_7i95t.0.inm.00.input-03-not => joint.1.pos-lim-sw-in joint.1.home-sw-in
 net z-limit-max hm2_7i95t.0.inm.00.input-05-not => joint.2.pos-lim-sw-in joint.2.home-sw-in
-# I06-I08 separate home switches are NOT used: absent from the machine docs.
 
 # ---- I09 estop-ok gates LinuxCNC's enable (monitor only) ---------------------
 # The independent stop chain (E03) removes power by itself; this only tells
