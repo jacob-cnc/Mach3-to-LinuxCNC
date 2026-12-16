@@ -69,6 +69,9 @@ class PositionView(QWidget):
         self.btn_clear.setToolTip("Forget the recent-motion trail")
         self.btn_clear.clicked.connect(self.clear_trail)
         row.addWidget(self.btn_clear)
+        for b in (self.btn_fit, self.btn_clear):        # Jacob: M55/M56 at half size
+            b.setStyleSheet("QPushButton { font-size: 9pt; padding: 2px 6px; min-height: 0px; }")
+            b.setFixedSize(b.sizeHint().width(), 30)
         row.addStretch(1)
         lay.addLayout(row)
 
