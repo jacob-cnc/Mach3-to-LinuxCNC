@@ -1854,6 +1854,9 @@ def test_46_retained_cam_snapshot_checks(backend, tmp_path_factory, monkeypatch,
     gate.poll(backend.poll())
     bounds = {}
     for name, data in inputs.items():
+        # The isolated Run tab has no main-window timer. Rendering both unit
+        # views can outlast a status sample. Poll as the GUI would before Load.
+        gate.poll(backend.poll())
         ok(gate.load(data, Path(name).with_suffix(".ngc").name))
         s = poll_for(backend, 5, lambda s: s.program_file == gate.loaded.path)
         gate.poll(s)
