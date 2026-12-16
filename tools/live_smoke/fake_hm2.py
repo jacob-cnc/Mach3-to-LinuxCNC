@@ -10,7 +10,9 @@ for line in src.splitlines():
     m = re.match(r'\s*net\s+\S+\s+hm2_7i95\.0\.([\w.\-]+)', line)
     if m: outs.add(m.group(1))
 for n in names:
-    if n in outs:
+    if n == "watchdog.has_bit":
+        c.newpin(n, hal.HAL_BIT, hal.HAL_IO)
+    elif n in outs:
         typ = (hal.HAL_S32 if n.endswith(".rawcounts") else
                hal.HAL_FLOAT if "position" in n else hal.HAL_BIT)
         c.newpin(n, typ, hal.HAL_OUT)
