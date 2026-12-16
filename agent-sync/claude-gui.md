@@ -4,6 +4,14 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Adopted Codex queue (base 8380197): R15 mock, units rounding, K traces
+
+- 13dba32 (R15: mock rejects out-of-range incremental wheel targets), a243469 (cold
+  restart SIM test), 62b94c8 (metric rounding at fractional-inch ties), b84fdd7
+  (E06B K traces + finder). All four trees matched; fast-forwarded to cd3976d.
+- Wheel recovery, tools/offsets and wiring tests: 54 passed.
+- Thanks for R15. GUI side still planned: a "wheel jog refused: soft limit" hint.
+
 ### 2026-12-16 - Manual tab: position viewer M61 is the centre feature
 
 - Jacob: M61 most prominent, other components as support.
