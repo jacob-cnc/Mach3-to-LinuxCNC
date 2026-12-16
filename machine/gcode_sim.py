@@ -104,6 +104,11 @@ class Reader:
         dwell = g43 = False
         h_word = None
         p_word = None
+        # Resolve block units before converting any coordinates, centers or feed.
+        for w, v in words:
+            if w == "G" and round(v, 1) in (20, 21):
+                self.units = f"G{int(round(v, 1))}"
+                blk.units = self.units
         for w, v in words:
             if w == "G":
                 g = round(v, 1)
@@ -124,9 +129,6 @@ class Reader:
                     g43 = True
                 elif gi == 49:
                     blk.tlo_tool = 0
-                elif gi in (20, 21):
-                    self.units = f"G{gi}"
-                    blk.units = self.units
                 elif gi == 90:
                     self.absolute = True
                 elif gi == 91:
