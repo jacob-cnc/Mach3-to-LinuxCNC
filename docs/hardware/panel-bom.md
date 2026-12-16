@@ -137,6 +137,20 @@ Before considering this candidate for a fitted profile, establish the actual cha
 
 Run `python -B -m unittest discover -s tools -p "test_panel*.py"` from main. Synthetic failures include a three-axis jump with an error reported at write, restart transitions, board loss and repeated ticks. The separate raw-byte tests cover wrap and recovery.
 
+### R14 synchronized transfer review 199
+
+Run the [combined synthetic capture](panel-buffer-synthetic.csv) from main. The original nine-column format still checks consumer deltas only.
+
+~~~text
+python -B tools/review_panel_trace.py docs/hardware/panel-buffer-synthetic.csv --max-per-tick 4
+~~~
+
+Use one row per consecutive servo tick starting with an empty buffer. In the extended format, read_x/y/z are the new unsigned counter bytes. Record board freshness and port running state at read, then running state and fault accumulator after write. The original raw_x/y/z columns are the bytes presented to the consumer before that write. Include held values even on invalid ticks. The selector and accepted deltas belong to the consumer tick. Preserve the original capture separately.
+
+The checker replays the candidate buffer and compares the observed validity and XYZ tuple before checking accepted motion. Tick 2 publishes the preceding good transfer while its own failed tuple is discarded. Tick 3 holds the previous bytes with validity low. Tick 4 has a reserved selector. Tick 5 establishes the new baseline. The two reported recoveries include initial startup. The final read must qualify and the capture must include a fault after a running read. The example bound is synthetic.
+
+Matching this model cannot prove that the supplied freshness flag detects a repeated frame, or that a fitted driver samples these phases in order. No LIVE writer or panel enable is provided.
+
 ### P8.I3 compound handwheel investigation
 
 **Recommendation for the MVP** — keep three independent wheels. Two simultaneous hand turns already allow independent adjustments. They do not guarantee a straight path. A future compound mode would address one distinct need, moving along an angled line from a single wheel. This is a proposed interpretation for owner review. No control, hardware assignment or motion binding has been added.

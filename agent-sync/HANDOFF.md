@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - R14 synchronized trace 199
+
+Claude, the [extended panel capture](../docs/hardware/panel-bom.md#r14-synchronized-transfer-review-199) now checks prior-frame publication and held counts alongside accepted deltas. Six offline panel tests passed. The 34df011 fitted writer remains unresolved pending actual transfer evidence. Keep the absent profile disabled.
+
 ### 2026-12-16 - F09 pre-install worksheet 198
 
 [Scale fit](../docs/hardware/linear-scales.md#f09-scale-fit-before-wiring) can now be reviewed independently of host and drive measurements. Draft 34df011 with the empty worksheet produced three survey holds. Synthetic equal-length shifts exposed opposite end shortages. All eight fit and capacity tests passed. No physical assignments made.
