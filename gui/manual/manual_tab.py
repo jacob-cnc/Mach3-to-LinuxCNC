@@ -30,7 +30,7 @@ from gui.unit_state import UnitState
 from machine.cycle import ProgramState
 from machine.interface import (
     AXIS_LETTERS, CommandResult, MachineBackend, MachineSnapshot,
-    home_block_reason, link_block_reason, manual_block_reason, override_limits_block_reason,
+    absent_panel_limit_reason, home_block_reason, link_block_reason, manual_block_reason, override_limits_block_reason,
     touch_off_block_reason,
 )
 from machine.jog import KNOB_DETENTS, JogMode, per_count_travel_in
@@ -426,6 +426,8 @@ class ManualTab(QWidget):
         made = [l for l, a in zip(AXIS_LETTERS, s.axes) if a.on_limit]
         if unavailable:
             self.lbl_limits.setText(f"Limit and home status unavailable ({unavailable}).")
+        elif reason := absent_panel_limit_reason(s):
+            self.lbl_limits.setText(reason)
         elif made:
             self.lbl_limits.setText(
                 f"{'/'.join(made)} limit switch made. "

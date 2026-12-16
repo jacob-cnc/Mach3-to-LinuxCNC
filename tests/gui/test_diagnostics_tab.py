@@ -130,7 +130,7 @@ def test_absent_panel_preserves_cabinet_inputs_and_fixed_overrides(tab, tmp_path
 
     ini = tmp_path / "no-panel.ini"
     ini.write_text("[MILL_GUI]\nPROFILE = live\nPANEL = absent\n")
-    mod, _, calls = fake_linuxcnc(str(ini))
+    mod, st, calls = fake_linuxcnc(str(ini))
     c = Component()
     hal = SimpleNamespace(
         HAL_BIT=1, HAL_FLOAT=2, HAL_S32=3, HAL_IN=4, HAL_OUT=5,
@@ -157,3 +157,24 @@ def test_absent_panel_preserves_cabinet_inputs_and_fixed_overrides(tab, tmp_path
     assert not manual.btn_incr.isEnabled() and not manual.btn_vel.isEnabled()
     assert all(w.text() == "--" for w in manual.wheel_counts)
     assert not calls
+
+    # With no wheels, a limit override cannot be recovered from this screen.
+    st.task_state = mod.STATE_OFF
+    st.joint = [dict(velocity=0, min_hard_limit=i == 0, max_hard_limit=False,
+                     override_limits=False) for i in range(3)]
+    c.update({"estop-ok": True, "vfd-fault": False})
+    b._cmd.override_limits = lambda: calls.append("override")
+    manual.update_snapshot(b.poll())
+    assert not manual.btn_override.isEnabled()
+    assert "X limit" in manual.lbl_limits.text()
+    assert "no handwheels" in manual.btn_home.toolTip()
+    assert not b.override_limits().ok
+    assert not b.machine_on().ok
+    st.joint[0].update(min_hard_limit=False, override_limits=True)
+    manual.update_snapshot(b.poll())
+    assert "override active" in manual.lbl_limits.text()
+    assert not b.machine_on().ok
+    assert not calls
+    st.joint[0]["override_limits"] = False
+    b.poll()
+    assert b.machine_on().ok
