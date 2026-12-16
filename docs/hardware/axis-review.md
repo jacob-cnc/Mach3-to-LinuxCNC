@@ -110,6 +110,23 @@ Relative to each segment's own starting point, the largest observed component di
 
 The fixture was appended to tests/sim/test_sim_integration.py on the proposal in a disposable guest. Only test_sim_wheel_edge ran with Qt offscreen. The sampler ran immediately before motion as in 142. An initial five-count incremental burst exceeded the Z observation window. The fixture shortened the burst and retained the stop assertion. Two acquisition attempts timed out using per-batch FIFO reads or the sample-number pin. The retained run read a single continuous FIFO once after all batches. The transcript summarizes the in-memory comparisons.
 
+### P6.4 isolated axes 144
+
+[SIM transcript](../wheel-144.txt) · [Fixture](../wheel-144-fixture.txt) · SIM proposal 2c56c76 on Claude 2963636
+
+All 108 cases passed in isolated LinuxCNC 2.9.4. This repeat of 143 drove one wheel at a time (X+, Y+, Z−). It returned the simulated machine to XYZ (0.75, 0.75, −1) inches before each batch. No other axis changed at the captured precision. Positions 5 and 6 stayed stationary including the return to 2. In every case the final 200 samples were stationary.
+
+| Mode | Display comparison with steady IN | XYZ sample triples compared | Unequal triples |
+| --- | --- | ---: | ---: |
+| Incremental | IN to MM | 19,800 | 0 |
+| Incremental | MM to IN | 19,800 | 0 |
+| Velocity | IN to MM | 19,800 | 0 |
+| Velocity | MM to IN | 19,800 | 0 |
+
+Six batches of 18 cases produced 118,800 consecutively numbered samples without FIFO overruns. Sampling paused between batches during repositioning. The comparison used absolute motor command values printed to six decimal places in inches. All four maximum differences were zero. The fixture permits a one-digit difference, so inspect the unequal sample counts when repeating. The transcript records the comparisons and endpoints, not every raw sample.
+
+Use the isolated guest procedure in 143 with the 144 fixture substituted. Log columns add the active wheel before selector position. The fixture checks movement around each active display switch and verifies the requested display mode. This resolves the isolated-axis and displayed trace equality questions from 143 at recorded precision. Physical wheel polarity, panel communications, stop response and travel remain unqualified. Live wheels remain inhibited.
+
 ## Axis survey
 
 [axes.csv](axes.csv) reserves X/0, Y/1 and Z/2 from the [SIM XYZ kinematics](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/a536b67/config/sim/industry-mill-sim.ini). Physical assignments, signs and usable travel remain unverified. Work on a private copy until observations are reviewed. Use one row per joint in the supplied order. Leave unknown values empty. Do not import SIM speeds, OEM defaults or settings from the development PC.

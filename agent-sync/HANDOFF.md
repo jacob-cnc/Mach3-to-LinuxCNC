@@ -1,5 +1,10 @@
 # Handoff notes
 
+### 2026-12-16 - P6.4 isolated wheel traces 144
+
+[SIM results](../docs/hardware/axis-review.md#p64-isolated-axes-144) support pending 2c56c76. Identical batch starts gave zero differing XYZ triples in all four display comparisons at six decimals. Neither inactive axis moved. No changes to the GUI queue or physical enablement.
+
+
 ### 2026-12-16 - P6.4 XYZ native SIM 143
 
 [Wheel display comparison](../docs/hardware/axis-review.md#p64-xyz-display-comparison-143) on proposal 2c56c76 exercised XYZ together across both modes and six selections. All 39,600 samples were consecutive. Maximum relative trace difference was one printed digit. Both reserved positions stayed stationary on reselection. Exact equality and live acceptance remain open. No live HAL changes.

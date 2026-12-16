@@ -1,0 +1,206 @@
+START
+Realtime Threads:
+     Period  FP     Name               (     Time, Max-Time )
+    1000000  YES          servo-thread (   300086, 36378296 )
+                  1 streamer.0
+                  2 motion-command-handler
+                  3 jog-select-u
+                  4 mux-gen.00
+                  5 mux-gen.01
+                  6 mux-gen.02
+                  7 jog-scale-mux
+                  8 jog-ok-a
+                  9 jog-ok-b
+                 10 jog-ok-c
+                 11 jog-ok-d
+                 12 sampler.0
+                 13 motion-controller
+                 14 estop-chain
+                 15 amp-any
+                 16 reset-block
+                 17 restart
+                 18 status-sink
+                 19 probe-any
+                 20 estop-valid-sink
+                 21 probe-work-sel
+                 22 probe-tool-sel
+                 23 probe-wrong-a
+                 24 probe-wrong-b
+                 25 debounce.0
+                 26 start-edge
+                 27 pause-edge
+                 28 probe-sel-invalid
+                 29 single-block-n
+                 30 start-idle
+                 31 start-resume-a
+                 32 start-resume-b
+                 33 start-step-a
+                 34 start-step-b
+                 35 pause-hold
+                 36 start-requests
+                 37 rapid-pct
+                 38 rapid-counts
+                 39 feed-pct
+                 40 spindle-pct
+                 41 feed-counts
+                 42 spindle-counts
+                 43 rapid-select-raw-u
+                 44 mux-gen.04
+                 45 mux-gen.03
+                 46 rapid-invalid
+                 47 rapid-hold
+                 48 rapid-select-u
+                 49 tc-request-n
+                 50 tc-ack-edge
+                 51 tc-ack-latch
+                 52 probe-sel
+                 53 probe-sel-ok-a
+                 54 probe-sel-ok-b
+                 55 probe-wrong
+                 56 probe-fault-or
+                 57 sim-block-x
+                 58 sim-block-y
+                 59 sim-pocket-x
+                 60 sim-pocket-y
+                 61 sim-work-surface
+                 62 sim-pocket-top
+                 63 sim-block
+                 64 sim-pocket-nand
+                 65 sim-pocket
+                 66 sim-work-any
+                 67 sim-tool-setter
+                 68 sim-sw-x
+                 69 sim-sw-y
+                 70 sim-sw-z
+                 71 sim-sw-x-any
+                 72 sim-sw-y-any
+                 73 sim-sw-z-any
+
+
+begin JogMode.INCREMENTAL 0 0
+begin JogMode.INCREMENTAL 1 0
+begin JogMode.INCREMENTAL 2 0
+begin JogMode.VELOCITY 0 0
+begin JogMode.VELOCITY 1 0
+begin JogMode.VELOCITY 2 0
+samples 118800
+incremental 0 X 1 241 241 (0.002, 0.0, 0.0)
+incremental 0 X 2 241 241 (0.02, 0.0, 0.0)
+incremental 0 X 3 243 243 (0.2, 0.0, 0.0)
+incremental 0 X 4 242 242 (0.2, 0.0, 0.0)
+incremental 0 X 5 240 240 (0.0, 0.0, 0.0)
+incremental 0 X 6 243 243 (0.0, 0.0, 0.0)
+incremental 0 Y 1 241 241 (0.0, 0.002, 0.0)
+incremental 0 Y 2 240 240 (0.0, 0.02, 0.0)
+incremental 0 Y 3 240 240 (0.0, 0.2, 0.0)
+incremental 0 Y 4 241 241 (0.0, 0.2, 0.0)
+incremental 0 Y 5 240 240 (0.0, 0.0, 0.0)
+incremental 0 Y 6 241 241 (0.0, 0.0, 0.0)
+incremental 0 Z 1 242 242 (0.0, 0.0, -0.002)
+incremental 0 Z 2 243 243 (0.0, 0.0, -0.02)
+incremental 0 Z 3 241 241 (0.0, 0.0, -0.2)
+incremental 0 Z 4 242 242 (0.0, 0.0, -0.2)
+incremental 0 Z 5 242 242 (0.0, 0.0, 0.0)
+incremental 0 Z 6 241 241 (0.0, 0.0, 0.0)
+incremental 1 X 1 241 249 (0.002, 0.0, 0.0)
+incremental 1 X 2 242 247 (0.02, 0.0, 0.0)
+incremental 1 X 3 241 245 (0.2, 0.0, 0.0)
+incremental 1 X 4 242 242 (0.2, 0.0, 0.0)
+incremental 1 X 5 240 240 (0.0, 0.0, 0.0)
+incremental 1 X 6 243 247 (0.0, 0.0, 0.0)
+incremental 1 Y 1 243 247 (0.0, 0.002, 0.0)
+incremental 1 Y 2 240 245 (0.0, 0.02, 0.0)
+incremental 1 Y 3 242 250 (0.0, 0.2, 0.0)
+incremental 1 Y 4 242 246 (0.0, 0.2, 0.0)
+incremental 1 Y 5 240 240 (0.0, 0.0, 0.0)
+incremental 1 Y 6 242 245 (0.0, 0.0, 0.0)
+incremental 1 Z 1 241 247 (0.0, 0.0, -0.002)
+incremental 1 Z 2 244 249 (0.0, 0.0, -0.02)
+incremental 1 Z 3 242 246 (0.0, 0.0, -0.2)
+incremental 1 Z 4 243 247 (0.0, 0.0, -0.2)
+incremental 1 Z 5 243 248 (0.0, 0.0, 0.0)
+incremental 1 Z 6 241 249 (0.0, 0.0, 0.0)
+max difference 0.0
+unequal samples 0
+incremental 2 X 1 241 246 (0.002, 0.0, 0.0)
+incremental 2 X 2 243 243 (0.02, 0.0, 0.0)
+incremental 2 X 3 242 247 (0.2, 0.0, 0.0)
+incremental 2 X 4 240 248 (0.2, 0.0, 0.0)
+incremental 2 X 5 242 252 (0.0, 0.0, 0.0)
+incremental 2 X 6 240 240 (0.0, 0.0, 0.0)
+incremental 2 Y 1 244 250 (0.0, 0.002, 0.0)
+incremental 2 Y 2 240 247 (0.0, 0.02, 0.0)
+incremental 2 Y 3 240 247 (0.0, 0.2, 0.0)
+incremental 2 Y 4 240 245 (0.0, 0.2, 0.0)
+incremental 2 Y 5 241 241 (0.0, 0.0, 0.0)
+incremental 2 Y 6 241 241 (0.0, 0.0, 0.0)
+incremental 2 Z 1 242 247 (0.0, 0.0, -0.002)
+incremental 2 Z 2 240 248 (0.0, 0.0, -0.02)
+incremental 2 Z 3 243 248 (0.0, 0.0, -0.2)
+incremental 2 Z 4 240 245 (0.0, 0.0, -0.2)
+incremental 2 Z 5 240 246 (0.0, 0.0, 0.0)
+incremental 2 Z 6 242 246 (0.0, 0.0, 0.0)
+max difference 0.0
+unequal samples 0
+velocity 0 X 1 240 240 (0.01, 0.0, 0.0)
+velocity 0 X 2 242 242 (0.04, 0.0, 0.0)
+velocity 0 X 3 243 243 (0.181651, 0.0, 0.0)
+velocity 0 X 4 242 242 (0.109961, 0.0, 0.0)
+velocity 0 X 5 241 241 (0.0, 0.0, 0.0)
+velocity 0 X 6 241 241 (0.0, 0.0, 0.0)
+velocity 0 Y 1 241 241 (0.0, 0.01, 0.0)
+velocity 0 Y 2 243 243 (0.0, 0.04, 0.0)
+velocity 0 Y 3 240 240 (0.0, 0.181651, 0.0)
+velocity 0 Y 4 243 243 (0.0, 0.109961, 0.0)
+velocity 0 Y 5 241 241 (0.0, 0.0, 0.0)
+velocity 0 Y 6 242 242 (0.0, 0.0, 0.0)
+velocity 0 Z 1 243 243 (0.0, 0.0, -0.01)
+velocity 0 Z 2 242 242 (0.0, 0.0, -0.04)
+velocity 0 Z 3 241 241 (0.0, 0.0, -0.108595)
+velocity 0 Z 4 241 241 (0.0, 0.0, -0.063341)
+velocity 0 Z 5 241 241 (0.0, 0.0, 0.0)
+velocity 0 Z 6 240 240 (0.0, 0.0, 0.0)
+velocity 1 X 1 242 244 (0.01, 0.0, 0.0)
+velocity 1 X 2 242 248 (0.04, 0.0, 0.0)
+velocity 1 X 3 243 247 (0.181651, 0.0, 0.0)
+velocity 1 X 4 242 248 (0.109961, 0.0, 0.0)
+velocity 1 X 5 243 252 (0.0, 0.0, 0.0)
+velocity 1 X 6 242 247 (0.0, 0.0, 0.0)
+velocity 1 Y 1 241 246 (0.0, 0.01, 0.0)
+velocity 1 Y 2 243 247 (0.0, 0.04, 0.0)
+velocity 1 Y 3 242 248 (0.0, 0.181651, 0.0)
+velocity 1 Y 4 241 246 (0.0, 0.109961, 0.0)
+velocity 1 Y 5 240 246 (0.0, 0.0, 0.0)
+velocity 1 Y 6 241 248 (0.0, 0.0, 0.0)
+velocity 1 Z 1 242 248 (0.0, 0.0, -0.01)
+velocity 1 Z 2 241 247 (0.0, 0.0, -0.04)
+velocity 1 Z 3 241 247 (0.0, 0.0, -0.108595)
+velocity 1 Z 4 240 240 (0.0, 0.0, -0.063341)
+velocity 1 Z 5 241 246 (0.0, 0.0, 0.0)
+velocity 1 Z 6 240 245 (0.0, 0.0, 0.0)
+max difference 0.0
+unequal samples 0
+velocity 2 X 1 242 247 (0.01, 0.0, 0.0)
+velocity 2 X 2 241 246 (0.04, 0.0, 0.0)
+velocity 2 X 3 241 241 (0.181651, 0.0, 0.0)
+velocity 2 X 4 242 247 (0.109961, 0.0, 0.0)
+velocity 2 X 5 242 249 (0.0, 0.0, 0.0)
+velocity 2 X 6 244 249 (0.0, 0.0, 0.0)
+velocity 2 Y 1 240 246 (0.0, 0.01, 0.0)
+velocity 2 Y 2 240 247 (0.0, 0.04, 0.0)
+velocity 2 Y 3 240 240 (0.0, 0.181651, 0.0)
+velocity 2 Y 4 242 249 (0.0, 0.109961, 0.0)
+velocity 2 Y 5 245 249 (0.0, 0.0, 0.0)
+velocity 2 Y 6 240 246 (0.0, 0.0, 0.0)
+velocity 2 Z 1 240 244 (0.0, 0.0, -0.01)
+velocity 2 Z 2 243 248 (0.0, 0.0, -0.04)
+velocity 2 Z 3 242 246 (0.0, 0.0, -0.108595)
+velocity 2 Z 4 243 249 (0.0, 0.0, -0.063341)
+velocity 2 Z 5 242 247 (0.0, 0.0, 0.0)
+velocity 2 Z 6 240 244 (0.0, 0.0, 0.0)
+max difference 0.0
+unequal samples 0
+[32m.[0m
+[32m[32m[1m1 passed[0m[32m in 241.81s (0:04:01)[0m[0m
+RESULT 0
+[  271.185210] reboot: Power down

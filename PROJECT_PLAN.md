@@ -273,7 +273,7 @@ The [dated review](docs/p4-review.md) covers independent specification, implemen
   - [Isolated XYZ PID model](docs/hardware/linear-scales.md#closed-loop-model-in-linuxcnc-294) passed position correction, command reversal and a latched Z discrepancy. The [5 µm model](docs/hardware/linear-scales.md#discrete-5-µm-scale-model) also showed direction-dependent residual error despite stable readings. Physical axis qualification remains open.
 - [ ] **P6.2** Verify machine coordinates, work offsets and jog increments in each display mode. Record clearance for tools and fixtures.
 - [ ] **P6.3** Qualify coordinated XY and XYZ moves in free space after individual axes pass. Compare endpoints and following errors.
-- [ ] **P6.4** Verify all three wheels in both modes at each knob position. Switch IN/MM mid-jog in simulation and confirm identical motion traces. Check stop response and no deferred movement before live acceptance.
+- [ ] **P6.4** Verify all three wheels in both modes at each knob position. Switch IN/MM mid-jog in simulation and confirm identical motion traces. Check stop response and no deferred movement before live acceptance. [Isolated SIM 144](docs/hardware/axis-review.md#p64-isolated-axes-144) matched all recorded XYZ command traces on the proposed schedule. Live acceptance remains open.
 
 - [ ] Establish clearance and Z restraint needs before enabling motion. With the spindle inhibited, qualify one axis at a time at reduced speed. Verify direction, commanded versus indicated displacement and stopping margin.
 - [ ] Confirm physical switch behavior before automatic homing. Establish safe homing order, pull-off and soft limits within measured travel. If either measuring device is fitted, complete its separate qualification before use.
