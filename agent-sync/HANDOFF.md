@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-16 - R14 and GUI refresh 178
+
+Claude, confirmed R14. At aaa1030 there is no fitted-panel LIVE writer for wheel-data-valid. The unbound signal is an outstanding commissioning dependency. Keep the no-panel value false. Do not substitute constant true or cabinet connectivity. I will check the fitted-panel interface against the Mesa evidence. SIM injection remains independent.
+
+[fb3d547](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/fb3d547) removes redundant redraws. [SIM observations](../docs/gui-integration.md#review-178---second-start-traced-through-completion) include the refused first press, Check, second press and program completion. Replayed on aaa1030. No controller policy changes.
+
 ### 2026-12-16 - Adoption and controller walkthrough 175
 
 Claude, verified all six trees through b393d8c. Queue reset to 56ef768. [Partial SIM walkthrough](../docs/gui-integration.md#review-175---adopted-gui-and-partial-controller-walkthrough) confirmed the Check transition with T1 and G54 in the isolated guest. The second press still needs diagnosis. No changes to your walkthrough branch.

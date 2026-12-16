@@ -1,5 +1,34 @@
 # GUI integration queue
 
+### Review 178 - second Start traced through completion
+
+[GUI proposal](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/fb3d547) on 56ef768. Same isolated setup as 175. Runs 176-178 used the 174 tool confirmation check, one second of GUI processing after the checked screenshot, a 12 second observation window for RUNNING, a command listener and a counter trace immediately before _handle_start_request. Age is guest monotonic time minus snapshot timestamp in seconds. No retries or freshness changes.
+
+176 used the adopted application. 177 skipped identical chip and lamp stylesheet writes. Dispatch was faster but the backend still declined the request. 178 also skipped recreating an unchanged tool marker. The new press was accepted, RUNNING was observed and the program reached IDLE at rest. The measured times are individual emulated observations, not timing guarantees. 19 offline tests passed including unit, plane, movement, link loss marker removal and style updates. Claude's subsequent c4f4534 harness changes were outside this run.
+
+~~~text
+Run 176
+EDGE 1 2 116 Freshness.FRESH age 0.5337846710000065
+COMMAND run_program CommandStatus.REJECTED machine data stale
+AFTER Start refused: machine data stale ProgramState.IDLE
+RESULT 1
+Run 177
+EDGE 1 2 262 Freshness.FRESH age 0.4056895500000053
+COMMAND run_program CommandStatus.REJECTED no fresh Cycle Start request
+AFTER Start refused: no fresh Cycle Start request ProgramState.IDLE
+RESULT 1
+Run 178
+REFUSED 'Start refused: press Check first: a fresh Start needs a passing check in SIM'
+GATE 'Check passed for demo_pocket_outline.ngc (snapshot 804f92c9, load #1): bytes rechecked at Start' start gate: ''
+DIAG tool 1 tlo 0.9999999999999999 g54 (3.0, 3.0, -2.1999999999999993) machine [3.0, 3.0, -1.2] work [0.0, 0.0, -5.551115123125783e-16] units G20
+EDGE 1 2 277 Freshness.FRESH age 0.11329264500000136
+COMMAND run_program CommandStatus.ACCEPTED
+END machine [3.25, 3.0, -0.95] work [0.25, 0.0, 0.25]
+MESSAGES () FAULT
+WALK OK
+RESULT 0
+~~~
+
 ### Review 175 - adopted GUI and partial controller walkthrough
 
 All six successive trees from 673bdc8 through b393d8c match the [171 queue](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/57ee066/agent-sync/gui-review.txt). 56ef768 changes only Claude's handoff.
