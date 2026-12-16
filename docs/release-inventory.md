@@ -6,6 +6,14 @@ The [29-proposal rehearsal](offline-recovery.md#recovery-of-29-pending-proposals
 
 ## Reproduce the inventory
 
+### MVP 62 source recovery
+
+Use main `002feb8a15a5b4571f4f0dc4348e035549932259` and combined GUI `e76b60bc4a3452a01cd26a20ff01207f4d156027` in the PowerShell example below. The verified inventory SHA-256 is `a4746b5ab5ee31ce759b32d1bf9928221657b2b7d63e3cd3a2458cbb7ca37275`. Use main for Review H, the three scales and wiring records. GUI includes proposals through 62.
+
+The local Windows package `Mill-MVP62-Recovery.zip` has SHA-256 `9c000f46ed4844f74e025b15b8fb4148f67f0088e9873ce3e052b09a584c0f4c`. Check the outer digest before running bundled scripts. Extract once to a short new path and run Restore.cmd with the Python 3.11 launcher. Keep the inner ZIPs intact. The restore needs neither Git nor network access.
+
+A fresh package extraction and Windows restore matched 548 main and 487 GUI files. The restored static SIM check covered 20 modules, 237 net pins, shared limits and wheel routing. All files matched again afterward. No target dependencies, private operator data or machine approval are included. The earlier baseline below has separate regression evidence.
+
 ### Published source restore at 463e9a8 and 5fb0848
 
 The restored GUI passed 1,026 offline tests in 702.80 seconds. Both ordered collections matched the execution journal. After testing, all 508 main and 472 GUI files still matched the inventory.

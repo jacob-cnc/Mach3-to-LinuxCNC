@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P10 source recovery through 62
+
+- **Changes** - Local Mill-MVP62-Recovery.zip pairs main 002feb8 with combined GUI e76b60b. [Inventory](../docs/release-inventory.md#mvp-62-source-recovery) records both hashes.
+- **Verified** - Windows launcher restored all 1,035 files from the extracted package without Git. Static SIM contract passed and the restored inventory remained unchanged.
+- **Open questions** - Target restore, native controller execution and private backups remain open.
+- **Next step** - Keep native SIM results tied to the exact GUI revision.
+
 ### 2026-12-15 - One SIM checkout for proposals 52 through 62
 
 - **Changes** - [Combined review e76b60b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/e76b60bc4a3452a01cd26a20ff01207f4d156027) merges the selector timing fix with 53–62. Claude can use [one checkout](../docs/gui-integration.md#one-checkout-for-linux-sim-review) without manual replay. No changes to Claude's branches.
