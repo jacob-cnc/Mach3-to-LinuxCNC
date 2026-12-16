@@ -86,6 +86,29 @@ Before any later target release, the maintainer must separately reconcile privat
 
 ## Windows rehearsal evidence
 
+### Recovery of 29 pending proposals
+
+Use a disposable clone at [main 04f01df](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/04f01df) with the [review queue](gui-integration.md) objects fetched. The local fixture gives the replayed tree a commit ID for the two-archive tools. It has no branch and confers no adoption or release status. Run in a fresh PowerShell session and close it afterward to discard the temporary Git identity.
+
+~~~powershell
+$main = '04f01df3a26a68889690f33ae36a849dcc2322f2'
+if ((git rev-parse HEAD) -ne $main) { throw 'Wrong main revision' }
+python -B tools/replay_gui.py
+if ($LASTEXITCODE) { throw 'Review queue failed' }
+$tree = '5dc74c2fee1d61a491a2aeed7c2aec48e5297e05'
+$env:GIT_AUTHOR_DATE = $env:GIT_COMMITTER_DATE = '1797383611 +0000'
+$env:GIT_AUTHOR_NAME = $env:GIT_COMMITTER_NAME = 'Codex'
+$env:GIT_AUTHOR_EMAIL = $env:GIT_COMMITTER_EMAIL = 'codex@localhost'
+$gui = git -c commit.gpgSign=false commit-tree $tree -p 51a0c0888014415cf83915b3a4445bd0cd47082a -m "Offline recovery fixture for $main"
+if ($gui -ne '19a0089235cec67cd415a4a288997a87abec8634') { throw 'Wrong fixture' }
+~~~
+
+Keep these two revisions in place of the sample IDs in the [archive procedure](release-inventory.md#reproduce-the-inventory). Two inventories of the same ZIP pair produced SHA-256 `3e5dfe2300ae3e33aa35d5c827fcfc8bdd018e02dd3de63d02e8aaf3d31a776e`. The restore matched 496 main and 460 GUI files. Independent queue replay matched every GUI file. Python 3.11.9 installed all 13 locked wheels offline, matched the pins and passed pip check.
+
+Main passed 115 tests with one platform skip. Six diagnostics, four tool restart scenarios with warning checks enabled, static shared-limit checks and Bash syntax checks on five scripts passed. These results cover local Windows recovery only. Independent backup media, native SIM and controller recovery remain open.
+
+### Published branch rehearsal
+
 For [main d2ffd95](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/d2ffd95) and [GUI f40797b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/f40797b), the generated inventory SHA-256 was `bd2bbb4d918e96ca9f8ef1fc86f1feba1beb5a42b0e34056d35b8ce5c2afbabd`. Both extracted trees matched (466 main and 430 GUI files). The fresh Python 3.11.9 environment installed 13 hash-checked packages from the offline cache and passed pip check. This was a local rehearsal using a newly generated digest, without an independently held backup.
 
 On that main revision, applying the GUI long-path workaround before main tests made Git reject the temporary index. Both source trees still matched after failure. Running main with ordinary temporary paths passed 70 tests with one platform skip. Four diagnostic tests passed. The shared limit audit passed with 19 modules, 221 pins and 25 GUI declarations. The guide now limits the workaround to pytest and restores all three environment variables on exit. The updated replay tool also handles extended drive paths after verifying directory identity.

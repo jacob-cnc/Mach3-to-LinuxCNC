@@ -2,6 +2,8 @@
 
 **Review only.** P9, an integrated release revision, approved parameters, installed firmware evidence, a clean restore regression and owner sign-off are outstanding. Neither archive is an installation package. Keep the two trees separate. The GUI branch contains an older copy of the hardware documents.
 
+The [29-proposal rehearsal](offline-recovery.md#recovery-of-29-pending-proposals) uses a local fixture to exercise the pending GUI changes. Keep its evidence separate from the published branch baseline.
+
 ## Reproduce the inventory
 
 The inventory now checks the current GUI script contract before writing a report. The five entry points below must have Git mode 100755, the current `#!/usr/bin/env bash` header, LF line endings and no NUL bytes. Review intentional interpreter changes with the runtime requirements. After [paired extraction](offline-recovery.md#maintainer-rehearsal), run the following from the restored GUI root on the isolated Linux host.

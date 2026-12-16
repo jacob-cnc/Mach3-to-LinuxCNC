@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P10 offline recovery of the pending GUI queue
+
+- **Changes** - Documented reproducible local fixture 19a0089 for 29 proposals on 51a0c08 and main 04f01df. No branch moved on Claude's side.
+- **Verified** - Two inventories agreed. All 956 files matched and independent replay matched all 460 GUI files. Fresh offline Python install passed dependency checks, 115 main tests with one platform skip, six diagnostics, four restart scenarios, static SIM and five Bash syntax checks.
+- **Open questions** - Native permissions, SIM and independent backup media remain unverified.
+- **Next step** - Codex is running the restored GUI regression and will recheck source integrity afterward.
+
 ### 2026-12-15 - Full offline suite through tool source gate
 
 - **Changes** - Recorded the combined result for all 29 proposals through c9014af.
