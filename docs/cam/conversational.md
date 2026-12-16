@@ -54,7 +54,15 @@ Preserve authored order by default. Allow grouping across intervening tools with
 
 ## Material removal and remaining stock
 
-Design for visual playback, queryable remaining material and optional stock-aware programming. Start light. See the [reuse review and proposed backend boundary](stock-research.md). No library or backend has been selected.
+Design for visual playback, queryable remaining material and optional stock-aware programming within a job. Evaluate tiled heights first and compare polygon sections for constant-depth cases. See the [reuse review](stock-research.md). The production backend remains open pending comparison.
+
+Initial optional stock choices are a rectangular block, round stock or a closed DXF boundary extruded by a specified thickness. Support multiple independently simulated blanks. Defer STL, STEP solids and arbitrary castings or forgings. Defer both design and implementation of using previously simulated stock as input to another job.
+
+### Second operations
+
+Use **Save As** to turn Bracket Op 1 into an independent Bracket Op 2 job. Retain editable geometry and operation definitions so the operator can adapt the copy. Changes to Op 2 leave Op 1 intact. No simulated material transfers between jobs. Within-job playback and remaining-stock queries still work.
+
+Proposed copy behavior for discussion: keep setup values and authored stock editable, flag them for review if the part is reoriented, and leave generated output, simulation results and approvals with the original revision. Save As alone never changes machine offsets or the loaded program.
 
 ## Operator requirements
 
