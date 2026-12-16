@@ -120,6 +120,8 @@ Use [feature_review.py](../tools/feature_review.py) for linear dimensions on the
 
 Results use exact rational strings in inches and millimeters. Each run's `error` is the reported value minus nominal. Each `step` is the named stage minus the preceding one, in worksheet order. The restart comparison subtracts initial from restart at each stage. Missing values propagate as null. For the part only, the report compares measurement plus and minus the stated uncertainty with the inclusive limits. A contained interval lies wholly inside, an outside interval is disjoint and a crossing interval overlaps a boundary. Missing measurement or uncertainty leaves the interval unknown.
 
+For each feature, `part_change_interval` gives the signed restart difference plus and minus the sum of the two stated uncertainty bounds. For example, a change of +0.001 inch with each reading bounded by ±0.001 inch gives −0.001 through +0.003 inch. With `includes_zero` true, unchanged size is consistent with those bounds. A wholly positive or negative interval indicates a difference under the stated bounds. Missing either measurement or either bound leaves the interval null. This arithmetic assumes no cancellation of common errors and assigns no confidence level.
+
 These comparisons locate differences without assigning cause. Check geometry and post settings for preview-to-command changes, machine and measurement setup for command-to-indicator differences, and tooling and workholding for differences on the part. Record exceptions above. Acceptance remains unassessed pending the owner's decision rule, repeatability review and separate endurance evidence.
 
 ## P9.3 edited plate restart rehearsal

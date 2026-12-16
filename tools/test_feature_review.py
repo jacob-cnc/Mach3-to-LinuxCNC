@@ -41,6 +41,23 @@ class FeatureReview(unittest.TestCase):
         self.assertEqual(row["restart"]["missing"], ["indicated"])
         self.assertEqual(row["initial"]["interval"], "contained")
         self.assertEqual(row["restart"]["interval"], "crosses boundary")
+        change = row["part_change_interval"]
+        self.assertEqual(change["lower"]["in"], "-1/1000")
+        self.assertEqual(change["upper"]["mm"], "381/5000")
+        self.assertTrue(change["includes_zero"])
+
+    def test_part_change_interval(self):
+        for part, uncertainty, includes in [
+                ("1.011", ".001", True), ("1.012", ".001", False),
+                ("1.006", ".001", False), ("1.009", "0", True),
+                ("?", ".001", None), ("1.011", "?", None)]:
+            with self.subTest(part=part, uncertainty=uncertainty):
+                self.rows[2][2:8] = ["in", "1", "1", "?", part, uncertainty]
+                change = self.report()["features"][0]["part_change_interval"]
+                if includes is None:
+                    self.assertIsNone(change)
+                else:
+                    self.assertIs(change["includes_zero"], includes)
 
     def test_outside_unknown(self):
         for value, u, result in [("24", ".1", "outside"), ("26", ".1", "outside"),

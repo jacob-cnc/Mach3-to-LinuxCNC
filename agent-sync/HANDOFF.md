@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P9.3 measurement change after restart
+
+- **Changes** - [Paired feature comparison](../docs/measurement-record.md#paired-feature-comparison) now reports the signed part change interval from both readings and their stated uncertainty bounds. Missing evidence remains null.
+- **Verified** - Seven offline tests passed including mixed units, positive and negative changes, zero at the boundary and missing readings.
+- **Open questions** - No part observations, approved limits or machine acceptance inferred.
+- **Next step** - Preserve the initial and restarted part evidence against the same frozen plan and program. Native SIM trial 97 remains pending.
+
 ### 2026-12-16 - Integrated source restore without Git
 
 - **Changes** - [Portable restore](../docs/release-inventory.md#restore-the-integrated-source-without-git) verifies the integrated ZIP, inventory and extracted files. The builder now includes restore.pyz and pins ZIP timestamps.

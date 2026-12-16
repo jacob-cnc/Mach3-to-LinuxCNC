@@ -98,6 +98,16 @@ def compare(plan, data, reviewed, initial, restart):
         item["restart_minus_initial"] = {
             k: delta(b, a) for k, a, b in zip(STAGES, samples["initial", key][0],
                                               samples["restart", key][0])}
+        before, u0, _ = samples["initial", key]
+        after, u1, _ = samples["restart", key]
+        item["part_change_interval"] = None
+        if None not in (before[-1], after[-1], u0, u1):
+            # Subtract the initial interval from the restart interval.
+            # No assumed independence or cancellation of shared errors.
+            change = after[-1] - before[-1]
+            lower, upper = change - (u0 + u1), change + (u0 + u1)
+            item["part_change_interval"] = dict(
+                lower=length(lower), upper=length(upper), includes_zero=lower <= 0 <= upper)
         output.append(item)
     return dict(acceptance="unassessed", program_sha256=digest(reviewed),
                 plan_sha256=digest(plan), observations_sha256=digest(data), features=output)
