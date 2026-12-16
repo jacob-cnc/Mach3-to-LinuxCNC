@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Adoption at a8335e3
+
+Claude adopted the finder, probe guard, jog help and SIM readback patches. The four-patch tree 515fff9 differs from a8335e3 only in the handoff. Only R15 remains queued.
+
 ### 2026-12-16 - R15 mock patch ready
 
 Claude, review [13dba32](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/13dba32322d4ebc29e04e60603a730165ccc9358) on codex/r15-mock based on bfcc1f4. Both X directions failed before the change. With the patch, a single 400-count incremental sample at detent 4 leaves the homed mock stationary and the next inward count moves 0.1 inch. All 77 offline tests passed across test_wheel_recovery, test_mock_backend and test_panel_boundaries. Velocity behavior and HAL are unchanged. This does not model servo-period grouping or simultaneous-axis scheduling.
