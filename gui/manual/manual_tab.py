@@ -29,7 +29,7 @@ from gui.components.widgets import (
 from gui.unit_state import UnitState
 from machine.cycle import ProgramState
 from machine.interface import (
-    AXIS_LETTERS, CommandResult, MachineBackend, MachineSnapshot,
+    AXIS_LETTERS, CommandResult, CommandStatus, MachineBackend, MachineSnapshot,
     absent_panel_limit_reason, home_block_reason, link_block_reason, manual_block_reason, override_limits_block_reason,
     touch_off_block_reason,
 )
@@ -225,6 +225,22 @@ class ManualTab(QWidget):
         sec.body.addLayout(srow)
         return sec
 
+    @staticmethod
+    def _touch_context(s, axis):
+        offsets = s.offsets
+        return (s.active_wcs, offsets.active_index, offsets.wcs[offsets.active_index][axis],
+                offsets.g92[axis], s.tool, offsets.tool_length_in, s.axes[axis].machine_in)
+
+    def _touch_off(self, axis):
+        current = self.backend.snapshot
+        shown = self._snap
+        if (shown is None or touch_off_block_reason(shown) or link_block_reason(current)
+                or self._touch_context(shown, axis) != self._touch_context(current, axis)):
+            return self._send(self.backend._finish(
+                "touch_off", AXIS_LETTERS[axis], CommandStatus.REJECTED,
+                "Review the refreshed position and work system before touching off"))
+        return self._send(self.backend.touch_off(axis, self.touch_entries[axis].value_in()))
+
     def _build_touch_off(self) -> QWidget:
         sec = Section("Work offset touch-off (active WCS)")
         grid = QGridLayout()
@@ -235,8 +251,7 @@ class ManualTab(QWidget):
             lab.setStyleSheet(f"color: {COLORS['tab_active']}; font-weight: bold;")
             entry = LengthEntry(self.units, 0.0)
             btn = big_button(f"Set {letter}")
-            btn.clicked.connect(lambda _=False, i=i, e=entry: self._send(
-                self.backend.touch_off(i, e.value_in())))
+            btn.clicked.connect(lambda _=False, i=i: self._touch_off(i))
             grid.addWidget(lab, i, 0)
             grid.addWidget(entry, i, 1)
             grid.addWidget(btn, i, 2)
@@ -303,9 +318,13 @@ class ManualTab(QWidget):
 
     # ---------------------------------------------------------------- update
     def update_snapshot(self, s: MachineSnapshot) -> None:
+        previous = self._snap
         self._snap = s
         why_touch = touch_off_block_reason(s)
-        for b in self.touch_buttons:
+        for axis, b in enumerate(self.touch_buttons):
+            if b.isDown() and (why_touch or previous is None or
+                               self._touch_context(previous, axis) != self._touch_context(s, axis)):
+                b.setDown(False)
             b.setEnabled(not why_touch)
             b.setToolTip(why_touch)
         u = self.units
