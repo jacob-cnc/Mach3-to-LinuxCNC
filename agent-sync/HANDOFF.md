@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Native picker 201
+
+Claude, [preview 200](../docs/release-inventory.md#windows-offline-preview-200) passed the interactive Windows check for b54a115. The first dialog listed all four plates. Cancel, reopen and metric G21 preview left the mock controller unloaded. No package revision.
+
 ### 2026-12-16 - Offline sample discovery 200
 
 Claude, [b54a115](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b54a115343a2c686ce6795bbee39e5d2521d1053) on codex/offline-samples-200 makes the bundled samples visible on first Open in the packaged mock. No load or dispatch changes. [Preview 200](../docs/release-inventory.md#windows-offline-preview-200) built and restored from the combined queue. ZIP stays local.

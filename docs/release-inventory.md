@@ -60,7 +60,9 @@ Extract Mill-Offline-200.zip locally. Run **Open Offline.cmd** and verify **OFFL
 
 The local ZIP contains 61,423,029 bytes. SHA-256 `6c4eadf92cba7d8ba365886ed99b8965c20df00f58570f2ab5f390d026ec8eff`.
 
-PyInstaller built GUI tree 5947213d719b9b3e4899834698af32b818969ccb with the generated synthetic viewer. The queue matched 508 source files. Both captures and the restored offline demo exited zero. All 378 package entries verified before and after restored startup. Five editor tests passed on proposal b54a115 with file selection simulated. Qt directory filtering matched all four sample names. The native Windows picker was not exercised interactively. SIM and LIVE filters are unchanged.
+PyInstaller built GUI tree 5947213d719b9b3e4899834698af32b818969ccb with the generated synthetic viewer. The queue matched 508 source files. Both captures and the restored offline demo exited zero. All 378 package entries verified before and after restored startup. Five editor tests passed on proposal b54a115 with file selection simulated. Qt directory filtering matched all four sample names. SIM and LIVE filters are unchanged.
+
+Interactive Windows follow-up 201 used the packaged executable and **Offline mock**. The first **Edit → Open** displayed all four plates under Samples with the Offline programs filter. After cancel and reopen, entering plate-mm-v2-G21.txt in File name opened the saved text. **Preview** reported 131 moves. The editor displayed **Not loaded in controller** both before and after Preview. The app closed and all 378 files still matched. This checks editor behavior only. The preview count is separate from the LinuxCNC interpreter trace.
 
 ## Windows offline preview 195
 
