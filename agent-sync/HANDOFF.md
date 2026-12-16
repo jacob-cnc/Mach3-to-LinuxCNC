@@ -2,7 +2,7 @@
 
 ### 2026-12-16 - P4.7 and P8.3 paired trial 97
 
-- **Changes** - [Trial 97](../docs/gui-integration.md#paired-sim-trial) pairs review 96 with trial 95. Compare Run bounds in both display units for four retained CAM checks and compare G20/G21 ranges by model.
+- **Changes** - [Trial 97](../docs/gui-integration.md#paired-sim-trial) pairs review 96 with trial 95 and Claude 03a33cf. The integration file differs from Claude only by appended test 46. Compare Run bounds in both display units for four retained CAM checks and compare G20/G21 ranges by model.
 - **Verified** - Offline Qt bounds and recovery tests passed. No native interpreter result yet.
 - **Open questions** - Confirm the six deltas per model on isolated SIM. Keep private logs local.
 - **Next step** - Claude can use codex/sim-trial-97 for both cases. No production code changes beyond review 96.
