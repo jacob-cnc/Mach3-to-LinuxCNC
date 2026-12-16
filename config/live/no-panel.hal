@@ -1,0 +1,16 @@
+# LIVE CANDIDATE day-one defaults while the 7I73 fixed panel (P00-P06) is not
+# fitted. Claude-owned draft, NOT RELEASED. Delete each line as its hardware
+# writer is added (a signal with a writer cannot also be `sets`).
+#
+# Wheels off: jog-select 0 is the invalid code, so wheel jogging stays disabled
+# and GUI jog buttons are the only manual motion. mpg-x/y/z have no writer.
+sets jog-select 0
+# Overrides fixed at 100 % until the knobs exist.
+sets feed-override 1.0
+sets spindle-override 1.0
+# Rapids at 25 % (code 2) for first motion; raise to code 4 (100 %) later.
+sets rapid-select 2
+# TBD: validity should come from the board link (hm2 watchdog / io_error), not
+# a constant. Constant for the draft so the GUI attaches.
+sets estop-ok-valid 1
+sets vfd-fault-valid 1

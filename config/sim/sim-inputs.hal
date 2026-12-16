@@ -1,0 +1,10 @@
+# SIMULATED values for panel and status inputs (loaded last in SIM only).
+# On the machine the 7I73 panel and status hardware write these signals.
+# Tests change them with `halcmd sets`.
+sets estop-ok-valid 1
+sets vfd-fault 0
+sets vfd-fault-valid 1
+sets jog-select 2
+sets feed-override 1.0
+sets spindle-override 1.0
+sets rapid-select 4

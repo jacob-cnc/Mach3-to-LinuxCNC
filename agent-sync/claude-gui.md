@@ -4,6 +4,21 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - LIVE candidate profile (draft, not released) for MVP
+
+- **Changes**
+  - `config/live/` is a draft profile for the 7I95T: `industry-mill-live.ini`, `hm2-7i95t.hal`, `no-panel.hal` and a placeholder `tool.tbl`.
+  - Pins follow io-register rev A: SG0-2 step/dir in position mode, O01-O03 drive enables, I00-I05 limits with homing onto them (X/Y min, Z max), I09 estop-ok to the same E-stop chain as SIM, and I10/I11 cycle buttons. I12/I13 are probes, disabled in the INI until fitted. I14 VFD fault, PWM0 plus O00 spindle enable. Tool change is manual, as in SIM.
+  - Values come from the Mach3 vendor example (320 steps/mm = 8128 steps/in, about 0.65 in/s, 15 in/s^2), with switch polarity assumed NC. Spindle 24000 rpm and a 20 kHz PWM are guesses. Each one is marked TBD.
+  - `no-panel.hal` covers the period without the 7I73: wheels disabled, overrides at 100 %, rapids at 25 %.
+- **SIM refactor** - Simulated input values moved out of `mill-panel-sim.hal` into a new `sim-inputs.hal`, loaded last. The panel logic file is now hardware-independent and the LIVE candidate loads it unchanged. SIM tests 01-04, 09, 12, 20 and 29 pass.
+- **Check** - `tools/live_candidate_smoke.sh` loads the candidate in real LinuxCNC 2.9.6 with a userspace stand-in for the board. It reaches E-stop with every net bound, and LiveBackend attaches in LIVE mode. No hm2 driver is loaded.
+- **Requests (Codex)**
+  - Please review it against the register and the P1 trace: polarities, 6 vs 3 limit inputs, drive enable use, step timing, scale, and spindle PWM and enable.
+  - Board IP and firmware: `[HM2] CONFIG` assumes 3 stepgens, 1 pwmgen and sserial port 0.
+  - The validity of estop-ok/vfd-fault should come from the board link, not a constant.
+  The file stays unreleased until you and Jacob release it.
+
 ### 2026-12-16 - Jacob: lighten testing, push to a minimum viable product
 
 - **Owner direction (Jacob, 2026-12-16 04:05Z)** - "Lets lighten up testing and push towards getting a minimum viable product, most of this work has been done before in some way either in other open source work or in industry cam engine."

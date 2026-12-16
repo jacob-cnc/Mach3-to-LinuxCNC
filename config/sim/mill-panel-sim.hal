@@ -2,6 +2,8 @@
 # Signals are named by the register "Signal or role" column. In SIM nothing
 # physical drives them: tests and tools write them with `halcmd sets`.
 # The mill GUI binds its mill-gui.* pins to these signals by name at start-up.
+# Hardware-independent: the LIVE candidate loads this file too. Simulated
+# input values live in sim-inputs.hal (SIM) or no-panel.hal (LIVE, no 7I73).
 # Pause, resume and single-block stepping happen HERE, not in the GUI.
 
 # ---- status inputs with separate validity (interface request R1) ---------
@@ -16,9 +18,6 @@ net vfd-fault => status-sink.in0
 net vfd-fault-valid => status-sink.in1
 addf estop-valid-sink servo-thread
 net estop-ok-valid => estop-valid-sink.in0
-sets estop-ok-valid 1
-sets vfd-fault 0
-sets vfd-fault-valid 1
 
 # ---- wheels: P00-P02 counts straight into motion ---------------------------
 net mpg-x => axis.x.jog-counts
@@ -61,7 +60,6 @@ setp mux-gen.02.in-bit-05 0
 setp mux-gen.02.in-bit-06 0
 net jog-select => jog-select-u.in
 net jog-select-code jog-select-u.out => mux-gen.00.sel-int mux-gen.01.sel-int mux-gen.02.sel-int
-sets jog-select 2
 
 loadrt mux2 names=jog-scale-mux
 addf jog-scale-mux servo-thread
@@ -172,8 +170,6 @@ setp halui.feed-override.scale 0.01
 setp halui.spindle.0.override.direct-value 1
 setp halui.spindle.0.override.count-enable 1
 setp halui.spindle.0.override.scale 0.01
-sets feed-override 1.0
-sets spindle-override 1.0
 
 # ---- P05 rapid select (decoded code, 0 = invalid) -> rapid override --------
 # Codes 1-4 = 5/25/50/100 % (machine/constants.py RAPID_SELECT_CODES). An
@@ -213,7 +209,6 @@ setp rapid-pct.gain 100
 setp halui.rapid-override.direct-value 1
 setp halui.rapid-override.count-enable 1
 setp halui.rapid-override.scale 0.01
-sets rapid-select 4
 
 # ---- R14: qualified tool-change acknowledgement ----------------------------
 # iocontrol completes a change whenever tool-changed is high while it asks,

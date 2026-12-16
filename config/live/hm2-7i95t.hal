@@ -1,0 +1,124 @@
+# Industry Mill 3040 - LIVE CANDIDATE hardware layer. Claude-owned draft, NOT RELEASED.
+# Mesa 7I95T over Ethernet (hm2_eth). Pins follow docs/hardware/io-register.md
+# rev A (proposed). Every polarity and timing marked TBD must be confirmed by
+# the P1 trace and P5 point-to-point checks before this file drives anything.
+#
+# Same signal names as the SIM profile, so the panel logic (../sim/mill-panel-sim.hal)
+# and the GUI bind identically in both profiles.
+
+loadrt [KINS]KINEMATICS
+loadrt [EMCMOT]EMCMOT servo_period_nsec=[EMCMOT]SERVO_PERIOD num_joints=[KINS]JOINTS
+loadrt hostmot2
+loadrt [HM2]DRIVER board_ip=[HM2]BOARD_IP config=[HM2]CONFIG
+
+# hm2 read, then motion, then hm2 write, every servo period.
+addf hm2_7i95t.0.read          servo-thread
+addf motion-command-handler    servo-thread
+addf motion-controller         servo-thread
+addf hm2_7i95t.0.write         servo-thread
+
+# Watchdog: outputs (drive enables, spindle) drop if the host stops servicing
+# the board for 5 ms. TBD: confirm against the E03 independent stop design.
+setp hm2_7i95t.0.watchdog.timeout_ns 5000000
+setp hm2_7i95t.0.dpll.01.timer-us -100
+setp hm2_7i95t.0.stepgen.timer-number 1
+
+# ---- M01-M06 step/dir: SG0 = X, SG1 = Y, SG2 = Z (open-loop steppers) -------
+# Position mode: the stepgen follows motor-pos-cmd and reports its own count as
+# feedback (no encoders fitted, register capacity budget).
+setp hm2_7i95t.0.stepgen.00.dirsetup        [JOINT_0]DIRSETUP
+setp hm2_7i95t.0.stepgen.00.dirhold         [JOINT_0]DIRHOLD
+setp hm2_7i95t.0.stepgen.00.steplen         [JOINT_0]STEPLEN
+setp hm2_7i95t.0.stepgen.00.stepspace       [JOINT_0]STEPSPACE
+setp hm2_7i95t.0.stepgen.00.position-scale  [JOINT_0]STEP_SCALE
+setp hm2_7i95t.0.stepgen.00.maxvel          [JOINT_0]STEPGEN_MAXVEL
+setp hm2_7i95t.0.stepgen.00.maxaccel        [JOINT_0]STEPGEN_MAXACCEL
+setp hm2_7i95t.0.stepgen.00.control-type    0
+setp hm2_7i95t.0.stepgen.00.step_type       0
+net x-pos-cmd joint.0.motor-pos-cmd => hm2_7i95t.0.stepgen.00.position-cmd
+net x-pos-fb  hm2_7i95t.0.stepgen.00.position-fb => joint.0.motor-pos-fb
+net x-enable  joint.0.amp-enable-out => hm2_7i95t.0.stepgen.00.enable
+
+setp hm2_7i95t.0.stepgen.01.dirsetup        [JOINT_1]DIRSETUP
+setp hm2_7i95t.0.stepgen.01.dirhold         [JOINT_1]DIRHOLD
+setp hm2_7i95t.0.stepgen.01.steplen         [JOINT_1]STEPLEN
+setp hm2_7i95t.0.stepgen.01.stepspace       [JOINT_1]STEPSPACE
+setp hm2_7i95t.0.stepgen.01.position-scale  [JOINT_1]STEP_SCALE
+setp hm2_7i95t.0.stepgen.01.maxvel          [JOINT_1]STEPGEN_MAXVEL
+setp hm2_7i95t.0.stepgen.01.maxaccel        [JOINT_1]STEPGEN_MAXACCEL
+setp hm2_7i95t.0.stepgen.01.control-type    0
+setp hm2_7i95t.0.stepgen.01.step_type       0
+net y-pos-cmd joint.1.motor-pos-cmd => hm2_7i95t.0.stepgen.01.position-cmd
+net y-pos-fb  hm2_7i95t.0.stepgen.01.position-fb => joint.1.motor-pos-fb
+net y-enable  joint.1.amp-enable-out => hm2_7i95t.0.stepgen.01.enable
+
+setp hm2_7i95t.0.stepgen.02.dirsetup        [JOINT_2]DIRSETUP
+setp hm2_7i95t.0.stepgen.02.dirhold         [JOINT_2]DIRHOLD
+setp hm2_7i95t.0.stepgen.02.steplen         [JOINT_2]STEPLEN
+setp hm2_7i95t.0.stepgen.02.stepspace       [JOINT_2]STEPSPACE
+setp hm2_7i95t.0.stepgen.02.position-scale  [JOINT_2]STEP_SCALE
+setp hm2_7i95t.0.stepgen.02.maxvel          [JOINT_2]STEPGEN_MAXVEL
+setp hm2_7i95t.0.stepgen.02.maxaccel        [JOINT_2]STEPGEN_MAXACCEL
+setp hm2_7i95t.0.stepgen.02.control-type    0
+setp hm2_7i95t.0.stepgen.02.step_type       0
+net z-pos-cmd joint.2.motor-pos-cmd => hm2_7i95t.0.stepgen.02.position-cmd
+net z-pos-fb  hm2_7i95t.0.stepgen.02.position-fb => joint.2.motor-pos-fb
+net z-enable  joint.2.amp-enable-out => hm2_7i95t.0.stepgen.02.enable
+
+# O01-O03 drive enables (conditional, register). TBD: whether the installed
+# drives use an enable input at all, and Z holding behaviour when disabled.
+net x-enable => hm2_7i95t.0.ssr.00.out-01
+net y-enable => hm2_7i95t.0.ssr.00.out-02
+net z-enable => hm2_7i95t.0.ssr.00.out-03
+
+# Probe models in SIM read these (pos-fb); kept for the same GUI diagnostics.
+net x-joint-pos joint.0.pos-fb
+net y-joint-pos joint.1.pos-fb
+net z-joint-pos joint.2.pos-fb
+
+# ---- I00-I05 limit switches; homing onto them (Jacob, 2026-12-15) ------------
+# TBD polarity: written for normally-closed switches wired to the input common
+# (energised = clear), so a broken wire reads as tripped. If P1 finds NO
+# switches, swap -not for the plain pin. TBD: whether the machine has 6
+# separate inputs or 3 shared ones (handoff I06-I08 flag); with 3 shared ones
+# both nets of an axis come from the same input.
+net x-limit-min hm2_7i95t.0.inm.00.input-00-not => joint.0.neg-lim-sw-in joint.0.home-sw-in
+net x-limit-max hm2_7i95t.0.inm.00.input-01-not => joint.0.pos-lim-sw-in
+net y-limit-min hm2_7i95t.0.inm.00.input-02-not => joint.1.neg-lim-sw-in joint.1.home-sw-in
+net y-limit-max hm2_7i95t.0.inm.00.input-03-not => joint.1.pos-lim-sw-in
+net z-limit-min hm2_7i95t.0.inm.00.input-04-not => joint.2.neg-lim-sw-in
+net z-limit-max hm2_7i95t.0.inm.00.input-05-not => joint.2.pos-lim-sw-in joint.2.home-sw-in
+# I06-I08 separate home switches are NOT used: absent from the machine docs.
+
+# ---- I09 estop-ok gates LinuxCNC's enable (monitor only) ---------------------
+# The independent stop chain (E03) removes power by itself; this only tells
+# LinuxCNC. A software E-stop latches until reset, as in SIM.
+loadrt logic names=estop-chain personality=0x102
+addf estop-chain servo-thread
+net estop-ok hm2_7i95t.0.inm.00.input-09 => estop-chain.in-00
+net estop-user-enable iocontrol.0.user-enable-out => estop-chain.in-01
+net estop-enable estop-chain.and => iocontrol.0.emc-enable-in
+
+# ---- I10/I11 cycle buttons, I12/I13 probes, I14 VFD fault --------------------
+# TBD polarity for all of these (normally-open buttons assumed).
+net cycle-start hm2_7i95t.0.inm.00.input-10
+net cycle-pause hm2_7i95t.0.inm.00.input-11
+net probe-work  hm2_7i95t.0.inm.00.input-12
+net probe-tool  hm2_7i95t.0.inm.00.input-13
+net vfd-fault   hm2_7i95t.0.inm.00.input-14
+
+# ---- S01/S02 spindle via SPINX1A PWM, O00 spindle enable ---------------------
+# TBD: PWM frequency and scale against the VFD's configured 0-10 V input.
+setp hm2_7i95t.0.pwmgen.pwm_frequency [SPINDLE_0]PWM_FREQUENCY
+setp hm2_7i95t.0.pwmgen.00.output-type 1
+setp hm2_7i95t.0.pwmgen.00.scale [SPINDLE_0]MAX_RPM
+net spindle-speed  spindle.0.speed-out-abs => hm2_7i95t.0.pwmgen.00.value
+net spindle-on     spindle.0.on => hm2_7i95t.0.pwmgen.00.enable hm2_7i95t.0.ssr.00.out-00
+# S02 direction: TBD, forward only until the defined forward state is known.
+
+# ---- Tool change: manual, confirmed in the GUI (same as SIM) -----------------
+net tool-prep-loop iocontrol.0.tool-prepare iocontrol.0.tool-prepared
+net tool-change-request iocontrol.0.tool-change
+net tool-change-number iocontrol.0.tool-prep-number
+
+# Coolant (review D): both pumps manual. O04, O05 and I15 stay spare.
