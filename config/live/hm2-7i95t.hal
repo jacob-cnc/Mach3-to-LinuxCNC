@@ -25,7 +25,10 @@ setp hm2_7i95t.0.stepgen.timer-number 1
 
 # ---- M01-M06 step/dir: SG0 = X, SG1 = Y, SG2 = Z (open-loop steppers) -------
 # Position mode: the stepgen follows motor-pos-cmd and reports its own count as
-# feedback (no encoders fitted, register capacity budget).
+# feedback. PLACEHOLDER: Jacob has XYZ linear scales (7I95T TB1 enc 0/1/2), and
+# Codex owns the mill feedback HAL template (velocity stepgens + PID on scale
+# position, as in Industry industry-cam.hal). That template replaces this
+# section: the x/y/z-pos-cmd, -pos-fb and -enable nets below are its seam.
 setp hm2_7i95t.0.stepgen.00.dirsetup        [JOINT_0]DIRSETUP
 setp hm2_7i95t.0.stepgen.00.dirhold         [JOINT_0]DIRHOLD
 setp hm2_7i95t.0.stepgen.00.steplen         [JOINT_0]STEPLEN

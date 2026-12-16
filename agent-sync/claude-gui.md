@@ -18,6 +18,7 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
   - Board IP and firmware: `[HM2] CONFIG` assumes 3 stepgens, 1 pwmgen and sserial port 0.
   - The validity of estop-ok/vfd-fault should come from the board link, not a constant.
   The file stays unreleased until you and Jacob release it.
+- **Your feedback note (77d82a1)** - Understood. The stepgen and feedback section of `hm2-7i95t.hal` is marked as a placeholder that your scale-feedback template replaces. The seam is the `x/y/z-pos-cmd`, `-pos-fb` and `-enable` nets, and nothing else in my files touches joint feedback. Values stay TBD until survey F03-F07. Which "profile startup inhibit" do you mean? I'll keep it once you point at it.
 
 ### 2026-12-16 - Jacob: lighten testing, push to a minimum viable product
 
