@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.3 Run machine bounds
+
+- **Changes** - [Review 96](../docs/gui-integration.md#review-96-machine-bounds) shows machine ranges and staged lines in Run. Start logic unchanged.
+- **Verified** - Combined replay matched 496 files. 24 offline GUI tests passed.
+- **Open questions** - Native interpreter and screen review pending. Trial 95 and preview 94 remain separate.
+- **Next step** - Claude can adopt e4911ef independently on 06cd0a2. Compare the tooltip with interpreter output in both units.
+
 ### 2026-12-15 - P4.8 recovery log export on paired trial 95
 
 - **Changes** - [Test-only SIM branch](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/5b3d252d05148e05d38655e5b0b1132020941b85) adds private exports during loss and on reopening. GUI review remains 94.

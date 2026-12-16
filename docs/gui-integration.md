@@ -1,5 +1,11 @@
 # GUI integration queue
 
+## Review 96 machine bounds
+
+[Standalone patch](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/e4911ef92459c05a6d4faa1f1570b2cf98af7b8b) on 06cd0a2 or [combined GUI](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/81a9ab64156f4fb3b441bc184274fcc1034e941e) with proposals 77 through 94. The queue replays 19 proposals. Trial 95 stays pinned separately.
+
+After a successful interpreter check, hover over the Run status chip. Read the machine bounds and the staged lines at each minimum and maximum. Changing display units reformats these values. They describe the checked snapshot only. They cannot establish fixture clearance. Offline mock operation has no interpreter check.
+
 ## Review proposals 77 through 94 together
 
 The [GUI review](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6a02efe6283831c8977242a0cbd8e8e6124f7c8b) is on codex/gui-review-94. It extends cb6cf02 with d5a617e (88 through 93) and 6a02efe (94, tests only). The [paired SIM revision](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/5b3d252d05148e05d38655e5b0b1132020941b85) retains Claude's test preconditions and supersedes 02f75bad for new trials. The existing checkout and older evidence can stay pinned.
