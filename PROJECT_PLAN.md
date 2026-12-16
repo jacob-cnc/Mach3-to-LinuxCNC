@@ -224,7 +224,7 @@ Each phase depends on the previous accepted phase unless listed otherwise. Offli
 
 - [x] **P3.1** Draft the [drawing set](#control-cabinet-drawing-set) from the inventory. Identify [reused wiring, new circuits and items to remove](docs/hardware/schematics/README.md#p31-migration-worksheet).
 - [ ] **P3.2** Reconcile the [terminal schedule, pin register and bill of materials](docs/hardware/schematics/README.md#p32-wire-ends-and-access). Include connectors, enclosure space, labeling and test access.
-- [ ] **P3.3** Walk through each fault from detection to stop, reset and deliberate restart. Release a numbered drawing revision before fabrication.
+- [ ] **P3.3** Walk through [each fault](docs/hardware/fault-review.md) from detection to stop, reset and deliberate restart. Release a numbered drawing revision before fabrication.
 
 - [ ] Map device → terminal → Mesa pin → HAL signal, including polarity, voltage, isolation, supply domain, normal state, fault state and spare channels. Address VFD noise, shielding, bonding, protection and cable routing.
 - [ ] Have a qualified reviewer assess independent E-stop, drive/spindle inhibit, stored energy, Z drop, cooling loss, unexpected restart and stop versus coast. Define responses to PC, GUI, network, watchdog and power failures.

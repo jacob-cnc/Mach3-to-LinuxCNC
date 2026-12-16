@@ -46,5 +46,5 @@ The [Windows restore rehearsal](docs/offline-recovery.md#windows-rehearsal-evide
 | D02 | Custom GUI from commissioning, explicit mock mode | Preserve shop workflow. Independent HAL diagnostics remain available. |
 | D03 | Inch-native, display-only unit switch | Preserve wheel feel and program semantics. Changes require owner review. |
 | D04 | Retain three enable reservations | Zero spare outputs in the full case. Reopen after drive inspection and stop review. |
-| D05 | Manual first cuts supported | Probe and setter optional. Evaluate feedback after baseline measurements. |
+| D05 | Manual first cuts supported | Probe and setter optional. Require qualified XYZ feedback before cutting. |
 | D06 | Reuse existing CAM | Review [standalone FreeCAD proposal](docs/cam/decision.md) before selecting. Retain G-code editing in both workflows if separate. |

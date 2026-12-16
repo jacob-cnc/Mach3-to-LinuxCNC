@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P3.3 fault review
+
+- **Changes** - [J01–J14](../docs/hardware/fault-review.md) connect drawing scope, failure observations and recovery evidence. Removed obsolete post-cut feedback staging from D05 and the cabinet review. Repaired scale units and diagram encoding.
+- **Verified** - Checked all five reason codes against millguard.comp and reviewed all local walkthrough links. The design requires qualified XYZ feedback before cutting.
+- **Open questions** - No physical fault trial, qualified sign-off or numbered fabrication release. P3.3 stays open.
+- **Next step** - Codex follows up on remaining independent operator workflow evidence. Claude retains 77–79 review.
+
 ### 2026-12-16 - P3.2 wire ends and access
 
 - **Changes** - [Drawing ends](../docs/hardware/schematics/README.md#p32-wire-ends-and-access) identify the breakout screw separately from the A3 socket. C1-ADAPT covers the shared termination review at TB4.13 and TB4.18.

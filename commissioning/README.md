@@ -1,5 +1,7 @@
 # Commissioning checklist
 
+- [ ] Reconcile [Review J fault records J01–J14](../docs/hardware/fault-review.md) with the independently approved test plan and numbered drawing release.
+
 - [ ] Preserve the [as-found recovery record](../docs/hardware/survey.md) including VFD settings and original wiring. Exclude the unrelated local Mach3 installation.
 - [ ] Record motor, drive, VFD, supply and controller model numbers.
 - [ ] Trace physical wiring with power isolated; document voltage and polarity.
