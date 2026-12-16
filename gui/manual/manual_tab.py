@@ -352,7 +352,7 @@ class ManualTab(QWidget):
             if p.pending_jog_mode is not None:
                 self.chip_pending.set(f"{p.pending_jog_mode.value} pending: axes moving", "warn")
             else:
-                self.chip_pending.set("applied at rest", "idle")
+                self.chip_pending.set(f"{p.jog_mode.value} active", "idle")   # a switch waits until axes stop
             for did, lamp in self.knob_lamps.items():
                 lamp.set(p.knob_detent == did, "btn_primary")
             travel = per_count_travel_in(p.knob_detent, p.jog_mode)
