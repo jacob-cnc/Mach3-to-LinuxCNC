@@ -73,6 +73,23 @@ Run `python -B tools/check_sim_contract.py GUI_ROOT --shared-limits --wheels` fr
 
 On a disposable LinuxCNC SIM profile, capture the raw selector, converted code, scale, valid flag, enable, wheel count and axis position at servo resolution. Compare a count coincident with a change from throw four to a reserved throw against counts one cycle before and after. Repeat on return to throw two and check for deferred movement. Record evaluation order and sampling phase. Existing native tests 03 and 04 exercise X with stable selections. Keep P6.4 open pending XYZ traces in both modes and unit directions.
 
+### P6.4 X selector transition 142
+
+A count on the same tick as a change from throw 4 to reserved throw 5 commanded 0.100 inch on [2963636](../wheel-142-before.txt). At sample 1220 the raw code was 5 while the converted code was 4 and enable remained true. Conversion already preceded the muxes on this revision, but motion ran first. [SIM proposal 2c56c76](../wheel-142-after.txt) puts the wheel chain between the command handler and motion controller.
+
+| Transition | Count one tick before | Same tick | One tick after |
+| --- | --- | --- | --- |
+| 4 to 5 before | 0.100 | 0.100 | 0 |
+| 4 to 5 proposed | 0.100 | 0 | 0 |
+| 5 to 2 before | 0 | 0 | 0.001 |
+| 5 to 2 proposed | 0 | 0.001 | 0.001 |
+
+Values are X motor command changes in inches, incremental mode. Endpoints remained unchanged during 300 additional samples at throw 2. Both runs checked consecutive sample numbers across 7,200 servo cycles. The logs retain thread order, transition windows and endpoints. The baseline pass refers to capture integrity. An earlier separate-read trial reported an overrun and was excluded.
+
+The [isolated test](../wheel-142-fixture.txt) was appended to tests/sim/test_sim_integration.py in a disposable LinuxCNC 2.9.4 Debian 13 guest with no hardware or network. Only test_sim_wheel_edge ran. [Streamer](https://linuxcnc.org/docs/html/man/man9/streamer.9.html) ran first. [Sampler](https://linuxcnc.org/docs/html/man/man9/sampler.9.html) ran second in the baseline and twelfth in the proposal, before motion in both. The baseline omitted the final expected-value assertions. Columns are sample, raw selector, converted code, scale, valid, enable, X wheel count and X motor command. The nominal period was 1 ms. The emulator cannot qualify real-time performance.
+
+The live profile still holds jog-select at zero. Verify actual read, decode, enable and motion order separately before any live release. XYZ coverage in both modes and display directions remains open.
+
 ## Axis survey
 
 [axes.csv](axes.csv) reserves X/0, Y/1 and Z/2 from the [SIM XYZ kinematics](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/a536b67/config/sim/industry-mill-sim.ini). Physical assignments, signs and usable travel remain unverified. Work on a private copy until observations are reviewed. Use one row per joint in the supplied order. Leave unknown values empty. Do not import SIM speeds, OEM defaults or settings from the development PC.

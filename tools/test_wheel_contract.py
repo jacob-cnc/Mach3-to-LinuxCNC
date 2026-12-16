@@ -30,6 +30,17 @@ class WheelContract(unittest.TestCase):
         rows.append(rows.pop(6))
         self.assertEqual(check_wheels(rows), ["mux-gen.00", "mux-gen.01", "mux-gen.02"])
 
+    def test_insert_before_motion(self):
+        rows = fixture()
+        for i in range(6, 11):
+            rows[i].append(str(i - 5))
+        self.assertEqual(check_wheels(rows), [])
+        rows[7][-1] = "1"
+        self.assertEqual(check_wheels(rows), ["mux-gen.00"])
+        rows[7][-1] = "99"
+        with self.assertRaisesRegex(ValueError, "servo position"):
+            check_wheels(rows)
+
     def test_routing(self):
         for i in range(5):
             rows = fixture()

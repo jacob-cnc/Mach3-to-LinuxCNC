@@ -1,5 +1,10 @@
 # Handoff notes
 
+### 2026-12-16 - P6.4 SIM selector timing 142
+
+[2c56c76](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/2c56c76fe43fc73a266c0818f86380267865143f) is independent of the probe series on 2963636. [X transition evidence](../docs/hardware/axis-review.md#p64-x-selector-transition-142) shows a 0.100 inch SIM command on entry to reserved throw 5, corrected to zero in the proposal. Review the scheduling before enabling any physical wheel path. Live selection remains disabled. Five static wheel tests passed.
+
+
 ### 2026-12-16 - F09 evidence selection 141
 
 [Scale review](../tools/scale_review.py) now associates each selected phase with its evidence ID and prints excluded log intervals to stderr. Five offline tests passed. The synthetic case kept original row 2 and identified excluded drift at row 11 and an unlabeled observation at row 12. No change to pitch calculations or machine configuration.

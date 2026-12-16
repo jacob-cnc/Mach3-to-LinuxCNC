@@ -157,6 +157,10 @@ def check_wheels(commands):
         elif op == "addf":
             if args == ["servo-thread"]:
                 order.append(name)
+            elif args[:1] == ["servo-thread"]:
+                if len(args) != 2 or not 1 <= int(args[1]) <= len(order) + 1:
+                    raise ValueError(f"unsupported servo position for {name}")
+                order.insert(int(args[1]) - 1, name)
     expected = {
         "jog-select-code": "jog-select-u.out mux-gen.00.sel-int mux-gen.01.sel-int mux-gen.02.sel-int",
         "jog-scale-incr": "mux-gen.00.out-float jog-scale-mux.in0",
@@ -178,6 +182,10 @@ def check_wheels(commands):
     for name in [*muxes, "jog-select-u", "jog-scale-mux", "motion-controller"]:
         if order.count(name) != 1:
             raise ValueError(f"check servo scheduling for {name}")
+    late = [name for name in ["jog-scale-mux", "jog-ok-d"]
+            if name in order and order.index(name) > order.index("motion-controller")]
+    if late:
+        print("Timing review needed. Motion reads prior-cycle wheel inputs:", *late)
     return [name for name in muxes if order.index(name) < order.index("jog-select-u")]
 
 

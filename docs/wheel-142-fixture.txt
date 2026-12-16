@@ -1,0 +1,52 @@
+def test_sim_wheel_edge(backend):
+    assert backend.mode is OperatingMode.SIM
+    ensure_on_and_homed(backend)
+    poll_for(backend, 0.5)
+    assert gets("jog-enable") == "TRUE"
+    def run(args, data=None):
+        p = subprocess.run(args.split(), input=data, text=True, capture_output=True, timeout=40)
+        assert not p.returncode, (args, p.stdout, p.stderr)
+        return p.stdout
+    def h(args):
+        return run("halcmd " + args)
+    h("loadrt streamer depth=8192 cfg=ssb")
+    h("loadrt sampler depth=8192 cfg=sufbbsf")
+    h("setp streamer.0.enable 0")
+    for i, sig in enumerate(("jog-select", "mpg-x", "trace-on")):
+        h(f"net {sig} streamer.0.pin.{i}")
+    h("net trace-on sampler.0.enable")
+    for i, sig in enumerate(("jog-select", "jog-select-code", "jog-scale",
+                             "jog-select-valid", "jog-enable", "mpg-x", "x-pos-cmd")):
+        h(f"net {sig} sampler.0.pin.{i}")
+    h("addf streamer.0 servo-thread 1")
+    h("addf sampler.0 servo-thread 12")
+    print(h("show thread"))
+    seq = []
+    labels = []
+    start = int(gets("mpg-x"))
+    for direction in ("exit", "return"):
+        for offset in (-1, 0, 1):
+            a, b = (4, 5) if direction == "exit" else (5, 2)
+
+            labels.append((direction, offset))
+            seq.extend(f"{a if t < 20 else b} {start + int(t >= 20 + offset)} 1" for t in range(900))
+            start += 1
+            seq.extend([f"2 {start} 1"] * 300)
+    run("halstreamer", "\n".join(seq + [f"2 {start} 0"]) + "\n")
+    h("setp streamer.0.enable 1")
+    rows = run(f"halsampler -t -n {len(seq)}").splitlines()
+    h("setp streamer.0.enable 0")
+    assert len(rows) == len(seq), (len(rows), rows[:2], rows[-2:])
+    for i, (direction, offset) in enumerate(labels):
+        chunk = rows[1200*i:1200*(i+1)]
+        print("EDGE", direction, offset, *chunk[18:24], "END", chunk[899], "AFTER", chunk[-1], sep=" | ")
+    assert [int(row.split()[0]) for row in rows] == list(range(len(seq)))
+
+    for i, expected in enumerate((0.1, 0, 0, 0, 0.001, 0.001)):
+        chunk = rows[i*1200:(i+1)*1200]
+        for row in chunk:
+            n, raw, code, scale, valid, enable, count, pos = row.split()
+            assert raw == code and valid == enable == str(int(raw != "5")), row
+            assert float(scale) == {"2":0.001, "4":0.1, "5":0.0}[raw], row
+        for end in (899, 1199):
+            assert float(chunk[end].split()[-1])-float(chunk[18].split()[-1]) == pytest.approx(expected,abs=2e-6)

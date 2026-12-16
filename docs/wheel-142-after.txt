@@ -1,0 +1,89 @@
+START
+Realtime Threads:
+     Period  FP     Name               (     Time, Max-Time )
+    1000000  YES          servo-thread (   117594, 43722482 )
+                  1 streamer.0
+                  2 motion-command-handler
+                  3 jog-select-u
+                  4 mux-gen.00
+                  5 mux-gen.01
+                  6 mux-gen.02
+                  7 jog-scale-mux
+                  8 jog-ok-a
+                  9 jog-ok-b
+                 10 jog-ok-c
+                 11 jog-ok-d
+                 12 sampler.0
+                 13 motion-controller
+                 14 estop-chain
+                 15 amp-any
+                 16 reset-block
+                 17 restart
+                 18 status-sink
+                 19 probe-any
+                 20 estop-valid-sink
+                 21 probe-work-sel
+                 22 probe-tool-sel
+                 23 probe-wrong-a
+                 24 probe-wrong-b
+                 25 debounce.0
+                 26 start-edge
+                 27 pause-edge
+                 28 probe-sel-invalid
+                 29 single-block-n
+                 30 start-idle
+                 31 start-resume-a
+                 32 start-resume-b
+                 33 start-step-a
+                 34 start-step-b
+                 35 pause-hold
+                 36 start-requests
+                 37 rapid-pct
+                 38 rapid-counts
+                 39 feed-pct
+                 40 spindle-pct
+                 41 feed-counts
+                 42 spindle-counts
+                 43 rapid-select-raw-u
+                 44 mux-gen.04
+                 45 mux-gen.03
+                 46 rapid-invalid
+                 47 rapid-hold
+                 48 rapid-select-u
+                 49 tc-request-n
+                 50 tc-ack-edge
+                 51 tc-ack-latch
+                 52 probe-sel
+                 53 probe-sel-ok-a
+                 54 probe-sel-ok-b
+                 55 probe-wrong
+                 56 probe-fault-or
+                 57 sim-block-x
+                 58 sim-block-y
+                 59 sim-pocket-x
+                 60 sim-pocket-y
+                 61 sim-work-surface
+                 62 sim-pocket-top
+                 63 sim-block
+                 64 sim-pocket-nand
+                 65 sim-pocket
+                 66 sim-work-any
+                 67 sim-tool-setter
+                 68 sim-sw-x
+                 69 sim-sw-y
+                 70 sim-sw-z
+                 71 sim-sw-x-any
+                 72 sim-sw-y-any
+                 73 sim-sw-z-any
+
+
+EDGE | exit | -1 | 18 4 4 0.100000 1 1 0 -5.000015  | 19 4 4 0.100000 1 1 1 -5.000015  | 20 5 5 0.000000 0 0 1 -5.000015  | 21 5 5 0.000000 0 0 1 -5.000012  | 22 5 5 0.000000 0 0 1 -4.999997  | 23 5 5 0.000000 0 0 1 -4.999967  | END | 899 5 5 0.000000 0 0 1 -4.900015  | AFTER | 1199 2 2 0.001000 1 1 1 -4.900015
+EDGE | exit | 0 | 1218 4 4 0.100000 1 1 1 -4.900015  | 1219 4 4 0.100000 1 1 1 -4.900015  | 1220 5 5 0.000000 0 0 2 -4.900015  | 1221 5 5 0.000000 0 0 2 -4.900015  | 1222 5 5 0.000000 0 0 2 -4.900015  | 1223 5 5 0.000000 0 0 2 -4.900015  | END | 2099 5 5 0.000000 0 0 2 -4.900015  | AFTER | 2399 2 2 0.001000 1 1 2 -4.900015
+EDGE | exit | 1 | 2418 4 4 0.100000 1 1 2 -4.900015  | 2419 4 4 0.100000 1 1 2 -4.900015  | 2420 5 5 0.000000 0 0 2 -4.900015  | 2421 5 5 0.000000 0 0 3 -4.900015  | 2422 5 5 0.000000 0 0 3 -4.900015  | 2423 5 5 0.000000 0 0 3 -4.900015  | END | 3299 5 5 0.000000 0 0 3 -4.900015  | AFTER | 3599 2 2 0.001000 1 1 3 -4.900015
+EDGE | return | -1 | 3618 5 5 0.000000 0 0 3 -4.900015  | 3619 5 5 0.000000 0 0 4 -4.900015  | 3620 2 2 0.001000 1 1 4 -4.900015  | 3621 2 2 0.001000 1 1 4 -4.900015  | 3622 2 2 0.001000 1 1 4 -4.900015  | 3623 2 2 0.001000 1 1 4 -4.900015  | END | 4499 2 2 0.001000 1 1 4 -4.900015  | AFTER | 4799 2 2 0.001000 1 1 4 -4.900015
+EDGE | return | 0 | 4818 5 5 0.000000 0 0 4 -4.900015  | 4819 5 5 0.000000 0 0 4 -4.900015  | 4820 2 2 0.001000 1 1 5 -4.900015  | 4821 2 2 0.001000 1 1 5 -4.900015  | 4822 2 2 0.001000 1 1 5 -4.900013  | 4823 2 2 0.001000 1 1 5 -4.899998  | END | 5699 2 2 0.001000 1 1 5 -4.899015  | AFTER | 5999 2 2 0.001000 1 1 5 -4.899015
+EDGE | return | 1 | 6018 5 5 0.000000 0 0 5 -4.899015  | 6019 5 5 0.000000 0 0 5 -4.899015  | 6020 2 2 0.001000 1 1 5 -4.899015  | 6021 2 2 0.001000 1 1 6 -4.899015  | 6022 2 2 0.001000 1 1 6 -4.899015  | 6023 2 2 0.001000 1 1 6 -4.899013  | END | 6899 2 2 0.001000 1 1 6 -4.898015  | AFTER | 7199 2 2 0.001000 1 1 6 -4.898015
+[32m.[0m
+[32m[32m[1m1 passed[0m[32m in 86.53s (0:01:26)[0m[0m
+RESULT 0
+[  106.039791] reboot: Power down
