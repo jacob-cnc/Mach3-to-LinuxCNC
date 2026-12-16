@@ -252,6 +252,7 @@ class MachineSnapshot:
     diagnostics: dict = field(default_factory=dict)   # ID -> Diagnostic
     pending_start_request: int = 0      # increments on each idle Start press
     messages: tuple = ()                # operator messages since last poll
+    tool_source_warning: str = ""
 
     @property
     def all_homed(self) -> bool:

@@ -68,6 +68,11 @@ class ToolsTab(QWidget):
                                     QHeaderView.ResizeToContents)):
             hh.setSectionResizeMode(col, mode)
         self.table.itemSelectionChanged.connect(self._on_select)
+        self.source_warning = QLabel()
+        self.source_warning.setWordWrap(True)
+        self.source_warning.setStyleSheet(f"color: {COLORS['status_warning']};")
+        self.source_warning.hide()
+        table_sec.body.addWidget(self.source_warning)
         table_sec.body.addWidget(self.table, 1)
         root.addWidget(table_sec, 3)
 
@@ -280,6 +285,8 @@ class ToolsTab(QWidget):
         lock_changed = block != self._edit_block
         self._edit_block = block
         self._tools = s.tools
+        self.source_warning.setText(s.tool_source_warning)
+        self.source_warning.setVisible(bool(s.tool_source_warning))
         self._in_spindle = s.tool
         if changed:
             self._fill_table()
