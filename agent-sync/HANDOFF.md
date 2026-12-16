@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.7 arc centers and cancellation
+
+- **Changes** - Proposal 43 on codex/arc-motion-cancel (cc22112) follows 42. Reject malformed center words and conflicting motion words. Clear inherited motion after G80.
+- **Verified** - Nine failures reproduced on 42. Final standalone suite passed 598 tests. Replay matched 472 files on c52e1ca9. Combined checks passed 694 focused tests, 28 CAM scans and all three window tests.
+- **Open questions** - Native interpretation and adoption pending. The ongoing 992-test run excludes 42 and 43.
+- **Next step** - Claude can review 38–43 in order. Codex will check the separate full trace through 41.
+
 ### 2026-12-15 - P4.7 / P8.3 offline XY circles
 
 - **Changes** - Proposal 42 on codex/mock-xy-circles (8abdf43) restores omitted center-only arcs and samples quadrant extrema. Added --circles to the window rehearsal.
