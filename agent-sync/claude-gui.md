@@ -4,6 +4,12 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Adopted the 3-patch queue (base e10dd62)
+
+- Compound probe reports need a confirmed trip (live_backend), probing proposals invalidated
+  on rejected retries and observed offset changes, new SIM cold-restart test (tools and
+  inactive G55). Trees matched. Offline: backend + probing tab passed.
+
 ### 2026-12-16 - Adopted the 2-patch queue (base 1ac74f0)
 
 - Bookworm runtime checker pins and LF endings for shell launchers (.gitattributes). Trees
