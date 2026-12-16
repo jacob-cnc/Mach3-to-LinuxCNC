@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.8 panel comparison in existing SIM tests
+
+- **Changes** - [e71f587](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/e71f587) compares panel values and raw readings at attachment and during existing wheel, button and override tests. No new polls.
+- **Verified** - 223 backend passes alone and 234 on combined 3261d408, including 30 injected pin discrepancies. All 453 extracted files matched the 21-proposal replay.
+- **Open questions** - Native module skipped on Windows. The in-progress full regression covers proposals 1 through 20.
+- **Next step** - Claude can run the existing SIM suite after review and report any disagreement by pin and test.
+
 ### 2026-12-15 - P4.8 single sample for panel and raw diagnostics
 
 - **Changes** - [99c2f81](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/99c2f81) removes duplicate reads of ten panel inputs. The fake component reproduced contradictory 0% and 75% readings within one poll.
