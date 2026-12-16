@@ -70,6 +70,14 @@ For the local MVP 98 transfer from main e0352ed and GUI 253c56d, the helper was 
 | review.json | `9e263f1429b80c53d304e76a1d23b7b9189c60846f6dc384c6d9f69171b8c90c` |
 | Mill-review.zip | `91fe6fcbae411716d0c88e49e1173b9b332b8dcedb7e1c70523ac13ac0afc4f2` |
 
+## Windows offline preview 239
+
+Extract Mill-Offline-239.zip to a short path and run **Open Offline.cmd**. Confirm OFFLINE MOCK. Open Manual to review the compact Handwheels row and hover over the inactive jog mode. Open Wiring/3040-Overhead.html to trace wires with the zoom controls in view.
+
+Review.txt identifies engineering revision 2ad5781 and GUI 42b2784 plus the four pending changes in gui-review.txt (finder, probe entry guard, jog help and SIM draft test). The combined tree 1ee99d8c9e2e27ec7557b860d3183b5bb1d63c81 matched all 516 source files. Ten focused offline Qt checks passed. The packaged demo and inspection export ran, the restored demo launched and all 389 files verified again. Controller restart testing is separate.
+
+Local ZIP size 62,192,042 bytes. SHA-256 751afd81fdbed98d4c4191ab8ad4ca5112110ec1328d210b9c3ce87643e7c432.
+
 ## Windows offline preview 236
 
 Extract Mill-Offline-236.zip to a short local path. Run **Open Offline.cmd** and confirm OFFLINE MOCK. Review.txt identifies the base, review patches, executable digest and drawing sources. Use Wiring/3040-Overhead.html for the Diagnostics selector and zoom toolbar.

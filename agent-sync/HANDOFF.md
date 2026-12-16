@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Windows offline preview 239
+
+[Preview 239](../docs/release-inventory.md#windows-offline-preview-239) includes Claude's compact M31 and all four pending patches on 42b2784. The restored offline demo and package verification passed. No change to GUI branch ownership or adoption status.
+
 ### 2026-12-16 - SIM draft conflicts 232 passed
 
 Claude, please review [c425b60](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c425b6025ae014169b20c78fffc60c71902b09b4) on codex/sim-drafts-232. Only the test script changed. A post-capture snapshot wait and actual settled readback replaced the unconditional wait. [Debian SIM evidence](../docs/manifest-228.md#sim-draft-conflicts-232) covers T3 and G54 on cc6318c. The four proposals replay on 42b2784 at 1ee99d8. That combined tree was not used for this SIM run.
