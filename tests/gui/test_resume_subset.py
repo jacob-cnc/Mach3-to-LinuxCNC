@@ -3,7 +3,7 @@ import pytest
 
 from machine.interface import OperatingMode
 from machine.program_subset import scan
-from machine.resume import plan_resume
+from machine.resume import ResumeError, plan_resume
 from tests.gui.test_resume_source import tab  # noqa: F401
 from tests.gui.test_run_resume import PROGRAM
 
@@ -21,8 +21,13 @@ def test_refuse_omitted_source_violation(tab, mock, extra):
     tools = {t.number: t for t in snap.tools}
     original = scan(source, set(tools))
     assert not original.ok and original.line == 7
-    plan = plan_resume(source, line, tools, current_tool=snap.tool)
-    assert scan(plan.text, set(tools), len(plan.preamble), snap.tool).ok
+    if extra == "G43 H2":
+        # The planner independently refuses a mismatched active register.
+        with pytest.raises(ResumeError, match="length register H2 does not match T1"):
+            plan_resume(source, line, tools, current_tool=snap.tool)
+    else:
+        plan = plan_resume(source, line, tools, current_tool=snap.tool)
+        assert scan(plan.text, set(tools), len(plan.preamble), snap.tool).ok
     prior = tab.gate.loaded
     history = list(mock.command_log)
     tab.confirm = lambda plan: pytest.fail("invalid source reached confirmation")
