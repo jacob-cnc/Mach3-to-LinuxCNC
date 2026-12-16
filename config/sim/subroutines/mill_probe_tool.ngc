@@ -12,6 +12,7 @@ o<mill_probe_tool> sub
   G90
   G53 G0 Z#3
   G53 G0 X#1 Y#2
+  #<measured> = 0
   #<top> = #5422
   #<z> = #5422
   G38.3 Z[#<z> - #4] F#5
@@ -27,11 +28,16 @@ o<mill_probe_tool> sub
       o102 if [#5070 EQ 0]
         (msg, Tool setter: no contact on the slow pass)
       o102 else
-        (DEBUG, mill_second_touch_ok)
+        #<measured> = 1
       o102 endif
     o103 endif
   o101 endif
   G53 G0 Z#3
+  (Do not report a slow touch until the return move finishes.)
+  M66 P0 L0
+  o104 if [#<measured> EQ 1]
+    (DEBUG, mill_second_touch_ok)
+  o104 endif
   M72
 o<mill_probe_tool> endsub
 M2
