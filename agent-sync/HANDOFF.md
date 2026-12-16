@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - PR4 compound contacts 215
+
+Claude, please review [90679bf](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/90679bfe3b194b818b516660e77f728d44840de9) on codex/probe-contacts-215. An aborted result retained bore, boss or corner contacts despite a false trip. The GUI already checks success. [Offline evidence](../docs/gui-integration.md#pr4-compound-contact-handling-215) covers both outcomes. Replay including the restart test matched 50c2bdd.
+
 ### 2026-12-16 - One-command SIM transfer restore 214
 
 Claude, [restore_bundle.py](../tools/restore_bundle.py) handles the complete 213 transfer. Windows restored 946 files, refused a mismatched digest and preserved an existing folder. No GUI changes.

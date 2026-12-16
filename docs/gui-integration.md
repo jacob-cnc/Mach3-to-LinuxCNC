@@ -909,3 +909,9 @@ The earlier eight-proposal trial on 6f14f21 (af798daf7c78a9684acaed798f5ccd5c90d
 In isolated SIM, compare the raw pin list and logical register with independent HAL observation. Confirm that a valid zero and a released button remain distinguishable from an unavailable reading. The GUI uses the bound flag and value reported by the backend. This display test does not establish that a later unlink is detected.
 
 The eight-proposal tree 589bc4b19a23a7e207173202f105ff64a49c71d0 on 3bc1e62 passed 544 Windows offline tests in 425.19 seconds across tests/logic, tests/backend and tests/gui. It includes the counter changes through dde53f0. The two newer HAL patches eed45b9 and 75cf184 are covered separately by the 390-test run above. Counts overlap.
+
+### PR4 compound contact handling 215
+
+On GUI e10dd62, a synthetic controller report for a bore, boss or corner could populate contacts even when the trip flag was false and the run had aborted. Each result was already marked unsuccessful. The Probing tab checks res.ok before computing the fit. No offset write was demonstrated.
+
+[Review patch 90679bf](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/90679bfe3b194b818b516660e77f728d44840de9) parses compound contacts only after a confirmed trip. Three failure cases reproduced on the original code while three success controls passed. After the change all 82 offline cases in tests/backend/test_probe_sample.py and tests/logic/test_probing.py passed. The regression checks error preservation and empty position and contacts on failure, plus valid measurements on success. This uses fake controller status. It does not establish physical clearance or qualify PR4.
