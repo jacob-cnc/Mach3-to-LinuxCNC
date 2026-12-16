@@ -41,6 +41,7 @@ net mesa-link-trip mesa-trip.or => mesa-trip.in-02 estop-data.in-01 vfd-data.in-
 net estop-ok-valid estop-data.nor => estop-chain.in-03
 net vfd-fault-valid vfd-data.nor
 
+# Gate each axis on the complete chain in this cycle, even if motion still requests enable.
 addf estop-chain servo-thread
 # No permit writer. Keep false pending latched fault handling and F03-F09.
 net xyz-feedback-permit => estop-chain.in-02
@@ -69,7 +70,7 @@ setp pid.x.maxoutput [JOINT_0]MAX_OUTPUT
 setp pid.x.maxerror [JOINT_0]MAX_ERROR
 net x-amp-request joint.0.amp-enable-out => permit-x.in-00
 net xyz-feedback-permit => permit-x.in-01
-net estop-ok-valid => permit-x.in-02
+net estop-enable => permit-x.in-02
 net x-enable permit-x.and => pid.x.enable hm2_7i95.0.stepgen.00.enable
 net x-pos-cmd joint.0.motor-pos-cmd => pid.x.command
 net x-pos-fb hm2_7i95.0.encoder.00.position => pid.x.feedback joint.0.motor-pos-fb
@@ -101,7 +102,7 @@ setp pid.y.maxoutput [JOINT_1]MAX_OUTPUT
 setp pid.y.maxerror [JOINT_1]MAX_ERROR
 net y-amp-request joint.1.amp-enable-out => permit-y.in-00
 net xyz-feedback-permit => permit-y.in-01
-net estop-ok-valid => permit-y.in-02
+net estop-enable => permit-y.in-02
 net y-enable permit-y.and => pid.y.enable hm2_7i95.0.stepgen.01.enable
 net y-pos-cmd joint.1.motor-pos-cmd => pid.y.command
 net y-pos-fb hm2_7i95.0.encoder.01.position => pid.y.feedback joint.1.motor-pos-fb
@@ -133,7 +134,7 @@ setp pid.z.maxoutput [JOINT_2]MAX_OUTPUT
 setp pid.z.maxerror [JOINT_2]MAX_ERROR
 net z-amp-request joint.2.amp-enable-out => permit-z.in-00
 net xyz-feedback-permit => permit-z.in-01
-net estop-ok-valid => permit-z.in-02
+net estop-enable => permit-z.in-02
 net z-enable permit-z.and => pid.z.enable hm2_7i95.0.stepgen.02.enable
 net z-pos-cmd joint.2.motor-pos-cmd => pid.z.command
 net z-pos-fb hm2_7i95.0.encoder.02.position => pid.z.feedback joint.2.motor-pos-fb
