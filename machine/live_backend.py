@@ -74,6 +74,7 @@ GUI_PINS = (
     ("mpg-x", "S32", "IN"), ("mpg-y", "S32", "IN"), ("mpg-z", "S32", "IN"),
     ("jog-select", "S32", "IN"), ("rapid-select", "S32", "IN"),
     ("feed-override", "FLOAT", "IN"), ("spindle-override", "FLOAT", "IN"),
+    ("wheel-data-valid", "BIT", "IN"), ("wheel-data-stable", "BIT", "IN"),
     ("jog-enable", "BIT", "IN"), ("mill-start-request", "S32", "IN"),
     ("mill-jog-vel-mode", "BIT", "OUT"), ("mill-single-block", "BIT", "OUT"),
     # Manual tool change handshake (interface request R14, proposed).
@@ -393,6 +394,12 @@ class LiveBackend(MachineBackend):
             if name in POSITION_NAMES and (type(value) not in (float, int) or not isfinite(value)):
                 value = None
             out.append(HalPin(name, typ, direction, name in self._bound, value))
+        # Retained wheel counts are not fresh observations during a link
+        # outage or while HAL is establishing a new count baseline.
+        flags = {p.name: p.value for p in out if p.bound and p.name.startswith("wheel-data-")}
+        if not (flags.get("wheel-data-valid") == 1 and flags.get("wheel-data-stable") == 1):
+            out = [HalPin(p.name, p.type, p.direction, p.bound, None)
+                   if p.name.startswith("mpg-") else p for p in out]
         trip = next((p.value for p in out if p.name == "mesa-link-trip" and p.bound), None)
         if self.mode is OperatingMode.LIVE and trip != 0:
             # A latched board loss can leave old raw counts in otherwise fresh polls.
@@ -558,13 +565,18 @@ class LiveBackend(MachineBackend):
         spindle_ovr = readback(st.spindle[0].get("override")) if st.spindle else None
         feed_ovr = readback(getattr(st, "feedrate", None))
         rapid_ovr = readback(getattr(st, "rapidrate", None))
-        jog_enabled = bool(values.get("jog-enable", False))
+        jog_reason = "" if values.get("jog-enable") else "HAL jog-enable off"
+        if not self._panel_absent:
+            if values.get("wheel-data-valid") != 1:
+                jog_reason = "wheel data unavailable"
+            elif values.get("wheel-data-stable") != 1:
+                jog_reason = "wheel recovery unconfirmed"
         return PanelState(
             wheel_counts=tuple(int(values.get(n, 0)) for n in ("mpg-x", "mpg-y", "mpg-z")),
             knob_detent=None if self._panel_absent else knob,
             knob_state="absent" if self._panel_absent else selector_state(code),
             jog_mode=self._jog_mode, pending_jog_mode=self._pending_jog_mode,
-            jog_block_reason="" if jog_enabled else "HAL jog-enable off",
+            jog_block_reason=jog_reason,
             feed=OverrideChannel(feed_req, feed_ovr, feed_req is not None),
             spindle=OverrideChannel(sp_req, spindle_ovr, sp_req is not None),
             rapid=OverrideChannel(RAPID_SELECT_CODES.get(rcode), rapid_ovr,

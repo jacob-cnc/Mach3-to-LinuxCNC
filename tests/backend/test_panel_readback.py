@@ -13,7 +13,8 @@ from tests.panel_readback import check_panel
 def panel_backend(tmp_path):
     module, _, _ = fake_linuxcnc(write_ini(tmp_path, "sim"))
     b = LiveBackend(OperatingMode.SIM, linuxcnc_module=module)
-    b._comp = FakeComp({"mpg-x": -2, "mpg-y": 0, "mpg-z": 5, "cycle-start": True,
+    b._comp = FakeComp({"wheel-data-valid": True, "wheel-data-stable": True,
+                        "mpg-x": -2, "mpg-y": 0, "mpg-z": 5, "cycle-start": True,
                         "cycle-pause": False, "feed-override": 0.0, "spindle-override": 1.0,
                         "jog-select": 2, "rapid-select": 2, "jog-enable": True})
     b._bound = set(b._comp)
@@ -38,3 +39,15 @@ def test_panel_selector_and_button_transitions(panel_backend):
                                     "cycle-start": False, "cycle-pause": True,
                                     "jog-enable": False})
         check_panel(panel_backend.poll())
+
+
+def test_recovering_wheels_do_not_mask_cabinet_or_overrides(panel_backend):
+    comp = panel_backend._comp
+    for valid, stable in [(False, True), (None, True), (True, False), (True, None)]:
+        comp.update({"wheel-data-valid": valid, "wheel-data-stable": stable})
+        sample = panel_backend.poll()
+        assert sample.panel.start_pressed and sample.panel.feed.requested == 0.0
+        assert sample.panel.jog_block_reason.startswith("wheel")
+        assert all(p.value is None for p in sample.hal_pins if p.name.startswith("mpg-"))
+    comp.update({"wheel-data-valid": True, "wheel-data-stable": True})
+    check_panel(panel_backend.poll())
