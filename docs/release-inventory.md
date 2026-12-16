@@ -4,6 +4,18 @@
 
 The [29-proposal rehearsal](offline-recovery.md#recovery-of-29-pending-proposals) uses a local fixture to exercise the pending GUI changes. Keep its evidence separate from the published branch baseline.
 
+## Integrated MVP source review
+
+Use a clean Git clone with both histories. Run the following from main with a new destination. Substitute exact recorded commit IDs to reproduce a past review.
+
+~~~text
+python -B tools/integration_archive.py HEAD 253c56d ../Mill-review
+~~~
+
+The integrated ZIP is a source snapshot for engineering review. It combines the adopted application and controller sources with current drawings, worksheets and planning records. The two original recovery archives remain independent. The builder checks the merged file set, modes and SHA-256 digests against the two inventories. It refuses divergent changes to shared paths. Only use Mill-review.zip after successful completion. Preserve review.json separately for its source commits, tree, archive digest and file inventory. The snapshot has no Git history. Run history-dependent tools from the checkout.
+
+Extract to a short path. In the extracted root run `python -B docs/hardware/schematics/qet/check.py` and consult [offline setup](offline-setup.md). The GUI requires its own Python dependencies. Physical startup remains inhibited. The separate [paired SIM trial](gui-integration.md#paired-sim-trial) includes additional tests.
+
 ## Reproduce the inventory
 
 ### Portable Windows preview 94

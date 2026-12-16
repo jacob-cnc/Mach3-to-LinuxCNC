@@ -2,7 +2,9 @@
 
 **MVP motion** - [XYZ linear scales](docs/hardware/linear-scales.md) now own actual feedback. E04B shows the scale connections. HAL templates remain inhibited pending F09 and fault integration.
 
-**GUI review** - [Claude adopted all proposals through 76](docs/gui-integration.md) at 96fcca6. [Proposals 77–81](docs/gui-integration.md) await review for retained CAM checks, full-window recovery, Manual control availability, plotted ranges and diagnostic status history. All five replay on Claude’s F12 revision 06cd0a2. Claude reports 426 offline passes and four targeted SIM passes for 68–76. M1 previously passed 60 SIM tests at 414f96d. [Windows preview 79](docs/release-inventory.md#mvp-79-source-recovery) includes proposals through 79 and predates F12 and the numeric ranges. Use the [offline setup card](docs/offline-setup.md).
+**GUI review** - [Claude adopted the full queue through review 96](docs/gui-integration.md#adopted-baseline-253c56d). The application and controller sources match the reviewed build. Claude reports 773 offline GUI and backend tests passed plus the logic suite. [Windows preview 94](docs/release-inventory.md#portable-windows-preview-94) predates the checked machine bounds tooltip. Use the [offline setup card](docs/offline-setup.md).
+
+**Pending native checks** - [Trial 97](docs/gui-integration.md#paired-sim-trial) pairs the retained CAM files and Run bounds display with status loss, log export and window restart checks. Windows staging and mock tests are complete. Native trial results are outstanding.
 
 **Simulation gate** - [F06](docs/hardware/io-register.md#axis-switch-evidence) confirms one positive-end home and limit per axis. No negative switches. Proposal 75 aligns offline operator home with the SIM endpoints. Review J aligns E06A with the survey. Physical commissioning and native scale monitor integration remain open.
 
