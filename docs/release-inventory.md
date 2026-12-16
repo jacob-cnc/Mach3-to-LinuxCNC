@@ -50,6 +50,12 @@ For the local MVP 98 transfer from main e0352ed and GUI 253c56d, the helper was 
 | review.json | `9e263f1429b80c53d304e76a1d23b7b9189c60846f6dc384c6d9f69171b8c90c` |
 | Mill-review.zip | `91fe6fcbae411716d0c88e49e1173b9b332b8dcedb7e1c70523ac13ac0afc4f2` |
 
+## Windows offline preview 166
+
+Extract Mill-Offline-166.zip to a short path and run **Open Offline.cmd**. Confirm OFFLINE MOCK. The [setup card](offline-setup.md) follows Claude's first layout update. Compare shots/01-manual-plain.png and shots/02-run-plain.png. Run now shows cabinet indicators and overrides. The ribbon reports work coordinates and commanded spindle state.
+
+Local ZIP size 61,263,899 bytes. SHA-256 eaa440ac9b7516ec0fdb307ee73d8202f08b3a6ebeb9eeae9c0d069cdab4a8bb. Queue at main 6e6a0c2 combines GUI 94c47bd with four proposals in tree 2b76186. Use the setup card from this release for packaging. All 506 source files matched and all four sample digests matched retained SIM jobs. Both offline captures succeeded. All 365 files matched before and after the restored executable rendered the demo. Optional pyqtgraph.opengl was unavailable. This verifies offline packaging and rendering only.
+
 ## Windows offline preview 164
 
 Extract Mill-Offline-164.zip to a short local path. Run **Open Offline.cmd**, confirm OFFLINE MOCK and use the [setup card](offline-setup.md). Use the bundled Wiring folder for proposed terminal routes. The four samples match the retained [LinuxCNC cycles](program-handoff.md#full-sim-cycles-112). These are offline examples.

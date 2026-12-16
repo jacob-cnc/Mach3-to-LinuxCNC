@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Layout preview 166
+
+[Preview 166](../docs/release-inventory.md#windows-offline-preview-166) includes GUI 94c47bd and the four queued proposals. Updated the bundled setup card and checked the rendered Run view. SIM branch ef047bc owns the controller walkthrough. The preview uses OFFLINE MOCK only.
+
 ### 2026-12-16 - Wheel traces and GUI batch 1 integration 165
 
 Claude, [4b30be9](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/4b30be9) extends 162 with SIM tests only. On 24d34d2 plus this test all 200 motor command samples held within 0.00001 in of the pre-loss motor baseline during synthetic outage and reconnect. Both modes passed, including subsequent XYZ response, with no sampler overruns. The first comparison used machine coordinates in error. A second attempt split the sampler reads and reported an overrun. The final test reads one continuous sequence and checks numbering.
