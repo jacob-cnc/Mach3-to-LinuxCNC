@@ -301,3 +301,36 @@ def test_resume_loads_through_the_gate_and_checks(sim, clock, checker, prog):
     run.cancel_resume()
     step(sim, clock, 0.05)
     assert g.loaded.name == "part.ngc" and g.passed is None
+
+
+def test_active_length_must_match_checker_input(sim, clock, checker, prog):
+    from machine.interface import ToolEntry
+
+    ready_with_program(sim, clock, prog)
+    gate = sim.gate
+    original = sim.backend.snapshot
+    tool = ToolEntry(1, 1.25, 0.125)
+
+    def sample(length, spindle=1, table=(tool,)):
+        return replace(original, tool=spindle, tools=table,
+                       offsets=replace(original.offsets, tool_length_in=length))
+
+    assert not gate.check_block_reason(sample(1.25))
+    assert not gate.check_block_reason(sample(0))
+    for invalid in (sample(1.2), sample(float("nan")), sample(float("inf")),
+                    sample(1.25, spindle=0), sample(1.25, table=()),
+                    sample(1.25, table=(tool, tool)),
+                    sample(1.25, table=(replace(tool, z_offset_in=float("nan")),))):
+        assert "length" in gate.begin_check(invalid)
+        assert not gate.checking
+        assert not checker.calls
+
+
+def test_length_disagreement_at_dispatch_revokes_pass(sim, clock, prog):
+    loaded_and_checked(sim, clock, prog)
+    original = sim.backend.snapshot
+    changed = replace(original, tool=0,
+                      offsets=replace(original.offsets, tool_length_in=1.25))
+    assert "length" in sim.gate.start_block_reason(changed)
+    assert sim.gate.passed is None
+    assert sim.gate.start_block_reason(original)

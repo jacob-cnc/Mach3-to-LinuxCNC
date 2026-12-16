@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -78,6 +79,24 @@ class Outcome:
         if self.subset is not None and not self.subset.ok:
             return self.subset.summary()
         return self.check.summary() + "; inside the accepted SIM subset"
+
+
+def tool_review_problem(s: MachineSnapshot) -> str:
+    """The standalone checker reconstructs nonzero compensation with G43 Htool."""
+    if s.tool_source_warning:
+        return s.tool_source_warning
+    length = s.offsets.tool_length_in
+    if not math.isfinite(length):
+        return "active tool length unavailable"
+    if abs(length) <= 1e-12:
+        return ""
+    matches = [t for t in s.tools if t.number == s.tool]
+    if s.tool <= 0 or len(matches) != 1:
+        return "active length requires one matching spindle tool in the table"
+    z = matches[0].z_offset_in
+    if not math.isfinite(z) or abs(z - length) > 1e-9:
+        return f"active length differs from T{s.tool} table entry: reconcile and check again"
+    return ""
 
 
 def setup_revision(s: MachineSnapshot, ini) -> str:
@@ -217,8 +236,8 @@ class ProgramGate:
             return "the controller has another program loaded"
         if s.program_state in ACTIVE:
             return "program active"
-        if s.tool_source_warning:
-            return s.tool_source_warning
+        if problem := tool_review_problem(s):
+            return problem
         if not s.at_rest:
             return "axes moving: check when they have stopped"
         return ""
@@ -263,7 +282,7 @@ class ProgramGate:
         """Start a check of the loaded snapshot; '' or the reason it cannot."""
         why = self.check_block_reason(s)
         if why:
-            if s is not None and s.tool_source_warning and self.enforced:
+            if s is not None and self.enforced and tool_review_problem(s):
                 self.invalidate()
             return why
         self.invalidate()                         # an older result never survives
@@ -347,7 +366,7 @@ class ProgramGate:
     # ----------------------------------------------------------- start
     def start_block_reason(self, s: MachineSnapshot) -> str:
         why = self._start_state_reason(s)
-        if (self.enforced and s.tool_source_warning and s.program_state not in ACTIVE
+        if (self.enforced and s.program_state not in ACTIVE and tool_review_problem(s)
                 and (self.checking or self.passed is not None)):
             self.invalidate()
         if why or not self.enforced:
@@ -365,8 +384,8 @@ class ProgramGate:
             return "LIVE program starts are not released (P4.7)"
         if s.freshness is not Freshness.FRESH:
             return f"machine data {s.freshness.value}"
-        if s.program_state not in ACTIVE and s.tool_source_warning:
-            return s.tool_source_warning
+        if s.program_state not in ACTIVE and (problem := tool_review_problem(s)):
+            return problem
         if s.program_state not in ACTIVE and not s.at_rest:
             return "axes moving"
         ident = self.identity(s)
