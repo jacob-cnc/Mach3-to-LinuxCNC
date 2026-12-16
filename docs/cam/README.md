@@ -1,5 +1,13 @@
 # P4.6 | Common CAM comparison plate
 
+## LinuxCNC restart and CAM identity
+
+[Trial 129](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/4343af7e91d6e414a330935b6a45213e0b8626a4) on 080f7e7 passed in isolated Debian 13 with LinuxCNC 2.9.4 and offscreen Qt. The [two controller sessions](sim-129.txt) used separate backend processes and one temporary SIM profile. The first stored T1, T2 and G54. The second recovered those values without rewriting them. Both began unhomed with no selected file or pending Start. The tool and parameter files matched byte for byte after the second shutdown.
+
+In each session the [reconciled metric G21 plate](freecad/reconciled/plate-mm-v2-G21.txt) required a fresh Check. The selected controller path contained the exact reviewed bytes before and after Check. Run's Copy SHA-256 returned the same 64 digits as the [retained digest](freecad/reconciled/SHA256SUMS) to a substitute clipboard. Both interpreter checks reported 132 moves within simulated limits. No program Start or physical motion was requested.
+
+The [initial setup failure](sim-129-initial.txt) compared G54 floats exactly. The rerun printed 2.9999999999999996 for 3 inches. Only the G54 comparison allows 1e-9 inch absolute rounding error. This is a numerical comparison, independent of machining tolerances.
+
 ## P9.4 selected revision after restart
 
 With proposal 85 present, run this from the repository in the offline Qt environment.
@@ -10,7 +18,7 @@ python -B tools/check_cam_editor.py TRUSTED_GUI_ROOT --run-digest --restart Edit
 
 The trial edits a plunge feed, reconciles the edit with regenerated output, and checks the selected file against the reconciled manifest. It clicks Run's checksum button with a substitute clipboard and compares all 64 characters with that same manifest. A fresh mock process repeats selection and playback. Omit `--run-digest` for older GUIs that lack the button.
 
-On combined GUI tree `ae00318015105865bde697af332a4ea8e5429516`, all eight selections matched across inch and metric sources, G20 and G21 posts, and both process starts. Each case reproduced its own 6,488 samples after restart. These are offline comparison plate results. The owner reference job and native interpreter run remain open.
+On combined GUI tree `ae00318015105865bde697af332a4ea8e5429516`, all eight selections matched across inch and metric sources, G20 and G21 posts, and both process starts. Each case reproduced its own 6,488 samples after restart. These are offline comparison plate results. The owner reference job remains open. The separate native restart check below covers one comparison plate.
 
 See the [workflow recommendation and native editor trial](decision.md).
 

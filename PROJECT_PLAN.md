@@ -316,6 +316,7 @@ The [dated review](docs/p4-review.md) covers independent specification, implemen
 - [ ] **P9.2** Compare preview, commanded path, indicated motion and part measurements. Separate geometry, tooling, workholding and control errors.
 - [ ] **P9.3** Repeat the reference job after a restart and compare against the same acceptance limits.
 - [ ] **P9.4** Run the reference job from CAM source through export, an operator edit, regenerated output, revision comparison and final simulation. Confirm the reviewed revision matches the job selected for execution.
+  - [Controller restart trial](docs/cam/README.md#linuxcnc-restart-and-cam-identity) confirmed the selected metric comparison plate, tools and G54 across two SIM sessions. The owner reference job remains open.
   - In proposal 85, use Run > Copy SHA-256 and compare all 64 digits with the reviewed export. Record the load number from the tooltip. Copy resume SHA-256 identifies the generated restart file even while the original listing is visible. Record it separately. Resolve discrepancies before proceeding. The digest describes bytes at load time and cannot establish current integrity or interpreter approval.
 
 - [ ] Before testing, specify allowable error in inches with a metric equivalent, homing spread, backlash, squareness, spindle speed error, duty cycle and test duration. Base targets on intended parts, baseline performance and instrument uncertainty.

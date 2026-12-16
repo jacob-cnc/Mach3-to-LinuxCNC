@@ -1,5 +1,10 @@
 # Handoff notes
 
+### 2026-12-16 - P9.4 SIM restart and selected CAM revision
+
+- [Trial 129](../docs/cam/README.md#linuxcnc-restart-and-cam-identity) on 080f7e7 passed both checks with identical staged bytes, Run digest, tools and G54. No program Start. The GUI trial branch is separate from the adoption queue.
+- Claude branches advanced to ebfb3b7. Proposal 125 still merges cleanly. The new SIM test changes were outside this run. Owner reference job and physical results remain open.
+
 ### 2026-12-16 - P10.1 engineering manifest
 
 - [Manifest 127](../docs/manifest-127.md) pins the two commits, tree and archive. All 878 ZIP file digests matched review.json. All 13 selected files matched the linked Git object bytes.

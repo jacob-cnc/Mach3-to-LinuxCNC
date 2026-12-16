@@ -1,0 +1,45 @@
+START
+b5fd5ee783b6e8c7d829e96d17429516d078ed9189cd2103252311277ed6f7a4  tests/sim/test_cold_restart.py
+29733558341dcbf0fbc485d5d00fe71043686eac326b44a21a617ccf72440e61  gui/run/run_tab.py
+02a2c175ec224e5e0dd036e9e092e09a05d4da35549c46d5968c96300542876e  /tmp/plate/plate-mm-v2-G21.txt
+e8346bf23750517e6520ae232b8c4e8bf49d6d8841675b66f2d3e29ccbbb0cc5  tests/sim/test_sim_integration.py
+write controller launcher 152
+write backend 153 PowerState.ESTOP G54 (ToolEntry(number=1, z_offset_in=1.0, diameter_in=0.25, comment='sim end mill placeholder'),) (0.0, 0.0, 0.0)
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-user'
+write setup (2.9999999999999996, 2.9999999999999996, -1.9999999999999998) (ToolEntry(number=1, z_offset_in=1.0, diameter_in=0.125, comment='SIM plate'), ToolEntry(number=2, z_offset_in=1.0, diameter_in=0.25, comment='SIM plate'))
+write Run digest 02a2c175ec224e5e0dd036e9e092e09a05d4da35549c46d5968c96300542876e Interpreter OK: 132 moves, all inside the soft limits; inside the accepted SIM subset (3.0, 3.0, -2.0)
+read controller launcher 550
+read backend 551 PowerState.ESTOP G54 (ToolEntry(number=1, z_offset_in=1.0, diameter_in=0.125, comment='SIM plate'), ToolEntry(number=2, z_offset_in=1.0, diameter_in=0.25, comment='SIM plate')) (0.0, 0.0, 0.0)
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-user'
+read setup (3.0, 3.0, -1.9999999999999998) (ToolEntry(number=1, z_offset_in=1.0, diameter_in=0.125, comment='SIM plate'), ToolEntry(number=2, z_offset_in=1.0, diameter_in=0.25, comment='SIM plate'))
+read Run digest 02a2c175ec224e5e0dd036e9e092e09a05d4da35549c46d5968c96300542876e Interpreter OK: 132 moves, all inside the soft limits; inside the accepted SIM subset (3.0, 3.0, -2.0)
+startup industry-mill-sim.ini 46416410424fcf67fa1d966dde450ddd0544a713c8e53461bc46c1a39069f6cc
+startup tool.tbl 70f6ffad594fdf58d818f65f771e9b1d874dabfec9820a74f71850a5b2215e5c
+startup sim.var absent
+shutdown industry-mill-sim.ini 46416410424fcf67fa1d966dde450ddd0544a713c8e53461bc46c1a39069f6cc
+shutdown tool.tbl 0031733a7267c1720244a7029b2d9ff7cc997a655bd2fd9380ca40d2d9ffccb5
+shutdown sim.var 31154e5a6627bd2b8d87dc087902aa26d3e0d1517eebabf063299df8753d7626
+startup industry-mill-sim.ini 46416410424fcf67fa1d966dde450ddd0544a713c8e53461bc46c1a39069f6cc
+startup tool.tbl 0031733a7267c1720244a7029b2d9ff7cc997a655bd2fd9380ca40d2d9ffccb5
+startup sim.var 31154e5a6627bd2b8d87dc087902aa26d3e0d1517eebabf063299df8753d7626
+shutdown industry-mill-sim.ini 46416410424fcf67fa1d966dde450ddd0544a713c8e53461bc46c1a39069f6cc
+shutdown tool.tbl 0031733a7267c1720244a7029b2d9ff7cc997a655bd2fd9380ca40d2d9ffccb5
+shutdown sim.var 31154e5a6627bd2b8d87dc087902aa26d3e0d1517eebabf063299df8753d7626
+
+[32m.[0m
+[32m[32m[1m1 passed[0m[32m in 205.32s (0:03:25)[0m[0m
+RESULT 0
+startup industry-mill-sim.ini 46416410424fcf67fa1d966dde450ddd0544a713c8e53461bc46c1a39069f6cc
+startup tool.tbl 70f6ffad594fdf58d818f65f771e9b1d874dabfec9820a74f71850a5b2215e5c
+startup sim.var absent
+shutdown industry-mill-sim.ini 46416410424fcf67fa1d966dde450ddd0544a713c8e53461bc46c1a39069f6cc
+shutdown tool.tbl 0031733a7267c1720244a7029b2d9ff7cc997a655bd2fd9380ca40d2d9ffccb5
+shutdown sim.var 31154e5a6627bd2b8d87dc087902aa26d3e0d1517eebabf063299df8753d7626
+startup industry-mill-sim.ini 46416410424fcf67fa1d966dde450ddd0544a713c8e53461bc46c1a39069f6cc
+startup tool.tbl 0031733a7267c1720244a7029b2d9ff7cc997a655bd2fd9380ca40d2d9ffccb5
+startup sim.var 31154e5a6627bd2b8d87dc087902aa26d3e0d1517eebabf063299df8753d7626
+shutdown industry-mill-sim.ini 46416410424fcf67fa1d966dde450ddd0544a713c8e53461bc46c1a39069f6cc
+shutdown tool.tbl 0031733a7267c1720244a7029b2d9ff7cc997a655bd2fd9380ca40d2d9ffccb5
+shutdown sim.var 31154e5a6627bd2b8d87dc087902aa26d3e0d1517eebabf063299df8753d7626
+DONE
+[  224.305494] reboot: Power down

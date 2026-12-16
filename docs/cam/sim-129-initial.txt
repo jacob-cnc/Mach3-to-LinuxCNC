@@ -1,0 +1,36 @@
+START
+81588bf428174db7e02393a0c9fd6941e7b792abfe633df6515b61d9685ce3b9  tests/sim/test_cold_restart.py
+29733558341dcbf0fbc485d5d00fe71043686eac326b44a21a617ccf72440e61  gui/run/run_tab.py
+02a2c175ec224e5e0dd036e9e092e09a05d4da35549c46d5968c96300542876e  /tmp/plate/plate-mm-v2-G21.txt
+e8346bf23750517e6520ae232b8c4e8bf49d6d8841675b66f2d3e29ccbbb0cc5  tests/sim/test_sim_integration.py
+write controller launcher 154
+write backend 155 PowerState.ESTOP G54 (ToolEntry(number=1, z_offset_in=1.0, diameter_in=0.25, comment='sim end mill placeholder'),) (0.0, 0.0, 0.0)
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-user'
+Traceback (most recent call last):
+  File [35m"<string>"[0m, line [35m1[0m, in [35m<module>[0m
+    from tests.sim.test_cold_restart import session, Path, sys; [31msession[0m[1;31m(Path(sys.argv[1]), sys.argv[2])[0m
+                                                                [31m~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"/tmp/gui/tests/sim/test_cold_restart.py"[0m, line [35m65[0m, in [35msession[0m
+    assert [1;31ms.offsets.wcs[0][:3] == offset and all(t in s.tools for t in tools)[0m
+           [1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+[1;35mAssertionError[0m
+[31mF[0m
+=================================== FAILURES ===================================
+[31m[1m____________________________ test_cold_cam_restart _____________________________[0m
+[1m[31mtests/sim/test_cold_restart.py[0m:105: in test_cold_cam_restart
+    [0msubprocess.run([sys.executable, [33m"[39;49;00m[33m-B[39;49;00m[33m"[39;49;00m, [33m"[39;49;00m[33m-c[39;49;00m[33m"[39;49;00m, child,[90m[39;49;00m
+[1m[31m/usr/lib/python3.13/subprocess.py[0m:577: in run
+    [0m[94mraise[39;49;00m CalledProcessError(retcode, process.args,[90m[39;49;00m
+[1m[31mE   subprocess.CalledProcessError: Command '['/usr/bin/python3', '-B', '-c', 'from tests.sim.test_cold_restart import session, Path, sys; session(Path(sys.argv[1]), sys.argv[2])', '/tmp/mill-restart-uxt5u_n4/config/sim/industry-mill-sim.ini', 'write']' returned non-zero exit status 1.[0m
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m ../../dev::[1mtest_cold_cam_restart[0m - subprocess.CalledProcessError: Command '['/usr/bin/python3', '-B', '-c', 'f...
+[31m[31m[1m1 failed[0m[31m in 92.80s (0:01:32)[0m[0m
+RESULT 1
+startup industry-mill-sim.ini 46416410424fcf67fa1d966dde450ddd0544a713c8e53461bc46c1a39069f6cc
+startup tool.tbl 70f6ffad594fdf58d818f65f771e9b1d874dabfec9820a74f71850a5b2215e5c
+startup sim.var absent
+shutdown industry-mill-sim.ini 46416410424fcf67fa1d966dde450ddd0544a713c8e53461bc46c1a39069f6cc
+shutdown tool.tbl 0031733a7267c1720244a7029b2d9ff7cc997a655bd2fd9380ca40d2d9ffccb5
+shutdown sim.var 31154e5a6627bd2b8d87dc087902aa26d3e0d1517eebabf063299df8753d7626
+DONE
+[  112.117916] reboot: Power down
