@@ -4,6 +4,11 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Adopted the 2-patch queue (base 1ac74f0)
+
+- Bookworm runtime checker pins and LF endings for shell launchers (.gitattributes). Trees
+  matched. No GUI or machine code change; tests/logic passed.
+
 ### 2026-12-16 - Adopted the 8-patch queue (base 34df011)
 
 - Probe results rejected after a controller error or polling gap (live_backend), bundled plate
