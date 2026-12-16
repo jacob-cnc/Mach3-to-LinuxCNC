@@ -24,6 +24,8 @@ The $93 listing applies to the ordered 400 mm variant only. No additional scale 
 
 ## P1 exceptions and costs
 
+The [wire end schedule](schematics/README.md#p32-wire-ends-and-access) ties the 96 proposed drawing conductors to equipment tags. C1-ADAPT reserves one unpriced interface set covering both shared terminal groups. It has no selected part or released terminal assignment.
+
 The [exceptions ledger](exceptions.csv) maps every [legend](schematics/legend.md) heading to a provisional decision and review item. Additional host, motor and spindle IDs describe planning positions pending physical identification. C1–C3 are cable tags. Quantities count installed pieces or sets. A blank quantity or price is unresolved. Retain decisions still require the [survey](survey.md).
 
 The following USD prices came from the owner's supplied listing screenshots. The source column uses listing IDs for priced candidates and survey IDs for other rows. See [panel selections](panel-selections.md) and [ribbon breakouts](panel-bom.md#ribbon-breakouts) for selection conditions.
@@ -37,7 +39,7 @@ The following USD prices came from the owner's supplied listing screenshots. The
 | C2 and C3 | One two-pack each at $9.79 and $8.49 | $18.28 |
 | **Priced subset** | **One spare ribbon of each size** | **$146.51** |
 
-This subtotal assumes sourcing the entire priced subset before tax or shipping. It excludes 30 unpriced groups, including potentially retained parts. Confirm usable stock, current quotes and final selections before estimating remaining spend. The illustrative distribution block has no assigned price because its variant does not establish the required outgoing capacity. Both pumps remain manual.
+This subtotal assumes sourcing the entire priced subset before tax or shipping. It excludes 31 unpriced groups, including potentially retained parts. Confirm usable stock, current quotes and final selections before estimating remaining spend. The illustrative distribution block has no assigned price because its variant does not establish the required outgoing capacity. Both pumps remain manual.
 
 Run `python -B tools/exception_review.py` to check legend coverage and duplicate tags and calculate pack counts, surplus and subtotal in cents. Update this table when quotes change.
 

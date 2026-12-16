@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P3.2 wire ends and access
+
+- **Changes** - [Drawing ends](../docs/hardware/schematics/README.md#p32-wire-ends-and-access) identify the breakout screw separately from the A3 socket. C1-ADAPT covers the shared termination review at TB4.13 and TB4.18.
+- **Verified** - 192 drawing ends, 22 proposed breakout positions, 46 legend tags and 31 unpriced groups. Three ledger tests and QET checks passed. Quoted subset remains $146.51.
+- **Open questions** - Actual terminations, enclosure dimensions and test access remain open. All 68 holds preserved.
+- **Next step** - Codex reviews P3.3 fault coverage. Claude retains GUI review through 79.
+
 ### 2026-12-16 - Review J migration worksheet
 
 - **Changes** - [P3.1 draft](../docs/hardware/schematics/README.md#p31-migration-worksheet) now covers all drawing paths including exclusions, conditional items and legacy retirement criteria.

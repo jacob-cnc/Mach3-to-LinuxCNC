@@ -1,0 +1,193 @@
+Sheet,Path,Drawing ID,Side,BOM tag,Review point,Through cable,Drawing endpoint,Plan,Access review
+E02,L01,L01a,A,PS1,PS1 3 +5V,,PS1 3 +5V,New,Check label and terminal clearance
+E02,L01,L01a,B,F1,F1 inline fuse / 7I95T (A side),,F1 inline fuse / 7I95T (A side),New,Check inline holder service clearance
+E02,L01,L01b,A,F1,F1 inline fuse / 7I95T (B side),,F1 inline fuse / 7I95T (B side),New,Check inline holder service clearance
+E02,L01,L01b,B,A1,A1 P3.1 +5 V,,A1  P3.1   +5 V,New,Check label and terminal clearance
+E02,L02,L02,A,PS1,PS1 1 0L,,PS1 1 0L,New,Check label and terminal clearance
+E02,L02,L02,B,A1,A1 P3.2 GND,,A1  P3.2   GND,New,Check label and terminal clearance
+E02,L05,L05a,A,PS1,PS1 4 +5V,,PS1 4 +5V,New,Check label and terminal clearance
+E02,L05,L05a,B,F3,F3 inline fuse / X5 (A side),,F3 inline fuse / X5 (A side),New,Check inline holder service clearance
+E02,L05,L05b,A,F3,F3 inline fuse / X5 (B side),,F3 inline fuse / X5 (B side),New,Check inline holder service clearance
+E02,L05,L05b,B,X5,X5 P00,,X5 P00,New,Check label and terminal clearance
+E02,L06,L06,A,PS1,PS1 2 0L,,PS1 2 0L,New,Check label and terminal clearance
+E02,L06,L06,B,X5,X5 R00,,X5 R00,New,Check label and terminal clearance
+E02,L03,L03a,A,X5,X5 P01,,X5 P01,New,Check label and terminal clearance
+E02,L03,L03a,B,F2,F2 inline fuse / SPINX1A (A side),,F2 inline fuse / SPINX1A (A side),New,Check inline holder service clearance
+E02,L03,L03b,A,F2,F2 inline fuse / SPINX1A (B side),,F2 inline fuse / SPINX1A (B side),New,Check inline holder service clearance
+E02,L03,L03b,B,A2,A2 TB1.6 +5 V,,A2  TB1.6   +5 V,New,Check label and terminal clearance
+E02,L04,L04,A,X5,X5 R01,,X5 R01,New,Check label and terminal clearance
+E02,L04,L04,B,A2,A2 TB1.1 GND,,A2  TB1.1   GND,New,Check label and terminal clearance
+E02,F01,F01a,A,PS2,PS2 3 +24V,,PS2 3 +24V,New,Check label and terminal clearance
+E02,F01,F01a,B,F4A,F4A inline fuse / X24A (A side),,F4A inline fuse / X24A (A side),New,Check inline holder service clearance
+E02,F01,F01b,A,F4A,F4A inline fuse / X24A (B side),,F4A inline fuse / X24A (B side),New,Check inline holder service clearance
+E02,F01,F01b,B,X24A,X24A P00,,X24A P00,New,Check label and terminal clearance
+E02,F02,F02,A,PS2,PS2 1 0F,,PS2 1 0F,New,Check label and terminal clearance
+E02,F02,F02,B,X24A,X24A R00,,X24A R00,New,Check label and terminal clearance
+E02,F03,F03a,A,PS2,PS2 4 +24V,,PS2 4 +24V,New,Check label and terminal clearance
+E02,F03,F03a,B,F4B,F4B inline fuse / X24B (A side),,F4B inline fuse / X24B (A side),New,Check inline holder service clearance
+E02,F03,F03b,A,F4B,F4B inline fuse / X24B (B side),,F4B inline fuse / X24B (B side),New,Check inline holder service clearance
+E02,F03,F03b,B,X24B,X24B P00,,X24B P00,New,Check label and terminal clearance
+E02,F04,F04,A,PS2,PS2 2 0F,,PS2 2 0F,New,Check label and terminal clearance
+E02,F04,F04,B,X24B,X24B R00,,X24B R00,New,Check label and terminal clearance
+E03,I09,I09a,A,X24B,X24B P02,,X24B P02,New,Check label and terminal clearance
+E03,I09,I09a,B,STOP,Healthy auxiliary / status only NO (A side),,Healthy auxiliary  /  status only NO (A side),New,Check label and terminal clearance
+E03,I09,I09b,A,STOP,Healthy auxiliary / status only NO (B side),,Healthy auxiliary  /  status only NO (B side),New,Check label and terminal clearance
+E03,I09,I09b,B,A1,A1 TB6.14 IN9,,A1  TB6.14   IN9,New,Check label and terminal clearance
+E03,C09,C09,A,X24B,X24B R01,,X24B R01,New,Check label and terminal clearance
+E03,C09,C09,B,A1,A1 TB6.15 COM8/9,,A1  TB6.15   COM8/9,New,Check label and terminal clearance
+E03,I17,I17a,A,X24B,X24B P07,,X24B P07,Conditional,Check label and terminal clearance
+E03,I17,I17a,B,FIELD,Optional ready contact NO (A side),,Optional ready contact NO (A side),Conditional,Check label and terminal clearance
+E03,I17,I17b,A,FIELD,Optional ready contact NO (B side),,Optional ready contact NO (B side),Conditional,Check label and terminal clearance
+E03,I17,I17b,B,A1,A1 TB5.2 IN17,,A1  TB5.2   IN17,Conditional,Check label and terminal clearance
+E03,C17,C17,A,X24B,X24B R04,,X24B R04,Conditional,Check label and terminal clearance
+E03,C17,C17,B,A1,A1 TB5.3 COM16/17,,A1  TB5.3   COM16/17,Conditional,Check label and terminal clearance
+E04,M01,M01,A,A1,A1 TB3.2 STEP0-,,A1  TB3.2   STEP0-,New,Check label and terminal clearance
+E04,M01,M01,B,D1,D1 PUL-,,D1   PUL-,New,Check label and terminal clearance
+E04,M02,M02,A,A1,A1 TB3.4 DIR0-,,A1  TB3.4   DIR0-,New,Check label and terminal clearance
+E04,M02,M02,B,D1,D1 DIR-,,D1   DIR-,New,Check label and terminal clearance
+E04,VX,VX,A,A1,A1 TB3.6 5VP,,A1  TB3.6   5VP,New,Check label and terminal clearance
+E04,VX,VX,B,D1,D1 +5 common,,D1   +5 common,New,Check label and terminal clearance
+E04,M03,M03,A,A1,A1 TB3.8 STEP1-,,A1  TB3.8   STEP1-,New,Check label and terminal clearance
+E04,M03,M03,B,D2,D2 PUL-,,D2   PUL-,New,Check label and terminal clearance
+E04,M04,M04,A,A1,A1 TB3.10 DIR1-,,A1  TB3.10   DIR1-,New,Check label and terminal clearance
+E04,M04,M04,B,D2,D2 DIR-,,D2   DIR-,New,Check label and terminal clearance
+E04,VY,VY,A,A1,A1 TB3.12 5VP,,A1  TB3.12   5VP,New,Check label and terminal clearance
+E04,VY,VY,B,D2,D2 +5 common,,D2   +5 common,New,Check label and terminal clearance
+E04,M05,M05,A,A1,A1 TB3.14 STEP2-,,A1  TB3.14   STEP2-,New,Check label and terminal clearance
+E04,M05,M05,B,D3,D3 PUL-,,D3   PUL-,New,Check label and terminal clearance
+E04,M06,M06,A,A1,A1 TB3.16 DIR2-,,A1  TB3.16   DIR2-,New,Check label and terminal clearance
+E04,M06,M06,B,D3,D3 DIR-,,D3   DIR-,New,Check label and terminal clearance
+E04,VZ,VZ,A,A1,A1 TB3.18 5VP,,A1  TB3.18   5VP,New,Check label and terminal clearance
+E04,VZ,VZ,B,D3,D3 +5 common,,D3   +5 common,New,Check label and terminal clearance
+E05A,S01,S01,A,A1,A1 TB4.9 PWM0+,,A1  TB4.9   PWM0+,New,Check label and terminal clearance
+E05A,S01,S01,B,A2,A2 TB1.3 PWM,,A2  TB1.3   PWM,New,Check label and terminal clearance
+E05A,S02,S02,A,A1,A1 TB4.11 DIR+,,A1  TB4.11   DIR+,New,Check label and terminal clearance
+E05A,S02,S02,B,A2,A2 TB1.5 DIR,,A2  TB1.5   DIR,New,Check label and terminal clearance
+E05A,S03,S03,A,A1,A1 TB4.7 GND,,A1  TB4.7   GND,New,Check label and terminal clearance
+E05A,S03,S03,B,A2,A2 TB1.2 GND,,A2  TB1.2   GND,New,Check label and terminal clearance
+E05A,O00a,O00a,A,A2,A2 TB1.4 ENABLE,,A2  TB1.4   ENABLE,New,Check label and terminal clearance
+E05A,O00a,O00a,B,A1,A1 TB5.14 OUT0+,,A1  TB5.14   OUT0+,New,Check label and terminal clearance
+E05A,O00b,O00b,A,A1,A1 TB5.13 OUT0-,,A1  TB5.13   OUT0-,New,Check label and terminal clearance
+E05A,O00b,O00b,B,X5,X5 R05,,X5 R05,New,Check label and terminal clearance
+E05A,A01,A01,A,A2,A2 TB2.1 SP-,,A2  TB2.1   SP-,New,Check label and terminal clearance
+E05A,A01,A01,B,VFD,VFD GND,,VFD  GND,New,Check label and terminal clearance
+E05A,A02,A02,A,A2,A2 TB2.2 SPV,,A2  TB2.2   SPV,New,Check label and terminal clearance
+E05A,A02,A02,B,VFD,VFD AI1,,VFD  AI1,New,Check label and terminal clearance
+E05A,A03,A03,A,A2,A2 TB2.3 SP+,,A2  TB2.3   SP+,New,Check label and terminal clearance
+E05A,A03,A03,B,VFD,VFD 10V,,VFD  10V,New,Check label and terminal clearance
+E05B,C15,C15,A,X24B,X24B R03,,X24B R03,Conditional,Check label and terminal clearance
+E05B,C15,C15,B,A1,A1 TB6.24 COM14/15,,A1  TB6.24   COM14/15,Conditional,Check label and terminal clearance
+E06A,I01,I01a,A,X24A,X24A P02,,X24A P02,Reuse candidate,Check label and terminal clearance
+E06A,I01,I01a,B,FIELD,X+ / home NC (A side),,X+ / home NC (A side),Reuse candidate,Check label and terminal clearance
+E06A,I01,I01b,A,FIELD,X+ / home NC (B side),,X+ / home NC (B side),Reuse candidate,Check label and terminal clearance
+E06A,I01,I01b,B,A1,A1 TB6.2 IN1,,A1  TB6.2   IN1,Reuse candidate,Check label and terminal clearance
+E06A,C01,C01,A,X24A,X24A R01,,X24A R01,New,Check label and terminal clearance
+E06A,C01,C01,B,A1,A1 TB6.3 COM0/1,,A1  TB6.3   COM0/1,New,Check label and terminal clearance
+E06A,I03,I03a,A,X24A,X24A P04,,X24A P04,Reuse candidate,Check label and terminal clearance
+E06A,I03,I03a,B,FIELD,Y+ / home NC (A side),,Y+ / home NC (A side),Reuse candidate,Check label and terminal clearance
+E06A,I03,I03b,A,FIELD,Y+ / home NC (B side),,Y+ / home NC (B side),Reuse candidate,Check label and terminal clearance
+E06A,I03,I03b,B,A1,A1 TB6.5 IN3,,A1  TB6.5   IN3,Reuse candidate,Check label and terminal clearance
+E06A,C03,C03,A,X24A,X24A R02,,X24A R02,New,Check label and terminal clearance
+E06A,C03,C03,B,A1,A1 TB6.6 COM2/3,,A1  TB6.6   COM2/3,New,Check label and terminal clearance
+E06A,I05,I05a,A,X24A,X24A P06,,X24A P06,Reuse candidate,Check label and terminal clearance
+E06A,I05,I05a,B,FIELD,Z+ / home NC (A side),,Z+ / home NC (A side),Reuse candidate,Check label and terminal clearance
+E06A,I05,I05b,A,FIELD,Z+ / home NC (B side),,Z+ / home NC (B side),Reuse candidate,Check label and terminal clearance
+E06A,I05,I05b,B,A1,A1 TB6.8 IN5,,A1  TB6.8   IN5,Reuse candidate,Check label and terminal clearance
+E06A,C05,C05,A,X24A,X24A R03,,X24A R03,New,Check label and terminal clearance
+E06A,C05,C05,B,A1,A1 TB6.9 COM4/5,,A1  TB6.9   COM4/5,New,Check label and terminal clearance
+E06B,I10,I10a,A,X24B,X24B P03,,X24B P03,New,Check label and terminal clearance
+E06B,I10,I10a,B,SB1,SB1 C-NO Cycle Start NO (A side),,SB1   C-NO   Cycle Start NO (A side),New,Check label and terminal clearance
+E06B,I10,I10b,A,SB1,SB1 C-NO Cycle Start NO (B side),,SB1   C-NO   Cycle Start NO (B side),New,Check label and terminal clearance
+E06B,I10,I10b,B,A1,A1 TB6.16 IN10,,A1  TB6.16   IN10,New,Check label and terminal clearance
+E06B,I11,I11a,A,X24B,X24B P04,,X24B P04,New,Check label and terminal clearance
+E06B,I11,I11a,B,SB2,SB2 C-NO Cycle Pause NO (A side),,SB2   C-NO   Cycle Pause NO (A side),New,Check label and terminal clearance
+E06B,I11,I11b,A,SB2,SB2 C-NO Cycle Pause NO (B side),,SB2   C-NO   Cycle Pause NO (B side),New,Check label and terminal clearance
+E06B,I11,I11b,B,A1,A1 TB6.17 IN11,,A1  TB6.17   IN11,New,Check label and terminal clearance
+E06B,C11,C11,A,X24B,X24B R02,,X24B R02,New,Check label and terminal clearance
+E06B,C11,C11,B,A1,A1 TB6.18 COM10/11,,A1  TB6.18   COM10/11,New,Check label and terminal clearance
+E06C,C1.1,C1.1,A,A1,A1 TB4.17 TX0-,C1,A1  TB4.17   TX0-,New,Check plug release and cable clearance
+E06C,C1.1,C1.1,B,A3,A3 J1.1 RX-,C1,A3  J1.1   RX-,New,Check plug release and cable clearance
+E06C,C1.2,C1.2,A,A1,A1 TB4.16 TX0+,C1,A1  TB4.16   TX0+,New,Check plug release and cable clearance
+E06C,C1.2,C1.2,B,A3,A3 J1.2 RX+,C1,A3  J1.2   RX+,New,Check plug release and cable clearance
+E06C,C1.3,C1.3,A,A1,A1 TB4.15 RX0-,C1,A1  TB4.15   RX0-,New,Check plug release and cable clearance
+E06C,C1.3,C1.3,B,A3,A3 J1.3 TX-,C1,A3  J1.3   TX-,New,Check plug release and cable clearance
+E06C,C1.6,C1.6,A,A1,A1 TB4.14 RX0+,C1,A1  TB4.14   RX0+,New,Check plug release and cable clearance
+E06C,C1.6,C1.6,B,A3,A3 J1.6 TX+,C1,A3  J1.6   TX+,New,Check plug release and cable clearance
+E06C,C1.4,C1.4,A,A1,A1 TB4.13 GND,C1,A1  TB4.13   GND,New,"Shared TB4.13 return, breakout unresolved"
+E06C,C1.4,C1.4,B,A3,A3 J1.4 GND,C1,A3  J1.4   GND,New,Check plug release and cable clearance
+E06C,C1.5,C1.5,A,A1,A1 TB4.13 GND,C1,A1  TB4.13   GND,New,"Shared TB4.13 return, breakout unresolved"
+E06C,C1.5,C1.5,B,A3,A3 J1.5 GND,C1,A3  J1.5   GND,New,Check plug release and cable clearance
+E06D,P00.1,P00.1,A,HW1,HW1 A,,HW1   A,New,Check label and terminal clearance
+E06D,P00.1,P00.1,B,XT2,XT2.14,C3,A3  P2.14   ENC0A,New,Check screw access and ribbon key
+E06D,P00.2,P00.2,A,HW1,HW1 B,,HW1   B,New,Check label and terminal clearance
+E06D,P00.2,P00.2,B,XT2,XT2.15,C3,A3  P2.15   ENC0B,New,Check screw access and ribbon key
+E06D,P00.4,P00.4,A,HW1,HW1 0 V,,HW1   0 V,New,Check label and terminal clearance
+E06D,P00.4,P00.4,B,X5,X5 R02,,X5 R02,New,Check label and terminal clearance
+E06D,P01.1,P01.1,A,HW2,HW2 A,,HW2   A,New,Check label and terminal clearance
+E06D,P01.1,P01.1,B,XT2,XT2.16,C3,A3  P2.16   ENC1A,New,Check screw access and ribbon key
+E06D,P01.2,P01.2,A,HW2,HW2 B,,HW2   B,New,Check label and terminal clearance
+E06D,P01.2,P01.2,B,XT2,XT2.17,C3,A3  P2.17   ENC1B,New,Check screw access and ribbon key
+E06D,P01.4,P01.4,A,HW2,HW2 0 V,,HW2   0 V,New,Check label and terminal clearance
+E06D,P01.4,P01.4,B,X5,X5 R03,,X5 R03,New,Check label and terminal clearance
+E06D,P02.1,P02.1,A,HW3,HW3 A,,HW3   A,New,Check label and terminal clearance
+E06D,P02.1,P02.1,B,XT2,XT2.18,C3,A3  P2.18   ENC2A,New,Check screw access and ribbon key
+E06D,P02.2,P02.2,A,HW3,HW3 B,,HW3   B,New,Check label and terminal clearance
+E06D,P02.2,P02.2,B,XT2,XT2.19,C3,A3  P2.19   ENC2B,New,Check screw access and ribbon key
+E06D,P02.4,P02.4,A,HW3,HW3 0 V,,HW3   0 V,New,Check label and terminal clearance
+E06D,P02.4,P02.4,B,X5,X5 R04,,X5 R04,New,Check label and terminal clearance
+E06E,P05.0,P05.0,A,SW1,SW1 C,,SW1   C,New,Check label and terminal clearance
+E06E,P05.0,P05.0,B,XT1,XT1.1,C2,A3  P1.1   GND,New,Check screw access and ribbon key
+E06E,P05.1,P05.1,A,SW1,SW1 1,,SW1   1,New,Check label and terminal clearance
+E06E,P05.1,P05.1,B,XT1,XT1.11,C2,A3  P1.11   IN16,New,Check screw access and ribbon key
+E06E,P05.2,P05.2,A,SW1,SW1 2,,SW1   2,New,Check label and terminal clearance
+E06E,P05.2,P05.2,B,XT1,XT1.12,C2,A3  P1.12   IN17,New,Check screw access and ribbon key
+E06E,P05.3,P05.3,A,SW1,SW1 3,,SW1   3,New,Check label and terminal clearance
+E06E,P05.3,P05.3,B,XT1,XT1.13,C2,A3  P1.13   IN18,New,Check screw access and ribbon key
+E06E,P05.4,P05.4,A,SW1,SW1 4,,SW1   4,New,Check label and terminal clearance
+E06E,P05.4,P05.4,B,XT1,XT1.14,C2,A3  P1.14   IN19,New,Check screw access and ribbon key
+E06E,P06.0,P06.0,A,SW2,SW2 C,,SW2   C,New,Check label and terminal clearance
+E06E,P06.0,P06.0,B,XT1,XT1.2,C2,A3  P1.2   GND,New,Check screw access and ribbon key
+E06E,P06.1,P06.1,A,SW2,SW2 1,,SW2   1,New,Check label and terminal clearance
+E06E,P06.1,P06.1,B,XT1,XT1.15,C2,A3  P1.15   IN20,New,Check screw access and ribbon key
+E06E,P06.2,P06.2,A,SW2,SW2 2,,SW2   2,New,Check label and terminal clearance
+E06E,P06.2,P06.2,B,XT1,XT1.16,C2,A3  P1.16   IN21,New,Check screw access and ribbon key
+E06E,P06.3,P06.3,A,SW2,SW2 3,,SW2   3,New,Check label and terminal clearance
+E06E,P06.3,P06.3,B,XT1,XT1.17,C2,A3  P1.17   IN22,New,Check screw access and ribbon key
+E06E,P06.4,P06.4,A,SW2,SW2 4,,SW2   4,New,Check label and terminal clearance
+E06E,P06.4,P06.4,B,XT1,XT1.18,C2,A3  P1.18   IN23,New,Check screw access and ribbon key
+E06F,P03.1,P03.1,A,RV1,RV1 CCW,,RV1   CCW,New,Check label and terminal clearance
+E06F,P03.1,P03.1,B,XT2,XT2.1,C3,A3  P2.1   GND,New,Check screw access and ribbon key
+E06F,P03.2,P03.2,A,RV1,RV1 Wiper,,RV1   Wiper,New,Check label and terminal clearance
+E06F,P03.2,P03.2,B,XT2,XT2.3,C3,A3  P2.3   IN0,New,Check screw access and ribbon key
+E06F,P03.3,P03.3,A,RV1,RV1 CW,,RV1   CW,New,Check label and terminal clearance
+E06F,P03.3,P03.3,B,XT2,XT2.11,C3,A3  P2.11   AVDD,New,Check screw access and ribbon key
+E06F,P04.1,P04.1,A,RV2,RV2 CCW,,RV2   CCW,New,Check label and terminal clearance
+E06F,P04.1,P04.1,B,XT2,XT2.2,C3,A3  P2.2   GND,New,Check screw access and ribbon key
+E06F,P04.2,P04.2,A,RV2,RV2 Wiper,,RV2   Wiper,New,Check label and terminal clearance
+E06F,P04.2,P04.2,B,XT2,XT2.4,C3,A3  P2.4   IN1,New,Check screw access and ribbon key
+E06F,P04.3,P04.3,A,RV2,RV2 CW,,RV2   CW,New,Check label and terminal clearance
+E06F,P04.3,P04.3,B,XT2,XT2.12,C3,A3  P2.12   AVDD,New,Check screw access and ribbon key
+E04B,LSX.1,LSX.1,A,LSX,LSX DE9.1 +5V,DE9-X,LSX DE9.1 +5V,New,Check mating face and backshell clearance
+E04B,LSX.1,LSX.1,B,A1,A1 TB1.6 +5V,DE9-X,A1 TB1.6 +5V,New,Check mating face and backshell clearance
+E04B,LSX.2,LSX.2,A,LSX,LSX DE9.2 0V,DE9-X,LSX DE9.2 0V,New,Check mating face and backshell clearance
+E04B,LSX.2,LSX.2,B,A1,A1 TB1.3 GND,DE9-X,A1 TB1.3 GND,New,Check mating face and backshell clearance
+E04B,LSX.3,LSX.3,A,LSX,LSX DE9.3 A,DE9-X,LSX DE9.3 A,New,Check mating face and backshell clearance
+E04B,LSX.3,LSX.3,B,A1,A1 TB1.1 QA0,DE9-X,A1 TB1.1 QA0,New,Check mating face and backshell clearance
+E04B,LSX.4,LSX.4,A,LSX,LSX DE9.4 B,DE9-X,LSX DE9.4 B,New,Check mating face and backshell clearance
+E04B,LSX.4,LSX.4,B,A1,A1 TB1.4 QB0,DE9-X,A1 TB1.4 QB0,New,Check mating face and backshell clearance
+E04B,LSY.1,LSY.1,A,LSY,LSY DE9.1 +5V,DE9-Y,LSY DE9.1 +5V,New,Check mating face and backshell clearance
+E04B,LSY.1,LSY.1,B,A1,A1 TB1.14 +5V,DE9-Y,A1 TB1.14 +5V,New,Check mating face and backshell clearance
+E04B,LSY.2,LSY.2,A,LSY,LSY DE9.2 0V,DE9-Y,LSY DE9.2 0V,New,Check mating face and backshell clearance
+E04B,LSY.2,LSY.2,B,A1,A1 TB1.11 GND,DE9-Y,A1 TB1.11 GND,New,Check mating face and backshell clearance
+E04B,LSY.3,LSY.3,A,LSY,LSY DE9.3 A,DE9-Y,LSY DE9.3 A,New,Check mating face and backshell clearance
+E04B,LSY.3,LSY.3,B,A1,A1 TB1.9 QA1,DE9-Y,A1 TB1.9 QA1,New,Check mating face and backshell clearance
+E04B,LSY.4,LSY.4,A,LSY,LSY DE9.4 B,DE9-Y,LSY DE9.4 B,New,Check mating face and backshell clearance
+E04B,LSY.4,LSY.4,B,A1,A1 TB1.12 QB1,DE9-Y,A1 TB1.12 QB1,New,Check mating face and backshell clearance
+E04B,LSZ.1,LSZ.1,A,LSZ,LSZ DE9.1 +5V,DE9-Z,LSZ DE9.1 +5V,New,Check mating face and backshell clearance
+E04B,LSZ.1,LSZ.1,B,A1,A1 TB1.22 +5V,DE9-Z,A1 TB1.22 +5V,New,Check mating face and backshell clearance
+E04B,LSZ.2,LSZ.2,A,LSZ,LSZ DE9.2 0V,DE9-Z,LSZ DE9.2 0V,New,Check mating face and backshell clearance
+E04B,LSZ.2,LSZ.2,B,A1,A1 TB1.19 GND,DE9-Z,A1 TB1.19 GND,New,Check mating face and backshell clearance
+E04B,LSZ.3,LSZ.3,A,LSZ,LSZ DE9.3 A,DE9-Z,LSZ DE9.3 A,New,Check mating face and backshell clearance
+E04B,LSZ.3,LSZ.3,B,A1,A1 TB1.17 QA2,DE9-Z,A1 TB1.17 QA2,New,Check mating face and backshell clearance
+E04B,LSZ.4,LSZ.4,A,LSZ,LSZ DE9.4 B,DE9-Z,LSZ DE9.4 B,New,Check mating face and backshell clearance
+E04B,LSZ.4,LSZ.4,B,A1,A1 TB1.20 QB2,DE9-Z,A1 TB1.20 QB2,New,Check mating face and backshell clearance

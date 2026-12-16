@@ -13,6 +13,7 @@ POWER,Cabinet wiring and bonding,investigate,,,,F01,Route lengths and fittings
 HOST,PC and dedicated NIC,investigate,1,,,F07,Host qualification
 ETHERNET,Host link,investigate,1,,,F07,Route and inventory
 C1,Powered panel link,adapt,1,,,F07,Panel harness and reach
+C1-ADAPT,Panel cable shared termination provision,investigate,1,,,F07,Reserve one interface set for TB4.13 and TB4.18 pending termination review
 SB1 SB2,Start and Pause pair,adapt,2,2,7.99,B07ZV4PW5H,Check contacts and leave LED decision open
 HW1 HW2 HW3,Handwheels,investigate,3,1,20.76,B07G9FVHM8,Verify output and counts
 SW1 SW2,Six position selectors,investigate,2,1,9.99,B07JKQ7YPP,Contact suitability and bias

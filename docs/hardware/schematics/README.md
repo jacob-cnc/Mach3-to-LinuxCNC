@@ -21,6 +21,21 @@ Record any previous controller, PC interface, breakout, adapter or superseded st
 
 Copy the worksheet outside Git and import columns as text. Fill the final three fields there. For split paths link to the conductor survey below. Review ribbon cores separately. Run `python -B tools/migration_sheet.py` after drawing edits. Use `--output NEW.csv` for a fresh blank. The check rejects missing, duplicate and unmapped path IDs and detects changed drawing fields. Reassess plan decisions manually when endpoints change.
 
+## P3.2 wire ends and access
+
+Filter [wire-ends.csv](wire-ends.csv) by BOM tag or drawing ID. Each proposed conductor has two rows. Keep the same drawing ID at both ends, including any lower-case suffix. Side A or B identifies the drawing end only. For example, P00.1 runs from HW1 A to the XT2.14 screw. C3 continues the connection to A3 P2.14. The ribbon is a separate assembly. Do not count a second individual wire to the board.
+
+The 192 references cover 96 drawing conductors. They exclude the 68 HOLD paths and do not establish physical label quantities. Preserve room to read the tag and inspect each end, including the fuse holder side. Where a drawn connection spans a harness or an adapter, assign each actual segment its own cable and core record before printing labels. The [diagnostic index](legend.md#diagnostic-index) connects the logical IDs to paths and shared returns. Use [E04B](../linear-scales.md) for scale feedback separately from handwheels.
+
+| Area | Drawing allowance | Open access checks |
+| --- | --- | --- |
+| XT1 and XT2 | 10 and 12 proposed screw positions respectively. XT2 has four additional held positions. The remaining 48 ribbon positions have no field assignment. | [XT1](../panel-bom.md#ribbon-breakouts) body estimate 113 × 87 × 53 mm. Measure XT2 and allow space for connector keys, clips, cable bend and screw access on both. |
+| C1 | Six proposed cores, two held. C1.4 and C1.5 share TB4.13. C1.7 and C1.8 reference TB4.18 on hold. | Reserve C1-ADAPT in the [ledger](../exceptions.csv) until termination method, enclosure footprint and service access are reviewed. No assumption of two cores per clamp. |
+| Linear feedback | Three DE9 mating sets and 12 A1 TB1 positions. No additional X5 outlet. | Check head cable reach, backshell and plug removal, strain relief and access to terminal labels. |
+| Protection | Five inline control fuse holders. DIN breakers and mains terminals remain outside this proposed-only list. | Reserve holder opening and replacement space, cable support and identification at both ends. Keep the [power review](power.md) separate. |
+
+Run `python -B tools/migration_sheet.py`, `python -B tools/wire_ends.py`, `python -B tools/exception_review.py` and `python -B docs/hardware/schematics/qet/check.py` from the repository root. Use `tools/wire_ends.py --output NEW.csv` for a new copy. Verify the physical enclosure and service clearances separately under F01, F07, F08 and F09.
+
 ## P1.2 and P5.1 conductor survey
 
 Copy the [blank CSV](conductors.csv) outside the checkout. Review J has 84 proposed paths, including 12 split at a contact or fuse, giving 96 drawing IDs. All 68 HOLD paths are excluded. These are drawing references only. A drawn conductor can span interfaces. The C2/C3 breakout details still require the separate [ribbon record](ribbons.csv). Keep extra physical segments, spares and discrepancies in the private evidence linked from each row.
