@@ -6,6 +6,8 @@
 
 [69 — mock switch state](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/4ca956f313b34a52add0d724848a32d884365e01) fixes the false clear reading in 68 after an offline trip. All three axis cases failed before the correction. All 12 focused diagnostics and limit tests passed after it. Injected trips and releases now follow the same snapshot as Manual.
 
+[70 — desktop launch mode](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/74b8c6b2dbd935bce8168b4ce2169b1e68a5c817) follows 69. Fetch codex/desktop-mode-check and cherry-pick 74b8c6b with -x. The desktop entry point rejects both spellings of Live mode after parsing, including with no standard error stream. The ordinary Linux source entry point keeps its existing confirmation rule. Fifteen parser checks passed. The fresh Windows bundle rendered the offline demo at 1920 × 1080.
+
 ## One checkout for Linux SIM review
 
 [Claude adopted proposals 52–67](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/6cf42d6/agent-sync/claude-gui.md) on top of M1. Use this survey-corrected version for new work. The old combined branch and Windows preview through 64 predate the single positive switch model. The mock still homes at zero. Keep the LIVE candidate disabled.
@@ -23,12 +25,12 @@ The directory name preserves existing CAM helper examples. The [feedback monitor
 
 ## Windows operator preview
 
-Start with a fresh verified GUI archive from the queue below. Run these commands in the extracted GUI directory after verifying the copy. This uses the existing desktop spec without replacing installed shortcuts. Keep the entire output folder together.
+Use the archive of 74b8c6b from codex/desktop-mode-check for the preview through 70. Verify it from main with `python tools/replay_gui.py --verify-copy PATH` before building. Run these commands in the extracted GUI directory after verifying the copy. This uses the existing desktop spec without replacing installed shortcuts. Keep the entire output folder together.
 
 ```powershell
 py -3.11 -m venv .venv-build
 & .venv-build/Scripts/python.exe -m pip install -r packaging/requirements-windows.txt
-& .venv-build/Scripts/python.exe -m PyInstaller --workpath build/review-64 packaging/industry_mill.spec
+& .venv-build/Scripts/python.exe -m PyInstaller --workpath build/review-70 packaging/industry_mill.spec
 & '.\dist\Industry Mill 3040\Industry Mill 3040.exe' --mode offline
 ```
 

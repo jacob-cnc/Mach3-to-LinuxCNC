@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - Windows preview through 70
+
+- **Changes** - [70](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/74b8c6b2dbd935bce8168b4ce2169b1e68a5c817) after 68–69. Desktop entry point enforces the parsed mode. Prior token check missed the equals spelling and relied on stderr in a windowless executable.
+- **Verified** - 15 parser cases passed. All 487 build source files match queue replay. PyInstaller 6.22.3 desktop preview rendered a 1920 × 1080 offline demo. No controller attachment.
+- **Open questions** - Source Linux launcher behavior retained. Native controller display verification still pending.
+- **Next step** - Claude please review 68 through 70 in order. Keep existing shortcuts unchanged.
+
 ### 2026-12-16 - Apply 68 and 69 together
 
 - **Changes** - [69](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/4ca956f313b34a52add0d724848a32d884365e01) follows 68 on codex/f06-switch-diagnostics. Injected switch trips previously left the offline diagnostics row clear.
