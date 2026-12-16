@@ -38,6 +38,35 @@ The [integrated review patch](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/com
 4. Supply measured step timing and signed STEP_SCALE independently of ENCODER_SCALE. Derive pulse scale from motor steps, microstepping, drive ratio and lead. Keep the machine in inches through display changes. If 5 µm is one decoded count, expect 200 counts/mm or **5,080 counts/in**. If it is a full A/B cycle, quadrature decoding could give 20,320 counts/in. Resolve with signed raw count change over independent measured travel before entering a value. Never multiply by four solely because the sensor has A and B.
 5. Confirm [HostMot2](https://linuxcnc.org/docs/stable/html/man/man9/hostmot2.9.html) pin availability and [PID](https://linuxcnc.org/docs/stable/html/man/man9/pid.9.html) limits. Bound velocity output and stepgen acceleration to the axis envelope. Keep gain, feed-forward, deadband, error clamp and joint following-error limits per axis. PID maxerror limits the calculation and does not trip a fault. Leave software backlash compensation off during initial assessment. Lost motion between motor and table can cause hunting on reversal.
 
+## Feedback discrepancy monitor · offline prototype
+
+[millguard.comp](../../config/review/millguard.comp) and its [optional HAL fragment](../../config/review/millguard.hal.in) are separate from startup. The fragment is intended for review against proposal 53. It supplies the missing permit writer only in a separate simulated trial. Its qualification input defaults false. No live qualification source or limits are assigned.
+
+On qualification all amplifier requests must be off. On each subsequent enable edge, the monitor captures the pulse estimate and scale reading together. Until the first disabled sample inclusive it compares their signed travel from that pair of origins. A discrepancy outside the axis bound clears the common permit and retains the first fault until component reload. The signed residual is available per axis. Qualification loss after arming also latches. Restoring a signal or toggling enable cannot clear the fault.
+
+| Reason | Meaning |
+| --- | --- |
+| 1 | External qualification lost after arming |
+| 2 | Nonpositive, nonfinite or changed travel bound |
+| 3 | Invalid position sample |
+| 4 | Pulse travel and scale travel diverged |
+| 5 | Amplifier request already active on initial qualification |
+
+Channel 0 indicates a global fault. Channels 1, 2 and 3 identify X, Y and Z respectively. Retain the first report before teardown. A reload loses the latch and requires external requalification and position recovery. Do not use reload as automatic recovery.
+
+The proposed TRAVEL_DISCREPANCY field is in machine inches. It requires a measured allowance for compliance, lash, timing, quantization and lead error within the acceptable fault travel. A frozen scale at rest, common-mode error, movement while disabled or a fault smaller than this allowance can escape detection. This monitor cannot establish board health, validate position on its own, or replace following-error protection and independent safety controls.
+
+The [C fixture](../../tools/millguard_fixture.c) exercised the function body with substitute pin storage on Windows. Seven cases passed covering loss of qualification, zero bound, NaN, frozen feedback, active startup, reversed feedback and a changed bound. To repeat offline from the repository root with a C compiler, use a scratch directory.
+
+~~~sh
+tmp=$(mktemp -d)
+{ cat tools/millguard_fixture.c; sed '1,/^;;/d' config/review/millguard.comp; } > "$tmp/check.c"
+cc -Wall -Werror "$tmp/check.c" -o "$tmp/check" || exit 1
+for n in 1 2 3 4 5 6 7; do "$tmp/check" "$n" || exit 1; done
+~~~
+
+Native [halcompile](https://linuxcnc.org/docs/stable/html/hal/comp.html) translation, pin naming, real-time scheduling and propagation into the simulated enable chain remain unverified. Keep the driver placeholder and the physical machine isolated.
+
 ## Minimum release evidence
 
 ### F09 count worksheet

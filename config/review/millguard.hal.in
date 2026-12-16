@@ -1,0 +1,24 @@
+# Optional review fragment for 509a5a1. Excluded from startup.
+# Place after motion-controller, before estop-chain and all permit gates.
+# Leave qualified unconnected. No approval or hardware driver supplied.
+loadrt millguard
+addf millguard servo-thread
+net xyz-feedback-permit millguard.permit
+net xyz-feedback-fault millguard.fault
+net xyz-feedback-reason millguard.reason
+net xyz-feedback-channel millguard.channel
+setp millguard.bound-0 [JOINT_0]TRAVEL_DISCREPANCY
+net x-amp-request => millguard.active-0
+net x-pos-fb => millguard.measured-0
+net x-pulse-estimate => millguard.pulse-0
+net x-travel-residual millguard.residual-0
+setp millguard.bound-1 [JOINT_1]TRAVEL_DISCREPANCY
+net y-amp-request => millguard.active-1
+net y-pos-fb => millguard.measured-1
+net y-pulse-estimate => millguard.pulse-1
+net y-travel-residual millguard.residual-1
+setp millguard.bound-2 [JOINT_2]TRAVEL_DISCREPANCY
+net z-amp-request => millguard.active-2
+net z-pos-fb => millguard.measured-2
+net z-pulse-estimate => millguard.pulse-2
+net z-travel-residual millguard.residual-2

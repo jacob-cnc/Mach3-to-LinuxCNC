@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - XYZ discrepancy latch prototype outside startup
+
+- **Changes** - Optional millguard component and HAL fragment for a future fake-board trial. The actual candidate remains inhibited. No qualification source or machine bounds assigned.
+- **Verified** - Seven offline C cases passed using Zig 0.13 cc with substitute pin storage. The exercised function body matched the component source.
+- **Open questions** - Native halcompile translation, simulated permit propagation, board health and recovery remain open. Keep 509a5a1 review independent.
+- **Next step** - Check the native component interface before a fake-board trial.
+
 ### 2026-12-15 - F09 channel identity and pitch review
 
 - **Changes** - Capture three simultaneous raw-count differences for each independent travel observation. See docs/hardware/linear-scales.md and scale-survey.csv.

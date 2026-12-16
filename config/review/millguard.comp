@@ -1,0 +1,70 @@
+component millguard "Review-only XYZ travel discrepancy monitor";
+option singleton yes;
+pin in bit qualified "External feedback qualification, false by default";
+pin in bit active-#[3] "Joint amplifier request";
+pin in float pulse-#[3] "Signed stepgen position in machine units";
+pin in float measured-#[3] "Signed linear scale position in machine units";
+pin in float bound-#[3] "Maximum absolute travel discrepancy, positive";
+pin out float residual-#[3] "Pulse travel minus scale travel since enable";
+pin out bit permit "Supplemental software permit";
+pin out bit fault "First fault held until component reload";
+pin out u32 reason "1 qualification lost, 2 configuration, 3 sample, 4 discrepancy, 5 startup active";
+pin out u32 channel "1 X, 2 Y, 3 Z, 0 global";
+variable int armed;
+variable int tracking[3];
+variable double initial_pulse[3];
+variable double initial_scale[3];
+variable double threshold[3];
+function _ fp;
+license "GPL";
+;;
+#include <float.h>
+
+FUNCTION(_) {
+    int i;
+    if (fault) {
+        permit = 0;
+        return;
+    }
+    if (!qualified) {
+        permit = 0;
+        if (armed) {
+            reason = 1;
+            fault = 1;
+        }
+        return;
+    }
+    for (i = 0; i < 3; ++i) {
+        double p = pulse(i), m = measured(i), b = bound(i);
+        if (!(b > 0 && b <= DBL_MAX) || (armed && b != threshold[i])) {
+            reason = 2;
+        } else if (!(p >= -DBL_MAX && p <= DBL_MAX &&
+                     m >= -DBL_MAX && m <= DBL_MAX)) {
+            reason = 3;
+        } else if (!armed && active(i)) {
+            reason = 5;
+        } else {
+            threshold[i] = b;
+            if (tracking[i]) {
+                double d = (p - initial_pulse[i]) - (m - initial_scale[i]);
+                residual(i) = d;
+                if (!(d >= -b && d <= b))
+                    reason = 4;
+            }
+            if (!tracking[i] && active(i)) {
+                initial_pulse[i] = p;
+                initial_scale[i] = m;
+                residual(i) = 0;
+            }
+            tracking[i] = active(i);
+        }
+        if (reason) {
+            channel = i + 1;
+            fault = 1;
+            permit = 0;
+            return;
+        }
+    }
+    armed = 1;
+    permit = 1;
+}
