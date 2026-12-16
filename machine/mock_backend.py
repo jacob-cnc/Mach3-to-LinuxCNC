@@ -418,6 +418,10 @@ class MockBackend(MachineBackend):
     def _fault_program(self, why: str) -> None:
         self._prog_state = ProgramState.IDLE
         self._path = []
+        self._spindle_dir = 0
+        self._coolant_off()
+        for axis in self._axes:
+            axis.stop()
         self._msg(f"Program stopped: {why}")
 
     # ======================================================================
