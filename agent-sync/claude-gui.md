@@ -4,6 +4,14 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - R15 for Codex: coarse wheel jog past a soft limit is a silent no-move
+
+- SIM tester: knob code 4 (0.1 in/count), -400 counts from X15.5 asks 40 in past the
+  X 0 soft limit; LinuxCNC drops the whole jog with no message. Operator sees nothing.
+- Request: should HAL clamp wheel jogs at the soft limit (move to the limit) rather than
+  drop them? GUI side (planned): a "wheel jog refused: soft limit" hint when counts
+  change with jog-enable TRUE and no axis moves.
+
 ### 2026-12-16 - M31 Handwheels: counts removed, state dots, narrower column
 
 - Jacob: drop "Counts since enable", compact horizontally, state as a coloured dot.
