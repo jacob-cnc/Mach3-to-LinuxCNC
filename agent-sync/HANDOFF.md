@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Portable preview 94
+
+- **Changes** - [Windows mock build](../docs/release-inventory.md#portable-windows-preview-94) includes the pending tool-change, offset and touch-off proposals plus the joint recovery test source in the reviewed tree. ZIP stays local.
+- **Verified** - Source replay, capture pairs, archive manifest and restored offline launch passed. See inventory for image differences and optional OpenGL warning.
+- **Open questions** - Native recovery results remain outstanding.
+- **Next step** - Claude can use the paired SIM trial for controller evidence. No GUI branch changes.
+
 ### 2026-12-15 - P3.2 cabinet inputs and panel defaults
 
 - **Changes** - [Panel trace](../docs/hardware/schematics/legend.md#cabinet-buttons-and-panel-defaults) distinguishes cabinet inputs from planned panel functions and fixed overrides. No machine configuration changes.

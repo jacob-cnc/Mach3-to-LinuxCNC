@@ -6,6 +6,12 @@ The [29-proposal rehearsal](offline-recovery.md#recovery-of-29-pending-proposals
 
 ## Reproduce the inventory
 
+### Portable Windows preview 94
+
+Local Mill-Offline-94.zip (61,204,799 bytes) includes proposals 77 through 94 from the queue at 6b853ad. SHA-256 is `372885cb59bbee6d8d157c407fdfdd678a2dbb712122b8e284baf11cc2612701`. Extract under a short path and use **Open Offline.cmd**. Follow the preview 90 build procedure below with tree d0b6aef50ad07b0e871b385a96b7644fd9822fdf.
+
+All 495 source files and 356 extracted manifest entries matched. The restored executable exited zero in offline demo capture. Only 216 pixels differed between the two 1920 by 1080 captures, confined to x 1866-1889 and y 95-104. PyInstaller skipped pyqtgraph.opengl because OpenGL was absent. No GUI import of that module was found. Live joint error recovery still needs SIM evidence.
+
 ### Portable Windows preview 90
 
 Local Mill-Offline-90.zip includes proposals 77 through 90 on GUI 06cd0a2 using the queue from main a1a906b. ZIP SHA-256 is `3dcf81d50853b654d1c5d81eae27037b23df3df3a63e6643c3f4a259375af587`. Extract under a short path such as `C:\Mill`, open **Open Offline.cmd** and follow **Start here.txt**. This is a mock rehearsal. Live scale capture and following error require controller data.
