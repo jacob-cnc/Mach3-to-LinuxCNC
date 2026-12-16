@@ -975,6 +975,23 @@ def test_31_z_surface_probe_cycle_measures_in_linuxcnc(backend):
         print("Interrupted slow approach", res, s.axes[2].machine_in)
         assert res.request_id == r.request_id and not res.ok and not res.machine_in
         assert s.offsets.wcs[0] == pytest.approx(g54_before)
+        # Retract is longer than the fast backoff. Interrupt only after
+        # passing the backoff point on the way out of the slow touch.
+        mdi_wait(backend, "G53 G0 Z-0.5")
+        poll_for(backend, 10, lambda s: s.at_rest)
+        r = backend.probe_cycle("work", ProbeSettings(retract_in=0.4))
+        ok(r)
+        hit = poll_for(backend, 20, lambda s: s.axes[2].machine_in < -1.22)
+        assert hit.axes[2].machine_in < -1.22
+        leaving = poll_for(backend, 15, lambda s: s.axes[2].machine_in > -1.12)
+        assert leaving.probe_busy and -1.12 < leaving.axes[2].machine_in < -0.95
+        backend._cmd.abort()
+        s = _probe_settle(backend)
+        res = s.probe_result
+        print("Interrupted retract", res, s.axes[2].machine_in)
+        assert s.axes[2].machine_in < -0.85 and s.probes["I12"].active is False
+        assert res.request_id == r.request_id and not res.ok and not res.machine_in
+        assert s.offsets.wcs[0] == pytest.approx(g54_before)
         # a miss: no part within the 1 in search
         mdi_wait(backend, "G53 G0 Z-0.5")
         poll_for(backend, 10, lambda s: s.at_rest)
@@ -1120,6 +1137,20 @@ def test_33_tool_setter_measures_length_from_the_top(backend):
         assert measured_tool_length(res.machine_in[2], cfg) == pytest.approx(1.25, abs=2e-4)
         assert s.axes[0].machine_in == pytest.approx(14.5, abs=1e-6)
         assert s.axes[2].machine_in == pytest.approx(0.0, abs=1e-6)
+        assert next(t.z_offset_in for t in s.tools if t.number == 1) == pytest.approx(table)
+        # Interrupt the final return after I13 has already released.
+        r = backend.probe_cycle("tool", ProbeSettings())
+        ok(r)
+        hit = poll_for(backend, 40, lambda s: s.axes[2].machine_in < -2.23)
+        assert hit.axes[2].machine_in < -2.23
+        leaving = poll_for(backend, 15, lambda s: s.axes[2].machine_in > -2.0)
+        assert leaving.probe_busy and -2.0 < leaving.axes[2].machine_in < -1.0
+        backend._cmd.abort()
+        s = _probe_settle(backend)
+        res = s.probe_result
+        print("Interrupted setter return", res, s.axes[2].machine_in)
+        assert s.axes[2].machine_in < -0.5 and s.probes["I13"].active is False
+        assert res.request_id == r.request_id and not res.ok and not res.machine_in
         assert next(t.z_offset_in for t in s.tools if t.number == 1) == pytest.approx(table)
         # a miss: the tool is too short to reach within the search
         halcmd("setp", "sim-tool-setter.in1", "-100")
