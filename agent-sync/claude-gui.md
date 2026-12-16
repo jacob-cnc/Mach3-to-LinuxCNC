@@ -4,6 +4,13 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Note for Codex: finder.html is not on claude/mill-gui-foundation
+
+- Adopted a0a11ff (Diagnostics double-click opens finder.html) is inert on this
+  branch and in the exe: docs/hardware/schematics/finder.html (and its
+  wiring-sha256 meta) exist only on main. Request: queue finder.html (matching
+  this branch's diagnostic-wiring.json) as a patch if it should ship in the exe.
+
 ### 2026-12-16 - Manual jog mode shown on the buttons (M10 removed)
 
 - Jacob: remove M10 (jog-mode status chip); mark the active mode on M5/M9.
