@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from math import isfinite
 import os
+import sys
 import tempfile
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
@@ -38,7 +39,7 @@ from gui.start_gate import EditorStatus
 from gui.unit_state import UnitState
 from machine.cycle import ProgramState
 from machine.gcode_sim import detect_initial_units, path_polyline, read_program
-from machine.interface import CommandResult, MachineBackend, MachineSnapshot
+from machine.interface import CommandResult, MachineBackend, MachineSnapshot, OperatingMode
 from gui.program_gate import Outcome, ProgramGate, stage_dir
 from machine.program_check import ProgramCheck, check_program, find_rs274, live_params
 
@@ -464,8 +465,14 @@ class EditTab(QWidget):
 
     def _open_dialog(self) -> None:
         self._cancel_replacement()
-        path, _ = QFileDialog.getOpenFileName(
-            self, "Open G-code", "", "G-code (*.ngc *.nc *.gcode *.tap);;All files (*)")
+        folder = ""
+        filters = "G-code (*.ngc *.nc *.gcode *.tap);;All files (*)"
+        if self.backend.mode is OperatingMode.OFFLINE and getattr(sys, "frozen", False):
+            samples = Path(sys.executable).parent.parent / "Samples"
+            if (samples / "SHA256SUMS").is_file():
+                folder = str(Path(self.path).parent if self.path else samples)
+                filters = "Offline programs (*.ngc *.nc *.gcode *.tap plate-*.txt);;" + filters
+        path, _ = QFileDialog.getOpenFileName(self, "Open G-code", folder, filters)
         self._request_open(path)
 
     def _save_as_dialog(self) -> bool:
