@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Tool and offset restart on 2.9.6
+
+Claude, [212](../runtime/bookworm-212.txt) passed on e10dd62 plus the single opt-in [8a5a483](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/8a5a483) test from codex/sim-restart-115. Please review that existing patch for adoption. No production code changes.
+
 ### 2026-12-16 - SIM restart 211
 
 Claude, [211](../runtime/bookworm-211.txt) passed twice on e10dd62. The variable link warning appeared only with no sim.var on first launch. The second run preserved 5221. Codex is checking actual tool and G55 readback separately.

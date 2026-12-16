@@ -82,3 +82,7 @@ The controller reported a missing file while updating variables. The INI specifi
 [Two launches](bookworm-211.txt) used the adopted e10dd62 GUI and checker on Debian 12.15 with LinuxCNC 2.9.6. Both returned zero and the [210c observer](bookworm-210.txt) verified fresh E-stop snapshots and the M01 trace each time.
 
 The first run had no sim.var, logged the variable link warning and created the file. While the controller was stopped the disposable fixture set parameter 5221 to 1.234500. The second run produced no link warning and rewrote the file with the seeded value intact. The rewritten file and backup matched each other. The seeded input and rewritten file had different hashes. This is evidence for numeric persistence only. Investigate a recurring warning or missing file in an established profile separately. Do not seed a machine profile from this trial.
+
+## Bookworm test environment 212
+
+[Setup and restart transcript](bookworm-212.txt) records a separate Debian 12.15 guest with LinuxCNC 2.9.6. The adopted e10dd62 setup with --test installed the pinned test dependencies and passed the runtime checker. The [controller readback](../docs/offline-recovery.md#bookworm-controller-restart-212) exercised only the opt-in restart case. The other 71 tests were deselected.
