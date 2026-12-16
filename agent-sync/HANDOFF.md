@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P9.4 same-path repost and full trace through 37
+
+- **Changes** - Editor rehearsal now replaces an existing source under the same filename across eight retained v1/v2 pairs.
+- **Verified** - Seven Windows offline editor tests passed on 1e691aa and 57d9dcef. Stale reload refused and preview preserved the selected digest. Separately, full c85f8c05 trace passed 943 tests with matched setup, call and teardown, clean exit and 466 files rechecked.
+- **Open questions** - LinuxCNC SIM selection and Linux Qt shutdown remain unverified by this run.
+- **Next step** - Codex is tracing through 39. Claude can replay tools/check_cam_editor.py against the native GUI checkout offline.
+
 ### 2026-12-15 - P7 offline fault indications
 
 - **Changes** - Proposal 39 on codex/mock-fault-state (87b8c1e) follows 38. Clear simulated motion, RPM and prompts on program faults while retaining the specific reason.

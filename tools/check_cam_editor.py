@@ -161,6 +161,43 @@ class EditorReview(unittest.TestCase):
             ed.deleteLater()
             app.processEvents()
 
+    def test_same_path_regeneration(self):
+        """A postprocessor replaces the source while the operator reviews it."""
+        root = CAM / "freecad/reconciled"
+        for folder in (root, root / "windows"):
+            manifest = dict(line.split("  ")[::-1]
+                            for line in (folder / "SHA256SUMS").read_text().splitlines())
+            for old in sorted(folder.glob("*-v1-*.txt")):
+                new = old.with_name(old.name.replace("-v1-", "-v2-"))
+                with self.subTest(old=old), tempfile.TemporaryDirectory() as tmp:
+                    source = Path(tmp) / "plate.ngc"
+                    source.write_bytes(old.read_bytes())
+                    backend = MockBackend()
+                    ed = EditTab(backend, UnitState())
+                    try:
+                        self.assertTrue(ed.open_file(str(source)))
+                        self.assertTrue(ed.load_to_controller().ok)
+                        previous = ed.gate.loaded
+                        self.assert_selected(backend, previous, manifest[old.name])
+                        replacement = source.with_suffix(".tmp")
+                        replacement.write_bytes(new.read_bytes())
+                        replacement.replace(source)
+                        self.assertIsNone(ed.load_to_controller())
+                        self.assert_selected(backend, previous, manifest[old.name])
+                        self.assertTrue(ed.open_file(str(source)))
+                        ed.build_preview()
+                        self.assertTrue(ed.editor_status().dirty)
+                        self.assert_selected(backend, previous, manifest[old.name])
+                        self.assertEqual(len(backend.command_log), 1)
+                        self.assertTrue(ed.load_to_controller().ok)
+                        self.assert_selected(backend, ed.gate.loaded, manifest[new.name])
+                        self.assertEqual(len(backend.command_log), 2)
+                        self.assertEqual(Path(previous.path).read_bytes(), old.read_bytes())
+                    finally:
+                        ed.close()
+                        ed.deleteLater()
+                        app.processEvents()
+
     def test_regeneration(self):
         root = CAM / "freecad"
         hashes = json.loads((root / "generic.json").read_text())

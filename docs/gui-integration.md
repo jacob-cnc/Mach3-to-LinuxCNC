@@ -28,7 +28,7 @@ The traced Windows suite through 36 passed 941 tests in 580.66 seconds. All 941 
 
 [Proposal 37](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/f21125a) follows 36. Closing the display invalidates guided resume review before backend shutdown. Previously a late confirmation armed a resume in the mock, and a planning dialog could still progress to confirmation. Both new tests failed on 36 and passed on 37. The tests require unchanged command history, no armed plan and the same loaded snapshot. This covers pending review only. Closing the display is never a command to stop an active job.
 
-Replay through 37 matched 466 files on c85f8c05. The combined tree passed 42 focused offscreen shutdown and resume tests in 74.76 seconds. Native display shutdown and recovery remain open.
+Replay through 37 matched 466 files on c85f8c05. The combined tree passed 42 focused offscreen shutdown and resume tests in 74.76 seconds. A subsequent full Windows offline trace through 37 passed 943 tests in 565.38 seconds. All 943 test IDs had passing setup, call and teardown records, with a clean process exit and 466 matching files after the run. Native display shutdown and recovery remain open.
 
 [Proposal 38](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/219e56d9fb93943e90aa3f5c6a1b06d0efb204cf) stops the simulated spindle on M6, including reselection. When confirmation is required, the mock defers compensation, manual coolant prompts and remaining block actions until confirmation. Abort discards them. Six regressions reproduced before the change. All 548 standalone backend and logic tests passed afterward. Combined tree 7c3fbc5b matched 467 files and passed 608 focused Windows offline tests and 28 CAM subset scans. Native behavior remains unverified.
 
