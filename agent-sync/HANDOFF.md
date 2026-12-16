@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - O00 commanded state
+
+- **Changes** - [Proposal 66](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/74e3066beed37725c80501d0512f3eecd1516a80) follows 65. Read-only O00 distinguishes an inhibited request from the gated command. Rotation remains unmeasured.
+- **Verified** - 19 offline diagnostics and binding tests passed. Fifteen proposals replayed to bba76e6.
+- **Open questions** - Direction policy remains provisional. E05B R03 and R04 unconnected. X1 mode unverified.
+- **Next step** - Review the gated command in the board-free draft.
+
 ### 2026-12-15 - P7 spindle command inhibition
 
 - **Changes** - [Proposal 65](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/064faea5ad5e7ffb97de5cf64e675e05ce40dff2) follows 64. Direction-independent spindle.on formerly drove PWM enable and O00 directly. Reverse, invalid I14, fault or missing qualification during a run request now withdraw the chain input. No qualification writer supplied.
