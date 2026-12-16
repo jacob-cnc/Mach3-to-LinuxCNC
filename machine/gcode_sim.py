@@ -16,6 +16,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Optional
 
+from machine.program_subset import block_units
 from machine.units import MM_PER_INCH
 
 _WORD = re.compile(r"([A-Za-z])\s*([-+]?(?:\d+\.?\d*|\.\d+))")
@@ -87,6 +88,10 @@ class Reader:
         blk = Block(line_no, raw.rstrip("\n"))
         code = strip_comment(raw)
         if not code or code.startswith("%"):
+            return blk
+        _, issue = block_units(code)
+        if issue:
+            blk.unsupported.append(issue)
             return blk
         words = [(w.upper(), float(v)) for w, v in _WORD.findall(code)]
         # During mock execution, leave the reader and modal hook untouched
@@ -297,10 +302,9 @@ def detect_initial_units(text: str) -> Optional[str]:
         code = strip_comment(raw).upper()
         if not code:
             continue
-        if re.search(r"G\s*0*20(?!\d)", code):
-            return "G20"
-        if re.search(r"G\s*0*21(?!\d)", code):
-            return "G21"
-        if re.search(r"[XYZ]\s*[-+.\d]", code):
+        unit, issue = block_units(code)
+        if issue or unit:
+            return unit
+        if re.search(r"[XYZIJ]\s*[-+.\d]", code):
             return None
     return None

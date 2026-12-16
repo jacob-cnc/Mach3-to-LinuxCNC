@@ -29,6 +29,7 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass, field
+from decimal import Decimal
 from typing import Optional
 
 _WORD = re.compile(r"([A-Za-z])\s*([-+]?(?:\d+\.?\d*|\.\d+))")
@@ -66,6 +67,22 @@ def spindle_problem(direction: int, rpm: float) -> str:
     return ""
 
 
+def block_units(code: str) -> tuple[Optional[str], str]:
+    """Read literal block units without rounding a different G code to G20/G21."""
+    unit = None
+    for letter, token in _WORD.findall(code):
+        if letter.upper() != "G":
+            continue
+        value = Decimal(token)
+        if value in (20, 21):
+            if unit:
+                return None, "multiple G20/G21 unit words"
+            unit = f"G{int(value)}"
+        elif 20 < value < 22 or round(float(value), 1) in (20, 21):
+            return None, "invalid G20/G21 unit word"
+    return unit, ""
+
+
 def forward_problem(text: str, *, checkpoint=None) -> str:
     """Additional direction screen for literal MDI, mock runs and resume.
 
@@ -84,6 +101,9 @@ def forward_problem(text: str, *, checkpoint=None) -> str:
             return prefix + " (literal commands required)"
         if "".join(m.group() for m in _WORD.finditer(code)) != code:
             return prefix + " (unrecognized text)"
+        _, issue = block_units(code)
+        if issue:
+            return f"line {n}: {issue}"
         for letter, value in _WORD.findall(code):
             number = float(value)
             if not math.isfinite(number):
@@ -147,6 +167,10 @@ def scan(text: str, tools: Optional[set] = None, restart_preamble_lines: int = 0
         consumed = "".join(m.group(0) for m in _WORD.finditer(code))
         if re.sub(r"\s", "", consumed).upper() != re.sub(r"\s", "", code).upper():
             bad(n, "unrecognized text")
+            continue
+        _, issue = block_units(code)
+        if issue:
+            bad(n, issue)
             continue
         words = [(w.upper(), float(v)) for w, v in _WORD.findall(code)]
         if any(not math.isfinite(v) for _, v in words):
