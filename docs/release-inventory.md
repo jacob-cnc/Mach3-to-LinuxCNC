@@ -62,6 +62,16 @@ For the local MVP 98 transfer from main e0352ed and GUI 253c56d, the helper was 
 | review.json | `9e263f1429b80c53d304e76a1d23b7b9189c60846f6dc384c6d9f69171b8c90c` |
 | Mill-review.zip | `91fe6fcbae411716d0c88e49e1173b9b332b8dcedb7e1c70523ac13ac0afc4f2` |
 
+## Windows offline preview 224
+
+Extract the local Mill-Offline-224.zip to a short path. Start **Open Offline.cmd** and check for **OFFLINE MOCK**. Select Diagnostics and double-click M01 to request its local wiring finder page. Alternatively open Wiring/finder.html directly. Use Wiring/legend.csv for the device list. F12 shows control codes and Shift+F12 shows the current tab legend. D20 is the optional synthetic recording control.
+
+The ZIP contains 60,952,954 bytes. SHA-256 `e2a3fe951dcacc0ee8a03cafb0fbdb6690835198668e6a4439e005f4c3b4c9e5`.
+
+The reviewed source matched 514 files at tree 8fd022bd1d6ab68b161c96fbb149741dd188df19. PyInstaller 6.22.3 built the app on 92a0829 with the main finder added. The optional recording and updated external inspection registry were included before final captures. Seven source overlay cases passed. The frozen offline demo and eight pairs of inspection captures completed, D20 appeared without a temporary code, and all 382 package files verified before and after the restored demo. Desktop browser dispatch from the executable remains unverified.
+
+This local review predates Claude’s floating-point readback adjustment ba447eb. It uses simulated data and has no live controller support.
+
 ## Windows offline preview 200
 
 Extract Mill-Offline-200.zip locally. Run **Open Offline.cmd** and verify **OFFLINE MOCK**. In a new session use **Edit → Open**, choose plate-mm-v2-G21.txt and press **Preview**. Compare plate-mm-v2-G20.txt. Opening does not stage the file. If the Samples directory was moved, browse manually using All files.

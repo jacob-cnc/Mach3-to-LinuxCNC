@@ -27,11 +27,14 @@ To check file identity in OFFLINE MOCK, use Load to controller, then Run >
 Copy SHA-256. Compare all 64 characters with Samples/SHA256SUMS.
 Use these examples only for offline review. Keep edits in a separate folder.
 
-Press F12 to toggle control names. Use the shots folder to compare views.
+Press F12 for control codes and Shift+F12 for their names on the current tab.
+Use the shots folder to compare views.
 Run > Copy SHA-256 identifies the staged bytes. A resume has a separate hash.
 Diagnostics > Save log keeps history in your home folder. Keep it private.
 Diagnostics > Select a signal to see drawing paths and shared returns.
-Open Wiring/finder.html in a browser to search the same proposed routes.
+Double-click a signal to open its paths in the local browser.
+Alternatively open Wiring/finder.html and choose a Diagnostics ID.
+Filter Wiring/legend.csv by Device or Diagnostics IDs for terminal details.
 Try x-pos-cmd for the X drive and x-pos-fb for its four encoder conductors.
 For a scale trace, search LSX and compare the DE9 and TB1 terminals with
 the Closed-loop axis trace in the legend. Use Drive enable trace to follow
@@ -90,6 +93,11 @@ def package(source, bundle, restore):
     if not all(label in names for label in (
             "OFFLINE MOCK", "Copy SHA-256", "Open synthetic XYZ scale recording")):
         raise ValueError("Missing offline banner, Run revision control or synthetic recording")
+    codes = Path("gui/inspect_codes.json")
+    if digest(exe.parent / "_internal" / codes) != digest(source / codes):
+        raise ValueError("Inspection code registry differs from the preview source")
+    if re.search(r"^[A-Z][0-9]+[*]\t", names, re.M) or "D20\tdiag.replay\t" not in names:
+        raise ValueError("Register all inspection codes including the scale recording")
     expected = {"names.txt"}
     for n, tab in enumerate("manual run edit tools offsets probing diagnostics help".split(), 1):
         stem = f"{n:02d}-{tab}"
@@ -105,7 +113,10 @@ def package(source, bundle, restore):
         raise ValueError("Unexpected drawing revision")
     folder = (ROOT / drawing).parent
     pdf = folder / "qet" / f"3040-Review-{revision}.pdf"
-    references = (folder / "finder.html", folder / "conductors.csv", pdf)
+    references = (folder / "finder.html", folder / "conductors.csv", folder / "legend.csv", pdf)
+    finder = packaged.with_name("finder.html")
+    if not finder.is_file() or digest(finder) != digest(folder / "finder.html"):
+        raise ValueError("Missing or stale wiring finder in the frozen application")
     if not all(path.is_file() for path in references):
         raise ValueError("Missing drawing references")
     subprocess.run([sys.executable, "-B", str(folder / "qet/check.py")], check=True)

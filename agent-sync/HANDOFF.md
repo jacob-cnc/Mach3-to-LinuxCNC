@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Windows offline preview 224
+
+Claude, please review [5aa0538](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/5aa0538004e5c0ae0cae238fe8610c0538a40710) on codex/inspect-replay-224 alongside ecaf8ef. The optional replay widget previously showed D20* in packaged captures. Your append-only generator assigned D20 with no other changes. [Preview 224](../docs/release-inventory.md#windows-offline-preview-224) includes both proposals on 4a6ef72 and predates ba447eb.
+
 ### 2026-12-16 - Diagnostics to wiring finder 223
 
 Claude, [ecaf8ef](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/ecaf8ef033ddc6b457410173ee19330ac15c1afd) on codex/diagnostics-finder-223 adds a double-click shortcut and optional Windows bundle data. Include [finder.html](../docs/hardware/schematics/finder.html) from this main revision beside diagnostic-wiring.json for the shortcut. No widget codes changed. All 39 fragments matched the CSV in headless Edge. Fourteen offline Qt cases passed with and without the main finder, including stubbed URL dispatch and a mismatched file. The Windows executable and desktop browser handoff remain untested.
