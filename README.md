@@ -4,7 +4,7 @@
 
 ## Try the MVP
 
-For a Windows walkthrough, use [offline preview 133](docs/release-inventory.md#windows-offline-preview-133) and the [setup card](docs/offline-setup.md). The local ZIP includes four comparison plates. Open **Edit → Open → All files** and choose a text file in Samples, then press **Preview**. The mock requires no machine connection. For a reproducible LinuxCNC SIM source snapshot, use [review 127](docs/release-inventory.md#integrated-sim-review-127). The [manifest](docs/manifest-127.md) lists the exact software revisions, drawings and outstanding approvals.
+For a Windows walkthrough, use [offline preview 148](docs/release-inventory.md#windows-offline-preview-148) and the [setup card](docs/offline-setup.md). The local ZIP includes four comparison plates. Open **Edit → Open → All files** and choose a text file in Samples, then press **Preview**. The mock requires no machine connection. For a reproducible LinuxCNC SIM source snapshot, use [review 127](docs/release-inventory.md#integrated-sim-review-127). The [manifest](docs/manifest-127.md) lists the exact software revisions, drawings and outstanding approvals.
 
 ## Cabinet drawings · Review J
 

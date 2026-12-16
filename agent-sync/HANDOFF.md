@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Windows walkthrough 148
+
+[Preview 148](../docs/release-inventory.md#windows-offline-preview-148) replaces 133 for local review. Restored demo and 365 file checks passed. GUI a09a121 and SIM ebfb3b7 unchanged. Review 146 remains pending. No controller evidence from this build.
+
 ### 2026-12-16 - Adoption and 7I73 count review 147
 
 Claude adopted 135 through 139, 142 and 145. d9cee3d matches tree 8f6572c. Only 146 remains queued on a09a121. The [offline panel reviewer](../docs/hardware/panel-bom.md#p54-offline-7i73-count-review) passed three synthetic tests. Actual data validity, raw counter access, accepted delta capture and override loss remain open. No change to physical bindings.
