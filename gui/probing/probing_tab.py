@@ -440,9 +440,11 @@ class ProbingTab(QWidget):
         self.lbl_obstruction.setText(OBSTRUCTION_HELP)
 
     def _expire_obstruction(self, s: MachineSnapshot) -> None:
-        if self.out_obstruction.value_in() is None:
+        pending = self.out_obstruction.edit.isModified()
+        if not pending and self.out_obstruction.value_in() is None:
             return
-        if self._obstruction_key != clearance_key(s):
+        key = clearance_key(self._snap) if pending and self._snap else self._obstruction_key
+        if key != clearance_key(s):
             self.out_obstruction.set_value_in(None)
             self._obstruction_key = ()
             self.lbl_obstruction.setText(OBSTRUCTION_STALE)
@@ -540,6 +542,10 @@ class ProbingTab(QWidget):
         if limits is None and self.backend.mode is OperatingMode.OFFLINE:
             from machine import constants as C  # noqa: PLC0415
             limits = C.TRAVEL_IN                        # the mock's own travel
+        if self.kind in OUTSIDE_KINDS and any(
+                e.edit.isModified() for e in (self.out_size, self.out_margin, self.out_probe_z,
+                                               self.out_clear_z, self.out_obstruction)):
+            return "Finish the geometry entry before probing"
         return probe_block_reason(s, self.backend.mode, self.backend.probe_config(),
                                   self.cycle_settings(), limits, self.kind)
 
@@ -606,7 +612,6 @@ class ProbingTab(QWidget):
 
     # ------------------------------------------------------------- updates
     def update_snapshot(self, s: MachineSnapshot) -> None:
-        self._snap = s
         cfg = self.backend.probe_config()
         unavailable = link_block_reason(s)
         field = self.out_obstruction
@@ -619,6 +624,7 @@ class ProbingTab(QWidget):
                     "Status interrupted. Enter the highest stock, fixture or clamp Z again.")
         else:
             self._expire_obstruction(s)
+        self._snap = s
         field.setEnabled(not unavailable)
         # A returned link cannot establish what happened during the gap.
         # Forget local request IDs before consuming any delayed completion.

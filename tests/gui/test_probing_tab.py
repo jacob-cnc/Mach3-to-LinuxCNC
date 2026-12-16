@@ -704,3 +704,21 @@ def test_obstruction_requires_reentry_after_status_gap(win, clock, pending):
     type_obstruction(p, "-3.5")
     step(win, clock, 0.05)
     assert p.btn_probe.isEnabled()
+
+
+def test_pending_obstruction_stays_uncommitted_and_expires_on_frame_change(win, clock):
+    p, b = _outside_ready(win, clock, "boss", 5.0, 4.3)
+    type_obstruction(p, "")
+    field = p.out_obstruction
+    field.edit.setText("-3.")
+    field.edit.setModified(True)
+    step(win, clock, 0.1)
+    assert field.edit.text() == "-3." and field.value_in() is None
+    assert not p.btn_probe.isEnabled()
+    field.edit.setText("-3.5")
+    field.edit.setModified(True)
+    assert b.set_work_offset("G54", {2: -0.1}).ok
+    step(win, clock, 0.1)
+    assert not field.edit.text() and field.value_in() is None
+    assert "changed" in p.lbl_obstruction.text()
+    assert not p.btn_probe.isEnabled()
