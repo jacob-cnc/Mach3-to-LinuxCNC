@@ -32,3 +32,20 @@ def test_checked_bounds(qtbot, mock, monkeypatch, tmp_path):
         tab._snap = bad
         tab._refresh_bounds("ok")
         assert tab.chip_gate.toolTip() == original
+
+
+def test_cam_bounds_display(qtbot, mock, monkeypatch, tmp_path):
+    from gui.program_gate import Loaded, ProgramGate
+    from tests.bounds_display import check_bounds
+
+    gate = ProgramGate(mock)
+    path = tmp_path / "plate.ngc"
+    path.write_bytes(b"G20\nG0 Z1\nG1 X1 Y2 Z-1 F2\nM2\n")
+    snap = replace(mock.snapshot, program_file=str(path))
+    ext = Extents()
+    ext.add([0, 0, 1], 2)
+    ext.add([1, 2, -1], 3)
+    gate.loaded = Loaded(str(path), "123456789", path.name, path.read_text(), 1)
+    gate.outcome = SimpleNamespace(passed=True, check=SimpleNamespace(extents=ext))
+    monkeypatch.setattr(gate, "status", lambda s: ("passed", "ok"))
+    check_bounds(mock, gate, snap)

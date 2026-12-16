@@ -1823,7 +1823,7 @@ def test_45_interpreter_check_leaves_the_controller_tool_data_alone(sim, backend
 
 
 @pytest.mark.skipif(not os.environ.get("MILL_SIM_CAM_DIR"), reason="optional retained CAM review")
-def test_46_retained_cam_snapshot_checks(backend, tmp_path_factory, monkeypatch):
+def test_46_retained_cam_snapshot_checks(backend, tmp_path_factory, monkeypatch, qapp):
     """P4.7 isolated SIM only. Load and Check the reviewed LF bytes without Start."""
     from hashlib import sha256
     from gui.program_gate import ProgramGate
@@ -1852,6 +1852,7 @@ def test_46_retained_cam_snapshot_checks(backend, tmp_path_factory, monkeypatch)
         assert ready(poll_for(backend, 5, ready))
     gate = ProgramGate(backend)
     gate.poll(backend.poll())
+    bounds = {}
     for name, data in inputs.items():
         ok(gate.load(data, Path(name).with_suffix(".ngc").name))
         s = poll_for(backend, 5, lambda s: s.program_file == gate.loaded.path)
@@ -1864,4 +1865,15 @@ def test_46_retained_cam_snapshot_checks(backend, tmp_path_factory, monkeypatch)
         s = _gate_settle(gate, backend, seconds=60)
         assert gate.start_block_reason(s) == "", gate.outcome.summary()
         assert s.program_file == gate.loaded.path and Path(s.program_file).read_bytes() == data
+        from tests.bounds_display import check_bounds
+        check_bounds(backend, gate, s)
+        ext = gate.outcome.check.extents
+        bounds[name] = tuple(ext.lo + ext.hi)
+        assert gate.start_block_reason(s) == ""
         print("SIM CAM Check", name, expected[name], s.program_file, gate.outcome.summary())
+
+    # Half the last displayed inch digit. This compares posts, not machine accuracy.
+    for model in ("inch", "mm"):
+        left, right = (bounds[f"plate-{model}-v2-G{code}.txt"] for code in (20, 21))
+        print("CAM bounds delta in", model, [a - b for a, b in zip(left, right)])
+        assert left == pytest.approx(right, abs=0.00005, rel=0)

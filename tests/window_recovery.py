@@ -1,4 +1,6 @@
 """Exercise GUI status failures without changing the controller or HAL inputs."""
+import json
+from pathlib import Path
 import time
 
 from gui.main_window import MainWindow
@@ -6,7 +8,8 @@ from machine.interface import OperatingMode
 from machine.live_backend import STALE_AFTER_S
 
 
-def check_recovery(factory, monkeypatch, *, require_hal=False):
+def check_recovery(factory, monkeypatch, tmp_path, *, require_hal=False):
+    sessions = set()
     for session in range(2):
         backend = factory()
         assert backend.mode is OperatingMode.SIM and not backend.connect_error
@@ -36,8 +39,30 @@ def check_recovery(factory, monkeypatch, *, require_hal=False):
                 assert any(value != "--" for _, value in readings())
                 assert not backend.command_log
 
+            def export_history():
+                home = tmp_path / f"recovery-{session}"
+                home.mkdir(mode=0o700)
+                with monkeypatch.context() as patch:
+                    patch.setattr(Path, "home", lambda: home)
+                    diag.save_log.click()
+                assert diag.save_log.isEnabled(), diag.export_note.text()
+                assert diag.export_note.text().startswith("Saved "), diag.export_note.text()
+                path, = (home / "Industry Mill Logs").glob("*.json")
+                data = json.loads(path.read_text(encoding="utf8"))
+                assert data["display_session"] not in sessions
+                sessions.add(data["display_session"])
+                assert data["missing_rows"] == data["discarded_status_changes"] == 0
+                history = data["status_changes"]
+                assert history == list(diag._transitions)
+                assert not backend.command_log
+                print("Recovery export", path)
+                return history
+
             fresh()
             if session:
+                history = export_history()
+                assert history[-1]["following"] is not None
+                assert history[0]["previous_following"] is None
                 assert window._last_request_seen == backend.snapshot.pending_start_request
                 return
             pose = [ribbon.dro[a].text() for a in "XYZ"]
@@ -83,5 +108,10 @@ def check_recovery(factory, monkeypatch, *, require_hal=False):
                 assert not window.tools.btn_save.isEnabled()
                 assert not backend.command_log
                 window.tick()
+            history = export_history()
+            assert history[-1]["following"] is None
+            assert history[-1]["previous_following"] is not None
+            assert any(item["following"] is None for item in history[:-1])
+            assert history[-2]["following"] is not None
         finally:
             window.close()
