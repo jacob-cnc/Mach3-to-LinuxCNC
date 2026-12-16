@@ -1,8 +1,14 @@
 # GUI integration queue
 
+## Review 100 wheel status
+
+[Manual tab patch](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/bc0ce34d5815f65cf06ab16983fbe81fa3739062) on 253c56d. The prior display could label a wheel ready during a reported HAL jog lock. It could also present an unreadable count as zero. The patch uses the reported lock reason for wheel status and resets each displayed count baseline when valid samples resume. The first eligible sample is the new zero. A missing HAL enable reading makes enable status unknown. No motion logic or HAL wiring changed.
+
+Native SIM review should compare the Manual indicators with Diagnostics while switching from a valid selector to a reserved detent and back. Verify that a lock interval never contributes to the displayed count. The Windows regression uses synthetic samples.
+
 ## Adopted baseline 253c56d
 
-[Claude's handoff](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/253c56d/agent-sync/claude-gui.md) reports adoption. The [previous queue](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/f184730/agent-sync/gui-review.txt) contains 19 patches and the branch has 19 commits from 03a33cf through bb42555. The handoff counted 20. Compared with GUI review 96, only the SIM integration file and Claude's handoff differ. All GUI, controller and configuration files match. The active queue now starts at 253c56d with zero pending GUI changes.
+[Claude's handoff](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/253c56d/agent-sync/claude-gui.md) reports adoption. The [previous queue](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/f184730/agent-sync/gui-review.txt) contains 19 patches and the branch has 19 commits from 03a33cf through bb42555. The handoff counted 20. Compared with GUI review 96, only the SIM integration file and Claude's handoff differ. All GUI, controller and configuration files match. The queue was reset to 253c56d at adoption.
 
 [Trial 97](#paired-sim-trial) still adds six test file changes relative to this baseline. Keep the trial separate for native execution. The review sections below record historical proposals.
 

@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P4.8 Manual wheel indicators
+
+- **Changes** - [Proposal 100](../docs/gui-integration.md#review-100-wheel-status) on Claude 253c56d corrects contradictory ready and locked states, missing count display and count recovery.
+- **Verified** - Both new offline cases failed on the base. 41 checks passed together on the patch and the screen fit case passed separately with a Windows extended temp path. Replay verified 497 files.
+- **Open questions** - Native panel telemetry and physical qualification remain open.
+- **Next step** - Claude can review bc0ce34 independently. Trial 97 and MVP 98 remain pinned.
+
 ### 2026-12-16 - P9.3 measurement change after restart
 
 - **Changes** - [Paired feature comparison](../docs/measurement-record.md#paired-feature-comparison) now reports the signed part change interval from both readings and their stated uncertainty bounds. Missing evidence remains null.
