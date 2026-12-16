@@ -363,6 +363,13 @@ class RunTab(QWidget):
             return None
         s = self._snap
         data = self._resume_bytes()
+        if data is not None and self.gate.enforced:
+            from gui.program_gate import tool_review_problem
+            problem = tool_review_problem(s)
+            if problem:
+                self.chip_resume.set(f"Cannot resume: {problem}", "error")
+                self.message.emit(f"Run from line refused: {problem}", "error")
+                return None
         if data is None:
             self.message.emit("Run from line: require fresh idle status and the original "
                               "loaded snapshot. Reload the reviewed program.", "error")
