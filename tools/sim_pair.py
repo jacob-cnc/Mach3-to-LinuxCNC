@@ -12,7 +12,7 @@ from zipfile import ZipFile, ZipInfo
 from zipimport import zipimporter
 
 ROOT = Path(__file__).resolve().parents[1]
-GUI = "f5b1b9f3aa4760b6f2adf4f04eb36444469c5031"
+GUI = "dd0db0493a0b1dab093f32171eb74fdb7436f17d"
 MAIN = "679f8fde3e32bb35072debe023da09d804b62bb0"
 ARC = "test_rs274_terminal_extreme"
 CASES = ("test_46_retained_cam_snapshot_checks", "test_sim_window_recovery", ARC)

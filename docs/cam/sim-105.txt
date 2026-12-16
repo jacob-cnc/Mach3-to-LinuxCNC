@@ -1,0 +1,23 @@
+START
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-user'
+<PyQt5.QtWidgets.QApplication object at 0x7f3719b94ef0>
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-user'
+SIM evidence directory /tmp/mill-sim-gmnr3es9
+[31mF[0mSIM evidence directory /tmp/mill-sim-x7dawr1j
+Recovery export /tmp/pytest-of-user/pytest-0/test_sim_window_recovery0/recovery-0/Industry Mill Logs/mill-20261216-085936-y8uqbgvg.json
+Recovery export /tmp/pytest-of-user/pytest-0/test_sim_window_recovery0/recovery-1/Industry Mill Logs/mill-20261216-085943-p3jxvqyr.json
+[32m.[0m
+=================================== FAILURES ===================================
+[31m[1m_____________________ test_46_retained_cam_snapshot_checks _____________________[0m
+[1m[31mtests/sim/test_sim_integration.py[0m:1869: in test_46_retained_cam_snapshot_checks
+    [0mcheck_bounds(backend, gate, s)[90m[39;49;00m
+[1m[31mtests/bounds_display.py[0m:18: in check_bounds
+    [0m[94massert[39;49;00m a > [94m0[39;49;00m [95mand[39;49;00m b > [94m0[39;49;00m [95mand[39;49;00m lo <= hi[90m[39;49;00m
+[1m[31mE   AssertionError[0m
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m ../../dev::[1mtest_46_retained_cam_snapshot_checks[0m - AssertionError
+[31m[31m[1m1 failed[0m, [32m1 passed[0m[31m in 183.77s (0:03:03)[0m[0m
+cat: can't open '/tmp/linuxcnc_debug.txt': No such file or directory
+cat: can't open '/tmp/linuxcnc_print.txt': No such file or directory
+DONE
+[  218.934768] reboot: Power down

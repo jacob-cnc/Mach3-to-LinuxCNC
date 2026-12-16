@@ -1,5 +1,13 @@
 # GUI integration queue
 
+## Review 110 start pose
+
+[Run display](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/68e3a5662e401132e89c633f9531876c45a94e25) on 253c56d. [Combined review](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/030be931d9ebf6a69e8d7c48e782985f041792e0) includes 100 through 104, 107 and 110. Program Check inserts N0 for the initial machine position. The tooltip now calls that endpoint start pose. File lines retain their L numbers.
+
+In an isolated Debian 13 guest running LinuxCNC 2.9.4 with config/sim and Qt offscreen, [trial 105](cam/sim-105.txt) passed window recovery across two display sessions with 25 HAL pins bound. The test injected display faults with the controller still connected. Log exports were checked inside the temporary guest. The CAM case failed because tests/bounds_display.py required every endpoint to have a positive file line. The revised check requires any N0 endpoint to match the corresponding simulator coordinate within 0.00005 inch.
+
+[Standalone interpreter output](cam/canon-110.txt) explains the run 109 Z difference. Line 18 specifies 0.196850 inch (4.99999 mm) or 5.000000 mm. The printed values are 0.1968 inch (4.99872 mm) and 5.0000 mm. The reported difference is 0.00128 mm while the source difference is 0.00001 mm. A starting Z of zero can dominate the maximum in the GUI.
+
 ## Review 107 diagnostic drawings
 
 [Pane patch](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6486e21dab470eb1b27969c165feb83405bd0749) on 253c56d. [Combined review](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/2cfeba16a3ba5054120c256c8b78a948fb1c5d71) includes 100 through 104 and 107.
@@ -56,23 +64,27 @@ For selective review, apply 88 after the GUI base, 89 after 81 and 88, and 94 af
 
 [Trial 105](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/f5b1b9f3aa4760b6f2adf4f04eb36444469c5031) combines [GUI review 104](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/cdc84bdcd4cde5a02837f24c72d9afdadb44ecc2) with the six test changes from trial 97. It adds an interpreter comparison for final inherited arcs. The comparison checks the farthest Y position and its source line for original and resumed programs, including full circles. It does not compare every interpolated point.
 
-For a host without Git access, build the portable runner on a trusted checkout with both histories. Transfer only the resulting zipapp to the isolated host and verify its SHA-256 against the builder's output before running it. It includes the pinned source and CAM inputs. LinuxCNC and the test Python environment must already be installed on the destination.
+### Trial 111 portable runner
+
+[Trial 111](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/dd0db0493a0b1dab093f32171eb74fdb7436f17d) adds the start pose fix and a status poll before each test load. [Trial 110](cam/sim-110.txt) verified the first snapshot in both units. The isolated Run tab had no timer during rendering and the backend rejected the stale second load. The freshness threshold stays unchanged. Local Mill-SIM-111.pyz SHA-256 is `6c4f49e3bbd79f9d8a11980e0fd8273e7239f1306b84bd3a38fd720c4e51f377`.
+
+Build the portable runner on a trusted checkout with both histories. Transfer only the resulting zipapp to the isolated host and verify its SHA-256 against the builder's output before running it. LinuxCNC and the test Python environment must already be installed on the destination.
 
 ~~~sh
-python -B tools/sim_pair.py --pack Mill-SIM-105.pyz
+python -B tools/sim_pair.py --pack Mill-SIM-111.pyz
 ~~~
 
 On the destination choose one command. The first only extracts files. The second stages a fresh copy and runs the interpreter check and both sessions. Both require a new destination.
 
 ~~~sh
-python3 -I Mill-SIM-105.pyz "$HOME/mill-inspect-105"
-python3 -I Mill-SIM-105.pyz "$HOME/mill-run-105" --run-isolated-sim /absolute/path/to/.venv-mill-test/bin/python
+python3 -I Mill-SIM-111.pyz "$HOME/mill-inspect-111"
+python3 -I Mill-SIM-111.pyz "$HOME/mill-run-111" --run-isolated-sim /absolute/path/to/.venv-mill-test/bin/python
 ~~~
 
 To run just the standalone interpreter comparison on the same isolated LinuxCNC host, use a separate destination. This selects a single pytest case without a controller fixture. Inspect test_rs274_terminal_extreme.log for 16 original and resumed observations. Missing rs274 or a skipped case cannot pass the trial.
 
 ~~~sh
-python3 -I Mill-SIM-105.pyz "$HOME/mill-arc-105" --interpreter-only /absolute/path/to/.venv-mill-test/bin/python
+python3 -I Mill-SIM-111.pyz "$HOME/mill-arc-111" --interpreter-only /absolute/path/to/.venv-mill-test/bin/python
 ~~~
 
 Rebuild any older Windows staging copy before transferring it. The runner now disables Git line-ending conversion for the archive so Linux shell scripts retain LF endings.

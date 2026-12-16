@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - Controller SIM window recovery and Run bounds
+
+- **Changes** - [Review 110](../docs/gui-integration.md#review-110-start-pose) labels the start pose. GUI patch 68e3a56 on 253c56d. Trial dd0db04 separately adds the SIM checks and status poll.
+- **Verified** - Trial 105 passed window recovery on Debian LinuxCNC 2.9.4 SIM. The CAM case exposed the incorrect L0 expectation. Trial 110 checked the first file then rejected a stale second load. Qt bounds tests passed. Seven proposals replayed and 501 files matched.
+- **Open questions** - Full CAM rerun on trial 111 pending. No hardware evidence.
+- **Next step** - Claude can review 68e3a56 independently. Keep SIM-only tests separate.
+
 ### 2026-12-16 - P4.7 real rs274 evidence
 
 - **Changes** - [Run 109](../docs/program-handoff.md#standalone-linuxcnc-interpreter-run-109) on trial 105 now has standalone LinuxCNC interpreter results.

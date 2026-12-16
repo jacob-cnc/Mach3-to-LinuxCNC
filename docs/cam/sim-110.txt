@@ -1,0 +1,33 @@
+START
+8708924fa6d44bde4bd65ad0f562b7df034bc9cace60334d29e198f438e2d753  gui/run/run_tab.py
+1c7d29278eff38adf2f9a6d8442aec52f05beb854b3699a0608302768f074639  tests/bounds_display.py
+0866f49cca722ab3cb1eb2dbef45f0a3960e1cbcc0048487c4b7c3159f37880b  tests/sim/test_sim_integration.py
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-user'
+<PyQt5.QtWidgets.QApplication object at 0x7fbf203b8ef0>
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-user'
+SIM evidence directory /tmp/mill-sim-oworbvei
+Checked bounds 0f63fe4a in X  +0.0000 (start pose) to +4.5625 (L158)
+Checked bounds 0f63fe4a in Y  +0.0000 (start pose) to +4.0625 (L156)
+Checked bounds 0f63fe4a in Z  -1.2500 (L130) to +0.0000 (start pose)
+Checked bounds 0f63fe4a mm X  +0.000 (start pose) to +115.887 (L158)
+Checked bounds 0f63fe4a mm Y  +0.000 (start pose) to +103.188 (L156)
+Checked bounds 0f63fe4a mm Z  -31.750 (L130) to +0.000 (start pose)
+SIM CAM Check plate-inch-v2-G20.txt 0f63fe4ab83e313119fdadca3da6f68ea003a6589070ef4ff942351b230800ff /tmp/pytest-of-user/pytest-0/cam0/industry-mill-loaded-user/plate-inch-v2-G20-0f63fe4ab83e.ngc Interpreter OK: 132 moves, all inside the soft limits; inside the accepted SIM subset
+[31mF[0m
+=================================== FAILURES ===================================
+[31m[1m_____________________ test_46_retained_cam_snapshot_checks _____________________[0m
+[1m[31mtests/sim/test_sim_integration.py[0m:1857: in test_46_retained_cam_snapshot_checks
+    [0mok(gate.load(data, Path(name).with_suffix([33m"[39;49;00m[33m.ngc[39;49;00m[33m"[39;49;00m).name))[90m[39;49;00m
+[1m[31mtests/sim/test_sim_integration.py[0m:135: in ok
+    [0m[94massert[39;49;00m result.status [95mis[39;49;00m CommandStatus.ACCEPTED, result[90m[39;49;00m
+[1m[31mE   AssertionError: CommandResult(request_id='sim-00010', command='load_program', status=<CommandStatus.REJECTED: 'rejected'>, reason='machine data stale')[0m
+[1m[31mE   assert <CommandStatus.REJECTED: 'rejected'> is <CommandStatus.ACCEPTED: 'accepted'>[0m
+[1m[31mE    +  where <CommandStatus.REJECTED: 'rejected'> = CommandResult(request_id='sim-00010', command='load_program', status=<CommandStatus.REJECTED: 'rejected'>, reason='machine data stale').status[0m
+[1m[31mE    +  and   <CommandStatus.ACCEPTED: 'accepted'> = CommandStatus.ACCEPTED[0m
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m ../../dev::[1mtest_46_retained_cam_snapshot_checks[0m - AssertionError: CommandResult(request_id='sim-00010', command='load_program...
+[31m[31m[1m1 failed[0m[31m in 212.43s (0:03:32)[0m[0m
+cat: can't open '/tmp/linuxcnc_debug.txt': No such file or directory
+cat: can't open '/tmp/linuxcnc_print.txt': No such file or directory
+DONE
+[  266.716955] reboot: Power down

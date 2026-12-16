@@ -1,0 +1,10 @@
+START
+plate-inch-v2-G20.txt    35 N18    STRAIGHT_TRAVERSE(-3.0000, -3.0000, 0.1968, 0.0000, 0.0000, 0.0000)
+plate-inch-v2-G20.txt 0f63fe4ab83e313119fdadca3da6f68ea003a6589070ef4ff942351b230800ff True Interpreter OK: 131 moves, all inside the soft limits Extents(lo=[1.4375, 1.9375, -1.2499999999999998], hi=[4.5625, 4.0625, -0.8031999999999998], lines=[[154, 158], [150, 156], [130, 18]])
+plate-inch-v2-G21.txt    35 N18    STRAIGHT_TRAVERSE(-76.2000, -76.2000, 5.0000, 0.0000, 0.0000, 0.0000)
+plate-inch-v2-G21.txt dec08a6b39b376446681a5f239c53d8b3b80e7d6fa0445bca4a49a4dfd05b854 True Interpreter OK: 131 moves, all inside the soft limits Extents(lo=[1.4375, 1.9375, -1.2499999999999998], hi=[4.5625, 4.0625, -0.8031496062992125], lines=[[154, 158], [150, 156], [130, 18]])
+plate-mm-v2-G20.txt    35 N18    STRAIGHT_TRAVERSE(-3.0000, -3.0000, 0.1968, 0.0000, 0.0000, 0.0000)
+plate-mm-v2-G20.txt b2df25ef3343dbe95449cd7e1b03b09356cf98dda36db790a8e28119c1bfbc47 True Interpreter OK: 131 moves, all inside the soft limits Extents(lo=[1.4375, 1.9375, -1.2499999999999998], hi=[4.5625, 4.0625, -0.8031999999999998], lines=[[154, 158], [150, 156], [130, 18]])
+plate-mm-v2-G21.txt    35 N18    STRAIGHT_TRAVERSE(-76.2000, -76.2000, 5.0000, 0.0000, 0.0000, 0.0000)
+plate-mm-v2-G21.txt 02a2c175ec224e5e0dd036e9e092e09a05d4da35549c46d5968c96300542876e True Interpreter OK: 131 moves, all inside the soft limits Extents(lo=[1.4375, 1.9375, -1.2499999999999998], hi=[4.5625, 4.0625, -0.8031496062992125], lines=[[154, 158], [150, 156], [130, 18]])
+[   19.399726] reboot: Power down
