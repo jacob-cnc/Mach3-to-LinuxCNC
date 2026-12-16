@@ -8,7 +8,7 @@ from tests.backend.test_live_backend import FakeComp, fake_linuxcnc, write_ini
 
 
 @pytest.mark.parametrize("loss", ["probe-work", "probe-tool", "probe-fault", "probe-select",
-                                  "short", "nonfinite", None])
+                                  "short", "nonfinite", "operator", "nml", "earlier", None])
 def test_probe_completion_requires_current_evidence(tmp_path, loss):
     module, st, calls = fake_linuxcnc(write_ini(tmp_path, "sim"))
     backend = LiveBackend(OperatingMode.SIM, linuxcnc_module=module)
@@ -27,10 +27,21 @@ def test_probe_completion_requires_current_evidence(tmp_path, loss):
         st.probed_position = (1., 2.)
     elif loss == "nonfinite":
         st.probed_position = (1., 2., float("nan"))
+    module.NML_ERROR, module.OPERATOR_ERROR, module.NML_TEXT = 1, 2, 3
+    kind = {"operator": 2, "nml": 1, "earlier": 2}.get(loss, 3)
+    channel = iter([(kind, "controller event")])
+    backend._err.poll = lambda: next(channel, None)
+    if loss == "earlier":
+        st.inpos = False
+        assert backend.poll().probe_busy
+        st.inpos = True
     snap = backend.poll()
     assert snap.connected and not snap.probe_busy
     assert snap.probe_result.ok == (loss is None)
     assert snap.probe_result.machine_in == (() if loss else st.probed_position)
+    if loss in ("operator", "nml", "earlier"):
+        assert "controller event" in snap.probe_result.error
+        assert not snap.probe_result.contacts
     assert backend._comp["probe-select"] == 0
     if loss in backend._bound:
         assert "abort" in calls
