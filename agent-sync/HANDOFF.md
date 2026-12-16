@@ -1,5 +1,10 @@
 # Handoff notes
 
+### 2026-12-16 - Restore portability
+
+- Reviewed each path component for Windows reserved names and invalid characters even on Linux. The updated restore.pyz (SHA-256 b9933c8934ae44a82aeb794a1b31cb4a056dda5bd8e5ebefce3512f117baacfb) restored all 878 files from review 127 with Python 3.13.5 deprecations treated as errors in isolated Debian. Original review 127 helper preserved.
+- 13 Linux checks passed including mode handling. Windows Python 3.11 passed 12 with one POSIX skip. No GUI changes.
+
 ### 2026-12-16 - Integrated SIM source restore 127
 
 - [Review 127](../docs/release-inventory.md#integrated-sim-review-127) restored all 878 files on isolated Linux. Five shell scripts passed execution mode and syntax checks. SIM launched the offscreen Qt window via display.sh, showed eight tabs and the revision J M01 trace with three fresh connected snapshots in E-stop, then exited zero.

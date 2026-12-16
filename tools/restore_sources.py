@@ -3,6 +3,7 @@ import argparse
 from contextlib import ExitStack
 from hashlib import sha256
 import json
+import ntpath
 import os
 from pathlib import Path, PureWindowsPath
 import shutil
@@ -10,6 +11,16 @@ from zipfile import BadZipFile, ZipFile
 
 from check_restore import permissions, verify
 from release_inventory import verify_zip
+
+
+def invalid_part(part):
+    """Keep archives portable to Windows even when restoring on Linux."""
+    if not part or part.endswith((" ", ".")) or any(
+            ord(c) < 32 or c in '<>:"|?*' for c in part):
+        return True
+    if hasattr(ntpath, "isreserved"):
+        return ntpath.isreserved(part)
+    return PureWindowsPath(part).is_reserved()  # Python 3.11 and 3.12
 
 
 def restore(inventory, digest, main_zip, gui_zip, destination):
@@ -35,8 +46,8 @@ def extract(inputs, destination, *, combined=False):
             if not files:
                 raise ValueError(f"Empty {role} inventory")
             for name, entry in files.items():
-                if ("\\" in name or ":" in name or PureWindowsPath(name).is_reserved()
-                        or any(part in ("", ".", "..") for part in name.split("/"))):
+                if ("\\" in name
+                        or any(invalid_part(part) for part in name.split("/"))):
                     raise ValueError(f"Invalid inventory path {name}")
                 permissions(entry["mode"])
             stream = stack.enter_context(path.open("rb"))

@@ -68,7 +68,9 @@ class PairedRestore(unittest.TestCase):
 
     def test_reject_non_relative_entries(self):
         entry = self.report["gui"]["files"]["sub/run"]
-        for name in ("../outside", "/absolute", "d:/drive", "a\\b", "a/../b", "a//b"):
+        for name in ("../outside", "/absolute", "d:/drive", "a\\b", "a/../b", "a//b",
+                     "sub/CON.txt", "com1/log", "prefix/aux/data", "file.", "dir /data",
+                     "a/b?", "sub/NUL", "sub/one:two", "log\x01.txt"):
             with self.subTest(name=name):
                 self.report["gui"]["files"] = {name: entry}
                 self.write_manifest()
