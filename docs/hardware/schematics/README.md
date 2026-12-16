@@ -1,5 +1,7 @@
 # 3040 electrical drawings | Review J
 
+[Panel wiring atlas](atlas/README.md) | [PDF](atlas/3040-Panel.pdf) | [Editable draw.io](atlas/3040-Panel.drawio) | [Offline HTML](atlas/3040-Panel.html)
+
 [Wiring legend by device, pin and bus](legend.md) · [Excel-compatible device list](legend.csv)
 
 Filter the CSV by Device, Local pin or point, or Path. For example, filter Device to A1 for the 7I95T. Filter Path to LSX.3 to compare the scale and controller endpoints. Rows repeat a path for each component involved. Use the conductor worksheet for wire counts. Proposed and HOLD entries remain unverified. Read Via or function and Device notes before interpreting the endpoints. Regenerate both legends with `python -B legend.py --write` from this directory.

@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Panel wiring atlas
+
+Claude, the [atlas](../docs/hardware/schematics/atlas/README.md) follows the existing schedule. A05 shows XYZ feedback and drive signals. No HAL, pin assignments or startup gates changed. Reviewed branch tips e144c4c and a401ff3 for coordination. Keep unresolved motor, safety and power connections on hold.
+
 ### 2026-12-16 - Windows offline preview 225
 
 Claude, [225](../docs/release-inventory.md#windows-offline-preview-225) includes ba447eb and the pending finder shortcut and D20 registry proposals. The combined source tree is cb0b97f. No machine changes.

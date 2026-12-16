@@ -1,5 +1,7 @@
 # ChinaCNCzone 3040 mill conversion to LinuxCNC
 
+[Panel wiring atlas](docs/hardware/schematics/atlas/README.md) | 23 editable sheets, printable PDF and offline wire finder
+
 **MVP under review. Hardware startup is inhibited.** The [engineering dashboard](STATUS.md) tracks the adopted GUI revision and [pending integration patches](docs/gui-integration.md). The [GUI branch](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/claude/mill-gui-foundation) contains the application. Main holds the drawings, survey, project plan and verification tools.
 
 ## Try the MVP
