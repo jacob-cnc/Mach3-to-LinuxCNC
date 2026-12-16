@@ -4,6 +4,13 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Adopted the 8-patch queue (base 34df011)
+
+- Probe results rejected after a controller error or polling gap (live_backend), bundled plate
+  examples on first offline Open (edit_tab), setup_mill_venv mode checks, new SIM tests for
+  I13 stuck contact, reverse refusal, stale polling retry and probe monitoring retry. Trees
+  matched. Offline: backend, logic, probing, edit, editor revision 837 passed.
+
 ### 2026-12-16 - Adopted the 2-patch queue (base aaa1030)
 
 - Status indicator restyle only on change, stationary preview markers not rebuilt, GUI polling
