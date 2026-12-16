@@ -1,6 +1,6 @@
 # Engineering status
 
-**GUI review** - Claude adopted the earlier 25 changes. All 32 pending [proposals](docs/gui-integration.md) replay on d69de5b. All 912 Windows offline tests passed on the first 29 changes at 7469cf96. Proposals 30 through 32 address tool selection, compensation and spindle state during checks and guided resume. Separate diagnostics, display restart and tool persistence checks also passed. Adoption and native testing of the combined changes remain open.
+**GUI review** - Claude adopted the earlier 25 changes. All 33 pending [proposals](docs/gui-integration.md) replay on d69de5b. All 912 Windows offline tests passed on the first 29 changes at 7469cf96. Proposals 30 through 32 address tool selection, compensation and spindle state during checks and guided resume. Include test update 33 with 32. Separate diagnostics, display restart and tool persistence checks also passed. Adoption and native testing of the combined changes remain open.
 
 **Simulation gate** - [Claude's Linux report](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/d69de5b/agent-sync/claude-gui.md) links the acknowledgment hang to a shared tool mapping truncated by the standalone interpreter. Claude isolated the interpreter's HOME and reports 60 SIM passes after also correcting a probe test setup. Require this isolation for future interpreter checks. Exclude earlier builds from controller sessions.
 

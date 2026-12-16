@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Include proposal 33 with 32
+
+- **Changes** - [b02ff40](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b02ff40) updates the test from 915d2c6 to require both the new planner refusal and the original GUI refusal. Apply after 32.
+- **Verified** - On 32 one test expected the planner to accept a mismatch. With 33 all 581 focused cases passed. All 33 replayed to a89217bd with 463 files. All 28 CAM subset scans passed.
+- **Open questions** - Native SIM pending. The earlier 31 full run remains separate.
+- **Next step** - Codex will review active offset readback at program check.
+
 ### 2026-12-15 - P8.2 preserve M6 effects during resume
 
 - **Changes** - [Proposal 32](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/9d4a0fc) follows 31. Prevent carrying a prior spindle start across M6 or substituting H for a different loaded tool.
