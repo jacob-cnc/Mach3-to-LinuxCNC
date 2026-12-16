@@ -8,6 +8,85 @@ import unittest
 
 
 class PromptReview(unittest.TestCase):
+    def test_cycle_recovery(self):
+        for fault in ("disconnect", "stale"):
+            for state in (ProgramState.RUNNING, ProgramState.PAUSED, ProgramState.STEP_WAIT):
+                with self.subTest(fault=fault, state=state), tempfile.TemporaryDirectory() as tmp:
+                    path = Path(tmp) / "part.ngc"
+                    path.write_text(PROGRAM)
+                    self.check_cycle(path, fault, state)
+
+    def check_cycle(self, path, fault, state):
+        clock = FakeClock()
+        b = MockBackend(clock=clock)
+        win = MainWindow(b, start_timer=False)
+
+        def until(condition):
+            for _ in range(240):
+                clock.advance(.1)
+                win.tick()
+                if condition():
+                    return
+            self.fail((b.snapshot.program_state, b.snapshot.program_line, b.log[-4:]))
+
+        def position():
+            return tuple(a.machine_in for a in b.snapshot.axes)
+
+        try:
+            ready_with_program(win, clock, str(path))
+            press_start(win, clock)
+            until(lambda: b.snapshot.program_line == 10)
+            step(win, clock, .3)
+            if state is ProgramState.PAUSED:
+                b.panel_buttons(pause=True)
+                step(win, clock, .1)
+                b.panel_buttons(pause=False)
+                step(win, clock, .4)
+            elif state is ProgramState.STEP_WAIT:
+                win.run.btn_single.click()
+                until(lambda: b.snapshot.program_state is state)
+            self.assertIs(b.snapshot.program_state, state)
+            start = position()
+            if fault == "disconnect":
+                b.disconnect()
+            else:
+                b.inject_stale(True)
+            b.panel_buttons(start=True)
+            step(win, clock, .2)
+            if fault == "disconnect":
+                b.reconnect()
+            else:
+                b.inject_stale(False)
+            step(win, clock, .3)
+            b.panel_buttons(start=False)
+            step(win, clock, .2)
+            self.assertIs(b.snapshot.program_state, state)
+            self.assertEqual(b.snapshot.program_line, 10)
+            if state is ProgramState.RUNNING:
+                self.assertGreater(position()[0], start[0])
+            else:
+                self.assertEqual(position(), start)
+                press_start(win, clock)
+                self.assertIs(b.snapshot.program_state, ProgramState.RUNNING)
+                if state is ProgramState.STEP_WAIT:
+                    until(lambda: b.snapshot.program_state is state)
+                    self.assertEqual(b.snapshot.program_line, 11)
+                    self.assertAlmostEqual(position()[1] - start[1], 1.0)
+                    win.run.btn_single.click()
+                    step(win, clock, .1)
+                    self.assertIs(b.snapshot.program_state, ProgramState.PAUSED)
+                    self.assertFalse(b.snapshot.single_block)
+                    press_start(win, clock)
+            run_to_end(win, clock)
+            no_faults(b)
+            for axis, expected in zip(b.snapshot.axes, (.25, 1., .25), strict=True):
+                self.assertAlmostEqual(axis.work_in, expected)
+            self.assertEqual(sum(r.command == "run_program" for _, r, _ in b.command_log), 1)
+        finally:
+            win.close()
+            win.deleteLater()
+            app.processEvents()
+
     def test_interrupted_start(self):
         for fault in ("disconnect", "stale"):
             for timing in ("before", "during", "between_ticks"):

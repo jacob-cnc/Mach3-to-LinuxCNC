@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.7 active cycle recovery
+
+- **Changes** - Added PromptReview.test_cycle_recovery for two outage types in running, paused and single-block wait.
+- **Verified** - Six cases passed on 91235220. Waiting positions held, a fresh step advanced one line, disabling single block stayed paused, and all six finished at expected work XYZ with one dispatch.
+- **Open questions** - This describes the offline mock only. Physical link loss and native SIM remain separate.
+- **Next step** - Check manual setup with both probes absent and finish the trace through 44.
+
 ### 2026-12-15 - P8.7 guided Start recovery
 
 - **Changes** - Extended tools/check_resume_prompts.py with six armed Start outage cases and recorded reproduction in docs/program-handoff.md.
