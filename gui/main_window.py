@@ -251,6 +251,7 @@ class MainWindow(QMainWindow):
         self.gate.poll(s)
         self.ribbon.update_snapshot(s)
         self.manual.update_snapshot(s)
+        self.ribbon.set_drive_states(self.manual.wheel_state)
         self.edit.update_snapshot(s)
         self.run.update_snapshot(s)
         self.tools.update_snapshot(s)

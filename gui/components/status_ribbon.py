@@ -13,7 +13,7 @@ from PyQt5.QtCore import Qt, pyqtSignal
 from PyQt5.QtWidgets import QButtonGroup, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from gui.colors import COLORS, FONTS
-from gui.components.widgets import MONO, Chip, big_button, caption
+from gui.components.widgets import MONO, Chip, StatusDot, big_button, caption
 from gui.unit_state import UnitState
 from machine.cycle import ProgramState
 from machine.interface import (
@@ -88,6 +88,7 @@ class StatusRibbon(QWidget):
 
         # DRO
         self.dro = {}
+        self.drive_dots = {}      # handwheel drive state per axis (from the Manual tab)
         self.dro_caption = caption("WORK")
         self.dro_caption.setAlignment(Qt.AlignCenter)
         dcol = QVBoxLayout()
@@ -107,8 +108,14 @@ class StatusRibbon(QWidget):
             val.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
             val.setStyleSheet(f"color: {COLORS['text_primary']}; font-family: {MONO};"
                               f" font-size: {FONTS['dro_size']}pt; font-weight: bold;")
+            dot = StatusDot(size=12)
+            dot.setObjectName(f"drive{letter}")
+            self.drive_dots[letter] = dot
+            ncol = QVBoxLayout()
+            ncol.addWidget(name, 0, Qt.AlignHCenter)
+            ncol.addWidget(dot, 0, Qt.AlignHCenter)
             h = QHBoxLayout()
-            h.addWidget(name)
+            h.addLayout(ncol)
             h.addWidget(val)
             box.addLayout(h)
             self.dro[letter] = val
@@ -189,6 +196,14 @@ class StatusRibbon(QWidget):
         self.btn_mm.setChecked(units is DisplayUnits.MM)
         if self._snap:
             self.update_snapshot(self._snap)
+
+    def set_drive_states(self, states) -> None:
+        """Per-axis handwheel drive state: blue ready, green moving, grey locked,
+        red unknown. Hover shows the word."""
+        for st in states:
+            dot = self.drive_dots[st.letter]
+            dot.set(st.state, st.kind)
+            dot.setToolTip(f"{st.letter} wheel: {st.state or 'no data'}")
 
     def update_snapshot(self, s: MachineSnapshot) -> None:
         self._snap = s

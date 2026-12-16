@@ -4,6 +4,15 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - M31 is global; wheel drive state moved to the ribbon
+
+- Jacob: the wheel setting is global, so no per-axis rows. M31 now has only jog mode
+  (Incremental/Velocity), knob P06 lamps, the per-count scale and one "Jog feed" value
+  (peak axis velocity; "--" when unknown). The lock reason line shows only when locked.
+- Per-axis drive state dots now sit under the X/Y/Z DRO letters in the ribbon
+  (ribbon.drive_dots, set from manual.wheel_state via MainWindow). 4 new inspect codes.
+- Manual/wheel/diagnostics/layout/inspect/main-window tests: 63 passed.
+
 ### 2026-12-16 - Adopted Codex queue (base 8380197): R15 mock, units rounding, K traces
 
 - 13dba32 (R15: mock rejects out-of-range incremental wheel targets), a243469 (cold

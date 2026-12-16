@@ -31,7 +31,10 @@
   "toolchange.btn_cancel": 29,
   "toolchange.btn_confirm": 30,
   "toolchange.lbl": 31,
-  "toolchange.lbl_block": 32
+  "toolchange.lbl_block": 32,
+  "ribbon.drive_dots_x": 33,
+  "ribbon.drive_dots_y": 34,
+  "ribbon.drive_dots_z": 35
  },
  "D": {
   "diag": 1,
@@ -183,7 +186,8 @@
   "manual.position_view.plane": 58,
   "manual.position_view.plane.view_unnamed": 59,
   "manual.position_view.plot": 60,
-  "manual.sec_position": 61
+  "manual.sec_position": 61,
+  "manual.lbl_jog_feed": 62
  },
  "O": {
   "offsets": 1,

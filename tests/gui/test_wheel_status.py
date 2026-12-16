@@ -3,6 +3,7 @@ from dataclasses import replace
 from gui.manual.manual_tab import ManualTab
 from gui.unit_state import UnitState
 from machine.interface import HalPin, OperatingMode
+from tests.gui.test_main_window import win  # noqa: F401
 
 
 def test_wheel_indicators_follow_panel_lock(qtbot, mock, monkeypatch):
@@ -39,7 +40,7 @@ def test_missing_count_is_not_zero(qtbot, mock, monkeypatch):
     snap = replace(mock.snapshot, mode=OperatingMode.SIM, panel=panel, hal_pins=pins)
     tab.update_snapshot(snap)
     tab.update_snapshot(replace(snap, hal_pins=pins[1:]))
-    assert tab.wheel_vel[0].text() == "--"
+    assert tab.lbl_jog_feed.text() == "--"
     assert tab.wheel_state[0].state == "unknown"
     assert "Wheels active" not in tab.lbl_jog_block.text()
     tab.update_snapshot(replace(snap, panel=replace(panel, wheel_counts=(9, 2, 0)),
@@ -58,12 +59,12 @@ def test_missing_count_is_not_zero(qtbot, mock, monkeypatch):
     assert all(w.state == "ready" for w in tab.wheel_state)
 
 
-def test_wheel_state_is_a_coloured_dot(qtbot, mock):
-    # Jacob 2026-12-16: no counts column; state shown as a coloured dot.
-    tab = ManualTab(mock, UnitState(), None)
-    qtbot.addWidget(tab)
-    assert not hasattr(tab, "wheel_counts")
-    dot = tab.wheel_state[0]
-    assert dot.text() == "" and dot.width() <= 20
-    dot.set("moving", "ok")
-    assert dot.toolTip() == "moving" and dot.kind == "ok"
+def test_drive_state_dots_live_in_the_ribbon(win):
+    # Jacob 2026-12-16: M31 is global; per-axis drive state moves to the ribbon.
+    tab = win.manual
+    assert not hasattr(tab, "wheel_vel") and not hasattr(tab, "wheel_counts")
+    assert set(win.ribbon.drive_dots) == {"X", "Y", "Z"}
+    tab.wheel_state[0].set("moving", "ok")
+    win.ribbon.set_drive_states(tab.wheel_state)
+    dot = win.ribbon.drive_dots["X"]
+    assert dot.state == "moving" and "X wheel: moving" in dot.toolTip()

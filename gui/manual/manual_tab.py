@@ -30,7 +30,7 @@ from PyQt5.QtWidgets import (
 
 from gui.colors import COLORS
 from gui.components.widgets import (
-    Chip, Lamp, LengthEntry, Section, StatusDot, big_button, caption, value_label,
+    Chip, Lamp, LengthEntry, Section, big_button, caption, value_label,
 )
 from gui.components.position_view import position_section
 from gui.unit_state import UnitState
@@ -41,6 +41,16 @@ from machine.interface import (
     mdi_block_reason, touch_off_block_reason,
 )
 from machine.jog import KNOB_DETENTS, JogMode, per_count_travel_in
+
+
+class WheelState:
+    """Drive state of one handwheel axis; shown as a dot in the status ribbon."""
+
+    def __init__(self, letter: str) -> None:
+        self.letter, self.state, self.kind = letter, "", "idle"
+
+    def set(self, state: str, kind: str = "idle") -> None:
+        self.state, self.kind = state, kind
 
 
 class ManualTab(QWidget):
@@ -142,33 +152,21 @@ class ManualTab(QWidget):
             self.knob_lamps[d.id] = lamp
             knob.addWidget(lamp, 0, Qt.AlignHCenter)
         knob.addStretch(1)
-        self.lbl_per_count = value_label("", 13)
+        self.lbl_per_count = value_label("", 12)
         self.lbl_per_count.setObjectName("perCount")
         self.lbl_per_count.setWordWrap(True)
         self.lbl_per_count.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         left.addWidget(self.lbl_per_count)
 
-        # Axis | velocity | state dot, packed left (Jacob: no counts, less width).
-        grid = QGridLayout()
-        grid.setVerticalSpacing(4)
-        grid.setHorizontalSpacing(16)
-        grid.addWidget(caption("Axis"), 0, 0)
-        grid.addWidget(caption("Velocity"), 0, 1)
-        grid.addWidget(caption("State"), 0, 2)
-        self.wheel_vel, self.wheel_state = [], []
-        for i, letter in enumerate(AXIS_LETTERS):
-            name = QLabel(letter)
-            name.setStyleSheet(f"color: {COLORS['tab_active']}; font-weight: bold; font-size: 14pt;")
-            v = value_label("", 11)
-            v.setMinimumWidth(130)
-            st = StatusDot()
-            grid.addWidget(name, i + 1, 0)
-            grid.addWidget(v, i + 1, 1)
-            grid.addWidget(st, i + 1, 2, Qt.AlignCenter)
-            self.wheel_vel.append(v)
-            self.wheel_state.append(st)
-        grid.setColumnStretch(3, 1)
-        left.addLayout(grid)
+        # One global jog feed readout; the wheel setting applies to all axes
+        # (Jacob 2026-12-16). Per-axis drive state is shown in the ribbon.
+        feed_row = QHBoxLayout()
+        feed_row.addWidget(caption("Jog feed"))
+        self.lbl_jog_feed = value_label("--", 13)
+        self.lbl_jog_feed.setObjectName("jogFeed")
+        feed_row.addWidget(self.lbl_jog_feed, 1)
+        left.addLayout(feed_row)
+        self.wheel_state = [WheelState(letter) for letter in AXIS_LETTERS]
         self.lbl_jog_block = caption("")
         self.lbl_jog_block.setWordWrap(True)
         self.lbl_jog_block.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
@@ -409,7 +407,6 @@ class ManualTab(QWidget):
         for i, axis in enumerate("xyz"):
             unknown = s.mode is not OperatingMode.OFFLINE and "mpg-" + axis not in pins
             if unavailable or absent or not p.connected or enable_unknown or selector_unknown or unknown:
-                self.wheel_vel[i].setText("--")
                 if enable_unknown or selector_unknown or (unknown and not why):
                     missing.append(axis.upper())
                     self.wheel_state[i].set("unknown", "warn")
@@ -417,13 +414,19 @@ class ManualTab(QWidget):
                     self.wheel_state[i].set("locked", "idle")
                 continue
             ax = s.axes[i]
-            self.wheel_vel[i].setText(f"{u.feed(abs(ax.velocity_in_s) * 60)}")
             if why:
                 self.wheel_state[i].set("locked", "idle")
             elif ax.moving:
                 self.wheel_state[i].set("moving", "ok")
             else:
                 self.wheel_state[i].set("ready", "info")
+        live = [st.state for st in self.wheel_state if st.state in ("ready", "moving")]
+        if (unavailable or absent or not p.connected or enable_unknown or selector_unknown
+                or any(st.state == "unknown" for st in self.wheel_state)):
+            self.lbl_jog_feed.setText("--")
+        else:
+            peak = max((abs(ax.velocity_in_s) for ax in s.axes), default=0.0)
+            self.lbl_jog_feed.setText(u.feed(peak * 60) if live else "--")
         if enable_unknown:
             self.lbl_jog_block.setText("Wheel enable unknown: HAL jog-enable unavailable")
         elif selector_unknown:
@@ -433,7 +436,7 @@ class ManualTab(QWidget):
         elif missing:
             self.lbl_jog_block.setText(f"Wheel counts unavailable: {', '.join(missing)}")
         else:
-            self.lbl_jog_block.setText("Wheels active. Counts turned while locked are discarded.")
+            self.lbl_jog_block.setText("")          # nothing to explain when wheels are live
         self.btn_abort.setEnabled(s.connected)
         # Homing.
         for chip, ax, letter in zip(self.homed_chips, s.axes, AXIS_LETTERS):

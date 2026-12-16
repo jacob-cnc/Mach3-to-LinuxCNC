@@ -232,7 +232,7 @@ def test_absent_panel_preserves_cabinet_inputs_and_fixed_overrides(tab, tmp_path
     manual.update_snapshot(snap)
     assert "not fitted" in manual.lbl_per_count.text()
     assert not manual.btn_incr.isEnabled() and not manual.btn_vel.isEnabled()
-    assert all(w.text() == "--" for w in manual.wheel_vel)
+    assert manual.lbl_jog_feed.text() == "--"
     assert not calls
 
     # With no wheels, a limit override cannot be recovered from this screen.

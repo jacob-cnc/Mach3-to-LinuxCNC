@@ -25,8 +25,7 @@ def test_panel_recovery(qtbot, mock, lost):
         for button in (tab.btn_incr, tab.btn_vel):
             assert not button.isEnabled()
             assert not button.isChecked()
-        for label in tab.wheel_vel:
-            assert label.text() == "--"
+        assert tab.lbl_jog_feed.text() == "--"
     tab.update_snapshot(replace(snap, program_line=21))
     assert tab.btn_incr.isChecked() != tab.btn_vel.isChecked()
     assert not mock.command_log
