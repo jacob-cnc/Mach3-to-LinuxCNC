@@ -1,4 +1,4 @@
-"""Compound jog: one handwheel drives two axes along a line or a quarter arc.
+"""Compound jog: one handwheel drives two axes along a line or an arc of 1-4 quarters.
 
 Ported from the lathe (Industry CAM Engine hal/compound_logic.py and
 hal/compound_router.py, machine-verified there) and generalised for the mill
@@ -12,10 +12,13 @@ axis A runs right and B runs up, as in the position viewer:
 * Linear: travel along ``angle_deg`` measured counter-clockwise from +A
   (0 = +A, 90 = +B, 180 = -A, -90 = -B). A positive wheel count moves along
   that direction, a negative count back.
-* Arc: a quarter circle of ``radius`` in quadrant NE/NW/SW/SE around a centre
-  placed so the tool sits on one END of the quarter ("A end" or "B end").
-  Positive counts move from that end towards the other; the angle is clamped
-  to the quarter, so one count can never run past the end.
+* Arc: a circular arc of ``radius`` spanning 1 to 4 quarters (Jacob,
+  2026-12-16 23:07Z: a mill needs more than the lathe's single quarter). The
+  first quarter is NE/NW/SW/SE with the tool on one END of it ("A end" or
+  "B end"); positive counts move from that end towards the other and carry on
+  round into the next quarters in the same direction. The angle is clamped to
+  the span, so one count can never run past the end. 4 quarters is a full
+  circle back to the start.
 
 The engine turns the drive wheel's raw count into cumulative per-axis jog
 counts. The backend routes those counts to the two axes in place of their own
@@ -60,41 +63,64 @@ def normalise_angle(angle_deg: float) -> float:
     return a
 
 
+MAX_QUARTERS = 4
+
+
+def arc_geometry(quadrant: Quadrant, start: ArcStart) -> tuple:
+    """(start angle, direction) of the arc in the plane: polar angle of the
+    tool about the centre, and +1 counter-clockwise / -1 clockwise."""
+    sa, sb = quadrant.value
+    a_end = 0.0 if sa > 0 else math.pi
+    b_end = math.pi / 2 if sb > 0 else -math.pi / 2
+    if start is ArcStart.A_END:
+        return a_end, sa * sb
+    return b_end, -sa * sb
+
+
 class ArcPath:
-    """Quarter arc in one plane (A right, B up)."""
+    """Arc of 1-4 quarters in one plane (A right, B up)."""
 
     def __init__(self) -> None:
         self.center = (0.0, 0.0)
         self.radius = 0.0
         self.quadrant = Quadrant.NE
         self.start = ArcStart.A_END
-        self.u = 0.0          # 0 at the start end .. pi/2 at the far end
+        self.quarters = 1
+        self.theta0 = 0.0
+        self.direction = 1
+        self.u = 0.0          # 0 at the start .. quarters * pi/2 at the far end
+
+    @property
+    def span(self) -> float:
+        return self.quarters * math.pi / 2
 
     def activate(self, pos_a: float, pos_b: float, radius: float,
-                 quadrant: Quadrant, start: ArcStart) -> None:
+                 quadrant: Quadrant, start: ArcStart, quarters: int = 1) -> None:
         if not radius > 0.0 or not math.isfinite(radius):
             raise ValueError("arc radius must be positive")
-        sa, sb = quadrant.value
+        if int(quarters) != quarters or not 1 <= quarters <= MAX_QUARTERS:
+            raise ValueError("arc must span 1 to 4 quarters")
         self.radius, self.quadrant, self.start = float(radius), quadrant, start
-        if start is ArcStart.A_END:
-            self.center = (pos_a - sa * radius, pos_b)
-        else:
-            self.center = (pos_a, pos_b - sb * radius)
+        self.quarters = int(quarters)
+        self.theta0, self.direction = arc_geometry(quadrant, start)
+        sa, sb = quadrant.value          # exact centre: the start is on an axis
+        self.center = ((pos_a - sa * radius, pos_b) if start is ArcStart.A_END
+                       else (pos_a, pos_b - sb * radius))
         self.u = 0.0
 
     def point(self, u: float) -> tuple:
-        sa, sb = self.quadrant.value
-        phi = u if self.start is ArcStart.A_END else math.pi / 2 - u
-        return (self.center[0] + sa * self.radius * math.cos(phi),
-                self.center[1] + sb * self.radius * math.sin(phi))
+        phi = self.theta0 + self.direction * u
+        return (self.center[0] + self.radius * math.cos(phi),
+                self.center[1] + self.radius * math.sin(phi))
 
     def target(self, count_delta: int, travel: float) -> tuple:
         """(new_u, (a, b)) after ``count_delta`` counts of path length ``travel``."""
-        u = min(max(self.u + count_delta * travel / self.radius, 0.0), math.pi / 2)
+        u = min(max(self.u + count_delta * travel / self.radius, 0.0), self.span)
         return u, self.point(u)
 
     def points(self, n: int = 40) -> list:
-        return [self.point(math.pi / 2 * i / n) for i in range(n + 1)]
+        n = n * self.quarters
+        return [self.point(self.span * i / n) for i in range(n + 1)]
 
 
 # Stay this far inside the soft limits. LinuxCNC 2.9.6 axis.c drops a wheel
@@ -142,7 +168,8 @@ class CompoundEngine:
 
     def start(self, plane: str, mode: str, pos3, raw_count: int, limits, *,
               angle_deg: float = 45.0, radius: float = 0.25,
-              quadrant: Quadrant = Quadrant.NE, start: ArcStart = ArcStart.A_END) -> None:
+              quadrant: Quadrant = Quadrant.NE, start: ArcStart = ArcStart.A_END,
+              quarters: int = 1) -> None:
         if plane not in PLANE_AXES:
             raise ValueError(f"unknown plane {plane!r}")
         if mode not in ("linear", "arc"):
@@ -153,7 +180,7 @@ class CompoundEngine:
         self.pos = [float(v) for v in pos3]
         a, b = self.axes
         if mode == "arc":
-            self.arc.activate(self.pos[a], self.pos[b], radius, quadrant, start)
+            self.arc.activate(self.pos[a], self.pos[b], radius, quadrant, start, quarters)
         self.totals = [0, 0, 0]
         self._acc = [0.0, 0.0, 0.0]
         self.distance = 0.0
@@ -288,6 +315,7 @@ class CompoundSettings:
     radius_in: float = 0.25
     quadrant: Quadrant = Quadrant.NE
     start: ArcStart = ArcStart.A_END
+    quarters: int = 1              # arc span, 1-4 quarters from the start end
 
     @property
     def axes(self) -> tuple:
@@ -379,7 +407,8 @@ class CompoundJog:
             try:
                 self.engine.start(cfg.plane, cfg.mode, pos, raw, self._limits,
                                   angle_deg=cfg.angle_deg, radius=cfg.radius_in,
-                                  quadrant=cfg.quadrant, start=cfg.start)
+                                  quadrant=cfg.quadrant, start=cfg.start,
+                                  quarters=cfg.quarters)
             except ValueError as exc:
                 self.deactivate(str(exc))
                 return

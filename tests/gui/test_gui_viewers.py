@@ -271,6 +271,12 @@ def test_compound_section_routes_and_draws_the_path(win, clock):
     step(win, clock, 0.2)
     assert sec.jog.state == "active" and sec.jog.engine.mode == "arc"
     assert len(win.manual.position_view._overlay) > 10
+    n1 = len(win.manual.position_view._overlay)
+    sec.quarters.setCurrentIndex(3)            # full circle (Jacob 23:07Z)
+    step(win, clock, 0.2)
+    assert sec.jog.state == "active" and sec.jog.engine.arc.quarters == 4
+    assert len(win.manual.position_view._overlay) > 3 * n1
+    assert sec.dial.quarters == 4 and not sec.quarters.isHidden()
     sec.btn_on.click()
     step(win, clock, 0.1)
     assert sec.jog.state == "off" and win.manual.position_view._overlay == []

@@ -204,3 +204,36 @@ def test_live_limits_compound_to_throws_1_to_3(mock, clock):
     class Live:
         mode = OperatingMode.LIVE
     assert max_throw_for(Live()) == 3 and max_throw_for(mock) == 4
+
+
+@pytest.mark.parametrize("quadrant", list(Quadrant))
+@pytest.mark.parametrize("start", list(ArcStart))
+@pytest.mark.parametrize("quarters", [1, 2, 3, 4])
+def test_arc_spans_one_to_four_quarters(quadrant, start, quarters):
+    """Jacob 2026-12-16 23:07Z: a mill arc may travel 1 to 4 quarters."""
+    e = CompoundEngine()
+    e.start("XY", "arc", (2.0, 1.0, 0.0), 0, BIG, radius=1.0,
+            quadrant=quadrant, start=start, quarters=quarters)
+    cx, cy = e.arc.center
+    span = quarters * math.pi / 2
+    raw = 0
+    for _ in range(int(span / 0.01) + 50):   # far more counts than the span
+        raw += 1
+        e.step(raw, 0.01)
+        assert math.hypot(e.pos[0] - cx, e.pos[1] - cy) == pytest.approx(1.0, abs=0.011)
+    assert e.arc.u == pytest.approx(span)
+    end = e.arc.point(span)
+    assert (e.pos[0], e.pos[1]) == pytest.approx(end, abs=0.011)
+    # The first quarter is the chosen one: just past the start lies inside it.
+    qa, qb = e.arc.point(0.3)
+    sa, sb = quadrant.value
+    assert (qa - cx) * sa > 0 and (qb - cy) * sb > 0
+    if quarters == 4:
+        assert end == pytest.approx((2.0, 1.0), abs=1e-9)      # full circle
+
+
+def test_arc_rejects_bad_quarter_count():
+    e = CompoundEngine()
+    for q in (0, 5):
+        with pytest.raises(ValueError):
+            e.start("XY", "arc", (0, 0, 0), 0, BIG, radius=1.0, quarters=q)
