@@ -1,5 +1,11 @@
 # GUI integration queue
 
+## Review 107 diagnostic drawings
+
+[Pane patch](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6486e21dab470eb1b27969c165feb83405bd0749) on 253c56d. [Combined review](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/2cfeba16a3ba5054120c256c8b78a948fb1c5d71) includes 100 through 104 and 107.
+
+Run `python tools/wire_finder.py --write` on main after schedule edits. Include [diagnostic-wiring.json](hardware/schematics/diagnostic-wiring.json) at the same relative path in the GUI source before launch or packaging. Select a Diagnostics row to read the drawing revision, proposed or held paths and any shared returns. Missing data or a mismatched signal name hides that trace. The file is loaded at startup. These are drawing references only and cannot confirm installed wiring.
+
 ## Review 104 final arc on guided resume
 
 [Resume correction](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d9458e50a68fe0f158d08c5ebd5ab9570c921080) on 253c56d. When a final block inherits G2 or G3, the resume preamble's G1 approach would otherwise replace the original arc mode. Read the entire block before ending the arc search at M2 or M30. A stop alone still terminates the search. See [LinuxCNC execution order](https://linuxcnc.org/docs/stable/html/gcode/overview.html).

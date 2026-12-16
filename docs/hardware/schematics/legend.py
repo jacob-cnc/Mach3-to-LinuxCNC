@@ -166,7 +166,7 @@ def scale_index(rows, lookup=None):
                      "Discard interrupted readings. Leave DE9 pins 5–9 open.", ""]
 
 
-def diagnostic_index(rows, register, lookup=None):
+def diagnostic_index(rows, register, lookup=None, traces=None):
     paths = {r[1]: r for r in rows}
     signals = {}
     for line in register.splitlines():
@@ -241,6 +241,8 @@ def diagnostic_index(rows, register, lookup=None):
                 label += " · reserved only, absent"
             elif sid in ("I01", "I03", "I05"):
                 label += " · also home"
+        if traces is not None:
+            traces[sid] = (role, ids + ([shared] if shared else []))
         if lookup is not None:
             for path in ids:
                 lookup.setdefault(path, []).append(f"{sid} · {role} · {label}")

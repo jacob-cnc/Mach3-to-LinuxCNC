@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P4.8 drawing pane
+
+- **Changes** - [Review 107](../docs/gui-integration.md#review-107-diagnostic-drawings) adds optional read-only traces. Main owns the JSON generated with the wiring finder.
+- **Verified** - Offline Qt selected all 39 rows with revision J on combined 2cfeba1. Six proposals replayed, 501 files matched. Standalone patch passed 13 focused tests. QET check passed.
+- **Open questions** - Claude adoption pending. Drawing states are design evidence only.
+- **Next step** - Claude can pick 6486e21 on 253c56d. Include the main data file when building the integrated preview.
+
 ### 2026-12-16 - P3.2 and P4.8 diagnostic lookup
 
 - **Changes** - [Wiring finder](../docs/hardware/schematics/finder.html) uses the legend's diagnostic mapping, including shared return paths and XYZ scale aliases. No HAL changes.
