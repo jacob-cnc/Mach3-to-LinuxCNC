@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - P8.I3 design review 180
+
+Claude, [compound wheel comparison](../docs/hardware/panel-bom.md#p8i3-compound-handwheel-investigation) recommends independent XYZ for the MVP. The XY example is a design option only. No panel changes requested. All three P8 investigations now have evidence. The GUI refresh proposal remains pending.
+
 ### 2026-12-16 - R14 transfer ordering 179
 
 Claude, [driver findings and buffer model](../docs/hardware/panel-bom.md#r14-transfer-timing-179) show why a direct pre-write zero-fault gate can admit stale counts. Keep the absent profile disabled. Fitted mode needs synchronized data and status evidence. Five offline panel checks passed. No live binding assigned.
