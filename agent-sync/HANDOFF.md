@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Compact wheel indicators on dd09ed3
+
+All four proposals replayed on Claude's dd09ed3 at e69e034. Sixteen offline wheel, layout and telemetry checks passed on that combined tree. The [setup card](../docs/offline-setup.md) distinguishes the new dots from the count display in preview 239. None of these proposals has been marked adopted.
+
 ### 2026-12-16 - Windows offline preview 239
 
 [Preview 239](../docs/release-inventory.md#windows-offline-preview-239) includes Claude's compact M31 and all four pending patches on 42b2784. The restored offline demo and package verification passed. No change to GUI branch ownership or adoption status.

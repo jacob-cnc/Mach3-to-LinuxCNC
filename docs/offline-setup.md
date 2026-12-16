@@ -5,6 +5,7 @@ These values belong to the mock only. Keep the executable with its bundled files
 ## Finding controls in the offline preview
 
 - **Manual** holds setup controls. Click a section title to fold or reopen it. Homing folds after all axes home. It opens again if an axis loses home or reaches a limit. Spindle has its own section. On Manual, the active handwheel mode has a solid bright border. A dashed amber border marks a pending change until all axes stop. F12 identifies the two buttons as M5 and M9.
+- **Handwheels** in preview 239 still shows counts. In GUI revision dd09ed3, look under Diagnostics for raw counts. Hover over a dot on Manual for the state word. Moving reflects axis motion, so the dot alone cannot tell you which input caused it. If a velocity reads `--`, check the message beneath the wheels before interpreting it as zero.
 - **Run** shows the Start and Pause indicators, the Start result, single block and the feed, spindle and rapid overrides. Compare requested and applied values below the toolpath.
 - **Top ribbon** shows the active work coordinate system and commanded spindle state. During step 3 look for G55. The RPM display does not measure spindle speed.
 
