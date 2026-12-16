@@ -46,11 +46,15 @@ G54, G55, G56 and G57 each receive A and B with T1, then C with T2. Each mode mu
 | By operation | A at all four offsets, then B at all four, then C at all four |
 | By tool | A B at each offset in turn, then C at each offset in turn |
 
-### Proposal for review
+### Agreed sequencing and approval
 
 Expose offset selection and sequencing in a compact output panel. Default to one explicit offset. Save both choices with the job and freeze them in the generated revision. Resolve the schedule before posting so review, preview and output share one order. Include transitions between blanks in review. Track simulated stock separately per blank when enabled.
 
-If another T1 operation D follows C, combining D with A and B could change the part sequence. Proposed default is to group consecutive tool uses only, preserving A B C D on each blank. Show the second T1 visit. Leave any reorder to the operator.
+Preserve authored order by default. Allow grouping across intervening tools with explicit approval. For A(T1), B(T1), C(T2), D(T1), show "D (T1) will move ahead of C (T2) on G54-G57. C will still run after D." Show both sequences and offer **Keep original order** or **Approve reordered sequence**. Keep all 16 operation/blank pairs. Approval applies only to the reviewed order, tools and placements. Recheck the resulting sequence. Approval does not waive separate validation failures.
+
+## Material removal and remaining stock
+
+Design for visual playback, queryable remaining material and optional stock-aware programming. Start light. See the [reuse review and proposed backend boundary](stock-research.md). No library or backend has been selected.
 
 ## Operator requirements
 
