@@ -8,10 +8,15 @@ Independent HAL inspection (halshow/halmeter) stays available outside the GUI.
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+import tempfile
 import time
 from typing import Optional
 
+from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import (
+    QPushButton,
     QHBoxLayout, QHeaderView, QPlainTextEdit, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
@@ -59,6 +64,18 @@ class DiagnosticsTab(QWidget):
         self.log.setEditTriggers(QTableWidget.NoEditTriggers)
         self.log.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self._missing_rows = 0
+        self._log_mode = "unknown"
+        export = QHBoxLayout()
+        self.save_log = QPushButton("Save log")
+        self.save_log.setToolTip("Save a private JSON copy of the displayed log in your home folder")
+        self.save_log.clicked.connect(self._save_log)
+        export.addWidget(self.save_log)
+        self.export_note = caption("")
+        self.export_note.setTextFormat(Qt.PlainText)
+        self.export_note.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        self.export_note.setWordWrap(True)
+        export.addWidget(self.export_note, 1)
+        log.body.addLayout(export)
         self.log_warning = caption("")
         self.log_warning.setWordWrap(True)
         self.log_warning.hide()
@@ -93,6 +110,27 @@ class DiagnosticsTab(QWidget):
         col = QWidget()
         col.setLayout(right)
         root.addWidget(col, 2)
+
+    def _save_log(self) -> None:
+        """Export display history only. No poll or controller request."""
+        keys = ("local_time", "request", "command", "result", "detail")
+        try:
+            rows = [dict(zip(keys, (self.log.item(i, c).text() for c in range(5))))
+                    for i in range(self.log.rowCount())]
+            data = json.dumps(dict(exported=time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+                                   mode_at_export=self._log_mode,
+                                   missing_rows=self._missing_rows, rows=rows),
+                              indent=2, ensure_ascii=False)
+            folder = Path.home() / "Industry Mill Logs"
+            folder.mkdir(mode=0o700, exist_ok=True)
+            with tempfile.NamedTemporaryFile(mode="w", encoding="utf8", dir=folder,
+                                             prefix=time.strftime("mill-%Y%m%d-%H%M%S-"),
+                                             suffix=".json", delete=False) as out:
+                out.write(data)
+        except (OSError, RuntimeError, ValueError, AttributeError) as exc:
+            self.export_note.setText(f"Log save failed: {exc}")
+            return
+        self.export_note.setText(f"Saved {len(rows)} rows to {out.name}")
 
     def _show_entry(self, row: int, *_args) -> None:
         cells = [self.log.item(row, c) for c in range(5)]
@@ -185,6 +223,7 @@ class DiagnosticsTab(QWidget):
         older reading. Disconnected: everything clears. Stale link: the last
         readings stay visible but each is labelled stale.
         """
+        self._log_mode = s.mode.value
         have_data = s.connected and s.freshness is not Freshness.MISSING
         stale = have_data and s.freshness is Freshness.STALE
         self._update_hal(s.hal_pins if have_data else (), stale=stale,

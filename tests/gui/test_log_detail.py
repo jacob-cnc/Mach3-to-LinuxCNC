@@ -43,3 +43,42 @@ def test_command_detail_includes_request_args_and_reason(win):
     detail = tab.log_detail.toPlainText()
     for token in (response.request_id, response.command, response.status.value, path, reason):
         assert token in detail
+
+
+def test_export_after_disconnect(win, tmp_path, monkeypatch):
+    import json
+    from pathlib import Path
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    tab = win.diagnostics
+    win.tabs.setCurrentWidget(tab)
+    win.resize(1920, 1080)
+    win.show()
+    tab.add_controller_message("<fault>\nµm")
+    tab._missing_rows = 2
+    win.backend.disconnect()
+    tab.update_snapshot(win.backend.poll())
+    before = list(win.backend.command_log)
+    tab.save_log.click()
+    tab.save_log.click()
+    assert "Saved" in tab.export_note.text()
+    assert win.minimumSizeHint().height() <= 1080
+    assert win.minimumSizeHint().width() <= 1920
+    files = list((tmp_path / "Industry Mill Logs").glob("*.json"))
+    assert len(files) == 2
+    for path in files:
+        report = json.loads(path.read_text(encoding="utf8"))
+        assert report["mode_at_export"] == "offline"
+        assert report["missing_rows"] == 2
+        assert report["rows"][-1]["detail"] == "<fault>\nµm"
+    assert list(win.backend.command_log) == before
+
+
+def test_export_failure_keeps_log(win, tmp_path, monkeypatch):
+    from pathlib import Path
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    (tmp_path / "Industry Mill Logs").write_text("existing")
+    tab = win.diagnostics
+    tab.add_controller_message("retained")
+    tab.save_log.click()
+    assert "failed" in tab.export_note.text()
+    assert tab.log.item(tab.log.rowCount() - 1, 4).text() == "retained"

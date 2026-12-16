@@ -268,6 +268,9 @@ first move.</td></tr>
 <tr><td>spindle is commanded on</td><td>Stop the spindle before confirming a tool
 change.</td></tr>
 </table>
-<p>The Diagnostics tab lists every command with its result and reason.</p>
+<p>Diagnostics shows command results and controller messages. Before closing the GUI,
+choose Save log to write a new JSON file in Industry Mill Logs under your home folder.
+The file includes local times, the mode at export and the number of missing rows.
+Check it for private paths and commands before sharing. Logs are not restored on restart.</p>
 """),
 ]
