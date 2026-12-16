@@ -1,5 +1,7 @@
 # P4.6 | Common CAM comparison plate
 
+[Conversational milling options and GUI plan](conversational.md)
+
 ## P9.2 preview and interpreter
 
 Review 131 adds the checked approach to Run's bounds tooltip. Compare the recorded machine pose at Check time with the actual start before relying on the endpoints. This does not establish fixture clearance.

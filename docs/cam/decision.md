@@ -6,6 +6,8 @@ The [plate trials](README.md) favor FreeCAD because it retained closed geometry 
 
 An embedded CAM component could share tool selection and eliminate a file transfer. It would also couple release testing to geometry libraries or a browser runtime. Neither approach removes the need to inspect regeneration differences, confirm the loaded file or check tool data. Revisit integration if a timed operator trial shows transfer errors or unacceptable editing overhead.
 
+[Conversational milling proposal](conversational.md) adds a narrow shop-floor workflow for owner review. The standalone CAD recommendation remains in effect.
+
 ## Deployment evidence
 
 | Candidate | Maintenance and license evidence | Local prerequisites and tradeoffs |
