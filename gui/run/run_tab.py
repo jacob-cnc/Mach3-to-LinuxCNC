@@ -19,6 +19,7 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
+import math
 import os
 from threading import Event
 from time import sleep
@@ -119,7 +120,7 @@ class RunTab(QWidget):
         self._recheck_after_run = False   # MVP: next part needs no extra press
         self.confirm: Callable[[ResumePlan], bool] = self._confirm_dialog
         self._build()
-        units.changed.connect(lambda _u: self._refresh_units())
+        units.changed.connect(lambda _u: self._refresh_units(refresh_bounds=True))
 
     # ------------------------------------------------------------------ UI
     def _build(self) -> None:
@@ -165,6 +166,7 @@ class RunTab(QWidget):
         self.chip_gate = Chip("", "idle")
         self.chip_gate.setToolTip("SIM: a fresh Start needs a passing interpreter Check of the "
                                   "exact program bytes loaded, under the current setup")
+        self._gate_hint = self.chip_gate.toolTip()
         gate_row.addWidget(self.chip_gate, 1)
         self.btn_check = big_button("Check")
         self.btn_check.setToolTip("Check the loaded program with the LinuxCNC interpreter")
@@ -623,6 +625,7 @@ class RunTab(QWidget):
             self.check_loaded()
         text, kind = self.gate.status(s)
         self.chip_gate.set(text, kind)
+        self._refresh_bounds(kind)
         self.btn_check.setVisible(self.gate.enforced)
         self.btn_check.setEnabled(not self.gate.checking
                                   and not self.gate.check_block_reason(s))
@@ -630,8 +633,32 @@ class RunTab(QWidget):
                               else None)
         self._state = state
 
-    def _refresh_units(self) -> None:
+    def _refresh_bounds(self, kind):
+        s = self._snap
+        outcome = self.gate.outcome
+        loaded = self.gate.loaded
+        hint = self._gate_hint
+        if (kind == "ok" and not link_block_reason(s) and loaded is not None
+                and loaded.path == s.program_file and outcome and outcome.passed
+                and not outcome.check.extents.empty):
+            ext = outcome.check.extents
+            rows = [f"Checked machine bounds ({self.units.suffix}), snapshot {loaded.digest[:8]}",
+                    "Lines refer to the staged file. Fixture clearance is unchecked."]
+            for i, axis in enumerate("XYZ"):
+                low, high = ext.lo[i], ext.hi[i]
+                if not (math.isfinite(low) and math.isfinite(high)):
+                    rows.append(f"{axis}  no measured range")
+                    continue
+                a, b = ext.lines[i]
+                rows.append(f"{axis}  {self.units.length(low)} (L{a}) to "
+                            f"{self.units.length(high)} (L{b})")
+            hint += "\n\n" + "\n".join(rows)
+        self.chip_gate.setToolTip(hint)
+
+    def _refresh_units(self, refresh_bounds=False) -> None:
         s = getattr(self, "_snap", None)
         if s is None:
             return
+        if refresh_bounds:
+            self._refresh_bounds(self.gate.status(s)[1])
         self.lbl_feed.setText("--" if link_block_reason(s) else self.units.feed(s.current_feed_in_min))
