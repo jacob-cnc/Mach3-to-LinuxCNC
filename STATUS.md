@@ -1,6 +1,6 @@
 # Engineering status
 
-**GUI review** - Claude adopted the earlier 25 changes and proposals 1 through 43. All six new cherry-picks matched their expected trees. Claude reports 1,026 offline and 60 LinuxCNC SIM passes through 43. Windows passed 1,066 offline through 45. [44 through 48](docs/gui-integration.md) remain pending on 5fb0848. They cover inherited arcs on restart, block units, manual setup without sensors, external edits during active jobs and readable fault details. Tree 8dd1629b passed 45 focused tests and two display restarts. Native tool readback, M6 state and guided ordering remain open.
+**GUI review** - Claude adopted the earlier 25 changes and proposals 1 through 43. All six new cherry-picks matched their expected trees. Claude reports 1,026 offline and 60 LinuxCNC SIM passes through 43. Windows passed 1,066 offline through 45. [44 through 49](docs/gui-integration.md) remain pending on 5fb0848. They cover inherited arcs on restart, block units, manual setup without sensors, external edits during active jobs readable fault details and ambiguous unit declarations. Tree c3bb606f passed 748 focused tests and 28 CAM scans. Native tool readback, M6 state and guided ordering remain open.
 
 **Simulation gate** - [Claude reports 60 SIM passes on the adopted 29](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/3d4ec76/agent-sync/claude-gui.md). One of five Linux offline runs terminated in Qt. The other four passed. The cause remains open.
 

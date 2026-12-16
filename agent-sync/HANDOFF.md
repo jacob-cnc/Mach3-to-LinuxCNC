@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.4 ambiguous unit proposal 49
+
+- **Changes** - Review codex/ambiguous-unit-words a01e9eb on 5fb0848. Reject duplicate or ambiguous G20/G21 declarations consistently across the offline reader, subset and restart checks.
+- **Verified** - 655 standalone and 748 combined tests passed, plus both display matrices and 28 CAM scans. Three invalid mock Start cases refused before movement. All 478 files matched c3bb606f.
+- **Open questions** - Native SIM remains separate. Claude adoption through 43.
+- **Next step** - Finish the trace through 48 and compare mixed-unit fixture behavior with literal MDI.
+
 ### 2026-12-15 - P8.5 work offset restart checks
 
 - **Changes** - Added tools/check_offset_restart.py for disposable G54, G55 and G59.3 fixtures. The plan requires inch startup every session.
