@@ -2,6 +2,18 @@
 
 ## Review proposals 77 through 87 together
 
+### Paired SIM trial
+
+From main with both Git histories available, `python -B tools/sim_pair.py NEW_DIRECTORY` stages only the pinned checkout, four LF fixtures and inputs.json. Fetch `origin codex/sim-trial-0cf5` if the trial commit is missing. The directory must be new and its parent must exist.
+
+For execution use a dedicated LinuxCNC SIM environment with no hardware attached, no other controller session, a normal user and a prepared GUI test Python with PyQt5 and pytest-qt. Run from main with a fresh, short local path. Replace the example interpreter path with the existing test environment.
+
+~~~sh
+python3 -B tools/sim_pair.py "$HOME/mill-pair-87" --run-isolated-sim /absolute/path/to/.venv-mill-test/bin/python
+~~~
+
+The runner stages fresh inputs, runs the retained CAM check and then opens a separate session for window recovery. It drops inherited MILL_ and PYTEST_ settings. Inspect each named log and JUnit XML in the destination, plus the private SIM directories identified in the logs. A skip, missing report, extra case, failure or wrong name stops the trial. Keep the logs private. Record LinuxCNC and environment versions separately. Windows staging and synthetic report tests provide no native SIM result.
+
 | Purpose | Revision | Contents |
 | --- | --- | --- |
 | Review the [GUI diff](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/compare/06cd0a2...cb6cf02) | [cb6cf02](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/cb6cf027592b7456246822c65ba5c6766bbe4c5b) | Single commit on 06cd0a2 matching the [pinned queue](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/f7e651e/agent-sync/gui-review.txt) |

@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Paired isolated SIM runner
+
+- **Changes** - [One command](../docs/gui-integration.md#paired-sim-trial) stages 32b9dfd and four retained CAM files from b6d42ad. Execution is opt-in on a dedicated Linux SIM host. The cases run separately.
+- **Verified** - All 495 staged files matched Git. Static profile checks covered 25 GUI pins, 228 net pins, shared limits and wheel routing. Three offline runner tests passed.
+- **Open questions** - This host has no LinuxCNC or installed WSL. No native execution or adoption claimed.
+- **Next step** - Claude can use the paired command in the existing Linux SIM environment and report each named result.
+
 ### 2026-12-15 - Combined GUI and SIM review for Claude
 
 - **Changes** - [Review map](../docs/gui-integration.md#review-proposals-77-through-87-together) links codex/offline-trial-07e0 at cb6cf02 and codex/sim-trial-0cf5 at 32b9dfd. Both Claude branches remain unchanged.
