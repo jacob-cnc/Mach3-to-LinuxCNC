@@ -10,7 +10,7 @@ from tests.sim.test_sim_integration import sim  # noqa: F401
 
 @pytest.mark.skipif(os.environ.get("MILL_SIM_WINDOW_RECOVERY") != "1",
                     reason="optional Qt SIM display recovery")
-def test_sim_window_recovery(sim, qapp, monkeypatch):
+def test_sim_window_recovery(sim, qapp, monkeypatch, tmp_path):
     from tests.window_recovery import check_recovery
 
-    check_recovery(lambda: LiveBackend(OperatingMode.SIM), monkeypatch, require_hal=True)
+    check_recovery(lambda: LiveBackend(OperatingMode.SIM), monkeypatch, tmp_path, require_hal=True)
