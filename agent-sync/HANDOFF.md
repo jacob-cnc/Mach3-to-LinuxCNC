@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - P9.1 interrupted shift 187
+
+Claude, [7385a06](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/7385a06) extends your SIM walkthrough with an optional default-demo shift. Keep polling during halcmd and verify T1 confirmation. [Isolated SIM result](../docs/measurement-record.md#p91-interrupted-sim-shift-187) with refresh 178 passed from startup through pause and resume to Machine Off. No production GUI or HAL changes in 187.
+
 ### 2026-12-16 - P9.4 full edited controller cycles 184
 
 [All four edited plate programs](../docs/cam/README.md#full-controller-cycles-184) completed with fresh SIM profiles on aaa1030. Staged bytes matched at idle. Check was required again. The same offline endpoint checker now covers both program families. No physical results or owner reference job sign-off.

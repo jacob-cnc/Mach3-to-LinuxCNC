@@ -1,0 +1,32 @@
+STEP start | tool 0 tlo 0.0 g54z 0.0 workz 0.0
+STEP reset + machine on | tool 0 tlo 0.0 g54z 0.0 workz 0.0
+CLICK Reset
+CLICK Machine On
+STEP home all | tool 0 tlo 0.0 g54z 0.0 workz 0.0
+CLICK Home All
+STEP MDI to work datum | tool 0 tlo 0.0 g54z 0.0 workz 0.0
+CLICK MDI Send
+HINT before tool False 'Set Z now uses no tool length (T0). Load the cutting tool first, or Z work zero shifts by its length.'
+STEP tool 1 in spindle | tool 0 tlo 0.0 g54z 0.0 workz -1.2
+STEP touch off X Y Z = 0 | tool 1 tlo 1.0 g54z 0.0 workz -2.2
+CLICK Set X
+CLICK Set Y
+CLICK Set Z
+STEP open + load program in Edit | tool 1 tlo 1.0 g54z -2.2 workz -0.0
+CLICK Load to controller
+STEP Cycle Start before Check is refused | tool 1 tlo 1.0 g54z -2.2 workz -0.0
+REFUSED 'Start refused: press Check first: a fresh Start needs a passing check in SIM'
+STEP Check on Run tab | tool 1 tlo 1.0 g54z -2.2 workz -0.0
+CLICK Check
+GATE 'Check passed for demo_pocket_outline.ngc (snapshot 804f92c9, load #1): bytes rechecked at Start' start gate: ''
+DIAG tool 1 tlo 0.9999999999999999 g54 (3.0, 3.0, -2.1999999999999993) machine [3.0, 3.0, -1.2] work [0.0, 0.0, -5.551115123125783e-16] units G20
+SHIFT staged 804f92c91097f66c9c60194556aa637e07ba5e68e6334c6aed343b65c1039ce8
+STEP panel Cycle Start | tool 1 tlo 1.0 g54z -2.2 workz -0.0
+SHIFT paused 9 (3.5831865703767893, 3.0, -1.2499999999999998)
+SHIFT resumed 10
+END machine [3.25, 3.0, -0.95] work [0.25, 0.0, 0.25]
+MESSAGES () FAULT
+CLICK Machine Off
+SHIFT off off one program dispatch
+WALK OK
+RESULT 0

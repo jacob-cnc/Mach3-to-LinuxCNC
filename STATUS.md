@@ -5,7 +5,7 @@
 ### MVP priorities after GUI batch 1
 
 1. **Offline operator review.** Rehearse the manual setup path in [the setup card](docs/offline-setup.md). Compare the posted plate in both units. [Synthetic recording](docs/hardware/linear-scales.md#xyz-path-168) demonstrates feedback displays only.
-2. **Controller simulation.** Reconcile the [pending GUI patches](agent-sync/gui-review.txt) with Claude before selecting a release revision. Claude owns the [controller walkthrough](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/ef047bc/tools/sim_walkthrough.py). Retain results for the same revision across Start, controlled interruption, recovery and shutdown. Keep live unit parity and physical inspection open.
+2. **Controller simulation.** Reconcile the [pending GUI patches](agent-sync/gui-review.txt) with Claude before selecting a release revision. Claude owns the [controller walkthrough](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/ef047bc/tools/sim_walkthrough.py). [Shift 187](docs/measurement-record.md#p91-interrupted-sim-shift-187) covers Start, panel pause, resume and Machine Off on the proposed combined revision. Keep live unit parity and physical inspection open.
 3. **First manual setup.** D05 allows deferring probe and setter qualification. Keep PR4 open for full clearance and failure evidence. Compound handwheel motion remains optional. Both pumps stay manual.
 4. **Physical release remains on hold.** Record the first job and acceptance bounds, hardware survey, independent electrical review, feedback direction and pitch, travel and spindle evidence before their respective commissioning gates. The [project plan](PROJECT_PLAN.md) controls sign-off.
 

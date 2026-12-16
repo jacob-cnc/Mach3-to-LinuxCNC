@@ -2,6 +2,16 @@
 
 **Unassessed.** This is a private record template for later qualification. No axis measurements or production tolerances have been established. Keep raw readings, customer jobs, instrument identifiers and setup records in the private evidence folder. Publish only sanitized conclusions.
 
+## P9.1 interrupted SIM shift 187
+
+[Selected transcript](shift-187.txt) from the built-in demo in a fresh headless LinuxCNC SIM profile. GUI aaa1030 with [refresh 178](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/fb3d547) and [walkthrough 187](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/7385a06) produced tree e83c689. In an isolated, network-disabled guest the SIM integration fixture started the controller. The guest used `MILL_SIM_SHIFT=1 QT_QPA_PLATFORM=offscreen python3 -B tools/sim_walkthrough.py /tmp/shots` with no program argument.
+
+The trial reset the simulated controller, selected Machine On, homed, checked the Set Z hint, confirmed T1 and set XYZ work zero. Start was refused before Check. After Check, the staged SHA-256 matched the demo. One new Start dispatched the program. Pause held the reported XYZ unchanged across two samples spanning a screenshot and one second of observation. Offsets, tool and staged bytes matched. A panel Start resumed the paused cycle without another program dispatch. The observed line changed from 9 to 10. End work XYZ was (0.25, 0, 0.25) inches, T1 remained selected, spindle command was stopped and the GUI confirmed Machine Off.
+
+Trial 185 stayed idle. Trial 186 waited for two usable samples before the press and reported no fresh Start request. In 187 the walkthrough kept processing GUI events while the simulated panel command ran and released the button in a finally block. No controller freshness limits changed.
+
+This covers a deliberate SIM pause with an intact setup. It does not establish recovery after a fault, lost position or power interruption. Physical inspection, shutdown and acceptance of the owner reference job remain open.
+
 ## Freeze before comparison
 
 | Record | Initial | Restart |
