@@ -60,3 +60,17 @@ def test_unbound_raw_value_is_never_a_request(tmp_path):
     assert snap.connected and not snap.panel.connected
     assert snap.panel.feed.requested is None and not snap.panel.feed.valid
     assert not snap.panel.start_pressed
+
+
+def test_cabinet_only_then_partial_panel_recovery(tmp_path):
+    module, _, _ = fake_linuxcnc(write_ini(tmp_path, "sim"))
+    backend = LiveBackend(OperatingMode.SIM, linuxcnc_module=module)
+    backend._comp = FakeComp({"cycle-pause": True, "jog-enable": True, "mpg-x": 0})
+    backend._bound = {"cycle-pause", "jog-enable"}
+    panel = backend.poll().panel
+    assert panel.pause_pressed and not panel.connected
+    backend._bound.add("mpg-x")
+    panel = backend.poll().panel
+    assert panel.connected and panel.wheel_counts[0] == 0
+    backend._bound.remove("mpg-x")
+    assert not backend.poll().panel.connected

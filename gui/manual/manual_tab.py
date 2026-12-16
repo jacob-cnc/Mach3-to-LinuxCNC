@@ -353,12 +353,15 @@ class ManualTab(QWidget):
             button.setToolTip(unavailable)
         # Jog mode and knob. Cabinet buttons and fixed overrides remain available.
         absent = p.knob_state == "absent"
+        pins = {pin.name for pin in s.hal_pins if pin.bound and pin.value is not None}
+        selector_unknown = (s.mode is not OperatingMode.OFFLINE and not absent
+                            and not unavailable and "jog-select" not in pins)
         if absent:
             for button in (self.btn_incr, self.btn_vel):
                 button.setEnabled(False)
                 button.setToolTip("7I73 panel not fitted")
         travel = None
-        if unavailable or absent:
+        if unavailable or absent or selector_unknown:
             group = self.btn_incr.group()
             group.setExclusive(False)
             self.btn_incr.setChecked(False)
@@ -367,7 +370,7 @@ class ManualTab(QWidget):
             self.chip_pending.set("unavailable", "warn")
             for lamp in self.knob_lamps.values():
                 lamp.set(False, "btn_primary")
-            self.lbl_per_count.setText("Wheel scale unavailable" if unavailable else
+            self.lbl_per_count.setText("Wheel scale unavailable" if unavailable or selector_unknown else
                                        "7I73 not fitted. Fixed overrides.")
         else:
             self.btn_incr.setChecked(p.jog_mode is JogMode.INCREMENTAL)
@@ -392,17 +395,16 @@ class ManualTab(QWidget):
         why = (unavailable or block or ("7I73 not fitted" if absent else "")
                or ("panel disconnected" if not p.connected else "")
                or p.jog_block_reason or ("invalid selector" if travel is None else ""))
-        pins = {pin.name for pin in s.hal_pins if pin.bound and pin.value is not None}
         enable_unknown = (s.mode is not OperatingMode.OFFLINE and not absent
                           and not unavailable and "jog-enable" not in pins)
         missing = []
         for i, axis in enumerate("xyz"):
             unknown = s.mode is not OperatingMode.OFFLINE and "mpg-" + axis not in pins
-            if unavailable or absent or not p.connected or enable_unknown or unknown:
+            if unavailable or absent or not p.connected or enable_unknown or selector_unknown or unknown:
                 self._wheel_origin[i] = None
                 self.wheel_counts[i].setText("--")
                 self.wheel_vel[i].setText("--")
-                if enable_unknown or (unknown and not why):
+                if enable_unknown or selector_unknown or (unknown and not why):
                     missing.append(axis.upper())
                     self.wheel_state[i].set("unknown", "warn")
                 else:
@@ -422,6 +424,8 @@ class ManualTab(QWidget):
                 self.wheel_state[i].set("ready", "info")
         if enable_unknown:
             self.lbl_jog_block.setText("Wheel enable unknown: HAL jog-enable unavailable")
+        elif selector_unknown:
+            self.lbl_jog_block.setText("Wheel status unknown: selector unavailable")
         elif why:
             self.lbl_jog_block.setText(f"Wheels locked: {why}")
         elif missing:

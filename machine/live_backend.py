@@ -573,7 +573,11 @@ class LiveBackend(MachineBackend):
             rapid_state="ok" if rcode in RAPID_SELECT_CODES else selector_state(rcode),
             start_pressed=bool(values.get("cycle-start", False)),
             pause_pressed=bool(values.get("cycle-pause", False)),
-            connected=not self._panel_absent and bool(getattr(self, "_bound", ())),
+            # Sample availability only. Cabinet buttons and the jog gate can
+            # remain readable without any panel data. Preserve partial reads.
+            connected=not self._panel_absent and any(name in values for name in (
+                "mpg-x", "mpg-y", "mpg-z", "jog-select", "rapid-select",
+                "feed-override", "spindle-override")),
         )
 
     def _apply_pending_jog_mode(self, at_rest: bool) -> None:
