@@ -7,6 +7,40 @@ import unittest
 
 
 class RunUnits(unittest.TestCase):
+    def test_circle_plots(self):
+        if not circles:
+            self.skipTest("Pass --circles for proposal 42 and later")
+        for code, scale in (("G20", 1), ("G21", 25.4)):
+            for direction in ("G2", "G3"):
+                with self.subTest(code=code, direction=direction), tempfile.TemporaryDirectory() as tmp:
+                    path = Path(tmp) / "circle.ngc"
+                    path.write_bytes((f"{code} G17 G90 G91.1 G94 G54\nG0 X{2*scale} Y{scale}\n"
+                                      f"{direction} I-{scale} F10\nM2\n").encode())
+                    backend = MockBackend(clock=FakeClock())
+                    win = MainWindow(backend, start_timer=False)
+                    try:
+                        self.assertTrue(win.edit.open_file(str(path)))
+                        win.edit.build_preview()
+                        self.assertTrue(win.edit.load_to_controller().ok)
+                        win.tick()
+                        for button, factor in ((win.ribbon.btn_in, 1), (win.ribbon.btn_mm, 25.4)):
+                            button.click()
+                            for preview in (win.edit.preview, win.run.preview):
+                                curves = [item for item in preview.plot.listDataItems()
+                                          if item is not preview._tool_item]
+                                self.assertEqual(len(curves), 2)
+                                xs, ys = curves[1].getData()
+                                self.assertEqual(ys[1] > factor, direction == "G3")
+                                for values in (xs, ys):
+                                    self.assertAlmostEqual(min(values), 0)
+                                    self.assertAlmostEqual(max(values), 2 * factor)
+                                    self.assertAlmostEqual(values[0], values[-1])
+                        self.assertEqual([r.command for _, r, _ in backend.command_log], ["load_program"])
+                    finally:
+                        win.close()
+                        win.deleteLater()
+                        app.processEvents()
+
     def check_projections(self, win, snapshot, mm):
         # Independent fixture vertices in work inches, including a negative Z leg.
         vertices = [(0, 0, 0), (.25, 0, 0), (.25, .5, 0), (.25, .5, -.125)]
@@ -249,6 +283,9 @@ class RunUnits(unittest.TestCase):
 if __name__ == "__main__":
     os.environ["QT_QPA_PLATFORM"] = "offscreen"
     sys.path.insert(0, str(Path(sys.argv.pop(1)).resolve()))
+    circles = "--circles" in sys.argv
+    if circles:
+        sys.argv.remove("--circles")
     from PyQt5.QtWidgets import QApplication
     from gui.main_window import MainWindow
     from machine.cycle import ProgramState

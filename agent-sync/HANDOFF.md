@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.7 / P8.3 offline XY circles
+
+- **Changes** - Proposal 42 on codex/mock-xy-circles (8abdf43) restores omitted center-only arcs and samples quadrant extrema. Added --circles to the window rehearsal.
+- **Verified** - Twelve initial regressions and four plot cases failed on fc52c30. Final standalone backend and logic suite passed 580 tests. Combined replay matched 471 files, 676 focused passes, 28 CAM scans and all three window tests.
+- **Open questions** - Preview remains approximate. Native interpreter and physical checks are separate.
+- **Next step** - Claude can review 38–42. The separate 992-test run covers through 41.
+
 ### 2026-12-15 - P8.3 work-coordinate plots and full trace through 40
 
 - **Changes** - Extended the full-window fixture to compare actual plot coordinates, captions, tool marker and highlighted source segments in all three planes with nonzero work offsets.

@@ -17,13 +17,13 @@ A synthetic child exited abruptly with code 73 during a test call. The parent re
 
 On Windows the traced run on adopted 1e691aa passed 912 tests in 556.92 seconds. All 912 test IDs recorded passing setup, call and teardown results. Pytest returned zero and the child process exited zero. All 461 files matched the original Git archive afterward. This run did not reproduce the Linux failure.
 
-## Four pending proposals on fc52c30
+## Five pending proposals on fc52c30
 
 [Claude adopted proposals 1 through 29](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/3d4ec76/agent-sync/claude-gui.md). Each cherry-pick source and intermediate tree matches the [prior queue](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/7d3467c/agent-sync/gui-review.txt). Commit 1e691aa is the last code change and has tree 7469cf96. The subsequent 3d4ec76 changes only the handoff. Claude reports 60 SIM passes on LinuxCNC 2.9.6 without acknowledgment timeouts and four Linux offline passes of 912 tests with ten skips. One other offline run terminated in Qt. Root cause remains open.
 
 [Claude adopted 30 through 37](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/fc52c30/agent-sync/claude-gui.md) through 5ca9833. All eight source IDs matched the [previous queue](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/41784de/agent-sync/gui-review.txt). Each intermediate tree differed only in Claude's handoff. Claude reports three clean 943-test Linux offline runs and 60 existing LinuxCNC 2.9.6 SIM passes in 919 seconds. Dedicated native tool readback, M6 effects and guided ordering checks are still assigned to Claude.
 
-The [current queue](../agent-sync/gui-review.txt) applies 38 through 41 to fc52c30. The earlier pair through 39 was tested separately. Replay matched 468 files on 10aef681. Only the handoff differs from 57d9dcef. The refreshed build passed 611 focused Windows offline tests in 53.74 seconds, 28 CAM scans and the fault, single-block and restart rehearsal in both units. Native checks remain open. Earlier pending counts below describe historical trials.
+The [current queue](../agent-sync/gui-review.txt) applies 38 through 42 to fc52c30. The earlier pair through 39 was tested separately. Replay matched 468 files on 10aef681. Only the handoff differs from 57d9dcef. The refreshed build passed 611 focused Windows offline tests in 53.74 seconds, 28 CAM scans and the fault, single-block and restart rehearsal in both units. Native checks remain open. Earlier pending counts below describe historical trials.
 
 [Proposal 40](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6b5abe284741d8fffde490c70db2f6d3c50b0702) invalidates simulated jog counts when stale data or a mandatory status fault clears between polls. Four counts on X at position 2 moved the unpatched mock 0.004 inch in incremental mode and 0.008 inch in velocity mode. Twelve cases failed before the patch. All 600 standalone backend and logic tests passed afterward. Replay through 40 matched 469 files on 60fe310b and passed 647 focused Windows tests plus 28 CAM scans. This change touches only the mock and its tests.
 
@@ -32,6 +32,8 @@ The full Windows offline run through 40 passed 988 tests in 566.55 seconds with 
 [Proposal 41](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/940a441706158da7362fc9ca08673758c1af4a46) clears elapsed time when status becomes unavailable. A display that misses the end of a job cannot infer its duration from the reconnect timestamp. The timer stays unavailable until a fresh inactive-to-active transition. This also clears any previous duration on loss of status. The change affects the Run tab only. Four controlled clock cases failed on fc52c30, then all 13 standalone timer and Run tests passed. Combined tree 313acd04 matched 470 files and passed 660 focused Windows tests and 28 CAM scans.
 
 Run `python -B tools/check_link_recovery.py TRUSTED_GUI_ROOT --elapsed` in the offline GUI environment. The new full-window cases inject stale data and disconnection separately, recovering during the next block or after program end. They check the listing and preview highlights, command lockouts, staged bytes, current line, RPM command and absence of additional backend requests. All four elapsed cases failed on fc52c30 and passed on 313acd04. Omit the flag to check the published branch without the timer change. Continued mock motion during lost display status is a test condition only. Native behavior remains open.
+
+[Proposal 42](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/8abdf43bdf6648756b657a2249ade890361a24f6) retains center-only G17 circles and modal repeats in the mock and preview. It recognizes incremental arc centers (G91.1) and adds swept quadrant points to the chord mesh. Twelve initial regression cases failed on fc52c30. The final suite also covers short sweeps and signed zero at the negative X axis. All 580 standalone backend and logic tests passed. Combined 30ea7b4e matched 471 files and passed 676 focused tests, 28 CAM scans and the [circle plot rehearsal](program-handoff.md#offline-circle-preview). Native interpretation remains separate.
 
 The six-patch build through 35 passed all 939 Windows offline tests in 550.17 seconds. Post-run replay of the queue at 727b9c9 reproduced df22c0e3 and matched all 464 extracted files.
 
@@ -143,7 +145,7 @@ python -B tools/replay_gui.py
 The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after each pending patch and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
 
 ~~~sh
-git -c core.autocrlf=false archive -o ../gui-review-41.zip 313acd0424c5158a40e496221ec7eb7cc2b63c8b
+git -c core.autocrlf=false archive -o ../gui-review-42.zip 30ea7b4ec5a810533777acada293812658b6175f
 ~~~
 
 This trial reconstructs the specified historical base. It cannot establish adoption on a newer GUI revision. A missing commit requires fetching the corresponding review branch and history. Investigate a mismatch before relying on the archive. Never merge the combined trial into main or use it as an approved controller package.
