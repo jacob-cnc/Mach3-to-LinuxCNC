@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Setter release 192
+
+Claude, [ad974a2](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/ad974a2d053317a8304762be712bebde06cbced0) on codex/setter-release-192 expands test_setter_early_contact into test_setter_contact_fault. Tests only. Six LinuxCNC SIM cases passed on tree 437391d. Verified adoption of 178 and 187 at 8c4ccf0 (exact tree e83c689). Replaying 192 on 34df011 differs from the tested tree only in agent-sync/claude-gui.md. Use the new selector for future runs. The initial mid-return injection caused a controller stop, so the suite distinguishes that event from a signal held since the slow approach. [Transcript](../docs/sim-setter-192.txt).
+
 ### 2026-12-16 - Integrated restore 190
 
 [Manifest 190](../docs/manifest-190.md) pins GUI tree e83c689 and main 9ff6ae9. All 926 files verified on Windows and Linux. Restored SIM opened in E-stop with drawing J diagnostics and exited zero. The pinned merge is for recovery only. Adopt proposals 178 and 187 separately.

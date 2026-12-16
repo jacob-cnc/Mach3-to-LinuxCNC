@@ -138,6 +138,7 @@ Use [Probe Basic's workflow guide](https://github.com/kcjengr/probe_basic/blob/8
 - [ ] **PR3** Tool height setter — choose fixed or removable mounting, verify travel clearance and establish a reference height. Measure tool length relative to that datum. Verify tool identity, compensation and persistence without overwriting work zero.
 - [ ] **PR4** Simulate pre-trigger, missed contact, failure to release, abort and wrong-device cases. Require bounded travel, verified clearance, stopped spindle and no offset write on failure. Test inch and metric display parity.
   - [LinuxCNC SIM 119](docs/sim-probe-119.txt) passed cases 31 and 36 with the two-pass guard. [Abort](docs/sim-probe-117.txt) ran on 117. [Offline Z display parity](docs/gui-integration.md#review-120-probe-display-parity) passed. Physical standstill and fixture clearance remain unverified.
+  - [I13 LinuxCNC SIM 192](docs/sim-setter-192.txt) passed early contact, held contact and retrigger during return in G20 and G21. All six rejected measurement, retained G54 and T1 length and restored units. Held contact returned to machine Z0 with a release fault. A retrigger stopped short of Z0. Never infer clearance from a failed cycle.
 - [ ] **PR5** Prove each device independently on a known artifact. Record repeated results against agreed tolerances and recheck the work datum after changing tools. Keep unqualified functions unavailable.
 
 ### Mesa allocation worksheet
@@ -250,6 +251,7 @@ The [dated review](docs/p4-review.md) covers independent specification, implemen
 
 - [ ] Define XYZ joint order, units, homing order, limits, tool changes, offsets, supported G-code and start/reset states. Calculate pulses per inch from motor steps per revolution × microsteps × motor revolutions per screw revolution ÷ screw lead in inches. Convert metric leads to inches once. Compare required pulse rate at maximum feed with driver and board limits.
 - [ ] Test startup, shutdown, invalid inputs, homing transitions, feed hold, abort, stale data and restart in simulation. Use simple line, XY arc, multi-depth pocket and tool-length fixtures with known extents.
+  - [Multi-depth pocket SIM evidence](docs/cam/README.md#full-controller-cycles-184) covers both source drawings in G20 and G21. The four archived edit2.ngc hashes match the four cycle logs. Pocket plunges use −0.125 and −0.150 in or −3.175 and −3.809999 mm. The second metric depth differs from the inch conversion by 0.000001 mm. These are commanded depths. The logs record final endpoints only.
 - [ ] **Accept** when the simulated profile loads without missing pins or duplicate writers, fixture endpoints and units match independent calculations, and no test requires live hardware. Simulation cannot close physical checks.
 
 ### P5 Verify cabinet integration without motion

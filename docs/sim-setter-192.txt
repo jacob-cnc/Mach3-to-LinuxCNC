@@ -1,0 +1,28 @@
+LinuxCNC SIM only, GUI tree 437391d1af50d7d3b4a6a8b4b8b815ef39f94be7
+pytest tests/sim/test_sim_integration.py -k test_setter_contact_fault
+START
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.13.5, pytest-8.3.5, pluggy-1.5.0 -- /usr/bin/python3
+PyQt5 5.15.11 -- Qt runtime 5.15.15 -- Qt compiled 5.15.15
+rootdir: /dev
+configfile: null
+plugins: qt-4.4.0
+[1mcollecting ... [0m[1m
+collecting 59 items                                                            [0m[1m
+collected 59 items / 53 deselected / 6 selected                                [0m
+../../dev::test_setter_contact_fault[early-G20] <- ../tmp/gui/tests/sim/test_sim_integration.py SIM evidence directory /tmp/mill-sim-9h0j34jx
+Setter early G20 ProbeResult(request_id='sim-00009', ok=False, machine_in=(), error=' Tool setter: insufficient backoff below Z top', contacts=()) 0.0
+[32mPASSED[0m
+../../dev::test_setter_contact_fault[early-G21] <- ../tmp/gui/tests/sim/test_sim_integration.py Setter early G21 ProbeResult(request_id='sim-00013', ok=False, machine_in=(), error=' Tool setter: insufficient backoff below Z top', contacts=()) 0.0
+[32mPASSED[0m
+../../dev::test_setter_contact_fault[stuck-G20] <- ../tmp/gui/tests/sim/test_sim_integration.py Setter stuck G20 ProbeResult(request_id='sim-00017', ok=False, machine_in=(), error='The tool setter (I13) did not release after the retract', contacts=()) 0.0
+[32mPASSED[0m
+../../dev::test_setter_contact_fault[stuck-G21] <- ../tmp/gui/tests/sim/test_sim_integration.py Setter stuck G21 ProbeResult(request_id='sim-00022', ok=False, machine_in=(), error='The tool setter (I13) did not release after the retract', contacts=()) 0.0
+[32mPASSED[0m
+../../dev::test_setter_contact_fault[retrip-G20] <- ../tmp/gui/tests/sim/test_sim_integration.py Setter retrip G20 ProbeResult(request_id='sim-00027', ok=False, machine_in=(), error='Probe tripped during non-probe move.', contacts=()) -1.907316666666781
+[32mPASSED[0m
+../../dev::test_setter_contact_fault[retrip-G21] <- ../tmp/gui/tests/sim/test_sim_integration.py Setter retrip G21 ProbeResult(request_id='sim-00032', ok=False, machine_in=(), error='Probe tripped during non-probe move.', contacts=()) -1.907316666666781
+[32mPASSED[0m
+[32m================= [32m[1m6 passed[0m, [33m53 deselected[0m[32m in 210.70s (0:03:30)[0m[32m =================[0m
+RESULT 0
+[  230.179586] reboot: Power down
