@@ -86,6 +86,7 @@ def test_intervening_command_or_setup_invalidates_press(panel, event):
         assert not b.run_program(1).ok
         b._cmd.wait_complete = lambda timeout: 0
     elif event == "reload":
+        b._cmd.mode = lambda mode: setattr(st, "task_mode", mode)
         b._cmd.program_open = lambda path: calls.append("open")
         assert b.load_program(st.file).ok
     else:

@@ -681,12 +681,37 @@ class LiveBackend(MachineBackend):
                          spindle_stop=direction == 0)
 
     def load_program(self, path: str) -> CommandResult:
+        def replacement_block():
+            # Sample status without the GUI poll's mode changes or event drain.
+            # AUTO acknowledgement can take long enough for a cycle to start.
+            st = self._stat
+            try:
+                st.poll()
+            except Exception as exc:
+                self.poll_failed(f"connection lost: {exc}")
+                return "not connected"
+            if self.snapshot.freshness is not Freshness.FRESH:
+                return "stale status"
+            if (st.interp_state != self._lc.INTERP_IDLE or st.paused
+                    or getattr(st, "queue", None) != 0
+                    or getattr(st, "inpos", None) != 1):
+                return "program active"
+            return ""
+
         def act():
             if self._snap.program_state in (
                     ProgramState.RUNNING, ProgramState.PAUSED, ProgramState.STEP_WAIT):
                 return "program active"
+            reason = replacement_block()
+            if reason:
+                return reason
             self._mode(self._lc.MODE_AUTO)
             self._hold_mode()
+            reason = replacement_block()
+            if reason:
+                return reason
+            if self._stat.task_mode != self._lc.MODE_AUTO:
+                return "AUTO mode not confirmed"
             self._cmd.program_open(path)
         return self._run("load_program", path, link_block_reason(self._snap), act)
 
