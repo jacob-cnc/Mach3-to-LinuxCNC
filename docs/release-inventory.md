@@ -6,7 +6,7 @@ The [29-proposal rehearsal](offline-recovery.md#recovery-of-29-pending-proposals
 
 ## Integrated MVP source review
 
-Use a clean Git clone with both histories. Run the following from main with a new destination. Substitute exact recorded commit IDs to reproduce a past review.
+Use a clean Git clone with both histories and support for `git archive --mtime`. The builder fixes ZIP timestamps to the newer source commit. Two repeated builds on the same host produced matching hashes. Record each build separately across environments. Run the following from main with a new destination. Substitute exact recorded commit IDs to reproduce a past review.
 
 ~~~text
 python -B tools/integration_archive.py HEAD 253c56d ../Mill-review
@@ -15,6 +15,24 @@ python -B tools/integration_archive.py HEAD 253c56d ../Mill-review
 The integrated ZIP is a source snapshot for engineering review. It combines the adopted application and controller sources with current drawings, worksheets and planning records. The two original recovery archives remain independent. The builder checks the merged file set, modes and SHA-256 digests against the two inventories. It refuses divergent changes to shared paths. Only use Mill-review.zip after successful completion. Preserve review.json separately for its source commits, tree, archive digest and file inventory. The snapshot has no Git history. Run history-dependent tools from the checkout.
 
 Extract to a short path. In the extracted root run `python -B docs/hardware/schematics/qet/check.py` and consult [offline setup](offline-setup.md). The GUI requires its own Python dependencies. Physical startup remains inhibited. The separate [paired SIM trial](gui-integration.md#paired-sim-trial) includes additional tests.
+
+### Restore the integrated source without Git
+
+Transfer Mill-review.zip, review.json and restore.pyz together. Keep the builder's printed SHA-256 values separately. Verify restore.pyz against that record **before executing it**. From the transfer directory, use Python 3.11 with a new destination under a short, existing path. Substitute the separately recorded inventory digest for INVENTORY_HASH.
+
+~~~text
+python -I restore.pyz review.json Mill-review.zip Mill-source --sha256 INVENTORY_HASH
+~~~
+
+The helper checks the inventory, complete ZIP and individual entries before creating the folder. It restores executable bits on POSIX and verifies the extracted files. Use a fresh folder if a transfer is interrupted. A trusted current checkout can run `python -B tools/restore_sources.py` with the same arguments in place of the zipapp.
+
+For the local MVP 98 transfer from main e0352ed and GUI 253c56d, the helper was built separately after the snapshot. The Windows restore verified all 846 files. POSIX permissions remain to be exercised on Linux.
+
+| File | SHA-256 |
+| --- | --- |
+| restore.pyz | `595ec5af34aa2fb0e8b1c356f282d5621f5ff9a195f0fc5814d7c30f3f4dbf7f` |
+| review.json | `9e263f1429b80c53d304e76a1d23b7b9189c60846f6dc384c6d9f69171b8c90c` |
+| Mill-review.zip | `91fe6fcbae411716d0c88e49e1173b9b332b8dcedb7e1c70523ac13ac0afc4f2` |
 
 ## Reproduce the inventory
 

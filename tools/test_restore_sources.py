@@ -75,3 +75,21 @@ class PairedRestore(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Invalid inventory path"):
                     self.extract()
                 self.assertFalse(self.out.exists())
+
+    def test_integrated(self):
+        archive = self.archives[1]
+        self.report = dict(physical_release=False, files=self.report["gui"]["files"],
+                           archive_sha256=sha256(archive.read_bytes()).hexdigest())
+        self.write_manifest()
+        def unpack():
+            return restore(self.manifest, self.digest, archive, None, self.out)
+        original = archive.read_bytes()
+        archive.write_bytes(original + b"changed")
+        with self.assertRaisesRegex(ValueError, "ZIP digest"):
+            unpack()
+        self.assertFalse(self.out.exists())
+        archive.write_bytes(original)
+        self.assertEqual(unpack(), {"review": 1})
+        self.assertEqual((self.out / "sub/run").read_bytes(), b"gui")
+        with self.assertRaises(FileExistsError):
+            unpack()

@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - Integrated source restore without Git
+
+- **Changes** - [Portable restore](../docs/release-inventory.md#restore-the-integrated-source-without-git) verifies the integrated ZIP, inventory and extracted files. The builder now includes restore.pyz and pins ZIP timestamps.
+- **Verified** - Standalone Windows restore of MVP 98 matched 846 files. QET and two GUI checks passed from the restore. Twelve restore tests passed, one POSIX-only test skipped. Two additional builds from the same source commits produced identical ZIP, inventory and helper hashes.
+- **Open questions** - Native Linux permissions and target-host acceptance pending. Original MVP 98 hashes remain documented separately.
+- **Next step** - Use the matching inventory digest for each transfer. Trial 97 remains independent.
+
 ### 2026-12-16 - Integrated engineering source MVP 98
 
 - **Changes** - [Source builder](../docs/release-inventory.md#integrated-mvp-source-review) combines main e0352ed with Claude 253c56d without changing either source tree. Integrated tree ad705064f6a4f54088811b67146906443d78ce55.
