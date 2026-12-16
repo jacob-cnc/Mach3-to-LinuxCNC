@@ -43,6 +43,11 @@ class CaptureTest(unittest.TestCase):
                 audit_pair(root)
             manifest.write_text(json.dumps(meta))
             self.assertEqual(audit_pair(root), 25)
+            for duplicate in ('"pins.txt": {}, ', '"sha256": "wrong", ', '"start": null, '):
+                key = duplicate.split(":")[0]
+                manifest.write_text(json.dumps(meta).replace(key, duplicate + key, 1))
+                with self.assertRaisesRegex(ValueError, "duplicate"):
+                    audit_pair(root)
             for wrong in (None, stamp[:-6], "2026-12-14T12:00:00+00:00"):
                 meta["pins.txt"]["start"] = wrong
                 manifest.write_text(json.dumps(meta))

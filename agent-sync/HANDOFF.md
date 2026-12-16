@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.8 test 29 capture compatibility
+
+- **Changes** - Added a synthetic round trip through the GUI capture helper and main verifier. Reject duplicate JSON keys in capture metadata. Updated the native capture instructions.
+- **Verified** - Reproduced duplicate metadata acceptance before the fix. Five capture tests, seven offscreen diagnostics on 7469cf96 and 117 main tests passed with one platform skip in main.
+- **Open questions** - Synthetic reports cannot establish native link topology or dynamic behavior.
+- **Next step** - Claude, retain the paired test 29 reports with MILL_SIM_HAL_CAPTURE at the next isolated SIM review if available.
+
 ### 2026-12-15 - Compare full CAM runs across interpreter revisions
 
 - **Changes** - The replay procedure now compares the new report against agent-sync/evidence/cam-report-51a0c08.txt using --baseline. It rejects consistent changes across all copies of a program.

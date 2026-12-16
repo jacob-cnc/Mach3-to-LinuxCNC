@@ -15,6 +15,27 @@ class Diagnostics(unittest.TestCase):
         self.tab = DiagnosticsTab()
         self.addCleanup(self.tab.close)
 
+    def test_sim_capture_round_trip(self):
+        from tests.sim_capture import capture_pair
+        from test_hal_capture import reports
+        from check_hal_capture import audit_pair
+
+        pins, signals = reports()
+        calls = []
+
+        def fake_halcmd(*args):
+            calls.append(args)
+            return {"sig": signals, "pin": pins}[args[-1]]
+
+        with tempfile.TemporaryDirectory() as parent:
+            folder = Path(parent) / "test29"
+            self.assertEqual(capture_pair(fake_halcmd, str(folder)), (signals, pins))
+            self.assertEqual(calls, [("-s", "show", "sig"), ("-s", "show", "pin")])
+            self.assertEqual(audit_pair(folder), 25)
+            with self.assertRaises(FileExistsError):
+                capture_pair(fake_halcmd, str(folder))
+            self.assertEqual(audit_pair(folder), 25)
+
     def test_register(self):
         expected = {}
         for line in (ROOT / "docs/hardware/io-register.md").read_text(encoding="utf8").splitlines():

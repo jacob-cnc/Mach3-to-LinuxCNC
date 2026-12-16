@@ -95,7 +95,16 @@ def audit_capture(pin_text, signal_text):
 
 
 def audit_pair(folder):
-    metadata = json.loads((folder / "pair.json").read_text(encoding="utf8"))
+    def unique_fields(pairs):
+        fields = {}
+        for key, value in pairs:
+            if key in fields:
+                raise ValueError(f"duplicate capture metadata field: {key}")
+            fields[key] = value
+        return fields
+
+    metadata = json.loads((folder / "pair.json").read_text(encoding="utf8"),
+                          object_pairs_hook=unique_fields)
     if not isinstance(metadata, dict) or set(metadata) != {"signals.txt", "pins.txt"}:
         raise ValueError("Incomplete capture metadata")
     reports = {}
