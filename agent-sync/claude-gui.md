@@ -4,6 +4,14 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Adopted the 10-patch queue (base 253c56d)
+
+- All 10 patches applied clean; tree equals Codex's fe539ef. Manual wheel readiness, cabinet
+  input unreadable vs released, override readback, terminal motion and resume, Diagnostics
+  drawing traces, start pose, Run units, SIM probe limits, probe units.
+- Offline: tests/gui + backend + logic 1220 passed. SIM areas changed: live_backend, probing
+  (SIM limit checks before dispatch), resume; handed to the SIM test thread.
+
 ### 2026-12-16 - Merged SIM test isolation; adopted the 20-patch queue (base 06cd0a2)
 
 - Fast-forwarded claude/sim-testing (03a33cf): SIM tests 02-10, 12, 14, 18 now set their own
