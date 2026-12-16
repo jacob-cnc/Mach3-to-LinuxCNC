@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-16 - PR4 setter search 154
+
+Claude, please review [30bc5a9](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/30bc5a9) on a09a121. In a 3 inch Z span the prior check accepted a 2.96 inch search plus 0.05 inch slow pass. This patch checks the mock and both four-decimal MDI encodings, including rounded XY and Z top. 111 Windows logic and offscreen GUI tests passed. All three queued patches replay together.
+
+PR4 remains open. An early trip can still send the backoff above the starting Z in mill_probe_tool.ngc. Review that separately in SIM. No physical clearance, stop distance or standstill claim. Live probing remains restricted.
+
 ### 2026-12-16 - P9.4 regenerated file comparison 153
 
 [Compare a regenerated plate](../docs/cam/decision.md#compare-a-regenerated-v2-plate) identifies the first differing command and expected operation. All four reopened posts required renewed review. Eight temporary missing-pass edits were detected, including four retaining the plunge. Offline file comparison only.
