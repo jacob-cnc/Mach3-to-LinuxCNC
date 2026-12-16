@@ -94,7 +94,17 @@ Start with the [DE9 and TB1 pins](#raw-scale-counts) above. The proposed loop us
 | [LSY](#lsy) | `y-pos-cmd` from joint.1 | `y-pos-fb` from encoder.01 | `y-pid-out` → stepgen.01 | `y-pulse-estimate` | M03 A1 TB3.8 STEP1- → D2 PUL-<br>M04 A1 TB3.10 DIR1- → D2 DIR-<br>VY A1 TB3.12 5VP → D2 +5 common |
 | [LSZ](#lsz) | `z-pos-cmd` from joint.2 | `z-pos-fb` from encoder.02 | `z-pid-out` → stepgen.02 | `z-pulse-estimate` | M05 A1 TB3.14 STEP2- → D3 PUL-<br>M06 A1 TB3.16 DIR2- → D3 DIR-<br>VZ A1 TB3.18 5VP → D3 +5 common |
 
-The [review HAL fragment](../../../config/review/xyz-scales.hal.in) defines these signals. The optional drive enable paths O01–O03 remain on HOLD. See [scale evidence](../linear-scales.md) for the separate following-error display.
+### Drive enable trace
+
+The review fragment ends at PID and stepgen enable. The LIVE template adds an estop-enable input to each gate and assigns these SSR outputs. Those assignments do not qualify physical drive wiring.
+
+| Joint request | Gate | Signal | LIVE SSR | E04 connection | Status |
+|---|---|---|---|---|---|
+| `x-amp-request` | `permit-x.and` | `x-enable` | `ssr.00.out-01` | O01 A1 TB5.15(-) / 16(+) → D1 ENA pair | HOLD |
+| `y-amp-request` | `permit-y.and` | `y-enable` | `ssr.00.out-02` | O02 A1 TB5.17(-) / 18(+) → D2 ENA pair | HOLD |
+| `z-amp-request` | `permit-z.and` | `z-enable` | `ssr.00.out-03` | O03 A1 TB5.19(-) / 20(+) → D3 ENA pair | HOLD |
+
+Each gate takes the joint request and `xyz-feedback-permit`. Neither axis file supplies the permit. The optional guard fragment is outside startup. The [review HAL fragment](../../../config/review/xyz-scales.hal.in) defines the shared signals. See [scale evidence](../linear-scales.md) for the separate following-error display.
 
 ## LSX
 

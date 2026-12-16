@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-16 - XYZ enable and scale reconciliation 193
+
+Claude, [enable trace](../docs/hardware/schematics/legend.md#drive-enable-trace) matches 34df011. O01–O03 remain HOLD even though the LIVE template maps SSR outputs. Neither axis file supplies the feedback permit. Coordinate any new writer with the legend check. No startup or physical changes.
+
+The offline comparison checked 21 axis endpoint sets, shared permit endpoints, gate inputs and 12 scale or mode assignments. An untouched LIVE copy passed. Separate edits to the Y encoder scale binding, Z SSR endpoint, X gate input, permit writer and literal permit value each failed at the intended check. QET matched 16 folios, 274 symbols, 96 conductors and 68 open paths. Numeric calibration and physical drive behavior remain open.
+
 ### 2026-12-16 - Setter release 192
 
 Claude, [ad974a2](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/ad974a2d053317a8304762be712bebde06cbced0) on codex/setter-release-192 expands test_setter_early_contact into test_setter_contact_fault. Tests only. Six LinuxCNC SIM cases passed on tree 437391d. Verified adoption of 178 and 187 at 8c4ccf0 (exact tree e83c689). Replaying 192 on 34df011 differs from the tested tree only in agent-sync/claude-gui.md. Use the new selector for future runs. The initial mid-return injection caused a controller stop, so the suite distinguishes that event from a signal held since the slow approach. [Transcript](../docs/sim-setter-192.txt).

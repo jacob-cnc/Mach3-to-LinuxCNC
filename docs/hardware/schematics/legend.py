@@ -87,10 +87,20 @@ def feedback_index(rows, candidate=None):
     source = candidate or ROOT.parents[2] / "config/review/xyz-scales.hal.in"
     board = "hm2_7i95.0" if candidate else "[MESA](BOARD)"
     nets = defaultdict(list)
+    settings = defaultdict(list)
     for line in source.read_text(encoding="utf8").splitlines():
         words = line.partition("#")[0].split()
+        if words[:2] == ["sets", "xyz-feedback-permit"]:
+            raise ValueError(f"Review forced feedback permit in {source.name}")
+        if words[:1] == ["setp"] and len(words) >= 2:
+            settings[words[1]].append(words[2:])
         if words[:1] == ["net"]:
             nets[words[1]].extend(w for w in words[2:] if w not in ("=>", "<=", "<=>"))
+    expected = [f"permit-{a}.in-01" for a in "xyz"]
+    if candidate:
+        expected.append("estop-chain.in-02")
+    if sorted(nets["xyz-feedback-permit"]) != sorted(expected):
+        raise ValueError(f"Review xyz-feedback-permit endpoints in {source.name}")
     paths = {row[1]: row for row in rows if row[0] == "E04"}
     result = [
         "### Closed-loop axis trace", "",
@@ -100,10 +110,41 @@ def feedback_index(rows, candidate=None):
         "| Axis | Command | Measured feedback | PID output to velocity input | Pulse estimate | E04 step / direction / common |",
         "|---|---|---|---|---|---|",
     ]
+    enables = ["", "### Drive enable trace", "",
+               "The review fragment ends at PID and stepgen enable. The LIVE template adds "
+               "an estop-enable input to each gate and assigns these SSR outputs. "
+               "Those assignments do not qualify physical drive wiring.", "",
+               "| Joint request | Gate | Signal | LIVE SSR | E04 connection | Status |",
+               "|---|---|---|---|---|---|"]
     for i, axis in enumerate("xyz"):
         joint, pid = f"joint.{i}", f"pid.{axis}"
         enc, step = f"{board}.encoder.{i:02}", f"{board}.stepgen.{i:02}"
+        gate = "permit-" + axis
+        for pin, value in {
+            enc + ".counter-mode": "0",
+            enc + ".scale": f"[JOINT_{i}]ENCODER_SCALE",
+            step + ".control-type": "1",
+            step + ".position-scale": f"[JOINT_{i}]STEP_SCALE",
+        }.items():
+            if settings[pin] != [[value]]:
+                raise ValueError(f"Review {pin} in {source.name}, expected one {value}")
+        for index, signal in enumerate([axis + "-amp-request", "xyz-feedback-permit"]
+                                       + (["estop-enable"] if candidate else [])):
+            pin = f"{gate}.in-{index:02}"
+            if [name for name, pins in nets.items() for p in pins if p == pin] != [signal]:
+                raise ValueError(f"Review {pin} in {source.name}, expected {signal}")
+        ssr = f"ssr.00.out-{i+1:02}"
+        tag = f"O{i+1:02}"
+        row = paths[tag]
+        if row[5] != "HOLD" or not row[4].startswith(f"D{i+1} "):
+            raise ValueError(f"Review E04 {tag} drive or status")
+        enables.append(f"| `{axis}-amp-request` | `{gate}.and` | `{axis}-enable` | "
+                       f"`{ssr}` | {tag} {' '.join(row[2].split())} → {' '.join(row[4].split())} | HOLD |")
         required = {
+            "amp-request": [joint + ".amp-enable-out", gate + ".in-00"]
+                           + ([f"amp-any.in-{i:02}"] if candidate else []),
+            "enable": [gate + ".and", pid + ".enable", step + ".enable"]
+                      + ([board + "." + ssr] if candidate else []),
             "scale-counts": [enc + ".rawcounts"],
             "pos-cmd": [joint + ".motor-pos-cmd", pid + ".command"],
             "pos-fb": [enc + ".position", pid + ".feedback", joint + ".motor-pos-fb"],
@@ -126,8 +167,10 @@ def feedback_index(rows, candidate=None):
         result.append(f"| [LS{letter}](#ls{axis}) | `{axis}-pos-cmd` from {joint} | "
                       f"`{axis}-pos-fb` from encoder.{i:02} | `{axis}-pid-out` → stepgen.{i:02} | "
                       f"`{axis}-pulse-estimate` | " + "<br>".join(links) + " |")
-    return result + ["", "The [review HAL fragment](../../../config/review/xyz-scales.hal.in) "
-                     "defines these signals. The optional drive enable paths O01–O03 remain on HOLD. "
+    return result + enables + ["", "Each gate takes the joint request and `xyz-feedback-permit`. "
+                     "Neither axis file supplies the permit. The optional guard fragment is outside startup. "
+                     "The [review HAL fragment](../../../config/review/xyz-scales.hal.in) "
+                     "defines the shared signals. "
                      "See [scale evidence](../linear-scales.md) for the separate following-error display.", ""]
 
 
@@ -397,4 +440,4 @@ if __name__ == "__main__":
         raise SystemExit("Stale wiring legend. Run legend.py --write")
     print("Wiring legend matches E07")
     if candidate is not None:
-        print(f"Panel defaults, cabinet inputs and 15 XYZ net endpoint sets match {candidate}")
+        print(f"Panel defaults, cabinet inputs and 21 XYZ net endpoint sets, gate inputs and axis scale bindings match {candidate}")
