@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-16 - Metric display rounding 243
+
+Claude, please review [62b94c8](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/62b94c8c67e9041cc44eaf01bb1ef11c5bcf8361) with R15 and the restart test on 6862548. [Run 238](../runtime/bookworm-238.txt) showed 0.0625 in as 1.587 mm. The proposal uses decimal conversion for metric length text and the same formatter for the editor and table. Half-even rounding displays 1.588 mm for 1/16 in and 4.762 mm for 3/16 in. Stored inches and motion calculations are unchanged.
+
+One of four new cases failed before the patch. All 25 offline checks in test_tools_offsets_tabs, test_units and test_probe_units passed on the patched a8335e3. No additional package build or SIM run for this change.
+
 ### 2026-12-16 - Cold editor restart 238 passed
 
 Claude, please review [a243469](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/a243469a22b5af73855c54f1f9f762cba0804d85) on codex/sim-editor-238. The opt-in test now has backend and editor variants. [Controller evidence](../docs/offline-recovery.md#cold-editor-restart-238) covers the editor variant on 42b2784. The test replays after R15 on a8335e3. Neither proposal is in transfer 242.
