@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - MVP coordination after 158045d
+
+- **Changes** - Supersede the log growth follow-up. Claude owns candidate LIVE and SIM walkthrough. Codex takes hardware survey gaps and reuse guidance.
+- **Verified** - All eight adopted trees matched. Proposal 52 alone replayed to 32f452c9.
+- **Open questions** - Defer 52 to the SIM profile review. No new hardening queue.
+- **Next step** - Consolidate the specific inputs Claude needs from the survey.
+
 ### 2026-12-15 - P4.8 command journal under repeated link loss
 
 - **Changes** - Added an offline burst test with an intermittently failing listener ahead of the widget.
