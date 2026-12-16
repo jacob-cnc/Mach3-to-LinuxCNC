@@ -1,5 +1,25 @@
 # P4, P6.1 and P6.4 / Axis evidence sheet
 
+## P2.3 closed-loop capacity
+
+Use this offline comparison alongside [axis pulse arithmetic](../../tools/axis_review.py), [F09 observations](linear-scales.md) and the [host stress ledger](host-review.md). Match all four records to the same reviewed candidate and keep the original evidence. No installed values have been established.
+
+Copy [capacity.csv](capacity.csv) privately. Enter X, Y and Z in order. Use the host ledger run ID on all three rows. Record the evidence ID for the configuration, drive and scale limits and simultaneous channel allocation. Supply the positive velocity magnitudes in inches per second for PID MAX_OUTPUT and STEPGEN_MAXVEL in the [velocity-mode design](../../config/review/xyz-scales.hal.in). The checker rejects zero because [PID zero removes the output limit](https://linuxcnc.org/docs/2.9/html/man/man9/pid.9.html) and [HostMot2 zero selects a hardware-dependent maximum](https://linuxcnc.org/docs/2.9/html/man/man9/hostmot2.9.html). Neither represents zero demand.
+
+Use the lowest documented applicable decoded counts per second for the readhead, interface and configured encoder channel. A pulse or A/B cycle frequency is not automatically a decoded count rate. Keep the field blank until the conversion and installed filtering are supported. Do not use panel wheel counts as machine feedback. Record the actual enabled profile, concurrent loads and observed host run separately.
+
+~~~text
+python -B tools/capacity_review.py capacity.csv axes.csv scale-readings.csv host-stress.csv --period-ns PERIOD --deadline-ns DEADLINE --expected-cycles CYCLES --count-tolerance TOLERANCE
+~~~
+
+Add `--log EXPORT.json` for log-derived F09 observations. Supply the actual servo period, declared response deadline, planned sample count and preselected F09 tolerance. The deadline must fit within the period. Results use exact fractions.
+
+- Feed demand comes from the axis sheet. The available velocity above programmed feed is the smaller of PID and stepgen ceilings minus feed. A PID request beyond the stepgen ceiling is flagged separately.
+- The full configured stepgen ceiling is compared against driver, board and step timing limits. Decoded count demand uses the absolute observed pitch candidate at that velocity. Signed pitch remains visible. Counts per period are an average at constant speed, independent of the host response margin.
+- Exit 1 means a review hold, including zero margin, host acquisition issues or unresolved feedback. Exit 2 indicates invalid or incomplete input. Exit 0 means only that the supplied numbers cleared these comparisons. The report cannot verify firmware, shared resource limits, evidence provenance, loop stability, overspeed during faults or measured timing on another host.
+
+Run `python -B -m unittest discover -s tools -p test_capacity_review.py` for synthetic examples. One fixture requests 40,000 pulses/s at feed but reaches 101,600 pulses/s at the stepgen ceiling against a fictional 100,000 pulses/s drive. This illustrates why the nominal feed alone is insufficient. None of these numbers is a proposed machine setting.
+
 ## P6.3 Coordinated feed hold
 
 [Review 8b18396](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/8b18396b28c9c1e7f60c6ac79133b74637be302d) changes the offline mock only. At 51a0c08 all six XY and XYZ cases drifted away from their commanded lines when each axis braked separately. The first failing XY sample was about 0.000168 in off the line. The proposed mock uses a common path deceleration limited by the axis components. It stops at the segment endpoint if it reaches that point first. That simplification cannot predict physical stopping distance or corner behavior.

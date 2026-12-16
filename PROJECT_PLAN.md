@@ -212,7 +212,7 @@ Each phase depends on the previous accepted phase unless listed otherwise. Offli
 
 - [ ] **P2.1** Choose supported OS, kernel and LinuxCNC versions. Record NIC identity, network layout, backup image and recovery method.
 - [ ] **P2.2** Populate the [Mesa worksheet](#mesa-allocation-worksheet) from actual hardware reports. Count shared functions once and flag conflicting reservations.
-- [ ] **P2.3** Review peak pulse demand, servo timing and remaining capacity with all mandatory channels enabled.
+- [ ] **P2.3** Review [peak pulse demand, servo timing and remaining capacity](docs/hardware/axis-review.md#p23-closed-loop-capacity) with all mandatory channels enabled.
 
 - [ ] Record PC, LinuxCNC, real-time kernel, NIC and Mesa versions. Test latency and dedicated Ethernet under representative display, disk and network load with motion inhibited.
 - [ ] Compare the [7I95T manual](https://www.mesanet.com/pdf/parallel/7i95tman.pdf), exact firmware pinout and board readback. Identify three step generators, PWM, enable, direction and field I/O together. Check expansion connector levels and buffering against the [SPINX1A manual](https://www.mesanet.com/pdf/adapter/spinx1aman.pdf).

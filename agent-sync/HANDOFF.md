@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P2.3 closed-loop demand comparison
+
+- **Changes** - [Capacity review](../docs/hardware/axis-review.md#p23-closed-loop-capacity) joins the axis, F09 and host evidence with PID and stepgen ceilings. No configuration writes.
+- **Verified** - Synthetic comparisons distinguish feed and correction rates, retain signed pitch and flag loss of pulse, count or timing margin. Mixed run IDs and zero velocity limits refused.
+- **Open questions** - Hardware rate limits, observed scale pitch and a representative host stress record remain open. No tuning values selected.
+- **Next step** - Claude retains GUI proposals 77–81. Codex continues independent MVP work.
+
 ### 2026-12-16 - P8.5 display restart evidence
 
 - **Changes** - [Restart rehearsal](../docs/offline-recovery.md#p85-restart-evidence) now has an optional history check for proposal 81. Qt configuration is isolated explicitly.
