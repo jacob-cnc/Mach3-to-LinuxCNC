@@ -172,6 +172,7 @@ def test_02_estop_reset_power_and_home(backend):
 
 
 def test_03_wheel_jogs_by_knob_scale(backend):
+    ensure_on_and_homed(backend)
     s = poll_for(backend, 0.3)
     assert gets("jog-enable") == "TRUE"
     x0 = s.axes[0].machine_in
@@ -183,6 +184,7 @@ def test_03_wheel_jogs_by_knob_scale(backend):
 
 
 def test_04_invalid_knob_disables_wheels(backend):
+    ensure_on_and_homed(backend)
     sets("jog-select", 0)
     poll_for(backend, 0.2)
     assert gets("jog-enable") == "FALSE"
@@ -197,6 +199,7 @@ def test_04_invalid_knob_disables_wheels(backend):
 
 
 def test_05_mdi_returns_to_manual_so_wheels_work(backend):
+    ensure_on_and_homed(backend)
     ok(backend.mdi("G53 G0 X2 Y2 Z-1"))
     s = poll_for(backend, 15, lambda s: abs(s.axes[2].machine_in + 1) < 1e-6
                  and gets("mode-is-manual") == "TRUE")
@@ -208,6 +211,7 @@ def test_05_mdi_returns_to_manual_so_wheels_work(backend):
 
 
 def test_06_start_is_a_request_the_gui_dispatches(backend):
+    ensure_on_and_homed(backend)
     ok(backend.load_program(DEMO))
     s = poll_for(backend, 1)
     before = s.pending_start_request
@@ -223,6 +227,7 @@ def test_06_start_is_a_request_the_gui_dispatches(backend):
 
 
 def test_07_pause_holds_and_start_resumes(backend, request):
+    ensure_running(backend)
     display = os.environ.get("MILL_SIM_CHECK_DRO") == "1"
     press("cycle-pause", backend)
     s = poll_for(backend, 2, lambda s: s.program_state is ProgramState.PAUSED)
@@ -244,6 +249,7 @@ def test_07_pause_holds_and_start_resumes(backend, request):
 
 
 def test_08_single_block_steps_one_line_per_press(backend):
+    ensure_running(backend)
     ok(backend.set_single_block(True))
     press("cycle-pause", backend)
     s = poll_for(backend, 2, lambda s: s.program_state is ProgramState.STEP_WAIT)
@@ -276,6 +282,7 @@ def test_09_overrides_and_rapid_select_reach_halui(backend):
 
 
 def test_10_abort_then_idle_in_manual(backend):
+    ensure_on_and_homed(backend)
     ok(backend.set_single_block(False))
     ok(backend.abort())
     s = poll_for(backend, 3, lambda s: s.program_state is ProgramState.IDLE
@@ -335,6 +342,33 @@ def park_at_origin(b):
     ok(b.mdi("G53 G0 X0 Y0"))
     poll_for(b, 60, lambda s: s.at_rest and abs(s.axes[0].machine_in) < 1e-6
              and abs(s.axes[1].machine_in) < 1e-6 and gets("mode-is-manual") == "TRUE")
+
+
+# Tests 03-10 and 18 were written as one chain (02 powers on and homes, 06
+# starts the demo, 14 loads tool 1). These helpers give each test its own
+# preconditions so a changed-area subset (-k) runs the same as the full
+# suite. In the full suite they are no-ops.
+def ensure_running(b):
+    if b.poll().program_state in (ProgramState.RUNNING, ProgramState.PAUSED,
+                                  ProgramState.STEP_WAIT):
+        return
+    ensure_on_and_homed(b)
+    ok(b.load_program(DEMO))
+    poll_for(b, 1)
+    press("cycle-start", b)
+    s = poll_for(b, 0.5)
+    ok(b.run_program(s.pending_start_request))
+    poll_for(b, 3, lambda s: s.program_state is ProgramState.RUNNING)
+
+
+def ensure_tool(b, number):
+    if b.poll().tool == number:
+        return
+    ensure_on_and_homed(b)
+    ok(b.change_tool(number))
+    poll_for(b, 5, lambda s: s.tool_change_request == number)
+    ok(b.confirm_tool_change(number))
+    poll_for(b, 5, lambda s: s.tool == number and gets("mode-is-manual") == "TRUE")
 
 
 def test_13_tool_table_add_edit_delete_through_the_file(sim, backend):
@@ -450,6 +484,7 @@ def test_18_guided_resume_program_runs_and_ends_where_the_full_program_does(
         backend, tmp_path_factory):
     from machine.resume import plan_resume
     ensure_on_and_homed(backend)
+    ensure_tool(backend, 1)
     tmp = tmp_path_factory.mktemp("resume")
     ok(backend.mdi("G53 G0 X3 Y3 Z-1.2"))
     poll_for(backend, 10, lambda s: abs(s.axes[2].machine_in + 1.2) < 1e-6
