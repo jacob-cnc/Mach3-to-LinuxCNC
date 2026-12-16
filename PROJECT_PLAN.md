@@ -214,7 +214,7 @@ Each phase depends on the previous accepted phase unless listed otherwise. Offli
 
 **Requires** P1 interface needs. **Deliverable** [host report](docs/hardware/host-review.md), [firmware manifest](docs/hardware/firmware.md) and [proposed I/O allocation](docs/hardware/io-register.md).
 
-- [ ] **P2.1** Choose supported OS, kernel and LinuxCNC versions. Record NIC identity, network layout, backup image and recovery method.
+- [ ] **P2.1** Choose supported OS, kernel and LinuxCNC versions. Record NIC identity, network layout, backup image and recovery method. [Trial 209c](runtime/README.md#configured-bookworm-guest-209) passed Debian 12.15 runtime setup with configured LinuxCNC 2.9.6 in an isolated guest.
 - [ ] **P2.2** Populate the [Mesa worksheet](#mesa-allocation-worksheet) from actual hardware reports. Count shared functions once and flag conflicting reservations.
 - [ ] **P2.3** Review [peak pulse demand, servo timing and remaining capacity](docs/hardware/axis-review.md#p23-closed-loop-capacity) with all mandatory channels enabled.
 

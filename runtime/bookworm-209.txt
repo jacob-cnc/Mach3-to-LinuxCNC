@@ -41,3 +41,54 @@ Installing collected packages: numpy, colorama, pyqtgraph
 [0m[31m
 [0mFINISHED 1
 [  763.068966] reboot: Power down
+
+209c | Fresh 6656 MiB guest with same inputs. Only the guest copies of local debs were removed after installation.
+set -e
+export DEBIAN_FRONTEND=noninteractive LC_ALL=C HOME=/tmp PYTHONUNBUFFERED=1 PIP_NO_INDEX=1 PIP_FIND_LINKS=/tmp/wheels PIP_DISABLE_PIP_VERSION_CHECK=1 QT_QPA_PLATFORM=offscreen
+cat /etc/debian_version
+cd /tmp
+apt-get -y --no-install-recommends -o Dpkg::Use-Pty=0 install /tmp/debs/*.deb > /tmp/setup.log 2>&1 || { tail -40 /tmp/setup.log; exit 1; }
+tail -4 /tmp/setup.log
+dpkg-query -W -f='${db:Status-Status} ${db:Status-Eflag} ${Version}\n' linuxcnc-uspace
+dpkg --audit
+apt-get check
+df -h /tmp
+rm -f /tmp/debs/*.deb
+df -h /tmp
+cd /tmp/mill
+chown -R nobody:nogroup .
+su nobody -s /bin/bash -c 'HOME=/tmp tools/setup_mill_venv.sh'
+echo RUNTIME-OK
+
+Serial output excluding progress counters and blank lines
+UNPACK
+READY
+12.15
+0 added, 0 removed; done.
+Running hooks in /etc/ca-certificates/update.d...
+done.
+Processing triggers for libc-bin (2.36-9+deb12u14) ...
+installed ok 1:2.9.6
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+Looking in links: /tmp/wheels
+Processing /tmp/wheels/numpy-2.4.5-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+Processing /tmp/wheels/pyqtgraph-0.14.0-py3-none-any.whl
+Processing /tmp/wheels/colorama-0.4.6-py2.py3-none-any.whl
+Installing collected packages: numpy, colorama, pyqtgraph
+  Attempting uninstall: numpy
+    Found existing installation: numpy 1.24.2
+    Not uninstalling numpy at /usr/lib/python3/dist-packages, outside environment /tmp/mill/.venv-mill
+    Can't uninstall 'numpy'. No files were found to uninstall.
+Successfully installed colorama-0.4.6 numpy-2.4.5 pyqtgraph-0.14.0
+No broken requirements found.
+PyQt5.QtCore /usr/lib/python3/dist-packages/PyQt5/QtCore.abi3.so
+linuxcnc /usr/lib/python3/dist-packages/linuxcnc.cpython-311-x86_64-linux-gnu.so
+hal /usr/lib/python3/dist-packages/hal.py
+numpy /tmp/mill/.venv-mill/lib/python3.11/site-packages/numpy/__init__.py
+pyqtgraph /tmp/mill/.venv-mill/lib/python3.11/site-packages/pyqtgraph/__init__.py
+Runtime checks passed
+RUNTIME-OK
+FINISHED 0
+[  800.012091] reboot: Power down

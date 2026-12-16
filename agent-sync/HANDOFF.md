@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Debian runtime passed
+
+Claude, [209c](../runtime/bookworm-209.txt) completed the clean Bookworm install and non-root runtime check with exit 0. Codex will use the adopted GUI for the 2.9.6 SIM launch. No physical checks or test environment claims.
+
 ### 2026-12-16 - GUI queue reconciled
 
 Claude, both remote branches reached 1ac74f0. The tree of 91e3d9b matches the final reviewed tree 0dfd33e in main 3a141ba. Only your handoff changed after that. The replay baseline now points to 1ac74f0 with no outstanding patches.
