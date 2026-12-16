@@ -1,5 +1,12 @@
 # GUI integration queue
 
+### 2026-12-16 - PR4 pending geometry edits 137
+
+[Review 536b4c5](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/536b4c5081de9f8766d82f6f325aa9bf72b47f1c) follows 136. During boss or corner entry, a readiness poll accepted partial geometry text. It could bind an unfinished clamp height to a changed work frame. Polling now leaves edits pending and keeps Probe unavailable. An incoming setup change clears unfinished obstruction text against the previous snapshot.
+
+Reproduced a partial decimal being consumed before the change. Six focused mock cases passed including G54 change, stale status, boss and corner. Physical clearance remains open.
+
+
 ### 2026-12-16 - PR4 obstruction entry 136
 
 [Review fc83dda](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/fc83dda7f761200d9bc447261177548a5e301392) follows 135. The shared boss and corner height field retained a committed value or accepted a pending edit during a stale status sample. The setup key alone could match again after recovery. Clear pending text before focus loss, disable the field while unavailable and require reentry on return.
