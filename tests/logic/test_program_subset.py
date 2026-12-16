@@ -95,3 +95,29 @@ def test_restart_preamble_uses_the_spindle_tool_for_g43():
     # a fresh program never inherits the spindle tool
     assert not scan(text.replace("G53 G0 Z-0.01\n", "").replace("G4 P3\n", ""),
                     {1}, spindle_tool=1).ok
+
+
+@pytest.mark.parametrize("blocks", [
+    "T2\nG43 H2",
+    "T1 M6\nT2\nG43 H2",
+    "T1 M6\nT0 M6\nT1\nG43 H1",
+    "T0 M6\nG43 H0",
+])
+def test_length_requires_changed_tool(blocks):
+    result = scan(SETUP + blocks + "\nM2\n", tools={0, 1, 2}, spindle_tool=2)
+    assert not result.ok
+    assert "M6" in result.reason
+
+
+def test_split_change_and_restart_preselection():
+    assert scan(SETUP + "T2\nM6\nG43 H2\nM2\n", tools={2}).ok
+    result = scan(SETUP + "T2\nG43 H2\nM2\n", {1, 2}, 2, spindle_tool=1)
+    assert not result.ok
+
+
+@pytest.mark.parametrize("blocks", [
+    "T1.5 M6\nG43 H1", "T1 M6\nG43 H1.5", "T-1 M6\nG43 H-1",
+    "T2 T1 M6\nG43 H1", "T1 M6\nG43 H1 H2",
+])
+def test_tool_identity_is_unambiguous(blocks):
+    assert not scan(SETUP + blocks + "\nM2\n").ok
