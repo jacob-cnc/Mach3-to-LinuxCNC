@@ -36,7 +36,8 @@ class ReplayTest(unittest.TestCase):
 
     def test_queue_format(self):
         base, patch, tree = "base " + "a"*40, "patch " + "b"*40, "tree " + "c"*40
-        for rows in ([], [patch, tree], [base, tree], [base, patch],
+        self.assertEqual(len(parse(base + "\n" + tree)), 2)
+        for rows in ([], [patch, tree], [base, patch],
                      [base, patch, patch, tree], [base, "patch HEAD", tree],
                      [base, patch, tree, "base " + "d"*40]):
             with self.subTest(rows=rows), self.assertRaises(ValueError):

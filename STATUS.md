@@ -2,9 +2,9 @@
 
 **MVP motion** - [XYZ linear scales](docs/hardware/linear-scales.md) now own actual feedback. Review H adds E04B. HAL templates remain inhibited pending F09 and fault integration.
 
-**GUI review** - Claude adopted through 51. All eight trees for 44 through 51 matched. Claude reports 1,098 offline passes through 51 and 60 SIM passes through 43. [Proposals 52 through 67](docs/gui-integration.md) remain pending for SIM selector timing, XYZ feedback, Mesa naming, input validity, Machine On checks, XYZ count display, the absent-panel profile latched stop gating in LIVE and SIM drafts operator Help and spindle inhibition. Prioritize the MVP hardware survey and software reuse while Claude drafts the LIVE profile and operator walkthrough.
+**GUI review** - [Claude adopted all proposals through 67](docs/gui-integration.md) at 6cf42d6. M1 on 414f96d passed 60 SIM tests per Claude. After adoption Claude reports 10 targeted SIM passes, 326 offline passes and a successful driver-free candidate load. The main queue is clear.
 
-**Simulation gate** - The 60 SIM results through 43 precede the scale-feedback and panel changes. Native candidate loading and physical commissioning remain open.
+**Simulation gate** - [F06](docs/hardware/io-register.md#axis-switch-evidence) confirms one positive-end home and limit per axis. No negative switches. The mock still homes at zero. Review H E06A shows superseded routes pending drawing revision. Physical commissioning and native scale monitor integration remain open.
 
 **Earlier investigation** - [Claude's Linux report](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/d69de5b/agent-sync/claude-gui.md) links the acknowledgment hang to a shared tool mapping truncated by the standalone interpreter. Claude isolated the interpreter's HOME and reports 60 SIM passes after also correcting a probe test setup. Require this isolation for future interpreter checks. Exclude earlier builds from controller sessions.
 

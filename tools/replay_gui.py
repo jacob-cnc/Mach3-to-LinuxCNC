@@ -22,7 +22,7 @@ def parse(text):
         role, oid = line.split()
         if (role == "base") != (not rows) or oid in seen:
             raise ValueError(f"Unexpected or repeated entry {line}")
-        if role == "tree" and rows[-1][0] != "patch":
+        if role == "tree" and rows[-1][0] != "patch" and len(rows) != 1:
             raise ValueError("Expected at least one new patch before a checkpoint")
         seen.add(oid)
         rows.append((role, oid))

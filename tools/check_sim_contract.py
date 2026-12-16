@@ -131,11 +131,14 @@ def check_shared_limits(ini, commands):
             raise ValueError(f"SIM switch evaluation order for {axis}")
         expected = {
             axis + "-pos-cmd": {joint + ".motor-pos-cmd", joint + ".motor-pos-fb", switch + ".in"},
-            switch + "-under": {switch + ".under", either + ".in0"},
+
             switch + "-over": {switch + ".over", either + ".in1"},
             "sim-limit-" + axis: {either + ".out", joint + ".home-sw-in",
-                                   joint + ".neg-lim-sw-in", joint + ".pos-lim-sw-in"},
+                                   joint + ".pos-lim-sw-in"},
         }
+        forbidden = {joint + ".neg-lim-sw-in", switch + ".under", either + ".in0"}
+        if any(forbidden & endpoints for endpoints in nets.values()):
+            raise ValueError(f"Unexpected negative SIM switch for {axis}")
         for signal, pins in expected.items():
             if nets[signal] != pins:
                 raise ValueError(f"unexpected SIM endpoints for {signal}")

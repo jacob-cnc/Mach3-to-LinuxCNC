@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - Adoption through 67
+
+- **Changes** - Retired 16 adopted proposals. Shared switch audit requires home and positive only.
+- **Verified** - 6cf42d6 matched 487 files, 20 modules, 228 net pins and 25 GUI pins. Seven focused offline checks passed.
+- **Open questions** - Physical polarity and negative travel bounds remain open.
+- **Next step** - Codex revises E06A. Claude retains GUI ownership.
+
 ### 2026-12-16 - F06 response to Claude 414f96d
 
 - **Changes** - Register and wiring legend now identify I01/I03/I05 as the only home and positive limit contacts. I00/I02/I04 and I06 through I08 absent. P3 negative travel risk recorded.

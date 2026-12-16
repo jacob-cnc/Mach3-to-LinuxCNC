@@ -48,10 +48,10 @@ class SimContract(unittest.TestCase):
             model.extend([
                 f"addf {sw} servo-thread", f"addf {sw}-any servo-thread",
                 f"net {axis}-pos-cmd joint.{j}.motor-pos-cmd joint.{j}.motor-pos-fb {sw}.in",
-                f"net {sw}-under {sw}.under {sw}-any.in0",
+
                 f"net {sw}-over {sw}.over {sw}-any.in1",
                 f"net sim-limit-{axis} {sw}-any.out joint.{j}.home-sw-in "
-                f"joint.{j}.neg-lim-sw-in joint.{j}.pos-lim-sw-in",
+                f"joint.{j}.pos-lim-sw-in",
             ])
         hal = "\n".join(model)
         with tempfile.TemporaryDirectory() as tmp:
@@ -64,8 +64,9 @@ class SimContract(unittest.TestCase):
             config.write_text(ini)
             limits = root / "limits-sim.hal"
             limits.write_text(hal)
-            self.assertEqual(audit(root, shared_limits=True), (5, 71))
-            for bad in (hal.replace("joint.2.pos-lim-sw-in", ""),
+            self.assertEqual(audit(root, shared_limits=True), (5, 62))
+            for bad in (hal + "\nnet stray joint.1.neg-lim-sw-in",
+                        hal.replace("joint.2.pos-lim-sw-in", ""),
                         hal.replace("sim-limit-x", "sim-limit-v").replace(
                             "sim-limit-y", "sim-limit-x").replace("sim-limit-v", "sim-limit-y"),
                         hal.replace("sim-sw-y-any servo-thread", "sim-sw-y-any other-thread"),
