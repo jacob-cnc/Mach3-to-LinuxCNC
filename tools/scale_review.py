@@ -21,7 +21,7 @@ def evaluate(stream, tolerance, log=None):
     if log is not None:
         if reader.fieldnames != RAW_FIELDS:
             raise ValueError("Log comparison requires the endpoint worksheet")
-        captured = {r[-1]: r[3:9] for r in intervals(log)}
+        captured = {r[-1]: r for r in intervals(log)}
     rows = {}
     for row in reader:
         if None in row or None in row.values():
@@ -43,7 +43,10 @@ def evaluate(stream, tolerance, log=None):
             if captured is not None:
                 if source not in captured:
                     raise ValueError(f"Unknown or reused log interval for {key}")
-                if counts != captured.pop(source):
+                interval = captured.pop(source)
+                if interval[0] and tuple(interval[:2]) != key:
+                    raise ValueError(f"Axis or phase differs from log for {key}")
+                if counts != interval[3:9]:
                     raise ValueError(f"Endpoint counts differ from log for {key}")
             if any(not -(2**31) <= n < 2**31 for n in counts):
                 raise ValueError(f"Expected signed 32-bit counts for {key}")

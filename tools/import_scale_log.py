@@ -17,6 +17,15 @@ def intervals(raw):
         if row["command"] != "F09" or row["result"] != "interval":
             continue
         pair = json.loads(row["detail"])
+        axis = phase = ""
+        if isinstance(pair, dict):
+            label = pair.get("label")
+            if (set(pair) != {"label", "samples"} or not isinstance(label, list)
+                    or len(label) != 2 or label[0] not in tuple("XYZ")
+                    or label[1] not in ("rest", "positive", "negative")):
+                raise ValueError(f"Invalid F09 label at log row {index}")
+            axis, phase = label
+            pair = pair["samples"]
         if not isinstance(pair, list) or len(pair) != 2:
             raise ValueError(f"Invalid interval at log row {index}")
         for sample in pair:
@@ -29,7 +38,7 @@ def intervals(raw):
         start, end = pair
         if any(abs(b - a) >= 2**31 for a, b in zip(start[1:], end[1:])):
             raise ValueError(f"Possible reset or wrap at log row {index}")
-        result.append(["", "", "", *start[1:], *end[1:], f"log-{digest}-row-{index}"])
+        result.append([axis, phase, "", *start[1:], *end[1:], f"log-{digest}-row-{index}"])
     if not result:
         raise ValueError("No complete F09 intervals")
     return result
@@ -50,4 +59,4 @@ if __name__ == "__main__":
             writer.writerows(rows)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         parser.error(str(exc))
-    print(f"{len(rows)} intervals. Supply independent axis, phase and signed travel before review.")
+    print(f"{len(rows)} intervals. Check labels and supply missing fields from independent notes before review.")

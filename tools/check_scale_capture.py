@@ -35,12 +35,18 @@ if __name__ == "__main__":
                             hal_pins=(*pins, trip)))
 
     sample()
+    tagged = "--labels" in sys.argv[2:]
     labels = []
     for i, axis in enumerate("XYZ"):
         for phase, mm in zip(("rest", "positive", "negative"), (0, 10, -10)):
             labels.append([axis, phase, mm])
+            if tagged:
+                assert tab.capture_label.currentIndex() == 0
+                tab.capture_label.setCurrentText(f"{axis} {phase}")
             tab.capture.click()
             sample()
+            if tagged:
+                assert not tab.capture_label.isEnabled()
             counts[i] += mm * (200, -200, 800)[i]
             tab.capture.click()
             sample()
@@ -49,7 +55,9 @@ if __name__ == "__main__":
         log, = Path(tmp).rglob("*.json")
         raw = log.read_bytes()
     rows = intervals(raw)
-    assert len(rows) == 9 and all(row[:3] == ["", "", ""] for row in rows)
+    assert len(rows) == 9
+    for row, label in zip(rows, labels):
+        assert row[:3] == (label[:2] + [""] if tagged else ["", "", ""])
     sheet = io.StringIO()
     writer = csv.writer(sheet)
     writer.writerow(RAW_FIELDS)
@@ -64,6 +72,13 @@ if __name__ == "__main__":
     shifted = io.StringIO()
     csv.writer(shifted).writerows(edited)
     original = sheet.getvalue()
+    if tagged:
+        try:
+            evaluate(io.StringIO(original.replace("X,rest", "Y,rest", 1)), 0, raw)
+        except ValueError as exc:
+            assert "differs from log" in str(exc)
+        else:
+            raise AssertionError("Accepted changed label")
     reused = original.replace(rows[3][-1], rows[0][-1])
     for text, log, message in ((original, None, "--log"),
                                (original, raw + b" ", "Unknown"),

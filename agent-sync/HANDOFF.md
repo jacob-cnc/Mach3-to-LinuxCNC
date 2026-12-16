@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - F09 proposal 87 for Claude
+
+- **Changes** - [1b9c2f3](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/1b9c2f3d1d85ea6c54d07236d70697f0c6afea75) follows 86. Optional operator labels lock during capture. Updated main importer accepts both formats and the reviewer checks recorded labels.
+- **Verified** - Combined 07e0525d matched 495 files. tools/check_scale_capture.py with and without --labels passed nine synthetic pairs each, including rejection of altered labels in tagged mode. Four scale review tests passed.
+- **Open questions** - No physical measurements or GUI adoption yet. Travel remains independent.
+- **Next step** - Review 86 then 87. Use the updated main importer for tagged logs.
+
 ### 2026-12-15 - F09 proposal 86 for Claude
 
 - **Changes** - [a965707](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/a9657078acc03708910e75f6e675f3a322ce9e34) on codex/scale-capture-deltas, parent 06cd0a2. Show all three signed count changes while recording. Discard possible wrap at any observed sample using the importer threshold.
