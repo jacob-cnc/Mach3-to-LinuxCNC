@@ -581,3 +581,38 @@ def test_corner_from_outside_and_refusals(win, clock):
     assert m is not None, p.chip_result.text()
     assert m.fit.centre_work == (pytest.approx(3.0), pytest.approx(2.0))
     assert "corner" in p.result_captions[0].text()
+
+
+@pytest.mark.parametrize("stage", ["work", "pending", "tool"])
+def test_stale_probe_result_cannot_return_on_reconnect(win, clock, stage):
+    from dataclasses import replace
+    from machine.interface import Freshness
+
+    p = ready_setter(win, clock) if stage == "tool" else ready_probe(win, clock)
+    assert (p.start_tool() if stage == "tool" else p.start_probe()).ok
+    if stage != "pending":
+        run_cycle(win, clock, limit=120)
+        assert p.measurement or p.tool_measurement
+    p.update_snapshot(replace(win.backend.snapshot, freshness=Freshness.STALE))
+    run_cycle(win, clock, limit=120)
+    assert p.measurement is None and p.tool_measurement is None
+    assert not p.btn_apply.isEnabled()
+
+
+def test_disconnect_discards_calibration(win, clock):
+    from dataclasses import replace
+
+    p = ready_probe(win, clock, z=-0.5)
+    b = win.backend
+    assert b.set_work_offset("G54", {2: -3.0}).ok                 # G54 Z at machine -3
+    step(win, clock, 0.1)
+    true_len = 2.2                                                # trips at Z -0.55
+    b.sim_surface_z = -3 + 0.25 + true_len                        # plane at work Z 0.25
+    p.cal.plane.set_value_in(0.25)
+    step(win, clock, 0.05)
+    assert p.cal.start_length().ok
+    run_calibration(win, clock)
+    assert p.cal.length
+    p.update_snapshot(replace(b.snapshot, connected=False))
+    p.update_snapshot(b.snapshot)
+    assert p.cal.length is None
