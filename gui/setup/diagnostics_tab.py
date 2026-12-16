@@ -17,7 +17,8 @@ import time
 from typing import Optional
 from uuid import uuid4
 
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import Qt, QUrl
+from PyQt5.QtGui import QDesktopServices
 from PyQt5.QtWidgets import (
     QComboBox, QPushButton,
     QHBoxLayout, QHeaderView, QPlainTextEdit, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
@@ -29,6 +30,10 @@ from machine.signals import REGISTER_REVISION, SIGNALS, Role
 
 
 WIRING = Path(__file__).resolve().parents[2] / "docs/hardware/schematics/diagnostic-wiring.json"
+
+
+# Optional offline review artifact built by tools/build_loop_view.py on main.
+REPLAY = WIRING.with_name("scale-replay.html")
 
 
 def _drawing_traces():
@@ -82,6 +87,10 @@ class DiagnosticsTab(QWidget):
         self.table.currentCellChanged.connect(self._show_wiring)
         hint = "Select a row for drawing details. " if self._traces else ""
         reg.body.addWidget(caption(hint + "Unknown values read '--' and never count as permissive."))
+        if REPLAY.is_file():
+            self.replay = QPushButton("Open synthetic XYZ scale recording in browser")
+            self.replay.clicked.connect(self._open_recording)
+            reg.body.addWidget(self.replay)
         root.addWidget(reg, 3)
 
         log = Section("Command log (select a row for details)")
@@ -166,6 +175,10 @@ class DiagnosticsTab(QWidget):
         col = QWidget()
         col.setLayout(right)
         root.addWidget(col, 2)
+
+    def _open_recording(self):
+        if not REPLAY.is_file() or not QDesktopServices.openUrl(QUrl.fromLocalFile(str(REPLAY))):
+            self.replay.setText("Recording unavailable - retry opening synthetic XYZ trace")
 
     def _show_wiring(self, row, *_):
         item = self.table.item(row, 0)
