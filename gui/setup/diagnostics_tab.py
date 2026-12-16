@@ -185,11 +185,14 @@ class DiagnosticsTab(QWidget):
                     if (sig.role in (Role.PANEL_BUTTON, Role.PANEL_ANALOG)
                             and sig.name not in readable):
                         rows.pop(sig.id, None)
+        old_requests = {sid for sid, channel in (
+            ("P03", s.panel.feed), ("P04", s.panel.spindle), ("P05", s.panel.rapid)
+        ) if channel.stale}
         for sid in self._row:
             commanded, measured = rows.get(sid, ("", "--"))
             if stale and commanded and commanded != "--":
                 commanded = f"stale: {commanded}"
-            if stale and measured != "--":
+            if (stale or sid in old_requests) and measured != "--":
                 measured = f"stale: {measured}"
             self._set(sid, commanded, measured)
         if not s.connected:
