@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 from cam_review import review
-from check_staged_cam import compare, read_report, verify_revisions
+from check_staged_cam import compare, compare_digest, read_report, verify_revisions
 
 
 class Revisions(unittest.TestCase):
@@ -14,6 +14,14 @@ class Revisions(unittest.TestCase):
         self.data = [b"\x00\xff", b"(A)\n(B)\n", b"(operator)\n(B)\n", b"(A)\n(C)\n"]
         for path, data in zip(self.paths, self.data):
             path.write_bytes(data)
+
+    def test_run_digest(self):
+        report = {"files": {"reconciled": {"sha256": "ab" * 32}}}
+        self.assertTrue(compare_digest(report, "AB" * 32)["matches"])
+        self.assertFalse(compare_digest(report, "ac" * 32)["matches"])
+        for bad in ("ab" * 31, "z" * 64, "ab" * 32 + " ", None):
+            with self.assertRaises(ValueError):
+                compare_digest(report, bad)
 
     def test_reconciliation_preserves_review_requirement(self):
         final = self.paths[0].with_name("final")

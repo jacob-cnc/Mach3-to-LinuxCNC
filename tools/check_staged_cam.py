@@ -31,21 +31,29 @@ def verify_revisions(report, source, original, edited, regenerated, reconciled):
         raise ValueError("Retained revisions do not reproduce the saved review")
 
 
-def compare(report, staged):
+def compare_digest(report, actual):
     digest = report["files"]["reconciled"]["sha256"]
     if not isinstance(digest, str) or not re.fullmatch("[0-9a-f]{64}", digest):
         raise ValueError("Invalid reconciled SHA-256")
+    if not isinstance(actual, str) or not re.fullmatch("[0-9a-fA-F]{64}", actual):
+        raise ValueError("Expected all 64 hexadecimal characters from Run")
+    actual = actual.lower()
+    return dict(expected=digest, actual=actual, matches=digest == actual)
+
+
+def compare(report, staged):
     data = staged.read_bytes()
     if not data:
         raise ValueError("Empty staged program")
-    actual = hashlib.sha256(data).hexdigest()
-    return dict(expected=digest, actual=actual, matches=digest == actual)
+    return compare_digest(report, hashlib.sha256(data).hexdigest())
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("review", type=Path)
-    parser.add_argument("staged", type=Path)
+    selection = parser.add_mutually_exclusive_group(required=True)
+    selection.add_argument("staged", type=Path, nargs="?")
+    selection.add_argument("--run-sha256", help="Digest copied from Run for the original program")
     parser.add_argument("--revisions", type=Path, nargs=5,
                         metavar=("SOURCE", "ORIGINAL", "EDITED", "REGENERATED", "RECONCILED"))
     args = parser.parse_args()
@@ -53,7 +61,11 @@ if __name__ == "__main__":
         report = read_report(args.review)
         if args.revisions:
             verify_revisions(report, *args.revisions)
-        result = compare(report, args.staged)
+        if args.run_sha256 is None:
+            result = compare(report, args.staged)
+        else:
+            result = compare_digest(report, args.run_sha256)
+            result["source"] = "supplied digest only"
         result["revisions_verified"] = bool(args.revisions)
     except (ValueError, KeyError, TypeError, OSError) as exc:
         parser.error(str(exc))

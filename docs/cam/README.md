@@ -62,6 +62,14 @@ Save the JSON from the review with `--reconciled` as UTF-8 in a trusted record b
 python -B tools/check_staged_cam.py review.json selected-copy.ngc
 ```
 
+For a quick check before a fresh cycle, select **Run > Copy SHA-256** and paste the full value in place of DIGEST below. Use the original program selection. Guided resume has its own generated file and checksum.
+
+```sh
+python -B tools/check_staged_cam.py review.json --run-sha256 DIGEST
+```
+
+This compares only the value you supply. If the selection changes, copy again. A match cannot verify the current file or authorize a cycle. Exit 1 means mismatch and exit 2 means invalid input. Use the file command above to read the bytes independently.
+
 For P9.4, also reproduce the saved review from the five retained files. Supply the paths in the same order as the original review and keep the original basenames. The files can live in separate directories.
 
 ```sh

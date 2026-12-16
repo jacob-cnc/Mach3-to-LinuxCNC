@@ -11,7 +11,7 @@ import unittest
 from zipfile import ZipFile, ZIP_DEFLATED
 
 from cam_review import review
-from check_staged_cam import compare, read_report, verify_revisions
+from check_staged_cam import compare, compare_digest, read_report, verify_revisions
 
 CAM = Path(__file__).resolve().parents[1] / "docs" / "cam"
 
@@ -34,6 +34,8 @@ class EditorReview(unittest.TestCase):
                 tab.btn_digest.click()
                 application.clipboard.return_value.setText.assert_called_once_with(
                     comparison["expected"])
+                copied = application.clipboard.return_value.setText.call_args.args[0]
+                self.assertEqual(compare_digest(report, copied), comparison)
         finally:
             tab.close_review()
             tab.close()

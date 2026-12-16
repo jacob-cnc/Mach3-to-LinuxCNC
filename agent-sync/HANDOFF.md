@@ -1,5 +1,13 @@
 # Handoff notes
 
+### 2026-12-15 - P4.7 compare Run checksum with retained CAM review
+
+- **Changes** - [Selected revision](../docs/cam/README.md#check-the-selected-revision) accepts --run-sha256 as an alternative to supplying the staged path. The result identifies a supplied digest. Use the file path for independent byte evidence.
+- **Verified** - Eight review tests, six CLI cases and seven offline editor checks with --run-digest passed on the review 94 export. Two resume checks passed across 12 retained files with 1398 matched restart points and 68 expected refusals.
+- **Open questions** - Clipboard substitution checked the Run button output offline. No controller or physical run.
+- **Next step** - Use the staged file and retained revisions during native comparison. Guided resume generates different bytes.
+
+
 ### 2026-12-15 - P4.8 following error history
 
 - **Changes** - tools/diagnostic_timeline.py --feedback shows paired XYZ samples in inches at each status transition and retains gap warnings.
