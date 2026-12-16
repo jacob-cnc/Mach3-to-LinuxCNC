@@ -4,6 +4,21 @@
 
 Open the [offline wiring finder](finder.html) in a browser. Download the raw HTML first if viewing on GitHub. Search a terminal, conductor ID, function or device. All search terms must match the same path. For example, TB6.16 returns both legs of Cycle Start, XT1.11 shows the breakout and 7I73 header, and TB4.13 shows both proposed return branches. Filter by sheet or state and print just the visible paths. A HOLD row has no proposed conductor ID.
 
+### Review J hold filters
+
+Use the state dropdown in [the finder](finder.html) to select a HOLD topic. Add a sheet or terminal search and print the filtered list. Each held path has one topic and a review note. The 68 rows are drawing paths, not 68 missing wires or independent decisions. For example L07 summarizes C1.7 and C1.8.
+
+| Topic | Paths | Scope |
+| --- | ---: | --- |
+| Cabinet and axes | 31 | Supply, bonding, drive branches, independent stop and drive enable review |
+| Spindle | 7 | Supply choice, bonding, run and fault interfaces |
+| Manual pumps | 2 | Existing pump supplies and manual switches |
+| Future panel | 6 | 7I73 and wheel supply review |
+| Optional interfaces | 6 | Aggregate drive status, button rings, probe and setter interfaces |
+| Unused or reserved | 16 | Unfitted switches, unused return, spare contacts and reserved selector throws |
+
+These groups organize the review. They grant no release and do not change the 84 proposed paths. Optional features can still require an explicit decision about the unused interface. The 31 cabinet and axis rows include the spindle stop review. For the absent panel, keep wheel validity false. Run `python -B tools/wire_finder.py` to detect unclassified or duplicate HOLD entries.
+
 For the axis position rows in Diagnostics, search `x-pos-cmd` or `x-pulse-estimate` for the two E04 drive paths. Search `x-pos-fb` for all four E04B scale conductors. Substitute y or z for the other axes. These are HAL cross-references. The command and pulse estimate do not have their own physical terminals.
 
 Search the [diagnostic index](legend.md#diagnostic-index) by signal role or ID with **All sheets** and **All states** selected. A search for `cycle-start` returns I10 and the C11 return shared with Pause. Searching `spindle-enable` finds both O00 legs. Search `x-scale-counts` or `x-pos-fb` for the four X readhead paths. The separate `mpg-x` handwheel group includes a held path. State filters can hide part of a circuit. These references describe proposed signals and cannot verify the loaded HAL or physical connections.

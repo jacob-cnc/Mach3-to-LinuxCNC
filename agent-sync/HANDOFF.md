@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Review J hold filters 189
+
+[Finder topics](../docs/hardware/schematics/README.md#review-j-hold-filters) classify all 68 HOLD paths including 16 unused or reserved rows. Edge verified six group counts, combined E06C and TB4.18 search and reset. QET schedule check passed. No change to the drawing, GUI trace data or release state. Preview 188 predates these filters.
+
 ### 2026-12-16 - Offline preview 188 and wiring cross-check
 
 [Preview 188](../docs/release-inventory.md#windows-offline-preview-188) uses shift 187 tree e83c689 and packages the editable drawing and pin legend. Corrected the legend comparison for wheel-data-valid = 0 in the absent-panel draft. All 378 files matched on restore and after offline startup. Physical release remains open.

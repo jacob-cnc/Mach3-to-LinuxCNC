@@ -14,6 +14,58 @@ sys.path.insert(0, str(ROOT))
 from legend import diagnostic_index, feedback_index, scale_index
 
 
+# Review questions only. The QET schedule remains authoritative for path state.
+HOLD_GROUPS = {
+    "Cabinet and axes": [
+        ("AC1 AC1N AC0 AC0N AC4 AC4N AC5 AC5N AC2 AC2N",
+         "Review incoming supply, filter, disconnect and breaker allocation for the three supplies."),
+        ("PE1 PE2 PE3 PE4 PE5 PE6 PE8",
+         "Record the protective bonding review for the enclosure, supplies and machine."),
+        ("DV1 DV2 DVXP DVXR DVYP DVYR DVZP DVZR",
+         "Confirm drive supply, distribution capacity, branch protection and individual returns."),
+        ("ST1 ST2 ST3",
+         "Document the independent stop and reset review, including spindle energy."),
+        ("O01 O02 O03",
+         "Resolve whether the drive enable interfaces are used. The draft reserves all three."),
+    ],
+    "Spindle": [
+        ("AC3 AC3N PE7 PE9", "Resolve shared versus separate supply and verify VFD and spindle bonding."),
+        ("R01 R02 I14", "Verify isolated run and fault interfaces against the actual VFD settings."),
+    ],
+    "Manual pumps": [
+        ("AC6 AC7", "Record the existing supply and manual switching. Neither pump uses Mesa I/O."),
+    ],
+    "Future panel": [
+        ("L07 C1.7 C1.8", "Review as one panel power route. L07 summarizes the two C1 branches."),
+        ("P00.3 P01.3 P02.3", "Confirm wheel supply requirements and pinouts before fitting the panel."),
+    ],
+    "Optional interfaces": [
+        ("I16", "Determine whether the drives provide compatible aggregate fault status."),
+        ("SB1L SB2L", "Confirm lamp current and indication. Button contacts have separate paths."),
+        ("I12 I13 C13", "Review both probe interfaces and their shared common before enabling probing."),
+    ],
+    "Unused or reserved": [
+        ("I00 I02 I04 I06 I07 I08 C07", "Unfitted switches and unused return. No wire planned."),
+        ("R03 R04 I15 O04 O05", "Unallocated direction contacts or spare I/O. No wire planned."),
+        ("P05.5 P05.6 P06.5 P06.6", "Reserved selector positions. No active function assigned."),
+    ],
+}
+
+
+def classify_holds(paths):
+    result = {}
+    for group, entries in HOLD_GROUPS.items():
+        for keys, note in entries:
+            for key in keys.split():
+                if key in result:
+                    raise ValueError(f"Duplicate HOLD classification for {key}")
+                result[key] = (group, note)
+    held = [path for _, path, *_, state in paths if state == "HOLD"]
+    if sorted(result) != sorted(held):
+        raise ValueError(f"Review changed HOLD paths: {set(result) ^ set(held)}")
+    return result
+
+
 def render():
     revision = ET.parse(ROOT / "qet/3040.qet").getroot().get("title").split()[-4]
     ends = defaultdict(dict)
@@ -40,6 +92,7 @@ def render():
     cards = []
     sheets = set()
     paths = [tuple(row.values()) for row in rows(ROOT / "paths.csv")]
+    holds = classify_holds(paths)
     lookup, traces, details = {}, {}, {}
     feedback = {}
     diagnostic_index(paths, (ROOT.parent / "io-register.md").read_text(encoding="utf8"), lookup, traces)
@@ -82,7 +135,12 @@ def render():
                        for n, x, y in lines)
         warning = "".join(f'<strong>{escape(note)}</strong>' for note in sorted(notes))
         signals = "".join(f'<small>{escape(line)}</small>' for line in lookup.get(path, ()))
-        cards.append(f'<article data-sheet="{escape(sheet)}" data-state="{escape(state)}">'
+        extra = ""
+        if path in holds:
+            group, note = holds[path]
+            extra = f' data-group="{escape(group)}"'
+            warning += f"<small>{escape(group)} · {escape(note)}</small>"
+        cards.append(f'<article{extra} data-sheet="{escape(sheet)}" data-state="{escape(state)}">'
                      f'<header><b>{escape(path)}</b> {escape(sheet)} <em>{escape(state)}</em></header>'
                      f'<section>{signals}<div class="function">{escape(function)}</div>{body}{warning}</section></article>')
     if ends:
@@ -100,6 +158,9 @@ def render():
             parts.extend(feedback[f"LS{axis.upper()}.{pin}"] for pin in range(1, 5))
         signals[sid] = dict(signal=role, text="\n".join(parts))
     data = json.dumps(dict(revision=revision, signals=signals), ensure_ascii=False, indent=2)
+    groups = "".join(f'<option value="{escape(group)}">{escape(group)} ({sum(len(k.split()) for k, _ in entries)})</option>'
+                     for group, entries in HOLD_GROUPS.items())
+    template = template.replace("@GROUPS@", groups)
     return data + "\n", template.replace("@REV@", escape(revision)).replace("@SHEETS@", options).replace(
         "@CARDS@", "\n".join(cards))
 
