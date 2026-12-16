@@ -175,6 +175,7 @@ class MainWindow(QMainWindow):
     def closeEvent(self, event) -> None:  # noqa: N802 (Qt naming)
         """Stop polling and release the backend (removes the HAL component)."""
         self.timer.stop()
+        self.run.close_review()
         self.edit.close_checks()
         self.gate.close()
         try:
