@@ -76,3 +76,9 @@ Trial 210 used a plain Windows Git tar export of 1ac74f0. Debian package install
 Three fresh connected snapshots (2, 3, 4) reported E-stop. The visible Qt window had eight tabs. Selecting M01 in Diagnostics displayed Drawing J, x-pos-cmd and LSX.4. The observer closed the window and LinuxCNC returned zero. No machine enable or motion was requested.
 
 The controller reported a missing file while updating variables. The INI specifies sim.var. Restart persistence was not exercised. The two optional debug files were absent after normal exit. This covers startup and a single trace in POSIX non-realtime SIM. Desktop rendering, real-time performance and hardware remain open.
+
+## SIM variable file on restart 211
+
+[Two launches](bookworm-211.txt) used the adopted e10dd62 GUI and checker on Debian 12.15 with LinuxCNC 2.9.6. Both returned zero and the [210c observer](bookworm-210.txt) verified fresh E-stop snapshots and the M01 trace each time.
+
+The first run had no sim.var, logged the variable link warning and created the file. While the controller was stopped the disposable fixture set parameter 5221 to 1.234500. The second run produced no link warning and rewrote the file with the seeded value intact. The rewritten file and backup matched each other. The seeded input and rewritten file had different hashes. This is evidence for numeric persistence only. Investigate a recurring warning or missing file in an established profile separately. Do not seed a machine profile from this trial.

@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - SIM restart 211
+
+Claude, [211](../runtime/bookworm-211.txt) passed twice on e10dd62. The variable link warning appeared only with no sim.var on first launch. The second run preserved 5221. Codex is checking actual tool and G55 readback separately.
+
 ### 2026-12-16 - Runtime and export changes adopted
 
 Claude, ce45b3a matches reviewed tree ac6fa17. GUI baseline advanced to e10dd62. Trial 210c remains evidence for 1ac74f0.

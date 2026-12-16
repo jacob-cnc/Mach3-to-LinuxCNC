@@ -1,0 +1,135 @@
+Trial 211 | e10dd62 | same Debian 12 guest build and observer as 210c
+Disposable guest bash script only
+set -e
+export DEBIAN_FRONTEND=noninteractive LC_ALL=C HOME=/tmp PYTHONUNBUFFERED=1 PIP_NO_INDEX=1 PIP_FIND_LINKS=/tmp/wheels PIP_DISABLE_PIP_VERSION_CHECK=1 QT_QPA_PLATFORM=offscreen
+cat /etc/debian_version
+cd /tmp
+apt-get -y --no-install-recommends -o Dpkg::Use-Pty=0 install /tmp/debs/*.deb > /tmp/setup.log 2>&1 || { tail -40 /tmp/setup.log; exit 1; }
+tail -4 /tmp/setup.log
+dpkg-query -W -f='${db:Status-Status} ${db:Status-Eflag} ${Version}\n' linuxcnc-uspace
+dpkg --audit
+apt-get check
+df -h /tmp
+rm -f /tmp/debs/*.deb
+df -h /tmp
+mkdir /tmp/mill
+cd /tmp/mill
+tar xf /tmp/gui.tar
+cp /tmp/watch127.py .
+echo 127.0.0.1 localhost sim > /etc/hosts
+chown -R nobody:nogroup .
+su nobody -s /bin/bash -c 'HOME=/tmp tools/setup_mill_venv.sh'
+echo RUNTIME-OK
+
+export MILL_PYTHON=/tmp/sim-python PYTHONUTF8=1
+cd config/sim
+set +e
+for boot in 1 2; do
+echo BOOT "$boot"
+if test -f sim.var; then sha256sum sim.var; else echo NO-VAR; fi
+timeout 400 su nobody -s /bin/bash -c 'HOME=/tmp linuxcnc /tmp/mill/config/sim/industry-mill-sim.ini'
+rc=$?
+echo RESULT "$rc"
+cat /tmp/watch.log /tmp/linuxcnc_debug.txt /tmp/linuxcnc_print.txt
+grep -q 'SIM-GUI verified' /tmp/watch.log || exit 2
+test "$rc" = 0 || exit "$rc"
+ls -l sim.var*
+sha256sum sim.var*
+test -s sim.var || exit 3
+if test "$boot" = 1; then
+cp sim.var /tmp/initial.var
+awk '$1==5221 {$2="1.234500"} {print}' sim.var > /tmp/edited.var
+cat /tmp/edited.var > sim.var
+grep "^5221 " sim.var
+fi
+done
+awk '$1==5221 {print "PERSIST", $0; ok=($2==1.2345)} END {exit !ok}' sim.var
+
+Serial output excluding progress counters and blank lines
+UNPACK
+READY
+12.15
+0 added, 0 removed; done.
+Running hooks in /etc/ca-certificates/update.d...
+done.
+Processing triggers for libc-bin (2.36-9+deb12u14) ...
+installed ok 1:2.9.6
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+Looking in links: /tmp/wheels
+Processing /tmp/wheels/numpy-2.4.5-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+Processing /tmp/wheels/pyqtgraph-0.14.0-py3-none-any.whl
+Processing /tmp/wheels/colorama-0.4.6-py2.py3-none-any.whl
+Installing collected packages: numpy, colorama, pyqtgraph
+  Attempting uninstall: numpy
+    Found existing installation: numpy 1.24.2
+    Not uninstalling numpy at /usr/lib/python3/dist-packages, outside environment /tmp/mill/.venv-mill
+    Can't uninstall 'numpy'. No files were found to uninstall.
+Successfully installed colorama-0.4.6 numpy-2.4.5 pyqtgraph-0.14.0
+No broken requirements found.
+PyQt5.QtCore /usr/lib/python3/dist-packages/PyQt5/QtCore.abi3.so
+linuxcnc /usr/lib/python3/dist-packages/linuxcnc.cpython-311-x86_64-linux-gnu.so
+hal /usr/lib/python3/dist-packages/hal.py
+numpy /tmp/mill/.venv-mill/lib/python3.11/site-packages/numpy/__init__.py
+pyqtgraph /tmp/mill/.venv-mill/lib/python3.11/site-packages/pyqtgraph/__init__.py
+Runtime checks passed
+RUNTIME-OK
+BOOT 1
+NO-VAR
+LINUXCNC - 2.9.6
+Machine configuration directory is '/tmp/mill/config/sim'
+Machine configuration file is 'industry-mill-sim.ini'
+Starting LinuxCNC...
+linuxcnc TPMOD=tpmod HOMEMOD=homemod EMCMOT=motmod
+Note: Using POSIX non-realtime
+Found file(REL): ./industry-mill-sim.hal
+Found file(REL): ./mill-panel-sim.hal
+Found file(REL): ./probe-sim.hal
+Found file(REL): ./limits-sim.hal
+Found file(REL): ./sim-inputs.hal
+Waiting for component 'inihal' to become ready.........
+link (updating variable file): No such file or directory
+Shutting down and cleaning up LinuxCNC...
+task: 3804 cycles, min=0.000083, max=0.030006, avg=0.011554, 0 latency excursions (> 10x expected cycle time of 0.010000s)
+Note: Using POSIX non-realtime
+RESULT 0
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-nobody'
+This plugin does not support propagateSizeHints()
+SIM-GUI verified [2, 3, 4] PowerState.ESTOP 8 tabs, M01 and LSX.4
+cat: /tmp/linuxcnc_debug.txt: No such file or directory
+cat: /tmp/linuxcnc_print.txt: No such file or directory
+-rw-r--r-- 1 nobody nogroup 1666 Dec 16 17:28 sim.var
+-rw-r--r-- 1 nobody nogroup 1666 Dec 16 17:27 sim.var.bak
+163bbf80485fe2fe12700c1acb4b05eff774df68176d17e4eef5de8a7024c1ae  sim.var
+163bbf80485fe2fe12700c1acb4b05eff774df68176d17e4eef5de8a7024c1ae  sim.var.bak
+5221 1.234500
+BOOT 2
+60a1742a03d5c6ed7eb5fc5eda48fc4a78c904df4073c68c5c8a87eb3e8dd24e  sim.var
+LINUXCNC - 2.9.6
+Machine configuration directory is '/tmp/mill/config/sim'
+Machine configuration file is 'industry-mill-sim.ini'
+Starting LinuxCNC...
+linuxcnc TPMOD=tpmod HOMEMOD=homemod EMCMOT=motmod
+Note: Using POSIX non-realtime
+Found file(REL): ./industry-mill-sim.hal
+Found file(REL): ./mill-panel-sim.hal
+Found file(REL): ./probe-sim.hal
+Found file(REL): ./limits-sim.hal
+Found file(REL): ./sim-inputs.hal
+Shutting down and cleaning up LinuxCNC...
+task: 3794 cycles, min=0.000078, max=0.025095, avg=0.011472, 0 latency excursions (> 10x expected cycle time of 0.010000s)
+Note: Using POSIX non-realtime
+RESULT 0
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-nobody'
+This plugin does not support propagateSizeHints()
+SIM-GUI verified [2, 4, 6] PowerState.ESTOP 8 tabs, M01 and LSX.4
+cat: /tmp/linuxcnc_debug.txt: No such file or directory
+cat: /tmp/linuxcnc_print.txt: No such file or directory
+-rw-r--r-- 1 nobody nogroup 1666 Dec 16 17:29 sim.var
+-rw-r--r-- 1 nobody nogroup 1666 Dec 16 17:28 sim.var.bak
+c7fd9b0453e6015a6bb7db1c8c15b5da1aa60ca3d21f6433100014b7062426bd  sim.var
+c7fd9b0453e6015a6bb7db1c8c15b5da1aa60ca3d21f6433100014b7062426bd  sim.var.bak
+PERSIST 5221	1.234500
+FINISHED 0
+[  950.416254] reboot: Power down
