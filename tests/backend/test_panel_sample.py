@@ -10,6 +10,7 @@ class ChangingPanel(FakeComp):
     def __init__(self):
         super().__init__({
             "feed-override": (0.0, 0.75), "spindle-override": (None, 1.0),
+            "wheel-data-valid": (True, True), "wheel-data-stable": (True, True),
             "mpg-x": (-1, 3), "mpg-y": (0, 1), "mpg-z": (None, 4),
             "cycle-start": (False, True), "cycle-pause": (True, False),
             "jog-select": (1, 2), "rapid-select": (2, 1), "jog-enable": (True, False),
@@ -69,7 +70,8 @@ def test_cabinet_only_then_partial_panel_recovery(tmp_path):
     backend._bound = {"cycle-pause", "jog-enable"}
     panel = backend.poll().panel
     assert panel.pause_pressed and not panel.connected
-    backend._bound.add("mpg-x")
+    backend._comp.update({"wheel-data-valid": True, "wheel-data-stable": True})
+    backend._bound.update(("mpg-x", "wheel-data-valid", "wheel-data-stable"))
     panel = backend.poll().panel
     assert panel.connected and panel.wheel_counts[0] == 0
     backend._bound.remove("mpg-x")

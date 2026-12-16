@@ -15,6 +15,8 @@ def check_panel(s):
         assert pin.bound and pin.value is not None, name
         assert pin.value == logical, (name, pin.value, logical)
 
+    expect("wheel-data-valid", True)
+    expect("wheel-data-stable", True)
     for i, axis in enumerate("xyz"):
         expect("mpg-" + axis, panel.wheel_counts[i])
     expect("cycle-start", panel.start_pressed)

@@ -2010,6 +2010,12 @@ def test_wheel_recovery_stream(backend):
 
     assert stream("0 21 -32 43\n0 55 -66 77\n") == pytest.approx(start)
     assert gets("jog-enable") == "FALSE"
+    lost = backend.poll()
+    assert lost.panel.jog_block_reason == "wheel data unavailable"
+    assert all(p.value is None for p in lost.hal_pins if p.name.startswith("mpg-"))
     assert stream("1 -100 200 -300\n") == pytest.approx(start)
     assert gets("jog-enable") == "TRUE"
+    restored = backend.poll()
+    check_panel(restored)
+    assert restored.panel.wheel_counts == (-100, 200, -300)
     assert stream("1 -99 199 -299\n") == pytest.approx((1.001, 0.999, -0.999))
