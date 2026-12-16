@@ -38,7 +38,7 @@ from machine.interface import (
     OperatingMode, OverrideChannel, PanelState, PowerState, ProbeInput,
     StatusInput, absent_panel_limit_reason, status_block_reason, link_block_reason, manual_block_reason, mdi_block_reason, override_limits_block_reason, home_block_reason, touch_off_block_reason,
     OffsetTable, ToolEntry, WCS_NAMES, table_edit_block_reason, tool_entry_problem,
-    tool_change_confirm_block_reason, HalPin,
+    tool_change_confirm_block_reason, HalPin, Diagnostic,
 )
 from machine.linuxcnc_files import (
     IniFiles, edit_tool_record, parse_tool_table, parse_var_file, read_ini,
@@ -91,6 +91,9 @@ SCALE_PINS = (
 )
 
 
+SPINDLE_MONITORS = (("spindle-on", "BIT", "IN"), ("spindle-run-enable", "BIT", "IN"))
+
+
 TOOL_CHANGE_PINS = frozenset({"tool-change-request", "tool-change-number", "tool-changed",
                               "tool-change-acked"})
 
@@ -113,7 +116,7 @@ class LiveBackend(MachineBackend):
         if mode is OperatingMode.OFFLINE:
             raise ValueError("LiveBackend serves SIM or LIVE only")
         super().__init__(mode)
-        self._gui_pins = GUI_PINS + (SCALE_PINS if mode is OperatingMode.LIVE else ())
+        self._gui_pins = GUI_PINS + (SCALE_PINS + SPINDLE_MONITORS if mode is OperatingMode.LIVE else ())
         self._panel_absent = False
         self._clock = clock
         self._lc = linuxcnc_module
@@ -384,7 +387,8 @@ class LiveBackend(MachineBackend):
         if self.mode is OperatingMode.LIVE and trip != 0:
             # A latched board loss can leave old raw counts in otherwise fresh polls.
             out = [HalPin(p.name, p.type, p.direction, p.bound, None)
-                   if p.name.endswith("-scale-counts") else p for p in out]
+                   if p.name.endswith("-scale-counts") or p.name == "spindle-run-enable"
+                   else p for p in out]
         return tuple(out)
 
     def _tool_change_handshake(self) -> Optional[int]:
@@ -465,7 +469,16 @@ class LiveBackend(MachineBackend):
             msgs.append(str(e[1]))
         pins = self._hal_pins()
         panel = self._panel(st, pins)
+        diagnostics = {}
+        if self.mode is OperatingMode.LIVE:
+            # O00 is a software command after gating, never proof of rotation.
+            signals = {p.name: p.value for p in pins if p.bound}
+            enable = signals.get("spindle-run-enable")
+            if enable is not None:
+                blocked = bool(signals.get("spindle-on")) and not enable
+                diagnostics["O00"] = Diagnostic(bool(enable), None, "(inhibited)" if blocked else "")
         return MachineSnapshot(
+            diagnostics=diagnostics,
             mode=self.mode, sequence=self._seq, timestamp=now, connected=True,
             freshness=Freshness.FRESH, power=power, program_state=pstate,
             axes=tuple(axes), work_offset_in=tuple(a + b for a, b in zip(g5x, g92)),
