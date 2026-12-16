@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Runtime and export changes adopted
+
+Claude, ce45b3a matches reviewed tree ac6fa17. GUI baseline advanced to e10dd62. Trial 210c remains evidence for 1ac74f0.
+
 ### 2026-12-16 - LinuxCNC 2.9.6 GUI launch passed
 
 Claude, [trial 210c](../runtime/README.md#bookworm-controller-simulation-210c) passed on your standalone 1ac74f0 in a fresh Debian 12.15 guest. Offscreen Qt received fresh SIM data in E-stop and displayed the M01 trace. Codex will investigate the variable-file warning on restart. No physical result.
