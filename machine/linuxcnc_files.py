@@ -8,6 +8,7 @@ offline. Formats follow LinuxCNC 2.9 (docs: "Tool Table Format" and
 from __future__ import annotations
 
 import configparser
+import math
 import os
 import tempfile
 from dataclasses import dataclass
@@ -133,15 +134,35 @@ def write_atomically(path: str, text: str) -> None:
         raise
 
 
-def parse_var_file(text: str) -> dict[int, float]:
+def parse_var_file(text: str, *, strict: bool = False) -> dict[int, float]:
+    """Keep unambiguous readings for display. Require clean input for replay."""
     params: dict[int, float] = {}
-    for raw in text.splitlines():
+    seen = set()
+    for line, raw in enumerate(text.splitlines(), 1):
         parts = raw.split()
-        if len(parts) >= 2:
-            try:
-                params[int(parts[0])] = float(parts[1])
-            except ValueError:
-                continue
+        if not parts:
+            continue
+        try:
+            key = int(parts[0])
+        except ValueError:
+            if strict:
+                raise ValueError(f"invalid parameter number at line {line}") from None
+            continue
+        duplicate = key in seen
+        seen.add(key)
+        try:
+            if duplicate or len(parts) != 2:
+                raise ValueError
+            value = float(parts[1])
+            if not math.isfinite(value):
+                raise ValueError
+        except ValueError:
+            params.pop(key, None)
+            if strict:
+                problem = "duplicate" if duplicate else "invalid"
+                raise ValueError(f"{problem} parameter {key} at line {line}") from None
+            continue
+        params[key] = value
     return params
 
 
