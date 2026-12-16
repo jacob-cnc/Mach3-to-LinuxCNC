@@ -100,6 +100,11 @@ class DiagnosticsTab(QWidget):
         right.addWidget(log, 1)
 
         hal = Section("HAL: mill-gui pins (read-only, links recorded at attachment)")
+        self.following = caption("")
+        self.following.setWordWrap(True)
+        self.following.hide()
+        self.following.setToolTip("LinuxCNC joint status in machine inches. Peak is the controller high mark.")
+        hal.body.addWidget(self.following)
         self.hal = QTableWidget(0, 5)
         self.hal.setHorizontalHeaderLabels(["Pin", "Type", "Dir", "At attach", "Value"])
         self.hal.verticalHeader().setVisible(False)
@@ -294,6 +299,22 @@ class DiagnosticsTab(QWidget):
         self._sample_scales(s)
         have_data = s.connected and s.freshness is not Freshness.MISSING
         stale = have_data and s.freshness is Freshness.STALE
+        self.following.setVisible(s.mode is not OperatingMode.OFFLINE)
+        pins = {p.name: p.value for p in s.hal_pins if p.bound}
+        usable = have_data and not stale and (
+            s.mode is OperatingMode.SIM or
+            (s.mode is OperatingMode.LIVE and pins.get("mesa-link-trip") == 0))
+        if usable:
+            def pair(axis):
+                err, peak = axis.following_error_in, axis.following_peak_in
+                current = "--" if err is None else f"{err:+.6f}"
+                high = "--" if peak is None else f"{peak:.6f}"
+                return f"{current} / {high}"
+
+            self.following.setText("Following error / peak (in)   " + "   ".join(
+                f"{name} {pair(axis)}" for name, axis in zip("XYZ", s.axes)))
+        else:
+            self.following.setText("Following error unavailable")
         self._update_hal(s.hal_pins if have_data else (), stale=stale,
                          connected=s.connected, mode=s.mode)
         for m in s.messages:
