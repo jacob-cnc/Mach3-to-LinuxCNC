@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Full offline trace through 44
+
+- **Changes** - Updated Windows baseline through guided arc recovery on a8794e2c.
+- **Verified** - 1,060 passed in 572.63 seconds with exit zero. Both ordered collections matched the journal and all 473 files matched the queue at 71f5123 after execution.
+- **Open questions** - Windows mock coverage only. Claude's SIM evidence remains through 37.
+- **Next step** - Full trace through 45 started with 1,066 independently collected cases. Check absent-device setup through the GUI.
+
 ### 2026-12-15 - P8.7 active cycle recovery
 
 - **Changes** - Added PromptReview.test_cycle_recovery for two outage types in running, paused and single-block wait.
