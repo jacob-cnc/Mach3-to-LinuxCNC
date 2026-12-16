@@ -100,9 +100,11 @@ class Chip(QLabel):
         bg, fg = self.LEVELS.get(level, self.LEVELS["idle"])
         self.setText(text)
         self.level = level
-        self.setStyleSheet(
-            f"QLabel {{ background-color: {COLORS[bg]}; color: {COLORS[fg]};"
-            f" border-radius: 5px; padding: 4px 10px; font-weight: bold; }}")
+        # Reapplying an identical Qt stylesheet repolishes the widget every poll.
+        style = (f"QLabel {{ background-color: {COLORS[bg]}; color: {COLORS[fg]};"
+                 f" border-radius: 5px; padding: 4px 10px; font-weight: bold; }}")
+        if self.styleSheet() != style:
+            self.setStyleSheet(style)
 
 
 class Lamp(QLabel):
@@ -118,8 +120,10 @@ class Lamp(QLabel):
         self.on = on
         bg = COLORS[color] if on else COLORS["bg_surface"]
         fg = COLORS["text_primary"] if on else COLORS["text_disabled"]
-        self.setStyleSheet(f"QLabel {{ background: {bg}; color: {fg};"
-                           f" border-radius: 16px; padding: 2px 10px; font-weight: bold; }}")
+        style = (f"QLabel {{ background: {bg}; color: {fg};"
+                 f" border-radius: 16px; padding: 2px 10px; font-weight: bold; }}")
+        if self.styleSheet() != style:
+            self.setStyleSheet(style)
 
 
 def big_button(text: str, color: str = "btn_primary", checkable: bool = False) -> QPushButton:
