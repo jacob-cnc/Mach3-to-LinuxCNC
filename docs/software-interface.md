@@ -80,6 +80,10 @@ Run `python -B tools/check_run_units.py /path/to/trusted/gui` with the Windows m
 
 All four cases passed on Claude 3bc1e62 and the combined review 356d90f. The synthetic buttons are held across two 100 ms clock advances to let the mock recognize a press. This is a mock test interval only. LinuxCNC SIM, physical panel timing and measured motion remain open.
 
+### P8.3 work-coordinate projections
+
+The expanded run matrix in `tools/check_run_units.py` passed on fc52c30 and 313acd04. The synthetic path starts at work zero with machine origin offset (2, 2, −1) inches. Its three successive endpoints in work inches are (0.25, 0, 0), (0.25, 0.5, 0) and (0.25, 0.5, −0.125). For G20 and G21 sources with each initial display unit, the check reads the plotted data on Edit and Run in XY, XZ and YZ. It compares each segment with independent expected vertices, checks the axis captions and compares the Run marker with the mock work position. Highlighting follows the source block during motion and pause and clears at completion. Projection changes and unit toggles issue no commands. This covers the offscreen plot data for linear travel. Native SIM, visual readability and physical position remain separate checks.
+
 ### P8.3 override and current-line rehearsal
 
 The same command now runs four additional jobs combining G20 and G21 with both initial displays. On Windows, all eight cases passed on published fc52c30 and combined 60fe310b. The mock uses a synthetic one-inch feed leg followed by a one-inch rapid leg. The fixture compares measured changes in mock coordinates over 200 ms with the expected distances and checks the Run line counter, the ribbon feed units and commanded RPM. It covers 0, 50, 100 and 150 percent feed, 50, 100 and 120 percent spindle and all four assigned rapid positions. Rapid travel continues at its selected fraction with the feed override at zero. Completion clears the active line and spindle command. No new backend command appeared after the initial program dispatch.

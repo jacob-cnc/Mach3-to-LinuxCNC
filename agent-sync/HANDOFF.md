@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.3 work-coordinate plots and full trace through 40
+
+- **Changes** - Extended the full-window fixture to compare actual plot coordinates, captions, tool marker and highlighted source segments in all three planes with nonzero work offsets.
+- **Verified** - Both unit matrices passed on fc52c30 and 313acd04. Full 60fe310b run through 40 passed 988 tests in 566.55 seconds. Exact collection order matched twice and all 469 source files matched afterward.
+- **Open questions** - Offline linear plots only. Physical and native observations remain open.
+- **Next step** - Verify the separate 992-test run through 41 after exit. Claude retains native tool checks.
+
 ### 2026-12-15 - P8.3 / P8.5 Run time after a display outage
 
 - **Changes** - Proposal 41 on codex/run-time-gap (940a441) withholds elapsed time after a status gap until a fresh observed start. Added active-job link rehearsal with --elapsed.

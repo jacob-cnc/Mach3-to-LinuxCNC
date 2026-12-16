@@ -7,6 +7,39 @@ import unittest
 
 
 class RunUnits(unittest.TestCase):
+    def check_projections(self, win, snapshot, mm):
+        # Independent fixture vertices in work inches, including a negative Z leg.
+        vertices = [(0, 0, 0), (.25, 0, 0), (.25, .5, 0), (.25, .5, -.125)]
+        scale = 25.4 if mm else 1
+        suffix = "mm" if mm else "in"
+        for preview in (win.edit.preview, win.run.preview):
+            for plane in ("XY", "XZ", "YZ"):
+                preview.plane.setCurrentText(plane)
+                self.assertEqual(preview.plane.currentText(), plane)
+                curves = [item for item in preview.plot.listDataItems()
+                          if item is not preview._tool_item and item not in preview._hl_items]
+                self.assertEqual(len(curves), 3)
+                for dimension, letter in enumerate(plane):
+                    index = "XYZ".index(letter)
+                    axis = preview.plot.getAxis(("bottom", "left")[dimension])
+                    self.assertEqual(axis.labelText, f"{letter} ({suffix})")
+                    expected = [v[index] * scale for v in vertices]
+                    for i, curve in enumerate(curves):
+                        points = curve.getData()[dimension]
+                        for actual, target in zip(points, expected[i:i + 2], strict=True):
+                            self.assertAlmostEqual(actual, target)
+                    if preview is win.run.preview:
+                        marker, = preview._tool_item.getData()[dimension]
+                        self.assertAlmostEqual(marker, snapshot.axes[index].work_in * scale)
+                        if snapshot.program_state == ProgramState.IDLE:
+                            self.assertFalse(preview._hl_items)
+                        else:
+                            current, = preview._hl_items
+                            leg = snapshot.program_line - 2
+                            for actual, target in zip(current.getData()[dimension],
+                                                      expected[leg:leg + 2], strict=True):
+                                self.assertAlmostEqual(actual, target)
+
     def test_override_matrix(self):
         for code, distance, feed in (("G20", "1", "12"), ("G21", "25.4", "304.8")):
             for metric in (False, True):
@@ -127,6 +160,8 @@ class RunUnits(unittest.TestCase):
             win.tick()  # same instant, so position changes cannot be attributed to elapsed time
             now = backend.snapshot
             self.assertEqual(win.units.is_metric, mm)
+            if now.program_file:
+                self.check_projections(win, now, mm)
             self.assertEqual(len(backend.command_log), count)
             for field in ("program_units", "program_state", "program_file", "program_line",
                           "tools", "offsets", "panel"):
@@ -179,12 +214,18 @@ class RunUnits(unittest.TestCase):
             backend.panel_buttons(start=False)
             self.assertEqual(tick().program_state, ProgramState.RUNNING)
             display(metric)
-            final = tick(55)
+            for line in (3, 4):
+                for _ in range(40):
+                    if tick().program_line == line:
+                        break
+                self.assertEqual(backend.snapshot.program_line, line)
+                display(not win.units.is_metric)
+            final = tick(15)
             self.assertEqual(final.program_state, ProgramState.IDLE)
             self.assertEqual(final.offsets, initial.offsets)
             self.assertEqual(final.tools, initial.tools)
             self.assertEqual(final.program_units, code)
-            for axis, value, origin in zip(final.axes, (0.25, 0.5, 0), (2, 2, -1), strict=True):
+            for axis, value, origin in zip(final.axes, (0.25, 0.5, -.125), (2, 2, -1), strict=True):
                 self.assertAlmostEqual(axis.work_in, value)
                 self.assertAlmostEqual(axis.machine_in, origin + value)
             display(not metric)
@@ -200,7 +241,8 @@ class RunUnits(unittest.TestCase):
             for metric in (False, True):
                 with self.subTest(code=code, metric=metric), tempfile.TemporaryDirectory() as folder:
                     path = Path(folder) / "offline.ngc"
-                    path.write_bytes(f"{code} G90\nG1 X{x} F{feed}\nG1 Y{y}\nM2\n".encode())
+                    z = "-.125" if code == "G20" else "-3.175"
+                    path.write_bytes(f"{code} G90\nG1 X{x} F{feed}\nG1 Y{y}\nG1 Z{z}\nM2\n".encode())
                     self.exercise(path, code, metric)
 
 
