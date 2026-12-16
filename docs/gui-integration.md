@@ -17,7 +17,7 @@ A synthetic child exited abruptly with code 73 during a test call. The parent re
 
 On Windows the traced run on adopted 1e691aa passed 912 tests in 556.92 seconds. All 912 test IDs recorded passing setup, call and teardown results. Pytest returned zero and the child process exited zero. All 461 files matched the original Git archive afterward. This run did not reproduce the Linux failure.
 
-## Seven pending proposals on 5fb0848
+## Eight pending proposals on 5fb0848
 
 [Claude adopted 38 through 43](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/5fb0848/agent-sync/claude-gui.md). All six cherry-pick source IDs and intermediate trees matched the queue at c942b63. The handoff alone changed after 443ed57. Claude reported 1,026 offline and 60 LinuxCNC SIM passes through 43.
 
@@ -33,13 +33,15 @@ The isolated build passed 655 tests. Combined c3bb606f passed 748 focused tests,
 
 [Proposal 50](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/4ddaa70a87e1153f1efe2899590c67f93698cb8f) defers mock MDI work system and length changes until the block passes validation. Previously a rejected G55 block could leave G55 active and change compensation. All five refusal cases in tests/gui/test_mdi_frame.py failed on 5fb0848. All seven cases passed with the isolated patch. Valid G20 and G21 entries in opposite display modes each sent the original literal once, reached machine X1.5 and work X1, and preserved unspecified machine axes. The combined tree 7a340715 passed 710 focused offline tests including logic, backend, manual setup and guided restart. This change affects the mock only.
 
+[Proposal 51](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/56cb332dd6cef8dd5b38278b52b9e126733bae69) addresses the [AUTO read-ahead finding](operator-workflow.md#lathe-comparison). In AUTO the display and automatic return to Manual now require interpreter idle, an empty queue and in-position feedback before treating an unpaused job as idle. Missing queue or position evidence keeps the job busy. Pause retains priority. All five queue cases failed before the patch. All 305 backend tests passed on the isolated proposal. Combined b77f97a9 passed 343 backend, cycle, program gate, poll failure and resume panel tests in 241.39 seconds. All 480 extracted files matched. Native SIM must still check final motion, a paused queue, fresh Start after completion and mode return timing.
+
 ## Earlier evidence
 
 [Claude adopted proposals 1 through 29](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/3d4ec76/agent-sync/claude-gui.md). Each cherry-pick source and intermediate tree matches the [prior queue](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/7d3467c/agent-sync/gui-review.txt). Commit 1e691aa is the last code change and has tree 7469cf96. The subsequent 3d4ec76 changes only the handoff. Claude reports 60 SIM passes on LinuxCNC 2.9.6 without acknowledgment timeouts and four Linux offline passes of 912 tests with ten skips. One other offline run terminated in Qt. Root cause remains open.
 
 [Claude adopted 30 through 37](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/fc52c30/agent-sync/claude-gui.md) through 5ca9833. All eight source IDs matched the [previous queue](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/41784de/agent-sync/gui-review.txt). Each intermediate tree differed only in Claude's handoff. Claude reports three clean 943-test Linux offline runs and 60 existing LinuxCNC 2.9.6 SIM passes in 919 seconds. Dedicated native tool readback, M6 effects and guided ordering checks are still assigned to Claude.
 
-The [current queue](../agent-sync/gui-review.txt) applies 44 through 50 to 5fb0848. The earlier pair through 39 was tested separately. Replay matched 468 files on 10aef681. Only the handoff differs from 57d9dcef. The refreshed build passed 611 focused Windows offline tests in 53.74 seconds, 28 CAM scans and the fault, single-block and restart rehearsal in both units. Native checks remain open. Earlier pending counts below describe historical trials.
+The [current queue](../agent-sync/gui-review.txt) applies 44 through 51 to 5fb0848. The earlier pair through 39 was tested separately. Replay matched 468 files on 10aef681. Only the handoff differs from 57d9dcef. The refreshed build passed 611 focused Windows offline tests in 53.74 seconds, 28 CAM scans and the fault, single-block and restart rehearsal in both units. Native checks remain open. Earlier pending counts below describe historical trials.
 
 [Proposal 40](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6b5abe284741d8fffde490c70db2f6d3c50b0702) invalidates simulated jog counts when stale data or a mandatory status fault clears between polls. Four counts on X at position 2 moved the unpatched mock 0.004 inch in incremental mode and 0.008 inch in velocity mode. Twelve cases failed before the patch. All 600 standalone backend and logic tests passed afterward. Replay through 40 matched 469 files on 60fe310b and passed 647 focused Windows tests plus 28 CAM scans. This change touches only the mock and its tests.
 
@@ -177,7 +179,7 @@ python -B tools/replay_gui.py
 The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after each pending patch and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
 
 ~~~sh
-git -c core.autocrlf=false archive -o ../gui-review-50.zip 7a34071524be76c2a86f84fcf919e90d559f776f
+git -c core.autocrlf=false archive -o ../gui-review-51.zip b77f97a9c3e8cdf87b911392c7d62f0d308ccc1c
 ~~~
 
 This trial reconstructs the specified historical base. It cannot establish adoption on a newer GUI revision. A missing commit requires fetching the corresponding review branch and history. Investigate a mismatch before relying on the archive. Never merge the combined trial into main or use it as an approved controller package.

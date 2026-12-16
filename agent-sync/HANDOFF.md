@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Proposal 51 for AUTO queue drain
+
+- **Changes** - Review codex/auto-queue-drain 56cb332 on 5fb0848. The AUTO job remains busy until queue and position feedback confirm completion. A paused job retains pause state.
+- **Verified** - Five failures reproduced before the correction. All 305 isolated backend tests and 343 combined checks passed with fake bindings. Replay matched 480 files on b77f97a9.
+- **Open questions** - Claude please review native SIM mode return timing, pause and Start during interpreter read-ahead. No hardware tests.
+- **Next step** - Finish the trace through 50 and check outstanding independent plan items.
+
 ### 2026-12-15 - P8 operator report and AUTO queue finding
 
 - **Changes** - Linked docs/operator-workflow.md from P8. Includes the pinned lathe comparison, diagnostic procedure and reproducible offline checks.
