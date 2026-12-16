@@ -48,6 +48,7 @@ class ToolsTab(QWidget):
         self._active_length = None
         self._tools: tuple = ()
         self._in_spindle = 0
+        self._reload_required = False
         self._baseline: Optional[ToolEntry] = None
         self._initialized = False
         self._awaiting_refresh = False
@@ -190,6 +191,7 @@ class ToolsTab(QWidget):
         self.entry_z.set_value_in(t.z_offset_in)
         self.edit_comment.setMaxLength(max(80, len(t.comment.encode("utf-16-le")) // 2))
         self.edit_comment.setText(t.comment)
+        self._reload_required = False
         self._baseline = self._tool(t.number)
         self._refresh_editor_state()
 
@@ -201,13 +203,16 @@ class ToolsTab(QWidget):
         n = self.spin_number.value()
         if self._awaiting_refresh:
             return "Waiting for the updated tool table"
-        if self._tool(n) != self._baseline:
+        if self._reload_required or self._tool(n) != self._baseline:
             return f"T{n} changed. Reload before continuing."
         return ""
 
     def _refresh_editor_state(self) -> None:
         n = self.spin_number.value()
         exists = self._tool(n) is not None
+        # A later matching row cannot undo an observed replacement.
+        if not self._awaiting_refresh and self._tool(n) != self._baseline:
+            self._reload_required = True
         conflict = self._conflict()
         if conflict:
             self.chip_edit.set(conflict, "warn")
@@ -232,6 +237,8 @@ class ToolsTab(QWidget):
         n = self.spin_number.value()
         latest = next((t for t in snapshot.tools if t.number == n), None)
         if not conflict and latest != self._baseline:
+            self._reload_required = True
+            self._refresh_editor_state()
             conflict = f"T{n} changed. Wait for the table to refresh."
         if conflict:
             self.message.emit(conflict, "error")

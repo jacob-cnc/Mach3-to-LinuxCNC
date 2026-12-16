@@ -90,3 +90,23 @@ def test_gap_after_save_requires_readback(tab, mock):
     assert not tab._awaiting_refresh
     assert tab.btn_save.isEnabled()
     assert tab.edit_comment.text() == "new draft"
+
+
+def test_tool_conflict_survives_value_return(tab, mock):
+    original = mock.snapshot.tools[0]
+    tab.update_snapshot(mock.snapshot)
+    tab.spin_number.setValue(original.number)
+    tab.edit_comment.setText("draft")
+    for entry in (replace(original, comment="replacement"), original):
+        assert mock.set_tool(entry).ok
+        tab.update_snapshot(mock.poll())
+    tab.units.toggle()
+    assert tab.edit_comment.text() == "draft"
+    assert not tab.btn_save.isEnabled()
+    before = list(mock.command_log)
+    for action in (tab.save_tool, tab.delete_tool, tab.change_tool):
+        assert action() is None
+    assert mock.command_log == before
+    tab.btn_reload.click()
+    assert tab.editor_entry() == original
+    assert tab.btn_save.isEnabled()
