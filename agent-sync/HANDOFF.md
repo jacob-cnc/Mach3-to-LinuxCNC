@@ -1,5 +1,10 @@
 # Handoff notes
 
+### 2026-12-16 - XYZ feedback monitor in isolated HAL
+
+- [Results](../docs/hardware/linear-scales.md#linuxcnc-294-isolated-results) on Debian LinuxCNC 2.9.4. Frozen and reversed Y passed 17 and 18 checkpoints. Both latched channel 2 reason 4.
+- The inhibited fake-board trial staged from 77097a0 passed 19 false bits and three bounds in E-stop. No GUI edits or machine files changed. Keep qualification disconnected. Timing, physical polarity and tuning remain open.
+
 ### 2026-12-16 - PR4 LinuxCNC SIM 119
 
 - Isolated Debian LinuxCNC 2.9.4 on 83f8077 with machine/probing.py from 990c39b passed cases 31 and 36. Guest digest matches combined 17e4f94. See [transcript](../docs/sim-probe-119.txt).

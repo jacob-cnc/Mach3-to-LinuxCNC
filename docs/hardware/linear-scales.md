@@ -88,7 +88,13 @@ From config/review in that image run `halrun guard-sim.hal` with [halrun](https:
 | trip | Y pulse estimate diverges from frozen measurement. Reason 4, channel 2, all four gates false |
 | latched | Restoring the estimate leaves the fault and inhibit in place |
 
-Proposal 61 uses the previous latch fault output to block reset with any outstanding amplifier request. This lets normal requests pass after reset. At GUI commit 6cf42d6 the fixture mirrors the five-input chain and final spindle run gate. It injects validity and readiness directly and keeps the synthetic spindle request high through the Y fault. Only the running checkpoint expects spindle-run.and true. The fixture omits upstream spindle qualification, iocontrol, physical stop circuitry, PID, stepgens and the board. A Windows C replay with substitute pin storage and the 2.9.6 logic, estop_latch and millguard function bodies matched all 17 checkpoints with nine values each. Native loading, actual reset pulse timing, independent Machine On and physical stop performance remain unverified.
+Proposal 61 uses the previous latch fault output to block reset with any outstanding amplifier request. This lets normal requests pass after reset. At GUI commit 6cf42d6 the fixture mirrors the five-input chain and final spindle run gate. It injects validity and readiness directly and keeps the synthetic spindle request high through the Y fault. Only the running checkpoint expects spindle-run.and true. The fixture omits upstream spindle qualification, iocontrol, physical stop circuitry, PID, stepgens and the board. A Windows C replay with substitute pin storage and the 2.9.6 logic, estop_latch and millguard function bodies matched all 17 checkpoints with nine values each. Actual reset pulse timing, independent Machine On and physical stop performance remain unverified.
+
+### LinuxCNC 2.9.4 isolated results
+
+[Guest transcripts](guard-sim-121.txt) record three separate disposable QEMU boots on Debian 13, POSIX non-realtime, with no network, persistent disk or hardware passthrough. This is separate from the 2.9.6 compile check. The module used Debian linuxcnc-uspace-dev 2.9.4-2+deb13u1 halcompile and headers, Yapps2 2.2.0 and Zig 0.13. The C wrapper was compiled with cc -target x86_64-linux-gnu -DRTAPI -DUSPACE -Wall -Werror -fPIC -c and linked with ld.lld -shared. Only the temporary guest image contained the installed module.
+
+The unchanged HAL fixture passed all 17 checkpoints. A second boot using the [reversed Y variant](reverse-y.patch) passed 18. To reproduce the variant apply the patch with git apply in a scratch copy containing guard-sim.hal and observe_guard.py. The extra running checkpoint checks that a synthetic pulse change of +0.1875 alone stays within 0.25. A measured change of -0.1875 then gives a discrepancy of 0.375. Both frozen and reversed cases reported reason 4 on channel 2 and held all three axis gates and spindle run false after the inputs returned to zero. These dimensionless test values are unsuitable for machine tuning.
 
 ### Driver-free integration trial
 
@@ -121,7 +127,7 @@ trap - EXIT
 
 The [observer](../../tools/observe_guard_trial.py) requires the staged INI path and E-stop state before and after 22 settled reads. Expect three synthetic bounds and 19 false bits, including both axis and spindle gates and the corresponding fake output pins. Preserve the log and exit status. These observations cannot establish field polarity, fault reaction time or actual output state. Do not reset or enable this trial.
 
-Offline evidence only. Windows staging matched all nine monitor input routes and the function order. Synthetic readings exercised the expected state and rejection of unexpected qualification, spindle output, Y PID enable, Z bound and controller state. Changed INI bytes were rejected before staging. Native integration remains pending.
+Windows staging matched all nine monitor input routes and the function order. Synthetic readings exercised the expected state and rejection of unexpected qualification, spindle output, Y PID enable, Z bound and controller state. Changed INI bytes were rejected before staging. The third guest boot used the staged 77097a0 export. All seven pinned inputs matched 6881a1f. The controller stayed in E-stop at both checks, all 19 observed bits were false, and all three synthetic bounds matched. The observer and controller exited successfully. The captured controller log tail was empty. No reset, motion, tuning or physical qualification was attempted. The 2.9.6 runtime remains untested.
 
 ## Minimum release evidence
 

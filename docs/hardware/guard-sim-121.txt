@@ -1,0 +1,64 @@
+guard
+START
+85ac18333b361f94d23beaec6d4cc6b3e694cd9c8c2b1faeb9a46c0225236548  guard-sim.hal
+cc214b20ad96a295896e31a34e57127378c00f29e586ea4a8b5ed25a32e9c6de  observe_guard.py
+5e773ea52673f46f8231d17d5ac049627301bd242c688eb7f6dd2b1b192ff064  /usr/lib/linuxcnc/modules/millguard.so
+Note: Using POSIX non-realtime
+guard-sim default (0, 0, 0, 0, 0, 0, 0, 0, 0)
+guard-sim stopped (1, 0, 0, 0, 0, 0, 0, 0, 0)
+guard-sim ready (1, 1, 0, 0, 0, 0, 0, 0, 0)
+guard-sim enabled (1, 1, 1, 1, 1, 0, 0, 0, 0)
+guard-sim stopped (1, 0, 0, 0, 0, 0, 0, 0, 0)
+guard-sim stopped (1, 0, 0, 0, 0, 0, 0, 0, 0)
+guard-sim stopped (1, 0, 0, 0, 0, 0, 0, 0, 0)
+guard-sim stopped (1, 0, 0, 0, 0, 0, 0, 0, 0)
+guard-sim stopped (1, 0, 0, 0, 0, 0, 0, 0, 0)
+guard-sim ready (1, 1, 0, 0, 0, 0, 0, 0, 0)
+guard-sim enabled (1, 1, 1, 1, 1, 0, 0, 0, 0)
+guard-sim stopped (1, 0, 0, 0, 0, 0, 0, 0, 0)
+guard-sim stopped (1, 0, 0, 0, 0, 0, 0, 0, 0)
+guard-sim ready (1, 1, 0, 0, 0, 0, 0, 0, 0)
+guard-sim running (1, 1, 1, 1, 1, 0, 0, 0, 1)
+guard-sim trip (0, 0, 0, 0, 0, 1, 4, 2, 0)
+guard-sim latched (0, 0, 0, 0, 0, 1, 4, 2, 0)
+Note: Using POSIX non-realtime
+RESULT 0
+DONE
+[   44.991725] reboot: Power down
+
+reverse
+START
+2de4916107010b0beb2749bbaa161ecf2f1bedd9cb5e891a3c4f322a4452cb90  guard-sim.hal
+cc214b20ad96a295896e31a34e57127378c00f29e586ea4a8b5ed25a32e9c6de  observe_guard.py
+5e773ea52673f46f8231d17d5ac049627301bd242c688eb7f6dd2b1b192ff064  /usr/lib/linuxcnc/modules/millguard.so
+Note: Using POSIX non-realtime
+guard-sim default (0, 0, 0, 0, 0, 0, 0, 0, 0)
+guard-sim stopped (1, 0, 0, 0, 0, 0, 0, 0, 0)
+guard-sim ready (1, 1, 0, 0, 0, 0, 0, 0, 0)
+guard-sim enabled (1, 1, 1, 1, 1, 0, 0, 0, 0)
+guard-sim stopped (1, 0, 0, 0, 0, 0, 0, 0, 0)
+guard-sim stopped (1, 0, 0, 0, 0, 0, 0, 0, 0)
+guard-sim stopped (1, 0, 0, 0, 0, 0, 0, 0, 0)
+guard-sim stopped (1, 0, 0, 0, 0, 0, 0, 0, 0)
+guard-sim stopped (1, 0, 0, 0, 0, 0, 0, 0, 0)
+guard-sim ready (1, 1, 0, 0, 0, 0, 0, 0, 0)
+guard-sim enabled (1, 1, 1, 1, 1, 0, 0, 0, 0)
+guard-sim stopped (1, 0, 0, 0, 0, 0, 0, 0, 0)
+guard-sim stopped (1, 0, 0, 0, 0, 0, 0, 0, 0)
+guard-sim ready (1, 1, 0, 0, 0, 0, 0, 0, 0)
+guard-sim running (1, 1, 1, 1, 1, 0, 0, 0, 1)
+guard-sim running (1, 1, 1, 1, 1, 0, 0, 0, 1)
+guard-sim trip (0, 0, 0, 0, 0, 1, 4, 2, 0)
+guard-sim latched (0, 0, 0, 0, 0, 1, 4, 2, 0)
+Note: Using POSIX non-realtime
+RESULT 0
+DONE
+[   46.471639] reboot: Power down
+
+inhibited integration
+START
+Trial directory /tmp/trial121
+Observed 19 false bits and three synthetic bounds in E-stop
+RESULT 0
+DONE
+[   21.885088] reboot: Power down

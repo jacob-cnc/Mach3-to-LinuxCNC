@@ -1,0 +1,17 @@
+--- a/guard-sim.hal
++++ b/guard-sim.hal
+@@ -93,9 +93,12 @@
+ sets z-amp-request 1
+ setp spindle-run.in-00 1
+ loadusr -w python3 observe_guard.py running
+-# Frozen Y scale with a change in pulse estimate.
+-setp millguard.pulse-1 1
++# Opposed Y feedback. Neither change alone exceeds 0.25.
++setp millguard.pulse-1 0.1875
++loadusr -w python3 observe_guard.py running
++setp millguard.measured-1 -0.1875
+ loadusr -w python3 observe_guard.py trip
+ setp millguard.pulse-1 0
++setp millguard.measured-1 0
+ loadusr -w python3 observe_guard.py latched
+ stop
