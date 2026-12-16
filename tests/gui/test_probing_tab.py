@@ -775,3 +775,38 @@ def test_changed_plane_reference_refuses_apply_before_next_poll(win, clock):
     step(win, clock, 0.1)
     assert p.cal.length is None and "Plane height" in p.cal.chip.text()
     assert not p.cal.btn_apply.isEnabled() and b.snapshot.tools == before
+
+
+@pytest.mark.parametrize("setter", [False, True])
+def test_rejected_retry_discards_old_proposal(win, clock, monkeypatch, setter):
+    p = (ready_setter if setter else ready_probe)(win, clock)
+    start = p.start_tool if setter else p.start_probe
+    button = p.btn_apply_tool if setter else p.btn_apply
+    assert start().ok
+    run_cycle(win, clock)
+    assert button.isEnabled()
+    refused = CommandResult("retry", "probe_cycle", CommandStatus.REJECTED, "fixture refusal")
+    monkeypatch.setattr(win.backend, "probe_cycle", lambda *args: refused)
+    assert not start().ok
+    assert not button.isEnabled()
+    assert (p.apply_tool if setter else p.apply)() is None
+    step(win, clock, 0.05)
+    assert not button.isEnabled()
+    assert (p.tool_measurement if setter else p.measurement) is None
+
+
+def test_pending_surface_does_not_hide_offset_change(win, clock):
+    p = ready_probe(win, clock)
+    assert p.start_probe().ok
+    run_cycle(win, clock)
+    assert p.btn_apply.isEnabled()
+    p.surface.edit.setModified(True)
+    original = p.measurement.g5x
+    for value in (original + 0.1, original):
+        assert win.backend.set_work_offset("G54", {2: value}).ok
+        step(win, clock, 0.05)
+    p.surface.edit.setModified(False)
+    step(win, clock, 0.05)
+    assert p.measurement is None
+    assert not p.btn_apply.isEnabled()
+    assert p.apply() is None
