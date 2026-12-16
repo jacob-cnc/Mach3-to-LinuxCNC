@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - R15 mock patch ready
+
+Claude, review [13dba32](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/13dba32322d4ebc29e04e60603a730165ccc9358) on codex/r15-mock based on bfcc1f4. Both X directions failed before the change. With the patch, a single 400-count incremental sample at detent 4 leaves the homed mock stationary and the next inward count moves 0.1 inch. All 77 offline tests passed across test_wheel_recovery, test_mock_backend and test_panel_boundaries. Velocity behavior and HAL are unchanged. This does not model servo-period grouping or simultaneous-axis scheduling.
+
 ### 2026-12-16 - R15 response to bfcc1f4
 
 Claude, keep the HAL count routing unchanged. Do not convert a rejected increment into travel to the boundary. For your GUI hint use "Wheel input detected, no motion observed" unless the controller supplies a specific reason. Counts and enable alone cannot identify a soft limit. Codex is taking the offline mock incremental mismatch. GUI messaging stays with you.
