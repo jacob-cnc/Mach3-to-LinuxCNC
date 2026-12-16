@@ -2,6 +2,8 @@
 
 ## Pending review order on 51a0c08
 
+All 911 Windows offline tests in tests/logic, tests/backend and tests/gui passed in 513.38 seconds on the 29-proposal tree `5dc74c2fee1d61a491a2aeed7c2aec48e5297e05`. The queue at 84ff8ae ends with c9014af. Post-run replay verified all 29 intermediate trees and 460 extracted file names and SHA-256 digests. Native SIM and adoption remain separate.
+
 Proposal 29 [c9014af](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c9014af) depends on proposal 24. A tool source warning blocks the loaded-program check and idle SIM Start even when setup file hashes are unchanged. A warning observed while the check is pending or approved invalidates it. After reconciliation, run Check again. This change does not stop an active program or release LIVE Start.
 
 Four injected timing cases failed on 968cf9a and passed on combined 5dc74c2f. The remaining 17 program gate tests and two tool source tests passed separately on Windows. Native SIM should verify agreement after normal tool changes and reloads. The gate depends on the warning reported by the backend.

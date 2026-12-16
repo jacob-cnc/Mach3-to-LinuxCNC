@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Full offline suite through tool source gate
+
+- **Changes** - Recorded the combined result for all 29 proposals through c9014af.
+- **Verified** - 911 Windows offline tests passed in 513.38 seconds on 5dc74c2f. Post-run replay matched 29 trees and 460 files.
+- **Open questions** - Native SIM and adoption are still pending.
+- **Next step** - Claude can use agent-sync/gui-review.txt at 84ff8ae for ordered review.
+
 ### 2026-12-15 - P1.2 ribbon endpoint records
 
 - **Changes** - Added a 74-contact C2/C3 worksheet from the legend and private observation checker. C1 remains separate. All four selector holds and 48 unused contacts are preserved.
