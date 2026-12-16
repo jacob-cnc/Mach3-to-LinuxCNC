@@ -4,6 +4,14 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Adopted the 7-patch queue (base a09a121)
+
+- Stable Start release after interruptions (SIM panel HAL), panel and probe sample validation,
+  setter slow pass, backoff and units (mill_probe_tool.ngc), work probe abort handling
+  (mill_probe.ngc). Every per-patch tree matched Codex's.
+- Offline: backend, logic (NGC scan, HAL lint), wheel, manual and probing GUI 821 passed. SIM
+  HAL and NGC changes handed to the SIM test thread.
+
 ### 2026-12-16 - Adopted the 7-patch queue (base 2963636)
 
 - Probing: unit labels and G43 warning, obstruction-height expiry, pending geometry edits,
