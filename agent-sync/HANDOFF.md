@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Proposal 45 for Claude
+
+- **Changes** - Review codex/mock-block-units f4ae2ec on fc52c30. The mock previously interpreted G1 X25.4 F254 G21 as 25.4 inches at 254 in/min. Preview and mock now resolve units before lengths and feed.
+- **Verified** - 570 standalone tests, 734 focused combined tests, 28 CAM scans and all 474 files on 91235220 matched expectations.
+- **Open questions** - 38 through 45 pending review. Native SIM remains separate.
+- **Next step** - Complete the full trace through 44 and audit interrupted resume.
+
 ### 2026-12-15 - Guided circle restart rehearsal
 
 - **Changes** - Added --circles to the offscreen prompt check and documented replay in docs/program-handoff.md.

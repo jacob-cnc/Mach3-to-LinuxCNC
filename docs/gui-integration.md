@@ -23,7 +23,7 @@ On Windows the traced run on adopted 1e691aa passed 912 tests in 556.92 seconds.
 
 [Claude adopted 30 through 37](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/fc52c30/agent-sync/claude-gui.md) through 5ca9833. All eight source IDs matched the [previous queue](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/41784de/agent-sync/gui-review.txt). Each intermediate tree differed only in Claude's handoff. Claude reports three clean 943-test Linux offline runs and 60 existing LinuxCNC 2.9.6 SIM passes in 919 seconds. Dedicated native tool readback, M6 effects and guided ordering checks are still assigned to Claude.
 
-The [current queue](../agent-sync/gui-review.txt) applies 38 through 44 to fc52c30. The earlier pair through 39 was tested separately. Replay matched 468 files on 10aef681. Only the handoff differs from 57d9dcef. The refreshed build passed 611 focused Windows offline tests in 53.74 seconds, 28 CAM scans and the fault, single-block and restart rehearsal in both units. Native checks remain open. Earlier pending counts below describe historical trials.
+The [current queue](../agent-sync/gui-review.txt) applies 38 through 45 to fc52c30. The earlier pair through 39 was tested separately. Replay matched 468 files on 10aef681. Only the handoff differs from 57d9dcef. The refreshed build passed 611 focused Windows offline tests in 53.74 seconds, 28 CAM scans and the fault, single-block and restart rehearsal in both units. Native checks remain open. Earlier pending counts below describe historical trials.
 
 [Proposal 40](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6b5abe284741d8fffde490c70db2f6d3c50b0702) invalidates simulated jog counts when stale data or a mandatory status fault clears between polls. Four counts on X at position 2 moved the unpatched mock 0.004 inch in incremental mode and 0.008 inch in velocity mode. Twelve cases failed before the patch. All 600 standalone backend and logic tests passed afterward. Replay through 40 matched 469 files on 60fe310b and passed 647 focused Windows tests plus 28 CAM scans. This change touches only the mock and its tests.
 
@@ -42,6 +42,8 @@ The full Windows suite through 41 passed 992 tests in 579.22 seconds with a clea
 The full Windows offline run through 43 passed 1,026 tests in 571.77 seconds with clean exit. Both ordered collections matched the journal. The post-run comparison against the queue at e7e4d7d matched all 472 files on c52e1ca9.
 
 [Proposal 44](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/1430974e570edde7ad6e4be6350c3059cae0e5c9) removes standalone G2/G3 from the generated preamble. The plan identifies the first body line needing an inherited arc direction and inserts it there in the generated copy only. An explicit motion mode cancels the need for insertion. Coordinates and feed retain parsed precision without exponent notation. Two legacy assertions that expected standalone arc commands now check the replacement behavior. All 598 standalone backend and logic tests passed. Replay matched 473 files on a8794e2c. Combined checks passed 728 focused Windows tests and 28 CAM scans. See the [48 retained resume cases](cam/freecad/reconciled/README.md#guided-resume-after-arcs). Native guided resume verification is pending.
+
+[Proposal 45](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/f4ae2ec033678db890ff66e932c83cc409f9011b) resolves units before converting mock and preview lengths. Previously `G1 X25.4 F254 G21` produced 25.4 inches at 254 in/min. It now produces one inch at 10 in/min. Six regressions compare both unit transitions on lines and arcs, including center offsets and the next block. Standalone logic and backend passed 570 tests. Combined tree 91235220 passed 734 focused tests in 71.01 seconds and 28 CAM scans. No native behavior changed.
 
 The six-patch build through 35 passed all 939 Windows offline tests in 550.17 seconds. Post-run replay of the queue at 727b9c9 reproduced df22c0e3 and matched all 464 extracted files.
 
@@ -153,7 +155,7 @@ python -B tools/replay_gui.py
 The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after each pending patch and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
 
 ~~~sh
-git -c core.autocrlf=false archive -o ../gui-review-44.zip a8794e2cf147171529742fb929b20e5d2476be6b
+git -c core.autocrlf=false archive -o ../gui-review-45.zip 91235220460beb98444fddfac94be3d5c5a13d20
 ~~~
 
 This trial reconstructs the specified historical base. It cannot establish adoption on a newer GUI revision. A missing commit requires fetching the corresponding review branch and history. Investigate a mismatch before relying on the archive. Never merge the combined trial into main or use it as an approved controller package.
