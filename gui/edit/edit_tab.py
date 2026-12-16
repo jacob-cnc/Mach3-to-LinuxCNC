@@ -184,6 +184,7 @@ class EditTab(QWidget):
         # Interpreter check (machine/program_check.py), run off the GUI thread.
         self.checker = check_program
         self._pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="ngc-check")
+        self._checks_closed = False
         self._check_future = None
         self._check_text: Optional[str] = None
         self.last_check: Optional[ProgramCheck] = None
@@ -417,8 +418,17 @@ class EditTab(QWidget):
         return self._preview_text is not None and self._preview_text == self.text()
 
     # ------------------------------------------------------------ check
+    def close_checks(self) -> None:
+        self._checks_closed = True
+        self._check_timer.stop()
+        self._check_future = None
+        self._check_text = None
+        self._pool.shutdown(wait=False, cancel_futures=True)
+
     def check_available(self) -> str:
         """'' when an interpreter check can run, else why not."""
+        if self._checks_closed:
+            return "display closed"
         if self.backend.controller_files() is None:
             return "Check needs LinuxCNC (SIM or LIVE mode, connected)"
         if self.checker is check_program and find_rs274() is None:
