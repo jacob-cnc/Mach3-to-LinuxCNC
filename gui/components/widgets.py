@@ -126,6 +126,29 @@ class Lamp(QLabel):
             self.setStyleSheet(style)
 
 
+class StatusDot(QLabel):
+    """Small coloured dot for a state; the state word is in .state and the tooltip."""
+
+    COLORS_BY_KIND = {"ok": "status_ok", "info": "btn_primary", "warn": "status_warning",
+                      "idle": "text_disabled"}
+
+    def __init__(self, parent: Optional[QWidget] = None, size: int = 16) -> None:
+        super().__init__("", parent)
+        self._size = size
+        self.setFixedSize(size, size)
+        self.state = ""
+        self.kind = ""
+        self.set("", "idle")
+
+    def set(self, state: str, kind: str = "idle") -> None:
+        self.state, self.kind = state, kind
+        color = COLORS[self.COLORS_BY_KIND.get(kind, kind)]
+        style = f"QLabel {{ background: {color}; border-radius: {self._size // 2}px; }}"
+        if self.styleSheet() != style:
+            self.setStyleSheet(style)
+        self.setToolTip(state)
+
+
 def big_button(text: str, color: str = "btn_primary", checkable: bool = False) -> QPushButton:
     b = QPushButton(text)
     b.setCheckable(checkable)

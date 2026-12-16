@@ -30,7 +30,7 @@ from PyQt5.QtWidgets import (
 
 from gui.colors import COLORS
 from gui.components.widgets import (
-    Chip, Lamp, LengthEntry, Section, big_button, caption, value_label,
+    Chip, Lamp, LengthEntry, Section, StatusDot, big_button, caption, value_label,
 )
 from gui.unit_state import UnitState
 from machine.interface import OperatingMode
@@ -52,7 +52,6 @@ class ManualTab(QWidget):
         self.backend = backend
         self.units = units
         self._snap: Optional[MachineSnapshot] = None
-        self._wheel_origin = [None] * 3
 
         root = QHBoxLayout(self)
         root.setContentsMargins(8, 8, 8, 8)
@@ -70,7 +69,7 @@ class ManualTab(QWidget):
         col2.addStretch(1)
         col3 = QVBoxLayout()
         col3.addWidget(self._build_mdi(), 1)
-        for c, stretch in ((col1, 4), (col2, 3), (col3, 3)):
+        for c, stretch in ((col1, 0), (col2, 3), (col3, 4)):   # col1 at its natural width
             w = QWidget()
             w.setLayout(c)
             root.addWidget(w, stretch)
@@ -138,28 +137,26 @@ class ManualTab(QWidget):
         self.lbl_per_count.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         sec.body.addWidget(self.lbl_per_count)
 
+        # Axis | velocity | state dot, packed left (Jacob: no counts, less width).
         grid = QGridLayout()
         grid.setVerticalSpacing(4)
-        grid.setColumnStretch(1, 1)
-        grid.setColumnStretch(2, 1)
+        grid.setHorizontalSpacing(16)
         grid.addWidget(caption("Axis"), 0, 0)
-        grid.addWidget(caption("Counts since enable"), 0, 1)
-        grid.addWidget(caption("Velocity"), 0, 2)
-        grid.addWidget(caption("State"), 0, 3)
-        self.wheel_counts, self.wheel_vel, self.wheel_state = [], [], []
+        grid.addWidget(caption("Velocity"), 0, 1)
+        grid.addWidget(caption("State"), 0, 2)
+        self.wheel_vel, self.wheel_state = [], []
         for i, letter in enumerate(AXIS_LETTERS):
             name = QLabel(letter)
             name.setStyleSheet(f"color: {COLORS['tab_active']}; font-weight: bold; font-size: 14pt;")
-            c = value_label("0", 13)
             v = value_label("", 11)
-            st = Chip("", "idle")
+            v.setMinimumWidth(130)
+            st = StatusDot()
             grid.addWidget(name, i + 1, 0)
-            grid.addWidget(c, i + 1, 1)
-            grid.addWidget(v, i + 1, 2)
-            grid.addWidget(st, i + 1, 3)
-            self.wheel_counts.append(c)
+            grid.addWidget(v, i + 1, 1)
+            grid.addWidget(st, i + 1, 2, Qt.AlignCenter)
             self.wheel_vel.append(v)
             self.wheel_state.append(st)
+        grid.setColumnStretch(3, 1)
         sec.body.addLayout(grid)
         self.lbl_jog_block = caption("")
         self.lbl_jog_block.setWordWrap(True)
@@ -393,8 +390,6 @@ class ManualTab(QWidget):
         for i, axis in enumerate("xyz"):
             unknown = s.mode is not OperatingMode.OFFLINE and "mpg-" + axis not in pins
             if unavailable or absent or not p.connected or enable_unknown or selector_unknown or unknown:
-                self._wheel_origin[i] = None
-                self.wheel_counts[i].setText("--")
                 self.wheel_vel[i].setText("--")
                 if enable_unknown or selector_unknown or (unknown and not why):
                     missing.append(axis.upper())
@@ -402,10 +397,6 @@ class ManualTab(QWidget):
                 else:
                     self.wheel_state[i].set("locked", "idle")
                 continue
-            if why or self._wheel_origin[i] is None:
-                self._wheel_origin[i] = None if why else p.wheel_counts[i]
-            n = 0 if why else p.wheel_counts[i] - self._wheel_origin[i]
-            self.wheel_counts[i].setText(f"{n:+d}")
             ax = s.axes[i]
             self.wheel_vel[i].setText(f"{u.feed(abs(ax.velocity_in_s) * 60)}")
             if why:

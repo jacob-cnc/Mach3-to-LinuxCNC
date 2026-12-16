@@ -70,7 +70,6 @@ def test_sim_panel_buttons_jog_and_dro_follows(win, clock, qtbot):
     btn.click()
     step(win, clock, 1.5)
     assert win.ribbon.dro["Y"].text() == "+0.1000"
-    assert win.manual.wheel_counts[1].text() == "+10"
 
 
 def test_start_without_program_is_refused(win, clock):

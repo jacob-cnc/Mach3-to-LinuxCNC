@@ -4,6 +4,15 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - M31 Handwheels: counts removed, state dots, narrower column
+
+- Jacob: drop "Counts since enable", compact horizontally, state as a coloured dot.
+- Wheel grid is now Axis | Velocity | State dot (widgets.StatusDot: .state word,
+  tooltip, colour blue ready / green moving / grey locked / red unknown).
+  Raw counts stay on the Diagnostics tab. Manual col1 now takes its natural width
+  (~505 px, was 560); MDI gets the rest.
+- tests/gui: 506 passed (wheel tests now assert dot state).
+
 ### 2026-12-16 - Manual Handwheels section (M31) compacted
 
 - Jacob: less dead space in M31. Jog mode buttons and knob lamps share one row
