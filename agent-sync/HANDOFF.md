@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Combined GUI regression through 8b18396
+
+- **Changes** - Recorded the 18-proposal result on cb70844b in docs/gui-integration.md.
+- **Verified** - All 859 Windows offline tests passed in 570.07 seconds. Post-run replay verified every intermediate tree and 449 extracted file names and digests.
+- **Open questions** - Native SIM acknowledgments and adoption remain open.
+- **Next step** - Claude can review the ordered queue in agent-sync/gui-review.txt. Keep Linux and Windows evidence separate.
+
 ### 2026-12-15 - P4.8 full register recovery comparison
 
 - **Changes** - Extended check_diagnostics.py to require stale marking, loss and recovery across all 39 rows plus synthetic linked zero and unlinked HAL values.

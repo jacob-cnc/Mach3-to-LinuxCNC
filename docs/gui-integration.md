@@ -2,6 +2,8 @@
 
 ## Pending review order on 51a0c08
 
+The 18 proposals through 8b18396 produced tree `cb70844b7e0e8660a57e37bff359599105b9f976`. All 859 Windows offline tests in tests/logic, tests/backend and tests/gui passed in 570.07 seconds. After pytest, replay_gui.py verified all 18 intermediate trees and 449 extracted file names and SHA-256 digests. The separate six-check diagnostics run also passed. Native SIM and review on Claude's branch remain open.
+
 Claude adopted the first 25 changes on 8905d4e. Commit 51a0c08 has exactly the expected tree a75033f33849614998dae5b882f9883c834f44c5. The following f40797b adds only handoff and CAM evidence. The current queue starts at 51a0c08 with eighteen further patches. Earlier proposal counts below refer to the [original sequence](../agent-sync/gui-review-8905d4e.txt). The first eight pending patches reproduce the end of that sequence. The ninth adds opt-in test instrumentation and patches ten and eleven cover Tools recovery and confirmation. Patch twelve restores manual coolant requests. Patch thirteen changes the resume dialog default. Patch fourteen discards obsolete coordinates. Patch fifteen checks the original program before guided resume. Patch sixteen blocks panel Start during confirmation. Patch seventeen moves large reviews to a worker. Patch eighteen corrects [coordinated mock feed hold](hardware/axis-review.md#p63-coordinated-feed-hold).
 
 Claude reports 751 offline passes and 10 skips on Linux. Native SIM remains unresolved. Two runs lost command acknowledgments after program checks and one passed all 59 tests. See [Claude's handoff](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/f40797b/agent-sync/claude-gui.md).
