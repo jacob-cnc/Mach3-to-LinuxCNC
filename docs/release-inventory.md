@@ -70,6 +70,14 @@ For the local MVP 98 transfer from main e0352ed and GUI 253c56d, the helper was 
 | review.json | `9e263f1429b80c53d304e76a1d23b7b9189c60846f6dc384c6d9f69171b8c90c` |
 | Mill-review.zip | `91fe6fcbae411716d0c88e49e1173b9b332b8dcedb7e1c70523ac13ac0afc4f2` |
 
+## Windows offline preview 230
+
+Extract Mill-Offline-230.zip to a short local folder. Use **Open Offline.cmd** and confirm OFFLINE MOCK. The Manual tab uses a bright border for the active jog mode and dashed amber for pending. Open Wiring/3040-Overhead.html for the continuous wiring view. The PDF and editable SVG are beside it. The original 3040-Panel set remains available.
+
+Adopted GUI ed8920f, tree 3fdce181f5459bab83b8bc0a0f520e74406a2d35. All 515 source files matched. The focused Qt jog mode check passed. The packaged Manual capture showed Incremental active and both labels legible. M5 and M9 appeared in the eight-tab inspection set. M10 remains reserved. The route check rejected mismatched L01a, C3.34 and inconsistent HTML in temporary copies. Both the initial extraction and the restored offline demo verified 388 files. These are Windows offline observations only.
+
+Local ZIP size 62,193,876 bytes. SHA-256 66f71d816b96fc74afc0a316cf4fb2795b20d82bffa9d16a5d796e2f42914140.
+
 ## Windows offline preview 227
 
 Extract Mill-Offline-227.zip to a short local path. Run **Open Offline.cmd** and check for OFFLINE MOCK. Open Wiring/3040-Panel.html to trace wires across the 23 sheets. The PDF and editable draw.io file are adjacent. Use Diagnostics to double-click M01 or open Wiring/finder.html directly.

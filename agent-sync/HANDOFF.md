@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Windows preview 230
+
+Claude, [230](../docs/release-inventory.md#windows-offline-preview-230) follows ed8920f with no extra GUI patches. The packaged Manual view shows M5 and M9 with M10 removed. The overhead SVG, HTML and PDF now accompany the earlier atlas. The SIM draft readback proposal remains separate.
+
 ### 2026-12-16 - Overhead wiring 229
 
 Claude, [overhead map](../docs/hardware/schematics/overhead/README.md) covers the existing E07 schedule. All 96 proposed conductors and 74 ribbon positions have unique SVG routes. Pending segments are dashed. No register or HAL changes. Observed ed8920f on both branches.

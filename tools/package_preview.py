@@ -1,5 +1,7 @@
 """Finish a fresh PyInstaller preview after the two offline capture runs."""
 import argparse
+import csv
+import xml.etree.ElementTree as ET
 import subprocess
 import sys
 import tempfile
@@ -40,6 +42,8 @@ For a scale trace, search LSX and compare the DE9 and TB1 terminals with
 the Closed-loop axis trace in the legend. Use Drive enable trace to follow
 the separate SSR assignments. In the finder, select a HOLD topic to print
 only those paths. A HOLD row is an unresolved or reserved drawing path.
+Open Wiring/3040-Overhead.html and select a wire to follow its entire route.
+The adjacent PDF has print tiles and the SVG is editable. Orange dashes mean HOLD.
 Open Wiring/3040-Panel.html to trace a path across sheets, or print the PDF.
 Edit a copy of Wiring/3040-Panel.drawio in diagrams.net.
 The Wiring folder also contains the review PDF and the conductor worksheet.
@@ -67,6 +71,28 @@ def include_samples(folder, destination):
             raise ValueError(f"CAM sample changed during packaging: {name}")
     (destination / "SHA256SUMS").write_bytes(
         "".join(f"{hashes[name]}  {name}\n" for name in names).encode("ascii"))
+
+
+def overhead_files(folder):
+    """Require one route per E07 wire and numbered ribbon position."""
+    def rows(name):
+        with (folder / name).open(encoding="utf-8-sig", newline="") as stream:
+            return list(csv.DictReader(stream))
+
+    expected = {row["Drawing ID"]: row["Path"] for row in rows("wire-ends.csv")}
+    for row in rows("ribbons.csv"):
+        wire = row["cable"] + "." + row["socket"].split(".")[1]
+        expected[wire] = wire if row["state"] == "Unused" else row["path"]
+    files = tuple(folder / "overhead" / ("3040-Overhead." + ext)
+                  for ext in ("svg", "html", "pdf"))
+    svg = files[0].read_text(encoding="utf8")
+    groups = ET.fromstring(svg).findall("{*}g[@data-path]")
+    mapped = {g.attrib["id"].removeprefix("wire-"): g.attrib["data-path"] for g in groups}
+    if len(groups) != len(mapped) or any(mapped.get(k) != v for k, v in expected.items()):
+        raise ValueError("Overhead route IDs differ from wire ends or ribbon schedule")
+    if svg not in files[1].read_text(encoding="utf8"):
+        raise ValueError("Interactive overhead drawing differs from SVG")
+    return files
 
 
 def package(source, bundle, restore):
@@ -118,6 +144,7 @@ def package(source, bundle, restore):
     references = (folder / "finder.html", folder / "conductors.csv", folder / "legend.csv", pdf)
     references += tuple(folder / "atlas" / ("3040-Panel." + ext)
                         for ext in ("html", "pdf", "drawio"))
+    references += overhead_files(folder)
     finder = packaged.with_name("finder.html")
     if not finder.is_file() or digest(finder) != digest(folder / "finder.html"):
         raise ValueError("Missing or stale wiring finder in the frozen application")
