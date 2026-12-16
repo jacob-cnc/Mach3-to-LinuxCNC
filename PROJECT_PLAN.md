@@ -187,7 +187,7 @@ Each phase depends on the previous accepted phase unless listed otherwise. Offli
 **Requires** owner access to the as-found mill and its records. **Deliverable** private recovery bundle and a sanitized manifest.
 
 - [ ] **P0.1** Define the first production job, stock, tooling, workholding, clearance and the dimensions that decide pass or fail.
-- [ ] **P0.2** Record cold-start, referencing, touch-off, tool change, pause and shutdown workflows. Identify operator controls that must survive the conversion.
+- [x] **P0.2** Record cold-start, referencing, touch-off, tool change, pause and shutdown workflows. Identify operator controls that must survive the conversion. [Offline record](docs/operator-workflow.md#controls-to-preserve)
 - [ ] **P0.3** Agree on rollback triggers, downtime window and who can release the machine.
 
 - [ ] Preserve VFD settings, original connections and available mill-specific control records. The local Mach3 installation never commissioned this mill. Exclude it from recovery evidence. Mark unavailable records explicitly and keep vendor examples separate.
@@ -296,8 +296,8 @@ The [dated review](docs/p4-review.md) covers independent specification, implemen
 - [ ] **P8.3** Qualify file loading, modal state, coordinate overlays, preview extents, current line, overrides and program completion.
 - [ ] **P8.4** Run the same inch and metric fixture in both display units through simulation and live operation. Check that toggles preserve offsets, jog intent and machine state.
 - [ ] **P8.5** Validate persistent settings, readable fault messages, event logs and recovery after display failure.
-- [ ] **P8.6** Demonstrate editing in the control GUI and, if separate, in the programming environment. Verify explicit reload, changed-file warnings and protection of the active job.
-- [ ] **P8.7** Test idle start, pause, resume, single block, fault, stale GUI and reconnect against the lathe behavior table. Verify manual setup with both probing devices absent.
+- [x] **P8.6** Demonstrate editing in the control GUI and, if separate, in the programming environment. Verify explicit reload, changed-file warnings and protection of the active job. [Offline record](docs/operator-workflow.md#review-79-editor-and-panel-evidence)
+- [x] **P8.7** Test idle start, pause, resume, single block, fault, stale GUI and reconnect against the lathe behavior table. Verify manual setup with both probing devices absent. [Offline record](docs/operator-workflow.md#review-79-editor-and-panel-evidence)
 
 - [ ] Port the shell and backend contract first, then read-only status, diagnostics and preview. Add operator commands individually after interlock tests. Verify the fixed panel before enabling manual movement.
 - [ ] Exercise mock, simulator and live modes separately. Test focus loss, stale status, disconnect, duplicate input, unit switching, tool offsets, pause/resume and abort. Compare GUI state with LinuxCNC status and measured results.

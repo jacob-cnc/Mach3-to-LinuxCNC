@@ -24,7 +24,7 @@ The [grid experiment](README.md#purecutcnc-grid-comparison) resolved the outside
 
 ## Native editing evidence
 
-FreeCAD's Mod/CAM/Path/Post/Gui/DlgPostProcess.py uses Path.Main.Gui.Editor.CodeEditor and reads edited text back into generated output. On Windows the actual widget accepted a comment, restored the original with undo, and restored the edit with redo on all eight generic posts. A second widget read the edited copy and every original remained byte-identical. The harness supplied disk I/O. This does not establish desktop file handling.
+FreeCAD's Mod/CAM/Path/Post/Gui/DlgPostProcess.py uses Path.Main.Gui.Editor.CodeEditor and reads edited text back into generated output. On Windows the actual widget accepted a comment, restored the original with undo, and restored the edit with redo on all eight generic posts. A second widget read the edited copy and every original remained byte-identical. The harness supplied disk I/O. The [review 79 replay](../operator-workflow.md#review-79-editor-and-panel-evidence) also compared every temporary file against the retained platform bytes and digest. This does not establish desktop file handling.
 
 Run from the repository root in a disposable PowerShell session. Set FC_ROOT to the extracted portable directory and FREECAD_USER_HOME to a private scratch directory. Use the bundled Python interpreter.
 

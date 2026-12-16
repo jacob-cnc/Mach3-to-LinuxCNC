@@ -2,6 +2,28 @@
 
 **Offline review only.** The Windows rehearsal used the [queue at a406da5](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/a406da5/agent-sync/gui-review.txt) through proposal 50, tree `7a34071524be76c2a86f84fcf919e90d559f776f`. The [reuse comparison](reuse-review.md) passed again on Claude's 5fb0848 against Industry CAM ff97050. Neither the palette nor the four adapted editor classes changed in the queue.
 
+## Controls to preserve
+
+P0.2 records the intended operator sequence for this conversion. The local Mach3 installation never commissioned this mill. No historical operating procedure is inferred. This table covers the offline workflow and the controls to retain. Physical procedures and owner acceptance remain open.
+
+| Stage | Controls and expected result |
+| --- | --- |
+| Cold start | Check the mode banner, connection, fresh status, units and outstanding faults. The mock starts unreferenced with no loaded file or queued Start. Reset, power and Home All are distinct actions. Preserve the independent stop and reset chain. |
+| Reference | Show homing state per axis and machine versus work coordinates. Each positive switch doubles as home. Preserve the fixed XYZ wheels P00–P02, jog mode and P06 selector. Do not substitute keyboard jogging. |
+| Datum | Choose the work system explicitly. Touch off axes individually and recheck the work origin. IN/MM changes the display while literal MDI retains its own units. |
+| Tool change | Show the requested and current tool, table and active compensation. Confirm the matching prompt or abort. A new request needs a new confirmation. Start and Pause cannot acknowledge a tool. Probe and setter are optional. |
+| Program | Review the selected revision, setup and preview. Preserve P03 feed, P04 spindle and P05 rapid controls. Keep spindle cooling and machining coolant independently manual. |
+| Pause and recovery | Preserve I10 Start, I11 Pause, single block and abort. Compare the state transitions below. A lost link requires reconciliation of the actual job and tool state. |
+| Shutdown | In the mock verify completion, record faults and request machine off before closing. For the actual machine retain the [shift record](maintenance-guide.md#shift-record) and approved shutdown procedure including independent pump status. |
+
+## Review 79 editor and panel evidence
+
+Windows offline replay used restored GUI [913a49b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/913a49b). The [FreeCAD widget](cam/decision.md) edited, undid, redid and reopened eight temporary copies. Their raw bytes and SHA-256 digests matched the [retained Windows set](cam/freecad/reconciled/windows/SHA256SUMS). The 0.329 second widget loop excludes startup. The harness performed disk I/O. Desktop menu operation remains unverified.
+
+Seven checks in `tools/check_cam_editor.py GUI_ROOT` passed, including platform-specific line endings and active revision protection. From the restored GUI, 28 tests passed across tests/backend/test_auto_drain.py, tests/backend/test_active_load.py, tests/gui/test_active_revision.py and tests/gui/test_editor_revision.py. The mock required explicit reload and load after an external change. Only a fresh Start ran the replacement. Protection while running, paused and waiting for a single step was exercised separately.
+
+Both panel-log and fault runs of check_mock_shift.py passed again. The new panel log matched the retained SHA-256 below. The [setup card](offline-setup.md) covers the separate no-sensor run on this tree. These results close the offline P8.6 and P8.7 exercises. Native SIM and physical acceptance remain separate.
+
 ## MVP 79 setup rehearsal
 
 Follow the [offline setup card](offline-setup.md) with the [restored preview](release-inventory.md#mvp-79-source-recovery). Two GUI cases cover inch and metric setup without sensors. The backend cancellation case independently verifies wrong and late confirmation refusal, Abort and a fresh T2 request. These are separate automated observations. A complete manual walkthrough and native SIM rehearsal remain open.
@@ -22,7 +44,7 @@ Follow the [offline setup card](offline-setup.md) with the [restored preview](re
 
 The [pinned lathe table](https://github.com/jacob-cnc/Industry-CAM-Engine/blob/ff97050f57cd532e6461fd790b5679ba55b200d2/industry-cam.hal#L254-L288) assigns a fresh idle press to GUI validation, a paused press to resume, a single-block press to one step and a running press to no action. Red requests hold. The mill mock exercises those outcomes. A display-driven mock cannot prove that hold works independently of GUI polling.
 
-**Open finding.** At 5fb0848 the fake LinuxCNC adapter reported idle and requested Manual mode when the AUTO interpreter was idle with three moves queued, or with an empty queue and position still unsettled. It accepted replacement of the active file in both cases. Treat the distinction between interpreter idle and completed motion as an explicit native SIM review item.
+**Resolved offline, native confirmation pending.** Review 79 rejects replacement and Start while the AUTO queue is nonempty or position is unsettled. Missing queue or position status also blocks replacement. The original failure follows for comparison. At 5fb0848 the fake LinuxCNC adapter reported idle and requested Manual mode when the AUTO interpreter was idle with three moves queued, or with an empty queue and position still unsettled. It accepted replacement of the active file in both cases. Treat the distinction between interpreter idle and completed motion as an explicit native SIM review item.
 
 ## Independent diagnostic procedure
 

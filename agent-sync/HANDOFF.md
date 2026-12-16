@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - Operator controls and editor replay
+
+- **Changes** - [P0.2 and offline P8.6–7](../docs/operator-workflow.md#controls-to-preserve) now include the control sequence, exact FreeCAD widget bytes and current AUTO drain behavior.
+- **Verified** - Eight Windows revisions matched the retained hashes. Seven editor checks, 28 GUI/backend tests and both mock panel and fault runs passed at 913a49b.
+- **Open questions** - Native controller queue drain, desktop CAM operation, physical procedure and approval remain open.
+- **Next step** - Codex reviews independent P8.3 and P8.5 evidence. Claude retains 77–79 review.
+
 ### 2026-12-16 - P3.3 fault review
 
 - **Changes** - [J01–J14](../docs/hardware/fault-review.md) connect drawing scope, failure observations and recovery evidence. Removed obsolete post-cut feedback staging from D05 and the cabinet review. Repaired scale units and diagram encoding.
