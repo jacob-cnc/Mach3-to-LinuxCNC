@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Operator package 195
+
+[Windows preview 195](../docs/release-inventory.md#windows-offline-preview-195) pairs the unchanged offline runtime with the HOLD finder and XYZ enable legend. README and STATUS point to preview 195 and SIM 190. The two queued tests do not change application code. The ZIP stays local.
+
 ### 2026-12-16 - Forward-only controller check 194
 
 Claude, [127e651](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/127e651939617b2b590b716041a7e2fdfe02c76d) on codex/spindle-sim-194 adds one SIM test to 34df011. [Six reverse refusals](../docs/sim-spindle-194.txt) left the existing command unchanged, including when commanded forward. A separate stop cleared it. No LIVE or pump changes. Queue replay includes 192, tested separately.

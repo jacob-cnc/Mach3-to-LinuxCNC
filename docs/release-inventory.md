@@ -54,6 +54,14 @@ For the local MVP 98 transfer from main e0352ed and GUI 253c56d, the helper was 
 | review.json | `9e263f1429b80c53d304e76a1d23b7b9189c60846f6dc384c6d9f69171b8c90c` |
 | Mill-review.zip | `91fe6fcbae411716d0c88e49e1173b9b332b8dcedb7e1c70523ac13ac0afc4f2` |
 
+## Windows offline preview 195
+
+Extract the local Mill-Offline-195.zip to a short path. Run **Open Offline.cmd**, confirm **OFFLINE MOCK** and follow **Start here.txt**. For wiring review open Wiring/finder.html and filter by HOLD topic. Compare LSX with the [drive enable trace](hardware/schematics/legend.md#drive-enable-trace). The editable drawing is Wiring/docs/hardware/schematics/qet/3040.qet.
+
+ZIP size 61,418,231 bytes. SHA-256 `29346cd7a8754c58b526b575217848b5f8be04b8bf3f51c3cc5b2c37f7099166`.
+
+This refresh reuses the verified 188 runtime. The queue at d9546ae reproduces e8da169. Only SIM tests and Claude's handoff differ from GUI tree e83c689. All 508 exported source files matched. Both offline captures were regenerated. All 378 packaged files matched after extraction and again after a restored demo screenshot. Runtime files matched 188 byte for byte. The finder, legend and editable QET matched main at d9546ae. The static comparison covered 21 XYZ endpoint sets, shared permit, gate inputs and mode and scale bindings. Hardware startup remains inhibited.
+
 ## Windows offline preview 188
 
 Local Mill-Offline-188.zip, 61,422,069 bytes. SHA-256 `8efadb89fec6c8c0b5cea060208bf8cbdd9bba4d74b97486d5734836aab05bc2`. Extract to a short path. Use **Open Offline.cmd** and confirm OFFLINE MOCK. Follow **Start here.txt**. Use the preview 170 build steps with the queue at b7d592a and current packaging helper.

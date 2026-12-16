@@ -2,17 +2,19 @@
 
 **16 December 2026 · Offline review and simulation available. Physical startup is inhibited.**
 
-### MVP priorities after GUI batch 1
+### MVP priorities
 
 1. **Offline operator review.** Rehearse the manual setup path in [the setup card](docs/offline-setup.md). Compare the posted plate in both units. [Synthetic recording](docs/hardware/linear-scales.md#xyz-path-168) demonstrates feedback displays only.
-2. **Controller simulation.** Reconcile the [pending GUI patches](agent-sync/gui-review.txt) with Claude before selecting a release revision. Claude owns the [controller walkthrough](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/ef047bc/tools/sim_walkthrough.py). [Shift 187](docs/measurement-record.md#p91-interrupted-sim-shift-187) covers Start, panel pause, resume and Machine Off on the proposed combined revision. Keep live unit parity and physical inspection open.
+2. **Controller simulation.** Reconcile the [pending GUI patches](agent-sync/gui-review.txt) with Claude before selecting a release revision. Claude owns the [controller walkthrough](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/34df011/tools/sim_walkthrough.py). [Shift 187](docs/measurement-record.md#p91-interrupted-sim-shift-187) covers Start, panel pause, resume and Machine Off on GUI tree e83c689, adopted at 8c4ccf0. Keep live unit parity and physical inspection open.
 3. **First manual setup.** D05 allows deferring probe and setter qualification. Keep PR4 open for full clearance and failure evidence. Compound handwheel motion remains optional. Both pumps stay manual.
 4. **Physical release remains on hold.** Record the first job and acceptance bounds, hardware survey, independent electrical review, feedback direction and pitch, travel and spindle evidence before their respective commissioning gates. The [project plan](PROJECT_PLAN.md) controls sign-off.
 
 | What to use | What it covers |
 | --- | --- |
 | [Wheel timing](docs/hardware/axis-review.md#p64-isolated-axes-144) and [Start routing](docs/hardware/fault-review.md#p54-button-routing-145) | Claude adopted 142 and 145. [Start recovery 146](docs/hardware/fault-review.md#p54-cabinet-start-recovery-146) and panel sample recovery 149 were adopted. The live draft shares the panel HAL. Only isolated logic and simulation have been exercised. |
-| [Windows preview 188](docs/release-inventory.md#windows-offline-preview-188) and [setup rehearsal](docs/offline-setup.md) | Extract the local ZIP to a short path. Run **Open Offline.cmd**. Choose **Edit → Open → All files** to preview the four Samples. Use **Wiring/finder.html** for terminal lookup. |
+| [Windows preview 195](docs/release-inventory.md#windows-offline-preview-195) and [setup rehearsal](docs/offline-setup.md) | Extract the local ZIP to a short path. Run **Open Offline.cmd**. Choose **Edit → Open → All files** to preview the four Samples. Use **Wiring/finder.html** for terminal lookup. |
+| [Integrated SIM 190](docs/manifest-190.md) | Restored 926 files on Windows and Linux. The simulation opened in E-stop. Use main for the newer [drive enable trace](docs/hardware/schematics/legend.md#drive-enable-trace). |
+| [GUI 34df011](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/34df011) | Claude adopted the display refresh and interrupted shift changes. [Setter](docs/sim-setter-192.txt) and [direction](docs/sim-spindle-194.txt) checks are separate test proposals. |
 | [Adopted GUI](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/0555ac8) | Reviews 125, 130 and 131 added XYZ diagnostic positions, revision J traces, the preview origin note and the checked approach. Preview 133 has the same application code. LinuxCNC Check requires a controller session. |
 | [Diagnostics correction](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/2963636) | After preview 133 Claude labeled XYZ command, feedback and pulse estimate values as motor coordinates. Compare these rows with each other. Machine DRO values can differ due to offsets. |
 | [Probe reviews 135–139](docs/gui-integration.md) | [Adopted by Claude](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/a09a121). Mock checks cover calibration units, compensation warnings, interrupted clearance entries and changed references. Preview 148 includes these patches. |

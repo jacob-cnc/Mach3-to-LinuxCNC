@@ -33,6 +33,10 @@ Diagnostics > Save log keeps history in your home folder. Keep it private.
 Diagnostics > Select a signal to see drawing paths and shared returns.
 Open Wiring/finder.html in a browser to search the same proposed routes.
 Try x-pos-cmd for the X drive and x-pos-fb for its four encoder conductors.
+For a scale trace, search LSX and compare the DE9 and TB1 terminals with
+the Closed-loop axis trace in the legend. Use Drive enable trace to follow
+the separate SSR assignments. In the finder, select a HOLD topic to print
+only those paths. A HOLD row is an unresolved or reserved drawing path.
 The Wiring folder also contains the review PDF and the conductor worksheet.
 Open Wiring/docs/hardware/schematics/legend.md for the device and terminal index.
 The editable QElectroTech master is beside the legend in qet/3040.qet.
