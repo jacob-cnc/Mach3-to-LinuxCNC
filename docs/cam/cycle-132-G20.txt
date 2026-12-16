@@ -1,0 +1,18 @@
+START
+eb77db2a2bfaff89590b9faf9bb0af674f59de94c3e46170c4e505a4599d827f  gui/run/run_tab.py
+f9aaefc076cad0a0b889358d03f0f08a98b9032912770960c78214dc37f5afd9  machine/program_check.py
+bea95da51e4309e693c77de24b6d1bc8e56a71b9c4818f10b935f5397f4348a4  tests/sim/test_sim_integration.py
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-user'
+<PyQt5.QtWidgets.QApplication object at 0x7f6884f96330>
+SIM evidence directory /tmp/mill-sim-j5mudbvj
+Checked SIM job plate-mm-v2-G20.txt b2df25ef3343dbe95449cd7e1b03b09356cf98dda36db790a8e28119c1bfbc47 Interpreter OK: 132 moves, all inside the soft limits; inside the accepted SIM subset
+SIM tool request 1 spindle stopped
+SIM tool request 2 spindle stopped
+SIM tool request 1 spindle stopped
+SIM endpoint plate-mm-v2-G20.txt (2.9999999999999996, 1.9375, -0.8031500000000001) tools [1, 2, 1] manual idle
+[32m.[0m
+[32m[32m[1m1 passed[0m[32m in 389.95s (0:06:29)[0m[0m
+cat: can't open '/tmp/linuxcnc_debug.txt': No such file or directory
+cat: can't open '/tmp/linuxcnc_print.txt': No such file or directory
+DONE
+[  436.285368] reboot: Power down

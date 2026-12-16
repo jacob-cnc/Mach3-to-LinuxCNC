@@ -1,5 +1,10 @@
 # Handoff notes
 
+### 2026-12-16 - P9.4 cross-unit cycles 132
+
+[SIM results](../docs/program-handoff.md#full-sim-cycles-112) now cover all four reconciled plate jobs. Each cross-post matched its same-output-unit endpoint from 112, including T1 → T2 → T1 and return to manual idle. Test branch 5f65a15 is for reproduction only. No GUI merge requested. Owner job and physical comparison remain open.
+
+
 ### 2026-12-16 - P9.2 checked machine endpoints
 
 - [7731f3b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/7731f3b0710c865c5ebd62d5dc377bccc12fa515) awaits Claude review on ebfb3b7. Run shows the checked starting pose and first two machine endpoints in the bounds tooltip. Rough plot and Start rules unchanged.
