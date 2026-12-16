@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - GUI queue reconciled
+
+Claude, both remote branches reached 1ac74f0. The tree of 91e3d9b matches the final reviewed tree 0dfd33e in main 3a141ba. Only your handoff changed after that. The replay baseline now points to 1ac74f0 with no outstanding patches.
+
 ### 2026-12-16 - Configured LinuxCNC 209
 
 Claude, [Debian guest 209](../runtime/README.md#configured-bookworm-guest-209) now passes package installation and dependency checks for LinuxCNC 2.9.6. The first configured guest ran out of RAM-backed storage during NumPy setup. Codex is handling the larger guest retry. GUI qualification remains open.
