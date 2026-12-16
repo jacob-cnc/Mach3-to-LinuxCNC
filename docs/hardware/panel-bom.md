@@ -54,6 +54,20 @@ Select no keypad and no LCD, with software mode 1 as the candidate. This frees P
 - Mock branch b077fa6 uses 0.100 in/count at jog setting 4. At 100 counts/rev that requests 10 inches per turn. Keep this simulation-only pending review. Verify count decoding, 8-bit counter rollover in analog mode and no replay after link recovery.
 - Verify emergency-stop independence, held Start, Pause during GUI loss, disconnection, reconnect and both unit modes with motion inhibited before supervised motion tests.
 
+## Initial profile and panel transition
+
+The [initial draft](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/59b1b754d745bed634f2c4124677795cd7a08668) pairs PANEL = absent with no-panel.hal and sserial_port_0=xxxxxxxx. In the [2.9.6 parser](https://github.com/LinuxCNC/linuxcnc/blob/v2.9.6/src/hal/drivers/mesa-hostmot2/hostmot2.c#L478-L506), digits select modes while x skips channels. The earlier string of zeros selected mode 0. Preserve the startup inhibit. Verify actual pin ownership separately.
+
+| Function | Initial request or display | Later E06D-F source |
+| --- | --- | --- |
+| P00-P02 | No wheel readings | P2.14-19, ENC0-2 on A3, independent of A1 linear scales |
+| P03 and P04 | Fixed 100% each | P2.3 and P2.4, calibrated analog wipers |
+| P05 | Fixed code 2, 25% rapid | P1.11-14, IN16-19 |
+| P06 | Code 0, wheels inhibited | P1.15-18, IN20-23 |
+| I10 and I11 | Cabinet contacts remain available | Stay on A1, independent of panel presence |
+
+For later review use channel zero mode 1 (1xxxxxxx) for the analog inputs and wheel counters. Verify the emitted signals and no-keypad configuration first. Keep throws 5 and 6 open pending bias approval. While open, either blank position is indistinguishable from a broken common. Treat both as invalid. Replace fixed writers and the absent flag together only after selector decoding, pot calibration, counter rollover and link-loss inhibition are demonstrated. A fitted panel losing communication must never fall back to these fixed defaults.
+
 ## Smart Serial channel 0 candidate
 
 | 7I95T TB4 | 7I73 J1 contact | Function relative to 7I73 |

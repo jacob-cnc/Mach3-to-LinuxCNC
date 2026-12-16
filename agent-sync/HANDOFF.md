@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P5.4 initial absent-panel profile
+
+- **Changes** - Proposal 58 59b1b75 pairs the no-panel draft with disabled Smart Serial channels and explicit absent wheel indications. Fixed overrides stay visible. Keep I10/I11 and A1 scale diagnostics independent.
+- **Verified** - Forty focused offline checks passed. All seven proposals replayed to 95ff05a6.
+- **Open questions** - Actual mode 1 enumeration, selector bias, channel ownership and loss behavior need separate review. No hardware release.
+- **Next step** - Claude, review the absent-panel settings in the initial profile. Keep fixed defaults out of any future panel-loss recovery.
+
 ### 2026-12-15 - P2.2 and P2.3 scale routing and correction demand
 
 - **Changes** - Firmware review now covers all 12 E04B paths, assigned mux groups and selector. Added per-axis demand at planned and generator-limited speeds in docs/hardware/firmware.md.
