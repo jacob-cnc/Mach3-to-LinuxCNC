@@ -144,3 +144,25 @@ def test_repeat_click_while_waiting_for_own_offset(tab, mock):
     assert not tab.set_axis(0).ok
     tab.update_snapshot(mock.poll())
     assert tab.btn_set_all.isEnabled()
+
+
+def test_delayed_offset_readback(tab, mock):
+    before = mock.snapshot
+    assert tab.set_axis(0).ok
+    after = mock.poll()
+    for _ in range(2):
+        tab.update_snapshot(before)
+        assert not tab.btn_set_all.isEnabled()
+    tab.update_snapshot(after)
+    assert tab.btn_set_all.isEnabled()
+    assert tab.entries[0].value_in() == 1.25
+
+
+def test_unexpected_offset_during_readback_needs_reload(tab, mock):
+    assert tab.set_axis(0).ok
+    saved = mock.poll()
+    assert mock.set_work_offset("G54", {1: 2.}).ok
+    tab.update_snapshot(mock.poll())
+    tab.update_snapshot(saved)
+    assert not tab.btn_set_all.isEnabled()
+    assert not tab.set_all().ok

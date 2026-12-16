@@ -110,3 +110,33 @@ def test_tool_conflict_survives_value_return(tab, mock):
     tab.btn_reload.click()
     assert tab.editor_entry() == original
     assert tab.btn_save.isEnabled()
+
+
+@pytest.mark.parametrize("action", ["save", "delete", "add"])
+def test_delayed_tool_readback(tab, mock, action):
+    before = mock.snapshot
+    tab.update_snapshot(before)
+    if action == "add":
+        tab.spin_number.setValue(44)
+    tab.edit_comment.setText("readback")
+    assert (tab.delete_tool if action == "delete" else tab.save_tool)().ok
+    after = mock.poll()
+    for _ in range(2):
+        tab.update_snapshot(before)
+        assert not tab.btn_save.isEnabled()
+        assert tab.save_tool() is None
+    tab.update_snapshot(after)
+    assert tab.btn_save.isEnabled()
+    assert tab.edit_comment.text() == ("" if action == "delete" else "readback")
+
+
+def test_unexpected_tool_during_readback_needs_reload(tab, mock):
+    tab.update_snapshot(mock.snapshot)
+    tab.edit_comment.setText("my edit")
+    assert tab.save_tool().ok
+    saved = mock.poll()
+    assert mock.set_tool(replace(saved.tools[0], comment="other")).ok
+    tab.update_snapshot(mock.poll())
+    tab.update_snapshot(saved)
+    assert not tab.btn_save.isEnabled()
+    assert tab.save_tool() is None

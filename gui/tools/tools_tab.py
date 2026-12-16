@@ -31,6 +31,7 @@ from machine.interface import (
     CommandResult, MachineBackend, MachineSnapshot, ToolEntry,
 )
 
+_NO_WRITE = object()  # None is a valid prior row when adding a tool.
 COLUMNS = ("Tool", "Diameter", "Length offset (Z)", "Comment", "")
 
 
@@ -48,6 +49,7 @@ class ToolsTab(QWidget):
         self._active_length = None
         self._tools: tuple = ()
         self._in_spindle = 0
+        self._before_write = _NO_WRITE
         self._reload_required = False
         self._baseline: Optional[ToolEntry] = None
         self._initialized = False
@@ -191,6 +193,7 @@ class ToolsTab(QWidget):
         self.entry_z.set_value_in(t.z_offset_in)
         self.edit_comment.setMaxLength(max(80, len(t.comment.encode("utf-16-le")) // 2))
         self.edit_comment.setText(t.comment)
+        self._before_write = _NO_WRITE
         self._reload_required = False
         self._baseline = self._tool(t.number)
         self._refresh_editor_state()
@@ -203,6 +206,8 @@ class ToolsTab(QWidget):
         n = self.spin_number.value()
         if self._awaiting_refresh:
             return "Waiting for the updated tool table"
+        if self._before_write is not _NO_WRITE and not self._reload_required:
+            return "Waiting for tool readback. Reload to discard the draft."
         if self._reload_required or self._tool(n) != self._baseline:
             return f"T{n} changed. Reload before continuing."
         return ""
@@ -211,8 +216,12 @@ class ToolsTab(QWidget):
         n = self.spin_number.value()
         exists = self._tool(n) is not None
         # A later matching row cannot undo an observed replacement.
-        if not self._awaiting_refresh and self._tool(n) != self._baseline:
-            self._reload_required = True
+        observed = self._tool(n)
+        if not self._awaiting_refresh:
+            if observed == self._baseline:
+                self._before_write = _NO_WRITE
+            elif self._before_write != observed:
+                self._reload_required = True
         conflict = self._conflict()
         if conflict:
             self.chip_edit.set(conflict, "warn")
@@ -251,6 +260,7 @@ class ToolsTab(QWidget):
         result = self.backend.set_tool(entry)
         if result.ok:
             self._awaiting_refresh = True
+            self._before_write = self._baseline
             self._baseline = entry
             self._refresh_editor_state()
         return self._send(result)
@@ -261,8 +271,10 @@ class ToolsTab(QWidget):
         result = self.backend.delete_tool(self.spin_number.value())
         if result.ok:
             self._awaiting_refresh = True
+            previous = self._baseline
             # Clear the deleted dimensions while waiting for table readback.
             self._load_editor(ToolEntry(self.spin_number.value()))
+            self._before_write = previous
             self._baseline = None
             self._refresh_editor_state()
         return self._send(result)
