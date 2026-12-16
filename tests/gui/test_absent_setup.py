@@ -1,7 +1,23 @@
 """Manual setup through operator controls with neither optional sensor fitted."""
 import pytest
 
-from tests.gui.test_main_window import make_ready, step, win  # noqa: F401
+from functools import partial
+from pathlib import Path
+import re
+
+from gui.main_window import MainWindow
+from machine.factory import create_backend
+from tests.gui.test_main_window import make_ready, step
+
+
+@pytest.fixture
+def win(qtbot, clock, monkeypatch):
+    from machine import mock_backend
+    monkeypatch.setattr(mock_backend, "MockBackend", partial(mock_backend.MockBackend, clock=clock))
+    backend = create_backend("offline")
+    window = MainWindow(backend, start_timer=False)
+    qtbot.addWidget(window)
+    return window
 
 
 @pytest.mark.parametrize("metric", [False, True])
@@ -14,6 +30,10 @@ def test_manual_setup_without_sensors(win, clock, metric):
         win.ribbon.btn_mm.click()
     step(win, clock, .1)
     start = b.snapshot
+    ini = Path(__file__).resolve().parents[2] / "config/sim/industry-mill-sim.ini"
+    homes = [float(x) for x in re.findall(r"^HOME\s*=\s*([-0-9.]+)", ini.read_text(), re.M)]
+    assert homes == [15.5, 11.5, 0]
+    assert [a.machine_in for a in start.axes] == homes
     tools = win.tools
     win.tabs.setCurrentWidget(tools)
     tools.spin_number.setValue(2)

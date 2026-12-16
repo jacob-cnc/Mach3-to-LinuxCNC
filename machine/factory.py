@@ -15,6 +15,6 @@ def create_backend(mode: OperatingMode | str) -> MachineBackend:
     mode = OperatingMode(mode) if isinstance(mode, str) else mode
     if mode is OperatingMode.OFFLINE:
         from machine.mock_backend import MockBackend
-        return MockBackend()
+        return MockBackend(positive_home=True)
     from machine.live_backend import LiveBackend
     return LiveBackend(mode)
