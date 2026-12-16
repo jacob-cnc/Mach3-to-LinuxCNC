@@ -966,6 +966,24 @@ def test_31_z_surface_probe_cycle_measures_in_linuxcnc(backend):
         # a part 0.7345 in below: measured where the comparator trips
         halcmd("setp", "sim-work-surface.in1", "-1.2345")
         poll_for(backend, 1, lambda s: not s.probes["I12"].active)
+        # Lose GUI monitoring during the search while SIM continues normally.
+        from machine.live_backend import STALE_AFTER_S
+        lost = backend.probe_cycle("work", ProbeSettings())
+        ok(lost)
+        moving = poll_for(backend, 15, lambda s: s.axes[2].machine_in < -0.65)
+        assert moving.probe_busy and moving.axes[2].machine_in < -0.65
+        time.sleep(STALE_AFTER_S + 0.2)
+        ended = _probe_settle(backend)
+        invalid = ended.probe_result
+        print("Monitoring gap", invalid, ended.axes[2].machine_in)
+        assert invalid.request_id == lost.request_id and not invalid.ok
+        assert "stale controller status" in invalid.error
+        assert not invalid.machine_in and not invalid.contacts
+        assert ended.offsets.wcs[0] == pytest.approx(g54_before)
+        assert gets("probe-select") == "0"
+        assert ended.axes[2].machine_in == pytest.approx(-1.1345, abs=2e-3)
+        mdi_wait(backend, "G53 G0 Z-0.5")
+        # A new request with continuous monitoring must still succeed.
         r = backend.probe_cycle("work", ProbeSettings())
         ok(r)
         assert "o<mill_probe> call [2] [-1]" in [a for _t, c, a in backend.command_log
@@ -973,7 +991,8 @@ def test_31_z_surface_probe_cycle_measures_in_linuxcnc(backend):
         s = _probe_settle(backend)
         res = s.probe_result
         assert res is not None and res.request_id == r.request_id, res
-        assert res.ok, res
+        assert res.ok and res.request_id != lost.request_id, res
+        print("Fresh retry", res)
         assert res.machine_in[2] == pytest.approx(-1.2345, abs=2e-4)   # slow pass
         assert s.axes[2].machine_in == pytest.approx(res.machine_in[2] + 0.10, abs=2e-3)
         assert s.offsets.wcs[0] == pytest.approx(g54_before)            # nothing written
