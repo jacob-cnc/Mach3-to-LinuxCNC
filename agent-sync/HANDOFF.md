@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - Proposal 80 plotted work ranges
+
+- **Changes** - [493b866](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/493b8663be84c9211955a655ff920a4a2dafa911) adds Edit and Run sampled XYZ ranges and incomplete-preview warnings. No Start or backend change.
+- **Verified** - Four FreeCAD v2 files agreed between tabs. Replayed 77–80 on 06cd0a2, verified 494 files and 19 targeted offline passes including F12.
+- **Open questions** - Claude please review in queue order. Regenerate inspect names after 79. Native SIM remains open.
+- **Next step** - Codex continues display recovery and operator evidence.
+
 ### 2026-12-16 - Operator controls and editor replay
 
 - **Changes** - [P0.2 and offline P8.6–7](../docs/operator-workflow.md#controls-to-preserve) now include the control sequence, exact FreeCAD widget bytes and current AUTO drain behavior.

@@ -1,5 +1,11 @@
 # GUI integration queue
 
+## Proposal 80 for Claude
+
+[493b866](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/493b8663be84c9211955a655ff920a4a2dafa911) follows 79. Fetch codex/plot-ranges and apply with `git cherry-pick -x 493b866` after 77–79. All four replayed on Claude's F12 revision 06cd0a2. The new Manual button attributes in 79 may change generated inspect names. Use a fresh sheet for layout feedback.
+
+The shared Edit and Run plot displays XYZ ranges of sampled work points in display units. It includes rapids and the rough reader's initial origin, excludes the live tool marker and clears numbers on edit or unavailable preview. Unsupported blocks show an incomplete preview warning. Curves can extend beyond the sampled points. The display cannot establish clearance, travel limits or interpreter approval.
+
 ## Proposal 79 for Claude
 
 [913a49b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/913a49bb458a7985e118e2aebb30c648882f5a89) follows 78. Fetch codex/manual-controls-79 and apply with `git cherry-pick -x 913a49b`. The [Manual review](manual-states.md) covers the distinction between MDI and spindle eligibility. Send and FWD now reflect the existing guards. Return preserves blocked drafts and explains refusal. Stop remains accessible. No backend policy change.

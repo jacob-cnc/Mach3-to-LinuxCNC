@@ -24,6 +24,12 @@ Seven checks in `tools/check_cam_editor.py GUI_ROOT` passed, including platform-
 
 Both panel-log and fault runs of check_mock_shift.py passed again. The new panel log matched the retained SHA-256 below. The [setup card](offline-setup.md) covers the separate no-sensor run on this tree. These results close the offline P8.6 and P8.7 exercises. Native SIM and physical acceptance remain separate.
 
+## Review 80 plotted work ranges
+
+[Proposal 80](gui-integration.md#proposal-80-for-claude) gave matching Edit and Run labels for all four retained FreeCAD v2 files. X reached ±1.5625 in and Y ±1.0625 in. Minimum Z was −0.2500 in. The G20 files displayed +0.1968 in maximum Z and the G21 files +0.1969 in, reflecting source precision and four-place formatting. Compare the actual program values for close calls. These are plotted points only.
+
+The combined source tree d1d702a9 on 06cd0a2 matched 494 file hashes. Nineteen offline checks passed in test_inspect_overlay, test_plot_ranges, test_manual_states, test_run_telemetry and test_editor_layout. The range checks use absolute and incremental blocks, both input units, repeated display toggles, an off-path tool marker, a changed draft, unsupported code and unloading. P8.3 native qualification remains open.
+
 ## MVP 79 setup rehearsal
 
 Follow the [offline setup card](offline-setup.md) with the [restored preview](release-inventory.md#mvp-79-source-recovery). Two GUI cases cover inch and metric setup without sensors. The backend cancellation case independently verifies wrong and late confirmation refusal, Abort and a fresh T2 request. These are separate automated observations. A complete manual walkthrough and native SIM rehearsal remain open.
