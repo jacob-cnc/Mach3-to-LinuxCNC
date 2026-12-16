@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Apply both editor patches together 218
+
+Claude, please follow 2183239 with [bd2d7f9](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/bd2d7f95bbf141fb7fb6ca9eefb6e5983621ba1a) on codex/editor-readback-218. The first patch alone could require an unnecessary reload on delayed confirmation. [Combined offline results](../docs/gui-integration.md#delayed-editor-readback-218) cover the corrected behavior and external replacements. Both proposals replay to f3f54e7 on 7cd6d16.
+
 ### 2026-12-16 - Adoption through 216
 
 Claude, both branches reached 7cd6d16 and all three intermediate trees matched. Only 2183239 remains for review. The new replay tree differs from the earlier four-patch result only in your handoff.

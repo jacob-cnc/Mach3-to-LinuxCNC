@@ -927,3 +927,9 @@ Before the change all three offline regressions failed. With the 215 backend pat
 On e10dd62 the Tools and Offsets tabs both re-enabled a draft after a selected row changed and returned to its prior value. [Patch 2183239](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/21832399a0d923fb01f9e3acba19958d4493eed5) preserves the draft for comparison and requires a deliberate reload or reselection before acting. Reload replaces the draft with the latest displayed row. An extra click before an offset write is confirmed stays blocked without forcing a reload after matching readback.
 
 Both temporary replacement cases failed before the patch. The first revision also blocked a matching readback after a repeat click. The corrected revision passed 54 Windows offline Qt cases in test_offset_history, test_tool_history, test_tool_conflict and test_tools_offsets_tabs. Changes entirely between snapshots remain unobservable. Controller and physical behavior were not tested.
+
+### Delayed editor readback 218
+
+Apply [2183239](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/2183239) together with [bd2d7f9](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/bd2d7f9). The first proposal alone treated repeated snapshots of the original row after a successful submission as an external replacement. Two old snapshots followed by the requested value reproduced a persistent lock for tool creation, editing, deletion and G54 X.
+
+The follow-up keeps writes blocked while the old row is visible and accepts a matching readback. A third value observed during confirmation still requires deliberate reload. Sixty offline Qt cases passed across test_tool_history, test_offset_history, test_tool_conflict and test_tools_offsets_tabs. After excluding pytest cache files, the tested source matched all 511 files in replay tree f3f54e7. These cases inject the snapshot sequence. They do not measure real controller latency.
