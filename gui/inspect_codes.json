@@ -211,7 +211,8 @@
   "manual.sec_compound.lbl_start": 82,
   "manual.sec_compound.radius": 83,
   "manual.sec_compound.start": 84,
-  "manual.sec_compound.start.view_unnamed": 85
+  "manual.sec_compound.start.view_unnamed": 85,
+  "manual.sec_compound.knob_flag": 86
  },
  "O": {
   "offsets": 1,

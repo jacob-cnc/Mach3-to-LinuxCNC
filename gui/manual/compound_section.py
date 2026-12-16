@@ -170,6 +170,17 @@ class CompoundSection(Section):
         self.status.setWordWrap(True)
         top.addWidget(self.status, 2)
         self.body.addLayout(top)
+        # Operator prompt (Jacob 2026-12-16 22:44Z): the knob is above the
+        # throws compound jog allows on this machine. Hidden otherwise.
+        self.knob_flag = QLabel("")
+        self.knob_flag.setObjectName("compound_knob_flag")
+        self.knob_flag.setWordWrap(True)
+        self.knob_flag.setStyleSheet(f"QLabel {{ background-color: {COLORS['status_warning']};"
+                                     f" color: white; font-weight: bold; padding: 4px; }}")
+        self.knob_flag.hide()
+        self.body.addWidget(self.knob_flag)
+        self._knob_flagged = False
+        self._knob_watch = False       # a session just ended: the knob may be settling
 
         row = QHBoxLayout()
         grid = QGridLayout()
@@ -295,7 +306,9 @@ class CompoundSection(Section):
     def _toggle(self, checked: bool) -> None:
         if checked:
             why = "no machine data" if self._snap is None else self.jog.activate(self._snap)
-            if why:
+            if why and self._snap is not None and self._knob_high(self._snap) is not None:
+                self._flag_knob(self._snap, engaging=True)
+            elif why:
                 self.message.emit(f"Compound jog refused: {why}", "warn")
         else:
             self.jog.deactivate("switched off")
@@ -335,11 +348,45 @@ class CompoundSection(Section):
         self._snap = s
         was = self.jog.active
         self.jog.update(s)
-        if was and not self.jog.active:
+        ended = was and not self.jog.active
+        if ended:
             self.message.emit(f"Compound jog off: {self.jog.reason}", "warn")
         if not self.jog.active:
             why = (self.backend.compound_unavailable_reason()
                    or compound_block_reason(s, max_throw_for(self.backend)))
-            self.btn_on.setEnabled(not why)
+            # Knob too high alone keeps the button live, so pressing it flags
+            # the operator to turn the knob down instead of doing nothing.
+            knob_only = bool(why) and self._knob_high(s) is not None and not (
+                self.backend.compound_unavailable_reason()
+                or compound_block_reason(s, 4))
+            self.btn_on.setEnabled(not why or knob_only)
             self.btn_on.setToolTip(why or "Route the drive wheel along the path")
+        self._flag_knob(s, engaging=ended)
         self._refresh()
+
+    def _knob_high(self, s) -> Optional[int]:
+        """The knob throw when it is above what compound jog allows here."""
+        detent = getattr(getattr(s, "panel", None), "knob_detent", None)
+        return detent if detent is not None and detent > max_throw_for(self.backend) else None
+
+    def _flag_knob(self, s, engaging: bool = False) -> None:
+        """Operator prompt (Jacob 2026-12-16 22:44Z): compound jog was asked for,
+        or was running, with the knob above throw 1-3 on the real machine. The
+        flag stays up until the knob is turned down."""
+        detent = self._knob_high(s)
+        engaging = engaging or self._knob_watch
+        if detent is None:
+            self._knob_flagged = False
+            if getattr(s.panel, "knob_detent", None) is not None:
+                self._knob_watch = False        # knob settled on an allowed throw
+            elif engaging:
+                self._knob_watch = True         # mid-turn: decide once it settles
+        elif engaging and not self._knob_flagged:
+            self._knob_watch = False
+            limit = max_throw_for(self.backend)
+            self.knob_flag.setText(f"Turn the jog knob down to throw 1-{limit}. Compound jog "
+                                   f"does not run on throw {detent} on this machine.")
+            self.message.emit(f"Compound jog: turn the jog knob to throw 1-{limit} "
+                              f"(now on {detent})", "warn")
+            self._knob_flagged = True
+        self.knob_flag.setVisible(self._knob_flagged)

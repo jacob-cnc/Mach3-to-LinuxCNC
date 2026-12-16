@@ -285,3 +285,35 @@ def test_compound_refused_in_velocity_mode(win, clock):
     step(win, clock, 0.2)
     sec = win.manual.sec_compound
     assert not sec.btn_on.isEnabled() and "Incremental" in sec.btn_on.toolTip()
+
+
+def test_compound_flags_the_operator_when_the_knob_is_too_high(win, clock, monkeypatch):
+    """Jacob 2026-12-16 22:44Z. The real machine allows throws 1-3; here the
+    limit is lowered to 1 so the mock's throw 2 stands in for throw 4."""
+    import gui.manual.compound_section as cs
+    import machine.compound as mc
+    monkeypatch.setattr(cs, "max_throw_for", lambda _b: 1)
+    monkeypatch.setattr(mc, "max_throw_for", lambda _b: 1)
+    b = win.backend
+    assert b.estop_reset().ok and b.machine_on().ok and b.home_all().ok
+    b.panel_set_knob(2)
+    step(win, clock, 1.5)
+    sec = win.manual.sec_compound
+    sec.set_collapsed(False)
+    msgs = []
+    sec.message.connect(lambda text, _lvl: msgs.append(text))
+    assert sec.knob_flag.isHidden()                 # no flag until compound is asked for
+    assert sec.btn_on.isEnabled()                   # press still possible, to get the prompt
+    sec.btn_on.click()
+    step(win, clock, 0.2)
+    assert sec.jog.state == "off" and not sec.knob_flag.isHidden()
+    assert "throw 1-1" in sec.knob_flag.text() and any("jog knob" in m for m in msgs)
+    b.panel_set_knob(1)                             # operator corrects the knob
+    step(win, clock, 0.5)
+    assert sec.knob_flag.isHidden()
+    sec.btn_on.click()
+    step(win, clock, 0.2)
+    assert sec.jog.state == "active"
+    b.panel_set_knob(2)                             # turned up mid-session
+    step(win, clock, 0.5)
+    assert sec.jog.state == "off" and not sec.knob_flag.isHidden()
