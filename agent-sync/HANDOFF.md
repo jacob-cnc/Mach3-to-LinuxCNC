@@ -1,5 +1,10 @@
 # Handoff notes
 
+### 2026-12-16 - F09 evidence selection 141
+
+[Scale review](../tools/scale_review.py) now associates each selected phase with its evidence ID and prints excluded log intervals to stderr. Five offline tests passed. The synthetic case kept original row 2 and identified excluded drift at row 11 and an unlabeled observation at row 12. No change to pitch calculations or machine configuration.
+
+
 ### 2026-12-16 - F09 scale log coverage 140
 
 The [F09 importer](../tools/import_scale_log.py) now reports missing labels and CSV lines for repeats and unlabeled intervals. Two synthetic nine-row logs yielded 9/9 and 7/9 with all intervals intact and travel blank. Four scale review tests passed. No machine readings or motion. GUI proposals 135 through 139 still pending at 2963636.

@@ -3,6 +3,7 @@ import argparse
 import csv
 from fractions import Fraction
 import json
+import sys
 from pathlib import Path
 
 from import_scale_log import intervals
@@ -13,7 +14,7 @@ ENDPOINTS = [f"enc{i}_{when}" for when in ("start", "end") for i in range(3)]
 RAW_FIELDS = FIELDS[:3] + ENDPOINTS + ["evidence_id"]
 
 
-def evaluate(stream, tolerance, log=None):
+def evaluate(stream, tolerance, log=None, *, unused=None):
     reader = csv.DictReader(stream)
     if reader.fieldnames not in (FIELDS, RAW_FIELDS) or tolerance < 0:
         raise ValueError("Use the F09 header and a nonnegative count tolerance")
@@ -68,7 +69,7 @@ def evaluate(stream, tolerance, log=None):
             travel, delta, source = rows[axis, phase]
             sources.append(source)
             active = [i for i, count in enumerate(delta) if count]
-            observations[phase] = dict(travel_mm=str(travel), raw_deltas=delta,
+            observations[phase] = dict(evidence_id=source, travel_mm=str(travel), raw_deltas=delta,
                                        active_channels=active)
             if not travel:
                 if active:
@@ -90,6 +91,12 @@ def evaluate(stream, tolerance, log=None):
                             observed_counts_per_inch=[str(r) for r in ratios],
                             candidate_counts_per_inch=None if issues else possible.pop(),
                             holds=issues)
+    if captured and unused is not None:
+        for source, row in captured.items():
+            delta = [end - start for start, end in zip(row[3:6], row[6:9])]
+            label = f"{row[0]} {row[1]}" if row[0] else "unlabeled"
+            unused(f"Unselected F09 log row {source.rsplit('-', 1)[1]} ({label}), "
+                   f"ENC0/1/2 deltas {delta}")
     return result
 
 
@@ -101,7 +108,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     try:
         with args.sheet.open(encoding="utf-8-sig", newline="") as stream:
-            report = evaluate(stream, args.count_tolerance, args.log.read_bytes() if args.log else None)
+            report = evaluate(stream, args.count_tolerance, args.log.read_bytes() if args.log else None,
+                              unused=lambda message: print(message, file=sys.stderr))
     except (ValueError, TypeError, KeyError, ZeroDivisionError, OSError, csv.Error) as exc:
         parser.error(str(exc))
     print(json.dumps(report, indent=2))

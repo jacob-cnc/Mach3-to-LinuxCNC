@@ -186,6 +186,8 @@ Missing or invalid values show `--`. Stale data or a live Mesa trip clears the r
 
 For a previously saved private log, run `python -B tools/import_scale_log.py LOG.json NEW.csv`. Each row contains XYZ before and after counts and the log SHA-256 with its one-based row number. Keep the original log. Select the nine reviewed intervals, then fill any missing labels and signed travel from independent notes. Never infer those fields from channel order. Run `python -B tools/scale_review.py NEW.csv --log LOG.json --count-tolerance N` with the original export and the independently chosen uncertainty N. Keep its bytes unchanged. Do not combine readings across restarts.
 
+The review JSON identifies the selected log interval under each phase's evidence_id. With --log, the reviewer also prints every unused interval to standard error with its one-based JSON log row, original label and signed ENC0/1/2 count changes. Retain these notes alongside the report. Investigate excluded observations such as rest drift separately. The pitch calculation and exit status cover only the selected nine intervals.
+
 The importer reports coverage of the nine axis and phase labels. For example, nine intervals with X rest repeated and one unlabeled row can cover only seven labels. Use the printed CSV line numbers to find repeated or unlabeled observations in the original export worksheet. Line 1 is the header. The evidence ID points to the original JSON log row, which may differ from the CSV line. Even 9/9 establishes label coverage only. The importer preserves every interval and leaves travel blank.
 
 

@@ -1,7 +1,11 @@
 from io import StringIO
 import unittest
+import csv
+import json
 
-from scale_review import evaluate
+from import_scale_log import intervals
+
+from scale_review import RAW_FIELDS, evaluate
 
 DATA = """axis,phase,travel_mm,enc0_delta,enc1_delta,enc2_delta,evidence_id
 X,rest,0,0,0,0,a
@@ -17,6 +21,31 @@ Z,negative,-10,0,0,-8000,i
 
 
 class ScaleReview(unittest.TestCase):
+    def test_unused_log_rows_are_distinct_from_selected_evidence(self):
+        rows = [{"command": "controller", "result": "message"}]
+        travel = []
+        for line in DATA.splitlines()[1:] + ["X,rest,0,3,0,0,j", ",,0,0,-4,0,k"]:
+            axis, phase, mm, *counts, _ = line.split(",")
+            travel.append(mm)
+            seq = len(rows) * 2
+            pair = [[seq, 0, 0, 0], [seq + 1, *map(int, counts)]]
+            detail = dict(label=[axis, phase], samples=pair) if axis else pair
+            rows.append(dict(command="F09", result="interval", detail=json.dumps(detail)))
+        raw = json.dumps(dict(mode_at_export="live", missing_rows=0, rows=rows)).encode()
+        sheet = StringIO()
+        writer = csv.writer(sheet)
+        writer.writerow(RAW_FIELDS)
+        for row, mm in zip(intervals(raw)[:9], travel):
+            row[2] = mm
+            writer.writerow(row)
+        sheet.seek(0)
+        notes = []
+        result = evaluate(sheet, 0, raw, unused=notes.append)
+        self.assertTrue(result["X"]["observations"]["rest"]["evidence_id"].endswith("-row-2"))
+        self.assertEqual(notes, [
+            "Unselected F09 log row 11 (X rest), ENC0/1/2 deltas [3, 0, 0]",
+            "Unselected F09 log row 12 (unlabeled), ENC0/1/2 deltas [0, -4, 0]"])
+
     def test_raw_readings(self):
         raw = DATA.replace("enc0_delta,enc1_delta,enc2_delta",
                            "enc0_start,enc1_start,enc2_start,enc0_end,enc1_end,enc2_end")
