@@ -1995,11 +1995,17 @@ def test_wheel_recovery_stream(backend):
 
     assert xyz() == pytest.approx(start)
     assert gets("jog-enable") == "TRUE"
-    halcmd("loadrt", "streamer", "depth=1000", "cfg=bsss")
+    halcmd("loadrt", "streamer", "depth=1000", "cfg=bsssb")
     halcmd("setp", "streamer.0.enable", "0")
     for i, name in enumerate(("wheel-data-valid", "mpg-x", "mpg-y", "mpg-z")):
         halcmd("net", name, f"streamer.0.pin.{i}")
+    halcmd("loadrt", "sampler", "depth=1000", "cfg=bbbfff")
+    halcmd("net", "trace-wheel", "streamer.0.pin.4", "sampler.0.enable")
+    for i, name in enumerate(("wheel-data-valid", "jog-enable", "mill-jog-vel-mode",
+                              "x-pos-cmd", "y-pos-cmd", "z-pos-cmd")):
+        halcmd("net", name, f"sampler.0.pin.{i}")
     halcmd("addf", "streamer.0", "servo-thread", "1")
+    halcmd("addf", "sampler.0", "servo-thread")
 
     def stream(data):
         subprocess.run(["halstreamer"], input=data, text=True, check=True, timeout=10)
@@ -2008,14 +2014,47 @@ def test_wheel_recovery_stream(backend):
         halcmd("setp", "streamer.0.enable", "0")
         return pos
 
-    assert stream("0 21 -32 43\n0 55 -66 77\n") == pytest.approx(start)
+    assert stream("0 21 -32 43 0\n0 55 -66 77 0\n") == pytest.approx(start)
     assert gets("jog-enable") == "FALSE"
     lost = backend.poll()
     assert lost.panel.jog_block_reason == "wheel data unavailable"
     assert all(p.value is None for p in lost.hal_pins if p.name.startswith("mpg-"))
-    assert stream("1 -100 200 -300\n") == pytest.approx(start)
+    assert stream("1 -100 200 -300 0\n") == pytest.approx(start)
     assert gets("jog-enable") == "TRUE"
     restored = backend.poll()
     check_panel(restored)
     assert restored.panel.wheel_counts == (-100, 200, -300)
-    assert stream("1 -99 199 -299\n") == pytest.approx((1.001, 0.999, -0.999))
+    assert stream("1 -99 199 -299 0\n") == pytest.approx((1.001, 0.999, -0.999))
+
+    # Observe the first outage and recovery samples after motion runs.
+    # Repeat with reversed counts so each mode gets a distinct baseline.
+    baselines = []
+    for mode, sign in ((JogMode.INCREMENTAL, 1), (JogMode.VELOCITY, -1)):
+        ok(backend.set_jog_mode(mode))
+        origin = xyz()
+        assert backend.poll().panel.jog_mode == mode
+        # Motor command coordinates can differ from machine coordinates.
+        motor = tuple(float(gets(f"{axis}-pos-cmd")) for axis in "xyz")
+        invalid = f"0 {20*sign} {-40*sign} {60*sign} 1"
+        valid = f"1 {-80*sign} {90*sign} {-70*sign} 1"
+        frames = [invalid] * 12 + [valid] * 88
+        data = "\n".join(frames + [valid[:-1] + "0"]) + "\n"
+        assert stream(data) == pytest.approx(origin)
+        baselines.append((mode, motor))
+    rows = subprocess.run(["halsampler", "-t", "-n", "200"], text=True,
+                          capture_output=True, timeout=10, check=True).stdout.splitlines()
+    assert len(rows) == 200 and getp("sampler.0.overruns") == "0"
+    for batch, (mode, motor) in enumerate(baselines):
+        for tick, row in enumerate(rows[batch*100:(batch+1)*100]):
+            index, fresh, enabled, velocity, *coords = row.split()
+            assert int(index) == tick + 100 * batch
+            assert int(velocity) == (mode is JogMode.VELOCITY)
+            assert int(fresh) == (tick >= 12)
+            if tick <= 12 or tick >= 18:
+                assert int(enabled) == (tick >= 18)
+            assert tuple(map(float, coords)) == pytest.approx(motor, abs=1e-5)
+        print(mode.value, "100 stationary command samples across outage and recovery")
+    # A fresh stream must still jog in velocity mode after the new baseline.
+    data = "".join(f"1 {80+i//10} {-90-i//10} {70+i//10} 0\n" for i in range(201))
+    x, y, z = stream(data)
+    assert x > origin[0] and y < origin[1] and z > origin[2]
