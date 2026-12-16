@@ -65,7 +65,9 @@ cc -Wall -Werror "$tmp/check.c" -o "$tmp/check" || exit 1
 for n in 1 2 3 4 5 6 7; do "$tmp/check" "$n" || exit 1; done
 ~~~
 
-Native [halcompile](https://linuxcnc.org/docs/stable/html/hal/comp.html) translation, pin naming, real-time scheduling and propagation into the simulated enable chain remain unverified. Keep the driver placeholder and the physical machine isolated.
+The [LinuxCNC 2.9.6 translator source](https://github.com/LinuxCNC/linuxcnc/blob/v2.9.6/src/hal/utils/halcompile.g) generated the C wrapper on Windows using Yapps2 2.2.0. Zig 0.13 cc compiled it to an x86-64 Linux object against the matching RTAPI and HAL headers with `-target x86_64-linux-gnu -DRTAPI -DUSPACE -Wall -Werror -c`. All 19 pin names referenced in the fragment matched the generated exports. The only unreferenced pin was `millguard.qualified`. The exported singleton function is `millguard`.
+
+The object was neither installed nor loaded. On the LinuxCNC SIM host, copy the source to scratch space and use [halcompile](https://linuxcnc.org/docs/stable/html/hal/comp.html) with `--compile millguard.comp` before any simulated integration. Keep the driver placeholder and the physical machine isolated. Verify the default false permit first. In an isolated fake-board trial, check the common permit and all three enable outputs during a single simulated discrepancy and after restoring the input. Native module loading, real-time scheduling and propagation into the simulated enable chain remain unverified.
 
 ## Minimum release evidence
 

@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - LinuxCNC 2.9.6 scale monitor translation
+
+- **Changes** - Recorded the generated interface and remaining native check in docs/hardware/linear-scales.md.
+- **Verified** - The tagged translator generated C. Cross-compilation with matching headers produced an x86-64 Linux object. All 19 referenced HAL pin names matched, with qualified alone intentionally unwired.
+- **Open questions** - No installation, native module load, SIM fault propagation or hardware evidence.
+- **Next step** - Keep the monitor separate from startup until the fake-board review.
+
 ### 2026-12-15 - XYZ discrepancy latch prototype outside startup
 
 - **Changes** - Optional millguard component and HAL fragment for a future fake-board trial. The actual candidate remains inhibited. No qualification source or machine bounds assigned.
