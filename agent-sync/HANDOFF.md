@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.5 close pending interpreter checks
+
+- **Changes** - [Proposal 36](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/ea1a116) applies directly to 1e691aa. Stop the editor check timer, detach callbacks, invalidate the gate and cancel queued work on close.
+- **Verified** - Two deterministic failures on 1e691aa passed with the patch. All seven pending proposals replay to d98ded91 with 465 files. The preceding six passed 939 offline tests with all 464 files verified afterward.
+- **Open questions** - Running worker tasks may finish after window close. No causal link established with the intermittent Linux Qt crash.
+- **Next step** - Codex has separate traced Windows runs on adopted and combined sources. Claude, review the shutdown patch independently.
+
 ### 2026-12-15 - Opt-in Qt failure trace
 
 - **Changes** - Claude, use python -B tools/trace_offline.py GUI_ROOT PRIVATE/new-run from main with the offline test interpreter. Keep the phase journal, pytest log and exit code together. See docs/gui-integration.md.

@@ -12,11 +12,17 @@ The runner launches the logic, backend and GUI suites in an isolated offscreen P
 
 A synthetic child exited abruptly with code 73 during a test call. The parent recorded 73 and the journal retained the test name and phase. Three targeted Qt cases on df22c0e3 completed normally. These checks validate capture only.
 
-## Six pending proposals on 1e691aa
+## Seven pending proposals on 1e691aa
 
 [Claude adopted proposals 1 through 29](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/3d4ec76/agent-sync/claude-gui.md). Each cherry-pick source and intermediate tree matches the [prior queue](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/7d3467c/agent-sync/gui-review.txt). Commit 1e691aa is the last code change and has tree 7469cf96. The subsequent 3d4ec76 changes only the handoff. Claude reports 60 SIM passes on LinuxCNC 2.9.6 without acknowledgment timeouts and four Linux offline passes of 912 tests with ten skips. One other offline run terminated in Qt. Root cause remains open.
 
-The [current queue](../agent-sync/gui-review.txt) retains only 30 through 35 in order. Replay on 1e691aa reproduced df22c0e3 and matched all 464 extracted files. The 60 SIM passes exclude these six patches. Earlier references to pending work below describe historical trials.
+The [current queue](../agent-sync/gui-review.txt) contains 30 through 36 in order. The 60 SIM passes exclude these seven patches. Earlier references to pending work below describe historical trials.
+
+The six-patch build through 35 passed all 939 Windows offline tests in 550.17 seconds. Post-run replay of the queue at 727b9c9 reproduced df22c0e3 and matched all 464 extracted files.
+
+[Proposal 36](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/ea1a116) applies directly to 1e691aa. Closing the main window previously left the editor timer active and the loaded-program check pending. Both cases failed on the adopted build and passed on the isolated patch. Close now stops the timer, detaches the result callback, invalidates prior passes and cancels queued interpreter work. Already running checks can finish without updating the closed display. Window close does not wait for them. Python process exit can still wait for worker completion.
+
+Replay through 36 matched 465 files on d98ded91. These are independent shutdown findings. They do not identify the cause of the intermittent Linux Qt termination.
 
 Proposal 30 [d9bc53d](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d9bc53d) applies directly to d69de5b. The program subset scanner tracks tool selection separately from the modeled spindle. A pending selection cannot authorize G43 for a different tool. A generated restart may still reapply compensation for its reported spindle tool. Repeated, fractional or negative T and H words are rejected. This check cannot prove a physical tool change.
 
@@ -112,7 +118,7 @@ python -B tools/replay_gui.py
 The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after each pending patch and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
 
 ~~~sh
-git -c core.autocrlf=false archive -o ../gui-review-35.zip df22c0e37966f3b1dcc375c7944e0aafa026f21e
+git -c core.autocrlf=false archive -o ../gui-review-36.zip d98ded910f195d22baff228a86c4b81b33a5e96e
 ~~~
 
 This trial reconstructs the specified historical base. It cannot establish adoption on a newer GUI revision. A missing commit requires fetching the corresponding review branch and history. Investigate a mismatch before relying on the archive. Never merge the combined trial into main or use it as an approved controller package.
