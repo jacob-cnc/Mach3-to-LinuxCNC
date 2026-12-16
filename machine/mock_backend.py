@@ -94,7 +94,7 @@ class MockBackend(MachineBackend):
         self._power = PowerState.ESTOP
         self._fault = ""
         self._homing_until: Optional[float] = None
-        # Shared limit/home switch per axis (OEM manual). Offline the switches
+        # One positive limit/home switch per axis (F06). Offline the switches
         # are only made by inject_limit(); homing does not need them here.
         self._limit = [False, False, False]
         self._limit_override = False
@@ -468,8 +468,8 @@ class MockBackend(MachineBackend):
             "O05": Diagnostic(None, None, "spare"),
             "I15": Diagnostic(None, None, "spare"),
         }
-        for sid in SHARED_HOME_LIMITS:
-            diag[sid] = Diagnostic(measured="home switch clear")
+        for sid, axis in zip(SHARED_HOME_LIMITS, axes):
+            diag[sid] = Diagnostic(measured="home switch tripped" if axis.on_limit else "home switch clear")
         for sid in ABSENT_SWITCHES:
             diag[sid] = Diagnostic(measured="not fitted")
         prog_state = self._program_state()

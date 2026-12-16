@@ -1,4 +1,4 @@
-"""Limit switches (OEM manual: two per axis on one shared home/limit input).
+"""Limit switches (F06 survey, one positive home/limit input per axis).
 
 A made switch drops power and the axis's home; recovery is Override Limits,
 Machine On, jog off with the wheel, then Home All."""
