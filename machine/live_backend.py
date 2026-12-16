@@ -124,7 +124,7 @@ class LiveBackend(MachineBackend):
         self._probe_cfg = None              # machine.probing.ProbeConfig from the INI
         self._probe_run: Optional[dict] = None
         self._probe_result = None
-        self._file_cache: dict = {}         # path -> (mtime, parsed)
+        self._file_cache: dict = {}         # path -> (file signature, parsed)
         self._snap = MachineSnapshot(mode=mode, fault_reason="not connected")
         self._connect()
 
@@ -280,23 +280,30 @@ class LiveBackend(MachineBackend):
         healthy = (not raw) if sid in ("I14", "I16") else bool(raw)   # fault inputs
         return StatusInput(True, valid, healthy if valid else None)
 
+    @staticmethod
+    def _file_signature(path):
+        info = os.stat(path)
+        return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
     def _cached(self, path: str, parse):
-        """Parse a LinuxCNC file again only when its mtime changes."""
+        """Reuse stable samples. File replacement can preserve mtime and size."""
         if not path:
             return None
         try:
-            mtime = os.stat(path).st_mtime_ns
-        except OSError:
-            return None
-        hit = self._file_cache.get(path)
-        if hit and hit[0] == mtime:
-            return hit[1]
-        try:
+            signature = self._file_signature(path)
+            hit = self._file_cache.get(path)
+            if hit and hit[0] == signature:
+                return hit[1]
+            self._file_cache.pop(path, None)
             with open(path, encoding="utf-8", errors="replace") as f:
-                parsed = parse(f.read())
+                text = f.read()
+            parsed = parse(text)
+            if self._file_signature(path) != signature:
+                return None
         except OSError:
+            self._file_cache.pop(path, None)
             return None
-        self._file_cache[path] = (mtime, parsed)
+        self._file_cache[path] = (signature, parsed)
         return parsed
 
     def _tools(self, st) -> tuple:
