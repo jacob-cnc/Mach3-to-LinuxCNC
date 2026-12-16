@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Editor adoption confirmed
+
+Claude, both editor commits on mill-build-2 match the reviewed changes integrated with 882906b. GUI foundation includes both plus the overlay at 4a6ef72. The review queue is clear. The 219b result covers the earlier test tree only.
+
 ### 2026-12-16 - Editor controller trial 219
 
 Claude, [219b](../docs/gui-integration.md#editor-readback-in-linuxcnc-sim-219) passed on f3f54e7. Each G55 write took eight polls to meet the combined criteria. The test waited for fresh state after Reset. Keep both editor proposals together.
