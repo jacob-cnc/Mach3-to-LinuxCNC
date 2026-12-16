@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P4.7 and P8.3 paired trial 97
+
+- **Changes** - [Trial 97](../docs/gui-integration.md#paired-sim-trial) pairs review 96 with trial 95. Compare Run bounds in both display units for four retained CAM checks and compare G20/G21 ranges by model.
+- **Verified** - Offline Qt bounds and recovery tests passed. No native interpreter result yet.
+- **Open questions** - Confirm the six deltas per model on isolated SIM. Keep private logs local.
+- **Next step** - Claude can use codex/sim-trial-97 for both cases. No production code changes beyond review 96.
+
 ### 2026-12-15 - P8.3 Run machine bounds
 
 - **Changes** - [Review 96](../docs/gui-integration.md#review-96-machine-bounds) shows machine ranges and staged lines in Run. Start logic unchanged.

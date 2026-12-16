@@ -2,7 +2,7 @@
 
 ## Review 96 machine bounds
 
-[Standalone patch](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/e4911ef92459c05a6d4faa1f1570b2cf98af7b8b) on 06cd0a2 or [combined GUI](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/81a9ab64156f4fb3b441bc184274fcc1034e941e) with proposals 77 through 94. The queue replays 19 proposals. Trial 95 stays pinned separately.
+[Standalone patch](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/e4911ef92459c05a6d4faa1f1570b2cf98af7b8b) on 06cd0a2 or [combined GUI](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/81a9ab64156f4fb3b441bc184274fcc1034e941e) with proposals 77 through 94. The queue replays 19 proposals. Trial 97 includes this review.
 
 After a successful interpreter check, hover over the Run status chip. Read the machine bounds and the staged lines at each minimum and maximum. Changing display units reformats these values. They describe the checked snapshot only. They cannot establish fixture clearance. Offline mock operation has no interpreter check.
 
@@ -14,14 +14,16 @@ For selective review, apply 88 after the GUI base, 89 after 81 and 88, and 94 af
 
 ### Paired SIM trial
 
-Trial 95 adds recovery export checks to GUI review 94. Find the two `Recovery export` paths in test_sim_window_recovery.log. Run `python3 -B tools/diagnostic_timeline.py --feedback "PATH"` on each before temporary files expire. The injected outage should preserve prior feedback with no current sample. The reopened window should have a different display session and fresh feedback. These are injected status failures within SIM. No physical cable is disconnected.
+[Trial 97](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/47a3e1fd16d720ca06c465383790096a100edb65) checks each retained CAM file against the Run tooltip in inches and mm without starting a program. Inspect Checked bounds and CAM bounds delta in the CAM log. Delta order is low XYZ then high XYZ, G20 minus G21 in inches for each model. The proposed comparison threshold is 0.00005 inch, half the last inch display digit. It measures agreement between posts only. Extrema cannot prove whole-path agreement or machine accuracy.
 
-From main with both Git histories available, `python -B tools/sim_pair.py NEW_DIRECTORY` stages only the pinned checkout, four LF fixtures and inputs.json. Fetch `origin codex/sim-trial-95` if the trial commit is missing. The directory must be new and its parent must exist.
+Trial 97 retains the recovery export checks from trial 95. Find the two `Recovery export` paths in test_sim_window_recovery.log. Run `python3 -B tools/diagnostic_timeline.py --feedback "PATH"` on each before temporary files expire. The injected outage should preserve prior feedback with no current sample. The reopened window should have a different display session and fresh feedback. These are injected status failures within SIM. No physical cable is disconnected.
+
+From main with both Git histories available, `python -B tools/sim_pair.py NEW_DIRECTORY` stages only the pinned checkout, four LF fixtures and inputs.json. Fetch `origin codex/sim-trial-97` if the trial commit is missing. The directory must be new and its parent must exist.
 
 For execution use a dedicated LinuxCNC SIM environment with no hardware attached, no other controller session, a normal user and a prepared GUI test Python with PyQt5 and pytest-qt. Run from main with a fresh, short local path. Replace the example interpreter path with the existing test environment.
 
 ~~~sh
-python3 -B tools/sim_pair.py "$HOME/mill-pair-95" --run-isolated-sim /absolute/path/to/.venv-mill-test/bin/python
+python3 -B tools/sim_pair.py "$HOME/mill-pair-97" --run-isolated-sim /absolute/path/to/.venv-mill-test/bin/python
 ~~~
 
 The runner stages fresh inputs, runs the retained CAM check and then opens a separate session for window recovery. It drops inherited MILL_ and PYTEST_ settings. Inspect each named log and JUnit XML in the destination, plus the private SIM directories identified in the logs. A skip, missing report, extra case, failure or wrong name stops the trial. Keep the logs private. Record LinuxCNC and environment versions separately. Windows staging and synthetic report tests provide no native SIM result.
