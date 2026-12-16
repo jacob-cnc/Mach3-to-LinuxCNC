@@ -347,12 +347,13 @@ def run_file(backend, tmp_path, name, text):
                     and gets("mode-is-manual") == "TRUE")
 
 
-def test_16_inch_and_metric_programs_reach_identical_endpoints(backend, tmp_path_factory):
+def test_16_inch_and_metric_programs_reach_identical_endpoints(backend, tmp_path_factory, request):
     """P8.4 fixture: 1.000 in and 25.400 mm are the same physical point."""
     ensure_on_and_homed(backend)
     tmp = tmp_path_factory.mktemp("units")
     s = run_file(backend, tmp, "inch.ngc",
                  "G20 G90 G54\nG53 G0 Z-0.5\nG53 G0 X1.000 Y0.500\nM2\n")
+    inch_snapshot = s
     inch_end = [a.machine_in for a in s.axes]
     ok(backend.mdi("G53 G0 X3 Y3"))
     poll_for(backend, 10, lambda s: abs(s.axes[0].machine_in - 3) < 1e-6
@@ -362,6 +363,12 @@ def test_16_inch_and_metric_programs_reach_identical_endpoints(backend, tmp_path
     metric_end = [a.machine_in for a in s.axes]
     assert metric_end == pytest.approx(inch_end, abs=1e-6)
     assert inch_end == pytest.approx([1.0, 0.5, -0.5], abs=1e-6)
+    if os.environ.get("MILL_SIM_CHECK_DRO") == "1":
+        request.getfixturevalue("qapp")
+        from tests.endpoint_display import check_display
+        for snapshot in (inch_snapshot, s):
+            check_display(snapshot)
+        print("P8.4 verified both SIM endpoints in IN and MM, work and machine frames")
 
 
 def test_17_offsets_set_in_g21_are_stored_in_inches(backend):
