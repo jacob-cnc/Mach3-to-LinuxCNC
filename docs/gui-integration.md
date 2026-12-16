@@ -1,5 +1,12 @@
 # GUI integration queue
 
+### 2026-12-16 - Calibration reference changes 139
+
+[Review 015b9d8](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/015b9d834ceb1fb11af951b0bcdaa738e2bc642c) follows 138. A change to the relevant ring diameter or plane height invalidates the calibration on refresh. Apply independently checks the reference before writing. An active pass can finish, with no subsequent automatic pass or proposal from the discarded request.
+
+Two failures reproduced on 138. Five Windows mock cases passed after the fix, including normal calibration and unchanged tool data on both reference edits. No controller or physical claim.
+
+
 ### 2026-12-16 - Probe settings and ring passes 138
 
 [Review 5b4d35e](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/5b4d35e30c6fa81be473f5aefbe6de9bfe239811) follows 137. Readiness polls no longer commit partial search, surface or ring entries. A pending or changed probe setting at pass completion discards the ring series before another automatic pass or a diameter proposal. This does not interrupt a pass already in progress.
