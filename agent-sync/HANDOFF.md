@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4 offline manual setup without probes
+
+- **Changes** - Extended the window rehearsal to check both optional device indicators, disabled measurement controls, manual touch-off and independent editor preview.
+- **Verified** - All four window checks passed on fc52c30 and 60fe310b. Three manual touch-offs changed work readings while keeping machine positions stable. No additional command or selected job change followed preview.
+- **Open questions** - First demonstration is recorded on the offline review build. Proposal 40 adoption and native panel qualification remain open.
+- **Next step** - Keep native probing and tool tests with Claude. Codex will check the remaining independent operator workflow evidence.
+
 ### 2026-12-15 - P4.4 / P6.4 wheel counts across brief faults
 
 - **Changes** - Proposal 40 on codex/mock-wheel-recovery (6b5abe2) discards wheel counts even when a mock fault clears between polls.

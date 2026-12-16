@@ -10,6 +10,51 @@ SCALE = {"incremental": (.0001, .001, .01, .1), "velocity": (.0005, .002, .01, .
 
 
 class WheelTrace(unittest.TestCase):
+    def test_optional_devices_and_manual_setup(self):
+        clock = FakeClock()
+        backend = MockBackend(clock=clock)
+        ready(backend, clock)
+        win = MainWindow(backend, start_timer=False)
+        try:
+            win.tick()
+            for sid in ("I12", "I13"):
+                self.assertFalse(backend.snapshot.probes[sid].present)
+                for rows in (win.manual.probe_rows, win.probing.device_chips):
+                    self.assertEqual(rows[sid].text(), "not installed")
+            self.assertFalse(win.probing.btn_probe.isEnabled())
+            self.assertFalse(win.probing.btn_measure_tool.isEnabled())
+            with tempfile.TemporaryDirectory() as tmp:
+                first, other = [Path(tmp) / name for name in ("one.ngc", "two.ngc")]
+                first.write_bytes(b"G20 G90\nG1 X0.1 F10\nM2\n")
+                other.write_bytes(b"G21 G90\nG1 X5 F100\nM2\n")
+                self.assertTrue(win.edit.open_file(str(first)))
+                self.assertTrue(win.edit.load_to_controller().ok)
+                win.tick()
+                selected = backend.snapshot.program_file
+                before = backend.snapshot
+                count = len(backend.command_log)
+                for axis, value in enumerate((.125, .25, -.125)):
+                    win.manual.touch_entries[axis].set_value_in(value)
+                    button = win.manual.touch_buttons[axis]
+                    self.assertTrue(button.isEnabled())
+                    button.click()
+                    win.tick()
+                    pos = backend.snapshot.axes[axis]
+                    self.assertAlmostEqual(pos.work_in, value)
+                    self.assertEqual(pos.machine_in, before.axes[axis].machine_in)
+                self.assertTrue(win.edit.open_file(str(other)))
+                win.edit.build_preview()
+                win.tick()
+                self.assertTrue(win.edit.preview_current())
+                self.assertEqual(backend.snapshot.program_file, selected)
+                self.assertEqual(Path(selected).read_bytes(), first.read_bytes())
+                self.assertEqual([r.command for _, r, _ in list(backend.command_log)[count:]],
+                                 ["touch_off"] * 3)
+        finally:
+            win.close()
+            win.deleteLater()
+            app.processEvents()
+
     def test_offline_banner_and_increment(self):
         clock = FakeClock()
         backend = MockBackend(clock=clock)
