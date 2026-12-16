@@ -16,6 +16,10 @@ from enum import Enum
 
 REGISTER_REVISION = "A"
 
+# F06 survey. Positive limits double as home switches in joint order.
+SHARED_HOME_LIMITS = ("I01", "I03", "I05")
+ABSENT_SWITCHES = ("I00", "I02", "I04", "I06", "I07", "I08")
+
 
 class Direction(Enum):
     IN = "IN"      # into LinuxCNC
@@ -56,11 +60,11 @@ SIGNALS: tuple[Signal, ...] = (
     _S("M06", "Z dir", _O, "z-dir", Role.MOTION),
     _S("S01", "Speed", _O, "spindle-pwm", Role.SPINDLE),
     _S("S02", "Direction", _O, "spindle-dir", Role.SPINDLE),
-    _S("I00", "X LIMIT MIN", _I, "x-limit-min", Role.LIMIT_HOME),
+    _S("I00", "X LIMIT MIN", _I, "x-limit-min", Role.LIMIT_HOME, optional=True),
     _S("I01", "X LIMIT MAX", _I, "x-limit-max", Role.LIMIT_HOME),
-    _S("I02", "Y LIMIT MIN", _I, "y-limit-min", Role.LIMIT_HOME),
+    _S("I02", "Y LIMIT MIN", _I, "y-limit-min", Role.LIMIT_HOME, optional=True),
     _S("I03", "Y LIMIT MAX", _I, "y-limit-max", Role.LIMIT_HOME),
-    _S("I04", "Z LIMIT MIN", _I, "z-limit-min", Role.LIMIT_HOME),
+    _S("I04", "Z LIMIT MIN", _I, "z-limit-min", Role.LIMIT_HOME, optional=True),
     _S("I05", "Z LIMIT MAX", _I, "z-limit-max", Role.LIMIT_HOME),
     _S("I06", "X HOME", _I, "x-home", Role.LIMIT_HOME, optional=True),
     _S("I07", "Y HOME", _I, "y-home", Role.LIMIT_HOME, optional=True),

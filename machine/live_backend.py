@@ -47,7 +47,7 @@ from machine.linuxcnc_files import (
 from machine.jog import JogMode
 from machine.linuxcnc_files import wcs_params
 from machine.panel_decode import selector_state
-from machine.signals import BY_ID, MANDATORY_STATUS, OPTIONAL_STATUS
+from machine.signals import BY_ID, MANDATORY_STATUS, OPTIONAL_STATUS, ABSENT_SWITCHES, SHARED_HOME_LIMITS
 
 STALE_AFTER_S = 0.5
 ACK_TIMEOUT_S = 2.0
@@ -474,7 +474,15 @@ class LiveBackend(MachineBackend):
             msgs.append(str(e[1]))
         pins = self._hal_pins()
         panel = self._panel(st, pins)
-        diagnostics = {}
+        diagnostics = {sid: Diagnostic(measured="not fitted") for sid in ABSENT_SWITCHES}
+        # Controller limit flags, not raw electrical levels. Never infer a
+        # positive trip from the combined on_limit flag or a missing Mesa link.
+        if self.mode is OperatingMode.SIM or any(
+                p.name == "mesa-link-trip" and p.bound and p.value == 0 for p in pins):
+            for sid, joint in zip(SHARED_HOME_LIMITS, getattr(st, "joint", ())):
+                flag = joint.get("max_hard_limit")
+                if flag in (0, 1):
+                    diagnostics[sid] = Diagnostic(measured="home switch tripped" if flag else "home switch clear")
         if self.mode is OperatingMode.LIVE:
             # O00 is a software command after gating, never proof of rotation.
             signals = {p.name: p.value for p in pins if p.bound}
