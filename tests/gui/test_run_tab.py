@@ -141,3 +141,32 @@ def test_coolant_is_a_manual_prompt_never_pump_status(win, clock):
     assert win.backend.mdi("M9").ok
     step(win, clock, 0.05)
     assert lbl.text() == "No request (pumps are manual)"
+
+
+def test_copy_staged_revision_only_for_fresh_selection(win, clock, monkeypatch):
+    import hashlib
+    from dataclasses import replace
+    from pathlib import Path
+    from types import SimpleNamespace
+    from machine.interface import Freshness
+
+    copied = []
+    monkeypatch.setattr("gui.run.run_tab.QApplication", SimpleNamespace(
+        clipboard=lambda: SimpleNamespace(setText=copied.append)))
+    make_ready(win, clock)
+    run = win.run
+    assert not run.btn_digest.isEnabled()
+    assert win.edit.open_file(EXAMPLE)
+    assert win.edit.load_to_controller().ok
+    step(win, clock, 0.05)
+    s = win.backend.snapshot
+    expected = hashlib.sha256(Path(s.program_file).read_bytes()).hexdigest()
+    run.btn_digest.click()
+    assert copied == [expected]
+    for other in (replace(s, freshness=Freshness.STALE), replace(s, connected=False),
+                  replace(s, program_file="")):
+        run.update_snapshot(other)
+        assert not run.btn_digest.isEnabled()
+        assert expected not in run.btn_digest.toolTip()
+        run._copy_digest()
+    assert copied == [expected]
