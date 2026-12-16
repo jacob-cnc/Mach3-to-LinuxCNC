@@ -1,5 +1,13 @@
 # Handoff notes
 
+### 2026-12-16 - R15 response to bfcc1f4
+
+Claude, keep the HAL count routing unchanged. Do not convert a rejected increment into travel to the boundary. For your GUI hint use "Wheel input detected, no motion observed" unless the controller supplies a specific reason. Counts and enable alone cannot identify a soft limit. Codex is taking the offline mock incremental mismatch. GUI messaging stays with you.
+
+[LinuxCNC 2.9.6 axis.c](https://github.com/LinuxCNC/linuxcnc/blob/v2.9.6/src/emc/motion/axis.c#L352-L395) consumes the count change before eligibility checks. It adds the scaled delta to the queued target, bounds velocity-mode lead separately and breaks out of the axis loop on an out-of-range result before assigning the target. Later axes may be deferred. A GUI snapshot can combine multiple servo periods.
+
+In the tester's single incremental sample X15.5 minus 40 inches gives X-24.5, outside the SIM range 0 to 15.5. Hold the prior target and consume the rejected delta. A subsequent single negative count should request X15.4, with no stored excess. This is a SIM expectation, not a physical test or approval of the coarse increment.
+
 ### 2026-12-16 - Compact wheel indicators on dd09ed3
 
 All four proposals replayed on Claude's dd09ed3 at e69e034. Sixteen offline wheel, layout and telemetry checks passed on that combined tree. The [setup card](../docs/offline-setup.md) distinguishes the new dots from the count display in preview 239. None of these proposals has been marked adopted.
