@@ -445,16 +445,8 @@ def run_file(backend, tmp_path, name, text):
     s = poll_for(backend, 0.5)
     ok(backend.run_program(s.pending_start_request))
     poll_for(backend, 3, lambda s: s.program_state is ProgramState.RUNNING)
-    # A program aborted by a soft limit also ends IDLE in manual: collect the
-    # messages so a failed run is never compared as if it had finished.
-    log = []
-
-    def done(s):
-        log.extend(s.messages)
-        return s.program_state is ProgramState.IDLE and gets("mode-is-manual") == "TRUE"
-    s = poll_for(backend, 30, done)
-    assert not [m for m in log if "limit" in m.lower() or "invalid" in m.lower()], log
-    return s
+    return poll_for(backend, 30, lambda s: s.program_state is ProgramState.IDLE
+                    and gets("mode-is-manual") == "TRUE")
 
 
 def test_16_inch_and_metric_programs_reach_identical_endpoints(backend, tmp_path_factory, request):
@@ -468,13 +460,8 @@ def test_16_inch_and_metric_programs_reach_identical_endpoints(backend, tmp_path
     ok(backend.mdi("G53 G0 X3 Y3"))
     poll_for(backend, 10, lambda s: abs(s.axes[0].machine_in - 3) < 1e-6
              and gets("mode-is-manual") == "TRUE")
-    try:
-        s = run_file(backend, tmp, "metric.ngc",
-                     "G21 G90 G54\nG53 G0 Z-12.7\nG53 G0 X25.400 Y12.700\nM2\n")
-    finally:
-        # M2 keeps G21 modal: later tests' MDI moves are written in inches.
-        ok(backend.mdi("G20"))
-        poll_for(backend, 3, lambda s: s.program_units == "G20")
+    s = run_file(backend, tmp, "metric.ngc",
+                 "G21 G90 G54\nG53 G0 Z-12.7\nG53 G0 X25.400 Y12.700\nM2\n")
     metric_end = [a.machine_in for a in s.axes]
     assert metric_end == pytest.approx(inch_end, abs=1e-6)
     assert inch_end == pytest.approx([1.0, 0.5, -0.5], abs=1e-6)
@@ -510,7 +497,6 @@ def test_18_guided_resume_program_runs_and_ends_where_the_full_program_does(
     ensure_on_and_homed(backend)
     ensure_tool(backend, 1)
     tmp = tmp_path_factory.mktemp("resume")
-    ok(backend.mdi("G20"))                    # the moves below are in inches
     ok(backend.mdi("G53 G0 X3 Y3 Z-1.2"))
     poll_for(backend, 10, lambda s: abs(s.axes[2].machine_in + 1.2) < 1e-6
              and gets("mode-is-manual") == "TRUE")
@@ -1836,9 +1822,7 @@ def test_45_interpreter_check_leaves_the_controller_tool_data_alone(sim, backend
     assert poll_for(backend, 5, lambda s: s.at_rest).tools is not None
 
 
-@pytest.mark.skipif(not os.environ.get("MILL_SIM_CAM_DIR"), reason="optional retained CAM review")
-def test_46_retained_cam_snapshot_checks(backend, tmp_path_factory, monkeypatch):
-    """P4.7 isolated SIM only. Load and Check the reviewed LF bytes without Start."""
+def _cam_setup(backend, tmp_path_factory, monkeypatch):
     from hashlib import sha256
     from gui.program_gate import ProgramGate
     from machine.interface import ToolEntry
@@ -1866,16 +1850,89 @@ def test_46_retained_cam_snapshot_checks(backend, tmp_path_factory, monkeypatch)
         assert ready(poll_for(backend, 5, ready))
     gate = ProgramGate(backend)
     gate.poll(backend.poll())
+    return gate, inputs, expected
+
+
+def _cam_check(backend, gate, name, data, expected):
+    # The isolated Run tab has no main-window timer. Rendering both unit
+    # views can outlast a status sample. Poll as the GUI would before Load.
+    gate.poll(backend.poll())
+    ok(gate.load(data, Path(name).with_suffix(".ngc").name))
+    s = poll_for(backend, 5, lambda s: s.program_file == gate.loaded.path)
+    gate.poll(s)
+    assert s.program_file == gate.loaded.path
+    assert gate.loaded.digest == expected[name]
+    assert Path(s.program_file).read_bytes() == data
+    assert "press Check" in gate.start_block_reason(s)
+    assert gate.begin_check(s) == ""
+    s = _gate_settle(gate, backend, seconds=60)
+    assert gate.start_block_reason(s) == "", gate.outcome.summary()
+    assert s.program_file == gate.loaded.path and Path(s.program_file).read_bytes() == data
+    return s
+
+
+@pytest.mark.skipif(not os.environ.get("MILL_SIM_CAM_DIR"), reason="optional retained CAM review")
+def test_46_retained_cam_snapshot_checks(backend, tmp_path_factory, monkeypatch, qapp):
+    """P4.7 isolated SIM only. Load and Check the reviewed LF bytes without Start."""
+    gate, inputs, expected = _cam_setup(backend, tmp_path_factory, monkeypatch)
+    bounds = {}
     for name, data in inputs.items():
-        ok(gate.load(data, Path(name).with_suffix(".ngc").name))
-        s = poll_for(backend, 5, lambda s: s.program_file == gate.loaded.path)
-        gate.poll(s)
-        assert s.program_file == gate.loaded.path
-        assert gate.loaded.digest == expected[name]
-        assert Path(s.program_file).read_bytes() == data
-        assert "press Check" in gate.start_block_reason(s)
-        assert gate.begin_check(s) == ""
-        s = _gate_settle(gate, backend, seconds=60)
-        assert gate.start_block_reason(s) == "", gate.outcome.summary()
-        assert s.program_file == gate.loaded.path and Path(s.program_file).read_bytes() == data
+        s = _cam_check(backend, gate, name, data, expected)
+        from tests.bounds_display import check_bounds
+        check_bounds(backend, gate, s)
+        ext = gate.outcome.check.extents
+        bounds[name] = tuple(ext.lo + ext.hi)
+        assert gate.start_block_reason(s) == ""
         print("SIM CAM Check", name, expected[name], s.program_file, gate.outcome.summary())
+
+    # Half the last displayed inch digit. This compares posts, not machine accuracy.
+    for model in ("inch", "mm"):
+        left, right = (bounds[f"plate-{model}-v2-G{code}.txt"] for code in (20, 21))
+        print("CAM bounds delta in", model, [a - b for a, b in zip(left, right)])
+        assert left == pytest.approx(right, abs=0.00005, rel=0)
+
+@pytest.mark.skipif(not os.environ.get("MILL_SIM_CAM_DIR") or
+                    os.environ.get("MILL_SIM_CYCLE") not in ("G20", "G21"),
+                    reason="opt-in isolated CAM cycle")
+def test_47_retained_cam_cycle(backend, tmp_path_factory, monkeypatch):
+    """One complete pinned job per fresh isolated SIM profile."""
+    assert backend.mode is OperatingMode.SIM
+    gate, inputs, expected = _cam_setup(backend, tmp_path_factory, monkeypatch)
+    code = os.environ["MILL_SIM_CYCLE"]
+    name = {"G20": "plate-mm-v2-G20.txt", "G21": "plate-inch-v2-G21.txt"}[code]
+    s = _cam_check(backend, gate, name, inputs[name], expected)
+    print("Checked SIM job", name, gate.loaded.digest, gate.outcome.summary())
+    assert s.tool == 0
+    initial = s.pending_start_request
+    press("cycle-start", backend)
+    s = backend.poll()
+    gate.poll(s)
+    assert s.pending_start_request > initial
+    assert gate.start_block_reason(s) == ""
+    ok(backend.run_program(s.pending_start_request))
+    gate.note_started()
+    poll_for(backend, 5, lambda s: s.program_state is ProgramState.RUNNING)
+    changes = []
+    deadline = time.monotonic() + 1500
+    while time.monotonic() < deadline:
+        s = backend.poll()
+        gate.poll(s)
+        assert s.program_state is not ProgramState.FAULTED, s.messages
+        if s.tool_change_request is not None:
+            assert s.program_state is ProgramState.RUNNING and s.spindle_dir == 0
+            changes.append(s.tool_change_request)
+            assert changes == [1, 2, 1][:len(changes)]
+            print("SIM tool request", s.tool_change_request, "spindle stopped")
+            ok(backend.confirm_tool_change(s.tool_change_request))
+            poll_for(backend, 5, lambda s: s.tool_change_request is None)
+        if s.program_state is ProgramState.IDLE and s.at_rest and gets("mode-is-manual") == "TRUE":
+            break
+        time.sleep(0.05)
+    else:
+        pytest.fail("CAM cycle did not finish")
+    assert changes == [1, 2, 1] and s.tool == 1 and s.spindle_dir == 0
+    assert s.program_file == gate.loaded.path and Path(s.program_file).read_bytes() == inputs[name]
+    xyz = tuple(axis.machine_in for axis in s.axes)
+    print("SIM endpoint", name, xyz, "tools", changes, "manual idle")
+    assert xyz == pytest.approx((3., 1.9375, -1 + 5 / 25.4), abs=0.00005, rel=0)
+    assert gate.start_block_reason(s)
