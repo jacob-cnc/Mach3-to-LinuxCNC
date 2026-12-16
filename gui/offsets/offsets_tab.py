@@ -41,6 +41,7 @@ class OffsetsTab(QWidget):
         self._table: Optional[OffsetTable] = None
         self._selected = 0
         self._reload_required = False
+        self._before_write = None
         self._baseline = None
         self._rounded = None
         self._available = False
@@ -160,7 +161,9 @@ class OffsetsTab(QWidget):
             return f"{self.selected_name} offsets unavailable. Check the source."
         changed = self._baseline != s.offsets.wcs[self._selected]
         # A second click can still see the old row before our own readback.
-        if changed and self._rounded is None:
+        if changed and self._rounded is not None and s.offsets.wcs[self._selected] == self._before_write:
+            return "Waiting for offset readback. Reload to discard the draft."
+        if changed:
             self._reload_required = True
         if changed or self._reload_required:
             return f"{self.selected_name} changed. Reload the row before setting or activating offsets."
@@ -186,6 +189,7 @@ class OffsetsTab(QWidget):
         result = self.backend.set_work_offset(self.selected_name, values)
         if result.ok:
             # Only a matching readback can confirm our own change.
+            self._before_write = self._baseline
             self._baseline = tuple(values.get(a, v) for a, v in enumerate(self._baseline))
             # The native adapter formats only the submitted axes to six decimals.
             scale = 25.4 if current.program_units == "G21" else 1.0
@@ -319,7 +323,8 @@ class OffsetsTab(QWidget):
             observed = t.wcs[self._selected]
             if observed == self._rounded:
                 self._baseline = observed
-            self._rounded = None
+            if observed == self._baseline or observed != self._before_write:
+                self._rounded = None
         if transition or t != self._table:
             first = self._table is None
             self._table = t
