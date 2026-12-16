@@ -199,6 +199,9 @@ LIVE program starts are not released yet. Offline (mock) Start is not checked.</
 <li>Follow the run on the <b>Run</b> tab: the listing tracks the executing line and the
 preview shows the tool.</li>
 </ol>
+<p>Drag the divider between the editor and preview to resize them. The next session
+remembers the split with at least 20% reserved for each pane. It starts in inches.
+Open and check the intended program again.</p>
 <p>The Run tab always shows the file the controller has loaded, not the editor text.
 Editing after loading blocks the next Start until you save and load again.</p>
 """),
