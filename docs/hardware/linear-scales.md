@@ -1,12 +1,12 @@
-# XYZ scale feedback · MVP design review
+# XYZ scale feedback Â· MVP design review
 
-[Sheet E04B, page 16](schematics/qet/3040-Review-J.pdf#page=16) · [Wiring legend](schematics/legend.md) · [HAL](../../config/review/xyz-scales.hal.in) · [INI fields](../../config/review/xyz-scales.ini.in)
+[Sheet E04B, page 16](schematics/qet/3040-Review-J.pdf#page=16) Â· [Wiring legend](schematics/legend.md) Â· [HAL](../../config/review/xyz-scales.hal.in) Â· [INI fields](../../config/review/xyz-scales.ini.in)
 
-Jacob has two scales and ordered a third. Plan one nominal 5 µm readhead per axis. Only the purchased listing shows 400 mm. Match usable strokes to actual travels and allow for end clearance. The image for TOAUTO B08Y17JX41 shows DE9 1 = +5 V, 2 = 0 V, 3 = A, 4 = B, 5–9 blank. Check each existing unit separately. Connector views can be mirrored. Use molded numbers and verify the mating harness with power isolated.
+Jacob has two scales and ordered a third. Plan one nominal 5 Âµm readhead per axis. Only the purchased listing shows 400 mm. Match usable strokes to actual travels and allow for end clearance. The image for TOAUTO B08Y17JX41 shows DE9 1 = +5 V, 2 = 0 V, 3 = A, 4 = B, 5â€“9 blank. Check each existing unit separately. Connector views can be mirrored. Use molded numbers and verify the mating harness with power isolated.
 
-## E04B · proposed TB1 allocation
+## E04B Â· proposed TB1 allocation
 
-| Device | Joint / encoder / stepgen | DE9 1 → +5 V | 2 → GND | 3 → QA | 4 → QB | A/B jumper pair | Leave TB1 open |
+| Device | Joint / encoder / stepgen | DE9 1 â†’ +5 V | 2 â†’ GND | 3 â†’ QA | 4 â†’ QB | A/B jumper pair | Leave TB1 open |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | LSX | X / 0 / 0 | 6 | 3 | 1 | 4 | W21 / W19 | 2, 5, 7, 8 |
 | LSY | Y / 1 / 1 | 14 | 11 | 9 | 12 | W11 / W9 | 10, 13, 15, 16 |
@@ -20,11 +20,11 @@ Allow three numbered DE9 mates or breakouts with strain relief, matching actual 
 
 Reuse the raw-scale path from [Industry CAM ff97050](https://github.com/jacob-cnc/Industry-CAM-Engine/blob/ff97050f57cd532e6461fd790b5679ba55b200d2/industry-cam.hal). No lathe channel swap, diameter conversion, vernier estimator, controller address or tuning values. Each mill joint has one position loop.
 
-    motion motor-pos-cmd ──► PID command
-    table scale ──► encoder.position ─┬─► PID feedback
-                                      └─► motor-pos-fb ──► actual DRO / following error
-    PID velocity ──► stepgen ──► existing step/direction drive ──► axis
-    stepgen.position-fb ──► pulse estimate for diagnostics only
+    motion motor-pos-cmd â”€â”€â–º PID command
+    table scale â”€â”€â–º encoder.position â”€â”¬â”€â–º PID feedback
+                                      â””â”€â–º motor-pos-fb â”€â”€â–º actual DRO / following error
+    PID velocity â”€â”€â–º stepgen â”€â”€â–º existing step/direction drive â”€â”€â–º axis
+    stepgen.position-fb â”€â”€â–º pulse estimate for diagnostics only
 
 Use the current actual-position GUI path. Never substitute commanded motion for a missing scale. Monitor encoder raw counts, measured travel, joint following error and pulse estimate separately. Compare changes from a common origin because a step accumulator and an incremental scale may start at different positions.
 
@@ -35,10 +35,10 @@ The [integrated review patch](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/com
 1. Keep the review templates out of startup. Replace duplicate motion nets in the draft only. Preserve the SIM loopback as a separate profile. Merge component loads once and confirm the [HAL substitutions](https://linuxcnc.org/docs/stable/html/man/man1/halcmd.1.html) against the installed profile. Merge each INI key into its existing section.
 2. Schedule HostMot2 read before motion, evaluate the parent fault logic before the permit gates, then PID before HostMot2 write. The template intentionally has **no writer** for xyz-feedback-permit. Its default false blocks all three PID and stepgen enables. The parent must also inhibit motion and coordinate physical drive enables, faults, Z retention and independent stop circuitry. A software gate alone cannot secure a vertical axis.
 3. Require a reviewed, latched fault path for board loss, invalid feedback, implausible travel and following error. A disconnected A/B pair can look stationary. A gate based only on board connectivity is insufficient. A fault must inhibit all axes, prevent automatic catch-up or restart and require deliberate recovery with position re-established. No automatic fallback to step estimates.
-4. Supply measured step timing and signed STEP_SCALE independently of ENCODER_SCALE. Derive pulse scale from motor steps, microstepping, drive ratio and lead. Keep the machine in inches through display changes. If 5 µm is one decoded count, expect 200 counts/mm or **5,080 counts/in**. If it is a full A/B cycle, quadrature decoding could give 20,320 counts/in. Resolve with signed raw count change over independent measured travel before entering a value. Never multiply by four solely because the sensor has A and B.
+4. Supply measured step timing and signed STEP_SCALE independently of ENCODER_SCALE. Derive pulse scale from motor steps, microstepping, drive ratio and lead. Keep the machine in inches through display changes. If 5 Âµm is one decoded count, expect 200 counts/mm or **5,080 counts/in**. If it is a full A/B cycle, quadrature decoding could give 20,320 counts/in. Resolve with signed raw count change over independent measured travel before entering a value. Never multiply by four solely because the sensor has A and B.
 5. Confirm [HostMot2](https://linuxcnc.org/docs/stable/html/man/man9/hostmot2.9.html) pin availability and [PID](https://linuxcnc.org/docs/stable/html/man/man9/pid.9.html) limits. Bound velocity output and stepgen acceleration to the axis envelope. Keep gain, feed-forward, deadband, error clamp and joint following-error limits per axis. PID maxerror limits the calculation and does not trip a fault. Leave software backlash compensation off during initial assessment. Lost motion between motor and table can cause hunting on reversal.
 
-## Feedback discrepancy monitor · offline prototype
+## Feedback discrepancy monitor Â· offline prototype
 
 [millguard.comp](../../config/review/millguard.comp) and its [optional HAL fragment](../../config/review/millguard.hal.in) are separate from startup. The fragment is intended for review against proposal 53. It supplies the missing permit writer only in a separate simulated trial. Its qualification input defaults false. No live qualification source or limits are assigned.
 
@@ -71,7 +71,7 @@ The [LinuxCNC 2.9.6 translator source](https://github.com/LinuxCNC/linuxcnc/blob
 
 The object was neither installed nor loaded. Use a disposable LinuxCNC 2.9.6 simulation environment with no hardware access, running controller or shared HAL session. Build the reviewed component in scratch space using [halcompile](https://linuxcnc.org/docs/stable/html/hal/comp.html). The SIM image must have that revision of millguard installed in its module path. Compilation alone does not install it. Never install this fixture on the machine host.
 
-From config/review in that image run `halrun guard-sim.hal` with [halrun](https://linuxcnc.org/docs/2.9/html/man/man1/halrun.1.html). The [standalone trial](../../config/review/guard-sim.hal) uses threads, millguard, logic and the [2.9.6 estop_latch](https://github.com/LinuxCNC/linuxcnc/blob/v2.9.6/src/hal/components/estop_latch.comp). Its [observer](../../config/review/observe_guard.py) reads settled pin values with halcmd. Save stdout, stderr, module revision and exit status. Require exit zero and 13 matching lines in order.
+From config/review in that image run `halrun guard-sim.hal` with [halrun](https://linuxcnc.org/docs/2.9/html/man/man1/halrun.1.html). The [standalone trial](../../config/review/guard-sim.hal) uses threads, millguard, logic and the [2.9.6 estop_latch](https://github.com/LinuxCNC/linuxcnc/blob/v2.9.6/src/hal/components/estop_latch.comp). Its [observer](../../config/review/observe_guard.py) reads settled pin values with halcmd. Save stdout, stderr, module revision and exit status. Require exit zero and 17 matching lines in order.
 
 | Checkpoint | Expected result |
 | --- | --- |
@@ -82,10 +82,13 @@ From config/review in that image run `halrun guard-sim.hal` with [halrun](https:
 | stopped (five consecutive observations) | Stop asserted, stop released, reset attempted with requests held, requests removed with reset held, reset returned low. Gates remain false throughout |
 | ready | New reset edge with requests clear, gates still false |
 | enabled | New requests allow all three gates |
-| trip | Y pulse estimate diverges from frozen measurement. Reason 4, channel 2, all gates false |
+| stopped twice | Simulated spindle command validity drops with axes requested. Restoring validity and clearing requests leaves the latch stopped |
+| ready | New reset edge permits requests |
+| running | XYZ and the synthetic spindle run gate are true |
+| trip | Y pulse estimate diverges from frozen measurement. Reason 4, channel 2, all four gates false |
 | latched | Restoring the estimate leaves the fault and inhibit in place |
 
-Proposal 61 uses the previous latch fault output to block reset with any outstanding amplifier request. This lets normal requests pass after reset. The fixture omits iocontrol, physical stop circuitry, PID, stepgens and the board. A Windows C replay with substitute pin storage and the 2.9.6 logic, estop_latch and millguard function bodies matched all 13 observations. Native loading, actual reset pulse timing, independent Machine On and physical stop performance remain unverified.
+Proposal 61 uses the previous latch fault output to block reset with any outstanding amplifier request. This lets normal requests pass after reset. At GUI commit 6cf42d6 the fixture mirrors the five-input chain and final spindle run gate. It injects validity and readiness directly and keeps the synthetic spindle request high through the Y fault. Only the running checkpoint expects spindle-run.and true. The fixture omits upstream spindle qualification, iocontrol, physical stop circuitry, PID, stepgens and the board. A Windows C replay with substitute pin storage and the 2.9.6 logic, estop_latch and millguard function bodies matched all 17 checkpoints with nine values each. Native loading, actual reset pulse timing, independent Machine On and physical stop performance remain unverified.
 
 ## Minimum release evidence
 

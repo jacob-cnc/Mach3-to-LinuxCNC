@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - Scale monitor and spindle gate crossover
+
+- **Changes** - Standalone guard trial mirrors the five-input restart chain and spindle-run gate from 6cf42d6. Inject invalid command, recover with requests cleared and a fresh reset, then freeze Y with a simulated spindle request held.
+- **Verified** - Offline C replay passed all 17 checkpoints including nine values each. No native module or hardware run. Spindle readiness and validity are synthetic.
+- **Open questions** - Native halrun evidence and actual reset timing pending. Keep LIVE inhibited.
+- **Next step** - Claude can run the updated isolated trial on a disposable SIM image. Proposal 68 remains pending.
+
 ### 2026-12-16 - F06 GUI proposal 68
 
 - **Changes** - [aef395d](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/aef395df248cf4acae82f0b71ea0b1a15bff5a85) on 6cf42d6. Report positive joint limit flags in the three shared rows, hide on Mesa trip, identify six absent inputs. Crossover limited to backend diagnostics and signal metadata.

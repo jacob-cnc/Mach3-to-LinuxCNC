@@ -4,13 +4,15 @@ import sys
 import time
 
 PINS = ["millguard.permit", "restart.ok-out", "permit-x.and", "permit-y.and",
-        "permit-z.and", "millguard.fault", "millguard.reason", "millguard.channel"]
+        "permit-z.and", "millguard.fault", "millguard.reason", "millguard.channel",
+        "spindle-run.and"]
 EXPECTED = {
-    "default": (0, 0, 0, 0, 0, 0, 0, 0),
-    "ready":   (1, 1, 0, 0, 0, 0, 0, 0),
-    "enabled": (1, 1, 1, 1, 1, 0, 0, 0),
-    "stopped": (1, 0, 0, 0, 0, 0, 0, 0),
-    "trip":    (0, 0, 0, 0, 0, 1, 4, 2),
+    "default": (0, 0, 0, 0, 0, 0, 0, 0, 0),
+    "ready": (1, 1, 0, 0, 0, 0, 0, 0, 0),
+    "enabled": (1, 1, 1, 1, 1, 0, 0, 0, 0),
+    "stopped": (1, 0, 0, 0, 0, 0, 0, 0, 0),
+    "trip": (0, 0, 0, 0, 0, 1, 4, 2, 0),
+    "running": (1, 1, 1, 1, 1, 0, 0, 0, 1),
 }
 EXPECTED["latched"] = EXPECTED["trip"]
 
