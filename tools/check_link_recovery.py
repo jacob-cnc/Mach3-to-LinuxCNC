@@ -9,6 +9,88 @@ from unittest.mock import patch
 
 
 class Recovery(unittest.TestCase):
+    def test_active_job_recovery(self):
+        for lost in ("STALE", "NO LINK"):
+            for finish in (False, True):
+                with self.subTest(lost=lost, finish=finish), tempfile.TemporaryDirectory() as tmp:
+                    path = Path(tmp) / "link.ngc"
+                    path.write_bytes(b"G20 G90\nS500 M3\nG1 X0.2 F12\nG1 Y0.6\nM5\nM2\n")
+                    self.active_job(path, lost, finish)
+
+    def active_job(self, path, lost, finish):
+        clock = FakeClock()
+        backend = MockBackend(clock=clock)
+        ready(backend, clock)
+        win = MainWindow(backend, start_timer=False)
+        tab = win.run
+
+        def tick(n=1):
+            for _ in range(n):
+                clock.advance(.1)
+                win.tick()
+            return backend.snapshot
+
+        def highlight(line):
+            self.assertEqual(tab.preview._hl_line, line)
+            self.assertEqual([s.cursor.blockNumber() + 1 for s in tab.listing.extraSelections()],
+                             [line] if line else [])
+
+        try:
+            self.assertTrue(win.edit.open_file(str(path)))
+            win.edit.build_preview()
+            self.assertTrue(win.edit.load_to_controller().ok)
+            tick()
+            backend.panel_buttons(start=True)
+            tick(2)
+            backend.panel_buttons(start=False)
+            active = tick(3)
+            self.assertEqual(active.program_line, 3)
+            highlight(3)
+            log = list(backend.command_log)
+            if lost == "STALE":
+                backend.inject_stale(True)
+            else:
+                backend.disconnect()
+            for index in range(50 if finish else 14):
+                if index == 3:
+                    win.units.toggle()
+                tick()
+                self.assertEqual(win.ribbon.chip_link.text(), lost)
+                highlight(None)
+                for label in (tab.lbl_elapsed, tab.lbl_line, tab.lbl_ovr, tab.lbl_rpm, tab.lbl_feed):
+                    self.assertEqual(label.text(), "--")
+                self.assertFalse(tab.btn_single.isEnabled())
+                self.assertFalse(tab.btn_run_from.isEnabled())
+            if lost == "STALE":
+                backend.inject_stale(False)
+            else:
+                backend.reconnect()
+            restored = tick()
+            self.assertEqual(win.ribbon.chip_link.text(), "LINK OK")
+            if check_elapsed:
+                self.assertEqual(tab.lbl_elapsed.text(), "--")
+            self.assertEqual(restored.program_file, active.program_file)
+            self.assertEqual(Path(restored.program_file).read_bytes(), path.read_bytes())
+            if not finish:
+                self.assertEqual(restored.program_state, ProgramState.RUNNING)
+                self.assertEqual(restored.program_line, 4)
+                highlight(4)
+                self.assertEqual(tab.lbl_line.text(), "4 of 6")
+                self.assertEqual(tab.lbl_rpm.text(), "500 rpm cmd")
+                restored = tick(40)
+            self.assertEqual(restored.program_state, ProgramState.IDLE)
+            self.assertAlmostEqual(restored.axes[1].machine_in, .6)
+            highlight(None)
+            self.assertEqual(tab.lbl_line.text(), "- of 6")
+            self.assertEqual(tab.lbl_rpm.text(), "0 rpm cmd")
+            if check_elapsed:
+                self.assertEqual(tab.lbl_elapsed.text(), "--")
+            self.assertEqual(list(backend.command_log), log)
+        finally:
+            win.close()
+            win.deleteLater()
+            app.processEvents()
+
     def test_no_first_sample(self):
         backend = MockBackend(clock=FakeClock())
         missing = replace(backend.snapshot, connected=True, freshness=Freshness.MISSING)
@@ -144,11 +226,15 @@ class Recovery(unittest.TestCase):
 if __name__ == "__main__":
     os.environ["QT_QPA_PLATFORM"] = "offscreen"
     sys.path.insert(0, str(Path(sys.argv.pop(1)).resolve()))
+    check_elapsed = "--elapsed" in sys.argv
+    if check_elapsed:
+        sys.argv.remove("--elapsed")
     from PyQt5.QtWidgets import QApplication
     from gui.main_window import MainWindow
     from machine.interface import Freshness, ProbeInput
     from machine.mock_backend import MockBackend
-    from tests.conftest import FakeClock
+    from machine.cycle import ProgramState
+    from tests.conftest import FakeClock, ready
 
     app = QApplication([])
     with tempfile.TemporaryDirectory() as staging:

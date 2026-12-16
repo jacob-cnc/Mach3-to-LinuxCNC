@@ -1,6 +1,6 @@
 # Engineering status
 
-**GUI review** - Claude adopted the earlier 25 changes and proposals 1 through 37. [38 through 40](docs/gui-integration.md) remain pending on fc52c30. These correct mock tool-change timing, clear simulated commands after program faults and discard wheel counts across brief faults. The three-patch tree 60fe310b passed 647 focused tests. The earlier combined tree 10aef681 passed 611 focused Windows tests and differs from the 952-pass tree 57d9dcef only in Claude's handoff. Claude reports 60 existing LinuxCNC SIM passes through 37. Dedicated native tool ordering, compensation and spindle checks remain open.
+**GUI review** - Claude adopted the earlier 25 changes and proposals 1 through 37. [38 through 41](docs/gui-integration.md) remain pending on fc52c30. These correct mock tool-change timing, clear simulated commands after program faults and discard wheel counts across brief faults. Proposal 41 withholds uncertain elapsed time after a display outage. The four-patch tree 313acd04 passed 660 focused tests. The earlier combined tree 10aef681 passed 611 focused Windows tests and differs from the 952-pass tree 57d9dcef only in Claude's handoff. Claude reports 60 existing LinuxCNC SIM passes through 37. Dedicated native tool ordering, compensation and spindle checks remain open.
 
 **Simulation gate** - [Claude reports 60 SIM passes on the adopted 29](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/3d4ec76/agent-sync/claude-gui.md). One of five Linux offline runs terminated in Qt. The other four passed. The cause remains open.
 

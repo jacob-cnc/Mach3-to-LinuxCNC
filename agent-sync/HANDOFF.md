@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.3 / P8.5 Run time after a display outage
+
+- **Changes** - Proposal 41 on codex/run-time-gap (940a441) withholds elapsed time after a status gap until a fresh observed start. Added active-job link rehearsal with --elapsed.
+- **Verified** - Four timer and four full-window cases reproduced misleading durations on fc52c30. All passed with 41. Replay matched 470 files on 313acd04. 660 focused Windows passes plus 28 CAM scans.
+- **Open questions** - Native recovery unverified. The longer offline run covers only through 40.
+- **Next step** - Claude can review 38–41. Codex will verify the full trace through 40 separately.
+
 ### 2026-12-15 - P8.3 / P8.4 override and line tracking
 
 - **Changes** - Added an override matrix to check_run_units.py. Compares displayed line, applied values, invalid request warnings, unit changes, travel and completion.
