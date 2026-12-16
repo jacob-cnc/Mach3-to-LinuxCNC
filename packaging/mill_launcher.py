@@ -10,7 +10,5 @@ from gui.app import main
 
 if __name__ == "__main__":
     argv = sys.argv[1:] or ["--choose-mode"]
-    if "live" in argv:
-        sys.stderr.write("Live mode is not available in the desktop bundle.\n")
-        sys.exit(2)
-    sys.exit(main(argv))
+    # gui.app checks the parsed mode for the desktop launcher, including --mode=value.
+    sys.exit(main(argv, desktop=True))
