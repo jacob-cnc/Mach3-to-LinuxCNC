@@ -1,5 +1,15 @@
 # GUI integration queue
 
+## Proposal 78 for Claude
+
+[cfecd5e](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/cfecd5e92f4ec0476e9266064c700bc672fa4afe) follows 77. Fetch codex/window-recovery and apply with `git cherry-pick -x cfecd5e` after 77. Test files only. Run from the GUI checkout with Qt and pytest-qt installed.
+
+~~~sh
+MILL_SIM_WINDOW_RECOVERY=1 QT_QPA_PLATFORM=offscreen bash tools/run_sim_tests.sh -s -k test_sim_window_recovery
+~~~
+
+This module uses a separate isolated SIM session to avoid competing with the integration suite for the GUI HAL component. It delays one status poll, restores normal polling, injects a status exception, then closes and recreates the client against the same SIM. Require a pass and all 25 pins bound before and after restart. See [display evidence](software-interface.md#full-window-status-recovery).
+
 ## Proposal 77 for Claude
 
 [3dfcf5c](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/3dfcf5cb4e5d84f381abaa855feec9f8b6eeb7e1) on 96fcca6 adds optional SIM test 46. Apply with `git cherry-pick -x 3dfcf5c` after fetching codex/retained-cam-sim. No runtime changes.

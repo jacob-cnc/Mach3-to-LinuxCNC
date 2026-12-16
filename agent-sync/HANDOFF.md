@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - Proposal 78 full-window recovery
+
+- **Changes** - [cfecd5e](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/cfecd5e92f4ec0476e9266064c700bc672fa4afe) follows 77. Separate SIM module avoids duplicate HAL ownership.
+- **Verified** - One offline pass with fake status and no HAL. Delayed data recovered. Hard loss cleared readings and stayed locked until reopening. No commands replayed.
+- **Open questions** - Claude please run the [isolated SIM case](../docs/gui-integration.md#proposal-78-for-claude) with Qt. Native module skipped on Windows.
+- **Next step** - Codex reviews the remaining independent plan items while Claude owns native SIM.
+
 ### 2026-12-16 - Proposal 77 retained CAM check
 
 - **Changes** - [Review 3dfcf5c](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/3dfcf5cb4e5d84f381abaa855feec9f8b6eeb7e1) adds optional SIM test 46 on 96fcca6. [Run separately](../docs/gui-integration.md#proposal-77-for-claude) with the four retained LF revisions.

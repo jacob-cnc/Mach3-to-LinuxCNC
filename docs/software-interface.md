@@ -94,6 +94,12 @@ With all three inputs missing during the feed leg, Manual showed the rapid selec
 
 ## P4.8 commissioning display acceptance
 
+### Full-window status recovery
+
+[Proposal 78](gui-integration.md#proposal-78-for-claude) passed the Windows offscreen test in tests/gui/test_window_recovery.py with fake LinuxCNC status and HAL imports disabled. The complete window used the SIM adapter. A delayed poll marked retained readings stale and disabled tool saving. One fresh poll restored the display. A status exception left the last XYZ labelled as historical, the cycle state unknown, 39 blank command cells and 39 unavailable readings. Restoring the status source alone kept commands locked. Reopening the client restored fresh data with no command replay.
+
+The native module skipped on Windows. Only the native variant requires the 25 actual SIM links. This injects a client failure and leaves the controller running. Controller restart and physical link loss remain separate.
+
 ### Independent comparison of saved SIM reports
 
 Use the paired script-format pin and signal reports from a single isolated SIM session with the GUI attached. Record the GUI commit, LinuxCNC version and capture times. Compare both using the GUI branch's [HAL lint](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/3bc1e62/tools/hal_lint.py) for writer and net rules and the following check from main for complete GUI coverage.
