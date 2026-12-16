@@ -70,6 +70,16 @@ For the local MVP 98 transfer from main e0352ed and GUI 253c56d, the helper was 
 | review.json | `9e263f1429b80c53d304e76a1d23b7b9189c60846f6dc384c6d9f69171b8c90c` |
 | Mill-review.zip | `91fe6fcbae411716d0c88e49e1173b9b332b8dcedb7e1c70523ac13ac0afc4f2` |
 
+## Windows offline preview 236
+
+Extract Mill-Offline-236.zip to a short local path. Run **Open Offline.cmd** and confirm OFFLINE MOCK. Review.txt identifies the base, review patches, executable digest and drawing sources. Use Wiring/3040-Overhead.html for the Diagnostics selector and zoom toolbar.
+
+GUI dc13776 plus finder c1c4812 and probe entry guard 3c78f4a yielded tree 09c9a800d86d4764154bb0a7aaf978b6cce738c6. Both proposals awaited adoption at build time. Engineering inputs came from 3d17e70 with the Review.txt packaging addition recorded in this commit. All 516 GUI source files matched. Eight focused checks passed covering unfinished entries, rejected retries, wiring lookup and jog mode. The staged finder came directly from the review queue. The synthetic replay remained a separate generated build input.
+
+Eight inspection pairs and the offline demo completed. All 389 files matched after extraction and after the restored demo. A temporary instrumented copy of the restored viewer passed Edge checks at 1416 and 492 pixels wide, including panning at maximum zoom, three signal selections and reset. This does not verify desktop browser dispatch from Qt or controller behavior.
+
+Local ZIP size 62,196,883 bytes. SHA-256 e737427222df1490d514191068131d44c479ae8fd59a9694b53e573c7def9150.
+
 ## Windows offline preview 230
 
 Extract Mill-Offline-230.zip to a short local folder. Use **Open Offline.cmd** and confirm OFFLINE MOCK. The Manual tab uses a bright border for the active jog mode and dashed amber for pending. Open Wiring/3040-Overhead.html for the continuous wiring view. The PDF and editable SVG are beside it. The original 3040-Panel set remains available.

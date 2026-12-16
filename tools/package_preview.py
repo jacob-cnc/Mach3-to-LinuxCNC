@@ -18,6 +18,7 @@ from verify_preview import inventory, verify, digest
 LAUNCH = ('@echo off\r\ncd /d "%~dp0Industry Mill 3040" || exit /b 1\r\n'
           'start "" ".\\Industry Mill 3040.exe" --mode offline\r\n')
 NOTES = """
+Open Review.txt for the GUI proposals, drawing references and review limits.
 Try the CAM plate in a fresh OFFLINE MOCK session. No power or Start is needed.
 In Edit choose Open. If needed, select All files and browse to Samples.
 Open plate-mm-v2-G21.txt and press Preview. Compare plate-mm-v2-G20.txt.
@@ -95,6 +96,36 @@ def overhead_files(folder):
     if viewer(svg) != files[1].read_text(encoding="utf8"):
         raise ValueError("Interactive overhead drawing or Diagnostics index is stale")
     return files
+
+
+def review_record(bundle, queue, tree, revision, exe):
+    """Identify both inputs without treating a proposal as an adopted revision."""
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    repo = "https://github.com/jacob-cnc/Mach3-to-LinuxCNC"
+    base = queue.splitlines()[0].split()[1]
+    patches = [line.split()[1] for line in queue.splitlines() if line.startswith("patch ")]
+    lines = [
+        f"{bundle.name}  |  Windows offline review only",
+        "No physical release. Installed firmware and approved parameters remain unverified.",
+        "Both pumps are manual. Never use this preview to commission the machine.",
+        "",
+        f"GUI base  {repo}/commit/{base}",
+        f"Reviewed GUI tree  {tree}",
+        "Additional review commits in application order (see gui-review.txt)",
+        *([f"  {repo}/commit/{oid}" for oid in patches] or ["  None"]),
+        "",
+        f"Engineering checkout HEAD  {commit}",
+        f"Drawing review {revision}  |  Wiring/legend.csv and Wiring/3040-Overhead.html",
+        f"I/O register  {repo}/blob/{commit}/docs/hardware/io-register.md",
+        f"Firmware evidence  {repo}/blob/{commit}/docs/hardware/firmware.md",
+        "",
+        "Offline demo and eight inspection image pairs are in demo.png and shots/.",
+        "SHA256SUMS covers the bundled files. Verify the ZIP against the separately",
+        "published digest before running the extracted verification helper.",
+        f"Executable SHA-256  {digest(exe)}",
+        f"Packaging script SHA-256  {digest(Path(__file__))}",
+    ]
+    (bundle / "Review.txt").write_text("\n".join(lines) + "\n", encoding="utf8")
 
 
 def package(source, bundle, restore):
@@ -182,6 +213,7 @@ def package(source, bundle, restore):
     (bundle / "Start here.txt").write_text(guide + NOTES + f"\nReview tree {tree}\n", encoding="utf8")
     (bundle / "Open Offline.cmd").write_bytes(LAUNCH.encode("ascii"))
     (bundle / "gui-review.txt").write_bytes(queue.encode("ascii"))
+    review_record(bundle, queue, tree, revision, exe)
     (bundle / "verify_preview.py").write_bytes((ROOT / "tools/verify_preview.py").read_bytes())
     (bundle / "SHA256SUMS").write_bytes(inventory(bundle).encode())
     with zipfile.ZipFile(archive, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=2) as z:

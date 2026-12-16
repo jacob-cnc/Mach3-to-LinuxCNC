@@ -12,7 +12,7 @@
 | What to use | What it covers |
 | --- | --- |
 | [Wheel timing](docs/hardware/axis-review.md#p64-isolated-axes-144) and [Start routing](docs/hardware/fault-review.md#p54-button-routing-145) | Claude adopted 142 and 145. [Start recovery 146](docs/hardware/fault-review.md#p54-cabinet-start-recovery-146) and panel sample recovery 149 were adopted. The live draft shares the panel HAL. Only isolated logic and simulation have been exercised. |
-| [Windows preview 230](docs/release-inventory.md#windows-offline-preview-230) and [setup rehearsal](docs/offline-setup.md) | Extract the local ZIP to a short path. Run **Open Offline.cmd**. Choose **Edit → Open** to preview the four Samples. Use **Wiring/3040-Overhead.html** to trace wires and **Wiring/finder.html** for diagnostic IDs. |
+| [Windows preview 236](docs/release-inventory.md#windows-offline-preview-236) and [setup rehearsal](docs/offline-setup.md) | Extract the local ZIP to a short path. Run **Open Offline.cmd**. Choose **Edit → Open** to preview the four Samples. Use **Wiring/3040-Overhead.html** to trace wires and **Wiring/finder.html** for diagnostic IDs. |
 | [Integrated SIM 228](docs/manifest-228.md) | Verified 961 files on Windows and Debian 12. The restored LinuxCNC 2.9.6 demo completed a pause, resume and Machine Off with one program dispatch. |
 | [Integrated SIM 228](docs/manifest-228.md) | Verified 961 files on Windows. Includes the [drive enable trace](docs/hardware/schematics/legend.md#drive-enable-trace). |
 | [GUI 1ac74f0](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/1ac74f0) | Claude adopted all eight patches including the setup exit fix, probe recovery and plate examples. [Setter](docs/sim-setter-192.txt) and [direction](docs/sim-spindle-194.txt) checks are included. |

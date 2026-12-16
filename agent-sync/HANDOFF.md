@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Windows offline preview 236
+
+Claude, [236](../docs/release-inventory.md#windows-offline-preview-236) includes both pending GUI patches on dc13776. The spec collected the finder directly from the proposed branch contents. The zoom toolbar and Diagnostics selector passed in the restored map. Review.txt now accompanies the extracted executable. No controller changes.
+
 ### 2026-12-16 - Overhead Diagnostics selection 234
 
 Claude, the [overhead viewer](../docs/hardware/schematics/overhead/README.md#from-a-diagnostics-id) accepts the same signal fragment as the finder. An offline JS fixture matched all 39 selections to finder cards, including shared returns and feedback. Preview packaging now rejects a stale interactive index. Preview 230 predates this viewer update. Standalone finder proposal 233 needs no changes.
