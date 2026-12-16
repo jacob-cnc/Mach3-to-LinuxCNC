@@ -651,3 +651,18 @@ def test_tool_apply_preserves_newer_length(win, clock):
     assert not p.btn_apply_tool.isEnabled()
     assert p.apply_tool() is None
     assert next(t.z_offset_in for t in b.snapshot.tools if t.number == 1) == 1.75
+
+
+
+def test_work_probe_refuses_commanded_spindle(win, clock):
+    ready_probe(win, clock)
+    b = win.backend
+    assert b.spindle(1, 12000).ok
+    step(win, clock, 0.1)
+    before = b.snapshot
+    result = b.probe_cycle("work")
+    assert not result.ok and "spindle" in result.reason
+    step(win, clock, 0.2)
+    assert not b.snapshot.probe_busy
+    assert before.offsets == b.snapshot.offsets
+    assert before.axes == b.snapshot.axes

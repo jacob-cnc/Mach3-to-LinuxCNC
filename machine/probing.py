@@ -163,11 +163,21 @@ def probe_block_reason(s: MachineSnapshot, mode: OperatingMode, cfg: ProbeConfig
                        settings: ProbeSettings, limits: Optional[tuple] = None,
                        kind: str = "z_down") -> str:
     """'' if a cycle may start, else why not. ``limits``: the INI (min, max)
-    for X, Y, Z in machine inches, if known."""
+    for X, Y, Z in machine inches. Mandatory in SIM."""
     for sid in (WORK_PROBE, TOOL_SETTER):
         device = s.probes.get(sid)
         if device is not None and device.present and device.active is None:
             return f"{sid} contact reading unavailable"
+    # A selected probe or valid search envelope says nothing about spindle state.
+    if s.spindle_dir != 0 or s.spindle_rpm_cmd != 0:
+        return "spindle is commanded on or status is invalid: stop it before probing"
+    if mode is OperatingMode.SIM:
+        for i, axis in enumerate("XYZ"):
+            if not limits or len(limits) <= i:
+                return f"missing {axis} travel limits in SIM"
+            lo, hi = limits[i]
+            if not math.isfinite(lo) or not math.isfinite(hi) or lo >= hi:
+                return f"invalid {axis} travel limits in SIM"
     if kind == "tool":
         return tool_block_reason(s, mode, cfg, settings, limits)
     if kind == SETTER_CAL:
@@ -176,6 +186,11 @@ def probe_block_reason(s: MachineSnapshot, mode: OperatingMode, cfg: ProbeConfig
         return bore_block_reason(s, mode, cfg, settings, limits)
     if kind in OUTSIDE_KINDS:
         return outside_block_reason(s, mode, cfg, settings, limits, kind)
+    return _work_block_reason(s, mode, cfg, settings, limits, kind)
+
+
+def _work_block_reason(s, mode, cfg, settings, limits, kind):
+    """Shared work-tool checks after the common probe start guards."""
     c = cycle_for(kind)
     if c is None:
         return f"unknown probe cycle {kind!r}"
@@ -216,13 +231,30 @@ def probe_block_reason(s: MachineSnapshot, mode: OperatingMode, cfg: ProbeConfig
     why = settings.problem()
     if why:
         return why
-    if limits and len(limits) > c.axis:
+    if c.axis != 2 and (not math.isfinite(s.offsets.rotation_deg)
+                        or abs(s.offsets.rotation_deg) > 1e-9):
+        return "the work system is rotated or invalid: XY probing requires zero rotation"
+    if limits is not None:
+        if len(limits) <= c.axis:
+            return f"missing {c.letter} travel limits"
         lo, hi = limits[c.axis]
         pos = s.axes[c.axis].machine_in
-        end = pos + c.direction * settings.search_in
-        if end < lo - 1e-9 or end > hi + 1e-9:
-            return (f"search would leave {c.letter} travel ({end:.4f} in machine, "
-                    f"limits {lo:g} to {hi:g}): move back or shorten the search")
+        if not all(map(math.isfinite, (lo, hi, pos))) or lo >= hi:
+            return f"invalid {c.letter} position or travel limits"
+        # mill_probe can latch past a late trip or retract from an
+        # immediate second trip at the backoff point.
+        # Bound both four-decimal MDI encodings and the unrounded mock.
+        def span(a, b):
+            return max(a + b, *( (float(f"{a*k:.4f}") + float(f"{b*k:.4f}")) / k
+                                  for k in (1.0, 25.4)))
+
+        for move, distance in (
+                ("search and latch", span(settings.search_in, settings.latch_in)),
+                ("backoff and retract", -span(settings.latch_in, settings.retract_in))):
+            end = pos + c.direction * distance
+            if end < lo - 1e-9 or end > hi + 1e-9:
+                return (f"{move} would leave {c.letter} travel ({end:.4f} in machine, "
+                        f"limits {lo:g} to {hi:g}): move back or reduce travel")
     return ""
 
 
@@ -294,7 +326,7 @@ def tool_block_reason(s: MachineSnapshot, mode: OperatingMode, cfg: ProbeConfig,
         return "the work probe is in the spindle: measure cutters on the setter"
     if not any(t.number == s.tool for t in s.tools):
         return f"T{s.tool} is not in the tool table"
-    if s.spindle_dir != 0 or s.spindle_rpm_cmd > 0:
+    if s.spindle_dir != 0 or s.spindle_rpm_cmd != 0:
         return "spindle is commanded on: stop it before touching the setter"
     why = settings.problem()
     if why:
@@ -611,7 +643,7 @@ def outside_block_reason(s: MachineSnapshot, mode: OperatingMode, cfg: ProbeConf
                          kind: str) -> str:
     # The common probe checks (device, T99, G43, tip size, settings) via one edge.
     plain = replace(settings, outside=None)
-    why = probe_block_reason(s, mode, cfg, plain, None, "x_plus")
+    why = _work_block_reason(s, mode, cfg, plain, None, "x_plus")
     if why:
         return why
     o = settings.outside
@@ -623,7 +655,7 @@ def outside_block_reason(s: MachineSnapshot, mode: OperatingMode, cfg: ProbeConf
     if o.setup_key != clearance_key(s):
         return ("the tool, compensation or work frame changed since the highest "
                 "obstruction was entered: enter it again")
-    if s.spindle_dir != 0 or s.spindle_rpm_cmd > 0:
+    if s.spindle_dir != 0 or s.spindle_rpm_cmd != 0:
         return "spindle is commanded on: stop it before probing"
     if abs(s.offsets.rotation_deg) > 1e-9:
         return "the work system is rotated (G10 R): boss and corner cycles assume none"
