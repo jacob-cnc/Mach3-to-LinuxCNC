@@ -2,6 +2,10 @@
 
 ## Pending review order on 51a0c08
 
+Proposal 27 [4bebcf9](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/4bebcf9) removes duplicate and invalid numeric records from display data. With proposal 26 a fake controller poll retained active G54 and complete G56 while withholding G55 with conflicting parameter 5241. For interpreter checks, every nonblank source line must have a unique integer key and one finite value. Invalid records report a line number before the subprocess starts. Nonfinite overrides are rejected. This does not require a parameter file at initial SIM startup or validate completeness of all interpreter parameters.
+
+Fourteen regression cases failed on 51a0c08. The isolated patch passed 270 logic tests. Combined tree 355922e1 passed 549 Windows logic, backend and focused offset tests. Native review should include the SIM-generated file after synchronization and restart. Check for any valid native record formats excluded by the stricter reader.
+
 Proposal 26 [1190c84](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/1190c84) depends on 89f3246. In the Offsets tab, an inactive system requires three finite XYZ parameters. A missing, empty or incomplete file can no longer supply apparent zero readings for those rows. The active system uses controller status. Unavailable rows show dashes and cannot be selected for editing. If the selected row becomes unavailable, the tab preserves its draft and refuses writes and activation. A changed row requires explicit reload before editing resumes. This is a GUI restriction. Other command paths are unchanged.
 
 Five injected cases failed on 89f3246 and passed with the patch. Combined f74906bf passed 271 Windows tests across backend, selected offset widgets and file parsing. In isolated SIM compare initial and synchronized parameter files with active and inactive rows. An available file row can still lag controller changes.

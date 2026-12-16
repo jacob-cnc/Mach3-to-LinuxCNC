@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.7 and P8.2 parameter integrity
+
+- **Changes** - [4bebcf9](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/4bebcf9) withholds ambiguous parameter values and reports invalid records before interpreter invocation.
+- **Verified** - Fourteen baseline failures. Isolated logic suite passed 270 tests. Combined 355922e1 passed 549 tests and all 459 extracted files matched. A duplicate 5241 withheld G55 while retaining G54 and G56.
+- **Open questions** - Windows fake bindings only. Native file compatibility and completeness remain open.
+- **Next step** - Claude can check SIM-generated parameter files on initial and restored sessions after review.
+
 ### 2026-12-15 - P8.2 availability of inactive work offsets
 
 - **Changes** - [1190c84](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/1190c84) depends on 89f3246. Offsets shows unavailable rows as dashes, preserves the selected draft and refuses writes or activation from that tab while the row is unavailable.
