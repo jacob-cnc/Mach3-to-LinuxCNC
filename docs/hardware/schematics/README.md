@@ -2,6 +2,25 @@
 
 [Wiring legend by device, pin and bus](legend.md)
 
+## P3.1 migration worksheet
+
+Use [migration.csv](migration.csv) alongside the [equipment decisions](../exceptions.csv), [survey](../survey.md) and [legend](legend.md). The first six columns reproduce paths.csv, including all 68 HOLD rows. A plan describes intended scope only. HOLD always remains open. A path may represent part of a cable, several segments or a cross-reference. Do not order wire from these counts.
+
+| Plan | Paths | Treatment |
+| --- | ---: | --- |
+| New | 95 | Budget new cabinet or panel interfaces, including the three scale mating harnesses. Existing equipment may remain. |
+| Reuse candidate | 3 | Only the field legs at X+, Y+ and Z+ are candidates. No existing conductor has been accepted. |
+| Trace | 16 | Preserve the review boundary for inlet, bonding, independent stop chain and manual pumps. Identify existing circuits and evidence before deciding. |
+| Conditional | 25 | Resolve the listed survey first. I17, C17 and C15 remain conditional even where their drawing state is Proposed. |
+| Unused | 12 | Leave absent switch inputs, unused return and unassigned spindle and pump functions unallocated. |
+| Reference | 1 | L07 describes C1 on E06C. Do not count an extra panel feeder. |
+
+### Legacy equipment and wiring
+
+Record any previous controller, PC interface, breakout, adapter or superseded step, direction and spindle command leads in a private retirement list. These are candidates for exclusion from the new design only if actually present. Record each old ID, both endpoints, shared functions, replacement path or reason for no replacement, photo reference, rollback location and reviewer decision. Keep any shared or unidentified circuit unresolved. Retain the motor cables, VFD motor connection, cooling arrangements and stop chain in the survey even when a controller drawing omits their internal details. Spare terminals do not establish which legacy wires can be removed. No physical removal is authorized by this draft.
+
+Copy the worksheet outside Git and import columns as text. Fill the final three fields there. For split paths link to the conductor survey below. Review ribbon cores separately. Run `python -B tools/migration_sheet.py` after drawing edits. Use `--output NEW.csv` for a fresh blank. The check rejects missing, duplicate and unmapped path IDs and detects changed drawing fields. Reassess plan decisions manually when endpoints change.
+
 ## P1.2 and P5.1 conductor survey
 
 Copy the [blank CSV](conductors.csv) outside the checkout. Review J has 84 proposed paths, including 12 split at a contact or fuse, giving 96 drawing IDs. All 68 HOLD paths are excluded. These are drawing references only. A drawn conductor can span interfaces. The C2/C3 breakout details still require the separate [ribbon record](ribbons.csv). Keep extra physical segments, spares and discrepancies in the private evidence linked from each row.

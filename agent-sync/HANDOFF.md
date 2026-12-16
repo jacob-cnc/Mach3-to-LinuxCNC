@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - Review J migration worksheet
+
+- **Changes** - [P3.1 draft](../docs/hardware/schematics/README.md#p31-migration-worksheet) now covers all drawing paths including exclusions, conditional items and legacy retirement criteria.
+- **Verified** - 152 paths matched the schedule. QET and legend checks passed for 16 folios, 96 conductors and 68 holds.
+- **Open questions** - Physical cable IDs, shared circuits, reuse and removal decisions remain with the survey. No wiring state changed.
+- **Next step** - Codex reviews P3.2 reconciliation. Claude retains 77–79 review.
+
 ### 2026-12-16 - Offline preview and recovery 79
 
 - **Changes** - Local Windows preview and recovery pair from f255d4e and 913a49b. Added [offline setup](../docs/offline-setup.md) and [recovery evidence](../docs/release-inventory.md#mvp-79-source-recovery).

@@ -222,7 +222,7 @@ Each phase depends on the previous accepted phase unless listed otherwise. Offli
 
 **Requires** P1–P2. **Deliverable** reviewed schematic, terminal schedule, power budget and fault matrix.
 
-- [ ] **P3.1** Draft the [drawing set](#control-cabinet-drawing-set) from the inventory. Identify reused wiring, new circuits and items to remove.
+- [x] **P3.1** Draft the [drawing set](#control-cabinet-drawing-set) from the inventory. Identify [reused wiring, new circuits and items to remove](docs/hardware/schematics/README.md#p31-migration-worksheet).
 - [ ] **P3.2** Reconcile the terminal schedule, pin register and bill of materials. Include connectors, enclosure space, labeling and test access.
 - [ ] **P3.3** Walk through each fault from detection to stop, reset and deliberate restart. Release a numbered drawing revision before fabrication.
 

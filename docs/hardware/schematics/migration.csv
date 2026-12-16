@@ -1,0 +1,153 @@
+Sheet,Path,Endpoint A,Function or contact,Endpoint B,State,Plan,Survey,Scope,Existing cable/core,Evidence ID,Reviewer decision
+E01,AC1,Inlet L,QF0 DIN main provision / disconnect TBD,EMI1 LINE L,HOLD,Trace,F01,"Existing inlet and filter leads, main protection undecided",?,?,?
+E01,AC1N,Inlet N,Neutral / disconnect review,EMI1 LINE N,HOLD,Trace,F01,"Existing inlet and filter leads, main protection undecided",?,?,?
+E01,AC0,EMI1 LOAD L,Filtered line,XAC L00,HOLD,New,F01 F02,Filtered distribution and three supply branches,?,?,?
+E01,AC0N,EMI1 LOAD N,Filtered neutral,XAC N00,HOLD,New,F01 F02,Filtered distribution and three supply branches,?,?,?
+E01,AC4,XAC L01,QF1 DIN breaker / PS1,PS1 5 L,HOLD,New,F01 F02,Filtered distribution and three supply branches,?,?,?
+E01,AC4N,XAC N01,Matched neutral,PS1 6 N,HOLD,New,F01 F02,Filtered distribution and three supply branches,?,?,?
+E01,AC5,XAC L02,QF2 DIN breaker / PS2,PS2 5 L,HOLD,New,F01 F02,Filtered distribution and three supply branches,?,?,?
+E01,AC5N,XAC N02,Matched neutral,PS2 6 N,HOLD,New,F01 F02,Filtered distribution and three supply branches,?,?,?
+E01,AC2,XAC L03,QF3 DIN breaker / PS3,PS3 TB1.3 L,HOLD,New,F01 F02,Filtered distribution and three supply branches,?,?,?
+E01,AC2N,XAC N03,Matched neutral,PS3 TB1.2 N,HOLD,New,F01 F02,Filtered distribution and three supply branches,?,?,?
+E01,AC3,XAC L04,QF4 DIN breaker / split feed option,VFD L TBD,HOLD,Conditional,F01 F05,Shared versus independent VFD circuit undecided,?,?,?
+E01,AC3N,XAC N04,Matched neutral,VFD N TBD,HOLD,Conditional,F01 F05,Shared versus independent VFD circuit undecided,?,?,?
+E01B,PE1,Inlet PE,Protective earth entry,XPE 00,HOLD,Trace,F01,"Account for every bond, no retirement by inference",?,?,?
+E01B,PE2,XPE 01,Bond provision / verify hardware,EMI1 PE,HOLD,Trace,F01,"Account for every bond, no retirement by inference",?,?,?
+E01B,PE3,XPE 02,Bond provision / verify hardware,Cabinet bond,HOLD,Trace,F01,"Account for every bond, no retirement by inference",?,?,?
+E01B,PE4,XPE 03,Bond provision / verify hardware,Door bond,HOLD,Trace,F01,"Account for every bond, no retirement by inference",?,?,?
+E01B,PE5,XPE 04,Bond provision / verify hardware,Backplate bond,HOLD,Trace,F01,"Account for every bond, no retirement by inference",?,?,?
+E01B,PE6,XPE 05,Bond provision / verify hardware,PS3 TB1.1 FG,HOLD,Trace,F01,"Account for every bond, no retirement by inference",?,?,?
+E01B,PE7,XPE 06,Bond provision / verify hardware,VFD PE,HOLD,Trace,F01,"Account for every bond, no retirement by inference",?,?,?
+E01B,PE8,XPE 07,Bond provision / verify hardware,Machine frame,HOLD,Trace,F01,"Account for every bond, no retirement by inference",?,?,?
+E01B,PE9,VFD motor PE TBD,Verify motor cable protective conductor,Spindle frame PE,HOLD,Trace,F01,"Account for every bond, no retirement by inference",?,?,?
+E01B,AC6,Pump supply unknown,Existing manual switch / no Mesa control,Spindle cooling,HOLD,Trace,F05,"Independent manual pumps, actual supplies unknown",?,?,?
+E01B,AC7,Pump supply unknown,Manual switch / no Mesa control,Tool coolant,HOLD,Trace,F05,"Independent manual pumps, actual supplies unknown",?,?,?
+E02,L01,PS1 3 +5V,F1 inline fuse / 7I95T,A1  P3.1   +5 V,Proposed,New,F02,"Control feeds and returns, verify protection and capacity",?,?,?
+E02,L02,PS1 1 0L,Dedicated logic return,A1  P3.2   GND,Proposed,New,F02,"Control feeds and returns, verify protection and capacity",?,?,?
+E02,L05,PS1 4 +5V,F3 inline fuse / X5,X5 P00,Proposed,New,F02,"Control feeds and returns, verify protection and capacity",?,?,?
+E02,L06,PS1 2 0L,Auxiliary return,X5 R00,Proposed,New,F02,"Control feeds and returns, verify protection and capacity",?,?,?
+E02,L03,X5 P01,F2 inline fuse / SPINX1A,A2  TB1.6   +5 V,Proposed,New,F02,"Control feeds and returns, verify protection and capacity",?,?,?
+E02,L04,X5 R01,Converter return,A2  TB1.1   GND,Proposed,New,F02,"Control feeds and returns, verify protection and capacity",?,?,?
+E02,F01,PS2 3 +24V,F4A inline fuse / X24A,X24A P00,Proposed,New,F02,"Control feeds and returns, verify protection and capacity",?,?,?
+E02,F02,PS2 1 0F,Field return,X24A R00,Proposed,New,F02,"Control feeds and returns, verify protection and capacity",?,?,?
+E02,F03,PS2 4 +24V,F4B inline fuse / X24B,X24B P00,Proposed,New,F02,"Control feeds and returns, verify protection and capacity",?,?,?
+E02,F04,PS2 2 0F,Field return,X24B R00,Proposed,New,F02,"Control feeds and returns, verify protection and capacity",?,?,?
+E02,L07,A1  TB4.18,Via E06C only,A3  J1.7 and J1.8,HOLD,Reference,F07,Already represented by C1 on E06C,?,?,?
+E02B,DV1,PS3 TB2.1 +V,Drive feed / verify terminal capacity,XDRV P00,HOLD,Conditional,F02 F03,XDRV topology depends on actual drive supply,?,?,?
+E02B,DV2,PS3 TB2.3 -V,Drive return / verify terminal capacity,XDRV R00,HOLD,Conditional,F02 F03,XDRV topology depends on actual drive supply,?,?,?
+E02B,DVXP,XDRV P01,X / branch protection TBD,D1 VIN+ TBD,HOLD,Conditional,F02 F03,XDRV topology depends on actual drive supply,?,?,?
+E02B,DVXR,XDRV R01,X / dedicated return,D1 VIN- TBD,HOLD,Conditional,F02 F03,XDRV topology depends on actual drive supply,?,?,?
+E02B,DVYP,XDRV P02,Y / branch protection TBD,D2 VIN+ TBD,HOLD,Conditional,F02 F03,XDRV topology depends on actual drive supply,?,?,?
+E02B,DVYR,XDRV R02,Y / dedicated return,D2 VIN- TBD,HOLD,Conditional,F02 F03,XDRV topology depends on actual drive supply,?,?,?
+E02B,DVZP,XDRV P03,Z / branch protection TBD,D3 VIN+ TBD,HOLD,Conditional,F02 F03,XDRV topology depends on actual drive supply,?,?,?
+E02B,DVZR,XDRV R03,Z / dedicated return,D3 VIN- TBD,HOLD,Conditional,F02 F03,XDRV topology depends on actual drive supply,?,?,?
+E03,ST1,Existing hardware stop,Trace actual interruption,Axis power / inhibit,HOLD,Trace,F06,Retain stop and reset chain for independent review,?,?,?
+E03,ST2,Existing hardware stop,Trace actual interruption,VFD run / energy removal,HOLD,Trace,F06,Retain stop and reset chain for independent review,?,?,?
+E03,ST3,Existing reset path,Check restart prevention,Machine permissive,HOLD,Trace,F06,Retain stop and reset chain for independent review,?,?,?
+E03,I09,X24B P02,Healthy auxiliary  /  status only NO,A1  TB6.14   IN9,Proposed,New,F06,Status interface only,?,?,?
+E03,C09,X24B R01,I09 status return,A1  TB6.15   COM8/9,Proposed,New,F06,Status interface only,?,?,?
+E03,I17,X24B P07,Optional ready contact NO,A1  TB5.2   IN17,Proposed,Conditional,F03 F06,Confirm fault and ready interfaces,?,?,?
+E03,I16,X24B P06,E04 drive fault interface,A1  TB5.1   IN16,HOLD,Conditional,F03 F06,Confirm fault and ready interfaces,?,?,?
+E03,C17,X24B R04,Shared field common,A1  TB5.3   COM16/17,Proposed,Conditional,F03 F06,Confirm fault and ready interfaces,?,?,?
+E04,M01,A1  TB3.2   STEP0-,X   /   step,D1   PUL-,Proposed,New,F03 F07,Replacement control harness to retained drives,?,?,?
+E04,M02,A1  TB3.4   DIR0-,X   /   direction,D1   DIR-,Proposed,New,F03 F07,Replacement control harness to retained drives,?,?,?
+E04,VX,A1  TB3.6   5VP,X   /   protected +5 V,D1   +5 common,Proposed,New,F03 F07,Replacement control harness to retained drives,?,?,?
+E04,O01,A1  TB5.15(-) / 16(+),Optional enable interface,D1   ENA pair,HOLD,Conditional,F03,Enable interface unresolved,?,?,?
+E04,M03,A1  TB3.8   STEP1-,Y   /   step,D2   PUL-,Proposed,New,F03 F07,Replacement control harness to retained drives,?,?,?
+E04,M04,A1  TB3.10   DIR1-,Y   /   direction,D2   DIR-,Proposed,New,F03 F07,Replacement control harness to retained drives,?,?,?
+E04,VY,A1  TB3.12   5VP,Y   /   protected +5 V,D2   +5 common,Proposed,New,F03 F07,Replacement control harness to retained drives,?,?,?
+E04,O02,A1  TB5.17(-) / 18(+),Optional enable interface,D2   ENA pair,HOLD,Conditional,F03,Enable interface unresolved,?,?,?
+E04,M05,A1  TB3.14   STEP2-,Z   /   step,D3   PUL-,Proposed,New,F03 F07,Replacement control harness to retained drives,?,?,?
+E04,M06,A1  TB3.16   DIR2-,Z   /   direction,D3   DIR-,Proposed,New,F03 F07,Replacement control harness to retained drives,?,?,?
+E04,VZ,A1  TB3.18   5VP,Z   /   protected +5 V,D3   +5 common,Proposed,New,F03 F07,Replacement control harness to retained drives,?,?,?
+E04,O03,A1  TB5.19(-) / 20(+),Optional enable interface,D3   ENA pair,HOLD,Conditional,F03,Enable interface unresolved,?,?,?
+E05A,S01,A1  TB4.9   PWM0+,Active high,A2  TB1.3   PWM,Proposed,New,F05 F07,"Converter interface, check VFD terminal roles",?,?,?
+E05A,S02,A1  TB4.11   DIR+,High = CW at converter,A2  TB1.5   DIR,Proposed,New,F05 F07,"Converter interface, check VFD terminal roles",?,?,?
+E05A,S03,A1  TB4.7   GND,Logic reference  /  review return path,A2  TB1.2   GND,Proposed,New,F05 F07,"Converter interface, check VFD terminal roles",?,?,?
+E05A,O00a,A2  TB1.4   ENABLE,Low enables converter,A1  TB5.14   OUT0+,Proposed,New,F05 F07,"Converter interface, check VFD terminal roles",?,?,?
+E05A,O00b,A1  TB5.13   OUT0-,Switched return to logic domain,X5 R05,Proposed,New,F05 F07,"Converter interface, check VFD terminal roles",?,?,?
+E05A,A01,A2  TB2.1   SP-,Analog low,VFD  GND,Proposed,New,F05 F07,"Converter interface, check VFD terminal roles",?,?,?
+E05A,A02,A2  TB2.2   SPV,Speed demand,VFD  AI1,Proposed,New,F05 F07,"Converter interface, check VFD terminal roles",?,?,?
+E05A,A03,A2  TB2.3   SP+,Reference supplied by VFD,VFD  10V,Proposed,New,F05 F07,"Converter interface, check VFD terminal roles",?,?,?
+E05B,R01,A2  TB2.5(-) / 6(+)   ENA,Isolated sensing stage,K1   interface input,HOLD,Conditional,F05,Run and fault interfaces pending drive survey,?,?,?
+E05B,R02,K1   isolated NO contact,Verify X1 mode and COM,VFD   X1 / COM,HOLD,Conditional,F05,Run and fault interfaces pending drive survey,?,?,?
+E05B,R03,A2  TB2.7(-) / 8(+)   CW,Unallocated,No connection,HOLD,Unused,F05,"Unallocated, no reverse or pump control",?,?,?
+E05B,R04,A2  TB2.9(-) / 10(+)   CCW,Unallocated,No connection,HOLD,Unused,F05,"Unallocated, no reverse or pump control",?,?,?
+E05B,I14,X24B P05,Prove isolated fault contact,A1  TB6.22   IN14,HOLD,Conditional,F05,Run and fault interfaces pending drive survey,?,?,?
+E05B,I15,Unassigned,Spare / no spindle cooling I/O,A1  TB6.23   IN15,HOLD,Unused,F05,"Unallocated, no reverse or pump control",?,?,?
+E05B,C15,X24B R03,Shared return,A1  TB6.24   COM14/15,Proposed,Conditional,F05,Run and fault interfaces pending drive survey,?,?,?
+E05B,O04,A1  TB5.21(-) / 22(+),Spare / no spindle cooling I/O,Unassigned,HOLD,Unused,F05,"Unallocated, no reverse or pump control",?,?,?
+E05B,O05,A1  TB5.23(-) / 24(+),Spare / no machining coolant I/O,Unassigned,HOLD,Unused,F05,"Unallocated, no reverse or pump control",?,?,?
+E06A,I00,X24A P01,No switch fitted,A1  TB6.1   IN0,HOLD,Unused,F06,No negative or separate home switches,?,?,?
+E06A,I01,X24A P02,X+ / home NC,A1  TB6.2   IN1,Proposed,Reuse candidate,F06,"Positive switch field legs only, confirm each core",?,?,?
+E06A,C01,X24A R01,Pair return,A1  TB6.3   COM0/1,Proposed,New,F06,Mesa input pair returns,?,?,?
+E06A,I02,X24A P03,No switch fitted,A1  TB6.4   IN2,HOLD,Unused,F06,No negative or separate home switches,?,?,?
+E06A,I03,X24A P04,Y+ / home NC,A1  TB6.5   IN3,Proposed,Reuse candidate,F06,"Positive switch field legs only, confirm each core",?,?,?
+E06A,C03,X24A R02,Pair return,A1  TB6.6   COM2/3,Proposed,New,F06,Mesa input pair returns,?,?,?
+E06A,I04,X24A P05,No switch fitted,A1  TB6.7   IN4,HOLD,Unused,F06,No negative or separate home switches,?,?,?
+E06A,I05,X24A P06,Z+ / home NC,A1  TB6.8   IN5,Proposed,Reuse candidate,F06,"Positive switch field legs only, confirm each core",?,?,?
+E06A,C05,X24A R03,Pair return,A1  TB6.9   COM4/5,Proposed,New,F06,Mesa input pair returns,?,?,?
+E06A,I06,X24A P07,No switch fitted,A1  TB6.10   IN6,HOLD,Unused,F06,No negative or separate home switches,?,?,?
+E06A,I07,X24A P08,No switch fitted,A1  TB6.11   IN7,HOLD,Unused,F06,No negative or separate home switches,?,?,?
+E06A,C07,X24A R04,Unused return,A1  TB6.12   COM6/7,HOLD,Unused,F06,No negative or separate home switches,?,?,?
+E06B,I08,X24B P01,No switch fitted,A1  TB6.13   IN8,HOLD,Unused,F06,No separate Z home switch,?,?,?
+E06B,I10,X24B P03,SB1   C-NO   Cycle Start NO,A1  TB6.16   IN10,Proposed,New,F08,Cabinet Start and Pause contacts,?,?,?
+E06B,SB1L,SB1 LED+ red,Ring current and indication TBD,SB1 LED- black,HOLD,Conditional,F08,Ring indication and load unresolved,?,?,?
+E06B,I11,X24B P04,SB2   C-NO   Cycle Pause NO,A1  TB6.17   IN11,Proposed,New,F08,Cabinet Start and Pause contacts,?,?,?
+E06B,SB2L,SB2 LED+ red,Ring current and indication TBD,SB2 LED- black,HOLD,Conditional,F08,Ring indication and load unresolved,?,?,?
+E06B,C11,X24B R02,Pair return,A1  TB6.18   COM10/11,Proposed,New,F08,Cabinet Start and Pause contacts,?,?,?
+E06B,I12,Work probe,Isolated sensing adapter,A1  TB6.19   IN12,HOLD,Conditional,F06,Optional measuring devices,?,?,?
+E06B,I13,Tool setter,Isolated sensing adapter,A1  TB6.20   IN13,HOLD,Conditional,F06,Optional measuring devices,?,?,?
+E06B,C13,Matched sensor return,Verify both sensor types,A1  TB6.21   COM12/13,HOLD,Conditional,F06,Optional measuring devices,?,?,?
+E06C,C1.1,A1  TB4.17   TX0-,Pair 1   /   Controller to panel,A3  J1.1   RX-,Proposed,New,F07,One powered panel cable,?,?,?
+E06C,C1.2,A1  TB4.16   TX0+,Pair 1   /   Controller to panel,A3  J1.2   RX+,Proposed,New,F07,One powered panel cable,?,?,?
+E06C,C1.3,A1  TB4.15   RX0-,Pair 2   /   Panel to controller,A3  J1.3   TX-,Proposed,New,F07,One powered panel cable,?,?,?
+E06C,C1.6,A1  TB4.14   RX0+,Pair 2   /   Panel to controller,A3  J1.6   TX+,Proposed,New,F07,One powered panel cable,?,?,?
+E06C,C1.4,A1  TB4.13   GND,Pair 3   /   Return branch A,A3  J1.4   GND,Proposed,New,F07,One powered panel cable,?,?,?
+E06C,C1.5,A1  TB4.13   GND,Pair 3   /   Return branch B,A3  J1.5   GND,Proposed,New,F07,One powered panel cable,?,?,?
+E06C,C1.7,A1  TB4.18   5VP,Pair 4   /   Power branch A,A3  J1.7   +5 V,HOLD,New,F07,One powered panel cable,?,?,?
+E06C,C1.8,A1  TB4.18   5VP,Pair 4   /   Power branch B,A3  J1.8   +5 V,HOLD,New,F07,One powered panel cable,?,?,?
+E06D,P00.1,HW1   A,XT2.14 / C3 / X wheel   /   A,A3  P2.14   ENC0A,Proposed,New,F08,Three fixed handwheels,?,?,?
+E06D,P00.2,HW1   B,XT2.15 / C3 / X wheel   /   B,A3  P2.15   ENC0B,Proposed,New,F08,Three fixed handwheels,?,?,?
+E06D,P00.3,HW1   V+,X wheel   /   V+,X5 P02,HOLD,New,F08,Three fixed handwheels,?,?,?
+E06D,P00.4,HW1   0 V,X wheel   /   0 V,X5 R02,Proposed,New,F08,Three fixed handwheels,?,?,?
+E06D,P01.1,HW2   A,XT2.16 / C3 / Y wheel   /   A,A3  P2.16   ENC1A,Proposed,New,F08,Three fixed handwheels,?,?,?
+E06D,P01.2,HW2   B,XT2.17 / C3 / Y wheel   /   B,A3  P2.17   ENC1B,Proposed,New,F08,Three fixed handwheels,?,?,?
+E06D,P01.3,HW2   V+,Y wheel   /   V+,X5 P03,HOLD,New,F08,Three fixed handwheels,?,?,?
+E06D,P01.4,HW2   0 V,Y wheel   /   0 V,X5 R03,Proposed,New,F08,Three fixed handwheels,?,?,?
+E06D,P02.1,HW3   A,XT2.18 / C3 / Z wheel   /   A,A3  P2.18   ENC2A,Proposed,New,F08,Three fixed handwheels,?,?,?
+E06D,P02.2,HW3   B,XT2.19 / C3 / Z wheel   /   B,A3  P2.19   ENC2B,Proposed,New,F08,Three fixed handwheels,?,?,?
+E06D,P02.3,HW3   V+,Z wheel   /   V+,X5 P04,HOLD,New,F08,Three fixed handwheels,?,?,?
+E06D,P02.4,HW3   0 V,Z wheel   /   0 V,X5 R04,Proposed,New,F08,Three fixed handwheels,?,?,?
+E06E,P05.0,SW1   C,XT1.1 / C2 / Rapid   /   Common,A3  P1.1   GND,Proposed,New,F08,Selector common and six positions,?,?,?
+E06E,P05.1,SW1   1,XT1.11 / C2 / Rapid   /   5%,A3  P1.11   IN16,Proposed,New,F08,Selector common and six positions,?,?,?
+E06E,P05.2,SW1   2,XT1.12 / C2 / Rapid   /   25%,A3  P1.12   IN17,Proposed,New,F08,Selector common and six positions,?,?,?
+E06E,P05.3,SW1   3,XT1.13 / C2 / Rapid   /   50%,A3  P1.13   IN18,Proposed,New,F08,Selector common and six positions,?,?,?
+E06E,P05.4,SW1   4,XT1.14 / C2 / Rapid   /   100%,A3  P1.14   IN19,Proposed,New,F08,Selector common and six positions,?,?,?
+E06E,P05.5,SW1   5,XT2.7 / C3 / Reserved / external pull-up TBD,A3  P2.7   IN4,HOLD,New,F08,Selector common and six positions,?,?,?
+E06E,P05.6,SW1   6,XT2.8 / C3 / Reserved / external pull-up TBD,A3  P2.8   IN5,HOLD,New,F08,Selector common and six positions,?,?,?
+E06E,P06.0,SW2   C,XT1.2 / C2 / Jog   /   Common,A3  P1.2   GND,Proposed,New,F08,Selector common and six positions,?,?,?
+E06E,P06.1,SW2   1,XT1.15 / C2 / Jog   /   1,A3  P1.15   IN20,Proposed,New,F08,Selector common and six positions,?,?,?
+E06E,P06.2,SW2   2,XT1.16 / C2 / Jog   /   2,A3  P1.16   IN21,Proposed,New,F08,Selector common and six positions,?,?,?
+E06E,P06.3,SW2   3,XT1.17 / C2 / Jog   /   3,A3  P1.17   IN22,Proposed,New,F08,Selector common and six positions,?,?,?
+E06E,P06.4,SW2   4,XT1.18 / C2 / Jog   /   4,A3  P1.18   IN23,Proposed,New,F08,Selector common and six positions,?,?,?
+E06E,P06.5,SW2   5,XT2.9 / C3 / Reserved / external pull-up TBD,A3  P2.9   IN6,HOLD,New,F08,Selector common and six positions,?,?,?
+E06E,P06.6,SW2   6,XT2.10 / C3 / Reserved / external pull-up TBD,A3  P2.10   IN7,HOLD,New,F08,Selector common and six positions,?,?,?
+E06F,P03.1,RV1   CCW,XT2.1 / C3 / Feed   /   low,A3  P2.1   GND,Proposed,New,F08,Feed and spindle override pots,?,?,?
+E06F,P03.2,RV1   Wiper,XT2.3 / C3 / Feed   /   demand,A3  P2.3   IN0,Proposed,New,F08,Feed and spindle override pots,?,?,?
+E06F,P03.3,RV1   CW,XT2.11 / C3 / Feed   /   high,A3  P2.11   AVDD,Proposed,New,F08,Feed and spindle override pots,?,?,?
+E06F,P04.1,RV2   CCW,XT2.2 / C3 / Spindle   /   low,A3  P2.2   GND,Proposed,New,F08,Feed and spindle override pots,?,?,?
+E06F,P04.2,RV2   Wiper,XT2.4 / C3 / Spindle   /   demand,A3  P2.4   IN1,Proposed,New,F08,Feed and spindle override pots,?,?,?
+E06F,P04.3,RV2   CW,XT2.12 / C3 / Spindle   /   high,A3  P2.12   AVDD,Proposed,New,F08,Feed and spindle override pots,?,?,?
+E04B,LSX.1,LSX DE9.1 +5V,X scale / ENC0 / +5V,A1 TB1.6 +5V,Proposed,New,F09,"New mating harness, retain scale leads subject to verification",?,?,?
+E04B,LSX.2,LSX DE9.2 0V,X scale / ENC0 / 0V,A1 TB1.3 GND,Proposed,New,F09,"New mating harness, retain scale leads subject to verification",?,?,?
+E04B,LSX.3,LSX DE9.3 A,X scale / ENC0 / A,A1 TB1.1 QA0,Proposed,New,F09,"New mating harness, retain scale leads subject to verification",?,?,?
+E04B,LSX.4,LSX DE9.4 B,X scale / ENC0 / B,A1 TB1.4 QB0,Proposed,New,F09,"New mating harness, retain scale leads subject to verification",?,?,?
+E04B,LSY.1,LSY DE9.1 +5V,Y scale / ENC1 / +5V,A1 TB1.14 +5V,Proposed,New,F09,"New mating harness, retain scale leads subject to verification",?,?,?
+E04B,LSY.2,LSY DE9.2 0V,Y scale / ENC1 / 0V,A1 TB1.11 GND,Proposed,New,F09,"New mating harness, retain scale leads subject to verification",?,?,?
+E04B,LSY.3,LSY DE9.3 A,Y scale / ENC1 / A,A1 TB1.9 QA1,Proposed,New,F09,"New mating harness, retain scale leads subject to verification",?,?,?
+E04B,LSY.4,LSY DE9.4 B,Y scale / ENC1 / B,A1 TB1.12 QB1,Proposed,New,F09,"New mating harness, retain scale leads subject to verification",?,?,?
+E04B,LSZ.1,LSZ DE9.1 +5V,Z scale / ENC2 / +5V,A1 TB1.22 +5V,Proposed,New,F09,"New mating harness, retain scale leads subject to verification",?,?,?
+E04B,LSZ.2,LSZ DE9.2 0V,Z scale / ENC2 / 0V,A1 TB1.19 GND,Proposed,New,F09,"New mating harness, retain scale leads subject to verification",?,?,?
+E04B,LSZ.3,LSZ DE9.3 A,Z scale / ENC2 / A,A1 TB1.17 QA2,Proposed,New,F09,"New mating harness, retain scale leads subject to verification",?,?,?
+E04B,LSZ.4,LSZ DE9.4 B,Z scale / ENC2 / B,A1 TB1.20 QB2,Proposed,New,F09,"New mating harness, retain scale leads subject to verification",?,?,?
