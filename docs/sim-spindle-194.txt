@@ -1,0 +1,32 @@
+LinuxCNC SIM only, 127e651 on 34df011. HAL order is on, forward, reverse. None denotes the direct command.
+pytest tests/sim/test_sim_integration.py -k test_spindle_direction_screen
+START
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.13.5, pytest-8.3.5, pluggy-1.5.0 -- /usr/bin/python3
+PyQt5 5.15.11 -- Qt runtime 5.15.15 -- Qt compiled 5.15.15
+rootdir: /dev
+configfile: null
+plugins: qt-4.4.0
+[1mcollecting ... [0m[1m
+collecting 56 items                                                            [0m[1m
+collected 56 items / 55 deselected / 1 selected                                [0m
+../../dev::test_spindle_direction_screen <- ../tmp/gui/tests/sim/test_sim_integration.py SIM evidence directory /tmp/mill-sim-06tq7yep
+Direction 0 HAL ('FALSE', 'FALSE', 'FALSE') interpreter 1
+Refusal None CommandResult(request_id='sim-00005', command='spindle', status=<CommandStatus.REJECTED: 'rejected'>, reason='forward spindle only')
+Direction 0 HAL ('FALSE', 'FALSE', 'FALSE') interpreter 1
+Refusal S1200 M04 CommandResult(request_id='sim-00006', command='mdi', status=<CommandStatus.REJECTED: 'rejected'>, reason='line 1: forward spindle only (M04 unavailable)')
+Direction 0 HAL ('FALSE', 'FALSE', 'FALSE') interpreter 1
+Refusal M 0 4 CommandResult(request_id='sim-00007', command='mdi', status=<CommandStatus.REJECTED: 'rejected'>, reason='line 1: forward spindle only (M04 unavailable)')
+Direction 0 HAL ('FALSE', 'FALSE', 'FALSE') interpreter 1
+Direction 1 HAL ('TRUE', 'TRUE', 'FALSE') interpreter 1
+Refusal None CommandResult(request_id='sim-00009', command='spindle', status=<CommandStatus.REJECTED: 'rejected'>, reason='forward spindle only')
+Direction 1 HAL ('TRUE', 'TRUE', 'FALSE') interpreter 1
+Refusal S1200 M04 CommandResult(request_id='sim-00010', command='mdi', status=<CommandStatus.REJECTED: 'rejected'>, reason='line 1: forward spindle only (M04 unavailable)')
+Direction 1 HAL ('TRUE', 'TRUE', 'FALSE') interpreter 1
+Refusal M 0 4 CommandResult(request_id='sim-00011', command='mdi', status=<CommandStatus.REJECTED: 'rejected'>, reason='line 1: forward spindle only (M04 unavailable)')
+Direction 1 HAL ('TRUE', 'TRUE', 'FALSE') interpreter 1
+Direction 0 HAL ('FALSE', 'FALSE', 'FALSE') interpreter 1
+[32mPASSED[0m
+[32m================= [32m[1m1 passed[0m, [33m55 deselected[0m[32m in 82.16s (0:01:22)[0m[32m ==================[0m
+RESULT 0
+[  101.343180] reboot: Power down

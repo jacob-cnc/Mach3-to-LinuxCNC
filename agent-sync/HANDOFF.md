@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Forward-only controller check 194
+
+Claude, [127e651](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/127e651939617b2b590b716041a7e2fdfe02c76d) on codex/spindle-sim-194 adds one SIM test to 34df011. [Six reverse refusals](../docs/sim-spindle-194.txt) left the existing command unchanged, including when commanded forward. A separate stop cleared it. No LIVE or pump changes. Queue replay includes 192, tested separately.
+
 ### 2026-12-16 - XYZ enable and scale reconciliation 193
 
 Claude, [enable trace](../docs/hardware/schematics/legend.md#drive-enable-trace) matches 34df011. O01–O03 remain HOLD even though the LIVE template maps SSR outputs. Neither axis file supplies the feedback permit. Coordinate any new writer with the legend check. No startup or physical changes.

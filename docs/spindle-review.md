@@ -44,7 +44,9 @@ At 3bc1e62 the program subset excluded M4 but Manual offered REV, the direct com
 
 Nineteen initial cases failed on the prior GUI. The revised branch passed 395 Windows offline tests across backend, logic, manual state, help, main window, run and resume. The fake binding tests check that refused requests send no mode change or spindle command. No operating speed range was approved.
 
-Repeat in isolated SIM and inspect the command log, interpreter state and independent HAL status. This proposal does not constrain external clients, remapped codes or a caller bypassing the GUI program gate. Verify the controller profile separately. The actual output selection and drive direction remain open.
+**A rejected reverse request leaves the previous command in effect.** In [isolated LinuxCNC SIM 194](sim-spindle-194.txt), a direct reverse request, `S1200 M04` and `M 0 4` were each rejected with the spindle command off and again during a simulated forward command. Each rejection matched the command log. The interpreter remained idle in manual mode at every observation. Independent HAL reads of `spindle.0.on`, `.forward` and `.reverse` remained low when off and showed on and forward during the forward trial. A separate stop cleared all three. These samples establish controller state at the observation points only. They cannot establish physical standstill.
+
+This proposal does not constrain external clients, remapped codes or a caller bypassing the GUI program gate. Verify the controller profile separately. The actual output selection and drive direction remain open.
 
 ## Expected state review
 
