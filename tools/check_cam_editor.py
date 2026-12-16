@@ -4,6 +4,7 @@ from pathlib import Path
 import hashlib
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -263,6 +264,7 @@ class EditorReview(unittest.TestCase):
 
     def test_feed_edit_across_regeneration(self):
         root = CAM / "freecad"
+        by_output = {}
         for source in ("inch", "mm"):
             for code in (20, 21):
                 with self.subTest(source=source, code=code), tempfile.TemporaryDirectory() as tmp:
@@ -309,11 +311,53 @@ class EditorReview(unittest.TestCase):
                         self.assertTrue(compare(retained, Path(backend.poll().program_file))["matches"])
                         self.assertEqual(len(backend.command_log), 1)
                         if playback:
-                            self.play_revision(backend, clock, retained)
+                            initial = self.play_revision(backend, clock, retained)
+                            if restart:
+                                output = Path(tmp) / "replay.json"
+                                subprocess.run([sys.executable, "-B", __file__, gui_root,
+                                                "--reopen", record, output, *revisions],
+                                               check=True, timeout=120)
+                                replay = json.loads(output.read_text(encoding="utf8"))
+                                self.assertEqual(initial, replay)
+                                # The CAD documents differ, but for a given post unit the
+                                # two source systems describe the same synthetic plate.
+                                signature = (initial["samples"], initial["trace_sha256"])
+                                self.assertEqual(by_output.setdefault(code, signature), signature)
+                                print(f"{source} G{code}: {initial['samples']} samples matched "
+                                      f"after restart, trace {initial['trace_sha256']}")
                     finally:
                         ed.close()
                         ed.deleteLater()
                         app.processEvents()
+
+        if restart:
+            self.assertEqual(set(by_output), {20, 21})
+
+    def reopen(self, record, output, *revisions):
+        report = read_report(record)
+        verify_revisions(report, *revisions)
+        clock = FakeClock()
+        backend = MockBackend(clock=clock)
+        cold = backend.poll()
+        self.assertFalse(cold.all_homed or cold.program_file or cold.pending_start_request)
+        units = UnitState()
+        self.assertFalse(units.is_metric)
+        ed = EditTab(backend, units)
+        try:
+            self.assertTrue(ed.open_file(str(revisions[-1])))
+            ed.build_preview()
+            self.assertTrue(ed.preview_current() and ed.preview._segments)
+            self.assertFalse(backend.command_log)
+            self.assertTrue(ed.load_to_controller().ok)
+            self.assertEqual(len(backend.command_log), 1)
+            self.assertTrue(compare(report, Path(backend.poll().program_file))["matches"])
+            result = self.play_revision(backend, clock, report)
+            with output.open("x", encoding="utf8") as stream:
+                json.dump(result, stream, allow_nan=False)
+        finally:
+            ed.close()
+            ed.deleteLater()
+            app.processEvents()
 
     def play_revision(self, backend, clock, report):
         """Run the selected disposable edit only in the clock-driven mock."""
@@ -335,10 +379,18 @@ class EditorReview(unittest.TestCase):
         self.assertTrue(backend.run_program(request).ok)
         backend.panel_buttons(start=False)
         changes, feeds, levels = [], [], []
-        for _ in range(24000):
+        trace = hashlib.sha256()
+        for sample in range(1, 24001):
             clock.advance(.05)
             snap = backend.poll()
             self.assertEqual(snap.program_file, str(path))
+            observation = [sample, snap.program_state.name, snap.program_line,
+                           snap.program_units, snap.active_wcs, snap.tool,
+                           snap.tool_change_request, snap.offsets.tool_length_in,
+                           snap.current_feed_in_min, snap.spindle_dir, snap.spindle_rpm_cmd,
+                           snap.flood_requested, snap.mist_requested,
+                           [(axis.machine_in, axis.work_in) for axis in snap.axes]]
+            trace.update((json.dumps(observation, allow_nan=False) + "\n").encode())
             for message in snap.messages:
                 self.assertNotIn("not simulated", message)
                 self.assertNotIn("Program stopped", message)
@@ -368,6 +420,10 @@ class EditorReview(unittest.TestCase):
         self.assertFalse(snap.flood_requested or snap.mist_requested)
         self.assertTrue(compare(report, path)["matches"])
         self.assertEqual(sum(r.command == "run_program" for _, r, _ in backend.command_log), 1)
+        self.assertTrue(backend.machine_off().ok)
+        self.assertEqual(run(backend, clock, .1).power, PowerState.OFF)
+        return dict(samples=sample, trace_sha256=trace.hexdigest(), changes=changes,
+                    program_sha256=compare(report, path)["actual"])
 
     def exercise(self, path, folder):
         backend = MockBackend()
@@ -417,20 +473,29 @@ class EditorReview(unittest.TestCase):
 
 if __name__ == "__main__":
     os.environ["QT_QPA_PLATFORM"] = "offscreen"
-    sys.path.insert(0, str(Path(sys.argv.pop(1)).resolve()))
+    gui_root = Path(sys.argv.pop(1)).resolve(strict=True)
+    sys.path.insert(0, str(gui_root))
     from PyQt5.QtWidgets import QApplication
     from gui.edit.edit_tab import EditTab
     from gui.unit_state import UnitState
     from machine.cycle import ProgramState
     from machine.mock_backend import MockBackend
     from machine.program_subset import scan
-    playback = "--playback" in sys.argv
-    if playback:
+    child = sys.argv[1:2] == ["--reopen"]
+    restart = "--restart" in sys.argv
+    if restart:
+        sys.argv.remove("--restart")
+    playback = "--playback" in sys.argv or restart or child
+    if "--playback" in sys.argv:
         sys.argv.remove("--playback")
-        from machine.interface import ToolEntry
+    if playback:
+        from machine.interface import PowerState, ToolEntry
         from tests.conftest import FakeClock, ready, run
 
     app = QApplication([])
     with tempfile.TemporaryDirectory() as staging:
         tempfile.tempdir = staging
-        unittest.main()
+        if child:
+            EditorReview().reopen(*map(Path, sys.argv[2:]))
+        else:
+            unittest.main()

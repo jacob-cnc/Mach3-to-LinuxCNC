@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P9.3 edited plate restart and full trace through 51
+
+- **Changes** - Added --restart to tools/check_cam_editor.py. The fresh process independently verifies source revisions, opens and loads the edit, and repeats the mock job with the same setup.
+- **Verified** - Seven editor checks passed on 7a340715. Each of four job pairs matched 6,488 samples. Separately b77f97a9 passed all 1,098 offline tests, both ordered collections and all 480 file hashes.
+- **Open questions** - Process restart only. Native AUTO completion and physical measurements remain open.
+- **Next step** - Verify the restored 5fb0848 run and recheck both extracted trees.
+
 ### 2026-12-15 - P9 paired linear limits
 
 - **Changes** - Added an optional three-axis frozen plan and 276 uncertainty-aware comparisons over both runs. No default limits or release verdict. See docs/measurement-record.md.

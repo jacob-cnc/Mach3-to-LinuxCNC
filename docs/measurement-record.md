@@ -116,6 +116,19 @@ Results use exact rational strings in inches and millimeters. Each run's `error`
 
 These comparisons locate differences without assigning cause. Check geometry and post settings for preview-to-command changes, machine and measurement setup for command-to-indicator differences, and tooling and workholding for differences on the part. Record exceptions above. Acceptance remains unassessed pending the owner's decision rule, repeatability review and separate endurance evidence.
 
+## P9.3 edited plate restart rehearsal
+
+Run `python -B tools/check_cam_editor.py TRUSTED_GUI_ROOT --restart -v` in the offline Qt environment. This extends the [P9.4 edit trial](cam/README.md#p94-offline-revision-rehearsal). Each new Python process verifies the five retained inputs, starts a fresh mock without a loaded program, opens the reviewed edit, rebuilds the preview and explicitly loads it. Both passes use the same synthetic setup, check the selected bytes, require one dispatch, confirm T1, T2 and T1 in order, check the programmed feed and depth, and finish with mock power off.
+
+All seven editor tests passed on Windows with tree 7a340715. Each of four initial and restart pairs matched at 6,488 simulated 50 ms samples per run. The hash covers ordered sample number, program state, line, units, work system, tool and change request, length compensation, feed, spindle command, manual pump prompts and machine and work XYZ. The inch and metric CAD sources also matched each other within each output unit.
+
+| Output | Observed trace SHA-256 on this build |
+| --- | --- |
+| G20 | `ffd840955cb5c784e6fe0c16260b07c66939b86f641f9984a09543f9f2f2f467` |
+| G21 | `d6fdbcacdeb2e9f97412889204551ca636abcdb4f81f973c69414a6c0209ea19` |
+
+These hashes describe sampled mock behavior. The unit field differs across posts. The test compares repeat runs directly and does not require these historical hashes on future builds. Separate evidence is needed for native interpreter behavior, an actual controller restart, measured drift and the approved limits.
+
 ## Offline interruption rehearsal
 
 For the P8.7 single-block check run `python -B tools/check_mock_shift.py TRUSTED_GUI_ROOT --single-block`. This adds a fresh mock per unit system. Pause partway through X, select single block, inject stale data and begin a Start press 20 ms before recovery. Hold for six simulated seconds. Position must stay fixed. Release and hold Start again for six seconds per block. The first press must finish X without advancing Y, the second must finish Y and a third must finish M2. The idle request count must stay unchanged during both moves.
