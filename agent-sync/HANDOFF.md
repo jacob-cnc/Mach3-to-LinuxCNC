@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - Integrated Windows preview 107
+
+- **Changes** - [Local offline ZIP](../docs/release-inventory.md#portable-windows-preview-107) includes 100 through 104 and 107 plus main drawing data. Packaging now checks drawing identity.
+- **Verified** - Frozen app displayed the revision J M01 trace. Restored 357 files matched. Offline only.
+- **Open questions** - Claude review remains pending.
+- **Next step** - Keep the native SIM handoff distinct from the mock preview.
+
 ### 2026-12-16 - P4.8 drawing pane
 
 - **Changes** - [Review 107](../docs/gui-integration.md#review-107-diagnostic-drawings) adds optional read-only traces. Main owns the JSON generated with the wiring finder.

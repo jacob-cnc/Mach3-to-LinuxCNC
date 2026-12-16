@@ -13,6 +13,8 @@ NOTES = """
 Press F12 to toggle control names. Use the shots folder to compare views.
 Run > Copy SHA-256 identifies the staged bytes. A resume has a separate hash.
 Diagnostics > Save log keeps history in your home folder. Keep it private.
+Diagnostics > Select a signal to see drawing paths and shared returns.
+HOLD means the path is unresolved. All traces are unverified design references.
 The offline mock has no physical scale data. Do not use it to assess calibration.
 
 Optional check before use with Python 3.11 in this folder
@@ -29,6 +31,10 @@ def package(source, bundle, restore):
     if {p.name for p in bundle.iterdir()} != {"Industry Mill 3040", "demo.png", "shots"}:
         raise ValueError("Expected a fresh build and both offline captures")
     exe = bundle / "Industry Mill 3040/Industry Mill 3040.exe"
+    drawing = Path("docs/hardware/schematics/diagnostic-wiring.json")
+    packaged = exe.parent / "_internal" / drawing
+    if not packaged.is_file() or digest(packaged) != digest(ROOT / drawing):
+        raise ValueError("Missing or stale Diagnostics wiring data in the frozen application")
     if not exe.is_file() or QImage(str(bundle / "demo.png")).isNull():
         raise ValueError("Missing executable or demo")
     shots = bundle / "shots"

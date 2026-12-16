@@ -36,6 +36,12 @@ For the local MVP 98 transfer from main e0352ed and GUI 253c56d, the helper was 
 
 ## Reproduce the inventory
 
+### Portable Windows preview 107
+
+Local Mill-Offline-107.zip (61,208,274 bytes) combines 2cfeba1 with the revision J drawing data from fbfd4e6. SHA-256 is `48b95efdee144111780ed56f5d818ab5dee021fcfeaf3e97f2ba2802dc788a26`. Extract to a short path and open **Open Offline.cmd**. Select a Diagnostics row for design references.
+
+Keep the clean export for replay. Build from a separate copy with main's docs/hardware/schematics/diagnostic-wiring.json added at the same relative path. Follow the preview 90 capture and packaging steps below. The current packager checks the bundled drawing digest before archiving. Both captures exited zero and the Diagnostics image showed M01 on E04. A fresh extraction matched 357 files. PyInstaller warned about optional pyqtgraph.opengl imports. No OpenGL test or controller run was performed.
+
 ### Portable Windows preview 94
 
 Local Mill-Offline-94.zip (61,204,799 bytes) includes proposals 77 through 94 from the queue at 6b853ad. SHA-256 is `372885cb59bbee6d8d157c407fdfdd678a2dbb712122b8e284baf11cc2612701`. Extract under a short path and use **Open Offline.cmd**. Follow the preview 90 build procedure below with tree d0b6aef50ad07b0e871b385a96b7644fd9822fdf.
