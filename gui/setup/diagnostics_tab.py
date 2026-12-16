@@ -72,6 +72,7 @@ class DiagnosticsTab(QWidget):
         self._transitions = deque(maxlen=512)
         self._discarded = 0
         self._last_status = None
+        self._previous_feedback = None
         export = QHBoxLayout()
         self.save_log = QPushButton("Save log")
         self.save_log.setToolTip("Save private command and status history in your home folder")
@@ -190,21 +191,37 @@ class DiagnosticsTab(QWidget):
         self.capture.setText("Record F09 end" if self._endpoint else "Record F09 start")
         self.capture.setEnabled(valid and s.at_rest)
 
-    def _record_status(self, s: MachineSnapshot) -> None:
+    def _record_status(self, s: MachineSnapshot) -> bool:
         """Record changes observed by this display, never infer state during an outage."""
         current = s.connected and s.freshness is Freshness.FRESH
+        trip = None
+        if current and s.mode is OperatingMode.LIVE:
+            trip = next((p.value for p in s.hal_pins if p.bound and p.name == "mesa-link-trip"), None)
+            trip = bool(trip) if trip in (0, 1) else None
+        usable = current and (s.mode is OperatingMode.SIM or trip is False)
+        previous = self._previous_feedback
+        if self._last_status is None or self._last_status[0] != s.mode.value:
+            previous = None
+        feedback = None
+        if usable:
+            feedback = dict(sequence=s.sequence, timestamp=s.timestamp,
+                            current_in=[axis.following_error_in for axis in s.axes],
+                            peak_in=[axis.following_peak_in for axis in s.axes])
+        self._previous_feedback = feedback
         status = (s.mode.value, s.connected, s.freshness.value, s.fault_reason,
-                  s.power.value if current else None, s.program_state.value if current else None)
+                  s.power.value if current else None, s.program_state.value if current else None, trip)
         if status == self._last_status:
-            return
+            return usable
         if len(self._transitions) == self._transitions.maxlen:
             self._discarded += 1
         self._transitions.append(dict(
             observed_utc=datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
             after_rows=self.log.rowCount(), sequence=s.sequence, mode=s.mode.value,
             connected=s.connected, freshness=s.freshness.value, reported_reason=s.fault_reason,
-            power=status[4], program_state=status[5]))
+            power=status[4], program_state=status[5], mesa_link_trip=trip,
+            previous_following=previous, following=feedback))
         self._last_status = status
+        return usable
 
     def _save_log(self) -> None:
         """Export display history only. No poll or controller request."""
@@ -326,15 +343,11 @@ class DiagnosticsTab(QWidget):
         readings stay visible but each is labelled stale.
         """
         self._log_mode = s.mode.value
-        self._record_status(s)
+        usable = self._record_status(s)
         self._sample_scales(s)
         have_data = s.connected and s.freshness is not Freshness.MISSING
         stale = have_data and s.freshness is Freshness.STALE
         self.following.setVisible(s.mode is not OperatingMode.OFFLINE)
-        pins = {p.name: p.value for p in s.hal_pins if p.bound}
-        usable = have_data and not stale and (
-            s.mode is OperatingMode.SIM or
-            (s.mode is OperatingMode.LIVE and pins.get("mesa-link-trip") == 0))
         if usable:
             def pair(axis):
                 err, peak = axis.following_error_in, axis.following_peak_in
