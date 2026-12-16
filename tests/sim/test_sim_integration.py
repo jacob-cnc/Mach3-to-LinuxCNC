@@ -1039,7 +1039,8 @@ def test_32_x_and_y_edges_measure_contact_plus_tip_radius(backend):
         poll_for(backend, 5, lambda s: s.tool == 1)
 
 
-def test_setter_early_contact(backend):
+@pytest.mark.parametrize("units", ["G20", "G21"])
+def test_setter_early_contact(backend, units):
     from machine.probing import ProbeSettings
     ensure_on_and_homed(backend)
     poll_for(backend, 10, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
@@ -1052,14 +1053,18 @@ def test_setter_early_contact(backend):
     table = next(t.z_offset_in for t in backend.poll().tools if t.number == 1)
     mdi_wait(backend, "G53 G0 Z0")
     poll_for(backend, 30, lambda s: s.at_rest)
+    previous = backend.poll().program_units
     try:
+        mdi_wait(backend, units)
+        poll_for(backend, 5, lambda s: s.program_units == units and s.at_rest)
         halcmd("setp", "sim-tool-setter.in1", "-0.02")
         poll_for(backend, 5, lambda s: not s.probes["I13"].active)
         request = backend.probe_cycle("tool", ProbeSettings())
         ok(request)
         s = _probe_settle(backend, 90)
         result = s.probe_result
-        print("Early contact", result, s.axes[2].machine_in)
+        assert s.program_units == units
+        print("Early contact", units, result, s.axes[2].machine_in)
         assert result.request_id == request.request_id and not result.ok
         assert "insufficient backoff" in result.error.lower()
         assert s.axes[2].machine_in == pytest.approx(0.0, abs=1e-6)
@@ -1069,6 +1074,7 @@ def test_setter_early_contact(backend):
         if backend.poll().probe_busy:
             backend.abort()
             _probe_settle(backend)
+        mdi_wait(backend, previous)
 
 
 def test_33_tool_setter_measures_length_from_the_top(backend):
