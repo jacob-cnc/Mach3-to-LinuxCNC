@@ -208,7 +208,7 @@ Each phase depends on the previous accepted phase unless listed otherwise. Offli
 
 ### P2 Prove the LinuxCNC host and Mesa resource budget
 
-**Requires** P1 interface needs. **Deliverable** host report, firmware manifest and proposed I/O allocation.
+**Requires** P1 interface needs. **Deliverable** [host report](docs/hardware/host-review.md), [firmware manifest](docs/hardware/firmware.md) and [proposed I/O allocation](docs/hardware/io-register.md).
 
 - [ ] **P2.1** Choose supported OS, kernel and LinuxCNC versions. Record NIC identity, network layout, backup image and recovery method.
 - [ ] **P2.2** Populate the [Mesa worksheet](#mesa-allocation-worksheet) from actual hardware reports. Count shared functions once and flag conflicting reservations.

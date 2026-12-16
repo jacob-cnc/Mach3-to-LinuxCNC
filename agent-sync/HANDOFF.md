@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P2.1 and P2.3 host report and interval checks
+
+- **Changes** - Linked the host report from PROJECT_PLAN.md and added a blank private-run ledger and offline checker. It compares the planned cycle count with contiguous coverage, peak response with the selected deadline, and retains interval errors.
+- **Verified** - Main ran 109 tests with one skip. Synthetic CLI cases returned 0 for clean data, 1 for a communications error and 2 for no data.
+- **Open questions** - No host measurements, selected timing target, native run or hardware evidence. No P2 acceptance claimed.
+- **Next step** - Use the worksheet with private host evidence when available.
+
 ### 2026-12-15 - P2.2 offline firmware routing evidence
 
 - **Changes** - tools/firmware_review.py checks both reference digests, 14 register routes and optional saved report module counts and 58 I/O assignments. Six StepGen instances yield five complete routed pairs and two spares after XYZ.
