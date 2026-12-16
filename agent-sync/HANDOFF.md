@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.7 loaded-program checks after tool disagreement
+
+- **Changes** - [c9014af](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c9014af) depends on 968cf9a. A tool source warning prevents an idle SIM Start and requires a fresh check after reconciliation.
+- **Verified** - Four timing cases failed on 968cf9a and passed on combined 5dc74c2f. Another 19 focused tests passed. Replay matched 460 files.
+- **Open questions** - Windows mock only. No change to the LIVE Start restriction.
+- **Next step** - Claude can verify the tool warning stays clear across ordinary native SIM tool changes before adoption.
+
 ### 2026-12-15 - Interpreter input copies and full regression through proposal 25
 
 - **Changes** - [1bd827c](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/1bd827c) depends on 4bebcf9. Missing configured tool files and changed source bytes invalidate checks.

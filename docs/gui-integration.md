@@ -2,6 +2,10 @@
 
 ## Pending review order on 51a0c08
 
+Proposal 29 [c9014af](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c9014af) depends on proposal 24. A tool source warning blocks the loaded-program check and idle SIM Start even when setup file hashes are unchanged. A warning observed while the check is pending or approved invalidates it. After reconciliation, run Check again. This change does not stop an active program or release LIVE Start.
+
+Four injected timing cases failed on 968cf9a and passed on combined 5dc74c2f. The remaining 17 program gate tests and two tool source tests passed separately on Windows. Native SIM should verify agreement after normal tool changes and reloads. The gate depends on the warning reported by the backend.
+
 Proposal 28 [1bd827c](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/1bd827c) depends on 27. A configured tool table must be readable before an interpreter check. The checker compares the source tool and parameter bytes with the original inputs after the interpreter exits. A changed file or a parameter file appearing or disappearing invalidates the result. A new SIM session with no parameter file throughout remains supported. This comparison cannot detect edits after the final read or changes reverted between reads.
 
 Six cases failed before the patch. Two controls passed on both versions. The isolated change passed 278 logic tests and combined 15b587aa passed 541 Windows logic and backend tests. Interpreter execution was simulated. Native verification remains open.
