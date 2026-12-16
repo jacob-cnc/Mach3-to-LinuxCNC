@@ -607,9 +607,19 @@ class ProbingTab(QWidget):
     # ------------------------------------------------------------- updates
     def update_snapshot(self, s: MachineSnapshot) -> None:
         self._snap = s
-        self._expire_obstruction(s)
         cfg = self.backend.probe_config()
         unavailable = link_block_reason(s)
+        field = self.out_obstruction
+        if unavailable:
+            # Discard pending text before disabling the editor can commit it on focus loss.
+            if field.edit.isModified() or field.value_in() is not None:
+                field.set_value_in(None)
+                self._obstruction_key = ()
+                self.lbl_obstruction.setText(
+                    "Status interrupted. Enter the highest stock, fixture or clamp Z again.")
+        else:
+            self._expire_obstruction(s)
+        field.setEnabled(not unavailable)
         # A returned link cannot establish what happened during the gap.
         # Forget local request IDs before consuming any delayed completion.
         if unavailable:

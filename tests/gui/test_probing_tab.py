@@ -679,3 +679,28 @@ def test_work_probe_refuses_commanded_spindle(win, clock):
     assert not b.snapshot.probe_busy
     assert before.offsets == b.snapshot.offsets
     assert before.axes == b.snapshot.axes
+
+
+@pytest.mark.parametrize("pending", [False, True])
+def test_obstruction_requires_reentry_after_status_gap(win, clock, pending):
+    from dataclasses import replace
+    from machine.interface import Freshness
+
+    p, b = _outside_ready(win, clock, "boss", 5.0, 4.3)
+    p.out_size.set_value_in(2.0)
+    step(win, clock, 0.05)
+    assert p.btn_probe.isEnabled()
+    field = p.out_obstruction
+    if pending:
+        type_obstruction(p, "")
+        field.edit.setText("-3.6")
+        field.edit.setModified(True)
+    p.update_snapshot(replace(b.snapshot, freshness=Freshness.STALE))
+    assert field.value_in() is None and not field.edit.text()
+    assert not field.isEnabled()
+    p.update_snapshot(b.snapshot)
+    assert field.isEnabled() and not p.btn_probe.isEnabled()
+    assert "again" in p.lbl_obstruction.text()
+    type_obstruction(p, "-3.5")
+    step(win, clock, 0.05)
+    assert p.btn_probe.isEnabled()
