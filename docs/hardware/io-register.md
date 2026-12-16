@@ -75,6 +75,8 @@ Direction is relative to LinuxCNC. Names are proposed logical signals, not drive
 
 ## Verification and change control
 
+Use the [diagnostic index](schematics/legend.md#diagnostic-index) to find each ID on the actual drawing sheet, including split conductors and shared returns. The [blank conductor worksheet](schematics/conductors.csv) covers drawn segments only. I06–I08 remain reservations even where the drawing shows placeholder conductors. Record absence separately. A shared common does not establish that both contacts exist.
+
 Use the row ID as the test key and cross-reference it on the [cabinet drawings](cabinet-architecture.md). For each row record the following in its field record as evidence becomes available. Unfilled fields mean unknown. Keep reserved and omitted devices explicit.
 
 | ID | Device and terminal | Cable/core | Cabinet terminal | Voltage and common | Active / fault state | Actual HAL pin | Evidence and test result | Status |

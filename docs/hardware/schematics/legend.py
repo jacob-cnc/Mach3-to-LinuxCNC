@@ -37,6 +37,81 @@ def key(row):
     return re.sub(r"\d+", lambda m: m[0].zfill(5), row[0])
 
 
+def diagnostic_index(rows, register):
+    paths = {r[1]: r for r in rows}
+    signals = {}
+    for line in register.splitlines():
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if len(cells) == 7 and cells[3] in ("IN", "OUT"):
+            sid = cells[0]
+            if sid in signals:
+                raise ValueError(f"Repeated register ID {sid}")
+            signals[sid] = cells
+    expected = {f"{prefix}{n:02}" for prefix, first, end in
+                (("I", 0, 18), ("O", 0, 6), ("M", 1, 7), ("S", 1, 3), ("P", 0, 7))
+                for n in range(first, end)}
+    if set(signals) != expected:
+        raise ValueError("Review changed diagnostic IDs")
+
+    def reference(path):
+        sheet, _, _, via, _, state = paths[path]
+        if state == "HOLD":
+            return f"{sheet} {path} HOLD"
+        if "inline fuse" in via or via.endswith((" NO", " NC")):
+            return f"{sheet} {path}a / {path}b"
+        return f"{sheet} {path}"
+
+    result = ["## Diagnostic index", "",
+              "Look up the GUI ID in the [register](../io-register.md). The sheet here is the actual drawing location. "
+              "HOLD paths have no conductor. Shared returns are listed separately. Panel groups include their supply and return paths. "
+              "Candidate resources are unverified and do not establish HAL bindings.", "",
+              "| ID | Function | Role | Candidate resource | Sheet and conductor or open path | Shared return |",
+              "|---|---|---|---|---|---|"]
+    for sid, (_, _, label, _, resource, role, _) in signals.items():
+        ids, common = [sid], "—"
+        if sid.startswith(("M", "S", "O")):
+            pair = re.fullmatch(r"(TB[0-9]+)[.]([0-9]+)/([0-9]+)", resource.split()[-1])
+            if not pair:
+                raise ValueError(f"Missing terminal pair for {sid}")
+            block, low, high = pair.groups()
+            if sid == "O00":
+                ids = ["O00a", "O00b"]
+                ends = (paths["O00a"][4], paths["O00b"][2])
+                wanted = (f"A1 {block}.{high} OUT0+", f"A1 {block}.{low} OUT0-")
+            elif sid.startswith("O"):
+                ends = (paths[sid][2],)
+                wanted = (f"A1 {block}.{low}(-) / {high}(+)",)
+            else:
+                ends = (paths[sid][2],)
+                if sid.startswith("S"):
+                    signal = "PWM0+" if sid == "S01" else "DIR+"
+                    wanted = (f"A1 {block}.{high} {signal}",)
+                    common = reference("S03")
+                else:
+                    generator, kind, _ = resource.split()
+                    wanted = (f"A1 {block}.{low} {kind.upper()}{generator[2:]}-",)
+            if tuple(" ".join(e.split()) for e in ends) != wanted:
+                raise ValueError(f"Register output mismatch for {sid}")
+        elif sid.startswith("P"):
+            pins = range(7) if sid in ("P05", "P06") else range(1, 4 if sid in ("P03", "P04") else 5)
+            ids = [f"{sid}.{pin}" for pin in pins]
+        elif sid.startswith("I"):
+            n = int(sid[1:])
+            first = n - n % 2
+            ret = f"C{first + 1:02}"
+            pin, terminal, _, com = resource.split()
+            block = terminal.split(".")[0]
+            if (" ".join(paths[sid][4].split()) != f"A1 {terminal} {pin}"
+                    or " ".join(paths[ret][4].split()) != f"A1 {block}.{com} COM{first}/{first + 1}"):
+                raise ValueError(f"Register terminal or shared return mismatch for {sid}")
+            common = reference(ret) + f" ({block}.{com})"
+            if sid in ("I06", "I07", "I08"):
+                label += " · reserved only"
+        result.append("| " + " | ".join((sid, label, role, resource,
+                      "<br>".join(map(reference, ids)), common)) + " |")
+    return result + [""]
+
+
 def build():
     with (ROOT / "paths.csv").open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.reader(f))[1:]
@@ -131,6 +206,7 @@ def build():
              "**HOLD** means unresolved or intentionally unused. Proposed routes are unverified. Trace only with hazardous energy isolated. Unlisted pins have no documented assignment here. See the [power map](power.md). Bus numbers are placeholders. 00 is the feed. P and R are positive and return.", "",
              " · ".join(f"[{tag} {name}](#{tag.lower()})" for tag,name in NAMES.items()), ""]
     lines += ["[Axis switch evidence](../io-register.md#axis-switch-evidence) · F06 is open. Two limits per axis are documented. The shared input model is for SIM. I06–I08 reserve space only. No dedicated home contacts are documented.", ""]
+    lines += diagnostic_index(rows, (ROOT.parent / "io-register.md").read_text(encoding="utf8"))
     notes = {
         "X5": "F3 auxiliary branch. P01/R01 serve A2, 02–04 serve the wheels and R05 returns the enable switch. A1 has its own supply pair.",
         "A1": "L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare.",

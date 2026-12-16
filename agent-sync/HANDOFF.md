@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P5.2 diagnostic ID index
+
+- **Changes** - The wiring legend now links 39 diagnostic IDs to E07 sheet locations, drawing conductors, open paths and input pair returns. I06 through I08 remain reservations.
+- **Verified** - Seven synthetic mapping changes rejected. Main passed 129 tests with one POSIX skip. QET, legend and schedule checks passed. Drawing unchanged.
+- **Open questions** - No installed endpoints or live HAL binding verified. Treat all physical points as open.
+- **Next step** - Use the diagnostic index when comparing observed points with the register and private conductor survey.
+
 ### 2026-12-15 - Adopted GUI traced Windows control
 
 - **Verified** - All 912 offline tests on 1e691aa passed in 556.92 seconds. Verified 912 successful setup, call and teardown results each, both return codes zero and all 461 source files unchanged.

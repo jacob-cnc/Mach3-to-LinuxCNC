@@ -10,6 +10,52 @@ Search a terminal such as **TB6.16** or follow a device link. Match the sheet an
 
 [Axis switch evidence](../io-register.md#axis-switch-evidence) · F06 is open. Two limits per axis are documented. The shared input model is for SIM. I06–I08 reserve space only. No dedicated home contacts are documented.
 
+## Diagnostic index
+
+Look up the GUI ID in the [register](../io-register.md). The sheet here is the actual drawing location. HOLD paths have no conductor. Shared returns are listed separately. Panel groups include their supply and return paths. Candidate resources are unverified and do not establish HAL bindings.
+
+| ID | Function | Role | Candidate resource | Sheet and conductor or open path | Shared return |
+|---|---|---|---|---|---|
+| M01 | X step | x-step | SG0 step TB3.2/3 | E04 M01 | — |
+| M02 | X dir | x-dir | SG0 dir TB3.4/5 | E04 M02 | — |
+| M03 | Y step | y-step | SG1 step TB3.8/9 | E04 M03 | — |
+| M04 | Y dir | y-dir | SG1 dir TB3.10/11 | E04 M04 | — |
+| M05 | Z step | z-step | SG2 step TB3.14/15 | E04 M05 | — |
+| M06 | Z dir | z-dir | SG2 dir TB3.16/17 | E04 M06 | — |
+| S01 | Speed | spindle-pwm | PWM0 TB4.8/9 | E05A S01 | E05A S03 |
+| S02 | Direction | spindle-dir | PWM0 DIR TB4.10/11 | E05A S02 | E05A S03 |
+| I00 | X LIMIT MIN | x-limit-min | IN0 TB6.1 COM 3 | E06A I00a / I00b | E06A C01 (TB6.3) |
+| I01 | X LIMIT MAX | x-limit-max | IN1 TB6.2 COM 3 | E06A I01a / I01b | E06A C01 (TB6.3) |
+| I02 | Y LIMIT MIN | y-limit-min | IN2 TB6.4 COM 6 | E06A I02a / I02b | E06A C03 (TB6.6) |
+| I03 | Y LIMIT MAX | y-limit-max | IN3 TB6.5 COM 6 | E06A I03a / I03b | E06A C03 (TB6.6) |
+| I04 | Z LIMIT MIN | z-limit-min | IN4 TB6.7 COM 9 | E06A I04a / I04b | E06A C05 (TB6.9) |
+| I05 | Z LIMIT MAX | z-limit-max | IN5 TB6.8 COM 9 | E06A I05a / I05b | E06A C05 (TB6.9) |
+| I06 | X HOME · reserved only | x-home | IN6 TB6.10 COM 12 | E06A I06a / I06b | E06A C07 (TB6.12) |
+| I07 | Y HOME · reserved only | y-home | IN7 TB6.11 COM 12 | E06A I07a / I07b | E06A C07 (TB6.12) |
+| I08 | Z HOME · reserved only | z-home | IN8 TB6.13 COM 15 | E06B I08a / I08b | E03 C09 (TB6.15) |
+| I09 | ESTOP OK | estop-ok | IN9 TB6.14 COM 15 | E03 I09a / I09b | E03 C09 (TB6.15) |
+| I10 | CYCLE START | cycle-start | IN10 TB6.16 COM 18 | E06B I10a / I10b | E06B C11 (TB6.18) |
+| I11 | CYCLE PAUSE | cycle-pause | IN11 TB6.17 COM 18 | E06B I11a / I11b | E06B C11 (TB6.18) |
+| I12 | PROBE WORK | probe-work | IN12 TB6.19 COM 21 | E06B I12 HOLD | E06B C13 HOLD (TB6.21) |
+| I13 | PROBE TOOL | probe-tool | IN13 TB6.20 COM 21 | E06B I13 HOLD | E06B C13 HOLD (TB6.21) |
+| I14 | VFD FAULT | vfd-fault | IN14 TB6.22 COM 24 | E05B I14 HOLD | E05B C15 (TB6.24) |
+| I15 | SPARE | unassigned | IN15 TB6.23 COM 24 | E05B I15 HOLD | E05B C15 (TB6.24) |
+| I16 | DRIVE FAULT | drive-fault | IN16 TB5.1 COM 3 | E03 I16 HOLD | E03 C17 (TB5.3) |
+| I17 | MACHINE READY | machine-ready | IN17 TB5.2 COM 3 | E03 I17a / I17b | E03 C17 (TB5.3) |
+| O00 | SPINDLE ENABLE | spindle-enable | OUT0 TB5.13/14 | E05A O00a<br>E05A O00b | — |
+| O01 | X ENABLE | x-enable | OUT1 TB5.15/16 | E04 O01 HOLD | — |
+| O02 | Y ENABLE | y-enable | OUT2 TB5.17/18 | E04 O02 HOLD | — |
+| O03 | Z ENABLE | z-enable | OUT3 TB5.19/20 | E04 O03 HOLD | — |
+| O04 | SPARE | unassigned | OUT4 TB5.21/22 | E05B O04 HOLD | — |
+| O05 | SPARE | unassigned | OUT5 TB5.23/24 | E05B O05 HOLD | — |
+| P00 | MPG X | mpg-x | 7I73 ENC0 | E06D P00.1<br>E06D P00.2<br>E06D P00.3 HOLD<br>E06D P00.4 | — |
+| P01 | MPG Y | mpg-y | 7I73 ENC1 | E06D P01.1<br>E06D P01.2<br>E06D P01.3 HOLD<br>E06D P01.4 | — |
+| P02 | MPG Z | mpg-z | 7I73 ENC2 | E06D P02.1<br>E06D P02.2<br>E06D P02.3 HOLD<br>E06D P02.4 | — |
+| P03 | FEED OVERRIDE | feed-override | 7I73 analog A | E06F P03.1<br>E06F P03.2<br>E06F P03.3 | — |
+| P04 | SPINDLE OVERRIDE | spindle-override | 7I73 analog B | E06F P04.1<br>E06F P04.2<br>E06F P04.3 | — |
+| P05 | RAPID SELECT | rapid-select | 7I73 selector A | E06E P05.0<br>E06E P05.1<br>E06E P05.2<br>E06E P05.3<br>E06E P05.4<br>E06E P05.5 HOLD<br>E06E P05.6 HOLD | — |
+| P06 | JOG SELECT | jog-select | 7I73 selector B | E06E P06.0<br>E06E P06.1<br>E06E P06.2<br>E06E P06.3<br>E06E P06.4<br>E06E P06.5 HOLD<br>E06E P06.6 HOLD | — |
+
 ## F1
 
 **Inline control fuse**
