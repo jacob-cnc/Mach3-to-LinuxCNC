@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.4 paused and resumed ribbon checks
+
+- **Changes** - [b86e3fc](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b86e3fc) depends on proposal 22. With MILL_SIM_CHECK_DRO=1, test 07 now checks the paused and resumed snapshots. Test 16 shares the feed, interpreter and state checks.
+- **Verified** - Six synthetic cases, three ribbon history checks and the full-window mock unit matrix passed on 3168e179. Replay matched 455 files.
+- **Open questions** - Native module skipped. Rendering individual snapshots leaves continuous full-window SIM behavior open.
+- **Next step** - Claude can collect both markers from the same opt-in SIM suite, as described in docs/software-interface.md.
+
 ### 2026-12-15 - P8.4 SIM endpoint display review
 
 - **Changes** - [9daf8d6](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/9daf8d6) renders both existing test 16 endpoints in both units and both frames. No extra controller requests.

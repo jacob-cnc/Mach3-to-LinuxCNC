@@ -54,6 +54,10 @@ Require test 16 to pass and retain the line `P8.4 verified both SIM endpoints in
 
 Windows passed both synthetic endpoint cases with nonzero work offsets on the isolated patch and combined tree bb558457. The combined tree also passed check_run_units.py. Native SIM skipped on Windows.
 
+Proposal 23 [b86e3fc](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b86e3fc) depends on 22. With the same option, require test 07 and the marker `P8.4 verified paused and resumed SIM readouts in IN and MM` as well. The test checks a paused snapshot before the second held-position measurement and a running snapshot after resume. Both tests now check the feed text, interpreter units and program state on each display change. Each snapshot gets a separate ribbon without a backend connection. This leaves continuous full-window SIM behavior open.
+
+Six synthetic cases covered idle, paused and running states with G20 and G21. Combined tree 3168e179 passed those six, three ribbon history checks and check_run_units.py on Windows. The native module skipped.
+
 Run `python -B tools/check_run_units.py /path/to/trusted/gui` with the Windows mock dependencies. This exercises the full offscreen window and a fake clock. The four cases pair G20 and G21 programs with inch and metric initial displays. Each switches units while idle, running, paused, resumed and complete. The test compares displayed work coordinates with the mock snapshot, checks the nonzero work origin against known machine coordinates, and verifies that toggles issue no backend command. Each case requires a single program dispatch, unchanged tool and offset data, unchanged staged bytes and the same final position.
 
 All four cases passed on Claude 3bc1e62 and the combined review 356d90f. The synthetic buttons are held across two 100 ms clock advances to let the mock recognize a press. This is a mock test interval only. LinuxCNC SIM, physical panel timing and measured motion remain open.
