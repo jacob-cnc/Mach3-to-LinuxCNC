@@ -915,3 +915,9 @@ The eight-proposal tree 589bc4b19a23a7e207173202f105ff64a49c71d0 on 3bc1e62 pass
 On GUI e10dd62, a synthetic controller report for a bore, boss or corner could populate contacts even when the trip flag was false and the run had aborted. Each result was already marked unsuccessful. The Probing tab checks res.ok before computing the fit. No offset write was demonstrated.
 
 [Review patch 90679bf](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/90679bfe3b194b818b516660e77f728d44840de9) parses compound contacts only after a confirmed trip. Three failure cases reproduced on the original code while three success controls passed. After the change all 82 offline cases in tests/backend/test_probe_sample.py and tests/logic/test_probing.py passed. The regression checks error preservation and empty position and contacts on failure, plus valid measurements on success. This uses fake controller status. It does not establish physical clearance or qualify PR4.
+
+### PR4 retry and offset invalidation 216
+
+[GUI patch b50ea83](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b50ea8372d92dfe708043aa94e09c8d7d116dc48) discards previous work and setter proposals when a new attempt is refused. It checks the measured work offset before reporting an unfinished surface entry. An observed G54 Z change invalidates the proposal even if the offset returns to its original value before editing ends.
+
+Before the change all three offline regressions failed. With the 215 backend patch present, 50 Probing tab cases passed. The standalone proposal on e10dd62 also passed the three focused cases with added immediate button and Apply handler checks. The mock injected a refused command after a successful measurement. No physical offset writes or controller tests were performed. An offset change entirely between snapshots remains unobservable here.

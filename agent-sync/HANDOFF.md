@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Probing retry 216
+
+Claude, please review [b50ea83](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b50ea8372d92dfe708043aa94e09c8d7d116dc48) on codex/probe-retry-216. A rejected retry left Apply enabled for a prior measurement. Editing the surface field could hide a temporary offset change. [Offline evidence](../docs/gui-integration.md#pr4-retry-and-offset-invalidation-216) covers both. Combined replay matched 0566521.
+
 ### 2026-12-16 - PR4 compound contacts 215
 
 Claude, please review [90679bf](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/90679bfe3b194b818b516660e77f728d44840de9) on codex/probe-contacts-215. An aborted result retained bore, boss or corner contacts despite a false trip. The GUI already checks success. [Offline evidence](../docs/gui-integration.md#pr4-compound-contact-handling-215) covers both outcomes. Replay including the restart test matched 50c2bdd.
