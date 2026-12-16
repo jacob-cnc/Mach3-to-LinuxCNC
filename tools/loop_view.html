@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Mill 3040 • Scale feedback</title>
+<style>
+body{background:#102031;color:#eaf2fa;font:16px system-ui;margin:3vh auto;padding:0 3vw;max-width:1100px}
+header,nav,section{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:26px;margin:0}p,small{color:#bad0e0}strong{color:#ffcb75;letter-spacing:1px;font-size:13px}
+select,button{color:inherit;background:#233e55;border:1px solid #62839b;border-radius:5px;padding:8px;font:inherit}
+button{cursor:pointer}button:hover{background:#305674}article{background:#172f43;padding:16px;border-radius:10px;margin:16px 0}
+svg,input{width:100%;display:block}svg{cursor:crosshair}section{font-variant-numeric:tabular-nums}
+input{accent-color:#63e3c6;margin:10px 0}b{font-weight:600}output{font-variant-numeric:tabular-nums}
+</style>
+<header><h1>Mill 3040 · Scale feedback</h1><strong>LINUXCNC SIM / SYNTHETIC 5 µm SCALE</strong></header>
+<p>Read-only recording · 1,200 model ticks · 1 ms nominal period · Motor coordinates</p>
+<nav><label>Axis <select id="axis"><option>X</option><option>Y</option><option>Z</option></select></label>
+<label>Units <select id="unit"><option>mm</option><option>in</option></select></label>
+<label>Window <select id="span"><option>Full trace</option><option>Disturbance</option></select></label>
+<button data-t="50">Step</button><button data-t="450">Disturbance</button><button data-t="800">Reverse</button></nav>
+<article><section id="values"></section>
+<svg viewBox="0 0 1000 420" role="img" aria-label="Position, following error and PID velocity against model tick"></svg>
+<input type="range" min="0" max="1199" value="450" aria-label="Model tick" id="tick">
+<section><output id="detail"></output><button id="save">Export axis CSV</button></section></article>
+<p>At tick 450 the model shifts X by +8 counts, Y by −6 and Z by +4. Follow the scale back toward the command while the pulse estimate moves to compensate. Error is command minus scale feedback. PID output is requested velocity.</p>
+<small>Servo ticks represent model time. Source readings are rounded to six decimal places in inches. No physical measurements, tuning controls or connection to the machine.</small>
+<script>
+const data=/*TRACE*/;
+const el=id=>document.getElementById(id), chart=document.querySelector('svg'), slider=el('tick');
+const colors=['#ffce76','#63e3c6','#b2a1ff','#ff939c','#76bfff'];
+const labels=['Command','Scale','Pulse estimate','Error','PID output'];
+function read(i){
+ const k=el('unit').value==='in'?1:25.4, j=4*el('axis').selectedIndex;
+ const [cmd,fb,pulse,out]=data[i].slice(j,j+4).map(v=>v*k);
+ return [cmd,fb,pulse,cmd-fb,out];
+}
+function draw(){
+ const zoom=el('span').selectedIndex, lo=zoom?425:0, hi=zoom?650:1199;
+ slider.min=lo; slider.max=hi;
+ const t=+slider.value, unit=el('unit').value, pos=i=>98+884*(i-lo)/(hi-lo);
+ const v=read(t), digits=unit==='in'?6:5, fmt=x=>x.toFixed(digits);
+ el('values').innerHTML=v.map((x,i)=>'<b style="color:'+colors[i]+'">'+labels[i]+'<br>'+fmt(x)+' '+unit+(i===4?'/s':'')+'</b>').join('');
+ let html='';
+ function text(x,y,s){return '<text x="'+x+'" y="'+y+'" fill="#bad0e0" font-size="14">'+s+'</text>'}
+ for(const [top,h,ids,title] of [[25,142,[0,1,2],'Position'],[203,77,[3],'Error'],[315,77,[4],'PID output']]){
+  const a=data.slice(lo,hi+1).map((_,i)=>read(i+lo)), all=a.flatMap(r=>ids.map(j=>r[j]));
+  const min=Math.min(...all),max=Math.max(...all), y=n=>top+h-(n-min)*h/(max-min||1);
+  html+=text(5,top-7,title)+text(5,top+12,fmt(max))+text(5,top+h,fmt(min));
+  for(const z of [top,top+h,y(0)])if(z>=top&&z<=top+h)html+='<path stroke="#426079" d="M98 '+z+'H982"/>';
+  for(const j of ids)html+='<polyline fill="none" stroke="'+colors[j]+'" stroke-width="2" '+(j===0?'stroke-dasharray="5 4"':'')+' points="'+a.map((r,i)=>pos(lo+i)+','+y(r[j])).join(' ')+'"/>';
+  for(const j of ids)html+='<circle r="4" fill="'+colors[j]+'" cx="'+pos(t)+'" cy="'+y(v[j])+'"/>';
+ }
+ html+='<path stroke="white" opacity=".65" d="M'+pos(t)+' 12V398"/>';
+ for(const n of [lo,450,hi])html+=text(pos(n)-15,416,n);
+ chart.innerHTML=html; el('detail').value='Tick '+t+' · Axis '+el('axis').value+' · '+(t<50?'At rest':t<450?'Tracking':t<800?'Disturbance response':'Reversal');
+}
+slider.oninput=draw;
+for(const id of ['unit','axis','span'])el(id).onchange=()=>{if(id==='span')slider.value=450;draw()};
+for(const b of document.querySelectorAll('[data-t]'))b.onclick=()=>{el('span').selectedIndex=0;slider.min=0;slider.max=1199;slider.value=b.dataset.t;draw()};
+chart.onclick=e=>{const r=chart.getBoundingClientRect();slider.value=Math.round(+slider.min+((e.clientX-r.left)*1000/r.width-98)/884*(slider.max-slider.min));draw()};
+el('save').onclick=()=>{
+ const u=el('unit').value, axis=el('axis').value;
+ const rows=['tick,axis,command_'+u+',scale_'+u+',pulse_'+u+',error_'+u+',pid_'+u+'_s',...data.map((_,i)=>[i,axis,...read(i).map(v=>v.toFixed(8))].join(','))];
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));a.download='SIM-167-'+axis+'-'+u+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+draw();
+</script></html>

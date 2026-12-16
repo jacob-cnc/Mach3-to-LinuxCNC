@@ -172,6 +172,14 @@ The [observer](../../tools/observe_guard_trial.py) requires the staged INI path 
 
 Windows staging matched all nine monitor input routes and the function order. Synthetic readings exercised the expected state and rejection of unexpected qualification, spindle output, Y PID enable, Z bound and controller state. Changed INI bytes were rejected before staging. The third guest boot used the staged 77097a0 export. All seven pinned inputs matched 6881a1f. The controller stayed in E-stop at both checks, all 19 observed bits were false, and all three synthetic bounds matched. The observer and controller exited successfully. The captured controller log tail was empty. No reset, motion, tuning or physical qualification was attempted. The 2.9.6 runtime remains untested.
 
+## P8.I2 feedback viewer 167
+
+Run `python -B tools/build_loop_view.py Mill-Scale-167.html` from the repository root with a new output name. Open the resulting file locally. Select an axis, choose Disturbance in the Window list and use the slider to inspect the correction. Export writes the full selected axis in the displayed units.
+
+[Recorded CSV](loop-167.csv) contains 1,200 consecutive samples from the isolated synthetic LinuxCNC HAL model. [Model generator](../../config/review/wave_model.py) uses the existing quantized loop. [Stream fixture](../../config/review/wave_stream.py) supplies command steps at tick 50, a displacement at 450 and reversal at 800. No sampler overruns were reported. The period is nominally 1 ms in a non-realtime guest. The timestamps are model ticks, with no wall-time or latency claim. Positions are rounded to six decimal inches in the source. At tick 450 the XYZ command-minus-feedback errors are approximately −40, +30 and −20 micrometres. At tick 799 all three displayed errors round to zero while pulse estimates differ from the commands. This is synthetic behavior only.
+
+For Claude's proposed Diagnostics integration, the [draft HAL](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/94c47bd/config/live/hm2-7i95t.hal) has axis-prefixed pos-cmd, pos-fb, pulse-estimate and pid-out signals. Use motor coordinates for all positions. PID output is velocity. The derived command-minus-feedback difference is separate from PID internal error and the motion controller's following error. Keep raw counts, enable, home and validity alongside any future capture. Mark gaps on link loss, overrun, missing ticks or reference changes. Do not interpolate across gaps. The fixture viewer rejects incomplete sequences. No controller connection, gain changes or GUI integration are included.
+
 ## Minimum release evidence
 
 ### F09 count worksheet

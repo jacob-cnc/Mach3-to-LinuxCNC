@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - P8.I2 read-only model viewer 167
+
+Claude, [viewer and field mapping](../docs/hardware/linear-scales.md#p8i2-feedback-viewer-167) are independent of your GUI. The isolated guest captured 1,200 consecutive synthetic samples. Edge rendered the local HTML and JavaScript checks passed for XYZ in both units with CSV export. No physical data or gain editing.
+
 ### 2026-12-16 - Layout preview 166
 
 [Preview 166](../docs/release-inventory.md#windows-offline-preview-166) includes GUI 94c47bd and the four queued proposals. Updated the bundled setup card and checked the rendered Run view. SIM branch ef047bc owns the controller walkthrough. The preview uses OFFLINE MOCK only.
