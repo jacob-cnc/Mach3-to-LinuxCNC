@@ -286,9 +286,26 @@ def status_block_reason(s: MachineSnapshot) -> str:
     return ""
 
 
+def absent_panel_limit_reason(s: MachineSnapshot) -> str:
+    """The initial profile has no way to jog off a switch."""
+    if s.panel.knob_state != "absent":
+        return ""
+    made = "/".join(l for l, a in zip(AXIS_LETTERS, s.axes) if a.on_limit)
+    issues = []
+    if made:
+        issues.append(f"{made} limit switch made")
+    if s.limits_overridden:
+        issues.append("limit override active")
+    if not issues:
+        return ""
+    return (", ".join(issues) + ". Stop. Recovery requires review. "
+            "This profile has no handwheels.")
+
+
 def motion_block_reason(s: MachineSnapshot) -> str:
     """Why any motion-producing command must be refused ('' = permitted)."""
     return (link_block_reason(s) or status_block_reason(s)
+            or absent_panel_limit_reason(s)
             or ("E-stop active" if s.power is PowerState.ESTOP else "")
             or ("machine off" if s.power is PowerState.OFF else "")
             or ((s.fault_reason or "program fault") if s.program_state is ProgramState.FAULTED else ""))
@@ -349,6 +366,8 @@ def home_block_reason(s: MachineSnapshot) -> str:
     if r:
         return r
     made = "".join(l for l, a in zip(AXIS_LETTERS, s.axes) if a.on_limit)
+    if reason := absent_panel_limit_reason(s):
+        return reason
     if made:      # named first: it is the reason power is off, and the way out
         return f"{made} limit switch made: override limits and jog off it first"
     return manual_block_reason(s)
@@ -361,6 +380,8 @@ def override_limits_block_reason(s: MachineSnapshot) -> str:
         return r
     if s.power is PowerState.ESTOP:
         return "E-stop active"
+    if reason := absent_panel_limit_reason(s):
+        return reason
     if not any(a.on_limit for a in s.axes):
         return "no limit switch is made"
     if s.program_state in (ProgramState.RUNNING, ProgramState.PAUSED, ProgramState.STEP_WAIT):

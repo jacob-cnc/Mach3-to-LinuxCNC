@@ -3,7 +3,7 @@
 # writer is added (a signal with a writer cannot also be `sets`).
 #
 # Wheels off: jog-select 0 is the invalid code, so wheel jogging stays disabled
-# and GUI jog buttons are the only manual motion. mpg-x/y/z have no writer.
+# and mpg-x/y/z have no writer. No screen or keyboard jog is provided.
 sets jog-select 0
 # Overrides fixed at 100 % until the knobs exist.
 sets feed-override 1.0

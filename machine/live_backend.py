@@ -36,7 +36,7 @@ from machine.cycle import ProgramState
 from machine.interface import (
     AxisState, CommandResult, CommandStatus, Freshness, MachineBackend, MachineSnapshot,
     OperatingMode, OverrideChannel, PanelState, PowerState, ProbeInput,
-    StatusInput, status_block_reason, link_block_reason, manual_block_reason, mdi_block_reason, override_limits_block_reason, home_block_reason, touch_off_block_reason,
+    StatusInput, absent_panel_limit_reason, status_block_reason, link_block_reason, manual_block_reason, mdi_block_reason, override_limits_block_reason, home_block_reason, touch_off_block_reason,
     OffsetTable, ToolEntry, WCS_NAMES, table_edit_block_reason, tool_entry_problem,
     tool_change_confirm_block_reason, HalPin,
 )
@@ -584,7 +584,8 @@ class LiveBackend(MachineBackend):
                     return f"{sid} {current.describe()}"
             self._cmd.state(self._lc.STATE_ON)
             self._wait()
-        block = link_block_reason(self._snap) or status_block_reason(self._snap)
+        block = (link_block_reason(self._snap) or status_block_reason(self._snap)
+                 or absent_panel_limit_reason(self._snap))
         return self._run("machine_on", "", block, act)
 
     def machine_off(self) -> CommandResult:
