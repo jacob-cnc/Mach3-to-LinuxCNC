@@ -33,6 +33,7 @@ from PyQt5.QtWidgets import (
 )
 
 from gui.colors import COLORS
+from gui.components.hover_readout import attach_hover
 from gui.components.widgets import Section, caption
 from gui.unit_state import UnitState
 from machine.interface import Freshness, MachineSnapshot, OperatingMode
@@ -208,6 +209,8 @@ class WaveformPanel(QWidget):
         self.min_lines = [pg.InfiniteLine(angle=0, pen=min_pen) for _ in range(2)]
         for line in (*self.ferror_lines, *self.min_lines):
             self.err_plot.addItem(line, ignoreBounds=True)
+        attach_hover(self.err_plot, lambda t, v: (
+            f"t {t:+.2f} s  error {v:+.{4 if self.units.is_metric else 5}f} {self.units.suffix}"))
         sec_err.body.addWidget(self.err_plot, 1)
         self.peaks = caption("")
         self.peaks.setWordWrap(True)
@@ -227,6 +230,9 @@ class WaveformPanel(QWidget):
         self.pos_curves["status"] = self.pos_plot.plot(
             [], [], name="Machine position (status)", connect="finite",
             pen=pg.mkPen(COLORS["graph_arc"], width=2, style=Qt.DashLine))
+        attach_hover(self.pos_plot, lambda t, v: (
+            f"t {t:+.2f} s  {AXES[self.axis.currentIndex()]} "
+            f"{v:.{3 if self.units.is_metric else 4}f} {self.units.suffix}"))
         sec_pos.body.addWidget(self.pos_plot, 1)
         self.pos_note = caption("Pins are motor coordinates (home offset included): compare "
                                 "them with each other, not with the DRO.")

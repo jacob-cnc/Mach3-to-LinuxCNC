@@ -33,6 +33,7 @@ from PyQt5.QtWidgets import (
 )
 
 from gui.colors import COLORS, FONTS
+from gui.components.hover_readout import attach_hover
 from gui.components.widgets import Chip, big_button
 from gui.edit.editor_widgets import FindReplaceBar, GCodeEditor, GCodeHighlighter
 from gui.start_gate import EditorStatus
@@ -91,6 +92,7 @@ class PreviewPlot(QWidget):
         self.plot = pg.PlotWidget(background=COLORS["graph_bg"])
         self.plot.showGrid(x=True, y=True, alpha=0.25)
         self.plot.setAspectLocked(True)
+        attach_hover(self.plot, self._hover_text)
         lay.addWidget(self.plot, 1)
         self.ranges = QLabel()
         self.ranges.setWordWrap(True)
@@ -108,6 +110,11 @@ class PreviewPlot(QWidget):
             f"color: {COLORS['text_subtle']}; font-size: {FONTS['small_size']}pt;")
         lay.addWidget(self.origin_note)
         units.changed.connect(lambda _u: self.redraw())
+
+    def _hover_text(self, x: float, y: float) -> str:
+        a, b = PLANES[self.plane.currentText()]
+        n = 3 if self.units.is_metric else 4
+        return f"{'XYZ'[a]} {x:.{n}f}  {'XYZ'[b]} {y:.{n}f} {self.units.suffix} work"
 
     def set_segments(self, segments: list, *, incomplete=False) -> None:
         """Segments are (kind, points) or (kind, points, source_line)."""
