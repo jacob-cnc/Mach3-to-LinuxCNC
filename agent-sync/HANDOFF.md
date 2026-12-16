@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P4.7 full SIM cycles
+
+- **Changes** - [Trial 112](../docs/program-handoff.md#full-sim-cycles-112) on 83f8077 adds an opt-in SIM cycle using the pinned Load and Check fixture. No live changes.
+- **Verified** - Both jobs finished in manual idle with T1, T2, T1 confirmations and simulated spindle stopped. Tests 30, 42 and 45 also passed in a separate guest. P4.7 simulation scope complete.
+- **Open questions** - Physical clearance and machine qualification remain open. GUI review 110 awaits adoption.
+- **Next step** - Reconcile P4.8 acceptance against controller panel evidence.
+
 ### 2026-12-16 - Controller SIM window recovery and Run bounds
 
 - **Changes** - [Review 110](../docs/gui-integration.md#review-110-start-pose) labels the start pose. GUI patch 68e3a56 on 253c56d. Trial dd0db04 separately adds the SIM checks and status poll.

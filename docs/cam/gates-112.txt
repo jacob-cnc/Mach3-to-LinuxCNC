@@ -1,0 +1,26 @@
+START
+8708924fa6d44bde4bd65ad0f562b7df034bc9cace60334d29e198f438e2d753  gui/run/run_tab.py
+1c7d29278eff38adf2f9a6d8442aec52f05beb854b3699a0608302768f074639  tests/bounds_display.py
+88595fd1c89f87c2506b35e6923e86d435d9798ac22477f7b33e221380e6a046  tests/sim/test_sim_integration.py
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-user'
+<PyQt5.QtWidgets.QApplication object at 0x7f1fc3be4ef0>
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.13.5, pytest-8.3.5, pluggy-1.5.0 -- /usr/bin/python3
+PyQt5 5.15.11 -- Qt runtime 5.15.15 -- Qt compiled 5.15.15
+rootdir: /dev
+configfile: null
+plugins: qt-4.4.0
+[1mcollecting ... [0m[1m
+collecting 53 items                                                            [0m[1m
+collected 53 items / 50 deselected / 3 selected                                [0m
+
+../../dev::test_30_start_needs_a_current_interpreter_check_of_the_loaded_bytes SIM evidence directory /tmp/mill-sim-44sg854y
+[32mPASSED[0m
+../../dev::test_42_command_log_with_a_controller_side_failure_and_unit_neutral_position [32mPASSED[0m
+../../dev::test_45_interpreter_check_leaves_the_controller_tool_data_alone [32mPASSED[0m
+
+[32m================= [32m[1m3 passed[0m, [33m50 deselected[0m[32m in 94.55s (0:01:34)[0m[32m ==================[0m
+cat: can't open '/tmp/linuxcnc_debug.txt': No such file or directory
+cat: can't open '/tmp/linuxcnc_print.txt': No such file or directory
+DONE
+[  147.341970] reboot: Power down

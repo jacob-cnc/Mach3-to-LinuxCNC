@@ -1,5 +1,20 @@
 # P4.7 · Program review and handoff
 
+## Full SIM cycles 112
+
+The [separate controller session](cam/gates-112.txt) passed tests 30, 42 and 45 on the same revision. A touch-off invalidated a Check pass. The interpreter accepted a G91 example that the supported subset correctly rejected. Switching units preserved the machine and work readings. The log distinguished a rejected MDI from an accepted MDI followed by one interpreter error. Three checks preserved the controller tool mapping's inode and size, and the controller still responded. This last observation does not establish tool persistence after a shutdown.
+
+Two separate Debian 13 guests ran the LinuxCNC 2.9.4 SIM profile from [trial 112](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/83f8077fd24785c434b5fd59703a9e1c4b5e77c3). Both used the same G54 and tool lengths as run 109. Each started with tool zero. The test loaded a hash-pinned snapshot, checked it, simulated a fresh panel Start, confirmed each M6 only with the simulated spindle stopped and verified the unchanged snapshot at idle. Start required another Check after completion.
+
+| Retained source and post | Final machine XYZ in inches | Tool prompts | End state |
+|---|---|---|---|
+| [Inch model, G20](cam/cycle-112-G20.txt) | 3.000000, 1.937500, -0.8031500000 | T1 → T2 → T1 | Manual, idle, spindle stopped |
+| [Metric model, G21](cam/cycle-112-G21.txt) | 3.000000, 1.937500, -0.8031496063 | T1 → T2 → T1 | Manual, idle, spindle stopped |
+
+The Z difference of 0.00001 mm matches the last clearance commands of 0.196850 inch and 5.000000 mm. This is distinct from the [four-decimal interpreter report](gui-integration.md#review-110-start-pose). Endpoint agreement cannot verify workholding, physical clearance, cut dimensions or scale feedback. The other two cross-post variants have Load and Check evidence only.
+
+To repeat on an isolated SIM host, use a fresh trial 112 export for each case. Set MILL_SIM_CAM_DIR to the four LF files staged by [trial 111](gui-integration.md#trial-111-portable-runner). Set MILL_SIM_CYCLE to G20 or G21 and select only tests/sim/test_sim_integration.py::test_47_retained_cam_cycle. The guests used a normal user with Qt offscreen and preloaded gui.run.run_tab. The optional debug file lookups after pytest shutdown are outside the tests. The portable trial 111 runner remains check-only for CAM.
+
 ## Standalone LinuxCNC interpreter run 109
 
 On 2026-12-16 an isolated QEMU 11.1 guest with no network or host disk ran Debian 13 LinuxCNC 2.9.4-2+deb13u1 as an unprivileged user. The linuxcnc-uspace package SHA-256 was `b4b8bbefab20e7d3cc797cd3285091eb15a63e0982cca3135d1d4325ce0f8c88`. [Serial transcript](cam/rs274-109.txt) includes the four file digests, extents and test output.

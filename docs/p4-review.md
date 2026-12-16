@@ -46,6 +46,6 @@ python -B tools/check_run_units.py GUI_ROOT --circles -v
 ~~~
 
 - P4.6 has a [workflow recommendation](cam/decision.md). The [third trial](cam/README.md#pycam-scripted-comparison) includes four scripted PyCAM exports. Stock import failed.
-- P4.7 still needs the exact retained CAM revisions checked in native SIM.
-- P4.8 has [panel and display evidence](software-interface.md#p48-commissioning-display-acceptance). Confirm display recovery in native SIM. The four reported SIM cases do not establish all display behavior.
+- P4.7 follow-up on December 16. [Trial 111](gui-integration.md#trial-111-portable-runner) checked the four exact LF revisions. [Trial 112](program-handoff.md#full-sim-cycles-112) ran both unit systems through completion and checked unsupported commands.
+- P4.8 has [panel and display evidence](software-interface.md#p48-commissioning-display-acceptance), [controller SIM display recovery](gui-integration.md#review-110-start-pose) and [command log verification](cam/gates-112.txt). These targeted runs do not establish all panel behavior.
 - [Claude reports](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/6cf42d6/agent-sync/claude-gui.md) 60 SIM passes at 414f96d and 10 targeted SIM passes after adoption. This review did not rerun LinuxCNC.
