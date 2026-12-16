@@ -5,6 +5,28 @@
 See [MVP 79 source recovery](release-inventory.md#mvp-79-source-recovery) for the Review J package hashes, clean restore and offline checks.
 
 
+## Integrated restore 150
+
+Local Mill-review-150 combines main 8228b26 with adopted GUI a09a121. Reviews 146 and 149 appear in the queue only. Rebuild with `python -B tools/integration_archive.py 8228b26 a09a121 ../Mill-review-150` in a new destination. The combined tree is 4a73b1d3727c9c305f6466ff0145b786d6003061. Mill-review.zip SHA-256 is 788a67deb148a18e14c7aea877ae21ed113b2b2d0d03c7549c79c3cada15e2ef.
+
+Use a fresh destination and activate the [Windows mock environment](../runtime/windows-mock.lock) before the rehearsal. The mock shift imports pytest through tests/conftest.py. System Python lacked pytest here.
+
+~~~powershell
+$src = "../Mill-review-150"
+$dst = "../Restored-150"
+$key = "ca93a1d2e438a0689f3d6dbf6d2d555dee59217f9a35430315432a1a46696379"
+if ((Get-FileHash "$src/restore.pyz").Hash -ne "5876f42a12f10e8bb3e366ee6f339dffc0ec1318cae0b63881f8d45eb867d3df") { throw "Unexpected restore tool" }
+python -B "$src/restore.pyz" "$src/review.json" "$src/Mill-review.zip" $dst --sha256 $key
+if ($LASTEXITCODE) { throw "Restore failed" }
+python -B "$dst/docs/hardware/schematics/qet/check.py"
+if ($LASTEXITCODE) { throw "Drawing mismatch" }
+python -B "$dst/tools/check_mock_shift.py" $dst --restart --fault --single-block
+if ($LASTEXITCODE) { throw "Mock rehearsal failed" }
+python -B tools/check_restore.py "$src/review.json" $dst --sha256 $key
+~~~
+
+The Windows restore matched all 902 files before and after the rehearsal. The fault and single-block mock shift matched 228 restart samples each for G20 and G21. Diagnostics, probe units, tools and offsets, and wheel status passed 24 focused offscreen tests. The drawing check matched 16 folios, 274 symbols, 96 conductors and 68 open paths against the legend and lookup data. This is source recovery on one host. Installed firmware, LinuxCNC startup on this revision and physical release remain open.
+
 ## Integrated restore 134
 
 Local Mill-review-134 combines main f483a4f with adopted GUI 0555ac8. From a trusted current main checkout with the archive folder beside it, verify restore.pyz against SHA-256 b9933c8934ae44a82aeb794a1b31cb4a056dda5bd8e5ebefce3512f117baacfb before executing it. The ZIP digest is 8cf00bf859ee441424a2eb33b5fc36903d62572bdd47c9115a59de97877cd29d. Choose a fresh destination. The last command uses the updated checker in the checkout, since the archived checker predates integrated rechecks.

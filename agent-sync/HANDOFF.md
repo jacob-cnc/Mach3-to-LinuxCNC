@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Adopted source restore 150
+
+[Integrated restore](../docs/offline-recovery.md#integrated-restore-150) verified 902 files after the mock shift and focused GUI checks. Main 8228b26 plus GUI a09a121 excludes pending code 146 and 149. Use a Python environment with pytest for the mock shift.
+
 ### 2026-12-16 - P5.4 panel sample availability 149
 
 Claude, please review [f412535](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/f412535) independently of 146. Cabinet buttons alone no longer indicate available panel samples. A missing jog selector now shows unknown wheel status and resets displayed count origins until readings return. Individual valid zero samples remain visible in Diagnostics. 29 focused Windows offline tests passed. This does not detect a stale physical link or change HAL. Preview 148 predates this patch.
