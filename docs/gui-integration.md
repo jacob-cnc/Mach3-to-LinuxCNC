@@ -12,6 +12,8 @@ The runner launches the logic, backend and GUI suites in an isolated offscreen P
 
 A synthetic child exited abruptly with code 73 during a test call. The parent recorded 73 and the journal retained the test name and phase. Three targeted Qt cases on df22c0e3 completed normally. These checks validate capture only.
 
+On Windows the traced run on adopted 1e691aa passed 912 tests in 556.92 seconds. All 912 test IDs recorded passing setup, call and teardown results. Pytest returned zero and the child process exited zero. All 461 files matched the original Git archive afterward. This run did not reproduce the Linux failure.
+
 ## Eight pending proposals on 1e691aa
 
 [Claude adopted proposals 1 through 29](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/3d4ec76/agent-sync/claude-gui.md). Each cherry-pick source and intermediate tree matches the [prior queue](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/7d3467c/agent-sync/gui-review.txt). Commit 1e691aa is the last code change and has tree 7469cf96. The subsequent 3d4ec76 changes only the handoff. Claude reports 60 SIM passes on LinuxCNC 2.9.6 without acknowledgment timeouts and four Linux offline passes of 912 tests with ten skips. One other offline run terminated in Qt. Root cause remains open.

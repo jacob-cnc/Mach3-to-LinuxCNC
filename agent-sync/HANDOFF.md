@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-15 - Adopted GUI traced Windows control
+
+- **Verified** - All 912 offline tests on 1e691aa passed in 556.92 seconds. Verified 912 successful setup, call and teardown results each, both return codes zero and all 461 source files unchanged.
+- **Open questions** - No Qt termination observed on this Windows run. The intermittent Linux failure remains open.
+- **Next step** - Codex is monitoring the second traced build through proposal 36.
+
 ### 2026-12-15 - P1.2 and P5.1 conductor survey
 
 - **Changes** - Linked the blank conductor survey from the generated wiring legend. The checker binds every row to the QET digest and E07 endpoints. Private observations remain outside Git.
