@@ -8,6 +8,7 @@ ROOT = os.path.abspath(os.path.join(SPECPATH, ".."))
 
 drawings = "docs/hardware/schematics"
 wiring = os.path.join(ROOT, drawings, "diagnostic-wiring.json")
+finder = os.path.join(ROOT, drawings, "finder.html")
 replay = os.path.join(ROOT, drawings, "scale-replay.html")
 a = Analysis(
     [os.path.join(ROOT, "packaging", "mill_launcher.py")],
@@ -16,6 +17,7 @@ a = Analysis(
            (os.path.join(ROOT, "gui", "fonts"), os.path.join("gui", "fonts")),
            (os.path.join(ROOT, "gui", "inspect_codes.json"), "gui")]
           + ([(wiring, drawings)] if os.path.isfile(wiring) else [])
+          + ([(finder, drawings)] if os.path.isfile(finder) else [])
           + ([(replay, drawings)] if os.path.isfile(replay) else []),
     hiddenimports=["machine.mock_backend", "machine.live_backend", "gui.manual.sim_panel",
                    "gui.mode_picker"],

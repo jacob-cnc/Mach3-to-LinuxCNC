@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from collections import deque
 from datetime import datetime, timezone
+from hashlib import sha256
 import json
 from pathlib import Path
 import tempfile
@@ -34,6 +35,20 @@ WIRING = Path(__file__).resolve().parents[2] / "docs/hardware/schematics/diagnos
 
 # Optional offline review artifact built by tools/build_loop_view.py on main.
 REPLAY = WIRING.with_name("scale-replay.html")
+
+
+def _matching_finder():
+    """Offer the local finder only when it indexes this exact trace file."""
+    path = WIRING.with_name("finder.html")
+    try:
+        with path.open("rb") as source:
+            head = source.read(512)
+        digest = sha256(WIRING.read_text(encoding="utf8").encode()).hexdigest()
+        if f'<meta name="wiring-sha256" content="{digest}">'.encode() in head:
+            return path
+    except (OSError, UnicodeError):
+        pass
+    return None
 
 
 def _drawing_traces():
@@ -86,6 +101,9 @@ class DiagnosticsTab(QWidget):
         reg.body.addWidget(self.wiring)
         self.table.currentCellChanged.connect(self._show_wiring)
         hint = "Select a row for drawing details. " if self._traces else ""
+        if self._traces and _matching_finder():
+            self.table.cellDoubleClicked.connect(self._open_wiring)
+            hint = "Select for details. Double-click for wiring in browser. "
         reg.body.addWidget(caption(hint + "Unknown values read '--' and never count as permissive."))
         if REPLAY.is_file():
             self.replay = QPushButton("Open synthetic XYZ scale recording in browser")
@@ -179,6 +197,20 @@ class DiagnosticsTab(QWidget):
     def _open_recording(self):
         if not REPLAY.is_file() or not QDesktopServices.openUrl(QUrl.fromLocalFile(str(REPLAY))):
             self.replay.setText("Recording unavailable - retry opening synthetic XYZ trace")
+
+    def _open_wiring(self, row, *_):
+        item = self.table.item(row, 0)
+        sid = item.text() if item else ""
+        if sid not in self._traces:
+            return
+        self._show_wiring(row)
+        path = _matching_finder()
+        if path and _drawing_traces().get(sid) == self._traces[sid]:
+            url = QUrl.fromLocalFile(str(path))
+            url.setFragment("signal=" + sid)
+            if QDesktopServices.openUrl(url):
+                return
+        self.wiring.setPlainText("Wiring finder unavailable or changed.\n" + self._traces[sid])
 
     def _show_wiring(self, row, *_):
         item = self.table.item(row, 0)
