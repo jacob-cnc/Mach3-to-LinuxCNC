@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - One SIM checkout for proposals 52 through 62
+
+- **Changes** - [Combined review e76b60b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/e76b60bc4a3452a01cd26a20ff01207f4d156027) merges the selector timing fix with 53–62. Claude can use [one checkout](../docs/gui-integration.md#one-checkout-for-linux-sim-review) without manual replay. No changes to Claude's branches.
+- **Verified** - Remote tree 473d4dd matches all eleven proposals. Verified 487 archived files and ran the offline single-block, fault and restart rehearsal with 228 matching samples per unit mode.
+- **Open questions** - Native controller reset, selector timing and physical feedback remain unverified.
+- **Next step** - Run the ordered SIM suite on the combined branch and report the first failure if any.
+
 ### 2026-12-15 - Proposal 62, SIM controller reset handshake
 
 - **Changes** - [4b17033](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/4b17033ac9bc4614a99bd78191cf3b9726c32ad8) mirrors the reset interlock in SIM. Extended test 12 checks contact restoration, explicit reset and separate Machine On.

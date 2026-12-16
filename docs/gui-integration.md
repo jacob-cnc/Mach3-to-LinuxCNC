@@ -1,5 +1,25 @@
 # GUI integration queue
 
+## One checkout for Linux SIM review
+
+[Combined review 62](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/compare/04201b9...e76b60b) contains proposals 52–62. The last individual patch alone lacks the SIM selector timing change in 52. Use the combined branch **or** replay individual patches. This snapshot predates any further changes to Claude's branch.
+
+On an isolated LinuxCNC 2.9 SIM host with no hardware or controller session, use a fresh sibling directory. Run as a normal user. The setup script creates a local test environment. Leave the LIVE profile disabled.
+
+```bash
+(
+  set -eu
+  git clone --single-branch --branch codex/mvp-62 https://github.com/jacob-cnc/Mach3-to-LinuxCNC.git mill-review-62
+  cd mill-review-62
+  test "$(git rev-parse HEAD)" = e76b60bc4a3452a01cd26a20ff01207f4d156027
+  test "$(git rev-parse HEAD^{tree})" = 473d4dd2fe53d323530f15520a2c29232222e8b3
+  tools/setup_mill_venv.sh --test
+  tools/run_sim_tests.sh
+)
+```
+
+Keep the tests in module order. Record the commit, LinuxCNC version, suite result and any failure at test 12 in the handoff. This profile loops position back in software. The [feedback monitor trial](hardware/linear-scales.md#isolated-hal-trial) runs separately from main.
+
 ## Windows operator preview
 
 Start with a fresh verified GUI archive from the queue below. Run these commands in the extracted GUI directory after verifying the copy. This uses the existing desktop spec without replacing installed shortcuts. Keep the entire output folder together.
