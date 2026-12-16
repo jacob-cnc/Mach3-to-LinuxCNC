@@ -50,6 +50,17 @@ Save the JSON from the review with `--reconciled` as UTF-8 in a trusted record b
 python -B tools/check_staged_cam.py review.json selected-copy.ngc
 ```
 
+For P9.4, also reproduce the saved review from the five retained files. Supply the paths in the same order as the original review and keep the original basenames. The files can live in separate directories.
+
+```sh
+python -B tools/check_staged_cam.py review.json selected-copy.ngc \
+  --revisions source.FCStd original.ngc edited.ngc regenerated.ngc final.ngc
+```
+
+Require both `revisions_verified` and `matches` to be true. The first checks file identities, the original review flag and all recorded diffs. It reuses the recorded job metadata, which still requires independent confirmation. The second compares the selected bytes with the reconciled digest. Neither result clears an outstanding operator review. Duplicate JSON keys or a failed reconstruction produce exit 2. The shorter command skips reconstruction.
+
+The Windows mock editor on df22c0e3 reproduced the review after loading each of four feed-edit cases across both source and output unit choices. A separate CLI check accepted a copy of the reconciled inch-source G20 v2 job and rejected the unedited regenerated post against the same review. Native SIM selection remains open.
+
 Exit 0 means the supplied file matches the recorded reconciled digest. Exit 1 means different bytes, including line endings. Exit 2 indicates invalid or unreadable input. Investigate any mismatch before relying on simulation evidence. The checker cannot authenticate the report, identify the controller's open file independently, detect subsequent edits or establish approval.
 
 ## Windows importer trials, 2026-12-15

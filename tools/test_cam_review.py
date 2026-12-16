@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 from cam_review import review
-from check_staged_cam import compare
+from check_staged_cam import compare, read_report, verify_revisions
 
 
 class Revisions(unittest.TestCase):
@@ -42,6 +42,29 @@ class Revisions(unittest.TestCase):
         report["files"]["reconciled"]["sha256"] = "bad"
         with self.assertRaises(ValueError):
             compare(report, staged)
+
+    def test_full_review_replay(self):
+        final = self.paths[0].with_name("final")
+        final.write_bytes(b"(operator)\n(C)\n")
+        paths = [*self.paths, final]
+        report = review(*self.paths, reconciled=final, job="plate", origin="G54",
+                        units="inch", tools="T1", post="generic")
+        verify_revisions(report, *paths)
+        for path in paths:
+            data = path.read_bytes()
+            path.write_bytes(data + b"\n")
+            with self.assertRaisesRegex(ValueError, "reproduce"):
+                verify_revisions(report, *paths)
+            path.write_bytes(data)
+        for change in (dict(operator_edits=[]), dict(review_required=1), dict(job={})):
+            with self.assertRaises(ValueError):
+                verify_revisions({**report, **change}, *paths)
+
+    def test_duplicate_digest(self):
+        path = self.paths[0].with_name("review.json")
+        path.write_text('{"files":{"reconciled":{"sha256":"a","sha256":"b"}}}')
+        with self.assertRaisesRegex(ValueError, "Duplicate"):
+            read_report(path)
 
     def test_independent_changes(self):
         result = review(*self.paths, job="plate")

@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 from cam_review import review
-from check_staged_cam import compare
+from check_staged_cam import compare, read_report, verify_revisions
 
 CAM = Path(__file__).resolve().parents[1] / "docs" / "cam"
 
@@ -249,8 +249,13 @@ class EditorReview(unittest.TestCase):
                             self.assertFalse(ed.preview_current())
                             self.assertTrue(ed.save_to(str(target)))
                             self.assertEqual(target.read_text(), post.read_text().replace(feed, replacement, 1))
-                        report = review(root / f"plate-{source}-v2.FCStd", posts[0], saved[0],
-                                        posts[1], reconciled=saved[1])
+                        revisions = (root / f"plate-{source}-v2.FCStd", posts[0], saved[0],
+                                     posts[1], saved[1])
+                        report = review(*revisions[:4], reconciled=saved[1],
+                                        job=f"plate-{source}-v2", origin="G54", tools="T1 T2",
+                                        post="FreeCAD generic", units="inch" if code == 20 else "mm")
+                        record = saved[1].with_suffix(".json")
+                        record.write_text(json.dumps(report), encoding="utf8")
                         self.assertTrue(report["review_required"])
                         self.assertFalse(compare(report, saved[0])["matches"])
                         self.assertFalse(compare(report, posts[1])["matches"])
@@ -261,7 +266,9 @@ class EditorReview(unittest.TestCase):
                         ed.build_preview()
                         self.assertTrue(ed.preview_current() and ed.preview._segments)
                         self.assertTrue(ed.load_to_controller().ok)
-                        self.assertTrue(compare(report, Path(backend.poll().program_file))["matches"])
+                        retained = read_report(record)
+                        verify_revisions(retained, *revisions)
+                        self.assertTrue(compare(retained, Path(backend.poll().program_file))["matches"])
                         self.assertEqual(len(backend.command_log), 1)
                     finally:
                         ed.close()

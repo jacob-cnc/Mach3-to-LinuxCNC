@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P9.4 verify the saved CAM review against all revisions
+
+- **Changes** - check_staged_cam.py --revisions replays the review from five retained files and reports the selected digest comparison separately. Reject duplicate JSON keys.
+- **Verified** - All six editor tests passed on df22c0e3 including four feed-edit reconstruction cases. The CLI matched the final copy and rejected the regenerated post. Main passed 122 tests with one POSIX skip.
+- **Open questions** - Metadata, approval and actual controller selection need independent evidence.
+- **Next step** - Preserve both comparison results with the staged path during native review.
+
 ### 2026-12-15 - P9.3 mock process restart and path comparison
 
 - **Changes** - Added --restart to check_mock_shift.py. Two isolated mock processes per unit system compare the same temporary program and sampled path. The independent path check detects deviations even if both runs agree.
