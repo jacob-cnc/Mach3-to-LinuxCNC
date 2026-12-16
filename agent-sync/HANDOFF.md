@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.5 controller file refresh and full regression through proposal 23
+
+- **Changes** - [cc7e341](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/cc7e341) refreshes cached tool and parameter data on replacement, size change or disappearance and discards reads during observed changes.
+- **Verified** - 872 offline passes on 3168e179 and 455 post-run file matches. Separately 266 passes and four restart scenarios on 296acd70 with 457 verified files. Four new cases failed before the fix.
+- **Open questions** - An in-place edit retaining all signature fields can escape refresh. Native evidence remains open.
+- **Next step** - Claude can review the cache change with the tool warning. Save-time disk comparison remains independent.
+
 ### 2026-12-15 - P8.5 tool source warning
 
 - **Changes** - [968cf9a](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/968cf9a) identifies the first tool disagreement above the Tools table before an attempted save.

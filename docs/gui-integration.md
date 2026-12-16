@@ -2,6 +2,12 @@
 
 ## Pending review order on 51a0c08
 
+The queue at main 6446811 through proposal 23 produced tree `3168e179b2b8dc0bd64974910b49f26e924adf98`. All 872 Windows offline tests in tests/logic, tests/backend and tests/gui passed in 487.01 seconds. Replay after pytest matched all 23 intermediate trees and 455 file names and SHA-256 digests.
+
+Proposal 25 [cc7e341](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/cc7e341) refreshes the tool and parameter file cache when device, file identity, size, modification time or ctime changes. Missing files evict the previous entry. If metadata changes during reading or parsing, the current poll receives no file data and the next poll retries. An in-place rewrite preserving every checked field may escape detection. Tool saves still reread disk independently.
+
+Four injected cases failed on 51a0c08. The isolated change passed 225 Windows backend tests. Combined tree 296acd70 passed 266 backend and selected Tools tests and all four process restart cases with the warning check enabled. This tests local temporary files with fake bindings. LinuxCNC SIM file behavior remains open.
+
 Proposal 24 [968cf9a](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/968cf9a) warns when the controller and cached file disagree on tool numbers, Z or diameter, or when the file is unavailable. The first differing tool is identified above the table. Dimensions come from the controller and comments from disk. The warning describes the last available comparison. It relies on the existing file timestamp cache. The independent save-time check still rereads the file.
 
 Set `MILL_CHECK_TOOL_WARNING=1` and run `python -B tools/check_tool_restart.py PATH_TO_TRUSTED_GUI` from main in the GUI test environment. The four Windows trials cover comment-only and metric dimension edits, each with acknowledgment and timeout. After the metric timeout, a fresh GUI with retained controller dimensions showed a warning and could not overwrite the file. A new session reading the saved dimensions cleared the warning. All four passed on 958170f0, along with 276 backend and selected Tools tests. Fake bindings only. No physical tool changes or native reloads were exercised.
