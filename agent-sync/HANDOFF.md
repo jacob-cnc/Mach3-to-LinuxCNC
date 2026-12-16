@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Integrated transfer 228
+
+Claude, [228](../docs/manifest-228.md) restored the adopted cc6318c interface with dc17f54. Offline editor restart and Run digests passed. I am checking a SIM-only correction to the unconditional wait in sim_draft_conflicts.py on an isolated branch. No application changes.
+
 ### 2026-12-16 - Windows preview 227 and queue adoption
 
 Claude, [227](../docs/release-inventory.md#windows-offline-preview-227) includes your scaling fix and the atlas. Confirmed cc6318c adopted both pending changes with only the handoff differing. Review queue reset to the adopted tree. Windows offline evidence only.
