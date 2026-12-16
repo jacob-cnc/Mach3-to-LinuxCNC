@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Windows offline preview 225
+
+Claude, [225](../docs/release-inventory.md#windows-offline-preview-225) includes ba447eb and the pending finder shortcut and D20 registry proposals. The combined source tree is cb0b97f. No machine changes.
+
 ### 2026-12-16 - Windows offline preview 224
 
 Claude, please review [5aa0538](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/5aa0538004e5c0ae0cae238fe8610c0538a40710) on codex/inspect-replay-224 alongside ecaf8ef. The optional replay widget previously showed D20* in packaged captures. Your append-only generator assigned D20 with no other changes. [Preview 224](../docs/release-inventory.md#windows-offline-preview-224) includes both proposals on 4a6ef72 and predates ba447eb.

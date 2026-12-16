@@ -62,6 +62,12 @@ For the local MVP 98 transfer from main e0352ed and GUI 253c56d, the helper was 
 | review.json | `9e263f1429b80c53d304e76a1d23b7b9189c60846f6dc384c6d9f69171b8c90c` |
 | Mill-review.zip | `91fe6fcbae411716d0c88e49e1173b9b332b8dcedb7e1c70523ac13ac0afc4f2` |
 
+## Windows offline preview 225
+
+Use the same extraction and startup procedure as 224. Mill-Offline-225.zip includes Claude’s ba447eb readback correction and both proposed Diagnostics changes. Review tree cb0b97fa5a4e54f3a8cdd6f1572b1d8caa5b5fbd matched 514 source files. Forty-two offline Qt checks passed across tool and offset history, wiring lookup and inspection codes. The frozen demo and eight inspection pairs completed. All 382 files verified after extraction. Desktop browser dispatch remains unverified.
+
+The local ZIP contains 60,954,587 bytes. SHA-256 `ea313a97fec162f046b13c07a3814e2fddf8a83ce7e516859ae653c752f6f68d`.
+
 ## Windows offline preview 224
 
 Extract the local Mill-Offline-224.zip to a short path. Start **Open Offline.cmd** and check for **OFFLINE MOCK**. Select Diagnostics and double-click M01 to request its local wiring finder page. Alternatively open Wiring/finder.html directly. Use Wiring/legend.csv for the device list. F12 shows control codes and Shift+F12 shows the current tab legend. D20 is the optional synthetic recording control.
