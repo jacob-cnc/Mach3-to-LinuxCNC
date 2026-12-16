@@ -1,13 +1,18 @@
 name: Windows desktop build
 
 # Builds the Industry Mill 3040 desktop bundle on Windows with Python 3.11 and
-# the lathe-matched pins, uploads the zip, then runs the offline test suite.
+# the lathe-matched pins, smoke-tests and uploads the zip. Full tests: milestones only.
 on:
   push:
     branches: ["claude/mill-gui-foundation"]
     paths: ["gui/**", "machine/**", "packaging/**", "examples/**", "tests/**",
             "runtime/**", ".github/workflows/windows-desktop.yml"]
   workflow_dispatch:
+    inputs:
+      full_suite:
+        description: "Also run the full offline test suite (milestones)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -44,9 +49,11 @@ jobs:
             dist/Industry Mill 3040/
             smoke.png
           retention-days: 30
-      # Tests run after the upload so the exe is available in ~3 min instead of
-      # ~10 (Jacob, 2026-12-16). A test failure still fails the run.
-      - name: Offline test suite
+      # No full test suite here (Jacob, 2026-12-16): changed-area tests run
+      # before each push and the full suite only at milestones. Run it by hand
+      # with workflow_dispatch input full_suite=true.
+      - name: Offline test suite (milestones only)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.full_suite }}
         env:
           QT_QPA_PLATFORM: offscreen
         run: python -m pytest -q
