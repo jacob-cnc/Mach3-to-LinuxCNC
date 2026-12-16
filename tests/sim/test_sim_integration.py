@@ -1822,9 +1822,7 @@ def test_45_interpreter_check_leaves_the_controller_tool_data_alone(sim, backend
     assert poll_for(backend, 5, lambda s: s.at_rest).tools is not None
 
 
-@pytest.mark.skipif(not os.environ.get("MILL_SIM_CAM_DIR"), reason="optional retained CAM review")
-def test_46_retained_cam_snapshot_checks(backend, tmp_path_factory, monkeypatch, qapp):
-    """P4.7 isolated SIM only. Load and Check the reviewed LF bytes without Start."""
+def _cam_setup(backend, tmp_path_factory, monkeypatch):
     from hashlib import sha256
     from gui.program_gate import ProgramGate
     from machine.interface import ToolEntry
@@ -1852,22 +1850,34 @@ def test_46_retained_cam_snapshot_checks(backend, tmp_path_factory, monkeypatch,
         assert ready(poll_for(backend, 5, ready))
     gate = ProgramGate(backend)
     gate.poll(backend.poll())
+    return gate, inputs, expected
+
+
+def _cam_check(backend, gate, name, data, expected):
+    # The isolated Run tab has no main-window timer. Rendering both unit
+    # views can outlast a status sample. Poll as the GUI would before Load.
+    gate.poll(backend.poll())
+    ok(gate.load(data, Path(name).with_suffix(".ngc").name))
+    s = poll_for(backend, 5, lambda s: s.program_file == gate.loaded.path)
+    gate.poll(s)
+    assert s.program_file == gate.loaded.path
+    assert gate.loaded.digest == expected[name]
+    assert Path(s.program_file).read_bytes() == data
+    assert "press Check" in gate.start_block_reason(s)
+    assert gate.begin_check(s) == ""
+    s = _gate_settle(gate, backend, seconds=60)
+    assert gate.start_block_reason(s) == "", gate.outcome.summary()
+    assert s.program_file == gate.loaded.path and Path(s.program_file).read_bytes() == data
+    return s
+
+
+@pytest.mark.skipif(not os.environ.get("MILL_SIM_CAM_DIR"), reason="optional retained CAM review")
+def test_46_retained_cam_snapshot_checks(backend, tmp_path_factory, monkeypatch, qapp):
+    """P4.7 isolated SIM only. Load and Check the reviewed LF bytes without Start."""
+    gate, inputs, expected = _cam_setup(backend, tmp_path_factory, monkeypatch)
     bounds = {}
     for name, data in inputs.items():
-        # The isolated Run tab has no main-window timer. Rendering both unit
-        # views can outlast a status sample. Poll as the GUI would before Load.
-        gate.poll(backend.poll())
-        ok(gate.load(data, Path(name).with_suffix(".ngc").name))
-        s = poll_for(backend, 5, lambda s: s.program_file == gate.loaded.path)
-        gate.poll(s)
-        assert s.program_file == gate.loaded.path
-        assert gate.loaded.digest == expected[name]
-        assert Path(s.program_file).read_bytes() == data
-        assert "press Check" in gate.start_block_reason(s)
-        assert gate.begin_check(s) == ""
-        s = _gate_settle(gate, backend, seconds=60)
-        assert gate.start_block_reason(s) == "", gate.outcome.summary()
-        assert s.program_file == gate.loaded.path and Path(s.program_file).read_bytes() == data
+        s = _cam_check(backend, gate, name, data, expected)
         from tests.bounds_display import check_bounds
         check_bounds(backend, gate, s)
         ext = gate.outcome.check.extents
@@ -1880,3 +1890,49 @@ def test_46_retained_cam_snapshot_checks(backend, tmp_path_factory, monkeypatch,
         left, right = (bounds[f"plate-{model}-v2-G{code}.txt"] for code in (20, 21))
         print("CAM bounds delta in", model, [a - b for a, b in zip(left, right)])
         assert left == pytest.approx(right, abs=0.00005, rel=0)
+
+@pytest.mark.skipif(not os.environ.get("MILL_SIM_CAM_DIR") or
+                    os.environ.get("MILL_SIM_CYCLE") not in ("G20", "G21"),
+                    reason="opt-in isolated CAM cycle")
+def test_47_retained_cam_cycle(backend, tmp_path_factory, monkeypatch):
+    """One complete pinned job per fresh isolated SIM profile."""
+    assert backend.mode is OperatingMode.SIM
+    gate, inputs, expected = _cam_setup(backend, tmp_path_factory, monkeypatch)
+    code = os.environ["MILL_SIM_CYCLE"]
+    name = {"G20": "plate-inch-v2-G20.txt", "G21": "plate-mm-v2-G21.txt"}[code]
+    s = _cam_check(backend, gate, name, inputs[name], expected)
+    print("Checked SIM job", name, gate.loaded.digest, gate.outcome.summary())
+    assert s.tool == 0
+    initial = s.pending_start_request
+    press("cycle-start", backend)
+    s = backend.poll()
+    gate.poll(s)
+    assert s.pending_start_request > initial
+    assert gate.start_block_reason(s) == ""
+    ok(backend.run_program(s.pending_start_request))
+    gate.note_started()
+    poll_for(backend, 5, lambda s: s.program_state is ProgramState.RUNNING)
+    changes = []
+    deadline = time.monotonic() + 1500
+    while time.monotonic() < deadline:
+        s = backend.poll()
+        gate.poll(s)
+        assert s.program_state is not ProgramState.FAULTED, s.messages
+        if s.tool_change_request is not None:
+            assert s.program_state is ProgramState.RUNNING and s.spindle_dir == 0
+            changes.append(s.tool_change_request)
+            assert changes == [1, 2, 1][:len(changes)]
+            print("SIM tool request", s.tool_change_request, "spindle stopped")
+            ok(backend.confirm_tool_change(s.tool_change_request))
+            poll_for(backend, 5, lambda s: s.tool_change_request is None)
+        if s.program_state is ProgramState.IDLE and s.at_rest and gets("mode-is-manual") == "TRUE":
+            break
+        time.sleep(0.05)
+    else:
+        pytest.fail("CAM cycle did not finish")
+    assert changes == [1, 2, 1] and s.tool == 1 and s.spindle_dir == 0
+    assert s.program_file == gate.loaded.path and Path(s.program_file).read_bytes() == inputs[name]
+    xyz = tuple(axis.machine_in for axis in s.axes)
+    print("SIM endpoint", name, xyz, "tools", changes, "manual idle")
+    assert xyz == pytest.approx((3., 1.9375, -1 + 5 / 25.4), abs=0.00005, rel=0)
+    assert gate.start_block_reason(s)
