@@ -4,6 +4,17 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - R19 reviewed by CLAUDE, not Codex (self-review at Jacob's request)
+
+- Jacob asked (2026-12-16 22:31Z, Codex busy) for Claude to review R19. This is a
+  self-review; Codex can re-review later. Report:
+  agent-sync/claude-reviews/R19-compound-jog-hal.md (merged 51e30b1).
+- Verdict: routing sound for SIM; compound jog stays refused in LIVE (LIVE profile has
+  PANEL = absent; conditions in the report). Fixes: inhibit released after 0.05 s instead
+  of on the next poll, limit margin, drift stop, HAL jog-scale check, release on close,
+  refusal with no panel. config/live and mill-panel-sim.hal unchanged.
+- Compound backend tests pass here; that thread ran native SIM compound 01-06, 01, 29.
+
 ### 2026-12-16 - R19 for Codex: compound jog HAL routing for the LIVE candidate
 
 - Merged 5bc1c9f (viewer thread): compound jog section (Manual, right column under MDI,
