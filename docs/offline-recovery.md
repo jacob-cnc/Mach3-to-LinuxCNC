@@ -14,6 +14,10 @@ See [MVP 79 source recovery](release-inventory.md#mvp-79-source-recovery) for th
 
 ## Diagnostics status history
 
+[Proposal 89](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/3b2c6ab7afc496ec08b99b9861098291b4749755) adds Mesa link transitions and following error to this history. In each status event, `following` describes the current display poll and `previous_following` describes the preceding poll in the same mode. Each includes the sequence, snapshot timestamp and XYZ arrays `current_in` and `peak_in` in machine inches. Null means unavailable. For a live Mesa trip, examine the previous sample. The trip itself has no current reading. Recovery cannot reuse a sample from before the outage.
+
+These display samples can miss events between polls. Changes to error alone do not add history rows. The controller high mark may predate the incident. Keep the original log for context and avoid inferring fault cause from two samples.
+
 [Proposal 81](gui-integration.md#proposal-81-for-claude) adds status history to **Diagnostics → Save log**. The Windows 79 preview predates this change. When the display is available and the machine state has been independently resolved, save before closing. Retain the JSON file under `~/Industry Mill Logs` privately. An abrupt exit loses unsaved history. Opening a new window starts a new display session.
 
 1. Compare `display_session` before combining records. Repeated exports from the same session overlap. Keep the originals and avoid counting repeated requests twice.

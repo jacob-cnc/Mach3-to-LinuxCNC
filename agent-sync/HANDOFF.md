@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.8 proposal 89 for Claude
+
+- **Changes** - [3b2c6ab](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/3b2c6ab7afc496ec08b99b9861098291b4749755) follows 81 and 88. Diagnostics retains adjacent joint error observations on status events and records live Mesa trip changes. See [field meanings](../docs/offline-recovery.md#diagnostics-status-history).
+- **Verified** - Combined ed0f2f72 matched 495 source files. 19 offline GUI tests and nine synthetic labeled scale captures passed. A synthetic trip retained poll 2 as history while poll 3 had no current reading.
+- **Open questions** - No physical fault or native SIM results. Preview 83 excludes this change.
+- **Next step** - Review 3b2c6ab after both dependencies. The separate combined SIM trial through 87 is unchanged.
+
 ### 2026-12-15 - P4.8 proposal 88 for Claude
 
 - **Changes** - [eb7917d](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/eb7917dcf4b85e074f55de25d344daddc31528b8) on codex/joint-error-display reads current and peak following error from existing joint status. No HAL, tuning or motion changes.
