@@ -383,3 +383,16 @@ def test_running_program_shows_its_check_not_a_setup_change(sim, clock, prog):
     assert s.program_state.value != "idle"
     text, kind = sim.gate.status(s)
     assert kind == "ok" and text.startswith("Running"), text
+
+
+def test_old_start_refusal_clears_when_the_gate_passes(sim, clock, prog):
+    ready_with_program(sim, clock, prog)
+    press_start(sim, clock)
+    assert sim.run.lbl_start_gate.text().startswith("Start refused")
+    assert sim.gate.begin_check(sim.backend.snapshot) == ""
+    finish(sim, clock)
+    assert sim.run.chip_gate.level == "ok"
+    assert sim.run.lbl_start_gate.text() == ""
+    assert not any(r.command == "run_program" for _, r, _ in sim.backend.command_log)
+    press_start(sim, clock)
+    assert sim.run.lbl_start_gate.text() == "Started from line one"
