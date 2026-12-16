@@ -43,7 +43,7 @@ HOLD_GROUPS = {
     "Optional interfaces": [
         ("I16", "Determine whether the drives provide compatible aggregate fault status."),
         ("SB1L SB2L", "Confirm lamp current and indication. Button contacts have separate paths."),
-        ("I12 I13 C13", "Review both probe interfaces and their shared common before enabling probing."),
+        ("I12 I13 C13", "XPR 1 red COM and 2 black signal to IF12 only. WP500 3 V cell. XPR 3 yellow and 4 green to IF13. Park 5 red and 6 black separately for overtravel. No direct field supply to sensors."),
     ],
     "Unused or reserved": [
         ("I00 I02 I04 I06 I07 I08 C07", "Unfitted switches and unused return. No wire planned."),

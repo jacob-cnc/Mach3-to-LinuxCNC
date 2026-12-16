@@ -1,4 +1,4 @@
-# Control cabinet architecture · review J
+# Control cabinet architecture · review K
 
 [XYZ closed-loop design and HAL](linear-scales.md)
 
@@ -65,12 +65,12 @@ The F06 survey confirms no negative-end switch on any axis. The incremental scal
 | Isolated outputs | Four reserved, O04 and O05 free | Determine whether individual drive enables are needed. Budget additional interfaces if the fault design or load schedule requires them. |
 | DC supplies and switching interfaces | Hold purchase | Compile measured load schedule and compare with verified ratings. Resolve VFD run current margin. |
 | Panel hardware | Prototype before ordering | Check wheel clearance, signal levels, selector codes, override range and detent feel. |
-| Probe and setter | Optional | Manual offsets remain available without either device. |
+| [WP500 and AURSNICO setter](measurement-inputs.md) | Purchased, interfaces on HOLD | Manual offsets remain available without either device. |
 | LSX, LSY and LSZ | Required for MVP | Qualify all three position loops before cutting. No pulse-only fallback. |
 
 ## Fault review agenda
 
-Use the [Review J walkthrough](fault-review.md) for event IDs, detection limits, response evidence and restart conditions.
+Use the [Review K walkthrough](fault-review.md) for event IDs, detection limits, response evidence and restart conditions.
 
 - **Cold start or restored power** — verify default inhibit, no replay of wheel counts or held Start, and deliberate restart.
 - **GUI, host or Ethernet loss** — define and prove the response for each fault separately. Test the independent stop path without relying on the GUI.

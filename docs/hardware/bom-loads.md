@@ -16,7 +16,8 @@ Quantities are planning counts. No purchase is authorized by this table. Cross-r
 | Logic and field supplies | TBD | Hold | F02, demand and derating below |
 | Isolation, switching, stop and protective devices | TBD | Qualified design review | Fault study, load type, protection and Z behavior |
 | Terminals, enclosure fittings, shields and labels | TBD | Take off from E07 | F01, endpoint and spare schedule |
-| Work probe / tool setter | 1 each optional | Reserve only | Separate interfaces and mounting clearance |
+| WP500 work probe / AURSNICO setter | 1 each purchased | Retain pending qualification | [F06 measurement interfaces](measurement-inputs.md) |
+| XPR / IF12 / IF13 | 6 isolated feed-through positions / 2 conditioners | Investigate | Include terminal covers and markers. Conditioner supply, fuse and load TBD before PS2 sign-off |
 | [LSX / LSY / LSZ](linear-scales.md) | 3 | Two on hand, third ordered | F09, identify each head and match stroke to travel before assigning axes |
 | DE9 mating harnesses | 3 sets | Inventory connectors, backshells and strain relief | F09, confirm gender and pin numbering for each scale against E04B |
 

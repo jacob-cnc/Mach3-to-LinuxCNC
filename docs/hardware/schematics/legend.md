@@ -1,4 +1,4 @@
-# 3040 wiring legend · Review J
+# 3040 wiring legend · Review K
 
 152 scheduled paths · [Filterable device legend](legend.csv) · [QElectroTech](qet/3040.qet) · [E07 schedule](connections.md) · [Conductor worksheet](conductors.csv) · [BOM](../panel-selections.md)
 
@@ -306,9 +306,9 @@ L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a
 | A1 TB6.16 IN10 | SB1 NO | SB1 C-NO Cycle Start NO | E06B | I10b | Proposed |
 | A1 TB6.17 IN11 | SB2 NO | SB2 C-NO Cycle Pause NO | E06B | I11b | Proposed |
 | A1 TB6.18 COM10/11 | X24B R02 | Pair return | E06B | C11 | Proposed |
-| A1 TB6.19 IN12 | Work probe | Isolated sensing adapter | E06B | I12 | HOLD |
-| A1 TB6.20 IN13 | Tool setter | Isolated sensing adapter | E06B | I13 | HOLD |
-| A1 TB6.21 COM12/13 | Matched sensor return | Verify both sensor types | E06B | C13 | HOLD |
+| A1 TB6.19 IN12 | Work probe | WP500 NO / 3V cell / isolated IF12 | E06B | I12 | HOLD |
+| A1 TB6.20 IN13 | Tool setter | AURSNICO NC / Y-G / isolated IF13 | E06B | I13 | HOLD |
+| A1 TB6.21 COM12/13 | Matched sensor return | Field 0V only / isolated outputs | E06B | C13 | HOLD |
 | A1 TB6.22 IN14 | X24B P05 | Prove isolated fault contact | E05B | I14 | HOLD |
 | A1 TB6.23 IN15 | Unassigned | Spare / no spindle cooling I/O | E05B | I15 | HOLD |
 | A1 TB6.24 COM14/15 | X24B R03 | Shared return | E05B | C15 | Proposed |
@@ -850,12 +850,13 @@ Both pumps are manual. AC6 and AC7 identify survey paths only. Neither has a Mes
 
 **Field contacts and probes**
 
+E06B HOLD. WP500 3 V cell. XPR 1 red COM and 2 black signal to IF12 only. Setter XPR 3 yellow and 4 green to IF13. Park 5 red and 6 black separately for overtravel. TB6.21 is field return only.
+
 | Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
 |---|---|---|---|---|---|
+| AURSNICO NC / Y-G / isolated IF13 | Tool setter / A1 TB6.20 IN13 | Trace both sides | E06B | I13 | HOLD |
 | E04 drive fault interface | X24B P06 / A1 TB5.1 IN16 | Trace both sides | E03 | I16 | HOLD |
 | Healthy auxiliary / status only NO | X24B P02 / A1 TB6.14 IN9 | Trace both sides | E03 | I09 | Proposed |
-| Isolated sensing adapter | Work probe / A1 TB6.19 IN12 | Trace both sides | E06B | I12 | HOLD |
-| Isolated sensing adapter | Tool setter / A1 TB6.20 IN13 | Trace both sides | E06B | I13 | HOLD |
 | No switch fitted | X24A P01 / A1 TB6.1 IN0 | Trace both sides | E06A | I00 | Absent · leave open |
 | No switch fitted | X24A P03 / A1 TB6.4 IN2 | Trace both sides | E06A | I02 | Absent · leave open |
 | No switch fitted | X24A P05 / A1 TB6.7 IN4 | Trace both sides | E06A | I04 | Absent · leave open |
@@ -864,7 +865,14 @@ Both pumps are manual. AC6 and AC7 identify survey paths only. Neither has a Mes
 | No switch fitted | X24B P01 / A1 TB6.13 IN8 | Trace both sides | E06B | I08 | Absent · leave open |
 | Optional ready contact NO | X24B P07 / A1 TB5.2 IN17 | Trace both sides | E03 | I17 | Proposed |
 | Prove isolated fault contact | X24B P05 / A1 TB6.22 IN14 | Trace both sides | E05B | I14 | HOLD |
+| WP500 NO / 3V cell / isolated IF12 | Work probe / A1 TB6.19 IN12 | Trace both sides | E06B | I12 | HOLD |
 | X+ / home NC | X24A P02 / A1 TB6.2 IN1 | Trace both sides | E06A | I01 | Positive limit and home · NC unverified |
+| XPR 1 | WP500 red COM | IF12 isolated COM | E06B | I12 | HOLD |
+| XPR 2 | WP500 black signal | IF12 sense | E06B | I12 | HOLD |
+| XPR 3 | Setter yellow | IF13 measurement A | E06B | I13 | HOLD |
+| XPR 4 | Setter green | IF13 measurement B | E06B | I13 | HOLD |
+| XPR 5 | Setter red | Park separately / overtravel | E06B | Unassigned | HOLD |
+| XPR 6 | Setter black | Park separately / overtravel | E06B | Unassigned | HOLD |
 | Y+ / home NC | X24A P04 / A1 TB6.5 IN3 | Trace both sides | E06A | I03 | Positive limit and home · NC unverified |
 | Z+ / home NC | X24A P06 / A1 TB6.8 IN5 | Trace both sides | E06A | I05 | Positive limit and home · NC unverified |
 

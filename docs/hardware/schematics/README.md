@@ -1,4 +1,6 @@
-# 3040 electrical drawings | Review J
+# 3040 electrical drawings | Review K
+
+[E06B measurement interfaces](../measurement-inputs.md) | K adds WP500 and AURSNICO lead assignments. Select I12 or I13 in the overhead viewer. The standalone first PDF is an archived snapshot. Use the atlas for current connections.
 
 [Overhead wiring](overhead/README.md) | [Continuous map and print tiles](overhead/3040-Overhead.pdf) | [Editable SVG](overhead/3040-Overhead.svg) | [Interactive trace](overhead/3040-Overhead.html) | [Original first PDF](3040-Panel.pdf)
 
@@ -30,7 +32,9 @@ Append `#signal=M01` to the local finder URL to start with X step and feedback. 
 
 [Optional Diagnostics shortcut](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/ecaf8ef033ddc6b457410173ee19330ac15c1afd) requires the GUI patch and a matching finder.html beside diagnostic-wiring.json. When the double-click hint appears, select a register row for the inline trace or double-click it to open the filtered local page. Standalone GUI builds without the finder retain inline traces. The embedded digest checks trace version consistency only.
 
-### Review J hold filters
+<a id="review-j-hold-filters"></a>
+
+### Review K hold filters
 
 Use the state dropdown in [the finder](finder.html) to select a HOLD topic. Add a sheet or terminal search and print the filtered list. Each held path has one topic and a review note. The 68 rows are drawing paths, not 68 missing wires or independent decisions. For example L07 summarizes C1.7 and C1.8.
 
@@ -89,7 +93,7 @@ Run `python -B tools/migration_sheet.py`, `python -B tools/wire_ends.py`, `pytho
 
 ## P1.2 and P5.1 conductor survey
 
-Copy the [blank CSV](conductors.csv) outside the checkout. Review J has 84 proposed paths, including 12 split at a contact or fuse, giving 96 drawing IDs. All 68 HOLD paths are excluded. These are drawing references only. A drawn conductor can span interfaces. The C2/C3 breakout details still require the separate [ribbon record](ribbons.csv). Keep extra physical segments, spares and discrepancies in the private evidence linked from each row.
+Copy the [blank CSV](conductors.csv) outside the checkout. Review K has 84 proposed paths, including 12 split at a contact or fuse, giving 96 drawing IDs. All 68 HOLD paths are excluded. These are drawing references only. A drawn conductor can span interfaces. The C2/C3 breakout details still require the separate [ribbon record](ribbons.csv). Keep extra physical segments, spares and discrepancies in the private evidence linked from each row.
 
 Import all columns as text. Preserve the first seven columns. For each observed conductor record the cable and core IDs, actual labels at both ends, shared common ID or `none`, and a private evidence ID. Use a unique wire ID and core `single` for a standalone lead. Use `?` for unknowns. Enter `match` only after independent comparison. Use `difference` with evidence and notes for a discrepancy, including an absent connection. Do not change the drawing fields to force agreement.
 
@@ -97,7 +101,7 @@ Run `python -B tools/conductor_review.py PRIVATE/survey.csv` from main. Exit 1 m
 
 After a drawing change, run `python -B docs/hardware/schematics/qet/check.py` and generate a new blank file with `python -B tools/conductor_review.py PRIVATE/new.csv --template`. Review the changes before updating the tracked blank. Retain earlier survey records against their original revision.
 
-[Review J PDF](qet/3040-Review-J.pdf) · [Native QElectroTech master](qet/3040.qet) · [Review instructions](qet/README.md). E07 tracks J. See [power allocations](power.md). The earlier PDF and Draw.io files below remain archived at A.
+[Review K PDF](qet/3040-Review-K.pdf) · [Native QElectroTech master](qet/3040.qet) · [Review instructions](qet/README.md). E07 tracks K. See [power allocations](power.md). The earlier PDF and Draw.io files below remain archived at A.
 
 ## Archived Issue A
 
@@ -119,6 +123,6 @@ Teal paths are proposals. Amber gaps reserve unresolved interfaces. NO and NC sh
 
 ## Editing and release
 
-Use the [native QElectroTech project and conventions](qet/README.md) for review J. Freeze the issue A drawings for comparison.
+Use the [native QElectroTech project and conventions](qet/README.md) for review K. Freeze the issue A drawings for comparison.
 
 For each revision reconcile drawings and E07 together. Record actual device, terminal, wire ID, cable core, gauge, protection, verification date and reviewer. Preserve redlines separately. No physical commissioning or safety sign-off is implied.

@@ -1,6 +1,8 @@
-# QElectroTech | 3040 review J
+# QElectroTech | 3040 review K
 
-**Current master** — [Review J PDF](3040-Review-J.pdf) replaces E03, E06A and E06B with connection tables rendered from the master and E07. Other pages retain their earlier revisions. Native editor round-trip and export remain pending.
+**Current master** — [Review K PDF](3040-Review-K.pdf) updates E06B for the [purchased instruments](../../measurement-inputs.md). The PDF uses an annotation update to J. Native export remains pending. Leave the three measurement paths open.
+
+[Review J PDF](3040-Review-J.pdf) replaces E03, E06A and E06B with connection tables rendered from the master and E07. Other pages retain their earlier revisions. Native editor round-trip and export remain pending.
 
 [Wiring legend by device, pin and bus](../legend.md)
 

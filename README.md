@@ -10,9 +10,9 @@
 
 For a Windows walkthrough, use [offline preview 239](docs/release-inventory.md#windows-offline-preview-239) and the [setup card](docs/offline-setup.md). Extract the local Mill-Offline-239.zip to a short path. Run **Open Offline.cmd** and confirm **OFFLINE MOCK**. The ZIP includes four comparison plates. Open **Edit → Open** and choose a text file in Samples, then press **Preview**. The mock requires no machine connection. For a reproducible LinuxCNC SIM source snapshot, use [review 242](docs/release-inventory.md#integrated-sim-review-242). The [manifest](docs/manifest-242.md) lists the exact software revisions, drawings and outstanding approvals.
 
-## Cabinet drawings · Review J
+## Cabinet drawings · Review K
 
-[QElectroTech master](docs/hardware/schematics/qet/3040.qet) · [16-sheet PDF](docs/hardware/schematics/qet/3040-Review-J.pdf) · [Wiring legend by device and pin](docs/hardware/schematics/legend.md) · [Connection schedule](docs/hardware/schematics/connections.md) · [Power distribution](docs/hardware/schematics/power.md)
+[QElectroTech master](docs/hardware/schematics/qet/3040.qet) · [16-sheet PDF](docs/hardware/schematics/qet/3040-Review-K.pdf) · [Wiring legend by device and pin](docs/hardware/schematics/legend.md) · [Connection schedule](docs/hardware/schematics/connections.md) · [Power distribution](docs/hardware/schematics/power.md)
 
 E04B on page 16 adds the [XYZ linear scales](docs/hardware/linear-scales.md). E03, E06A and E06B now reflect one positive switch per axis. Other folios retain their previous revisions. These are proposals for verification against the [owner survey](docs/hardware/survey.md). Earlier PDFs and Draw.io files are historical.
 

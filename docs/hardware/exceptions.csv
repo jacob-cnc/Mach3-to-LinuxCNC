@@ -8,7 +8,7 @@ VFD,MK100-1S2.2G-DK,retain,1,,,F05,Verify permissible mains range and output rat
 SPINDLE,GDZ-80-2.2B water cooled 110 V 400 Hz,retain,1,,,F05,Verify rated current and direction limits
 PUMPS,Manual pumps,retain,2,,,F05,Independent manual controls
 STOP,Existing stop and reset chain,retain,1,,,F06,Independent review pending
-FIELD,Field contacts and optional probes,investigate,,,,F06,Confirm quantities and interfaces
+FIELD,Field contacts and purchased measuring devices,investigate,,,,F06,Confirm quantities and interfaces
 POWER,Cabinet wiring and bonding,investigate,,,,F01,Route lengths and fittings
 HOST,PC and dedicated NIC,investigate,1,,,F07,Host qualification
 ETHERNET,Host link,investigate,1,,,F07,Route and inventory

@@ -421,6 +421,7 @@ def build(candidate=None, export=None):
         "X24B": "Shares PS2 with X24A. The status and button returns are shared per Mesa input pair.",
         "XAC": "Filter load side. Separate line and neutral rails. Confirm VFD input rating before release.",
         "PS3": "NDR-480-24 footprint only. TB2.2 and TB2.4 are spare, potentially energized terminals.",
+        "FIELD": "E06B HOLD. WP500 3 V cell. XPR 1 red COM and 2 black signal to IF12 only. Setter XPR 3 yellow and 4 green to IF13. Park 5 red and 6 black separately for overtravel. TB6.21 is field return only.",
         "PUMPS": "Both pumps are manual. AC6 and AC7 identify survey paths only. Neither has a Mesa connection.",
         "A3": "P2.7–10 need external bias before using reserved throws. AVDD is the analog reference.",
     }
@@ -428,6 +429,16 @@ def build(candidate=None, export=None):
         export.writerow(["Review", "Device", "Component", "Local pin or point",
                          "Other endpoint", "Via or function", "Sheet", "Path", "State", "Device notes",
                          "Diagnostics IDs", "Register roles"])
+    # Held field leads are detail rows, not released conductor IDs.
+    for terminal, lead, landing, path in (
+        (1, "WP500 red COM", "IF12 isolated COM", "I12"),
+        (2, "WP500 black signal", "IF12 sense", "I12"),
+        (3, "Setter yellow", "IF13 measurement A", "I13"),
+        (4, "Setter green", "IF13 measurement B", "I13"),
+        (5, "Setter red", "Park separately / overtravel", "Unassigned"),
+        (6, "Setter black", "Park separately / overtravel", "Unassigned"),
+    ):
+        data["FIELD"].append((f"XPR {terminal}", lead, landing, "E06B", path, "HOLD"))
     for tag,name in NAMES.items():
         lines += [f"## {tag}", "", f"**{name}**", ""]
         note_start = len(lines)

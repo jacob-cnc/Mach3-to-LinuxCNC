@@ -409,7 +409,13 @@ for sh,title in zip(keys,titles):
         endpoint(1260,y,e[-1]['Review point'] if e else b)
         if not e:
             txt(650,y-12,v,488,16,rust)
-            txt(805,y+13,'HOLD   /   OPEN',200,16,rust,True)
+            detail = {'I12':'XPR 1 red COM / 2 black signal to IF12',
+                      'I13':'3 yellow / 4 green IF13. 5 red / 6 black park for overtravel',
+                      'C13':'TB6.21 field return only. No sensor common.'}
+            if p in detail:
+                txt(650,y+13,'HOLD   /   '+detail[p],488,15,rust,True)
+            else:
+                txt(805,y+13,'HOLD   /   OPEN',200,16,rust,True)
         elif len(e)==4:
             box(727,y-23,326,46,mint,teal)
             txt(739,y,v,303,17,teal,True)

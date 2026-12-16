@@ -96,9 +96,9 @@ E06B,SB1L,SB1 LED+ red,Ring current and indication TBD,SB1 LED- black,HOLD,Condi
 E06B,I11,X24B P04,SB2   C-NO   Cycle Pause NO,A1  TB6.17   IN11,Proposed,New,F08,Cabinet Start and Pause contacts,?,?,?
 E06B,SB2L,SB2 LED+ red,Ring current and indication TBD,SB2 LED- black,HOLD,Conditional,F08,Ring indication and load unresolved,?,?,?
 E06B,C11,X24B R02,Pair return,A1  TB6.18   COM10/11,Proposed,New,F08,Cabinet Start and Pause contacts,?,?,?
-E06B,I12,Work probe,Isolated sensing adapter,A1  TB6.19   IN12,HOLD,Conditional,F06,Optional measuring devices,?,?,?
-E06B,I13,Tool setter,Isolated sensing adapter,A1  TB6.20   IN13,HOLD,Conditional,F06,Optional measuring devices,?,?,?
-E06B,C13,Matched sensor return,Verify both sensor types,A1  TB6.21   COM12/13,HOLD,Conditional,F06,Optional measuring devices,?,?,?
+E06B,I12,Work probe,WP500 NO / 3V cell / isolated IF12,A1  TB6.19   IN12,HOLD,Conditional,F06,Purchased devices / IF12 and IF13 pending,?,?,?
+E06B,I13,Tool setter,AURSNICO NC / Y-G / isolated IF13,A1  TB6.20   IN13,HOLD,Conditional,F06,Purchased devices / IF12 and IF13 pending,?,?,?
+E06B,C13,Matched sensor return,Field 0V only / isolated outputs,A1  TB6.21   COM12/13,HOLD,Conditional,F06,Purchased devices / IF12 and IF13 pending,?,?,?
 E06C,C1.1,A1  TB4.17   TX0-,Pair 1   /   Controller to panel,A3  J1.1   RX-,Proposed,New,F07,One powered panel cable,?,?,?
 E06C,C1.2,A1  TB4.16   TX0+,Pair 1   /   Controller to panel,A3  J1.2   RX+,Proposed,New,F07,One powered panel cable,?,?,?
 E06C,C1.3,A1  TB4.15   RX0-,Pair 2   /   Panel to controller,A3  J1.3   TX-,Proposed,New,F07,One powered panel cable,?,?,?

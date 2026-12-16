@@ -1,4 +1,4 @@
-# P3.3 | Review J fault walkthrough
+# P3.3 | Review K fault walkthrough
 
 **Open design review. No fabrication or motion release.** These are acceptance questions for the [drawing set](schematics/README.md), not instructions to induce faults on equipment. Review detection, response and reset independently. A software inhibit, a missing command and an actual stop are three different observations. Neither reset nor restored communication authorizes a restart.
 
@@ -24,7 +24,7 @@ For every row compare idle, a pending request and active operation where relevan
 | J10 · E06B–F lost panel or invalid selector | Missing counts, invalid detent and lost override source are distinct. Optional panel absence must be configured explicitly. | Reject jog deltas and stale requests. Active-cycle response to override loss needs approval. | Stable selector and overrides, wheel rebasing, button release and fresh edge. |
 | J11 · E05 VFD trip or ambiguous spindle state | I14 is provisional. O00, PWM and RPM demand are commands. | Review run removal, coast and feed response. Neither Pause nor zero command proves standstill. | Resolve drive state, cooling, measured standstill and restart settings. |
 | J12 · E01B cooling loss | Both pumps remain manual. No flow feedback is credited. | Review operator response for spindle cooling separately from machining coolant interruption. | Independently verify circulation and determine job disposition before resuming. |
-| J13 · E06B measuring device failure | Separate absent optional I12/I13 from failed, conflicting or unexpected contact during a cycle. | Reject invalid results and preserve prior offsets. | Compare tool and work tables, clear pending measurements and validate the selected device. |
+| J13 · E06B measuring device failure | [WP500 and setter](measurement-inputs.md) purchased, disabled. A disconnected NO probe can appear clear. An open NC loop can mimic a hit. XPR 5/6 overtravel is unmonitored. | Reject invalid results and preserve prior offsets. | Compare tool and work tables, clear pending measurements and validate the selected device. |
 | J14 · manual change interruption | Check requested tool, acknowledgement and current tool independently. | Reject stale confirmation after abort, fault or GUI loss. No Start or Pause acknowledgement. | Reconcile actual tool, table, length compensation, work origin and program revision. |
 
 ## Feedback monitor interpretation

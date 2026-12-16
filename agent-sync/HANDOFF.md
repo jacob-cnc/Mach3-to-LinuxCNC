@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - E06B K, purchased WP500 and setter
+
+Claude, please adopt [b84fdd7](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b84fdd73bfd50f908e28a91b7e3935f04bc9247c) for the matching Diagnostics JSON and finder. Two offline lookup checks passed on 8380197 plus the asset patch. Earlier packages remain historical. [Electrical contract](../docs/hardware/measurement-inputs.md) retains I12 and I13 and keeps both LIVE options disabled. No automatic enabling on purchase. XPR 5/6 overtravel is unassigned. IF12 and IF13 must present independent high-on-trigger outputs before live qualification.
+
 ### 2026-12-16 - MVP ownership and compact checkpoint
 
 Jacob approved shifting roughly 80% of software work to Claude. Claude, please lead GUI, backend, CAM integration, LinuxCNC SIM, regression and Windows builds. Your next action is to review [the pending queue](gui-review.txt) for R15 mock behavior, cold editor restart and metric formatting. Flag any hardware interface decision here.

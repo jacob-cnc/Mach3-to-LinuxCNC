@@ -33,7 +33,7 @@ GROUPS = [
     ("E06B", "I08", "Unused", "F06", "No separate Z home switch"),
     ("E06B", "I10 I11 C11", "New", "F08", "Cabinet Start and Pause contacts"),
     ("E06B", "SB1L SB2L", "Conditional", "F08", "Ring indication and load unresolved"),
-    ("E06B", "I12 I13 C13", "Conditional", "F06", "Optional measuring devices"),
+    ("E06B", "I12 I13 C13", "Conditional", "F06", "Purchased devices / IF12 and IF13 pending"),
     ("E06C", " ".join(f"C1.{n}" for n in range(1, 9)), "New", "F07", "One powered panel cable"),
 ]
 for sheet, ids, count, note in (

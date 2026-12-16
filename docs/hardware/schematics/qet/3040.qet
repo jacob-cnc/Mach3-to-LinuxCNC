@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<project version="0.100.0" title="3040 | Control cabinet | J - REVIEW ONLY">
+<project version="0.100.0" title="3040 | Control cabinet | K - REVIEW ONLY">
   <diagram version="0.100.0" order="1" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E00 Distribution overview / conceptual" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="G" date="null">
     <elements>
       <element type="embed://import/power_overview.elmt" uuid="{2d72cb1b-d48a-5cda-a2e1-27891854971d}" orientation="0" x="50" y="40" z="10">
@@ -1462,7 +1462,7 @@
       <input x="52" y="812" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;These are control inputs. Mechanical overtravel and independent safety provisions require separate review.&lt;/p&gt;" />
     </inputs>
   </diagram>
-  <diagram version="0.100.0" order="11" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06B Cycle controls and measurement inputs" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="J" date="null">
+  <diagram version="0.100.0" order="11" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06B Cycle controls and measurement inputs" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="K" date="null">
     <elements>
       <element type="embed://import/from_X24B_P01.elmt" uuid="{9a0b28a1-e53d-5d7d-b0f4-89ed385cc773}" orientation="0" x="60" y="120" z="10">
         <terminals>
@@ -1596,19 +1596,22 @@
     </conductors>
     <inputs>
       <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E06B Cycle controls and measurement inputs&lt;/p&gt;" />
-      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;J   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;K   /   NOT FOR WIRING&lt;/p&gt;" />
       <input x="350" y="105" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;I08    HOLD    /    No switch fitted&lt;/p&gt;" />
       <input x="510" y="156" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;SB1   C-NO   Cycle Start NO&lt;/p&gt;" />
       <input x="350" y="245" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;SB1L    HOLD    /    Ring current and indication TBD&lt;/p&gt;" />
       <input x="510" y="296" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;SB2   C-NO   Cycle Pause NO&lt;/p&gt;" />
       <input x="350" y="385" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;SB2L    HOLD    /    Ring current and indication TBD&lt;/p&gt;" />
       <input x="320" y="441" rotation="0" font="Arial,8,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:8pt;color:#183750&quot;&gt;Pair return&lt;/p&gt;" />
-      <input x="350" y="525" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;I12    HOLD    /    Isolated sensing adapter&lt;/p&gt;" />
-      <input x="350" y="595" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;I13    HOLD    /    Isolated sensing adapter&lt;/p&gt;" />
-      <input x="350" y="665" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;C13    HOLD    /    Verify both sensor types&lt;/p&gt;" />
+      <input x="350" y="525" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;I12    HOLD    /    WP500 NO / 3V cell / isolated IF12&lt;/p&gt;" />
+      <input x="350" y="595" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;I13    HOLD    /    AURSNICO NC / Y-G / isolated IF13&lt;/p&gt;" />
+      <input x="350" y="665" rotation="0" font="Arial,10,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:10pt;color:#a13d00&quot;&gt;C13    HOLD    /    Field 0V only / isolated outputs&lt;/p&gt;" />
       <input x="52" y="760" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Gebildet 19 mm momentary pair. SB1 green START, SB2 red PAUSE. Verify sockets before use.&lt;/p&gt;" />
       <input x="52" y="812" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;I08 unused. C09 serves I09 only on E03. No separate home switches.&lt;/p&gt;" />
       <input x="52" y="786" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Listing only   green common, yellow NO, white NC unused. Both 12-24 V LED rings remain isolated.&lt;/p&gt;" />
+      <input x="350" y="552" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;XPR 1 red COM / 2 black signal. No external supply to probe.&lt;/p&gt;" />
+      <input x="350" y="622" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;XPR 3 yellow / 4 green. 5 red / 6 black overtravel separate, open.&lt;/p&gt;" />
+      <input x="350" y="692" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;TB6.21 shared field return only. Verify IF12 and IF13 before wiring.&lt;/p&gt;" />
     </inputs>
   </diagram>
   <diagram version="0.100.0" order="12" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E06C Smart Serial  /  panel cable C1" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="G" date="null">

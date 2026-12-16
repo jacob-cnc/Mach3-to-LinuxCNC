@@ -235,7 +235,10 @@ for i,p in enumerate(['I10','I11']):
     x,y=310+i*36,198
     strip(x,y,30,'SB'+str(i+1)+'   /   '+['Cycle Start','Cycle Pause'][i],'Gebildet   /   19 mm',[(p+' in','C green'),('SB'+str(i+1)+' NC','NC white')],[(p+' out','NO yellow'),('SB'+str(i+1)+' LED+','LED+ red'),('SB'+str(i+1)+' LED-','LED- black')])
     circle(x+28.5,y+1.25,.9,'#6EE0B9' if not i else '#FF7068',white)
-strip(378,107,32,'Probes and drive fault','Adapters unresolved',['Work probe','Tool setter','Matched sensor return','Drive fault'],color=R)
+strip(378,107,32,'Probes and drive fault','Isolated outputs / HOLD',[('Work probe','WP500 NO / IF12'),('Tool setter','AURSNICO NC / IF13'),('Matched sensor return','Field return only'),'Drive fault'],color=R)
+unit(378,126,32,12,'XPR   /   field leads   /   HOLD','Separate terminals. No jumpers.',R)
+for n,line in enumerate(['1 red COM / 2 black SIG > IF12','WP500 3 V cell / no field supply','3 yellow / 4 green > IF13 sense','5 red / 6 black > park separately','Setter overtravel / unassigned']):
+    label(379,131.5+n*1.35,line,30,1.05,R,n in (0,2))
 strip(377,141,34,'Stop hardware','Interruption TBD',['Existing hardware stop','Existing reset path'],['Axis power / inhibit','VFD run / energy removal','Machine permissive'],R)
 strip(377,171,34,'Coolant    /    manual','Independent of Mesa',['Pump supply unknown'],['Spindle cooling','Tool coolant'],R)
 # Cable fan-outs. Expanded rows allow tracing one conductor at a time.

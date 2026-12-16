@@ -99,7 +99,13 @@ for(let h of gs){
  const show=active.includes(h);h.classList.toggle('dim',!show);h.classList.toggle('lit',show);
  if(show){let r=h.getBBox();x=Math.min(x,r.x);y=Math.min(y,r.y);u=Math.max(u,r.x+r.width);v=Math.max(v,r.y+r.height)}
 }
-msg.textContent=note;
+const hints={
+ I12:'WP500 3 V cell | XPR 1 red COM, 2 black signal → isolated IF12 only',
+ I13:'Setter NC | XPR 3 yellow, 4 green → IF13 | 5 red, 6 black overtravel parked separately',
+ C13:'TB6.21 field return only | keep both sensor circuits isolated'
+};
+const details=[...new Set(active.map(g=>hints[g.dataset.path]).filter(Boolean))];
+msg.textContent=[note,...details].join('   •   ');
 if(!active.length){resetView();return}
 zoom(Math.min(main.clientWidth/(u-x+32),main.clientHeight/(v-y+20))*420);
 const k=map.clientWidth/420;main.scrollTo((x+u)*k/2-main.clientWidth/2,(y+v)*k/2-main.clientHeight/2)

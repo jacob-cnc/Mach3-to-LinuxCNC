@@ -1,6 +1,6 @@
 # E07 | Connection schedule
 
-Revision J. Review only. Each row is a proposed path. HOLD rows reserve interfaces only. Repeated rail names identify distribution nodes. Contact and inline fuse paths use suffix a before and b after the contact. Pin numbers on field devices require inspection.
+Revision K. Review only. Each row is a proposed path. HOLD rows reserve interfaces only. Repeated rail names identify distribution nodes. Contact and inline fuse paths use suffix a before and b after the contact. Pin numbers on field devices require inspection.
 
 ## E01 / 120 VAC  /  filtered distribution
 
@@ -148,9 +148,9 @@ Revision J. Review only. Each row is a proposed path. HOLD rows reserve interfac
 | I11 | X24B P04 | SB2   C-NO   Cycle Pause NO | A1  TB6.17   IN11 | Proposed |
 | SB2L | SB2 LED+ red | Ring current and indication TBD | SB2 LED- black | HOLD |
 | C11 | X24B R02 | Pair return | A1  TB6.18   COM10/11 | Proposed |
-| I12 | Work probe | Isolated sensing adapter | A1  TB6.19   IN12 | HOLD |
-| I13 | Tool setter | Isolated sensing adapter | A1  TB6.20   IN13 | HOLD |
-| C13 | Matched sensor return | Verify both sensor types | A1  TB6.21   COM12/13 | HOLD |
+| I12 | Work probe | WP500 NO / 3V cell / isolated IF12 | A1  TB6.19   IN12 | HOLD |
+| I13 | Tool setter | AURSNICO NC / Y-G / isolated IF13 | A1  TB6.20   IN13 | HOLD |
+| C13 | Matched sensor return | Field 0V only / isolated outputs | A1  TB6.21   COM12/13 | HOLD |
 
 ## E06C / Smart Serial  /  panel cable C1
 

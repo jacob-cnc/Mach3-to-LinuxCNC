@@ -1,6 +1,6 @@
 # Master I/O register · revision A
 
-[Drawing review J and path schedule](schematics/README.md) expand these reservations. I16 appears on E03 with I17 and O05 on E05B alongside spare O04. Sheet IDs here identify functional ownership.
+[Drawing review K and path schedule](schematics/README.md) expand these reservations. I16 appears on E03 with I17 and O05 on E05B alongside spare O04. Sheet IDs here identify functional ownership.
 
 **Proposed reservations only. No wiring released.** Physical positions follow the [7I95T manual, TB3–TB6](https://www.mesanet.com/pdf/parallel/7i95tman.pdf). Firmware roles depend on the [audited candidate](../../PROJECT_PLAN.md#hardware-audit-reconciliation). Verify board revision, firmware readback and all field devices before binding pins. A terminal pair denotes a resource, not a connection instruction.
 
@@ -14,7 +14,7 @@
 | Y | I03 | I02 | I07 |
 | Z | I05 | I04 | I08 |
 
-Review J E06A and E06B show unused switch positions as HOLD. Leave all six unused inputs unconnected. F06 remains open for physical assignment, polarity, contact type and fault response. See the [negative travel review](cabinet-architecture.md#negative-travel).
+Review K E06A and E06B show unused switch positions as HOLD. Leave all six unused inputs unconnected. F06 remains open for physical assignment, polarity, contact type and fault response. See the [negative travel review](cabinet-architecture.md#negative-travel).
 
 ## Capacity budget
 
@@ -57,8 +57,8 @@ Direction is relative to LinuxCNC. Names are proposed logical signals, not drive
 | I09 | E03 | ESTOP OK | IN | IN9 TB6.14 COM 15 | estop-ok | Monitor only, independent stop |
 | I10 | E06 | CYCLE START | IN | IN10 TB6.16 COM 18 | cycle-start | Fresh edge, no restart |
 | I11 | E06 | CYCLE PAUSE | IN | IN11 TB6.17 COM 18 | cycle-pause | HAL hold, no resume |
-| I12 | E06 | PROBE WORK | IN | IN12 TB6.19 COM 21 | probe-work | Optional, select work only |
-| I13 | E06 | PROBE TOOL | IN | IN13 TB6.20 COM 21 | probe-tool | Optional, select tool only |
+| I12 | E06 | PROBE WORK | IN | IN12 TB6.19 COM 21 | probe-work | WP500 NO via IF12, select work only, HOLD |
+| I13 | E06 | PROBE TOOL | IN | IN13 TB6.20 COM 21 | probe-tool | AURSNICO NC via IF13, select tool only, HOLD |
 | I14 | E05 | VFD FAULT | IN | IN14 TB6.22 COM 24 | vfd-fault | Verify fault state |
 | I15 | E05 | SPARE | IN | IN15 TB6.23 COM 24 | unassigned | Manual spindle circuit |
 | I16 | E04 | DRIVE FAULT | IN | IN16 TB5.1 COM 3 | drive-fault | Optional aggregate status |

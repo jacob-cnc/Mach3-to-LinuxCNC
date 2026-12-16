@@ -29,7 +29,7 @@
 
 **Earlier investigation** - [Claude's Linux report](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/d69de5b/agent-sync/claude-gui.md) links the acknowledgment hang to a shared tool mapping truncated by the standalone interpreter. Claude isolated the interpreter's HOME and reports 60 SIM passes after also correcting a probe test setup. Require this isolation for future interpreter checks. Exclude earlier builds from controller sessions.
 
-**QElectroTech review J** - [16 sheets](docs/hardware/schematics/qet/3040-Review-J.pdf), including E04B, and [96 proposed conductors](docs/hardware/schematics/conductors.csv).
+**QElectroTech review K** - [16 sheets](docs/hardware/schematics/qet/3040-Review-K.pdf), including E04B, and [96 proposed conductors](docs/hardware/schematics/conductors.csv).
 
 No physical commissioning credited.
 
