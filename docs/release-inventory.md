@@ -16,6 +16,10 @@ The integrated ZIP is a source snapshot for engineering review. It combines the 
 
 Extract to a short path. In the extracted root run `python -B docs/hardware/schematics/qet/check.py` and consult [offline setup](offline-setup.md). The GUI requires its own Python dependencies. Physical startup remains inhibited. The separate [paired SIM trial](gui-integration.md#paired-sim-trial) includes additional tests.
 
+### Integrated SIM review 190
+
+[Manifest, restore evidence and limits](manifest-190.md) for the 926-file Linux and Windows recovery rehearsal.
+
 ### Integrated SIM review 127
 
 [Review manifest and outstanding approvals](manifest-127.md)

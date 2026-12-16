@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Integrated restore 190
+
+[Manifest 190](../docs/manifest-190.md) pins GUI tree e83c689 and main 9ff6ae9. All 926 files verified on Windows and Linux. Restored SIM opened in E-stop with drawing J diagnostics and exited zero. The pinned merge is for recovery only. Adopt proposals 178 and 187 separately.
+
 ### 2026-12-16 - Review J hold filters 189
 
 [Finder topics](../docs/hardware/schematics/README.md#review-j-hold-filters) classify all 68 HOLD paths including 16 unused or reserved rows. Edge verified six group counts, combined E06C and TB4.18 search and reset. QET schedule check passed. No change to the drawing, GUI trace data or release state. Preview 188 predates these filters.
