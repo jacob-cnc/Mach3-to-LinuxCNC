@@ -204,17 +204,21 @@ def _restore_arc(body, motion, line, checkpoint):
         # Mask comments in place so match offsets refer to the original line.
         code = _PAREN.sub(lambda match: " " * len(match.group()), raw).split(";", 1)[0]
         first = None
+        ends_program = False
         for word in _WORD.finditer(code):
             letter = word[1].upper()
             if letter == "G" and float(word[2]) in (0, 1, 2, 3, 80):
                 return None
             if letter == "M" and float(word[2]) in (2, 30):
-                return None
+                # Motion precedes stop even when M2/M30 appears first.
+                ends_program = True
             if letter in "XYZIJ" and first is None:
                 first = word.start()
         if first is not None:
             body[index] = raw[:first] + motion + " " + raw[first:]
             return line + index
+        if ends_program:
+            return None
     return None
 
 
