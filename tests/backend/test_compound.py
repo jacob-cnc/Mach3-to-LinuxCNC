@@ -129,3 +129,59 @@ def test_velocity_mode_refuses_compound(mock, clock):
     mock.set_jog_mode(JogMode.VELOCITY)
     run(mock, clock, 0.2)
     assert "Incremental" in compound_block_reason(mock.snapshot)
+
+
+def test_session_ends_when_the_machine_leaves_the_path(mock, clock):
+    ready(mock, clock)
+    run(mock, clock, 0.5)
+    jog = CompoundJog(mock, lambda: C.TRAVEL_IN)
+    assert jog.activate(mock.snapshot) == ""
+    for _ in range(3):
+        clock.advance(0.05)
+        jog.update(mock.poll())
+    mock.panel_turn(0, 20)
+    for _ in range(40):
+        clock.advance(0.05)
+        jog.update(mock.poll())
+    assert jog.state == "active"
+    jog.engine.pos[0] += 0.01                 # simulate counts lost by motion
+    clock.advance(0.05)
+    jog.update(mock.poll())
+    assert jog.state == "off" and "off the path" in jog.reason
+
+
+def test_hal_scale_mismatch_ends_the_session(mock, clock):
+    ready(mock, clock)
+    run(mock, clock, 0.5)
+    jog = CompoundJog(mock, lambda: C.TRAVEL_IN)
+    assert jog.activate(mock.snapshot) == ""
+    mock.jog_scale_in = lambda: 0.5           # HAL applies a different scale
+    for _ in range(3):
+        clock.advance(0.05)
+        jog.update(mock.poll())
+    assert jog.state == "off" and "HAL jog scale" in jog.reason
+
+
+def test_target_on_the_limit_is_refused_with_margin():
+    e = CompoundEngine()
+    e.start("XY", "linear", (9.99, 5.0, 0.0), 0, ((0, 10), (0, 10), (-3, 0)), angle_deg=0)
+    assert e.step(1, 0.01) is None            # lands exactly on X max
+    assert e.step(0, 0.01) is not None        # and back off it is fine
+
+
+def test_engine_waits_while_the_route_switch_is_settling(mock, clock):
+    ready(mock, clock)
+    run(mock, clock, 0.5)
+    jog = CompoundJog(mock, lambda: C.TRAVEL_IN)
+    settling = [True]
+    mock.compound_settling = lambda: settling[0]
+    if jog.activate(mock.snapshot):
+        pytest.skip("mock knob not on a valid throw in this setup")
+    for _ in range(3):
+        clock.advance(0.01)
+        jog.update(mock.poll())
+    assert jog.state == "arming"             # counts written now would be absorbed
+    settling[0] = False
+    jog.update(mock.poll())
+    assert jog.state == "active"
+

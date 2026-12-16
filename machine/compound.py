@@ -97,8 +97,18 @@ class ArcPath:
         return [self.point(math.pi / 2 * i / n) for i in range(n + 1)]
 
 
+# Stay this far inside the soft limits. LinuxCNC 2.9.6 axis.c drops a wheel
+# increment that would pass a limit (and `break`s, deferring later axes to the
+# next tick), so a target exactly on the limit must never round past it.
+LIMIT_MARGIN_IN = 1e-6
+# At rest, the engine's virtual position must match the machine within this,
+# else counts were lost (limit, disabled jog, scale mismatch): end the session.
+DRIFT_TOLERANCE_IN = 0.001
+
+
 def within(limits, pos3) -> bool:
-    return all(lo - 1e-9 <= v <= hi + 1e-9 for (lo, hi), v in zip(limits, pos3))
+    return all(lo + LIMIT_MARGIN_IN <= v <= hi - LIMIT_MARGIN_IN
+               for (lo, hi), v in zip(limits, pos3))
 
 
 @dataclass(frozen=True)
@@ -199,7 +209,9 @@ class CompoundEngine:
         target = list(self.pos)
         target[a] += da
         target[b] += db
-        if not within(self.limits, target):
+        moving = [i for i, d in ((a, da), (b, db)) if d != 0.0]
+        if not all(self.limits[i][0] + LIMIT_MARGIN_IN <= target[i]
+                   <= self.limits[i][1] - LIMIT_MARGIN_IN for i in moving):
             self.suppressed += abs(delta)
             return None
         # Jump guard: one step may never move further than the path length it
@@ -347,6 +359,8 @@ class CompoundJog:
         cfg = self.settings
         raw = s.panel.wheel_counts[cfg.drive_axis]
         if self.state == "arming":
+            if self.backend.compound_settling():
+                return                    # wheel jogging still held off: wait
             pos = tuple(a.machine_in for a in s.axes)
             try:
                 self.engine.start(cfg.plane, cfg.mode, pos, raw, self._limits,
@@ -358,7 +372,20 @@ class CompoundJog:
             self.backend.set_compound_counts((0, 0, 0))
             self.state = "active"
             return
-        scale = per_count_travel_in(s.panel.knob_detent, s.panel.jog_mode)
+        table = per_count_travel_in(s.panel.knob_detent, s.panel.jog_mode)
+        # Use the scale motion actually applies (HAL jog-scale) when the
+        # backend can read it; the GUI table is only the offline stand-in.
+        hal_scale = self.backend.jog_scale_in()
+        scale = table if hal_scale is None else hal_scale
+        if hal_scale is not None and table is not None and abs(hal_scale - table) > 1e-12:
+            self.deactivate(f"HAL jog scale {hal_scale:g} in differs from the "
+                            f"GUI table {table:g} in")
+            return
+        if s.at_rest and self.engine.distance > 0:
+            drift = max(abs(self.engine.pos[i] - s.axes[i].machine_in) for i in cfg.axes)
+            if drift > DRIFT_TOLERANCE_IN and raw == self.engine._last_raw:
+                self.deactivate(f"machine is {drift:.4f} in off the path (counts lost)")
+                return
         step = self.engine.step(raw, scale or 0.0)
         if step is not None:
             self.backend.set_compound_counts(step.totals)

@@ -464,6 +464,16 @@ class MachineBackend(ABC):
     def set_compound_counts(self, totals: tuple) -> None:
         """Cumulative compound jog counts for X, Y, Z since the route started."""
 
+    def compound_settling(self) -> bool:
+        """True while a route switch is still holding wheel jogging off; the
+        compound engine must not start (its counts would be absorbed)."""
+        return False
+
+    def jog_scale_in(self):
+        """Wheel jog scale motion applies now (inches per count), or None when
+        this backend cannot read it (the mock applies the machine/jog.py table)."""
+        return None
+
     # -- request plumbing --------------------------------------------------
     def _new_id(self) -> str:
         return f"{self.mode.value[:3]}-{next(self._ids):05d}"

@@ -8,6 +8,7 @@ for two axes. Run with tools/run_sim_tests.sh -k compound.
 from __future__ import annotations
 
 import math
+import time
 
 import pytest
 
@@ -93,3 +94,80 @@ def test_compound_03_estop_ends_the_session_without_motion(backend):
     ok(b.estop())
     s = poll_for(b, 0.5, lambda s: (jog.update(s), jog.state == "off")[1])
     assert jog.state == "off" and gets("compound-x-gain") == "0"
+
+
+def _thread_functions():
+    out = halcmd_show_thread()
+    return [line.split()[-1] for line in out.splitlines()
+            if line.strip() and line.split()[0].isdigit()]
+
+
+def halcmd_show_thread():
+    from tests.sim.test_sim_integration import halcmd
+    return halcmd("show", "thread", "servo-thread")
+
+
+def test_compound_04_routing_runs_after_the_wheel_chain_and_before_motion(backend):
+    names = _thread_functions()
+    order = {n: i for i, n in enumerate(names)}
+    for f in ("compound-x-sum", "compound-y-sum", "compound-z-sum", "compound-gate"):
+        assert order["wheel-ready"] < order[f] < order["motion-controller"], names
+
+
+def test_compound_05_back_to_back_polls_after_a_switch_move_nothing(backend):
+    """Found by the SIM tester (R19): the inhibit was released on the very next
+    poll, so two quick polls let a large wheel count jump become motion."""
+    b = backend
+    ensure_on_and_homed(b)
+    ok(b.set_jog_mode(JogMode.INCREMENTAL))
+    ok(b.mdi("G53 G0 X4 Y5"))
+    poll_for(b, 30, lambda s: s.at_rest and abs(s.axes[0].machine_in - 4) < 1e-6)
+    sets("jog-select", 1)                              # 0.0001 in per count
+    poll_for(b, 0.3)
+    sets("mpg-x", int(gets("mpg-x")) + 3000)           # large raw wheel count
+    s0 = poll_for(b, 10, lambda s: s.at_rest and s.axes[0].machine_in > 4.29)
+    assert abs(int(gets("mpg-x"))) >= 3000
+    before = [a.machine_in for a in s0.axes]
+    jog = CompoundJog(b, lambda: _limits(b))
+    jog.settings.plane, jog.settings.angle_deg = "XY", 30.0
+    assert jog.activate(b.poll()) == ""                # switch on
+    for _ in range(2):
+        jog.update(b.poll())                           # back to back, no sleep
+    assert gets("compound-jog-inhibit") == "TRUE"      # still held off
+    assert jog.state == "arming"                       # engine waits for the release
+    s = poll_for(b, 0.5, lambda s: (jog.update(s), False)[1])
+    assert jog.state == "active" and gets("compound-jog-inhibit") == "FALSE"
+    assert [a.machine_in for a in s.axes] == pytest.approx(before, abs=1e-9)
+    jog.deactivate("test done")                        # switch off
+    b.poll()
+    b.poll()
+    assert gets("compound-jog-inhibit") == "TRUE"
+    s = poll_for(b, 0.5)
+    assert gets("compound-jog-inhibit") == "FALSE"
+    assert [a.machine_in for a in s.axes] == pytest.approx(before, abs=1e-9)
+
+
+def test_compound_06_gui_exit_while_routed_leaves_direct_wheels(backend):
+    """Runs last: it closes the shared backend."""
+    b = backend
+    ensure_on_and_homed(b)
+    ok(b.mdi("G53 G0 X5 Y5"))
+    poll_for(b, 30, lambda s: s.at_rest and abs(s.axes[0].machine_in - 5) < 1e-6)
+    sets("jog-select", 2)
+    poll_for(b, 0.3)
+    jog = CompoundJog(b, lambda: _limits(b))
+    _start(b, jog)
+    s = _drive(b, jog, 100)
+    x0, y0 = s.axes[0].machine_in, s.axes[1].machine_in
+    b.close()                                  # GUI exits mid-session
+    import linuxcnc
+    st = linuxcnc.stat()
+    time.sleep(0.2)
+    st.poll()
+    assert st.actual_position[0] == pytest.approx(x0, abs=1e-6)   # no jump on exit
+    assert gets("compound-jog-inhibit") == "FALSE" and gets("compound-x-gain") == "0"
+    sets("mpg-x", int(gets("mpg-x")) + 100)    # X wheel now jogs X directly
+    time.sleep(1.5)
+    st.poll()
+    assert st.actual_position[0] - x0 == pytest.approx(0.1, abs=1e-6)
+    assert st.actual_position[1] == pytest.approx(y0, abs=1e-6)
