@@ -29,7 +29,7 @@ from gui.colors import COLORS
 from gui.components.widgets import Section, caption
 from gui.unit_state import UnitState
 from machine.compound import (
-    AXIS_NAMES, LINEAR_PRESETS, PLANE_AXES, ArcStart, CompoundJog, Quadrant,
+    AXIS_NAMES, LINEAR_PRESETS, PLANE_AXES, ArcStart, CompoundJog, Quadrant, arc_geometry,
     compound_block_reason, max_throw_for, normalise_angle,
 )
 
@@ -41,7 +41,8 @@ class DirectionDial(QWidget):
 
     Linear: an arrow at the angle; click or drag to set it (snaps to 5 deg,
     Shift for 1 deg). Arc: four quarters; click one to choose it. The start
-    end of the arc is marked with a dot.
+    end of the arc is marked with a dot; the arc spans 1-4 quarters from the
+    chosen one, in the direction the start end implies.
     """
 
     angle_changed = pyqtSignal(float)
@@ -55,12 +56,13 @@ class DirectionDial(QWidget):
         self.angle = 45.0
         self.quadrant = Quadrant.NE
         self.start = ArcStart.A_END
+        self.quarters = 1
         self.labels = ("X", "Y")
         self.setToolTip("Click to set the direction (linear) or the quarter (arc)")
 
-    def set_state(self, mode, angle, quadrant, start, labels) -> None:
+    def set_state(self, mode, angle, quadrant, start, labels, quarters: int = 1) -> None:
         self.mode, self.angle, self.quadrant, self.start = mode, angle, quadrant, start
-        self.labels = labels
+        self.labels, self.quarters = labels, quarters
         self.update()
 
     def _geometry(self):
@@ -124,11 +126,20 @@ class DirectionDial(QWidget):
                        Qt.AlignCenter, f"{self.angle:+.1f}\u00b0 from +{a_lab}")
         else:
             sa, sb = self.quadrant.value
-            start_deg = {Quadrant.NE: 0, Quadrant.NW: 90, Quadrant.SW: 180, Quadrant.SE: 270}
+            theta0, direction = arc_geometry(self.quadrant, self.start)
             rect = QRectF(c.x() - r, c.y() - r, 2 * r, 2 * r)
             p.setPen(QPen(accent, 4))
             p.setBrush(Qt.NoBrush)
-            p.drawArc(rect, start_deg[self.quadrant] * 16, 90 * 16)
+            span_deg = direction * 90 * self.quarters
+            p.drawArc(rect, int(round(math.degrees(theta0))) * 16, span_deg * 16)
+            # Arrowhead at the far end shows the travel direction.
+            end = theta0 + math.radians(span_deg)
+            tip = QPointF(c.x() + r * math.cos(end), c.y() - r * math.sin(end))
+            tang = end + direction * math.pi / 2
+            head = [QPointF(tip.x() + 11 * math.cos(tang + d), tip.y() - 11 * math.sin(tang + d))
+                    for d in (math.radians(150), math.radians(-150))]
+            p.setBrush(accent)
+            p.drawPolygon(QPolygonF([tip, *head]))
             # Start end: on the A axis side or the B axis side of the quarter.
             if self.start is ArcStart.A_END:
                 dot = QPointF(c.x() + sa * r, c.y())
@@ -139,7 +150,9 @@ class DirectionDial(QWidget):
             p.drawEllipse(dot, 6, 6)
             p.setPen(QColor(COLORS["text_primary"]))
             p.drawText(QRectF(4, self.height() - 20, self.width() - 8, 18), Qt.AlignCenter,
-                       f"Quarter {self.quadrant.name}, dot = tool")
+                       f"From {self.quadrant.name}, {self.quarters} quarter"
+                       f"{'s' if self.quarters > 1 else ''} "
+                       f"{'CCW' if direction > 0 else 'CW'}, dot = tool")
         p.end()
 
 
@@ -194,7 +207,7 @@ class CompoundSection(Section):
         grid.addWidget(QLabel("Path"), 2, 0)
         self.mode = QComboBox()
         self.mode.addItem("Line at angle", "linear")
-        self.mode.addItem("Quarter arc", "arc")
+        self.mode.addItem("Arc", "arc")
         grid.addWidget(self.mode, 2, 1)
         self.lbl_angle = QLabel("Angle")
         grid.addWidget(self.lbl_angle, 3, 0)
@@ -222,6 +235,16 @@ class CompoundSection(Section):
         grid.addWidget(self.lbl_start, 6, 0)
         self.start = QComboBox()
         grid.addWidget(self.start, 6, 1)
+        self.lbl_quarters = QLabel("Quarters")
+        grid.addWidget(self.lbl_quarters, 7, 0)
+        self.quarters = QComboBox()
+        self.quarters.setObjectName("compound_quarters")
+        for n, text in ((1, "1 (90\u00b0)"), (2, "2 (180\u00b0)"), (3, "3 (270\u00b0)"),
+                        (4, "4 (full circle)")):
+            self.quarters.addItem(text, n)
+        self.quarters.setToolTip("How far the arc travels: 1 to 4 quarters, starting in the "
+                                 "quarter picked on the dial")
+        grid.addWidget(self.quarters, 7, 1)
         row.addLayout(grid, 1)
         self.dial = DirectionDial()
         row.addWidget(self.dial, 1)
@@ -235,6 +258,7 @@ class CompoundSection(Section):
         self.angle.valueChanged.connect(self._settings_changed)
         self.radius.valueChanged.connect(self._settings_changed)
         self.start.currentIndexChanged.connect(self._settings_changed)
+        self.quarters.currentIndexChanged.connect(self._settings_changed)
         self.presets.activated.connect(self._preset)
         self.dial.angle_changed.connect(self.angle.setValue)
         self.dial.quadrant_changed.connect(self._quadrant_picked)
@@ -268,11 +292,12 @@ class CompoundSection(Section):
         arc = self.mode.currentData() == "arc"
         for w in (self.lbl_angle, self.angle, self.presets):
             w.setVisible(not arc)
-        for w in (self.lbl_radius, self.radius, self.lbl_start, self.start):
+        for w in (self.lbl_radius, self.radius, self.lbl_start, self.start,
+                  self.lbl_quarters, self.quarters):
             w.setVisible(arc)
         self.dial.set_state(self.mode.currentData(), self.angle.value(), self._quadrant,
                             ArcStart.A_END if self.start.currentIndex() <= 0 else ArcStart.B_END,
-                            names)
+                            names, self.quarters.currentData() or 1)
 
     def _preset(self, index: int) -> None:
         value = self.presets.itemData(index)
@@ -294,6 +319,7 @@ class CompoundSection(Section):
         cfg.radius_in = self.units.from_display(self.radius.value())
         cfg.quadrant = self._quadrant
         cfg.start = ArcStart.A_END if self.start.currentIndex() <= 0 else ArcStart.B_END
+        cfg.quarters = self.quarters.currentData() or 1
         if self.jog.active and self._snap is not None:
             # New settings start a new path from where the tool is now.
             why = self.jog.activate(self._snap)
