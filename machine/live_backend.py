@@ -493,6 +493,11 @@ class LiveBackend(MachineBackend):
             if not e:
                 break
             msgs.append(str(e[1]))
+            # Preserve severity across polls. DEBUG contacts and controller
+            # errors share this channel and may arrive in either order.
+            if self._probe_run is not None and e[0] in (
+                    self._lc.NML_ERROR, self._lc.OPERATOR_ERROR):
+                self._probe_run.setdefault("controller_error", msgs[-1])
         pins = self._hal_pins()
         panel = self._panel(st, pins)
         diagnostics = {sid: Diagnostic(measured="not fitted") for sid in ABSENT_SWITCHES}
@@ -1047,6 +1052,10 @@ class LiveBackend(MachineBackend):
         if stuck:
             tripped, pos, contacts, error = False, (), (), stuck
             msgs.append(stuck)
+        if tripped and "controller_error" in run:
+            tripped, pos, contacts = False, (), ()
+            error = "Probe result invalid after controller error: " + run["controller_error"]
+            msgs.append(error)
         self._disarm_probe()
         self._probe_result = ProbeResult(run["id"], tripped, pos, error, contacts)
         self._probe_run = None
