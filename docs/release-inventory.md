@@ -50,6 +50,14 @@ For the local MVP 98 transfer from main e0352ed and GUI 253c56d, the helper was 
 | review.json | `9e263f1429b80c53d304e76a1d23b7b9189c60846f6dc384c6d9f69171b8c90c` |
 | Mill-review.zip | `91fe6fcbae411716d0c88e49e1173b9b332b8dcedb7e1c70523ac13ac0afc4f2` |
 
+## Windows offline preview 188
+
+Local Mill-Offline-188.zip, 61,422,069 bytes. SHA-256 `8efadb89fec6c8c0b5cea060208bf8cbdd9bba4d74b97486d5734836aab05bc2`. Extract to a short path. Use **Open Offline.cmd** and confirm OFFLINE MOCK. Follow **Start here.txt**. Use the preview 170 build steps with the queue at b7d592a and current packaging helper.
+
+The GUI source tree e83c689 combines aaa1030, refresh 178 and walkthrough 187. All 508 clean source files matched. This is the [interrupted SIM rehearsal](measurement-record.md#p91-interrupted-sim-shift-187) source revision. The Windows executable itself uses the mock. Two offline captures succeeded. All 378 manifest entries matched after extraction and after the restored executable rendered a demo.
+
+Under Wiring/docs/hardware/schematics, open legend.md and qet/3040.qet. Both matched the master files byte-for-byte after extraction. All direct local file links from the legend resolved. Supporting notes can reference additional repository material. The PDF and finder remain at the top of Wiring. The packaging check compared the QET schedule, disabled panel defaults, both cabinet button sources and 15 XYZ net endpoint sets. Review J has 68 open paths. No native QET editor round-trip, firmware acceptance or physical approval is implied.
+
 ## Windows offline preview 170
 
 Extract Mill-Offline-170.zip to a short path and run **Open Offline.cmd**. Confirm OFFLINE MOCK. In Diagnostics choose **Open synthetic XYZ scale recording in browser**. The local recording is independent of GUI commands and machine data.

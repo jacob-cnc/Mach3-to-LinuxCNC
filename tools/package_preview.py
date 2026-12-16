@@ -34,6 +34,10 @@ Diagnostics > Select a signal to see drawing paths and shared returns.
 Open Wiring/finder.html in a browser to search the same proposed routes.
 Try x-pos-cmd for the X drive and x-pos-fb for its four encoder conductors.
 The Wiring folder also contains the review PDF and the conductor worksheet.
+Open Wiring/docs/hardware/schematics/legend.md for the device and terminal index.
+The editable QElectroTech master is beside the legend in qet/3040.qet.
+Keep the original copy unchanged. All drawings are for review only.
+The bundled HAL fragment is an incomplete design reference. Never load it.
 HOLD means the path is unresolved. All traces are unverified design references.
 Diagnostics > Open synthetic XYZ scale recording opens a local browser view.
 Compare XY, XZ, YZ and Isometric below the waveform at tick 450.
@@ -100,9 +104,30 @@ def package(source, bundle, restore):
     references = (folder / "finder.html", folder / "conductors.csv", pdf)
     if not all(path.is_file() for path in references):
         raise ValueError("Missing drawing references")
+    subprocess.run([sys.executable, "-B", str(folder / "qet/check.py")], check=True)
+    subprocess.run([sys.executable, "-B", str(folder / "legend.py"), "--hal",
+                    str(source / "config/live/hm2-7i95t.hal")], check=True)
+    # Keep the master legend byte-identical and preserve its relative links.
+    index = folder / "legend.md"
+    links = re.findall(r"\]\(([^#)]+)", index.read_text(encoding="utf8"))
+    local = {index, folder / "paths.csv"}
+    for link in links:
+        if link.startswith("https://"):
+            continue
+        target = (folder / link).resolve(strict=True)
+        if not target.is_relative_to(ROOT) or target.suffix not in {
+                ".md", ".csv", ".qet", ".in"}:
+            raise ValueError(f"Unexpected legend reference: {link}")
+        local.add(target)
+    if folder / "qet/3040.qet" not in local:
+        raise ValueError("Legend must reference the editable QET master")
     include_samples(ROOT / "docs/cam/freecad/reconciled", bundle / "Samples")
     restore.mkdir()
     (bundle / "Wiring").mkdir()
+    for ref in local:
+        target = bundle / "Wiring" / ref.relative_to(ROOT)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(ref.read_bytes())
     for ref in references:
         (bundle / "Wiring" / ref.name).write_bytes(ref.read_bytes())
     guide = (ROOT / "docs/offline-setup.md").read_text(encoding="utf8")

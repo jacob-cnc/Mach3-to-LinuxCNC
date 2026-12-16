@@ -41,7 +41,7 @@ def key(row):
 def panel_index(candidate):
     buttons = {"cycle-start": "10", "cycle-pause": "11"}
     defaults = {"feed-override": "1.0", "spindle-override": "1.0",
-                "rapid-select": "2", "jog-select": "0"}
+                "rapid-select": "2", "jog-select": "0", "wheel-data-valid": "0"}
     if candidate:
         def commands(path):
             for line in path.read_text(encoding="utf8").splitlines():
@@ -68,13 +68,13 @@ def panel_index(candidate):
 
     return [
         "### Cabinet buttons and panel defaults", "",
-        "The [live draft](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/6a02efe/config/live) "
+        "The [live draft](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/aaa1030/config/live) "
         "loads no-panel.hal. E06B cabinet contacts remain on the 7I95T. "
         "E06D-F show the proposed 7I73 installation. SIM inputs can differ.", "",
         "| Path | Signal | Live draft source or behavior |",
         "|---|---|---|",
         *[f"| I{pin} | {name} | 7I95T inm.00.input-{pin} |" for name, pin in buttons.items()],
-        "| P00-P02 | mpg-x / mpg-y / mpg-z | Wheel jogging disabled |",
+        "| P00-P02 | mpg-x / mpg-y / mpg-z | Wheel jogging disabled (wheel-data-valid = 0) |",
         *[f"| P0{i} | {name} | Fixed at {value} ({meaning}) |"
           for i, ((name, value), meaning) in enumerate(zip(defaults.items(),
               ["100%", "100%", "25% rapid, equivalent to SW1 position 2", "invalid, no jog increment"]), 3)],

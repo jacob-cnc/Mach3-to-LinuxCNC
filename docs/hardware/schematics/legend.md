@@ -58,13 +58,13 @@ Look up the GUI ID in the [register](../io-register.md). The sheet here is the a
 
 ### Cabinet buttons and panel defaults
 
-The [live draft](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/6a02efe/config/live) loads no-panel.hal. E06B cabinet contacts remain on the 7I95T. E06D-F show the proposed 7I73 installation. SIM inputs can differ.
+The [live draft](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/aaa1030/config/live) loads no-panel.hal. E06B cabinet contacts remain on the 7I95T. E06D-F show the proposed 7I73 installation. SIM inputs can differ.
 
 | Path | Signal | Live draft source or behavior |
 |---|---|---|
 | I10 | cycle-start | 7I95T inm.00.input-10 |
 | I11 | cycle-pause | 7I95T inm.00.input-11 |
-| P00-P02 | mpg-x / mpg-y / mpg-z | Wheel jogging disabled |
+| P00-P02 | mpg-x / mpg-y / mpg-z | Wheel jogging disabled (wheel-data-valid = 0) |
 | P03 | feed-override | Fixed at 1.0 (100%) |
 | P04 | spindle-override | Fixed at 1.0 (100%) |
 | P05 | rapid-select | Fixed at 2 (25% rapid, equivalent to SW1 position 2) |

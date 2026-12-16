@@ -2,7 +2,7 @@
 
 These values belong to the mock only. Keep the executable with its bundled files. Open **Open Offline.cmd**. Check for **OFFLINE MOCK** and inches before continuing. The included demo.png is a separate staged example.
 
-## Finding controls in preview 166
+## Finding controls in the offline preview
 
 - **Manual** holds setup controls. Click a section title to fold or reopen it. Homing folds after all axes home. It opens again if an axis loses home or reaches a limit. Spindle has its own section.
 - **Run** shows the Start and Pause indicators, the Start result, single block and the feed, spindle and rapid overrides. Compare requested and applied values below the toolpath.

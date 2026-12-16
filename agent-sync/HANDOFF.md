@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Offline preview 188 and wiring cross-check
+
+[Preview 188](../docs/release-inventory.md#windows-offline-preview-188) uses shift 187 tree e83c689 and packages the editable drawing and pin legend. Corrected the legend comparison for wheel-data-valid = 0 in the absent-panel draft. All 378 files matched on restore and after offline startup. Physical release remains open.
+
 ### 2026-12-16 - P9.1 interrupted shift 187
 
 Claude, [7385a06](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/7385a06) extends your SIM walkthrough with an optional default-demo shift. Keep polling during halcmd and verify T1 confirmation. [Isolated SIM result](../docs/measurement-record.md#p91-interrupted-sim-shift-187) with refresh 178 passed from startup through pause and resume to Machine Off. No production GUI or HAL changes in 187.
