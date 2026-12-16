@@ -1,0 +1,161 @@
+{
+  "revision": "J",
+  "signals": {
+    "M01": {
+      "signal": "x-step",
+      "text": "E04 M01 · Proposed · X / step\nM01   A1 TB3.2 STEP0- ↔ D1 PUL-\nCommand x-pos-cmd · PID velocity x-pid-out · Pulse estimate x-pulse-estimate\nE04B feedback · x-scale-counts → x-pos-fb · DE9 5–9 unused\nProposed · LSX.1   LSX DE9.1 +5V ↔ A1 TB1.6 +5V\nProposed · LSX.2   LSX DE9.2 0V ↔ A1 TB1.3 GND\nProposed · LSX.3   LSX DE9.3 A ↔ A1 TB1.1 QA0\nProposed · LSX.4   LSX DE9.4 B ↔ A1 TB1.4 QB0"
+    },
+    "M02": {
+      "signal": "x-dir",
+      "text": "E04 M02 · Proposed · X / direction\nM02   A1 TB3.4 DIR0- ↔ D1 DIR-\nCommand x-pos-cmd · PID velocity x-pid-out · Pulse estimate x-pulse-estimate\nE04B feedback · x-scale-counts → x-pos-fb · DE9 5–9 unused\nProposed · LSX.1   LSX DE9.1 +5V ↔ A1 TB1.6 +5V\nProposed · LSX.2   LSX DE9.2 0V ↔ A1 TB1.3 GND\nProposed · LSX.3   LSX DE9.3 A ↔ A1 TB1.1 QA0\nProposed · LSX.4   LSX DE9.4 B ↔ A1 TB1.4 QB0"
+    },
+    "M03": {
+      "signal": "y-step",
+      "text": "E04 M03 · Proposed · Y / step\nM03   A1 TB3.8 STEP1- ↔ D2 PUL-\nCommand y-pos-cmd · PID velocity y-pid-out · Pulse estimate y-pulse-estimate\nE04B feedback · y-scale-counts → y-pos-fb · DE9 5–9 unused\nProposed · LSY.1   LSY DE9.1 +5V ↔ A1 TB1.14 +5V\nProposed · LSY.2   LSY DE9.2 0V ↔ A1 TB1.11 GND\nProposed · LSY.3   LSY DE9.3 A ↔ A1 TB1.9 QA1\nProposed · LSY.4   LSY DE9.4 B ↔ A1 TB1.12 QB1"
+    },
+    "M04": {
+      "signal": "y-dir",
+      "text": "E04 M04 · Proposed · Y / direction\nM04   A1 TB3.10 DIR1- ↔ D2 DIR-\nCommand y-pos-cmd · PID velocity y-pid-out · Pulse estimate y-pulse-estimate\nE04B feedback · y-scale-counts → y-pos-fb · DE9 5–9 unused\nProposed · LSY.1   LSY DE9.1 +5V ↔ A1 TB1.14 +5V\nProposed · LSY.2   LSY DE9.2 0V ↔ A1 TB1.11 GND\nProposed · LSY.3   LSY DE9.3 A ↔ A1 TB1.9 QA1\nProposed · LSY.4   LSY DE9.4 B ↔ A1 TB1.12 QB1"
+    },
+    "M05": {
+      "signal": "z-step",
+      "text": "E04 M05 · Proposed · Z / step\nM05   A1 TB3.14 STEP2- ↔ D3 PUL-\nCommand z-pos-cmd · PID velocity z-pid-out · Pulse estimate z-pulse-estimate\nE04B feedback · z-scale-counts → z-pos-fb · DE9 5–9 unused\nProposed · LSZ.1   LSZ DE9.1 +5V ↔ A1 TB1.22 +5V\nProposed · LSZ.2   LSZ DE9.2 0V ↔ A1 TB1.19 GND\nProposed · LSZ.3   LSZ DE9.3 A ↔ A1 TB1.17 QA2\nProposed · LSZ.4   LSZ DE9.4 B ↔ A1 TB1.20 QB2"
+    },
+    "M06": {
+      "signal": "z-dir",
+      "text": "E04 M06 · Proposed · Z / direction\nM06   A1 TB3.16 DIR2- ↔ D3 DIR-\nCommand z-pos-cmd · PID velocity z-pid-out · Pulse estimate z-pulse-estimate\nE04B feedback · z-scale-counts → z-pos-fb · DE9 5–9 unused\nProposed · LSZ.1   LSZ DE9.1 +5V ↔ A1 TB1.22 +5V\nProposed · LSZ.2   LSZ DE9.2 0V ↔ A1 TB1.19 GND\nProposed · LSZ.3   LSZ DE9.3 A ↔ A1 TB1.17 QA2\nProposed · LSZ.4   LSZ DE9.4 B ↔ A1 TB1.20 QB2"
+    },
+    "S01": {
+      "signal": "spindle-pwm",
+      "text": "E05A S01 · Proposed · Active high\nS01   A1 TB4.9 PWM0+ ↔ A2 TB1.3 PWM\nE05A S03 · Proposed · Logic reference / review return path\nS03   A1 TB4.7 GND ↔ A2 TB1.2 GND"
+    },
+    "S02": {
+      "signal": "spindle-dir",
+      "text": "E05A S02 · Proposed · High = CW at converter\nS02   A1 TB4.11 DIR+ ↔ A2 TB1.5 DIR\nE05A S03 · Proposed · Logic reference / review return path\nS03   A1 TB4.7 GND ↔ A2 TB1.2 GND"
+    },
+    "I00": {
+      "signal": "x-limit-min",
+      "text": "E06A I00 · HOLD · No switch fitted\nNo wire ID   X24A P01 ↔ A1  TB6.1   IN0\nE06A C01 · Proposed · Pair return\nC01   X24A R01 ↔ A1 TB6.3 COM0/1"
+    },
+    "I01": {
+      "signal": "x-limit-max",
+      "text": "E06A I01 · Proposed · X+ / home NC\nI01a   X24A P02 ↔ X+ / home NC (A side)\nI01b   X+ / home NC (B side) ↔ A1 TB6.2 IN1\nE06A C01 · Proposed · Pair return\nC01   X24A R01 ↔ A1 TB6.3 COM0/1"
+    },
+    "I02": {
+      "signal": "y-limit-min",
+      "text": "E06A I02 · HOLD · No switch fitted\nNo wire ID   X24A P03 ↔ A1  TB6.4   IN2\nE06A C03 · Proposed · Pair return\nC03   X24A R02 ↔ A1 TB6.6 COM2/3"
+    },
+    "I03": {
+      "signal": "y-limit-max",
+      "text": "E06A I03 · Proposed · Y+ / home NC\nI03a   X24A P04 ↔ Y+ / home NC (A side)\nI03b   Y+ / home NC (B side) ↔ A1 TB6.5 IN3\nE06A C03 · Proposed · Pair return\nC03   X24A R02 ↔ A1 TB6.6 COM2/3"
+    },
+    "I04": {
+      "signal": "z-limit-min",
+      "text": "E06A I04 · HOLD · No switch fitted\nNo wire ID   X24A P05 ↔ A1  TB6.7   IN4\nE06A C05 · Proposed · Pair return\nC05   X24A R03 ↔ A1 TB6.9 COM4/5"
+    },
+    "I05": {
+      "signal": "z-limit-max",
+      "text": "E06A I05 · Proposed · Z+ / home NC\nI05a   X24A P06 ↔ Z+ / home NC (A side)\nI05b   Z+ / home NC (B side) ↔ A1 TB6.8 IN5\nE06A C05 · Proposed · Pair return\nC05   X24A R03 ↔ A1 TB6.9 COM4/5"
+    },
+    "I06": {
+      "signal": "x-home",
+      "text": "E06A I06 · HOLD · No switch fitted\nNo wire ID   X24A P07 ↔ A1  TB6.10   IN6\nE06A C07 · HOLD · Unused return\nNo wire ID   X24A R04 ↔ A1  TB6.12   COM6/7"
+    },
+    "I07": {
+      "signal": "y-home",
+      "text": "E06A I07 · HOLD · No switch fitted\nNo wire ID   X24A P08 ↔ A1  TB6.11   IN7\nE06A C07 · HOLD · Unused return\nNo wire ID   X24A R04 ↔ A1  TB6.12   COM6/7"
+    },
+    "I08": {
+      "signal": "z-home",
+      "text": "E06B I08 · HOLD · No switch fitted\nNo wire ID   X24B P01 ↔ A1  TB6.13   IN8\nE03 C09 · Proposed · I09 status return\nC09   X24B R01 ↔ A1 TB6.15 COM8/9"
+    },
+    "I09": {
+      "signal": "estop-ok",
+      "text": "E03 I09 · Proposed · Healthy auxiliary / status only NO\nI09a   X24B P02 ↔ Healthy auxiliary / status only NO (A side)\nI09b   Healthy auxiliary / status only NO (B side) ↔ A1 TB6.14 IN9\nE03 C09 · Proposed · I09 status return\nC09   X24B R01 ↔ A1 TB6.15 COM8/9"
+    },
+    "I10": {
+      "signal": "cycle-start",
+      "text": "E06B I10 · Proposed · SB1 C-NO Cycle Start NO\nI10a   X24B P03 ↔ SB1 C-NO Cycle Start NO (A side)\nI10b   SB1 C-NO Cycle Start NO (B side) ↔ A1 TB6.16 IN10\nE06B C11 · Proposed · Pair return\nC11   X24B R02 ↔ A1 TB6.18 COM10/11"
+    },
+    "I11": {
+      "signal": "cycle-pause",
+      "text": "E06B I11 · Proposed · SB2 C-NO Cycle Pause NO\nI11a   X24B P04 ↔ SB2 C-NO Cycle Pause NO (A side)\nI11b   SB2 C-NO Cycle Pause NO (B side) ↔ A1 TB6.17 IN11\nE06B C11 · Proposed · Pair return\nC11   X24B R02 ↔ A1 TB6.18 COM10/11"
+    },
+    "I12": {
+      "signal": "probe-work",
+      "text": "E06B I12 · HOLD · Isolated sensing adapter\nNo wire ID   Work probe ↔ A1  TB6.19   IN12\nE06B C13 · HOLD · Verify both sensor types\nNo wire ID   Matched sensor return ↔ A1  TB6.21   COM12/13"
+    },
+    "I13": {
+      "signal": "probe-tool",
+      "text": "E06B I13 · HOLD · Isolated sensing adapter\nNo wire ID   Tool setter ↔ A1  TB6.20   IN13\nE06B C13 · HOLD · Verify both sensor types\nNo wire ID   Matched sensor return ↔ A1  TB6.21   COM12/13"
+    },
+    "I14": {
+      "signal": "vfd-fault",
+      "text": "E05B I14 · HOLD · Prove isolated fault contact\nNo wire ID   X24B P05 ↔ A1  TB6.22   IN14\nE05B C15 · Proposed · Shared return\nC15   X24B R03 ↔ A1 TB6.24 COM14/15"
+    },
+    "I15": {
+      "signal": "unassigned",
+      "text": "E05B I15 · HOLD · Spare / no spindle cooling I/O\nNo wire ID   Unassigned ↔ A1  TB6.23   IN15\nE05B C15 · Proposed · Shared return\nC15   X24B R03 ↔ A1 TB6.24 COM14/15"
+    },
+    "I16": {
+      "signal": "drive-fault",
+      "text": "E03 I16 · HOLD · E04 drive fault interface\nNo wire ID   X24B P06 ↔ A1  TB5.1   IN16\nE03 C17 · Proposed · Shared field common\nC17   X24B R04 ↔ A1 TB5.3 COM16/17"
+    },
+    "I17": {
+      "signal": "machine-ready",
+      "text": "E03 I17 · Proposed · Optional ready contact NO\nI17a   X24B P07 ↔ Optional ready contact NO (A side)\nI17b   Optional ready contact NO (B side) ↔ A1 TB5.2 IN17\nE03 C17 · Proposed · Shared field common\nC17   X24B R04 ↔ A1 TB5.3 COM16/17"
+    },
+    "O00": {
+      "signal": "spindle-enable",
+      "text": "E05A O00a · Proposed · Low enables converter\nO00a   A2 TB1.4 ENABLE ↔ A1 TB5.14 OUT0+\nE05A O00b · Proposed · Switched return to logic domain\nO00b   A1 TB5.13 OUT0- ↔ X5 R05"
+    },
+    "O01": {
+      "signal": "x-enable",
+      "text": "E04 O01 · HOLD · Optional enable interface\nNo wire ID   A1  TB5.15(-) / 16(+) ↔ D1   ENA pair"
+    },
+    "O02": {
+      "signal": "y-enable",
+      "text": "E04 O02 · HOLD · Optional enable interface\nNo wire ID   A1  TB5.17(-) / 18(+) ↔ D2   ENA pair"
+    },
+    "O03": {
+      "signal": "z-enable",
+      "text": "E04 O03 · HOLD · Optional enable interface\nNo wire ID   A1  TB5.19(-) / 20(+) ↔ D3   ENA pair"
+    },
+    "O04": {
+      "signal": "unassigned",
+      "text": "E05B O04 · HOLD · Spare / no spindle cooling I/O\nNo wire ID   A1  TB5.21(-) / 22(+) ↔ Unassigned"
+    },
+    "O05": {
+      "signal": "unassigned",
+      "text": "E05B O05 · HOLD · Spare / no machining coolant I/O\nNo wire ID   A1  TB5.23(-) / 24(+) ↔ Unassigned"
+    },
+    "P00": {
+      "signal": "mpg-x",
+      "text": "E06D P00.1 · Proposed · XT2.14 / C3 / X wheel / A\nP00.1   HW1 A ↔ XT2.14 via C3 · A3 P2.14 ENC0A\nE06D P00.2 · Proposed · XT2.15 / C3 / X wheel / B\nP00.2   HW1 B ↔ XT2.15 via C3 · A3 P2.15 ENC0B\nE06D P00.3 · HOLD · X wheel / V+\nNo wire ID   HW1   V+ ↔ X5 P02\nE06D P00.4 · Proposed · X wheel / 0 V\nP00.4   HW1 0 V ↔ X5 R02"
+    },
+    "P01": {
+      "signal": "mpg-y",
+      "text": "E06D P01.1 · Proposed · XT2.16 / C3 / Y wheel / A\nP01.1   HW2 A ↔ XT2.16 via C3 · A3 P2.16 ENC1A\nE06D P01.2 · Proposed · XT2.17 / C3 / Y wheel / B\nP01.2   HW2 B ↔ XT2.17 via C3 · A3 P2.17 ENC1B\nE06D P01.3 · HOLD · Y wheel / V+\nNo wire ID   HW2   V+ ↔ X5 P03\nE06D P01.4 · Proposed · Y wheel / 0 V\nP01.4   HW2 0 V ↔ X5 R03"
+    },
+    "P02": {
+      "signal": "mpg-z",
+      "text": "E06D P02.1 · Proposed · XT2.18 / C3 / Z wheel / A\nP02.1   HW3 A ↔ XT2.18 via C3 · A3 P2.18 ENC2A\nE06D P02.2 · Proposed · XT2.19 / C3 / Z wheel / B\nP02.2   HW3 B ↔ XT2.19 via C3 · A3 P2.19 ENC2B\nE06D P02.3 · HOLD · Z wheel / V+\nNo wire ID   HW3   V+ ↔ X5 P04\nE06D P02.4 · Proposed · Z wheel / 0 V\nP02.4   HW3 0 V ↔ X5 R04"
+    },
+    "P03": {
+      "signal": "feed-override",
+      "text": "E06F P03.1 · Proposed · XT2.1 / C3 / Feed / low\nP03.1   RV1 CCW ↔ XT2.1 via C3 · A3 P2.1 GND\nE06F P03.2 · Proposed · XT2.3 / C3 / Feed / demand\nP03.2   RV1 Wiper ↔ XT2.3 via C3 · A3 P2.3 IN0\nE06F P03.3 · Proposed · XT2.11 / C3 / Feed / high\nP03.3   RV1 CW ↔ XT2.11 via C3 · A3 P2.11 AVDD"
+    },
+    "P04": {
+      "signal": "spindle-override",
+      "text": "E06F P04.1 · Proposed · XT2.2 / C3 / Spindle / low\nP04.1   RV2 CCW ↔ XT2.2 via C3 · A3 P2.2 GND\nE06F P04.2 · Proposed · XT2.4 / C3 / Spindle / demand\nP04.2   RV2 Wiper ↔ XT2.4 via C3 · A3 P2.4 IN1\nE06F P04.3 · Proposed · XT2.12 / C3 / Spindle / high\nP04.3   RV2 CW ↔ XT2.12 via C3 · A3 P2.12 AVDD"
+    },
+    "P05": {
+      "signal": "rapid-select",
+      "text": "E06E P05.0 · Proposed · XT1.1 / C2 / Rapid / Common\nP05.0   SW1 C ↔ XT1.1 via C2 · A3 P1.1 GND\nE06E P05.1 · Proposed · XT1.11 / C2 / Rapid / 5%\nP05.1   SW1 1 ↔ XT1.11 via C2 · A3 P1.11 IN16\nE06E P05.2 · Proposed · XT1.12 / C2 / Rapid / 25%\nP05.2   SW1 2 ↔ XT1.12 via C2 · A3 P1.12 IN17\nE06E P05.3 · Proposed · XT1.13 / C2 / Rapid / 50%\nP05.3   SW1 3 ↔ XT1.13 via C2 · A3 P1.13 IN18\nE06E P05.4 · Proposed · XT1.14 / C2 / Rapid / 100%\nP05.4   SW1 4 ↔ XT1.14 via C2 · A3 P1.14 IN19\nE06E P05.5 · HOLD · XT2.7 / C3 / Reserved / external pull-up TBD\nNo wire ID   SW1   5 ↔ A3  P2.7   IN4\nE06E P05.6 · HOLD · XT2.8 / C3 / Reserved / external pull-up TBD\nNo wire ID   SW1   6 ↔ A3  P2.8   IN5"
+    },
+    "P06": {
+      "signal": "jog-select",
+      "text": "E06E P06.0 · Proposed · XT1.2 / C2 / Jog / Common\nP06.0   SW2 C ↔ XT1.2 via C2 · A3 P1.2 GND\nE06E P06.1 · Proposed · XT1.15 / C2 / Jog / 1\nP06.1   SW2 1 ↔ XT1.15 via C2 · A3 P1.15 IN20\nE06E P06.2 · Proposed · XT1.16 / C2 / Jog / 2\nP06.2   SW2 2 ↔ XT1.16 via C2 · A3 P1.16 IN21\nE06E P06.3 · Proposed · XT1.17 / C2 / Jog / 3\nP06.3   SW2 3 ↔ XT1.17 via C2 · A3 P1.17 IN22\nE06E P06.4 · Proposed · XT1.18 / C2 / Jog / 4\nP06.4   SW2 4 ↔ XT1.18 via C2 · A3 P1.18 IN23\nE06E P06.5 · HOLD · XT2.9 / C3 / Reserved / external pull-up TBD\nNo wire ID   SW2   5 ↔ A3  P2.9   IN6\nE06E P06.6 · HOLD · XT2.10 / C3 / Reserved / external pull-up TBD\nNo wire ID   SW2   6 ↔ A3  P2.10   IN7"
+    }
+  }
+}
