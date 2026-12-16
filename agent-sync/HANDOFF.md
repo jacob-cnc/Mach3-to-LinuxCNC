@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.8 offline incident timeline
+
+- **Changes** - tools/diagnostic_timeline.py reads a single proposal 81 export without a running GUI. See P4.8 for usage.
+- **Verified** - Combined 2cfac493 Qt export preserved connected, injected command row, disconnect, controller message and reconnect in that order. Three offline tests cover ties, loss and invalid positions.
+- **Open questions** - No LinuxCNC or panel evidence from this fixture.
+- **Next step** - Use the reader for SIM log review when the export changes reach Claude's branch.
+
 ### 2026-12-15 - P2.3 candidate INI comparison
 
 - **Changes** - Optional --candidate-ini in tools/capacity_review.py links timing and XYZ worksheets to a read-only profile digest.
