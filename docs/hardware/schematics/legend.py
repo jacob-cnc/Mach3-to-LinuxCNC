@@ -126,7 +126,7 @@ def build():
                                       "Leave field side open", "—", "—", "Unused"))
     rev = ET.parse(ROOT / "qet/3040.qet").find("diagram").get("indexrev")
     lines = [f"# 3040 wiring legend · Review {rev}", "",
-             f"{len(rows)} scheduled paths · [QElectroTech](qet/3040.qet) · [E07 schedule](connections.md) · [BOM](../panel-selections.md)", "",
+             f"{len(rows)} scheduled paths · [QElectroTech](qet/3040.qet) · [E07 schedule](connections.md) · [Conductor worksheet](conductors.csv) · [BOM](../panel-selections.md)", "",
              "Search a terminal such as **TB6.16** or follow a device link. Match the sheet and path at both ends. A contact or inline fuse splits a path into **a** before and **b** after the contact. The opposite endpoint can be beyond a switch, fuse or interface. A row does not imply a direct jumper.", "",
              "**HOLD** means unresolved or intentionally unused. Proposed routes are unverified. Trace only with hazardous energy isolated. Unlisted pins have no documented assignment here. See the [power map](power.md). Bus numbers are placeholders. 00 is the feed. P and R are positive and return.", "",
              " · ".join(f"[{tag} {name}](#{tag.lower()})" for tag,name in NAMES.items()), ""]

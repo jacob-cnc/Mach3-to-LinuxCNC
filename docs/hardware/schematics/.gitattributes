@@ -1,1 +1,3 @@
 *.pdf binary
+qet/3040.qet text eol=lf
+conductors.csv text eol=lf

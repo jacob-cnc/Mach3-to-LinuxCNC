@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P1.2 and P5.1 conductor survey
+
+- **Changes** - Linked the blank conductor survey from the generated wiring legend. The checker binds every row to the QET digest and E07 endpoints. Private observations remain outside Git.
+- **Verified** - All 97 conductor IDs matched. All 61 HOLD paths remain excluded. Main passed 127 tests with one POSIX skip. No schematic connections changed.
+- **Open questions** - All 97 observations are unknown. No physical acceptance inferred.
+- **Next step** - Use the private worksheet alongside the separate breakout continuity survey when hardware evidence is available.
+
 ### 2026-12-15 - P8.5 discard pending resume on display close
 
 - **Changes** - [Proposal 37](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/f21125a) follows 36. Invalidate planning and late confirmation before closing the backend.

@@ -2,6 +2,16 @@
 
 [Wiring legend by device, pin and bus](legend.md)
 
+## P1.2 and P5.1 conductor survey
+
+Copy the [blank CSV](conductors.csv) outside the checkout. Review G has 79 proposed paths, including 18 split at a contact or fuse, giving 97 drawing IDs. All 61 HOLD paths are excluded. These are drawing references only. A drawn conductor can span interfaces. The C2/C3 breakout details still require the separate [ribbon record](ribbons.csv). Keep extra physical segments, spares and discrepancies in the private evidence linked from each row.
+
+Import all columns as text. Preserve the first seven columns. For each observed conductor record the cable and core IDs, actual labels at both ends, shared common ID or `none`, and a private evidence ID. Use a unique wire ID and core `single` for a standalone lead. Use `?` for unknowns. Enter `match` only after independent comparison. Use `difference` with evidence and notes for a discrepancy, including an absent connection. Do not change the drawing fields to force agreement.
+
+Run `python -B tools/conductor_review.py PRIVATE/survey.csv` from main. Exit 1 means open items or differences. Exit 2 indicates invalid records, including repeated cable/core combinations. Exit 0 describes reported matches only. The checker cannot interpret physical labels, verify observations or release work.
+
+After a drawing change, run `python -B docs/hardware/schematics/qet/check.py` and generate a new blank file with `python -B tools/conductor_review.py PRIVATE/new.csv --template`. Review the changes before updating the tracked blank. Retain earlier survey records against their original revision.
+
 [Review G PDF](qet/3040-Review-G.pdf) · [Native QElectroTech master](qet/3040.qet) · [Review instructions](qet/README.md). E07 tracks G. See [power allocations](power.md). The earlier PDF and Draw.io files below remain archived at A.
 
 ## Archived Issue A

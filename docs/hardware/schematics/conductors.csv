@@ -1,0 +1,98 @@
+drawing_sha256,sheet,path,conductor,drawn_a,function,drawn_b,cable_id,core_id,observed_a,observed_b,shared_common,finding,evidence_id,notes
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E02,L01,L01a,PS1 3 +5V,F1 inline fuse / 7I95T,F1 inline fuse / 7I95T (A side),?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E02,L01,L01b,F1 inline fuse / 7I95T (B side),F1 inline fuse / 7I95T,A1  P3.1   +5 V,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E02,L02,L02,PS1 1 0L,Dedicated logic return,A1  P3.2   GND,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E02,L05,L05a,PS1 4 +5V,F3 inline fuse / X5,F3 inline fuse / X5 (A side),?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E02,L05,L05b,F3 inline fuse / X5 (B side),F3 inline fuse / X5,X5 P00,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E02,L06,L06,PS1 2 0L,Auxiliary return,X5 R00,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E02,L03,L03a,X5 P01,F2 inline fuse / SPINX1A,F2 inline fuse / SPINX1A (A side),?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E02,L03,L03b,F2 inline fuse / SPINX1A (B side),F2 inline fuse / SPINX1A,A2  TB1.6   +5 V,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E02,L04,L04,X5 R01,Converter return,A2  TB1.1   GND,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E02,F01,F01a,PS2 3 +24V,F4A inline fuse / X24A,F4A inline fuse / X24A (A side),?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E02,F01,F01b,F4A inline fuse / X24A (B side),F4A inline fuse / X24A,X24A P00,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E02,F02,F02,PS2 1 0F,Field return,X24A R00,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E02,F03,F03a,PS2 4 +24V,F4B inline fuse / X24B,F4B inline fuse / X24B (A side),?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E02,F03,F03b,F4B inline fuse / X24B (B side),F4B inline fuse / X24B,X24B P00,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E02,F04,F04,PS2 2 0F,Field return,X24B R00,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E03,I09,I09a,X24B P02,Healthy auxiliary  /  status only NO,Healthy auxiliary  /  status only NO (A side),?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E03,I09,I09b,Healthy auxiliary  /  status only NO (B side),Healthy auxiliary  /  status only NO,A1  TB6.14   IN9,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E03,C09,C09,X24B R01,Shared with Z home E06A,A1  TB6.15   COM8/9,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E03,I17,I17a,X24B P07,Optional ready contact NO,Optional ready contact NO (A side),?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E03,I17,I17b,Optional ready contact NO (B side),Optional ready contact NO,A1  TB5.2   IN17,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E03,C17,C17,X24B R04,Shared field common,A1  TB5.3   COM16/17,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E04,M01,M01,A1  TB3.2   STEP0-,X   /   step,D1   PUL-,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E04,M02,M02,A1  TB3.4   DIR0-,X   /   direction,D1   DIR-,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E04,VX,VX,A1  TB3.6   5VP,X   /   protected +5 V,D1   +5 common,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E04,M03,M03,A1  TB3.8   STEP1-,Y   /   step,D2   PUL-,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E04,M04,M04,A1  TB3.10   DIR1-,Y   /   direction,D2   DIR-,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E04,VY,VY,A1  TB3.12   5VP,Y   /   protected +5 V,D2   +5 common,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E04,M05,M05,A1  TB3.14   STEP2-,Z   /   step,D3   PUL-,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E04,M06,M06,A1  TB3.16   DIR2-,Z   /   direction,D3   DIR-,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E04,VZ,VZ,A1  TB3.18   5VP,Z   /   protected +5 V,D3   +5 common,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E05A,S01,S01,A1  TB4.9   PWM0+,Active high,A2  TB1.3   PWM,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E05A,S02,S02,A1  TB4.11   DIR+,High = CW at converter,A2  TB1.5   DIR,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E05A,S03,S03,A1  TB4.7   GND,Logic reference  /  review return path,A2  TB1.2   GND,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E05A,O00a,O00a,A2  TB1.4   ENABLE,Low enables converter,A1  TB5.14   OUT0+,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E05A,O00b,O00b,A1  TB5.13   OUT0-,Switched return to logic domain,X5 R05,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E05A,A01,A01,A2  TB2.1   SP-,Analog low,VFD  GND,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E05A,A02,A02,A2  TB2.2   SPV,Speed demand,VFD  AI1,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E05A,A03,A03,A2  TB2.3   SP+,Reference supplied by VFD,VFD  10V,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E05B,C15,C15,X24B R03,Shared return,A1  TB6.24   COM14/15,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06A,I00,I00a,X24A P01,X minimum NC,X minimum NC (A side),?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06A,I00,I00b,X minimum NC (B side),X minimum NC,A1  TB6.1   IN0,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06A,I01,I01a,X24A P02,X maximum NC,X maximum NC (A side),?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06A,I01,I01b,X maximum NC (B side),X maximum NC,A1  TB6.2   IN1,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06A,C01,C01,X24A R01,Pair return,A1  TB6.3   COM0/1,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06A,I02,I02a,X24A P03,Y minimum NC,Y minimum NC (A side),?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06A,I02,I02b,Y minimum NC (B side),Y minimum NC,A1  TB6.4   IN2,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06A,I03,I03a,X24A P04,Y maximum NC,Y maximum NC (A side),?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06A,I03,I03b,Y maximum NC (B side),Y maximum NC,A1  TB6.5   IN3,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06A,C03,C03,X24A R02,Pair return,A1  TB6.6   COM2/3,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06A,I04,I04a,X24A P05,Z minimum NC,Z minimum NC (A side),?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06A,I04,I04b,Z minimum NC (B side),Z minimum NC,A1  TB6.7   IN4,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06A,I05,I05a,X24A P06,Z maximum NC,Z maximum NC (A side),?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06A,I05,I05b,Z maximum NC (B side),Z maximum NC,A1  TB6.8   IN5,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06A,C05,C05,X24A R03,Pair return,A1  TB6.9   COM4/5,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06A,I06,I06a,X24A P07,X home (optional) NC,X home (optional) NC (A side),?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06A,I06,I06b,X home (optional) NC (B side),X home (optional) NC,A1  TB6.10   IN6,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06A,I07,I07a,X24A P08,Y home (optional) NC,Y home (optional) NC (A side),?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06A,I07,I07b,Y home (optional) NC (B side),Y home (optional) NC,A1  TB6.11   IN7,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06A,C07,C07,X24A R04,Pair return,A1  TB6.12   COM6/7,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06B,I08,I08a,X24B P01,Z home (optional) NC,Z home (optional) NC (A side),?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06B,I08,I08b,Z home (optional) NC (B side),Z home (optional) NC,A1  TB6.13   IN8,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06B,I10,I10a,X24B P03,SB1   C-NO   Cycle Start NO,SB1   C-NO   Cycle Start NO (A side),?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06B,I10,I10b,SB1   C-NO   Cycle Start NO (B side),SB1   C-NO   Cycle Start NO,A1  TB6.16   IN10,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06B,I11,I11a,X24B P04,SB2   C-NO   Cycle Pause NO,SB2   C-NO   Cycle Pause NO (A side),?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06B,I11,I11b,SB2   C-NO   Cycle Pause NO (B side),SB2   C-NO   Cycle Pause NO,A1  TB6.17   IN11,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06B,C11,C11,X24B R02,Pair return,A1  TB6.18   COM10/11,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06C,C1.1,C1.1,A1  TB4.17   TX0-,Pair 1   /   Controller to panel,A3  J1.1   RX-,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06C,C1.2,C1.2,A1  TB4.16   TX0+,Pair 1   /   Controller to panel,A3  J1.2   RX+,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06C,C1.3,C1.3,A1  TB4.15   RX0-,Pair 2   /   Panel to controller,A3  J1.3   TX-,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06C,C1.6,C1.6,A1  TB4.14   RX0+,Pair 2   /   Panel to controller,A3  J1.6   TX+,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06C,C1.4,C1.4,A1  TB4.13   GND,Pair 3   /   Return branch A,A3  J1.4   GND,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06C,C1.5,C1.5,A1  TB4.13   GND,Pair 3   /   Return branch B,A3  J1.5   GND,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06D,P00.1,P00.1,HW1   A,XT2.14 / C3 / X wheel   /   A,A3  P2.14   ENC0A,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06D,P00.2,P00.2,HW1   B,XT2.15 / C3 / X wheel   /   B,A3  P2.15   ENC0B,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06D,P00.4,P00.4,HW1   0 V,X wheel   /   0 V,X5 R02,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06D,P01.1,P01.1,HW2   A,XT2.16 / C3 / Y wheel   /   A,A3  P2.16   ENC1A,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06D,P01.2,P01.2,HW2   B,XT2.17 / C3 / Y wheel   /   B,A3  P2.17   ENC1B,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06D,P01.4,P01.4,HW2   0 V,Y wheel   /   0 V,X5 R03,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06D,P02.1,P02.1,HW3   A,XT2.18 / C3 / Z wheel   /   A,A3  P2.18   ENC2A,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06D,P02.2,P02.2,HW3   B,XT2.19 / C3 / Z wheel   /   B,A3  P2.19   ENC2B,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06D,P02.4,P02.4,HW3   0 V,Z wheel   /   0 V,X5 R04,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06E,P05.0,P05.0,SW1   C,XT1.1 / C2 / Rapid   /   Common,A3  P1.1   GND,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06E,P05.1,P05.1,SW1   1,XT1.11 / C2 / Rapid   /   5%,A3  P1.11   IN16,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06E,P05.2,P05.2,SW1   2,XT1.12 / C2 / Rapid   /   25%,A3  P1.12   IN17,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06E,P05.3,P05.3,SW1   3,XT1.13 / C2 / Rapid   /   50%,A3  P1.13   IN18,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06E,P05.4,P05.4,SW1   4,XT1.14 / C2 / Rapid   /   100%,A3  P1.14   IN19,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06E,P06.0,P06.0,SW2   C,XT1.2 / C2 / Jog   /   Common,A3  P1.2   GND,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06E,P06.1,P06.1,SW2   1,XT1.15 / C2 / Jog   /   1,A3  P1.15   IN20,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06E,P06.2,P06.2,SW2   2,XT1.16 / C2 / Jog   /   2,A3  P1.16   IN21,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06E,P06.3,P06.3,SW2   3,XT1.17 / C2 / Jog   /   3,A3  P1.17   IN22,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06E,P06.4,P06.4,SW2   4,XT1.18 / C2 / Jog   /   4,A3  P1.18   IN23,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06F,P03.1,P03.1,RV1   CCW,XT2.1 / C3 / Feed   /   low,A3  P2.1   GND,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06F,P03.2,P03.2,RV1   Wiper,XT2.3 / C3 / Feed   /   demand,A3  P2.3   IN0,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06F,P03.3,P03.3,RV1   CW,XT2.11 / C3 / Feed   /   high,A3  P2.11   AVDD,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06F,P04.1,P04.1,RV2   CCW,XT2.2 / C3 / Spindle   /   low,A3  P2.2   GND,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06F,P04.2,P04.2,RV2   Wiper,XT2.4 / C3 / Spindle   /   demand,A3  P2.4   IN1,?,?,?,?,?,?,?,?
+efbe3a87dd1eca849ca4a98ce1da9a5d20d855c29a96ae5f5027c19efe0443ad,E06F,P04.3,P04.3,RV2   CW,XT2.12 / C3 / Spindle   /   high,A3  P2.12   AVDD,?,?,?,?,?,?,?,?
