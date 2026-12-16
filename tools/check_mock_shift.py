@@ -146,6 +146,17 @@ class Shift(unittest.TestCase):
         recovered = tick(6)
         self.assertEqual(recovered.axes, held.axes)
         self.assertEqual(recovered.program_state, ProgramState.STEP_WAIT)
+        if log_path:
+            backend.disconnect()
+            tick()
+            refused = backend.run_program(request)
+            self.assertFalse(refused.ok)
+            self.assertIn("not connected", refused.reason.lower())
+            backend.reconnect()
+            restored = tick(6)
+            self.assertEqual(restored.axes, held.axes)
+            self.assertEqual(restored.program_state, ProgramState.STEP_WAIT)
+            self.assertEqual(restored.pending_start_request, request)
 
         # Hold longer than both moves combined. Only one block may advance.
         for x, y in ((0.25, 0), (0.25, 0.5)):
@@ -164,6 +175,18 @@ class Shift(unittest.TestCase):
         backend.panel_buttons(start=False)
         self.assertTrue(backend.machine_off().ok)
         self.assertEqual(tick().power, PowerState.OFF)
+        if log_path:
+            rows = [[res.request_id, res.command, res.status.value,
+                     args.replace(str(program), "<fixture>"), res.reason]
+                    for _, res, args in backend.command_log]
+            self.assertEqual(len({row[0] for row in rows}), len(rows))
+            self.assertEqual(sum(row[0] == refused.request_id for row in rows), 1)
+            self.assertEqual([row[1] for row in rows], [
+                "estop_reset", "machine_on", "home_all", "load_program",
+                "run_program", "set_single_block", "run_program", "machine_off"])
+            self.assertEqual([row[2] for row in rows], ["accepted"] * 6 + ["rejected", "accepted"])
+            self.assertEqual(rows[4][3], rows[6][3])
+            recorded[program.read_text().split()[0]] = rows
 
     def fault_recovery(self, program, units, x, y, feed):
         clock = FakeClock()
@@ -240,6 +263,10 @@ class Shift(unittest.TestCase):
                                     self.assertAlmostEqual(a, b, places=8)
                         reference = trace
                     self.assertEqual(hashlib.sha256(program.read_bytes()).digest(), digest)
+        if log_path and len(recorded) == 2:
+            with log_path.open("x", encoding="utf8", newline="\n") as stream:
+                json.dump(recorded, stream, indent=2)
+                stream.write("\n")
 
 
 def check_path(samples):
@@ -266,6 +293,13 @@ if __name__ == "__main__":
     single_block = "--single-block" in sys.argv
     if single_block:
         sys.argv.remove("--single-block")
+    log_path = None
+    recorded = {}
+    if "--panel-log" in sys.argv:
+        index = sys.argv.index("--panel-log")
+        log_path = Path(sys.argv[index + 1])
+        del sys.argv[index:index + 2]
+        single_block = True
     fault = "--fault" in sys.argv
     if fault:
         sys.argv.remove("--fault")

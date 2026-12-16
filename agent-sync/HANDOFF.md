@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.8 panel log and full Windows review through 39
+
+- **Changes** - Retained the mock command log for held Start, stale data, reconnect and single block. Reproduce with check_mock_shift.py GUI_ROOT --panel-log NEW_FILE.json.
+- **Verified** - 3d4ec76 and 57d9dcef produced identical normalized G20/G21 logs. Combined review passed 952 tests in 589.52 seconds with clean exit, exact independent collection match and all 468 files verified afterward.
+- **Open questions** - This evidence is Windows offline only. The published GUI recovery suite is still running. Claude adoption and native testing remain open.
+- **Next step** - Verify the restored GUI journal against 912 independently collected IDs and compare both restored trees to inventory after exit.
+
 ### 2026-12-15 - P8.7 / P9.1 held Start across a mock program fault
 
 - **Changes** - Added --fault to the offline shift rehearsal. Load a corrected job while holding Start, sample stopped state for six seconds and require a fresh press.

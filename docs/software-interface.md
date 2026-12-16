@@ -34,9 +34,17 @@ Use the [panel contract](hardware/panel-bom.md#decode-contract). The mock curren
 
 - [ ] Start offline in inches. Show a persistent mock banner. Display 0.001 in as 0.0254 mm without changing stored scale or issuing a command.
 - [ ] Exercise each wheel, mode and knob position. Confirm no deferred counts after re-enable.
-- [ ] Exercise a held Start, pause, single block, stale data and reconnection. Record the mock command log.
+- [x] Exercise a held Start, pause, single block, stale data and reconnection. Record the [mock command log](#offline-panel-command-log).
 - [ ] Show missing probes without blocking manual setup. Keep editor work separate from controller state.
 - [ ] Document commands to run tests, limitations and requested interface changes in the Claude branch handoff.
+
+## Offline panel command log
+
+Run `python -B tools/check_mock_shift.py TRUSTED_GUI_ROOT --panel-log NEW_FILE.json` in a fresh mock test process. This enables the single-block trial. Use the exact flags shown to reproduce the request numbers. Other trials in the same process consume additional IDs.
+
+Published GUI 3d4ec76 and review tree 57d9dcef produced the same [G20 and G21 rows](panel-commands.json). Each row contains request ID, command, status, arguments and reason. Wall-clock times are omitted and the temporary program path is replaced with `<fixture>`. The backend handles panel edges internally, so Pause and individual step presses appear in the state assertions in [the rehearsal](../tools/check_mock_shift.py), outside the command rows.
+
+The first Start request was accepted. The mock paused during X and entered single block. Holding Start across stale recovery and then across a disconnect and reconnect left the axes stationary in step wait for six simulated seconds after each recovery. A deliberate replay during disconnection was rejected. Subsequent release and press cycles advanced X, Y and program end separately. This trial uses synthetic motion and a fake clock. Native SIM panel and physical checks remain separate.
 
 ## Manual coolant · Review D
 
