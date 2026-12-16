@@ -185,3 +185,22 @@ def test_engine_waits_while_the_route_switch_is_settling(mock, clock):
     jog.update(mock.poll())
     assert jog.state == "active"
 
+
+
+def test_live_limits_compound_to_throws_1_to_3(mock, clock):
+    """Jacob 2026-12-16 22:43Z: throw 4 is refused on the real machine."""
+    from dataclasses import replace
+    from machine.compound import LIVE_MAX_THROW, max_throw_for
+    from machine.interface import OperatingMode
+    ready(mock, clock)
+    s = mock.snapshot
+    s = replace(s, panel=replace(s.panel, jog_mode=JogMode.INCREMENTAL,
+                                 pending_jog_mode=None, knob_detent=4, jog_block_reason=""))
+    assert "throw" not in compound_block_reason(s)            # SIM keeps all four
+    assert "throws 1-3" in compound_block_reason(s, LIVE_MAX_THROW)
+    s3 = replace(s, panel=replace(s.panel, knob_detent=3))
+    assert compound_block_reason(s3, LIVE_MAX_THROW) == ""
+
+    class Live:
+        mode = OperatingMode.LIVE
+    assert max_throw_for(Live()) == 3 and max_throw_for(mock) == 4

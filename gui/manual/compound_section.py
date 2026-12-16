@@ -30,7 +30,7 @@ from gui.components.widgets import Section, caption
 from gui.unit_state import UnitState
 from machine.compound import (
     AXIS_NAMES, LINEAR_PRESETS, PLANE_AXES, ArcStart, CompoundJog, Quadrant,
-    compound_block_reason, normalise_angle,
+    compound_block_reason, max_throw_for, normalise_angle,
 )
 
 QUADRANTS = (Quadrant.NE, Quadrant.NW, Quadrant.SW, Quadrant.SE)
@@ -338,7 +338,8 @@ class CompoundSection(Section):
         if was and not self.jog.active:
             self.message.emit(f"Compound jog off: {self.jog.reason}", "warn")
         if not self.jog.active:
-            why = (self.backend.compound_unavailable_reason() or compound_block_reason(s))
+            why = (self.backend.compound_unavailable_reason()
+                   or compound_block_reason(s, max_throw_for(self.backend)))
             self.btn_on.setEnabled(not why)
             self.btn_on.setToolTip(why or "Route the drive wheel along the path")
         self._refresh()

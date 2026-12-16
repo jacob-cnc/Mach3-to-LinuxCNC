@@ -75,7 +75,9 @@ found are made in the same commit (listed under "Fixed in this review").
    20 Hz poll. Endpoints are exact, but between polls the tool can stray from the
    line or arc by up to one poll's travel. At throw 4 (0.1 in/count) that can be
    large. **Recommendation for LIVE:** limit compound jog to throws 1-3, or cap
-   the counts per poll. This is not built yet and is flagged for Jacob.
+   the counts per poll. **Decided by Jacob (2026-12-16 22:43Z): throws 1-3 on
+   the real machine.** Built: `LIVE_MAX_THROW = 3` in machine/compound.py;
+   LIVE refuses throw 4 ("compound jog runs on knob throws 1-3"). SIM keeps 1-4.
 9. **Exact arithmetic.** scaled_s32_sums computes doubles and casts to s32.
    With scales of exactly 0, 1 and -1 and counts below 2^31, the result is exact.
    The scale pins default to 1.0, so the file `sets` each gain and cancel signal
@@ -99,7 +101,7 @@ found are made in the same commit (listed under "Fixed in this review").
 - Load the same file (rename it compound-jog.hal) from the LIVE INI after
   ../sim/mill-panel-sim.hal. Then drop the LIVE refusal in
   LiveBackend.compound_unavailable_reason.
-- Decide finding 8 (throw limit or per-poll cap).
+- Finding 8 decided and built: throws 1-3 only in LIVE.
 - First run on the machine: air cuts only, throw 1-2, watching the position
   view against the scales.
 

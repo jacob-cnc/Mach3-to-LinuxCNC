@@ -244,7 +244,18 @@ class CompoundEngine:
 # Session controller: interlocks, routing handshake, engine stepping
 # ======================================================================
 
-def compound_block_reason(s) -> str:
+# Jacob (2026-12-16 22:43Z, R19 finding 8): on the real machine compound jog
+# runs on knob throws 1-3 only. Throw 4 (0.1 in/count) can stray too far from
+# the path between polls, because each axis plans its own move.
+LIVE_MAX_THROW = 3
+
+
+def max_throw_for(backend) -> int:
+    from machine.interface import OperatingMode  # noqa: PLC0415
+    return LIVE_MAX_THROW if getattr(backend, "mode", None) is OperatingMode.LIVE else 4
+
+
+def compound_block_reason(s, max_throw: int = 4) -> str:
     """Why compound jog may not run now ('' = it may). Shared by GUI and tests."""
     from machine.interface import Freshness, manual_block_reason  # noqa: PLC0415
     from machine.jog import JogMode, per_count_travel_in  # noqa: PLC0415
@@ -261,6 +272,8 @@ def compound_block_reason(s) -> str:
         return "compound jog needs Incremental jog mode"
     if per_count_travel_in(p.knob_detent, p.jog_mode) is None:
         return "jog knob not on throws 1-4"
+    if p.knob_detent > max_throw:
+        return f"compound jog runs on knob throws 1-{max_throw} on this machine"
     if p.jog_block_reason:
         return p.jog_block_reason
     return ""
@@ -310,7 +323,8 @@ class CompoundJog:
 
     def activate(self, s) -> str:
         """Start (or restart with new settings). Returns '' or the refusal."""
-        why = (self.backend.compound_unavailable_reason() or compound_block_reason(s)
+        why = (self.backend.compound_unavailable_reason()
+               or compound_block_reason(s, max_throw_for(self.backend))
                or ("" if s.at_rest else "wait for the axes to stop"))
         limits = None
         if not why:
@@ -351,7 +365,7 @@ class CompoundJog:
     def update(self, s) -> None:
         if not self.active:
             return
-        why = compound_block_reason(s)
+        why = compound_block_reason(s, max_throw_for(self.backend))
         if why:
             self.deactivate(why)
             return
