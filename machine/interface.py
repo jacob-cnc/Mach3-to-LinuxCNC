@@ -114,7 +114,7 @@ class ProbeResult:
 class OverrideChannel:
     """Panel override: what the operator asked for and what is applied."""
     requested: Optional[float] = None   # fraction, None if no valid reading
-    applied: float = 1.0
+    applied: Optional[float] = 1.0  # None when controller readback is unavailable
     valid: bool = False
     stale: bool = False
 
