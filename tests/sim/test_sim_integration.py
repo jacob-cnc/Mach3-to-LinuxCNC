@@ -1820,3 +1820,48 @@ def test_45_interpreter_check_leaves_the_controller_tool_data_alone(sim, backend
     ensure_on_and_homed(backend)
     ok(backend.mdi("G4 P0.1"))
     assert poll_for(backend, 5, lambda s: s.at_rest).tools is not None
+
+
+@pytest.mark.skipif(not os.environ.get("MILL_SIM_CAM_DIR"), reason="optional retained CAM review")
+def test_46_retained_cam_snapshot_checks(backend, tmp_path_factory, monkeypatch):
+    """P4.7 isolated SIM only. Load and Check the reviewed LF bytes without Start."""
+    from hashlib import sha256
+    from gui.program_gate import ProgramGate
+    from machine.interface import ToolEntry
+
+    expected = {
+        "plate-inch-v2-G20.txt": "0f63fe4ab83e313119fdadca3da6f68ea003a6589070ef4ff942351b230800ff",
+        "plate-inch-v2-G21.txt": "dec08a6b39b376446681a5f239c53d8b3b80e7d6fa0445bca4a49a4dfd05b854",
+        "plate-mm-v2-G20.txt": "b2df25ef3343dbe95449cd7e1b03b09356cf98dda36db790a8e28119c1bfbc47",
+        "plate-mm-v2-G21.txt": "02a2c175ec224e5e0dd036e9e092e09a05d4da35549c46d5968c96300542876e",
+    }
+    root = Path(os.environ["MILL_SIM_CAM_DIR"])
+    inputs = {name: (root / name).read_bytes() for name in expected}
+    assert {k: sha256(v).hexdigest() for k, v in inputs.items()} == expected
+    assert backend.mode is OperatingMode.SIM
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path_factory.mktemp("cam")))
+    ensure_on_and_homed(backend)
+    poll_for(backend, 10, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
+    mdi_wait(backend, "G20 G90 G49 G54")
+    mdi_wait(backend, "G10 L2 P1 X3 Y3 Z-2")
+    for number, diameter in ((1, 0.125), (2, 0.25)):
+        ok(backend.set_tool(ToolEntry(number, 1.0, diameter, "SIM plate")))
+        def ready(s):
+            return any(t.number == number and t.diameter_in == diameter
+                       and t.z_offset_in == 1.0 for t in s.tools)
+        assert ready(poll_for(backend, 5, ready))
+    gate = ProgramGate(backend)
+    gate.poll(backend.poll())
+    for name, data in inputs.items():
+        ok(gate.load(data, Path(name).with_suffix(".ngc").name))
+        s = poll_for(backend, 5, lambda s: s.program_file == gate.loaded.path)
+        gate.poll(s)
+        assert s.program_file == gate.loaded.path
+        assert gate.loaded.digest == expected[name]
+        assert Path(s.program_file).read_bytes() == data
+        assert "press Check" in gate.start_block_reason(s)
+        assert gate.begin_check(s) == ""
+        s = _gate_settle(gate, backend, seconds=60)
+        assert gate.start_block_reason(s) == "", gate.outcome.summary()
+        assert s.program_file == gate.loaded.path and Path(s.program_file).read_bytes() == data
+        print("SIM CAM Check", name, expected[name], s.program_file, gate.outcome.summary())
