@@ -10,6 +10,7 @@ import os
 import stat
 import tempfile
 import threading
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
@@ -121,6 +122,36 @@ def test_snapshot_folder_is_private_and_refused_if_not_ours(staged, monkeypatch,
 
 
 # ----------------------------------------------------------------- identity
+@pytest.mark.parametrize("phase", ["before", "pending", "passed", "dispatch"])
+def test_tool_source_disagreement_requires_new_check(sim, clock, checker, prog, phase):
+    ready_with_program(sim, clock, prog)
+    g = sim.gate
+    warning = "T1 differs between controller and file"
+    if phase != "before":
+        assert g.begin_check(sim.backend.snapshot) == ""
+        if phase != "pending":
+            finish(sim, clock)
+            assert g.passed is not None
+    original = sim.backend.snapshot
+    changed = replace(original, tool_source_warning=warning)
+    calls = len(checker.calls)
+    if phase == "before":
+        assert warning in g.begin_check(changed)
+        assert len(checker.calls) == calls
+    elif phase == "dispatch":
+        assert warning in g.start_block_reason(changed)
+    else:
+        g.poll(changed)
+        assert warning in g.status(changed)[0]
+    g.poll(original)
+    assert g.passed is None and not g.checking
+    assert g.start_block_reason(original)
+    assert not any(r.command == "run_program" for _, r, _ in sim.backend.command_log)
+    assert g.begin_check(original) == ""
+    finish(sim, clock)
+    assert g.start_block_reason(sim.backend.snapshot) == ""
+
+
 def test_pass_allows_start_and_identity_changes_revoke_it(sim, clock, checker, prog):
     loaded_and_checked(sim, clock, prog)
     g, b = sim.gate, sim.backend
