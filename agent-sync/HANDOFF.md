@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - P9.4 full edited controller cycles 184
+
+[All four edited plate programs](../docs/cam/README.md#full-controller-cycles-184) completed with fresh SIM profiles on aaa1030. Staged bytes matched at idle. Check was required again. The same offline endpoint checker now covers both program families. No physical results or owner reference job sign-off.
+
 ### 2026-12-16 - P9.4 edited plunge feed 183
 
 [Standalone rs274](../docs/cam/README.md#native-feed-edit-review-183) on aaa1030 accepted all four archived feed edits. N20 used the edit, N69 and N129 used the original feed. Separate from retained controller cycles 112 and 132. No motion dispatch.

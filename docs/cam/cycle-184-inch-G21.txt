@@ -1,0 +1,11 @@
+CASE inch-G21
+SIM evidence directory /tmp/mill-sim-8n1tc3j_
+Checked SIM job inch-G21-edit2.ngc 33ea21472fac35e72f0419fb7f77d3caf0b3454ce39e53a302ddc330ababbc42 Interpreter OK: 132 moves, all inside the soft limits; inside the accepted SIM subset
+SIM tool request 1 spindle stopped
+SIM tool request 2 spindle stopped
+SIM tool request 1 spindle stopped
+SIM endpoint inch-G21-edit2.ngc (2.9999999999999996, 1.9375, -0.8031496062992126) tools [1, 2, 1] manual idle
+Recheck required press Check first: a fresh Start needs a passing check in SIM
+[32m.[0m
+[32m[32m[1m1 passed[0m[32m in 394.58s (0:06:34)[0m[0m
+RESULT 0

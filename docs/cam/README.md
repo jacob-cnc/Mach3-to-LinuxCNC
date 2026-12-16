@@ -33,6 +33,19 @@ On GUI aaa1030 each of the four staged programs and each Run checksum matched it
 
 This links current offline selection to prior controller runs 112 and 132. It does not exercise a controller restart or establish a production job. Recheck edited files independently, even if only line endings changed.
 
+### Full controller cycles 184
+
+The four edited v2 programs from [FreeCAD-Mock-Review.zip](FreeCAD-Mock-Review.zip) completed in isolated LinuxCNC SIM. Two network-disabled guests each ran G20 then G21 with separate temporary controller profiles. The GUI backend and program gate came from [aaa1030](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/aaa1030). A guest-only pytest fixture used the trial 132 cycle sequence with the four edited hashes and the packet's synthetic tool lengths (T1 1 inch, T2 0.75 inch), diameters (0.125 and 0.25 inch) and G54 (3, 3, −2) inches. Each case started homed with tool zero.
+
+| Model | G20 transcript | G21 transcript |
+| --- | --- | --- |
+| Inch | [inch-G20](cycle-184-inch-G20.txt) | [inch-G21](cycle-184-inch-G21.txt) |
+| Metric | [mm-G20](cycle-184-mm-G20.txt) | [mm-G21](cycle-184-mm-G21.txt) |
+
+Each Check reported 132 moves. A fresh panel Start ran the staged bytes. Each simulated T1, T2, T1 request was acknowledged with spindle direction zero. On return to manual idle the fixture checked the selected path and bytes again and required another Check. Final machine XYZ in inches was (3, 1.9375, −0.8031500) for G20 and (3, 1.9375, −0.8031496) for G21. These are simulated endpoints. Physical spindle standstill, cutting accuracy and the owner's reference job remain unverified.
+
+Run `python -B tools/check_plate_cycles.py --feed-edits` on main to compare archive, mock replay, review hashes, controller transcripts and final coordinates. The default command still checks the separate comment-only programs from 112 and 132. Neither command starts LinuxCNC.
+
 ### Native feed edit review 183
 
 [Standalone rs274 output and program hashes](feed-183.txt) cover the four archived edit2.ngc files in [the review packet](FreeCAD-Mock-Review.zip). The [replay command and synthetic setup](#retained-freecad-mock-jobs) used GUI aaa1030 in an isolated guest. All four passed the interpreter, subset and simulated travel checks with 132 moves each. This was an interpreter run only. The full controller cycles for the comment-only revisions remain separate.
