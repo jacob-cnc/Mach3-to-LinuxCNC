@@ -35,7 +35,16 @@ Should each physical part have a persistent geometric identity independent of th
 
 Jacob wants routine work to stay faster than equivalent CAM work while retaining useful collision checks. CAD scope and override policy remain open.
 
-Imagine an existing bracket located from a known corner. The operator needs one rectangular pocket from a dimensioned print. The outside contour is unknown. Enter the pocket location, size, corner radius and depth. Now change its width from 30 to 35 mm. Finally add two holes that must stay 5 mm from the right wall.
+Imagine an existing bracket located from a known corner. The operator needs one rectangular pocket from a dimensioned print. The outside contour is unknown. Enter the pocket location, size, corner radius and depth. Start at X10 with a 30 mm width. Place two hole centers at X45 alongside the straight section of the right wall, 5 mm outside it. Then widen the pocket to 35 mm.
+
+| Anchor during edit | New wall X | Fixed hole X | Hole X if linked to wall + 5 mm |
+| --- | ---: | ---: | ---: |
+| Left wall | 45 | 45 | 50 |
+| Center | 42.5 | 45 | 47.5 |
+
+Try two prints with identical starting geometry. One dimensions the holes from the bracket datum, the other from the pocket wall. The same initial coordinates express different design intent. On the first print, flag the new overlap for review without silently moving the holes. On the second, check whether the operator can predict the new positions before accepting the edit.
+
+Open decision for Jacob: should picking an edge copy its coordinate once or create a persistent reference by default? Try both with a visible way to switch, and count extra clicks and unexpected changes.
 
 Compare three paper workflows against the same job in familiar CAM software.
 
