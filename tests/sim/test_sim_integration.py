@@ -301,6 +301,19 @@ def test_12_open_estop_chain_forces_estop_and_blocks_reset(backend):
     sets("estop-ok", 1)
     s = poll_for(backend, 0.5)
     assert s.statuses["I09"].healthy is True
+    # Contact recovery alone must not reset the controller.
+    assert s.power is PowerState.ESTOP
+    assert gets("restart-required") == "TRUE"
+    assert gets("estop-enable") == "FALSE"
+    ok(backend.estop_reset())
+    s = poll_for(backend, 1, lambda s: s.power is PowerState.OFF)
+    assert s.power is PowerState.OFF
+    assert gets("restart-required") == "FALSE"
+    assert gets("estop-enable") == "TRUE"
+    assert gets("amp-pending") == "FALSE"
+    ok(backend.machine_on())
+    assert poll_for(backend, 1, lambda s: s.power is PowerState.ON).power is PowerState.ON
+    assert gets("amp-pending") == "TRUE"
 
 
 def ensure_on_and_homed(b):
