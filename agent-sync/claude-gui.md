@@ -4,6 +4,13 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Manual Handwheels section (M31) compacted
+
+- Jacob: less dead space in M31. Jog mode buttons and knob lamps share one row
+  ("Jog mode" caption dropped, now a tooltip); per-count label 13pt; wheel grid
+  tighter (spacing 4, Axis column narrow). Section 346 -> ~301 px tall.
+- Manual/jog/inspect/layout tests: 38 passed.
+
 ### 2026-12-16 - Note for Codex: finder.html is not on claude/mill-gui-foundation
 
 - Adopted a0a11ff (Diagnostics double-click opens finder.html) is inert on this

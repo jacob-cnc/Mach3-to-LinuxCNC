@@ -107,10 +107,11 @@ class ManualTab(QWidget):
 
     def _build_wheels(self) -> QWidget:
         sec = self.sec_wheels = Section("Handwheels  (P00 X • P01 Y • P02 Z)", collapsible=True)
+        # One row: jog mode buttons, then the knob lamps (Jacob: compact M31).
         mode_row = QHBoxLayout()
-        mode_row.addWidget(caption("Jog mode"))
         self.btn_incr = big_button("Incremental", checkable=True)
         self.btn_vel = big_button("Velocity", checkable=True)
+        self.btn_incr.setToolTip("Jog mode")
         grp = QButtonGroup(self)
         grp.setExclusive(True)
         for b in (self.btn_incr, self.btn_vel):
@@ -119,27 +120,28 @@ class ManualTab(QWidget):
         self.btn_incr.setChecked(True)
         self.btn_incr.clicked.connect(lambda: self._send(self.backend.set_jog_mode(JogMode.INCREMENTAL)))
         self.btn_vel.clicked.connect(lambda: self._send(self.backend.set_jog_mode(JogMode.VELOCITY)))
-        mode_row.addStretch(1)
         self._show_jog_mode(None, None)
-        sec.body.addLayout(mode_row)
-
-        knob_row = QHBoxLayout()
-        knob_row.addWidget(caption("Knob (P06)"))
+        mode_row.addSpacing(12)
+        mode_row.addWidget(caption("Knob P06"))
         self.knob_lamps = {}
         for d in KNOB_DETENTS:
             lamp = Lamp(str(d.id))
-            lamp.setMinimumWidth(44)
+            lamp.setMinimumWidth(40)
+            lamp.setMaximumHeight(36)
             self.knob_lamps[d.id] = lamp
-            knob_row.addWidget(lamp)
-        knob_row.addStretch(1)
-        sec.body.addLayout(knob_row)
-        self.lbl_per_count = value_label("", 14)
+            mode_row.addWidget(lamp)
+        mode_row.addStretch(1)
+        sec.body.addLayout(mode_row)
+        self.lbl_per_count = value_label("", 13)
         self.lbl_per_count.setObjectName("perCount")
         self.lbl_per_count.setWordWrap(True)
         self.lbl_per_count.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         sec.body.addWidget(self.lbl_per_count)
 
         grid = QGridLayout()
+        grid.setVerticalSpacing(4)
+        grid.setColumnStretch(1, 1)
+        grid.setColumnStretch(2, 1)
         grid.addWidget(caption("Axis"), 0, 0)
         grid.addWidget(caption("Counts since enable"), 0, 1)
         grid.addWidget(caption("Velocity"), 0, 2)
