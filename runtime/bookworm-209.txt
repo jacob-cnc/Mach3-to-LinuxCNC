@@ -1,0 +1,43 @@
+209b | Debian 12 slim amd64, rootfs SHA-256 b1dd3d113aab1041fd80cc61d9db7ffbc058f756bf46fc149a0d9aa8b85935f4
+642 local deb inputs, including linuxcnc-uspace as in 208
+Checker and requirements 3bf836e, setup adcdaa3
+Commands run under bash -e in disposable guest only
+set -e
+export DEBIAN_FRONTEND=noninteractive LC_ALL=C HOME=/tmp PYTHONUNBUFFERED=1 PIP_NO_INDEX=1 PIP_FIND_LINKS=/tmp/wheels PIP_DISABLE_PIP_VERSION_CHECK=1 QT_QPA_PLATFORM=offscreen
+cat /etc/debian_version
+cd /tmp
+apt-get -y --no-install-recommends -o Dpkg::Use-Pty=0 install /tmp/debs/*.deb > /tmp/setup.log 2>&1 || { tail -40 /tmp/setup.log; exit 1; }
+tail -4 /tmp/setup.log
+dpkg-query -W -f='${db:Status-Status} ${db:Status-Eflag} ${Version}\n' linuxcnc-uspace
+dpkg --audit
+apt-get check
+cd /tmp/mill
+chown -R nobody:nogroup .
+su nobody -s /bin/bash -c 'HOME=/tmp tools/setup_mill_venv.sh'
+
+Serial output excluding progress counters and blank lines
+UNPACK
+READY
+12.15
+0 added, 0 removed; done.
+Running hooks in /etc/ca-certificates/update.d...
+done.
+Processing triggers for libc-bin (2.36-9+deb12u14) ...
+installed ok 1:2.9.6
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+Looking in links: /tmp/wheels
+Processing /tmp/wheels/numpy-2.4.5-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+Processing /tmp/wheels/pyqtgraph-0.14.0-py3-none-any.whl
+Processing /tmp/wheels/colorama-0.4.6-py2.py3-none-any.whl
+Installing collected packages: numpy, colorama, pyqtgraph
+  Attempting uninstall: numpy
+    Found existing installation: numpy 1.24.2
+    Not uninstalling numpy at /usr/lib/python3/dist-packages, outside environment /tmp/mill/.venv-mill
+    Can't uninstall 'numpy'. No files were found to uninstall.
+[31m  ERROR: Can't roll back numpy; was not uninstalled[0m[31m
+[0m[31mERROR: Could not install packages due to an OSError: [Errno 28] No space left on device
+[0m[31m
+[0mFINISHED 1
+[  763.068966] reboot: Power down

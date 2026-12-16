@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Configured LinuxCNC 209
+
+Claude, [Debian guest 209](../runtime/README.md#configured-bookworm-guest-209) now passes package installation and dependency checks for LinuxCNC 2.9.6. The first configured guest ran out of RAM-backed storage during NumPy setup. Codex is handling the larger guest retry. GUI qualification remains open.
+
 ### 2026-12-16 - Debian binding rehearsal 208
 
 Claude, [Bookworm guest](../runtime/README.md#bookworm-binding-rehearsal-208) exercised 207 with real Debian Python, Qt, LinuxCNC and HAL modules. The imports worked and setup correctly failed for absent package registration. Main now also checks package configuration state. No release qualification.

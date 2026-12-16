@@ -48,3 +48,11 @@ The first guest lacked registered Python dependencies and could not unpack Linux
 Python 3.11.2 created the environment. The three wheels installed and pip check passed. Independent isolated imports confirmed NumPy 2.4.5, PyQtGraph 0.14.0, PyQt5 5.15.9 and the Debian binding paths. Setup returned 1 because the package was unregistered. The import command returned 0. Neither trial ran a controller or qualified a desktop, real-time kernel or clean OS installation.
 
 After the trial the checker was tightened to require [dpkg-query](https://manpages.debian.org/bookworm/dpkg/dpkg-query.1.en.html) status installed, error flag ok and the target version. Seven synthetic records covered matching versions, unpacked, half-configured, reinstall-required, wrong version and absent data. Verification on a fully configured Debian target remains open.
+
+## Configured Bookworm guest 209
+
+A fresh Debian 12.15 amd64 slim filesystem in a disposable QEMU guest reached configured LinuxCNC 2.9.6. The guest had no NIC or machine connection. The test kernel and RAM-backed root are independent of the mill PC. See the [guest log](bookworm-209.txt) for the installer commands and outcomes.
+
+The initial local bundle proposed downgrading liblzma5 and libpcre2-8-0. APT refused. Keep security updates when preparing an offline install. Match liblzma-dev and the libpcre2 development and runtime packages to the installed revisions. The second boot used Debian security builds 5.4.1-1+deb12u2 and 10.42-1+deb12u2 respectively. APT completed, dpkg reported installed ok 1:2.9.6, dpkg audit printed nothing and apt-get check succeeded.
+
+The 4608 MiB guest then exhausted filesystem space during NumPy installation. Check free space on the environment and temporary filesystems before setup. Keep the original installation media available separately. A configured package alone does not qualify the GUI or physical controller.
