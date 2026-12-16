@@ -155,6 +155,8 @@ class OffsetsTab(QWidget):
         return e.value_in()
 
     def _conflict(self, s: MachineSnapshot) -> str:
+        if not s.offsets.wcs_available[self._selected]:
+            return f"{self.selected_name} offsets unavailable. Check the source."
         if self._baseline != s.offsets.wcs[self._selected]:
             return f"{self.selected_name} changed. Reload the row before setting offsets."
         return ""
@@ -189,6 +191,10 @@ class OffsetsTab(QWidget):
         return self._write(range(3))
 
     def activate(self) -> CommandResult:
+        if (not self._available or not self._table.wcs_available[self._selected]
+                or not self.backend.snapshot.offsets.wcs_available[self._selected]):
+            return self._send(self.backend._finish("select_wcs", self.selected_name,
+                                                   CommandStatus.REJECTED, "Offsets unavailable"))
         return self._send(self.backend.select_wcs(self.selected_name))
 
     def clear_g92(self) -> CommandResult:
@@ -202,6 +208,12 @@ class OffsetsTab(QWidget):
 
     def select(self, index: int) -> None:
         if not self._available:
+            return
+        if self._table is not None and not self._table.wcs_available[index]:
+            self.table.blockSignals(True)
+            self.table.selectRow(self._selected)
+            self.table.blockSignals(False)
+            self.message.emit(f"{WCS_NAMES[index]} offsets unavailable", "warn")
             return
         self._selected = index
         if self._table is not None:
@@ -225,7 +237,10 @@ class OffsetsTab(QWidget):
                 for i in range(len(WCS_NAMES))]
         rows.append(("G92", t.g92, any(abs(v) > 1e-12 for v in t.g92), "controller (live)"))
         for r, (name, vals, active, src) in enumerate(rows):
-            cells = (name, *(self.units.length(v) for v in vals),
+            known = r == len(WCS_NAMES) or t.wcs_available[r]
+            if not known:
+                src = "unavailable"
+            cells = (name, *(self.units.length(v) if known else "--" for v in vals),
                      "active" if active else "", src)
             for c, text in enumerate(cells):
                 item = QTableWidgetItem(text)
@@ -243,11 +258,16 @@ class OffsetsTab(QWidget):
     def _controls(self, s: MachineSnapshot) -> None:
         block = mdi_block_reason(s)
         conflict = self._conflict(s) if self._available else ""
-        self.btn_reload.setVisible(bool(conflict))
+        known = self._available and s.offsets.wcs_available[self._selected]
+        self.btn_reload.setVisible(bool(conflict) and known)
+        for entry in self.entries:
+            entry.setEnabled(known)
         self.lbl_editing.setText(conflict or f"Editing {self.selected_name}")
         writes = (*self.set_buttons, self.btn_set_all)
         for button in (*writes, self.btn_activate, self.btn_clear_g92):
             reason = block or (conflict if button in writes else "")
+            if button is self.btn_activate and not known:
+                reason = "Offsets unavailable"
             button.setEnabled(not reason)
             button.setToolTip(reason)
 
@@ -262,8 +282,6 @@ class OffsetsTab(QWidget):
         transition = self._available != available
         self._available = available
         self.table.setEnabled(available)
-        for entry in self.entries:
-            entry.setEnabled(available)
         if not available:
             if transition or self.table.item(0, 1) is None:
                 self.table.blockSignals(True)
@@ -279,7 +297,7 @@ class OffsetsTab(QWidget):
             self.chip_g92.set("G92 shift unavailable", "warn")
             return
         t = s.offsets
-        if self._rounded is not None:
+        if self._rounded is not None and t.wcs_available[self._selected]:
             observed = t.wcs[self._selected]
             if observed == self._rounded:
                 self._baseline = observed
