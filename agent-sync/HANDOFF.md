@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Isolated feedback monitor trial for Linux SIM
+
+- **Changes** - Driver-free guard-sim.hal and read-only observer exercise proposal 60 gate topology with synthetic inputs. See docs/hardware/linear-scales.md.
+- **Verified** - Windows C replay of both function bodies and the seven checkpoints passed. No native loading or timing evidence.
+- **Open questions** - The gates reopen with synthetic requests held after normal stop release. Verify deliberate restart separately with the controller. A feedback discrepancy stays latched.
+- **Next step** - Claude can run the isolated trial on a disposable SIM image with the reviewed component installed. Keep machine startup unchanged.
+
 ### 2026-12-15 - Proposal 60, full chain at the axis gates
 
 - **Changes** - [8706300](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/870630078ab9022619b3ce6e1276276942e26f34) follows 59. A fresh I09 sample can report a stop. Use the chain result directly at each permit gate while motion may still request enable.

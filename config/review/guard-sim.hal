@@ -1,0 +1,52 @@
+# Standalone SIM host only. Synthetic units. No machine profile or I/O.
+loadrt threads name1=survey-thread period1=1000000 fp1=1
+loadrt millguard
+loadrt logic names=estop-chain,permit-x,permit-y,permit-z personality=0x104,0x103,0x103,0x103
+addf millguard survey-thread
+addf estop-chain survey-thread
+net xyz-feedback-permit millguard.permit => estop-chain.in-02
+net estop-enable estop-chain.and
+setp estop-chain.in-00 1
+setp estop-chain.in-01 1
+setp estop-chain.in-03 1
+
+addf permit-x survey-thread
+setp millguard.bound-0 0.25
+net x-amp-request => millguard.active-0 permit-x.in-00
+net xyz-feedback-permit => permit-x.in-01
+net estop-enable => permit-x.in-02
+net x-enable permit-x.and
+
+addf permit-y survey-thread
+setp millguard.bound-1 0.25
+net y-amp-request => millguard.active-1 permit-y.in-00
+net xyz-feedback-permit => permit-y.in-01
+net estop-enable => permit-y.in-02
+net y-enable permit-y.and
+
+addf permit-z survey-thread
+setp millguard.bound-2 0.25
+net z-amp-request => millguard.active-2 permit-z.in-00
+net xyz-feedback-permit => permit-z.in-01
+net estop-enable => permit-z.in-02
+net z-enable permit-z.and
+
+start
+loadusr -w python3 observe_guard.py default
+setp millguard.qualified 1
+loadusr -w python3 observe_guard.py ready
+sets x-amp-request 1
+sets y-amp-request 1
+sets z-amp-request 1
+loadusr -w python3 observe_guard.py enabled
+setp estop-chain.in-00 0
+loadusr -w python3 observe_guard.py stopped
+# Synthetic requests remain high to isolate combinational gating.
+setp estop-chain.in-00 1
+loadusr -w python3 observe_guard.py enabled
+# Frozen Y scale with a change in pulse estimate.
+setp millguard.pulse-1 1
+loadusr -w python3 observe_guard.py trip
+setp millguard.pulse-1 0
+loadusr -w python3 observe_guard.py latched
+stop
