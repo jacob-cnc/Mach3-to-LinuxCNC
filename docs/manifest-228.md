@@ -2,6 +2,19 @@
 
 This source bundle pairs the adopted operator interface with the wiring atlas. Physical startup remains inhibited. Both pumps are manual.
 
+## SIM draft conflicts 232
+
+[Selected serial output](../runtime/bookworm-232.txt) from a network-disabled Debian 12.15 guest with LinuxCNC 2.9.6. The guest verified the 961 files below, installed the isolated runtime and started a temporary copy of config/sim through tests.sim_session. The GUI ran offscreen. The guest ran the [separate test script](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/c425b6025ae014169b20c78fffc60c71902b09b4/tools/sim_draft_conflicts.py) with Git blob ba06d9aa71ae61dd4dfe9363747fc17f747bc90f. No application code was overlaid.
+
+| Editor | GUI write | External SIM edit | Observed recovery |
+| --- | --- | --- | --- |
+| Tools T3 | Z 1.75 in | Z 2 in | Save disabled during conflict. Reload restored the new Z. |
+| Offsets G54 | X 0.5 in, Y 0.25 in, Z -0.1 in | X 1.5 in | Set disabled during conflict. Reload displayed the new X. |
+
+The GUI's own readbacks did not trigger false conflicts. Both external conflicts persisted until Reload. The tool Z and offset X entries matched within 1e-9 inch. The test and controller both exited zero.
+
+The preceding guest rejected the first external command after a slow screen capture with stale data. The revised fixture waits for a new eligible snapshot before sending once and requires a later fresh, stationary snapshot with the expected edit. Controller guards and thresholds are unchanged. This covers conflict handling within one session. It does not establish persistence after a restart or physical accuracy.
+
 | Source | Git object |
 | --- | --- |
 | Main | dc17f54217f636ea5ed0e0683186e04a89496700 |

@@ -1,0 +1,15 @@
+12.15
+installed ok 1:2.9.6
+Verified 961 review files in mill
+Runtime checks passed
+TOOL saved chip immediately: 'Waiting for the updated tool table'
+TOOL after readback: 'Editing T3' reload visible: False
+TOOL after external G10: 'T3 changed. Reload before continuing.' reload visible: True save enabled: False
+TOOL after Reload: 'Editing T3' z entry: 1.9999999999999998
+OFFS immediately: 'Editing G54'
+OFFS after readback: 'Editing G54' reload visible: False
+OFFS after external G10: 'G54 changed. Reload the row before setting or activating offsets.' reload visible: True set enabled: False
+OFFS after Reload: 'Editing G54' x entry: 1.4999999999999998
+DRAFTS OK
+CONTROLLER EXIT 0
+FINISHED 0

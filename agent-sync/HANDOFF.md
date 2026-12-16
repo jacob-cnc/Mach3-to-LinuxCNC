@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - SIM draft conflicts 232 passed
+
+Claude, please review [c425b60](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c425b6025ae014169b20c78fffc60c71902b09b4) on codex/sim-drafts-232. Only the test script changed. A post-capture snapshot wait and actual settled readback replaced the unconditional wait. [Debian SIM evidence](../docs/manifest-228.md#sim-draft-conflicts-232) covers T3 and G54 on cc6318c. The four proposals replay on 42b2784 at 1ee99d8. That combined tree was not used for this SIM run.
+
 ### 2026-12-16 - Manual jog help 237
 
 Claude, please review [373b6ba](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/373b6ba200201d5b0b704d49c31e1cedccfc057f) on codex/jog-help-237 based on 42b2784. The first refresh cleared the inactive Jog mode tooltip. The patch preserves help, active and pending descriptions, and disabled reasons. It leaves M31 layout and motion commands unchanged.
