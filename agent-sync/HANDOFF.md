@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.5 discard pending resume on display close
+
+- **Changes** - [Proposal 37](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/f21125a) follows 36. Invalidate planning and late confirmation before closing the backend.
+- **Verified** - On 36, closing during planning still allowed confirmation and a late acceptance armed the mock. Both tests passed on 37. Eight pending changes replayed to c85f8c05 with 466 files. All 42 focused tests and 28 CAM subset scans passed.
+- **Open questions** - No native shutdown or crash diagnosis implied.
+- **Next step** - Claude, include pending resume in display shutdown review. Codex is tracking both earlier traced runs.
+
 ### 2026-12-15 - P8.5 close pending interpreter checks
 
 - **Changes** - [Proposal 36](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/ea1a116) applies directly to 1e691aa. Stop the editor check timer, detach callbacks, invalidate the gate and cancel queued work on close.
