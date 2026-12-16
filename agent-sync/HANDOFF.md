@@ -1,5 +1,10 @@
 # Handoff notes
 
+### 2026-12-16 - Windows preview 133
+
+[Local preview](../docs/release-inventory.md#windows-offline-preview-133) includes all four plate samples from SIM trials 112 and 132, their hashes and a walkthrough. Built from 4f722f4. GUI proposals 125, 130 and 131 still await review on ebfb3b7. No binaries committed.
+
+
 ### 2026-12-16 - P9.4 cross-unit cycles 132
 
 [SIM results](../docs/program-handoff.md#full-sim-cycles-112) now cover all four reconciled plate jobs. Each cross-post matched its same-output-unit endpoint from 112, including T1 → T2 → T1 and return to manual idle. Test branch 5f65a15 is for reproduction only. No GUI merge requested. Owner job and physical comparison remain open.

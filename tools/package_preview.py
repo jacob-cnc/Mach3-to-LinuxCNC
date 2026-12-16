@@ -12,6 +12,17 @@ from verify_preview import inventory, verify, digest
 LAUNCH = ('@echo off\r\ncd /d "%~dp0Industry Mill 3040" || exit /b 1\r\n'
           'start "" ".\\Industry Mill 3040.exe" --mode offline\r\n')
 NOTES = """
+Try the CAM plate in a fresh OFFLINE MOCK session. No power or Start is needed.
+In Edit choose Open, select All files and browse to the Samples folder.
+Open plate-mm-v2-G21.txt and press Preview. Compare plate-mm-v2-G20.txt.
+The model stays metric while the posted coordinates change from mm to inches.
+Compare plate-inch-v2-G20.txt for the inch model with the same output units.
+Expect the same plate outline with small rounding differences. The rough plot
+assumes work zero. It cannot confirm the approach or fixture clearance.
+To check file identity in OFFLINE MOCK, use Load to controller, then Run >
+Copy SHA-256. Compare all 64 characters with Samples/SHA256SUMS.
+Use these examples only for offline review. Keep edits in a separate folder.
+
 Press F12 to toggle control names. Use the shots folder to compare views.
 Run > Copy SHA-256 identifies the staged bytes. A resume has a separate hash.
 Diagnostics > Save log keeps history in your home folder. Keep it private.
@@ -25,6 +36,21 @@ The offline mock has no physical scale data. Do not use it to assess calibration
 Optional check before use with Python 3.11 in this folder
 python -B verify_preview.py .
 """
+
+
+def include_samples(folder, destination):
+    hashes = dict(line.split()[::-1] for line in
+                  (folder / "SHA256SUMS").read_text(encoding="ascii").splitlines())
+    names = [f"plate-{model}-v2-G{unit}.txt"
+             for model in ("inch", "mm") for unit in (20, 21)]
+    for name in names:
+        if digest(folder / name) != hashes.get(name):
+            raise ValueError(f"Unexpected CAM sample bytes in {name}")
+    destination.mkdir()
+    for name in names:
+        (destination / name).write_bytes((folder / name).read_bytes())
+    (destination / "SHA256SUMS").write_bytes(
+        "".join(f"{hashes[name]}  {name}\n" for name in names).encode("ascii"))
 
 
 def package(source, bundle, restore):
@@ -64,6 +90,7 @@ def package(source, bundle, restore):
     references = (folder / "finder.html", folder / "conductors.csv", pdf)
     if not all(path.is_file() for path in references):
         raise ValueError("Missing drawing references")
+    include_samples(ROOT / "docs/cam/freecad/reconciled", bundle / "Samples")
     restore.mkdir()
     (bundle / "Wiring").mkdir()
     for ref in references:
