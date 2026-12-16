@@ -156,7 +156,8 @@ def _scan(lines: list[str], upto: int, checkpoint=None) -> Modal:
                 elif mm == 9:
                     m.mist = m.flood = False
                 elif mm == 6:
-                    m.tool = m.selected
+                    # LinuxCNC applies T before M6 even when M6 is written first.
+                    m.tool = next((int(t) for letter, t in words if letter == "T"), m.selected)
                 elif mm in (98, 99):
                     raise ResumeError(f"line {n} calls a subprogram (M{mm})")
             elif k == "T":
@@ -214,6 +215,9 @@ def plan_resume(text: str, line: int, tools: dict, current_tool: int = 0,
         raise ResumeError("no tool is selected before that line and none is in the spindle")
     if tool not in tools:
         raise ResumeError(f"T{tool} is not in the tool table")
+    pending = m.selected if m.selected != tool else None
+    if pending and pending not in tools:
+        raise ResumeError(f"pending T{pending} is not in the tool table")
     feed = m.feed
     if feed is None or feed <= 0:
         raise ResumeError("no feed rate is set before that line")
@@ -231,6 +235,9 @@ def plan_resume(text: str, line: int, tools: dict, current_tool: int = 0,
     if tool != current_tool:
         pre.append(f"T{tool} M6")
     pre.append(f"G43 H{tool}" if tlo == "G43" else "G49")
+    if pending is not None:
+        # A later bare M6 must still refer to the original selection.
+        pre.append(f"T{pending}")
     pre.append(f"{m.wcs} {m.plane} {m.units} G90")
     if m.spindle == "M3" and m.rpm:
         pre.append(f"S{_fmt(m.rpm)} {m.spindle}")
@@ -251,7 +258,8 @@ def plan_resume(text: str, line: int, tools: dict, current_tool: int = 0,
         + (f"tool change to T{tool} (you confirm)" if tool != current_tool
            else f"keep T{tool}")
         + (", length compensation G43" if tlo == "G43" else ", no length compensation (G49)")
-        + ("" if m.tlo else " (as active now: the program does not set it)"),
+        + ("" if m.tlo else " (as active now: the program does not set it)")
+        + (f", preselect T{pending} without changing tools" if pending is not None else ""),
         f"{m.wcs}, {m.plane}, {m.units}, absolute",
         (f"Spindle {m.spindle} at {_fmt(m.rpm)} rpm, {_fmt(SPINUP_DWELL_S)} s spin-up"
          if m.spindle == "M3" and m.rpm else "Spindle stays off (program had it off)"),
