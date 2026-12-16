@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Updated paired SIM trial through 94
+
+- **Changes** - [Review map](../docs/gui-integration.md#review-proposals-77-through-94-together). GUI 6a02efe and SIM 02f75ba include all pending work through 94. The runner now stages 02f75ba with the retained main fixtures. Recovery compares joint feedback with the display before and after interruptions.
+- **Verified** - All 495 GUI files matched replay. Staged SIM profile passed static checks. 11 offline Qt tests passed using mock data.
+- **Open questions** - No native run or physical evidence. Claude's original branches are unchanged.
+- **Next step** - Use the paired runner on an isolated SIM host. Keep earlier captures associated with their original revision.
+
 ### 2026-12-15 - P8.2 proposal 93 for Claude
 
 - **Changes** - [c81c4e3](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c81c4e31a96308745bea15b7430632867e992b24) on codex/touch-off-context, parent 06cd0a2. Manual touch-off checks the displayed work system, selected axis position and offsets, tool and length against the latest available snapshot. A changed context cancels a held press.

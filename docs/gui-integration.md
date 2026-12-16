@@ -1,18 +1,26 @@
 # GUI integration queue
 
-## Review proposals 77 through 87 together
+## Review proposals 77 through 94 together
+
+The [GUI review](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6a02efe6283831c8977242a0cbd8e8e6124f7c8b) is on codex/gui-review-94. It extends cb6cf02 with d5a617e (88 through 93) and 6a02efe (94, tests only). The [paired SIM revision](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/02f75bad15ce433bf1d6af2dd7f7b8bc65ca04a7) retains Claude's test preconditions and supersedes 32b9dfd for new trials. The existing checkout and older evidence can stay pinned.
+
+For selective review, apply 88 after the GUI base, 89 after 81 and 88, and 94 after 78, 81, 88 and 89. Proposals 90 through 93 address tool defaults, tool confirmation, work offset activation and manual touch-off. Do not apply the combined commits again after selecting individual patches.
 
 ### Paired SIM trial
 
-From main with both Git histories available, `python -B tools/sim_pair.py NEW_DIRECTORY` stages only the pinned checkout, four LF fixtures and inputs.json. Fetch `origin codex/sim-trial-0cf5` if the trial commit is missing. The directory must be new and its parent must exist.
+From main with both Git histories available, `python -B tools/sim_pair.py NEW_DIRECTORY` stages only the pinned checkout, four LF fixtures and inputs.json. Fetch `origin codex/sim-trial-94` if the trial commit is missing. The directory must be new and its parent must exist.
 
 For execution use a dedicated LinuxCNC SIM environment with no hardware attached, no other controller session, a normal user and a prepared GUI test Python with PyQt5 and pytest-qt. Run from main with a fresh, short local path. Replace the example interpreter path with the existing test environment.
 
 ~~~sh
-python3 -B tools/sim_pair.py "$HOME/mill-pair-87" --run-isolated-sim /absolute/path/to/.venv-mill-test/bin/python
+python3 -B tools/sim_pair.py "$HOME/mill-pair-94" --run-isolated-sim /absolute/path/to/.venv-mill-test/bin/python
 ~~~
 
 The runner stages fresh inputs, runs the retained CAM check and then opens a separate session for window recovery. It drops inherited MILL_ and PYTEST_ settings. Inspect each named log and JUnit XML in the destination, plus the private SIM directories identified in the logs. A skip, missing report, extra case, failure or wrong name stops the trial. Keep the logs private. Record LinuxCNC and environment versions separately. Windows staging and synthetic report tests provide no native SIM result.
+
+The recovery case compares the current and peak XYZ errors with the same status poll, checks unavailable readings during interruptions and repeats the comparison after client restart. The mock uses synthetic nonzero values. On the staged 94 trial, 11 offline checks passed and the static profile matched 25 GUI pins and 228 net pins. Native execution remains open.
+
+### Historical review through 87
 
 | Purpose | Revision | Contents |
 | --- | --- | --- |

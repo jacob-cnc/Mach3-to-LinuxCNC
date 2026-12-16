@@ -11,8 +11,8 @@ import xml.etree.ElementTree as ET
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-GUI = "32b9dfd1150d6530580a7492d414baaf34c9517a"
-MAIN = "b6d42ad9ee2a6f2a9a38a4cd9e021bb5c880c4a3"
+GUI = "02f75bad15ce433bf1d6af2dd7f7b8bc65ca04a7"
+MAIN = "679f8fde3e32bb35072debe023da09d804b62bb0"
 CASES = ("test_46_retained_cam_snapshot_checks", "test_sim_window_recovery")
 
 
