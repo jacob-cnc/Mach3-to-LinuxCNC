@@ -178,6 +178,21 @@ The default metric scale is 10,000 per mm. Changing the inch scale also changes 
 
 For replay, copy [grid.mjs](purecut/grid.mjs) to the same pinned checkout used for stages.mjs. Bundle there with `esbuild grid.mjs --bundle --platform=node --format=esm --outfile=rungrid.mjs`. From main, run `python -B docs/cam/purecut/grid_review.py PATH_TO_TRUSTED_RUNGRID_MJS`. The [reader](purecut/grid_review.py) runs the bundle in Node, modifying constants only in private temporary copies. It checks the ordinary results against stages.json and stops if the expected constants change. Compare the parsed JSON with grid.json. Two Windows runs matched all 24 records.
 
+### Pocket arc rounding
+
+The metric run passed 18.000000000000004 to the arc step ceiling, producing 19 segments. The [sensitivity trial](purecut/rounding_review.py) optionally rounds down only quotients within 1e-12 above a positive integer in both engines. The [eight cases](purecut/rounding.json) record affected quotients and call counts across the entire run, including repeated trace and ordinary calls. Counts represent calls and can include the same arc twice.
+
+First differing raw move in both revisions, using the grid comparison threshold
+
+| Pocket links | Normal grid | Matched grid | Normal grid with rounding | Matched grid with rounding |
+|---|---:|---:|---:|---:|
+| Rounded (original) | 216 | 216 | 605 | 605 |
+| Straight | 161 | 161 | 464 | All agree |
+
+With original links and normal grid, rounding equalized move counts at 682 for v1 and 1357 for v2. Coordinates still differed. Only the straight-link trial with both adjustments matched all 541 and 1082 moves respectively, before and after merging. Changing links changes the geometry. This experiment leaves the original pocket discrepancy open.
+
+Rebuild grid.mjs as above, then run `python -B docs/cam/purecut/rounding_review.py PATH_TO_TRUSTED_RUNGRID_MJS`. Compare parsed output with rounding.json. Two Windows runs agreed and the original grid replay reproduced all 24 records. No posts were generated for these variants.
+
 ## Companion editor trial
 
 On Windows, all eight FreeCAD and four controlled PureCutCNC samples passed the offscreen GUI trial with [editor patch d9b891b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d9b891b). Run `python -B tools/check_cam_editor.py PATH_TO_PATCHED_GUI` from main with PyQt5 installed. Use a separate export of the review branch for the GUI.

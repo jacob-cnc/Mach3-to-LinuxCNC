@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.6 pocket arc sensitivity
+
+- **Changes** - Recorded eight offline PureCutCNC trials across both revisions. Near-integer arc rounding delayed the original link mismatch to move 605. Only altered link geometry plus rounding and grid adjustments agreed.
+- **Verified** - Two Windows replays agreed. Original grid results reproduced all 24 records.
+- **Open questions** - Original rounded links still differ. No new posts or machine evidence.
+- **Next step** - Keep FreeCAD pending operator review. Check combined GUI regressions against Claude's branch.
+
 ### 2026-12-15 - P4.6 PureCutCNC geometry grid and GUI regression
 
 - **Changes** - Added a disposable grid and round-join cap comparison. The pocket diverges at move 216 before linear merging. Matching the grid removed the profile difference only.

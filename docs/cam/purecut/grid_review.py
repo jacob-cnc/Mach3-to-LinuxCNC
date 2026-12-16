@@ -10,7 +10,7 @@ GRID = "var DEFAULT_CLIPPER_SCALE = 1e4;"
 CAP = " = DEFAULT_CLIPPER_SCALE * 0.01;"
 
 
-def trial(bundle, unit, grid=False, cap=False):
+def trial(bundle, unit, grid=False, cap=False, variant="default"):
     if bundle.count(GRID) != 1 or bundle.count(CAP) != 2:
         raise ValueError("Unexpected bundle constants")
     if grid:
@@ -20,7 +20,7 @@ def trial(bundle, unit, grid=False, cap=False):
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "probe.mjs"
         path.write_text(bundle, encoding="utf8")
-        return json.loads(subprocess.check_output(["node", path, ROOT / "controlled", unit]))
+        return json.loads(subprocess.check_output(["node", path, ROOT / "controlled", unit, variant]))
 
 
 def compare(a, b):
