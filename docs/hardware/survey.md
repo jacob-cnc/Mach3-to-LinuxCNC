@@ -2,17 +2,17 @@
 
 Use this as the single owner checklist. Keep originals, serial numbers, configuration exports and location metadata private. Commit only sanitized observations. A blank or unknown field is never a pass.
 
-## P0 · Before disturbing the working installation
+## P0 · Before disturbing the mill
 
-- [ ] Identify the profile actually launched, Mach3 build, controller plugin and version, native units, screen set, custom macros, brains, tool table, fixtures and any external dependencies. Save a dated full installation backup privately. Vendor XML examples cannot substitute.
+- [ ] Preserve available mill-specific controller records and dependencies privately. Jacob confirmed the local Mach3 installation never commissioned the mill. Exclude that installation and vendor defaults from the as-built record.
 - [ ] Capture the VFD parameter set, panel selections and motor data without changing them. Record unreadable or unavailable parameters individually.
-- [ ] Preserve a known-good job, drawing, setup, workholding and tooling. Agree on tolerances, usable envelope and baseline measurements. Record existing faults and unavailable measurements.
+- [ ] Preserve an existing job if available or define a reference job. Record its drawing, setup, tooling, workholding, tolerances and usable envelope. Document existing faults and unavailable measurements.
 - [ ] Make two independent copies. Compare file counts, sizes and SHA-256 digests. Test retrieval into an isolated folder without overwriting the live installation. Document the restore sequence and any dependencies that cannot be restored offline.
 - [ ] Identify the rollback owner and acceptable downtime. Stop the conversion if the backup is incomplete or a displaced connection cannot be identified. Document the original connections before removal.
 
 | Manifest group | Local evidence ID | Capture date | Copy A/B checksums match | Recovery check and reviewer |
 | --- | --- | --- | --- | --- |
-| PC image and active Mach3 installation | pending | — | — | — |
+| Mill-specific controller records, if any | pending | — | — | — |
 | VFD settings and nameplates | pending | — | — | — |
 | Reference program and inspection results | pending | — | — | — |
 | Wiring photographs and rollback map | [Partial photo set](photos/README.md) | — | — | — |

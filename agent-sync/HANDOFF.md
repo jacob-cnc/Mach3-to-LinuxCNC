@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Align the project entry points with Review H
+
+- **Changes** - README now directs readers to E04B and the current master, distinguishes main from the GUI branch and lists manual cooling and spare outputs. Updated P0, the survey and commissioning checklist to exclude the unrelated local Mach3 installation and cover scale feedback and no-panel recovery.
+- **Verified** - All 125 relative file references across six revised documents resolve. No physical credit or changes to the GUI branch.
+- **Open questions** - Preserve available as-found records privately. Actual wiring, F09 and the recovery method remain open.
+- **Next step** - Keep the candidate inhibited while the GUI proposals await native integration.
+
 ### 2026-12-15 - P5.3 limit recovery without handwheels
 
 - **Changes** - Proposal 59 02be471 follows 58. The draft had directed operators to jog off a limit using absent wheels. Block that path and require recovery review.

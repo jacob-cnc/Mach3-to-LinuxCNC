@@ -1,14 +1,16 @@
 # Commissioning checklist
 
-- [ ] Back up the actual Mach3 profile and VFD settings.
+- [ ] Preserve the [as-found recovery record](../docs/hardware/survey.md) including VFD settings and original wiring. Exclude the unrelated local Mach3 installation.
 - [ ] Record motor, drive, VFD, supply and controller model numbers.
 - [ ] Trace physical wiring with power isolated; document voltage and polarity.
 - [ ] Verify independent E-stop and safe spindle/drive inhibit.
 - [x] Select and purchase the Mesa 7I95T and SPINX1A.
 - [ ] Record the 7I95T firmware and map axis outputs, machine I/O and SPINX1A signals.
 - [ ] Verify PWM operation, analog speed scaling and VFD run/stop behavior.
-- [ ] Verify axis scale, direction, travel and switch behavior at reduced speed.
-- [ ] Verify homing, soft limits, spindle speed and cooling through the custom GUI.
+- [ ] Reconcile the [E04B scale connections](../docs/hardware/linear-scales.md) and [F09 observations](../docs/hardware/scale-survey.csv). Confirm encoder direction and decoded pitch independently of drive pulse scale.
+- [ ] Review feedback loss, Z retention and the independent stop circuit. Resolve limit recovery before releasing motion in a profile without handwheels.
+- [ ] After separate motion approval, verify axis travel, switch behavior and tracking one axis at a time.
+- [ ] Verify homing, soft limits and spindle speed. Check spindle cooling and machining coolant independently with their manual controls.
 - [ ] Verify wired 7I73 panel operation, Start/Pause behavior, overrides and loss of communications.
 - [ ] Check X/Y/Z handwheels in Incremental and Velocity modes. Verify that IN/MM changes only the display at every knob setting.
 - [ ] Test fault response and loss of communications.

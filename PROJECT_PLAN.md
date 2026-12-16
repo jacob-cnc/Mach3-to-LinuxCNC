@@ -184,13 +184,13 @@ Each phase depends on the previous accepted phase unless listed otherwise. Offli
 
 ### P0 Preserve a recoverable baseline
 
-**Requires** owner access to the working installation. **Deliverable** private recovery bundle and a sanitized manifest.
+**Requires** owner access to the as-found mill and its records. **Deliverable** private recovery bundle and a sanitized manifest.
 
 - [ ] **P0.1** Define the first production job, stock, tooling, workholding, clearance and the dimensions that decide pass or fail.
 - [ ] **P0.2** Record cold-start, referencing, touch-off, tool change, pause and shutdown workflows. Identify operator controls that must survive the conversion.
 - [ ] **P0.3** Agree on rollback triggers, downtime window and who can release the machine.
 
-- [ ] Capture the active XML, plugin versions, macros, screens, offsets, tool table, VFD settings, machine units and known-good part program. Distinguish installed files from vendor examples.
+- [ ] Preserve VFD settings, original connections and available mill-specific control records. The local Mach3 installation never commissioned this mill. Exclude it from recovery evidence. Mark unavailable records explicitly and keep vendor examples separate.
 - [ ] Record existing faults, travel, backlash, repeatability and reference-part results where safe. Photograph missing labels and cable endpoints before disassembly.
 - [ ] **Accept** when a second copy passes checksum and restore checks, rollback steps identify every displaced connection, and unavailable baseline measurements are explicitly marked.
 
