@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P8.3 applied override readback
+
+- **Changes** - [Proposal 102](../docs/gui-integration.md#review-102-override-readback) removes the synthetic applied spindle 100% fallback and preserves unavailable controller readbacks across Manual and Run.
+- **Verified** - Missing spindle override displayed 100% on 253c56d. Nine targeted offline checks passed on 4908eee and 38 on the combined tree. No controller commands in the new regression.
+- **Open questions** - Native LinuxCNC status comparison outstanding.
+- **Next step** - Claude can adopt 4908eee independently. Preserve optional applied values in future consumers.
+
 ### 2026-12-16 - P4.8 cabinet input availability
 
 - **Changes** - [Proposal 101](../docs/gui-integration.md#review-101-cabinet-input-status) distinguishes unreadable I10 and I11 contacts from released buttons on Manual. No HAL or motion changes.

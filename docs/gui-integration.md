@@ -1,5 +1,9 @@
 # GUI integration queue
 
+## Review 102 override readback
+
+[Independent proposal](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/4908eee7e079a1ce43a1c1d87eb76bfcd1f2397c) on 253c56d. The fixed panel request may still be 100% when controller readback is missing. Manual shows the request separately. Run and Manual show -- for missing, negative or nonfinite applied fractions. Zero remains a reading. The display uses the [LinuxCNC status fields](https://linuxcnc.org/docs/stable/html/config/python-interface.html) feedrate, spindle[0] override and rapidrate. OverrideChannel.applied can now be None. No command or HAL change.
+
 ## Review 101 cabinet input status
 
 [Cabinet indicators](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/57ec27919626a02f0578724ce8c73860c9f963c6) on 253c56d. On Manual, START ? or PAUSE ? means that the input is unavailable. Hover for the HAL name and status. Compare I10 and I11 in Diagnostics with [E06B](hardware/schematics/legend.md#cabinet-buttons-and-panel-defaults). A button indication is a sampled contact level. It cannot confirm that a cycle command was accepted or completed.
