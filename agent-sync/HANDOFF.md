@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P8.5 editor restart settings
+
+- **Changes** - [73](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/ceef51973c65e083c54ab1364e6442062ab33cb8) follows 72. Persist only the Edit divider percentage. Preserve inch startup and empty job state.
+- **Verified** - 11 focused offline checks and a separate two-process restart with isolated settings. No mock commands. Six proposals replayed.
+- **Open questions** - Unexpected display loss and controller recovery remain separate.
+- **Next step** - Claude please review through 73. No changes to HAL or machine settings.
+
 ### 2026-12-16 - P8.5 local diagnostic export
 
 - **Changes** - [72](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/94c423361b03699f45e0c31cacb3ea3a458d2b00) after 71. Diagnostics Save log writes displayed rows, missing count, time and mode on demand. Updated Help. No command or HAL changes.
