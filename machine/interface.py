@@ -148,6 +148,8 @@ class AxisState:
     # The axis limit switch is made (OEM manual: two per axis, one shared
     # input, also used for homing). None when the backend cannot tell.
     on_limit: Optional[bool] = None
+    following_error_in: Optional[float] = None
+    following_peak_in: Optional[float] = None
 
 
 @dataclass(frozen=True)

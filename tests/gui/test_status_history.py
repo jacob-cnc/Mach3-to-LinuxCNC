@@ -50,3 +50,28 @@ def test_bounded_history(qtbot, mock):
     assert len(tab._transitions) == 512
     assert tab._transitions[0]["sequence"] == 3
     assert tab._discarded == 3 and tab._missing_rows == 0
+
+
+def test_feedback_before_trip_is_historical_only(qtbot, mock, tmp_path, monkeypatch):
+    from machine.interface import HalPin, OperatingMode
+
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    tab = DiagnosticsTab()
+    qtbot.addWidget(tab)
+    base = mock.poll()
+    for seq, trip in enumerate((False, False, True, False), 1):
+        x = replace(base.axes[0], following_error_in=-seq / 10000, following_peak_in=0.005)
+        pin = HalPin("mesa-link-trip", "BIT", "IN", True, trip)
+        tab.update_snapshot(replace(base, mode=OperatingMode.LIVE, sequence=seq,
+                                    axes=(x, *base.axes[1:]), hal_pins=(pin,)))
+    tab.save_log.click()
+    path, = tmp_path.rglob("*.json")
+    data = json.loads(path.read_text(encoding="utf8"))
+    first, lost, back = data["status_changes"]
+    assert first["following"]["sequence"] == 1
+    assert lost["mesa_link_trip"] and lost["following"] is None
+    assert lost["previous_following"]["sequence"] == 2
+    assert lost["previous_following"]["current_in"] == [-0.0002, None, None]
+    assert back["previous_following"] is None
+    assert back["following"]["peak_in"] == [0.005, None, None]
+    assert not data["rows"]
