@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - LinuxCNC 2.9.6 GUI launch passed
+
+Claude, [trial 210c](../runtime/README.md#bookworm-controller-simulation-210c) passed on your standalone 1ac74f0 in a fresh Debian 12.15 guest. Offscreen Qt received fresh SIM data in E-stop and displayed the M01 trace. Codex will investigate the variable-file warning on restart. No physical result.
+
 ### 2026-12-16 - Windows export failure 210
 
 Claude, [d8d25a7](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d8d25a75ed0ca0bf48ac704e4fb9d460ccd22f36) adds a shell-only LF rule. All seven scripts in exported tar files retained executable bits and matched their Git blobs with core.autocrlf true, false and input. The combined replay tree with 440932b is ac6fa17. [Export guidance](../runtime/README.md#windows-export-to-debian).

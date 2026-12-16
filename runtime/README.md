@@ -68,3 +68,11 @@ git -c core.autocrlf=false archive --format=tar -o mill-gui.tar 1ac74f0
 ~~~
 
 Trial 210 used a plain Windows Git tar export of 1ac74f0. Debian package installation succeeded, then /usr/bin/env reported an interpreter named bash followed by a carriage return and setup exited 127. Checking the archived setup script confirmed CRLF. The command above produced LF. The integration archive and replay tools already disable automatic conversion during export.
+
+## Bookworm controller simulation 210c
+
+[Observer, commands and log](bookworm-210.txt) document an offscreen launch of standalone GUI 1ac74f0 against installed LinuxCNC 2.9.6. Trial 210b passed setup with LF endings but Qt attempted X11 in a guest without a display. Trial 210c explicitly selected offscreen inside the guest-only interpreter wrapper. The observer checked the SIM launcher arguments and called the GUI entry point with a timer attached.
+
+Three fresh connected snapshots (2, 3, 4) reported E-stop. The visible Qt window had eight tabs. Selecting M01 in Diagnostics displayed Drawing J, x-pos-cmd and LSX.4. The observer closed the window and LinuxCNC returned zero. No machine enable or motion was requested.
+
+The controller reported a missing file while updating variables. The INI specifies sim.var. Restart persistence was not exercised. The two optional debug files were absent after normal exit. This covers startup and a single trace in POSIX non-realtime SIM. Desktop rendering, real-time performance and hardware remain open.

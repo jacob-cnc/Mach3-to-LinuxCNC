@@ -1,0 +1,151 @@
+210c | standalone GUI 1ac74f0 | fresh 6656 MiB Debian guest as in 209c
+git -c core.autocrlf=false archive --format=tar -o mill-gui.tar 1ac74f0
+Guest archive mounted as /tmp/gui.tar. Observer and wrapper added outside Git.
+Wrapper /tmp/sim-python
+#!/bin/sh
+export QT_QPA_PLATFORM=offscreen PYTHONUNBUFFERED=1
+exec /tmp/mill/.venv-mill/bin/python -B /tmp/mill/watch127.py "$@" > /tmp/watch.log 2>&1
+
+Observer /tmp/watch127.py
+"""Disposable guest observer. Invoked only by the SIM interpreter wrapper."""
+import sys
+import time
+from PyQt5.QtCore import QTimer
+from PyQt5.QtWidgets import QApplication
+from gui.app import main
+from gui.main_window import MainWindow
+from machine.interface import Freshness, OperatingMode, PowerState
+
+if sys.argv[1:] != ["-m", "gui.app", "--mode", "sim"]:
+    raise SystemExit("Unexpected launcher arguments")
+
+original = QApplication.exec_
+
+
+def observed(app):
+    window, = [w for w in app.topLevelWidgets() if isinstance(w, MainWindow)]
+    start = time.monotonic()
+    sequences = set()
+    timer = QTimer(app)
+
+    def check():
+        s = window.backend.snapshot
+        if time.monotonic() - start > 60:
+            print("Timed out", s.mode, s.connected, s.freshness, s.power, flush=True)
+            app.exit(2)
+            return
+        if (s.mode is OperatingMode.SIM and s.connected and
+                s.freshness is Freshness.FRESH and s.power is PowerState.ESTOP):
+            sequences.add(s.sequence)
+        if len(sequences) < 3:
+            return
+        if not window.isVisible() or window.tabs.count() != 8:
+            app.exit(3)
+            return
+        tab = window.diagnostics
+        window.tabs.setCurrentWidget(tab)
+        tab.table.setCurrentCell(tab._row["M01"], 0)
+        text = tab.wiring.toPlainText()
+        if not all(term in text for term in ("Drawing J", "x-pos-cmd", "LSX.4")):
+            print("Trace unavailable", ascii(text), flush=True)
+            app.exit(4)
+            return
+        print("SIM-GUI verified", sorted(sequences), s.power, window.tabs.count(),
+              "tabs, M01 and LSX.4", flush=True)
+        timer.stop()
+        window.close()
+
+    timer.timeout.connect(check)
+    timer.start(250)
+    return original()
+
+
+QApplication.exec_ = observed
+sys.exit(main(["--mode", "sim"]))
+
+Guest bash script (disposable guest only)
+set -e
+export DEBIAN_FRONTEND=noninteractive LC_ALL=C HOME=/tmp PYTHONUNBUFFERED=1 PIP_NO_INDEX=1 PIP_FIND_LINKS=/tmp/wheels PIP_DISABLE_PIP_VERSION_CHECK=1 QT_QPA_PLATFORM=offscreen
+cat /etc/debian_version
+cd /tmp
+apt-get -y --no-install-recommends -o Dpkg::Use-Pty=0 install /tmp/debs/*.deb > /tmp/setup.log 2>&1 || { tail -40 /tmp/setup.log; exit 1; }
+tail -4 /tmp/setup.log
+dpkg-query -W -f='${db:Status-Status} ${db:Status-Eflag} ${Version}\n' linuxcnc-uspace
+dpkg --audit
+apt-get check
+df -h /tmp
+rm -f /tmp/debs/*.deb
+df -h /tmp
+mkdir /tmp/mill
+cd /tmp/mill
+tar xf /tmp/gui.tar
+cp /tmp/watch127.py .
+echo 127.0.0.1 localhost sim > /etc/hosts
+chown -R nobody:nogroup .
+su nobody -s /bin/bash -c 'HOME=/tmp tools/setup_mill_venv.sh'
+echo RUNTIME-OK
+
+export MILL_PYTHON=/tmp/sim-python PYTHONUTF8=1
+cd config/sim
+set +e
+timeout 400 su nobody -s /bin/bash -c 'HOME=/tmp linuxcnc /tmp/mill/config/sim/industry-mill-sim.ini'
+rc=$?
+echo RESULT "$rc"
+cat /tmp/watch.log /tmp/linuxcnc_debug.txt /tmp/linuxcnc_print.txt
+grep -q 'SIM-GUI verified' /tmp/watch.log || exit 2
+exit "$rc"
+
+Serial output excluding progress counters and blank lines
+UNPACK
+READY
+12.15
+0 added, 0 removed; done.
+Running hooks in /etc/ca-certificates/update.d...
+done.
+Processing triggers for libc-bin (2.36-9+deb12u14) ...
+installed ok 1:2.9.6
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+Looking in links: /tmp/wheels
+Processing /tmp/wheels/numpy-2.4.5-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+Processing /tmp/wheels/pyqtgraph-0.14.0-py3-none-any.whl
+Processing /tmp/wheels/colorama-0.4.6-py2.py3-none-any.whl
+Installing collected packages: numpy, colorama, pyqtgraph
+  Attempting uninstall: numpy
+    Found existing installation: numpy 1.24.2
+    Not uninstalling numpy at /usr/lib/python3/dist-packages, outside environment /tmp/mill/.venv-mill
+    Can't uninstall 'numpy'. No files were found to uninstall.
+Successfully installed colorama-0.4.6 numpy-2.4.5 pyqtgraph-0.14.0
+No broken requirements found.
+PyQt5.QtCore /usr/lib/python3/dist-packages/PyQt5/QtCore.abi3.so
+linuxcnc /usr/lib/python3/dist-packages/linuxcnc.cpython-311-x86_64-linux-gnu.so
+hal /usr/lib/python3/dist-packages/hal.py
+numpy /tmp/mill/.venv-mill/lib/python3.11/site-packages/numpy/__init__.py
+pyqtgraph /tmp/mill/.venv-mill/lib/python3.11/site-packages/pyqtgraph/__init__.py
+Runtime checks passed
+RUNTIME-OK
+LINUXCNC - 2.9.6
+Machine configuration directory is '/tmp/mill/config/sim'
+Machine configuration file is 'industry-mill-sim.ini'
+Starting LinuxCNC...
+linuxcnc TPMOD=tpmod HOMEMOD=homemod EMCMOT=motmod
+Note: Using POSIX non-realtime
+Found file(REL): ./industry-mill-sim.hal
+Found file(REL): ./mill-panel-sim.hal
+Found file(REL): ./probe-sim.hal
+Found file(REL): ./limits-sim.hal
+Found file(REL): ./sim-inputs.hal
+Waiting for component 'inihal' to become ready.........
+link (updating variable file): No such file or directory
+Shutting down and cleaning up LinuxCNC...
+task: 3768 cycles, min=0.000081, max=0.025105, avg=0.011274, 0 latency excursions (> 10x expected cycle time of 0.010000s)
+Note: Using POSIX non-realtime
+RESULT 0
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-nobody'
+This plugin does not support propagateSizeHints()
+SIM-GUI verified [2, 3, 4] PowerState.ESTOP 8 tabs, M01 and LSX.4
+cat: /tmp/linuxcnc_debug.txt: No such file or directory
+cat: /tmp/linuxcnc_print.txt: No such file or directory
+FINISHED 0
+[  863.405068] reboot: Power down
