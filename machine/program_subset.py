@@ -10,7 +10,7 @@ Accepted (summary of the table):
             G40, G49, G80 cancellations
   geometry  literal X/Y/Z G0/G1, positive F before the first feed move;
             G2/G3 in G17 with I/J (G91.1 arc centres), known start
-  tools     T and M6; G43 with H equal to the selected tool, tool in table
+  tools     T and M6; G43 with H matching the selected and loaded tool, tool in table
   program   comments, N numbers, literal values, M3 with positive S, M5,
             M2/M30; M7/M8/M9 (manual prompts only)
 Everything else is excluded: unit changes after motion, coordinate writes,
@@ -116,6 +116,8 @@ def scan(text: str, tools: Optional[set] = None, restart_preamble_lines: int = 0
     tool_sel: Optional[int] = None
     if restart_preamble_lines and spindle_tool:
         tool_sel = spindle_tool
+    # T only selects. M6 changes the modeled spindle, including T0 unload.
+    loaded_tool = tool_sel
     known = [False, False, False]
     plane = "G17"
     modal = None                 # last motion mode G0/G1/G2/G3
@@ -150,6 +152,12 @@ def scan(text: str, tools: Optional[set] = None, restart_preamble_lines: int = 0
             bad(n, "fractional M code")
             continue
         letters = [w for w, _ in words]
+        if any(letters.count(w) > 1 for w in ("T", "H")):
+            bad(n, "duplicate T or H word")
+            continue
+        if any(w in ("T", "H") and (v < 0 or not v.is_integer()) for w, v in words):
+            bad(n, "T and H require nonnegative integer tool numbers")
+            continue
         gs = [round(v, 1) for w, v in words if w == "G"]
         ms = [int(v) for w, v in words if w == "M"]
         axes = {w for w in letters if w in "XYZ"}
@@ -209,14 +217,18 @@ def scan(text: str, tools: Optional[set] = None, restart_preamble_lines: int = 0
                     bad(n, f"T{tool_sel} is not in the tool table")
         if 3 in ms and rpm <= 0:
             bad(n, "M3 needs a positive S first")
-        if 6 in ms and tool_sel is None:
-            bad(n, "M6 without a selected tool")
+        if 6 in ms:
+            if tool_sel is None:
+                bad(n, "M6 without a selected tool")
+            loaded_tool = tool_sel
         if 43 in gs:
             h = [int(v) for w, v in words if w == "H"]
             if not h:
                 bad(n, "G43 needs an explicit H")
             elif tool_sel is None or h[0] != tool_sel:
                 bad(n, f"G43 H{h[0]} does not match the selected tool")
+            elif not loaded_tool or h[0] != loaded_tool:
+                bad(n, f"G43 H{h[0]} needs a matching nonzero tool loaded by M6")
             elif tools is not None and h[0] not in tools:
                 bad(n, f"H{h[0]} is not in the tool table")
         elif "H" in letters:
