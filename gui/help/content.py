@@ -101,7 +101,11 @@ one</td><td>Nothing</td></tr>
 <tr><td>Paused</td><td>Resumes</td><td>Nothing (never toggles)</td></tr>
 <tr><td>Single block, paused</td><td>Runs the next line</td><td>Nothing</td></tr>
 </table>
-<p>There is no on-screen Start. Abort and Single Block are on the Manual and Run tabs.</p>
+<p><b>OFFLINE MOCK only</b> includes a <b>Simulated panel (offline)</b> on
+the Manual tab. Scroll within that panel to find <b>Cycle Start</b> and
+<b>Cycle Pause</b>. Press and release each button to simulate its panel input.</p>
+<p>LinuxCNC SIM and LIVE have no on-screen Start. Abort and Single Block
+are on the Manual and Run tabs.</p>
 """),
     ("Setup", "Work zero and offsets", """
 <h2>Work zero and offsets</h2>
