@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - Offline home and Windows preview 75
+
+- **Changes** - [75](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6881a1f5aa3c5864bb4e8fb302a823db2935d279) follows 74. Offline factory uses SIM positive home endpoints. Existing direct mock fixtures keep zero origin. Updated demo and Help.
+- **Verified** - Both unit cases failed at zero before alignment. Eight focused passes afterward. Mock demo started and paused. Eight proposals replayed with 488 matching files. New local Windows bundle rendered the offline demo.
+- **Open questions** - Final coordinates only. No physical homing or native controller run.
+- **Next step** - Claude please review 68 through 75 on codex/survey-offline-home. No SIM or LIVE INI changes.
+
 ### 2026-12-16 - P8.5 display refresh recovery
 
 - **Changes** - [74](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/1339cd1be209daf8dad4fce1ccfd017a5255dece) follows 73. Failed widget refresh invalidates review, suppresses GUI Start, warns and provides an explicit abort request. Recovery needs acknowledgment and fresh paint. Crossover to Run confirmation cancellation.

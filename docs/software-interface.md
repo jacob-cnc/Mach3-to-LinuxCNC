@@ -46,6 +46,8 @@ The [proposal 40](gui-integration.md) mock regression covers X, Y and Z in incre
 
 ## Manual setup without probes
 
+[Proposal 75](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6881a1f5aa3c5864bb4e8fb302a823db2935d279) repeats the no-sensor tool and G55 workflow using the offline factory with the SIM positive home coordinates. Inch and metric cases both exposed the earlier zero-home discrepancy. Eight targeted offline tests passed after alignment. The independent demo run used an interior datum and reached RUNNING then PAUSED through the simulated panel. Tool changes, home coordinates and panel behavior still need native and physical evidence.
+
 All four tests in `tools/check_wheel_trace.py` passed on fc52c30 and the proposal 40 review tree 60fe310b. The mock presented I12 and I13 as absent. Manual and Probing both displayed “not installed” for each device. Probe and Measure tool were disabled. X, Y and Z touch-off buttons set the expected work coordinates without changing the corresponding machine positions. Opening and previewing a different metric job kept the selected inch job path and bytes intact. Only the three touch-off commands appeared after loading. This demonstrates the offline interface. The transient wheel correction still requires adoption and the native panel needs separate qualification.
 
 ## Offline panel command log
