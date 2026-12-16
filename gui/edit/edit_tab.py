@@ -136,6 +136,9 @@ class PreviewPlot(QWidget):
 
     def set_tool(self, pos_in: Optional[tuple]) -> None:
         """Live tool position (work coordinates, inches); None hides it."""
+        # A full redraw already rebuilds the marker on plane or unit changes.
+        if pos_in == self._tool:
+            return
         self._tool = pos_in
         self._draw_tool()
 
