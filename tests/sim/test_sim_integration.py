@@ -202,15 +202,25 @@ def test_06_start_is_a_request_the_gui_dispatches(backend):
     assert s.program_state is ProgramState.RUNNING
 
 
-def test_07_pause_holds_and_start_resumes(backend):
+def test_07_pause_holds_and_start_resumes(backend, request):
+    display = os.environ.get("MILL_SIM_CHECK_DRO") == "1"
     press("cycle-pause", backend)
     s = poll_for(backend, 2, lambda s: s.program_state is ProgramState.PAUSED)
     assert s.program_state is ProgramState.PAUSED
-    held = [a.machine_in for a in poll_for(backend, 0.5).axes]
+    paused = poll_for(backend, 0.5)
+    held = [a.machine_in for a in paused.axes]
+    if display:
+        assert paused.program_state is ProgramState.PAUSED
+        request.getfixturevalue("qapp")
+        from tests.endpoint_display import check_display
+        check_display(paused)
     assert [a.machine_in for a in poll_for(backend, 0.5).axes] == pytest.approx(held, abs=1e-9)
     press("cycle-start", backend)
     s = poll_for(backend, 2, lambda s: s.program_state is ProgramState.RUNNING)
     assert s.program_state is ProgramState.RUNNING
+    if display:
+        check_display(s)
+        print("P8.4 verified paused and resumed SIM readouts in IN and MM")
 
 
 def test_08_single_block_steps_one_line_per_press(backend):
