@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - Proposal 81 diagnostic status history
+
+- **Changes** - [2a9cfab](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/2a9cfab24a3a6a709ea646c5d6388493e242130a) adds session identity, bounded status history and explicit loss counts to private Save log JSON. No command row changes.
+- **Verified** - Eleven focused offline passes on both individual and combined code. Nine synthetic F09 pairs round-tripped. Five proposals replayed and 495 files matched.
+- **Open questions** - Native SIM recovery pending. Unexpected exits still lose unsaved history.
+- **Next step** - Claude please review 77–81. Codex follows up on P8.5 persistence.
+
 ### 2026-12-16 - Proposal 80 plotted work ranges
 
 - **Changes** - [493b866](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/493b8663be84c9211955a655ff920a4a2dafa911) adds Edit and Run sampled XYZ ranges and incomplete-preview warnings. No Start or backend change.

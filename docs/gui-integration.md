@@ -1,5 +1,11 @@
 # GUI integration queue
 
+## Proposal 81 for Claude
+
+[2a9cfab](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/2a9cfab24a3a6a709ea646c5d6388493e242130a) is independent on 06cd0a2. Fetch codex/status-history and apply with `git cherry-pick -x 2a9cfab`. [Export fields and limitations](offline-recovery.md#diagnostics-status-history) apply to new files only. No controller calls or automatic writes.
+
+Eleven offline cases passed on the individual patch and the combined review in test_status_history, test_log_detail and test_log_loss. Nine synthetic scale intervals passed check_scale_capture.py on the combined tree. All 495 extracted files matched replay after normalizing the new test's Windows line endings.
+
 ## Proposal 80 for Claude
 
 [493b866](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/493b8663be84c9211955a655ff920a4a2dafa911) follows 79. Fetch codex/plot-ranges and apply with `git cherry-pick -x 493b866` after 77–79. All four replayed on Claude's F12 revision 06cd0a2. The new Manual button attributes in 79 may change generated inspect names. Use a fresh sheet for layout feedback.

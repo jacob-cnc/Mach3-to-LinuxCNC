@@ -2,7 +2,7 @@
 
 **Scope.** Rehearse source retrieval and Windows mock tests in disposable directories. No machine operation, LinuxCNC profile installation or hardware release. The [target runtime](../runtime/README.md) uses system Qt and LinuxCNC on Debian. Never install the Windows wheel set on the controller.
 
-See [MVP 75 source recovery](release-inventory.md#mvp-75-source-recovery) for the Review J package hashes, clean restore and offline checks.
+See [MVP 79 source recovery](release-inventory.md#mvp-79-source-recovery) for the Review J package hashes, clean restore and offline checks.
 
 ## Operator handoff
 
@@ -11,6 +11,15 @@ See [MVP 75 source recovery](release-inventory.md#mvp-75-source-recovery) for th
 - If the display fails, readings go stale, the connection drops or a command times out, assume the result is unknown. Follow the site's approved stop and escalation procedure. Do not replay the request, acknowledge a stale tool prompt or infer that a closed window stopped the controller.
 - Record time, mode, software revision, last confirmed state, fault message, job digest, request ID, action and result. Preserve the log before closing the display if available. Keep setup data and screenshots private. Escalate to the owner and responsible maintainer.
 - After recovery, require independent confirmation of controller and setup state. Reconcile the actual tool, offsets and job identity. Discard prior checks. Review any proposed restart separately. A restored display alone is insufficient authority to resume.
+
+## Diagnostics status history
+
+[Proposal 81](gui-integration.md#proposal-81-for-claude) adds status history to **Diagnostics → Save log**. The Windows 79 preview predates this change. When the display is available and the machine state has been independently resolved, save before closing. Retain the JSON file under `~/Industry Mill Logs` privately. An abrupt exit loses unsaved history. Opening a new window starts a new display session.
+
+1. Compare `display_session` before combining records. Repeated exports from the same session overlap. Keep the originals and avoid counting repeated requests twice.
+2. Read `missing_rows` for command or controller message loss and `discarded_status_changes` for older status entries omitted from the 512-entry history. Missing fields in an older export mean unknown coverage.
+3. Read `status_changes` in array order. The first sample and subsequent changes in mode, link, freshness, reported reason, power or program state are retained. An entry with `after_rows` equal to 3 was observed after the first three displayed rows. It may precede a message from that same poll. This gives display order only.
+4. Compare `observed_utc` with the local export offset and log times. The sequence number can repeat on a lost or delayed poll. Power and program state are null while disconnected or stale. Treat the reported reason as display context. Neither the clock nor the log proves when a physical event occurred or whether a command completed.
 
 ## Maintainer rehearsal
 
