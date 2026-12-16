@@ -2,7 +2,7 @@
 
 **MVP motion** - [XYZ linear scales](docs/hardware/linear-scales.md) now own actual feedback. Review H adds E04B. HAL templates remain inhibited pending F09 and fault integration.
 
-**GUI review** - Claude adopted through 51. All eight trees for 44 through 51 matched. Claude reports 1,098 offline passes through 51 and 60 SIM passes through 43. [Proposals 52 through 59](docs/gui-integration.md) remain pending for SIM selector timing, XYZ feedback, Mesa naming, input validity, Machine On checks, XYZ count display and the absent-panel profile. Prioritize the MVP hardware survey and software reuse while Claude drafts the LIVE profile and operator walkthrough.
+**GUI review** - Claude adopted through 51. All eight trees for 44 through 51 matched. Claude reports 1,098 offline passes through 51 and 60 SIM passes through 43. [Proposals 52 through 60](docs/gui-integration.md) remain pending for SIM selector timing, XYZ feedback, Mesa naming, input validity, Machine On checks, XYZ count display, the absent-panel profile and axis stop gating. Prioritize the MVP hardware survey and software reuse while Claude drafts the LIVE profile and operator walkthrough.
 
 **Simulation gate** - The 60 SIM results through 43 precede the scale-feedback and panel changes. Native candidate loading and physical commissioning remain open.
 

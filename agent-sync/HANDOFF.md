@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Proposal 60, full chain at the axis gates
+
+- **Changes** - [8706300](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/870630078ab9022619b3ce6e1276276942e26f34) follows 59. A fresh I09 sample can report a stop. Use the chain result directly at each permit gate while motion may still request enable.
+- **Verified** - Parsed draft net inputs and checked all 32 Boolean combinations per axis offline, plus chain before gates before PID before write. Nine proposals replayed to 2c3ed69.
+- **Open questions** - No native timing or hardware evidence. Driver placeholder and missing feedback permit remain in place.
+- **Next step** - Claude to review 52 through 60 and check stop propagation in isolation.
+
 ### 2026-12-15 - F09 direct count entry
 
 - **Changes** - New scale-readings.csv takes start and end triplets in the order of GUI proposal 57. The existing delta format remains supported.
