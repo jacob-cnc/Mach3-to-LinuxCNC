@@ -1,0 +1,253 @@
+Observer (observe146.py)
+
+import subprocess
+cases = [(state, source) for state in ("idle","paused","step") for source in range(3)]
+seq = []
+for state, source in cases:
+    for t in range(700):
+        valid = [1,1,1]
+        if 100 <= t < 230:
+            valid[source] = 0
+        # Press through loss, board reports zero, then held level returns.
+        # Include a short low glitch, then release fully and press again.
+        held = 70 <= t < 100 or 230 <= t < 300 or 310 <= t < 400 or 500 <= t < 590
+        bits = [held,0,state=="idle",state!="idle",0,state=="step",*valid,1]
+        seq.append(" ".join(str(int(x)) for x in bits))
+subprocess.run(["halstreamer"],input="\n".join(seq+["0 "*9+"0"])+"\n",text=True,check=True)
+subprocess.run(["halcmd","setp","streamer.0.enable","1"],check=True)
+rows=subprocess.check_output(["halsampler","-t","-n",str(len(seq))],text=True,timeout=25).splitlines()
+assert len(rows)==len(seq)
+prev=0
+for i,(state,source) in enumerate(cases):
+    part=[list(map(int,r.split())) for r in rows[i*700:(i+1)*700]]
+    assert [r[0] for r in part]==list(range(i*700,(i+1)*700))
+    def events(begin,end):
+        return [part[end-1][1]-(part[begin-1][1] if begin else prev),
+                *[sum(r[k] for r in part[begin:end]) for k in [2,3,4]]]
+    print(state,source,events(0,500),events(500,700))
+    prev=part[-1][1]
+
+tmp/gui/press145.hal
+
+loadrt threads name1=servo-thread period1=1000000
+loadrt streamer depth=7000 cfg=bbbbbbbbbb
+loadrt sampler depth=7000 cfg=sbbb
+setp streamer.0.enable 0
+addf streamer.0 servo-thread
+loadrt and2 names=jog-ok-a,jog-ok-b,jog-ok-c,jog-ok-d,start-idle,start-resume-a,start-resume-b,start-step-a,start-step-b,pause-hold,probe-work-sel,probe-tool-sel,probe-wrong-a,probe-wrong-b
+net program-is-idle => start-idle.in1
+loadrt debounce cfg=2
+addf debounce.0 servo-thread
+setp debounce.0.delay 30
+net cycle-start => debounce.0.0.in
+net cycle-pause => debounce.0.1.in
+net cycle-start-db debounce.0.0.out
+net cycle-pause-db debounce.0.1.out
+
+loadrt edge names=start-edge,pause-edge,tc-ack-edge,resume-out,step-out,hold-out
+addf start-edge servo-thread
+addf pause-edge servo-thread
+setp start-edge.in-edge 0
+setp pause-edge.in-edge 0
+# Decide the action on one servo tick. Stretch only the routed HALUI
+# outputs so a later state or single-block change cannot reuse the press.
+setp start-edge.out-width-ns 0
+setp pause-edge.out-width-ns 0
+net cycle-start-db => start-edge.in
+net cycle-pause-db => pause-edge.in
+net start-rise start-edge.out
+net pause-rise pause-edge.out
+
+loadrt not names=single-block-n,rapid-invalid,tc-request-n,probe-sel-invalid
+addf probe-sel-invalid servo-thread
+addf single-block-n servo-thread
+net mill-single-block => single-block-n.in
+net not-single-block single-block-n.out
+
+addf start-idle servo-thread
+addf start-resume-a servo-thread
+addf start-resume-b servo-thread
+addf start-step-a servo-thread
+addf start-step-b servo-thread
+addf pause-hold servo-thread
+
+# Idle: count a start REQUEST; the GUI validates it and dispatches the run.
+loadrt updown names=start-requests
+addf start-requests servo-thread
+net start-rise => start-idle.in0
+net start-idle-req start-idle.out => start-requests.countup
+net mill-start-request start-requests.count
+
+# Paused: resume (single block off) or step one block (single block on).
+net program-is-paused => start-resume-a.in1 start-step-a.in1
+net start-rise => start-resume-a.in0 start-step-a.in0
+net start-paused-1 start-resume-a.out => start-resume-b.in0
+net not-single-block => start-resume-b.in1
+addf resume-out servo-thread
+setp resume-out.in-edge 0
+setp resume-out.out-width-ns 100000000
+net resume-event start-resume-b.out => resume-out.in
+net cycle-resume resume-out.out
+net start-paused-2 start-step-a.out => start-step-b.in0
+net mill-single-block => start-step-b.in1
+addf step-out servo-thread
+setp step-out.in-edge 0
+setp step-out.out-width-ns 100000000
+net step-event start-step-b.out => step-out.in
+net cycle-step step-out.out
+
+# Pause: feed hold while running. Never a toggle.
+net pause-rise => pause-hold.in0
+net program-is-running => pause-hold.in1
+addf hold-out servo-thread
+setp hold-out.in-edge 0
+setp hold-out.out-width-ns 100000000
+net hold-event pause-hold.out => hold-out.in
+net cycle-hold hold-out.out
+
+net cycle-start streamer.0.pin.0
+net cycle-pause streamer.0.pin.1
+net program-is-idle streamer.0.pin.2
+net program-is-paused streamer.0.pin.3
+net program-is-running streamer.0.pin.4
+net mill-single-block streamer.0.pin.5
+net estop-ok-valid streamer.0.pin.6
+net estop-enable streamer.0.pin.7
+net machine-is-on streamer.0.pin.8
+net capture streamer.0.pin.9
+net capture sampler.0.enable
+net mill-start-request sampler.0.pin.0
+net cycle-resume sampler.0.pin.1
+net cycle-step sampler.0.pin.2
+net cycle-hold sampler.0.pin.3
+addf sampler.0 servo-thread
+start
+loadusr -w python3 -B observe146.py
+stop
+
+tmp/gui/press146.hal
+
+loadrt threads name1=servo-thread period1=1000000
+loadrt streamer depth=7000 cfg=bbbbbbbbbb
+loadrt sampler depth=7000 cfg=sbbb
+setp streamer.0.enable 0
+addf streamer.0 servo-thread
+loadrt and2 names=jog-ok-a,jog-ok-b,jog-ok-c,jog-ok-d,start-idle,start-resume-a,start-resume-b,start-step-a,start-step-b,pause-hold,probe-work-sel,probe-tool-sel,probe-wrong-a,probe-wrong-b,start-link,start-ready,start-release,start-qualified
+net program-is-idle => start-idle.in1
+loadrt debounce cfg=2
+addf debounce.0 servo-thread
+setp debounce.0.delay 30
+net cycle-start => debounce.0.0.in
+net cycle-pause => debounce.0.1.in
+net cycle-start-db debounce.0.0.out
+net cycle-pause-db debounce.0.1.out
+
+loadrt edge names=start-edge,pause-edge,tc-ack-edge,resume-out,step-out,hold-out
+addf start-edge servo-thread
+addf pause-edge servo-thread
+setp start-edge.in-edge 0
+setp pause-edge.in-edge 0
+# Decide the action on one servo tick. Stretch only the routed HALUI
+# outputs so a later state or single-block change cannot reuse the press.
+setp start-edge.out-width-ns 0
+setp pause-edge.out-width-ns 0
+net cycle-start-db => start-edge.in
+net cycle-pause-db => pause-edge.in
+net start-raw-rise start-edge.out
+net pause-rise pause-edge.out
+
+loadrt not names=single-block-n,rapid-invalid,tc-request-n,probe-sel-invalid,start-inhibit,start-up
+addf probe-sel-invalid servo-thread
+addf single-block-n servo-thread
+net mill-single-block => single-block-n.in
+net not-single-block single-block-n.out
+
+# I10 shares the cabinet input board with I09. Require a stable released
+# button after machine enable or cabinet status recovery. A held level must
+# never become a new Start edge. Pause remains independent.
+loadrt flipflop names=tc-ack-latch,start-armed
+loadrt timedelay names=start-release-delay
+setp start-release-delay.on-delay 0.030
+setp start-release-delay.off-delay 0
+addf start-link servo-thread
+addf start-ready servo-thread
+addf start-inhibit servo-thread
+addf start-up servo-thread
+addf start-release servo-thread
+addf start-release-delay servo-thread
+addf start-armed servo-thread
+addf start-qualified servo-thread
+net estop-ok-valid => start-link.in0
+net estop-enable => start-link.in1
+net start-link-ok start-link.out => start-ready.in0
+net machine-is-on => start-ready.in1
+net start-enabled start-ready.out => start-inhibit.in start-release.in0
+net start-blocked start-inhibit.out => start-armed.reset
+net cycle-start => start-up.in
+net start-released start-up.out => start-release.in1
+net start-release-ok start-release.out => start-release-delay.in
+net start-release-stable start-release-delay.out => start-armed.set
+net start-armed-ok start-armed.out => start-qualified.in0
+net start-raw-rise => start-qualified.in1
+net start-rise start-qualified.out
+
+addf start-idle servo-thread
+addf start-resume-a servo-thread
+addf start-resume-b servo-thread
+addf start-step-a servo-thread
+addf start-step-b servo-thread
+addf pause-hold servo-thread
+
+# Idle: count a start REQUEST; the GUI validates it and dispatches the run.
+loadrt updown names=start-requests
+addf start-requests servo-thread
+net start-rise => start-idle.in0
+net start-idle-req start-idle.out => start-requests.countup
+net mill-start-request start-requests.count
+
+# Paused: resume (single block off) or step one block (single block on).
+net program-is-paused => start-resume-a.in1 start-step-a.in1
+net start-rise => start-resume-a.in0 start-step-a.in0
+net start-paused-1 start-resume-a.out => start-resume-b.in0
+net not-single-block => start-resume-b.in1
+addf resume-out servo-thread
+setp resume-out.in-edge 0
+setp resume-out.out-width-ns 100000000
+net resume-event start-resume-b.out => resume-out.in
+net cycle-resume resume-out.out
+net start-paused-2 start-step-a.out => start-step-b.in0
+net mill-single-block => start-step-b.in1
+addf step-out servo-thread
+setp step-out.in-edge 0
+setp step-out.out-width-ns 100000000
+net step-event start-step-b.out => step-out.in
+net cycle-step step-out.out
+
+# Pause: feed hold while running. Never a toggle.
+net pause-rise => pause-hold.in0
+net program-is-running => pause-hold.in1
+addf hold-out servo-thread
+setp hold-out.in-edge 0
+setp hold-out.out-width-ns 100000000
+net hold-event pause-hold.out => hold-out.in
+net cycle-hold hold-out.out
+
+net cycle-start streamer.0.pin.0
+net cycle-pause streamer.0.pin.1
+net program-is-idle streamer.0.pin.2
+net program-is-paused streamer.0.pin.3
+net program-is-running streamer.0.pin.4
+net mill-single-block streamer.0.pin.5
+net estop-ok-valid streamer.0.pin.6
+net estop-enable streamer.0.pin.7
+net machine-is-on streamer.0.pin.8
+net capture streamer.0.pin.9
+net capture sampler.0.enable
+net mill-start-request sampler.0.pin.0
+net cycle-resume sampler.0.pin.1
+net cycle-step sampler.0.pin.2
+net cycle-hold sampler.0.pin.3
+addf sampler.0 servo-thread
+start
+loadusr -w python3 -B observe146.py
+stop

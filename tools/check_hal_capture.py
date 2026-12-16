@@ -5,7 +5,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
-from check_sim_contract import GUI_CONTRACT
+from check_sim_contract import GUI_CONTRACT, panel_contract
 
 
 PREFIX = "mill-gui."
@@ -27,7 +27,9 @@ def audit_capture(pin_text, signal_text):
     """Check topology only. Consecutive reports can legitimately differ in value."""
     pins = {}
     peers = {}
-    required = {p for _, _, group in GUI_CONTRACT.values() for p in group.split()}
+    contract = panel_contract(parts[4] for line in pin_text.splitlines()
+                              if len(parts := line.split()) >= 5)
+    required = {p for _, _, group in contract.values() for p in group.split()}
     for line in pin_text.splitlines():
         fields = line.split()
         if len(fields) >= 5 and fields[4] in required:
@@ -69,7 +71,7 @@ def audit_capture(pin_text, signal_text):
         if signal in seen:
             raise ValueError(f"duplicate signal: {signal}")
         seen.add(signal)
-        typ, direction, endpoints = GUI_CONTRACT[signal]
+        typ, direction, endpoints = contract[signal]
         if kind.upper() != typ or len(links) % 2:
             raise ValueError(f"malformed or mistyped signal: {signal}")
         arrows = {}

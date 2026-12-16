@@ -6,7 +6,7 @@ import re
 import argparse
 
 MODULES = set("""trivkins motmod select8 estop_latch logic or2 mux_generic conv_s32_u32 mux2 and2
-debounce edge not updown scale conv_float_s32 sample_hold flipflop comp wcomp""".split())
+debounce edge timedelay not updown scale conv_float_s32 sample_hold flipflop comp wcomp""".split())
 PINS = {"debounce.0.0.in": "cycle-start", "debounce.0.1.in": "cycle-pause",
         "motion.probe-input": "probe-input", "motion.digital-in-00": "probe-input"}
 
@@ -80,6 +80,18 @@ GUI_CONTRACT = {
 }
 
 
+def panel_contract(peer_names):
+    """Both new endpoints must be present together. Keep older captures readable."""
+    extra = {"cycle-start": "start-up.in", "estop-ok-valid": "start-link.in0"}
+    if not set(extra.values()).intersection(peer_names):
+        return GUI_CONTRACT
+    updated = GUI_CONTRACT.copy()
+    for signal, peer in extra.items():
+        kind, direction, pins = updated[signal]
+        updated[signal] = kind, direction, pins + " " + peer
+    return updated
+
+
 def check_gui(source, pins):
     tree = ast.parse(source)
     values = [node.value for node in tree.body if isinstance(node, ast.Assign)
@@ -93,7 +105,7 @@ def check_gui(source, pins):
         declared[name] = (typ, direction)
     if declared.keys() != GUI_CONTRACT.keys():
         raise ValueError(f"unexpected or missing GUI pins {sorted(declared.keys() ^ GUI_CONTRACT.keys())}")
-    for name, (typ, direction, endpoints) in GUI_CONTRACT.items():
+    for name, (typ, direction, endpoints) in panel_contract(pins).items():
         if declared[name] != (typ, direction):
             raise ValueError(f"wrong type or direction for {name}")
         actual = {pin for pin, net in pins.items() if net == name}

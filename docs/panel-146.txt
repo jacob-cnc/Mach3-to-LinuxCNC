@@ -1,0 +1,51 @@
+START
+PANEL 145
+Note: Using POSIX non-realtime
+idle 0 [1, 0, 0, 0] [1, 0, 0, 0]
+idle 1 [1, 0, 0, 0] [1, 0, 0, 0]
+idle 2 [1, 0, 0, 0] [1, 0, 0, 0]
+paused 0 [0, 100, 0, 0] [0, 100, 0, 0]
+paused 1 [0, 100, 0, 0] [0, 100, 0, 0]
+paused 2 [0, 100, 0, 0] [0, 100, 0, 0]
+step 0 [0, 0, 100, 0] [0, 0, 100, 0]
+step 1 [0, 0, 100, 0] [0, 0, 100, 0]
+step 2 [0, 0, 100, 0] [0, 0, 100, 0]
+Note: Using POSIX non-realtime
+RESULT 0
+PANEL 146
+Note: Using POSIX non-realtime
+idle 0 [0, 0, 0, 0] [1, 0, 0, 0]
+idle 1 [0, 0, 0, 0] [1, 0, 0, 0]
+idle 2 [0, 0, 0, 0] [1, 0, 0, 0]
+paused 0 [0, 0, 0, 0] [0, 100, 0, 0]
+paused 1 [0, 0, 0, 0] [0, 100, 0, 0]
+paused 2 [0, 0, 0, 0] [0, 100, 0, 0]
+step 0 [0, 0, 0, 0] [0, 0, 100, 0]
+step 1 [0, 0, 0, 0] [0, 0, 100, 0]
+step 2 [0, 0, 0, 0] [0, 0, 100, 0]
+Note: Using POSIX non-realtime
+RESULT 0
+[   31.827417] reboot: Power down
+
+START
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.13.5, pytest-8.3.5, pluggy-1.5.0 -- /usr/bin/python3
+PyQt5 5.15.11 -- Qt runtime 5.15.15 -- Qt compiled 5.15.15
+rootdir: /dev
+configfile: null
+plugins: qt-4.4.0
+[1mcollecting ... [0m[1m
+collecting 52 items                                                            [0m[1m
+collected 52 items / 46 deselected / 6 selected                                [0m
+
+../../dev::test_05_mdi_returns_to_manual_so_wheels_work <- ../tmp/gui/tests/sim/test_sim_integration.py
+[32mPASSED[0m
+../../dev::test_06_start_is_a_request_the_gui_dispatches <- ../tmp/gui/tests/sim/test_sim_integration.py [32mPASSED[0m
+../../dev::test_07_pause_holds_and_start_resumes <- ../tmp/gui/tests/sim/test_sim_integration.py [32mPASSED[0m
+../../dev::test_08_single_block_steps_one_line_per_press <- ../tmp/gui/tests/sim/test_sim_integration.py [32mPASSED[0m
+../../dev::test_10_abort_then_idle_in_manual <- ../tmp/gui/tests/sim/test_sim_integration.py [32mPASSED[0m
+../../dev::test_24_start_and_pause_never_acknowledge <- ../tmp/gui/tests/sim/test_sim_integration.py [32mPASSED[0m
+
+[32m================= [32m[1m6 passed[0m, [33m46 deselected[0m[32m in 95.75s (0:01:35)[0m[32m ==================[0m
+RESULT 0
+[  114.834224] reboot: Power down

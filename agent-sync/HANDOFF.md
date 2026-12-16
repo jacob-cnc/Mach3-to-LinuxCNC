@@ -1,5 +1,10 @@
 # Handoff notes
 
+### 2026-12-16 - Cabinet Start recovery 146
+
+[Review c869d8d](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c869d8d8b94c4f1c3531771b085247453d96a620) follows 145. [Nine interrupted-input cases](../docs/hardware/fault-review.md#p54-cabinet-start-recovery-146) rejected a held return and accepted the next deliberate press. Six full SIM cases passed. The draft live profile shares this file. Review the delay and cabinet validity assumptions separately. 7I73 loss remains open.
+
+
 ### 2026-12-16 - Button routing 145
 
 [Proposal dd974dd](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/dd974dd32d522a09712c4dfa9e12aca7e99e9cf1) follows 142. [Routing results](../docs/hardware/fault-review.md#p54-button-routing-145) include seven isolated transitions and six controller SIM tests. Two shortened test selections had failures. The live INI also imports the shared panel file. Review both patches for live scheduling separately. Physical panel behavior remains unverified.

@@ -6,12 +6,12 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from check_hal_capture import audit_capture, audit_pair
-from check_sim_contract import GUI_CONTRACT
+from check_sim_contract import GUI_CONTRACT, panel_contract
 
 
-def reports():
+def reports(contract=GUI_CONTRACT):
     pins, signals = [], []
-    for name, (kind, direction, endpoints) in GUI_CONTRACT.items():
+    for name, (kind, direction, endpoints) in contract.items():
         inward = direction == "IN"
         pin = "mill-gui." + name
         arrow = "<==" if inward else "==>"
@@ -31,6 +31,15 @@ def reports():
 
 
 class CaptureTest(unittest.TestCase):
+    def test_start_recovery_endpoints(self):
+        contract = panel_contract(["start-up.in", "start-link.in0"])
+        self.assertEqual(audit_capture(*reports(contract)), len(GUI_CONTRACT))
+        for missing in ("cycle-start", "estop-ok-valid"):
+            partial = dict(contract)
+            partial[missing] = GUI_CONTRACT[missing]
+            with self.assertRaisesRegex(ValueError, "endpoints"):
+                audit_capture(*reports(partial))
+
     def test_capture_metadata(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)

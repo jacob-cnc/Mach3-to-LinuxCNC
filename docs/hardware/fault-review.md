@@ -60,3 +60,13 @@ The fixture extracted the cycle-button logic from each branch, supplied syntheti
 | Pause while running | 100 hold ticks | 100 hold ticks |
 
 The proposal routes the debounced edge once and stretches only the selected HALUI output. It keeps the independent idle request counter. These cases do not establish behavior during loss of panel communication, simultaneous conflicting state flags, or a physical contact fault. The physical panel remains unqualified.
+
+## P5.4 cabinet Start recovery 146
+
+[Review c869d8d](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c869d8d8b94c4f1c3531771b085247453d96a620) follows 145 in the shared panel HAL. I10 is a 7I95T cabinet contact. The independent 7I73 supplies wheels and overrides. Panel communication loss and active-cut recovery remain open.
+
+[Isolated fixture](../panel-146-fixture.txt) and [results](../panel-146.txt) use LinuxCNC 2.9.4. Source numbers 0, 1 and 2 interrupt estop-ok-valid, estop-enable and machine-is-on respectively. Each vector reports idle request increments, resume ticks, step ticks and hold ticks. The first vector covers the interruption, forced low input, restored held level and a ten-tick release glitch. The second covers a new press following a sustained release.
+
+All nine baseline combinations generated a request or a resume or step pulse during the first window. These are observed logic outputs, not proof of program execution. Proposal 146 generated zero in every first window and the intended action on each fresh press. The proposed 30 ms release delay matches the nominal debounce interval and still requires physical review. Full controller SIM tests 05, 06, 07, 08, 10 and 24 passed together.
+
+This guard only qualifies new button edges. It cannot retract an issued command, independently prove I10 contact health or detect a false released level that persists beyond the delay with normal status. The tests do not establish actual stopping performance or qualify the shared draft for live use.
