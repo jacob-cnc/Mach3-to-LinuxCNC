@@ -37,7 +37,7 @@ def test_missing_count_is_not_zero(qtbot, mock, monkeypatch):
     panel = replace(mock.snapshot.panel, connected=True, knob_detent=1,
                     knob_state="ok", jog_block_reason="")
     pins = tuple(HalPin("mpg-" + a, "S32", "IN", True, 0) for a in "xyz")
-    pins += (HalPin("jog-enable", "BIT", "IN", True, True),)
+    pins += (HalPin("jog-select", "S32", "IN", True, 1), HalPin("jog-enable", "BIT", "IN", True, True),)
     snap = replace(mock.snapshot, mode=OperatingMode.SIM, panel=panel, hal_pins=pins)
     tab.update_snapshot(snap)
     tab.update_snapshot(replace(snap, hal_pins=pins[1:]))
@@ -45,9 +45,16 @@ def test_missing_count_is_not_zero(qtbot, mock, monkeypatch):
     assert tab.wheel_state[0].text() == "unknown"
     assert "Wheels active" not in tab.lbl_jog_block.text()
     tab.update_snapshot(replace(snap, panel=replace(panel, wheel_counts=(9, 2, 0)),
-                                hal_pins=tuple(replace(p, value=v) for p, v in zip(pins, (9, 2, 0, True)))))
+                                hal_pins=tuple(replace(p, value=v) for p, v in zip(pins, (9, 2, 0, 1, True)))))
     assert [c.text() for c in tab.wheel_counts] == ["+0", "+2", "+0"]
 
     tab.update_snapshot(replace(snap, hal_pins=pins[:-1]))
     assert all(w.text() == "unknown" for w in tab.wheel_state)
     assert "enable unknown" in tab.lbl_jog_block.text()
+
+    tab.update_snapshot(replace(snap, hal_pins=pins[:3] + pins[-1:]))
+    assert all(w.text() == "unknown" for w in tab.wheel_state)
+    assert "selector unavailable" in tab.lbl_jog_block.text()
+    assert "unavailable" in tab.lbl_per_count.text()
+    tab.update_snapshot(snap)
+    assert all(w.text() == "+0" for w in tab.wheel_counts)
