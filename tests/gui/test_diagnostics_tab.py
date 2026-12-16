@@ -234,3 +234,31 @@ def test_mock_limit_status_tracks_injected_switch(tab, clock, axis):
             tripped = made and i == axis
             assert snapshot.axes[i].on_limit == tripped
             assert cell(tab, sid) == ("home switch tripped" if tripped else "home switch clear")
+
+
+def test_f09_signed_changes_and_interrupted_capture(tab):
+    from machine.interface import HalPin
+
+    def poll(seq, x, y=20, z=-30, freshness=Freshness.FRESH):
+        pins = tuple(HalPin(a + "-scale-counts", "s32", "in", True, value)
+                     for a, value in zip("xyz", (x, y, z)))
+        tab.update_snapshot(MachineSnapshot(
+            mode=OperatingMode.LIVE, sequence=seq, timestamp=seq / 10,
+            connected=True, freshness=freshness,
+            hal_pins=pins + (HalPin("mesa-link-trip", "bit", "in", True, False),)))
+
+    poll(1, 10)
+    tab.capture.click()
+    poll(2, 10)
+    poll(3, 8, 23)
+    assert "Since start (counts): X -2  Y +3  Z +0" in tab.scale_note.text()
+    poll(4, 8, freshness=Freshness.STALE)
+    assert "Since start" not in tab.scale_note.text()
+    assert tab.capture.text() == "Record F09 start"
+    poll(5, 2**31 - 1)
+    tab.capture.click()
+    poll(6, 2**31 - 1)
+    poll(7, -2**31)
+    assert tab.capture.text() == "Record F09 start"
+    assert "wrap" in tab.log.item(tab.log.rowCount() - 1, 4).text()
+    assert "Since start" not in tab.scale_note.text()

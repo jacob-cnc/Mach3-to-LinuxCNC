@@ -8,15 +8,18 @@ Independent HAL inspection (halshow/halmeter) stays available outside the GUI.
 
 from __future__ import annotations
 
+from collections import deque
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 import tempfile
 import time
 from typing import Optional
+from uuid import uuid4
 
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import (
-    QPushButton,
+    QComboBox, QPushButton,
     QHBoxLayout, QHeaderView, QPlainTextEdit, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
@@ -65,9 +68,13 @@ class DiagnosticsTab(QWidget):
         self.log.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self._missing_rows = 0
         self._log_mode = "unknown"
+        self._session = uuid4().hex
+        self._transitions = deque(maxlen=512)
+        self._discarded = 0
+        self._last_status = None
         export = QHBoxLayout()
         self.save_log = QPushButton("Save log")
-        self.save_log.setToolTip("Save a private JSON copy of the displayed log in your home folder")
+        self.save_log.setToolTip("Save private command and status history in your home folder")
         self.save_log.clicked.connect(self._save_log)
         export.addWidget(self.save_log)
         self.export_note = caption("")
@@ -109,7 +116,18 @@ class DiagnosticsTab(QWidget):
         self._endpoint = None
         self._capture_pending = False
         self._previous_sample = None
-        hal.body.addWidget(self.capture)
+        self.capture_label = QComboBox()
+        self.capture_label.hide()
+        self.capture_label.addItem("F09 label (optional)")
+        for axis in "XYZ":
+            for phase in ("rest", "positive", "negative"):
+                self.capture_label.addItem(f"{axis} {phase}", (axis, phase))
+        self.capture_label.setToolTip("Label the observation only. No motion is commanded.")
+        self._interval_label = None
+        capture_row = QHBoxLayout()
+        capture_row.addWidget(self.capture_label)
+        capture_row.addWidget(self.capture, 1)
+        hal.body.addLayout(capture_row)
         hal.body.addWidget(self.hal)
         self.hal_note = caption("No HAL in offline mode: the mock has no pins.")
         self.hal_note.setWordWrap(True)
@@ -120,6 +138,9 @@ class DiagnosticsTab(QWidget):
         root.addWidget(col, 2)
 
     def _request_capture(self):
+        if self._endpoint is None:
+            self._interval_label = self.capture_label.currentData()
+        self.capture_label.setEnabled(False)
         self._capture_pending = True
         self.capture.setEnabled(False)
 
@@ -127,6 +148,7 @@ class DiagnosticsTab(QWidget):
         # Consume the next poll only. Never poll HAL from a button handler.
         live = s.mode is OperatingMode.LIVE
         self.capture.setVisible(live)
+        self.capture_label.setVisible(live)
         pending, self._capture_pending = self._capture_pending, False
         previous = self._previous_sample
         self._previous_sample = (s.sequence, s.timestamp)
@@ -141,15 +163,43 @@ class DiagnosticsTab(QWidget):
                     or not 0 <= s.timestamp - previous[1] <= 0.5 or (pending and not s.at_rest)):
                 self._endpoint = None
                 self._log_row("-", "F09", "discarded", "Interrupted interval or invalid endpoint")
+            elif self._endpoint is not None and any(
+                    abs(now - start) >= 2**31
+                    for now, start in zip(counts, self._endpoint[1:])):
+                # Match the F09 importer even if a later poll returns to range.
+                self._endpoint = None
+                self._log_row("-", "F09", "discarded", "Possible counter reset or wrap")
             elif pending:
                 sample = [s.sequence, *counts]
                 if self._endpoint is None:
                     self._endpoint = sample
                 else:
-                    self._log_row("-", "F09", "interval", json.dumps([self._endpoint, sample]))
+                    pair = [self._endpoint, sample]
+                    detail = dict(label=self._interval_label, samples=pair) if self._interval_label else pair
+                    self._log_row("-", "F09", "interval", json.dumps(detail))
                     self._endpoint = None
+            if self._endpoint is None:
+                self._interval_label = None
+                self.capture_label.setCurrentIndex(0)
+        self.capture_label.setEnabled(self._endpoint is None)
         self.capture.setText("Record F09 end" if self._endpoint else "Record F09 start")
         self.capture.setEnabled(valid and s.at_rest)
+
+    def _record_status(self, s: MachineSnapshot) -> None:
+        """Record changes observed by this display, never infer state during an outage."""
+        current = s.connected and s.freshness is Freshness.FRESH
+        status = (s.mode.value, s.connected, s.freshness.value, s.fault_reason,
+                  s.power.value if current else None, s.program_state.value if current else None)
+        if status == self._last_status:
+            return
+        if len(self._transitions) == self._transitions.maxlen:
+            self._discarded += 1
+        self._transitions.append(dict(
+            observed_utc=datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+            after_rows=self.log.rowCount(), sequence=s.sequence, mode=s.mode.value,
+            connected=s.connected, freshness=s.freshness.value, reported_reason=s.fault_reason,
+            power=status[4], program_state=status[5]))
+        self._last_status = status
 
     def _save_log(self) -> None:
         """Export display history only. No poll or controller request."""
@@ -158,7 +208,9 @@ class DiagnosticsTab(QWidget):
             rows = [dict(zip(keys, (self.log.item(i, c).text() for c in range(5))))
                     for i in range(self.log.rowCount())]
             data = json.dumps(dict(exported=time.strftime("%Y-%m-%dT%H:%M:%S%z"),
-                                   mode_at_export=self._log_mode,
+                                   mode_at_export=self._log_mode, display_session=self._session,
+                                   status_changes=list(self._transitions),
+                                   discarded_status_changes=self._discarded,
                                    missing_rows=self._missing_rows, rows=rows),
                               indent=2, ensure_ascii=False)
             folder = Path.home() / "Industry Mill Logs"
@@ -170,7 +222,8 @@ class DiagnosticsTab(QWidget):
         except (OSError, RuntimeError, ValueError, AttributeError) as exc:
             self.export_note.setText(f"Log save failed: {exc}")
             return
-        self.export_note.setText(f"Saved {len(rows)} rows to {out.name}")
+        loss = f" ({self._discarded} older status changes omitted)" if self._discarded else ""
+        self.export_note.setText(f"Saved {len(rows)} rows{loss} to {out.name}")
 
     def _show_entry(self, row: int, *_args) -> None:
         cells = [self.log.item(row, c) for c in range(5)]
@@ -225,6 +278,10 @@ class DiagnosticsTab(QWidget):
                 text = "Raw scale counts    " + "    ".join(
                     f"{axis.upper()} {_fmt(data.get(axis + '-scale-counts'))}"
                     for axis in "xyz")
+                if self._endpoint is not None:
+                    text += "\nSince start (counts): " + "  ".join(
+                        f"{axis.upper()} {data[axis + '-scale-counts'] - start:+d}"
+                        for axis, start in zip("xyz", self._endpoint[1:]))
             self.scale_note.setText(text)
         if self.hal.rowCount() != len(pins):
             self.hal.setRowCount(len(pins))
@@ -264,6 +321,7 @@ class DiagnosticsTab(QWidget):
         readings stay visible but each is labelled stale.
         """
         self._log_mode = s.mode.value
+        self._record_status(s)
         self._sample_scales(s)
         have_data = s.connected and s.freshness is not Freshness.MISSING
         stale = have_data and s.freshness is Freshness.STALE

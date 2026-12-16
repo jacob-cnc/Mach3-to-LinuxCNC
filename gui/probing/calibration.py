@@ -17,7 +17,7 @@ from PyQt5.QtWidgets import QGridLayout, QHBoxLayout
 
 from gui.components.widgets import Chip, LengthEntry, Section, big_button, caption, value_label
 from gui.unit_state import UnitState
-from machine.interface import CommandResult, MachineBackend, MachineSnapshot, ToolEntry
+from machine.interface import CommandResult, MachineBackend, MachineSnapshot, ToolEntry, link_block_reason
 from machine.probing import (
     BORE, CAL_PASSES, ProbeSettings, TipCalibration, probe_block_reason,
     probe_length_from_plane, ring_id_problem, tip_calibration,
@@ -195,6 +195,9 @@ class CalibrationPanel(QObject):
     # ------------------------------------------------------------- updates
     def update_snapshot(self, s: MachineSnapshot) -> None:
         self._snap = s
+        unavailable = link_block_reason(s)
+        if unavailable and self._ctx is not None:
+            self._discard(f"{unavailable}: calibration discarded")
         if self._ctx is not None and CalContext.of(s) != self._ctx and not s.probe_busy \
                 and (self._request or self.tip or self.length):
             self._discard("Setup changed: calibration discarded")

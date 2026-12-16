@@ -100,3 +100,24 @@ def test_change_during_save_is_preserved(opened, monkeypatch):
     assert path.read_bytes() == b"G21\nM2\n"
     assert ed.text().startswith("(new)")
     assert list(path.parent.iterdir()) == [path]
+
+
+@pytest.mark.parametrize("raw", [b"G20\nM2\n", b"G20\r\nM2\r\n", b"(caf\xe9)\rG20\nM2"])
+def test_unchanged_save_and_copy_keep_cam_bytes(opened, raw, monkeypatch):
+    ed, path = opened
+    path.write_bytes(raw)
+    assert ed.open_file(str(path))
+    assert ed.save()
+    assert path.read_bytes() == raw
+    copy = path.with_name("duplicate.ngc")
+    assert ed.save_to(str(copy))
+    assert copy.read_bytes() == raw
+    monkeypatch.setattr(os, "replace", lambda *args: pytest.fail("unnecessary rewrite"))
+    assert ed.save()
+
+
+def test_unchanged_editor_refuses_regenerated_source(opened):
+    ed, path = opened
+    path.write_bytes(b"G21\nM2\n")
+    assert not ed.save()
+    assert path.read_bytes() == b"G21\nM2\n"

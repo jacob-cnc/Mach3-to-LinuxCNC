@@ -31,7 +31,7 @@ from machine.cycle import ProgramState
 from machine.interface import (
     AXIS_LETTERS, CommandResult, MachineBackend, MachineSnapshot,
     absent_panel_limit_reason, home_block_reason, link_block_reason, manual_block_reason, override_limits_block_reason,
-    touch_off_block_reason,
+    mdi_block_reason, touch_off_block_reason,
 )
 from machine.jog import KNOB_DETENTS, JogMode, per_count_travel_in
 
@@ -221,6 +221,11 @@ class ManualTab(QWidget):
             b = big_button(text, color)
             b.clicked.connect(lambda _=False, d=d: self._send(
                 self.backend.spindle(d, float(self.spin_rpm.value()))))
+            if d:
+                self.btn_forward = b
+                b.setEnabled(False)
+            else:
+                self.btn_spindle_stop = b
             srow.addWidget(b)
         sec.body.addLayout(srow)
         return sec
@@ -254,7 +259,8 @@ class ManualTab(QWidget):
         self.mdi_line = QLineEdit()
         self.mdi_line.setPlaceholderText("e.g. G0 X1 Y1   (literal, sent unchanged)")
         self.mdi_line.returnPressed.connect(self._send_mdi)
-        btn = big_button("Send")
+        self.btn_send = btn = big_button("Send")
+        btn.setEnabled(False)
         btn.clicked.connect(self._send_mdi)
         row.addWidget(self.mdi_line, 1)
         row.addWidget(btn)
@@ -294,6 +300,10 @@ class ManualTab(QWidget):
         text = self.mdi_line.text().strip()
         if not text:
             return
+        # Return in the editable draft must respect the same gate as Send.
+        if not self.btn_send.isEnabled():
+            self.message.emit(self.btn_send.toolTip() or "MDI unavailable", "error")
+            return
         r = self._send(self.backend.mdi(text))
         if r.ok:
             self.mdi_history.addItem(text)
@@ -311,6 +321,12 @@ class ManualTab(QWidget):
         u = self.units
         p = s.panel
         block = manual_block_reason(s)
+        self.btn_forward.setEnabled(not block)
+        self.btn_forward.setToolTip(block)
+        why_mdi = mdi_block_reason(s)
+        self.btn_send.setEnabled(not why_mdi)
+        self.btn_send.setToolTip(why_mdi)
+        self.mdi_line.setToolTip(why_mdi)
         unavailable = link_block_reason(s)
         for button in (self.btn_single, self.btn_incr, self.btn_vel):
             button.setEnabled(not unavailable)

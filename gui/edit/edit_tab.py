@@ -16,6 +16,7 @@ top (widgets in editor_widgets.py). Mill rules added:
 
 from __future__ import annotations
 
+from math import isfinite
 import os
 import tempfile
 from pathlib import Path
@@ -90,15 +91,44 @@ class PreviewPlot(QWidget):
         self.plot.showGrid(x=True, y=True, alpha=0.25)
         self.plot.setAspectLocked(True)
         lay.addWidget(self.plot, 1)
+        self.ranges = QLabel()
+        self.ranges.setWordWrap(True)
+        self.ranges.setToolTip("Sampled work coordinates from the rough plot, including rapids "
+                               "and the assumed starting point. Arc extrema can fall between "
+                               "samples. Excludes cutter size and the live tool marker.")
+        self._bounds = None
+        self.incomplete = False
+        lay.addWidget(self.ranges)
         note = QLabel("Rough preview only, not the LinuxCNC interpreter. It cannot approve a run.")
         note.setWordWrap(True)
         note.setStyleSheet(f"color: {COLORS['text_subtle']}; font-size: {FONTS['small_size']}pt;")
         lay.addWidget(note)
         units.changed.connect(lambda _u: self.redraw())
 
-    def set_segments(self, segments: list) -> None:
+    def set_segments(self, segments: list, *, incomplete=False) -> None:
         """Segments are (kind, points) or (kind, points, source_line)."""
+        self.incomplete = incomplete
         self._segments = segments
+        self._bounds = None
+        self.ranges.clear()
+        if incomplete:
+            self.ranges.setText("Partial preview - unsupported code. XYZ ranges unavailable.")
+        if segments:
+            low = [float("inf")] * 3
+            high = [float("-inf")] * 3
+            for segment in segments:
+                for point in segment[1]:
+                    if not all(isfinite(v) for v in point):
+                        self.incomplete = True
+                        self._segments = []
+                        self.ranges.setText("Invalid coordinates. XYZ ranges unavailable.")
+                        self.redraw()
+                        return
+                    for i, value in enumerate(point):
+                        low[i] = min(low[i], value)
+                        high[i] = max(high[i], value)
+            if not incomplete and all(isfinite(v) for v in low):
+                self._bounds = list(zip(low, high))
         self.redraw()
 
     def set_tool(self, pos_in: Optional[tuple]) -> None:
@@ -126,6 +156,10 @@ class PreviewPlot(QWidget):
         self._draw_highlight()
         self._draw_tool()
         u = self.units.suffix
+        if self._bounds:
+            spans = "    ".join(f"{axis} {self.units.length(lo)} to {self.units.length(hi)}"
+                                for axis, (lo, hi) in zip("XYZ", self._bounds))
+            self.ranges.setText(f"Plotted work points ({u})    {spans}")
         self.plot.setLabel("bottom", f"{'XYZ'[a]} ({u})")
         self.plot.setLabel("left", f"{'XYZ'[b]} ({u})")
 
@@ -158,7 +192,9 @@ class PreviewPlot(QWidget):
                     self.plot.plot([p[a] * k for p in pts], [p[b] * k for p in pts], pen=pen))
 
     def invalidate(self) -> None:
-        if self._segments:
+        self._bounds = None
+        self.ranges.clear()
+        if self._segments or self.incomplete:
             self.chip.set("Preview out of date: edited since preview", "warn")
 
 
@@ -348,12 +384,21 @@ class EditTab(QWidget):
                     or any(p and target.resolve() == Path(p).resolve()
                            for p in (selected, loaded.path if loaded else None))):
                 raise OSError("Protected program or link. Save As a new file")
-            data = self.text().replace("\n", os.linesep).encode("utf-8")
+            # Qt normalizes line endings. Preserve the reviewed CAM revision
+            # for unchanged Save and Save As, including legacy comment bytes.
+            text = self.text()
+            unchanged = self._saved_bytes is not None and text == self._saved_text
+            data = self._saved_bytes if unchanged else text.replace("\n", os.linesep).encode("utf-8")
             if current:
                 if not target.is_file() or target.read_bytes() != self._saved_bytes:
                     raise OSError("Source changed or removed. Save As a new file or reload")
                 if not os.access(target, os.W_OK):
                     raise PermissionError("Read-only source. Save As a new file")
+                if unchanged:
+                    self._cancel_replacement()
+                    self._refresh()
+                    self.message.emit(f"Already saved: {target.name}", "ok")
+                    return True
                 out = tempfile.NamedTemporaryFile(dir=target.parent, delete=False)
                 temp = Path(out.name)
                 try:
@@ -425,10 +470,13 @@ class EditTab(QWidget):
     # ------------------------------------------------------------ preview
     def build_preview(self) -> None:
         text = self.text()
-        segs = path_polyline(read_program(text))
-        self.preview.set_segments(segs)
+        blocks = read_program(text)
+        segs = path_polyline(blocks)
+        self.preview.set_segments(segs, incomplete=any(b.unsupported for b in blocks))
         self._preview_text = text
-        if segs:
+        if self.preview.incomplete:
+            self.preview.chip.set("Incomplete preview", "warn")
+        elif segs:
             self.preview.chip.set(f"Preview of current text: {len(segs)} moves", "ok")
         else:
             self.preview.chip.set("No motion found", "warn")
