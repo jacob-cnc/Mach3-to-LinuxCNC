@@ -1,5 +1,13 @@
 # P4, P6.1 and P6.4 / Axis evidence sheet
 
+## P6.3 Coordinated feed hold
+
+[Review 8b18396](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/8b18396b28c9c1e7f60c6ac79133b74637be302d) changes the offline mock only. At 51a0c08 all six XY and XYZ cases drifted away from their commanded lines when each axis braked separately. The first failing XY sample was about 0.000168 in off the line. The proposed mock uses a common path deceleration limited by the axis components. It stops at the segment endpoint if it reaches that point first. That simplification cannot predict physical stopping distance or corner behavior.
+
+Run `python -B -m pytest -q tests/backend/test_coordinated_hold.py` from the reviewed GUI tree. The six cases sample at 5 ms of mock time, check cross-track distance and forward progress through Pause and Start, and compare final coordinates for G20 and G21. Three additional cases check reverse braking and endpoint clipping. The numerical tolerance of 1e-9 in is a software comparison only.
+
+All 230 backend tests passed on the isolated proposal and on the eighteen-patch tree cb70844b. From main, check_run_units.py and check_mock_shift.py with --single-block passed on that combined tree. P6.3 remains open. Preserve synchronized command and feedback traces, identify simulated or inferred feedback, record peak following errors by joint, and compare independent endpoint readings against approved limits after the individual axes qualify.
+
 ## P6.4 Offline wheel traces
 
 Run `python -B tools/check_wheel_trace.py TRUSTED_GUI_ROOT` from main with the GUI test dependencies. The offscreen Qt window uses a fake clock and the offline mock. On 15 December 2026, both f40797b and the proposed 6b4dbc15 tree passed 76 comparisons each.

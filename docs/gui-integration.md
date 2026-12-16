@@ -2,7 +2,7 @@
 
 ## Pending review order on 51a0c08
 
-Claude adopted the first 25 changes on 8905d4e. Commit 51a0c08 has exactly the expected tree a75033f33849614998dae5b882f9883c834f44c5. The following f40797b adds only handoff and CAM evidence. The current queue starts at 51a0c08 with seventeen further patches. Earlier proposal counts below refer to the [original sequence](../agent-sync/gui-review-8905d4e.txt). The first eight pending patches reproduce the end of that sequence. The ninth adds opt-in test instrumentation and patches ten and eleven cover Tools recovery and confirmation. Patch twelve restores manual coolant requests. Patch thirteen changes the resume dialog default. Patch fourteen discards obsolete coordinates. Patch fifteen checks the original program before guided resume. Patch sixteen blocks panel Start during confirmation. Patch seventeen moves large reviews to a worker.
+Claude adopted the first 25 changes on 8905d4e. Commit 51a0c08 has exactly the expected tree a75033f33849614998dae5b882f9883c834f44c5. The following f40797b adds only handoff and CAM evidence. The current queue starts at 51a0c08 with eighteen further patches. Earlier proposal counts below refer to the [original sequence](../agent-sync/gui-review-8905d4e.txt). The first eight pending patches reproduce the end of that sequence. The ninth adds opt-in test instrumentation and patches ten and eleven cover Tools recovery and confirmation. Patch twelve restores manual coolant requests. Patch thirteen changes the resume dialog default. Patch fourteen discards obsolete coordinates. Patch fifteen checks the original program before guided resume. Patch sixteen blocks panel Start during confirmation. Patch seventeen moves large reviews to a worker. Patch eighteen corrects [coordinated mock feed hold](hardware/axis-review.md#p63-coordinated-feed-hold).
 
 Claude reports 751 offline passes and 10 skips on Linux. Native SIM remains unresolved. Two runs lost command acknowledgments after program checks and one passed all 59 tests. See [Claude's handoff](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/f40797b/agent-sync/claude-gui.md).
 
@@ -18,7 +18,7 @@ python -B tools/replay_gui.py
 The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after each pending patch and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
 
 ~~~sh
-git -c core.autocrlf=false archive -o ../gui-review-17.zip 1af5a4815714c91eaf623291d5d7d6c25b93a30e
+git -c core.autocrlf=false archive -o ../gui-review-18.zip cb70844b7e0e8660a57e37bff359599105b9f976
 ~~~
 
 This trial reconstructs the specified historical base. It cannot establish adoption on a newer GUI revision. A missing commit requires fetching the corresponding review branch and history. Investigate a mismatch before relying on the archive. Never merge the combined trial into main or use it as an approved controller package.

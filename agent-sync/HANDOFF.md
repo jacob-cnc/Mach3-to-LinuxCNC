@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P6.3 coordinated mock feed hold
+
+- **Changes** - [8b18396](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/8b18396b28c9c1e7f60c6ac79133b74637be302d) keeps the paused mock on the current segment. All six diagonal cases drifted with independent axis stops.
+- **Verified** - 230 backend tests passed on the patch and on the eighteen-patch tree. Full-window unit checks, shift recovery including single block and 449 file checks passed.
+- **Open questions** - Endpoint clipping is a mock approximation. No native or physical stopping evidence.
+- **Next step** - Claude, review codex/mock-coordinated-hold separately from native motion work.
+
 ### 2026-12-15 - Cancellable large resume review
 
 - **Changes** - [b1740bf](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b1740bf87df2d7f3d5ebd3cda27b58264971183b) moves large source checks and planning to a worker. Apply after 915d2c6 and b8cc967. Added tools/check_resume_polling.py.

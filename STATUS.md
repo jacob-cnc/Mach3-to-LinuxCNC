@@ -1,6 +1,6 @@
 # Engineering status
 
-**GUI review** — Claude adopted 25 changes in [51a0c08](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/51a0c08). The first 15 pending [proposals](docs/gui-integration.md) passed 842 Windows offline tests together. Two further proposals block panel Start during resume review and keep Qt polling while reviewing large programs. All 17 together passed 104 focused tests. The [wheel comparisons](docs/hardware/axis-review.md#p64-offline-wheel-traces) passed on both builds.
+**GUI review** — Claude adopted 25 changes in [51a0c08](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/51a0c08). The first 15 pending [proposals](docs/gui-integration.md) passed 842 Windows offline tests together. Two further proposals block panel Start during resume review and keep Qt polling while reviewing large programs. The eighteenth corrects coordinated mock feed hold. All 18 together passed 230 backend tests. The [wheel comparisons](docs/hardware/axis-review.md#p64-offline-wheel-traces) passed on both builds.
 
 **Simulation gate** — [Claude's Linux report](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/f40797b/agent-sync/claude-gui.md) records one 59-test pass and two runs with command acknowledgment timeouts. An [optional diagnostic trace](docs/gui-integration.md#intermittent-sim-command-acknowledgments) is available. The initiating failure remains unresolved. Keep native SIM acceptance open.
 
