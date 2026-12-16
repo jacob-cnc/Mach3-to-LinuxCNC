@@ -1,0 +1,73 @@
+"""Review F09 signed raw-count observations offline. Never writes a profile."""
+import argparse
+import csv
+from fractions import Fraction
+import json
+from pathlib import Path
+
+FIELDS = "axis,phase,travel_mm,enc0_delta,enc1_delta,enc2_delta,evidence_id".split(",")
+PHASES = ("rest", "positive", "negative")
+
+
+def evaluate(stream, tolerance):
+    reader = csv.DictReader(stream)
+    if reader.fieldnames != FIELDS or tolerance < 0:
+        raise ValueError("Use the F09 header and a nonnegative count tolerance")
+    rows = {}
+    for row in reader:
+        if None in row or None in row.values():
+            raise ValueError("Wrong column count")
+        row = {k: v.strip() for k, v in row.items()}
+        key = row["axis"], row["phase"]
+        if key in rows or key[0] not in tuple("XYZ") or key[1] not in PHASES:
+            raise ValueError(f"Duplicate or unknown observation {key}")
+        if not all(row.values()) or row["evidence_id"] == "?":
+            raise ValueError(f"Missing observation or evidence for {key}")
+        travel = Fraction(row["travel_mm"])
+        if (travel > 0) - (travel < 0) != {"rest": 0, "positive": 1, "negative": -1}[key[1]]:
+            raise ValueError(f"Travel sign disagrees with {key}")
+        rows[key] = travel, [int(row[f"enc{i}_delta"]) for i in range(3)], row["evidence_id"]
+    if len(rows) != 9:
+        raise ValueError("Need rest and both directions for X, Y and Z")
+
+    result = {}
+    for channel, axis in enumerate("XYZ"):
+        issues, ratios, sources = [], [], []
+        possible = {5080, -5080, 20320, -20320}
+        for phase in PHASES:
+            travel, delta, source = rows[axis, phase]
+            sources.append(source)
+            active = [i for i, count in enumerate(delta) if count]
+            if not travel:
+                if active:
+                    issues.append(f"rest drift on {active}")
+                continue
+            if active != [channel]:
+                issues.append(f"{phase} expected ENC{channel} alone, observed {active}")
+            inches = travel / Fraction(127, 5)
+            ratios.append(delta[channel] / inches)
+            possible = {scale for scale in possible
+                        if abs(delta[channel] - inches * scale) <= tolerance}
+        if ratios[0] * ratios[1] <= 0:
+            issues.append("missing counts or inconsistent direction")
+        if len(possible) != 1:
+            issues.append("no unique signed pitch fits both passes")
+        result[axis] = dict(channel=channel, evidence=sources,
+                            observed_counts_per_inch=[str(r) for r in ratios],
+                            candidate_counts_per_inch=None if issues else possible.pop(),
+                            holds=issues)
+    return result
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("sheet", type=Path)
+    parser.add_argument("--count-tolerance", type=int, required=True)
+    args = parser.parse_args()
+    try:
+        with args.sheet.open(encoding="utf-8-sig", newline="") as stream:
+            report = evaluate(stream, args.count_tolerance)
+    except (ValueError, ZeroDivisionError, OSError, csv.Error) as exc:
+        parser.error(str(exc))
+    print(json.dumps(report, indent=2))
+    raise SystemExit(int(any(r["holds"] for r in report.values())))

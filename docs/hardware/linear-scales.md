@@ -40,6 +40,16 @@ The [integrated review patch](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/com
 
 ## Minimum release evidence
 
+### F09 count worksheet
+
+Copy [scale-survey.csv](scale-survey.csv) privately. The [lathe mapping incident](https://github.com/jacob-cnc/Industry-CAM-Engine/blob/ff97050/session-notes/2026-05-18-encoder-mapping-discovery.md) is why every observation covers all three channels. Use previously captured, drive-inhibited observations with independent travel measurements. For each axis enter a stationary interval and two opposite signed distances in mm. Enter signed end minus start **raw counts** for ENC0, ENC1 and ENC2 from each same interval. Exclude resets and counter wraps. Preserve the underlying traces and identify them in the evidence column.
+
+Run `python -B tools/scale_review.py PRIVATE/scale-survey.csv --count-tolerance N` with N replaced by a predeclared nonnegative count uncertainty for the travel measurement. This allowance applies only to the moving channel. The report compares both passes with the two candidate pitches and either sign. A negative result means counts decrease for positive travel. Resolve polarity once and review it independently. Never infer drive polarity from the scale sign.
+
+Exit 2 indicates incomplete or malformed data. Exit 1 means hold the set for review. Exit 0 means all three observations fit unique signed candidates. Endpoint differences can hide transient noise or count loss. Inspect the original traces separately. The tool cannot enable motion or validate runtime fault handling.
+
+### Commissioning boundary
+
 Use [F09](survey.md) for identity and travel. First observe with drives inhibited and the machine secured. Establish that each scale changes only its own channel, with correct sign and magnitude over known travel in both directions. Verify no count drift at rest. Keep gravity-loaded Z supported under the approved procedure. Incremental counts do not preserve absolute position after power loss. Verify switch homing and usable travel independently.
 
 Before powered feedback, require a qualified review of the stop chain, travel protection, direction, limits, actuator inhibit and Z protection. Demonstrate loss and reversed-feedback handling in simulation before any live trial. Qualify one axis at a time under an approved restricted-motion procedure before coordinated motion or cutting. Record actual reversal error, settling and following error against agreed limits. No tuning or hardware approval is implied by the drawing.

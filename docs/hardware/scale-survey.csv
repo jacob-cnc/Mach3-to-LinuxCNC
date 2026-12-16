@@ -1,0 +1,10 @@
+axis,phase,travel_mm,enc0_delta,enc1_delta,enc2_delta,evidence_id
+X,rest,0,,,,
+X,positive,,,,,
+X,negative,,,,,
+Y,rest,0,,,,
+Y,positive,,,,,
+Y,negative,,,,,
+Z,rest,0,,,,
+Z,positive,,,,,
+Z,negative,,,,,

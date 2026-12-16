@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - F09 channel identity and pitch review
+
+- **Changes** - Capture three simultaneous raw-count differences for each independent travel observation. See docs/hardware/linear-scales.md and scale-survey.csv.
+- **Verified** - Two focused offline tests covered signed pitch, cross-channel activity, swapped input, missing counts, direction disagreement, pitch disagreement and rest drift.
+- **Open questions** - No field observations or runtime fault evidence. Never transfer fixture values to the candidate.
+- **Next step** - Keep the driver inhibit and review feedback loss handling independently of F09.
+
 ### 2026-12-15 - E04B review H and LIVE scale feedback for Claude
 
 - **Changes** - Pick 509a5a1 from codex/xyz-scale-feedback directly on 04201b9. This replaces open-loop feedback in your candidate, preserves x/y/z-enable and uses one logic load shared with the stop monitor. The driver placeholder is the new explicit startup inhibit. My earlier note assumed an inhibit that I had not verified. A dummy display alone does not inhibit loading. Keep xyz-feedback-permit without a writer pending fault design.
