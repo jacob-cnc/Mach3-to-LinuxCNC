@@ -348,12 +348,21 @@ class EditTab(QWidget):
                     or any(p and target.resolve() == Path(p).resolve()
                            for p in (selected, loaded.path if loaded else None))):
                 raise OSError("Protected program or link. Save As a new file")
-            data = self.text().replace("\n", os.linesep).encode("utf-8")
+            # Qt normalizes line endings. Preserve the reviewed CAM revision
+            # for unchanged Save and Save As, including legacy comment bytes.
+            text = self.text()
+            unchanged = self._saved_bytes is not None and text == self._saved_text
+            data = self._saved_bytes if unchanged else text.replace("\n", os.linesep).encode("utf-8")
             if current:
                 if not target.is_file() or target.read_bytes() != self._saved_bytes:
                     raise OSError("Source changed or removed. Save As a new file or reload")
                 if not os.access(target, os.W_OK):
                     raise PermissionError("Read-only source. Save As a new file")
+                if unchanged:
+                    self._cancel_replacement()
+                    self._refresh()
+                    self.message.emit(f"Already saved: {target.name}", "ok")
+                    return True
                 out = tempfile.NamedTemporaryFile(dir=target.parent, delete=False)
                 temp = Path(out.name)
                 try:
