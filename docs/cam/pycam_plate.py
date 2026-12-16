@@ -42,4 +42,3 @@ def check(unit, scale):
 if __name__ == "__main__":
     check("inch", 1)
     check("mm", 25.4)
-

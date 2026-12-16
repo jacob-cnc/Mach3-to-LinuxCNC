@@ -12,7 +12,7 @@ An embedded CAM component could share tool selection and eliminate a file transf
 | --- | --- | --- |
 | [FreeCAD 26.3](https://github.com/FreeCAD/FreeCAD/releases/tag/26.3) | Portable build bdfd04f95, [LGPL 2.1](https://github.com/FreeCAD/FreeCAD/blob/main/LICENSE), bundled Editor.py marked LGPL-2.1-or-later | Local binary includes Python, Qt and CAM. The automated job took 0.866 to 2.003 s per rebuild including two exports. Native widget trial below. |
 | [PureCutCNC](https://github.com/PureCutCNC/purecutcnc/blob/9e49de1c32d628d4d2c0b6ea105e47df17a2f272/LICENSE) | Apache 2.0, tested source commit dated 2026-12-13 | Local Node bundle required dependencies and build tooling. Keep as fallback pending the exact-boundary repeated layer fix. Controlled examples still differ in segment count. Native posted-file editing unverified. |
-| [PyCAM 0.6.4](https://pypi.org/project/pycam/0.6.4/) | GPL v3 in source metadata, PyPI release dated 2019-07-28 | Local Python import failed before posting. Reconsider after a supported environment demonstrates closed outlines. Editing and post timing untested. |
+| [PyCAM 0.6.4](https://pypi.org/project/pycam/0.6.4/) | GPL v3 in source metadata, PyPI release dated 2019-07-28 | Stock import failed. [Four scripted posts](README.md#pycam-scripted-comparison) required an importer patch and custom clearing logic. Missing setup words and unverified native editing make it a poor MVP fit. |
 
 These are local execution trials with dependencies already present. A disconnected cold start and full desktop workflow remain untested. The [timing records](README.md) cover different operations and cannot rank operator speed. No third-party runtime is redistributed here.
 

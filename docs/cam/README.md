@@ -26,7 +26,7 @@ Use the same synthetic part for FreeCAD CAM, PureCutCNC and PyCAM. The first imp
 | --- | --- | --- | --- | --- | --- |
 | FreeCAD CAM | Pass with explicit scale | CAD and three operations verified | Native widget and companion mock pass | 8 raw posts reviewed | Stock blocked, generic scanner pass |
 | PureCutCNC | Pass with source units | Three operations, depth sensitivity | Companion mock pass | 32 posts reviewed | Stock blocked, expanded scanner pass |
-| PyCAM | Fail on Python 3.11.9 | Untested | Untested | Untested | Untested |
+| PyCAM | Stock fail, adapter pass | Scripted revision pass | Native untested | [4 raw posts](pycam-samples/) | Missing G17 and G94 |
 
 Regenerate with python docs/cam/build.py. Run python -B -m unittest discover -s tools from the repository root. The geometry tests check normalized entities, corner endpoints and hole dimensions. Actual imports, toolpaths and editor operation need separate trials.
 
@@ -76,6 +76,17 @@ These are direct importer calls in separate scratch environments. They establish
 Use a disposable copy of PyCAM 0.6.4 on CPython 3.11.9. In pycam/Importers/DXFImporter.py change only `line2 = line2.upper()` to `line2 = line2.decode("ascii").upper()` for these ASCII fixtures. Point PYTHONPATH at that source root and run `python -B docs/cam/pycam_plate.py` from the repository root.
 
 The [fixture adapter](pycam_plate.py) uses PyCAM's parser and contour assembly. It aligns the straight segments with clockwise arcs and rounds endpoints to ten decimal places in source units. Direction correction alone left open contours. With both changes each drawing returned two closed 36-segment rectangles and four closed 32-segment holes. All six bounds matched within 0.00000001 inch. That tolerance checks extrema only. Curves are faceted and this fixture-specific workaround does not establish toolpath accuracy or stock importer support.
+
+### PyCAM scripted comparison
+
+With the same isolated copy run `python -B docs/cam/pycam_post.py`. The [job](pycam_post.py) uses PyCAM 0.6.4 for contour assembly, cutter offsets and GCodeGenerator export. A second inward offset at the pocket corner radius returned five polygons. The script therefore clears with an 11-row raster, follows one inward finish offset, drills at the four imported centers and follows one outward profile offset. The script supplies sequencing, raster, drill moves and deterministic ring starts. This measures a custom integration. No native GUI editor or desktop timing was tested.
+
+| Raw export | Initial import through write | Revised import through write |
+| --- | --- | --- |
+| G20 | [46.8 ms](pycam-samples/inch-v1.txt) | [49.6 ms](pycam-samples/inch-v2.txt) |
+| G21 | [28.2 ms](pycam-samples/mm-v1.txt) | [25.2 ms](pycam-samples/mm-v2.txt) |
+
+One warm Windows run, excluding startup and preliminary checks. No manual edits. Each file has T1/T2/T1, 116 coordinate blocks, X ±1.5625, Y ±1.0625 inches, clearance +0.25 and four drill endpoints at -0.25. Maximum corresponding coordinate difference after conversion was 0.000045 inch rounded up. Only the pocket plunge changes between revisions. The exporter omits explicit G17 and G94, spindle start and tool length application. These samples fail the project setup contract. Offline comparison only. No interpreter or LinuxCNC SIM result claimed.
 
 ### Archived measurements
 

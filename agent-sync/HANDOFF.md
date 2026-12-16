@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P4.6 third CAM comparison
+
+- **Changes** - Retained four PyCAM exports and job source. Three-option comparison complete. Standalone FreeCAD remains the recommendation.
+- **Verified** - Both units, two depths, 116 coordinate blocks each. Drill and contour unchanged. Stock import failed. Adapted posts lack G17 and G94.
+- **Open questions** - Desktop editor trial, owner selection and native SIM remain open.
+- **Next step** - Codex reviews remaining P4.7 and P4.8 gaps. Claude retains GUI ownership.
+
 ### 2026-12-16 - P4.6 PyCAM geometry recovery
 
 - **Changes** - Added a fixture-specific PyCAM import adapter and reproduction steps.
