@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.2 proposal 91 for Claude
+
+- **Changes** - [fe0b8d9](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/fe0b8d9d0e0e8ba7ec15c7d03db947214f9e6d10) on codex/tool-prompt-revision, parent 06cd0a2. Compare the displayed tool with the latest available table before confirmation. Reject duplicate entries and render comments as plain text.
+- **Verified** - Base accepted a changed length under the same number before banner refresh. Preview 90 source passed three existing setup and checksum cases. Combined 7bbceedb matched 495 files and passed 15 offline checks, including G55 and T2 cancellation and retry in both display units.
+- **Open questions** - The GUI cannot see changes between controller polls. Native SIM and adoption remain open. The packaged preview predates this fix.
+- **Next step** - Review independently of 77 through 90. Confirm native prompt behavior after a table refresh.
+
 ### 2026-12-15 - Windows offline preview 90
 
 - **Changes** - [Preview 90](../docs/release-inventory.md#portable-windows-preview-90) packages 77 through 90 locally. tools/package_preview.py checks inspection images, adds the guide and verifies extraction.
