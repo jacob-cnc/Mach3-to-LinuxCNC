@@ -6,7 +6,7 @@
 
 Conversational has its own top-level tab alongside Edit. Plan for LinuxCNC canned cycles where usable and equivalent expanded output elsewhere. Agree on the backend before designing toolpaths. No engine, implementation sequence or library is approved yet.
 
-**Architecture agreed with Jacob, 2026-12-16.** Use operation-first forms over independent project geometry (C in the UI, B in storage). The native job format and import principles below are agreed. Exact schema fields, shared-edit behavior, combined XY/Z cutting policy and implementation handoff remain open.
+**Architecture agreed with Jacob, 2026-12-16.** Use operation-first forms over independent project geometry (C in the UI, B in storage). The native job format and import principles below are agreed. Exact schema fields, setup coordinates, combined XY/Z cutting policy and implementation handoff remain open.
 
 ## Geometry ownership
 
@@ -16,9 +16,23 @@ Conversational has its own top-level tab alongside Edit. Plan for LinuxCNC canne
 - Stage lean 2.5D authoring around points, lines, arcs, circles, rectangles, slots, open and closed chains, text and construction geometry. Include move, copy, duplicate, mirror, rotate, arrays, trim, extend, join, split and geometric offset. Offsets produce independent geometry. Implementation order remains open.
 - Future STEP selection could extract planar boundaries, circles and elevations into this model. Evaluate viewer cost separately before adding that capability.
 
-### Next discussion - shared edits
+### Agreed shared-edit defaults
 
-Spot and Drill use the same four centers. An operator edits one center from Drill. Proposed behavior: show both affected operations inline, default to updating both and offer "Make independent" for a private copy. A single-use feature needs no extra prompt. Decide this before defining duplicate and delete behavior in detail.
+Show the names of operations sharing a feature inline. Editing a hole center shared by Spot and Drill updates both by default. Offer **Make independent** to copy the geometry for the current operation before editing. Single-use geometry needs no prompt.
+
+| Action | Result |
+| --- | --- |
+| Duplicate operation | Reuse the existing geometry |
+| Duplicate feature | Create independent geometry |
+| Delete operation | Retain geometry even after its last use |
+| Delete referenced geometry | Identify affected operations before proceeding |
+| Mirror or array | Create independent geometry or a self-contained pattern |
+
+## Next discussion - job coordinates and setup
+
+Proposal for a single setup: keep all dimensions in one job frame. Choose the zero point of imported geometry once. Store the intended work coordinate system with the setup, defaulting to G54. Changing G54 to G55 keeps job coordinates unchanged. Leave physical offsets to the Offsets tab. Never silently inherit a different active system on reopen.
+
+Desk exercise: a bracket has a 2 mm deep recess. Drill 6 mm below its floor with job Z0 at the top surface. Compare entering a start plane of -2 and a positive depth of 6 with entering an absolute bottom of -8. Both should resolve to the same bottom without a stock model or a link to the recess operation. Decide which entry mode opens by default and which value stays fixed if the start plane changes.
 
 ## Operator requirements
 
@@ -121,7 +135,7 @@ On narrow screens switch between parameters and sketch. Show draft, generated re
 ## Proposed integration boundaries
 
 - Reuse the [Industry CAM project-to-editor workflow](https://github.com/jacob-cnc/Industry-CAM-Engine/blob/ff97050f57cd532e6461fd790b5679ba55b200d2/gui/edit_tab.py). Do not import turning operations, the lathe post or diameter conventions. Keep the generator independent of Qt, LinuxCNC, HAL and machine commands.
-- Add a versioned mill-only JSON job with stable operation IDs, optional stock and shared work origin, explicit G54, tool number and diameter snapshot, typed operation parameters, output units and post version. Store linear quantities in canonical inches. The visible IN/MM toggle only changes rendering. Changing post units is explicit. Tools are read-only here. Flag missing or changed tool data before regeneration. Never write offsets or tooling from CAM.
+- Add a versioned mill-only JSON job with stable operation IDs, optional stock and shared work origin, explicit setup work coordinate system, tool number and diameter snapshot, typed operation parameters, output units and post version. Store linear quantities in canonical inches. The visible IN/MM toggle only changes rendering. Changing post units is explicit. Tools are read-only here. Flag missing or changed tool data before regeneration. Never write offsets or tooling from CAM.
 - The [current program subset](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/5f9f852/machine/program_subset.py) excludes canned cycles. Treat that as an integration gap. Later, assess each cycle against the target interpreter, preview, validation, simulation and restart behavior. Preserve the operation intent across native and expanded output. If neither representation can preserve intent, explain why and decline generation. Keep both pumps manual.
 - Validate dimensions, cutter fit, entry capability, depth ordering, clearance and finite numeric input. Require explicit setup and cutting data. Distinguish geometry bounds from machine and fixture clearance. Show initial position assumptions. Drawing is optional. Build the final preview from actual posted bytes.
 - Save a new program revision and manifest with source and output SHA-256, tool snapshot, generator version and line map. Compare against the previous revision. Manual G-code edits create a separate branch of the job. Preserve those edits and offer a diff on regeneration. No reverse parsing or silent overwrites.
