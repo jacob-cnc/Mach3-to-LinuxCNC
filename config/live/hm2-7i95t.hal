@@ -27,7 +27,7 @@ setp hm2_7i95.0.stepgen.timer-number 1
 # ---- E04B linear scales, velocity stepgens and M01-M06 ----
 loadrt pid names=pid.x,pid.y,pid.z
 loadrt estop_latch names=restart
-loadrt logic names=mesa-trip,estop-data,vfd-data,estop-chain,permit-x,permit-y,permit-z,amp-any,reset-block personality=0x204,0x1002,0x1002,0x104,0x103,0x103,0x103,0x203,0x102
+loadrt logic names=mesa-trip,estop-data,vfd-data,estop-chain,permit-x,permit-y,permit-z,amp-any,reset-block,spindle-clear,spindle-ready,spindle-allowed,spindle-run personality=0x204,0x1002,0x1002,0x105,0x103,0x103,0x103,0x203,0x102,0x1002,0x904,0x802,0x103
 
 # Latch even a single reported packet error, plus driver-limit and watchdog
 # faults across subsequent good packets. No automatic reset or re-enable.
@@ -43,6 +43,11 @@ net estop-ok-valid estop-data.nor => estop-chain.in-03
 net vfd-fault-valid vfd-data.nor
 
 # Gate each axis on the complete chain in this cycle, even if motion still requests enable.
+# Evaluate before the reset latch. An unsupported spindle command must
+# also interrupt feed, including when the program keeps requesting motion.
+addf spindle-clear servo-thread
+addf spindle-ready servo-thread
+addf spindle-allowed servo-thread
 addf estop-chain servo-thread
 # Reject reset with outstanding requests. Sample the previous latch state.
 addf amp-any servo-thread
@@ -195,8 +200,21 @@ setp hm2_7i95.0.pwmgen.pwm_frequency [SPINDLE_0]PWM_FREQUENCY
 setp hm2_7i95.0.pwmgen.00.output-type 1
 setp hm2_7i95.0.pwmgen.00.scale [SPINDLE_0]MAX_RPM
 net spindle-speed  spindle.0.speed-out-abs => hm2_7i95.0.pwmgen.00.value
-net spindle-on     spindle.0.on => hm2_7i95.0.pwmgen.00.enable hm2_7i95.0.ssr.00.out-00
-# S02 direction: TBD, forward only until the defined forward state is known.
+# No writer for spindle-qualified. Leave false pending F05 direction,
+# disabled reference, independent cooling protection and restart review.
+net vfd-fault => spindle-clear.in-00
+net spindle-reverse spindle.0.reverse => spindle-clear.in-01
+net spindle-clear-ok spindle-clear.nor => spindle-ready.in-00
+net vfd-fault-valid => spindle-ready.in-01
+net spindle-forward spindle.0.forward => spindle-ready.in-02
+net spindle-qualified => spindle-ready.in-03
+net spindle-not-ready spindle-ready.nand => spindle-allowed.in-00
+net spindle-on spindle.0.on => spindle-allowed.in-01 spindle-run.in-00
+net spindle-command-ok spindle-allowed.nand => estop-chain.in-04
+addf spindle-run servo-thread
+net spindle-ready-ok spindle-ready.and => spindle-run.in-01
+net estop-enable => spindle-run.in-02
+net spindle-run-enable spindle-run.and => hm2_7i95.0.pwmgen.00.enable hm2_7i95.0.ssr.00.out-00
 
 # ---- Tool change: manual, confirmed in the GUI (same as SIM) -----------------
 net tool-prep-loop iocontrol.0.tool-prepare iocontrol.0.tool-prepared
