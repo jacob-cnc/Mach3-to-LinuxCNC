@@ -91,7 +91,12 @@ SCALE_PINS = (
 )
 
 
-SPINDLE_MONITORS = (("spindle-on", "BIT", "IN"), ("spindle-run-enable", "BIT", "IN"))
+SPINDLE_MONITORS = (
+    ("spindle-on", "BIT", "IN"), ("spindle-run-enable", "BIT", "IN"),
+    ("spindle-speed", "FLOAT", "IN"), ("spindle-forward", "BIT", "IN"),
+    ("spindle-reverse", "BIT", "IN"),
+)
+SPINDLE_NAMES = frozenset(name for name, _, _ in SPINDLE_MONITORS)
 
 
 TOOL_CHANGE_PINS = frozenset({"tool-change-request", "tool-change-number", "tool-changed",
@@ -387,7 +392,7 @@ class LiveBackend(MachineBackend):
         if self.mode is OperatingMode.LIVE and trip != 0:
             # A latched board loss can leave old raw counts in otherwise fresh polls.
             out = [HalPin(p.name, p.type, p.direction, p.bound, None)
-                   if p.name.endswith("-scale-counts") or p.name == "spindle-run-enable"
+                   if p.name.endswith("-scale-counts") or p.name in SPINDLE_NAMES
                    else p for p in out]
         return tuple(out)
 
@@ -473,6 +478,17 @@ class LiveBackend(MachineBackend):
         if self.mode is OperatingMode.LIVE:
             # O00 is a software command after gating, never proof of rotation.
             signals = {p.name: p.value for p in pins if p.bound}
+            # S01 is the magnitude sent to PWM. S02 reports the controller
+            # request only. Neither implies that a physical DIR output changed.
+            rpm = signals.get("spindle-speed")
+            if type(rpm) in (int, float) and isfinite(rpm) and rpm >= 0:
+                diagnostics["S01"] = Diagnostic(rpm, None, "rpm cmd")
+            forward = signals.get("spindle-forward")
+            reverse = signals.get("spindle-reverse")
+            if forward in (0, 1) and reverse in (0, 1):
+                direction = {(0, 0): "no request", (0, 1): "REV request",
+                             (1, 0): "FWD request", (1, 1): "conflicting requests"}[forward, reverse]
+                diagnostics["S02"] = Diagnostic(direction)
             enable = signals.get("spindle-run-enable")
             if enable is not None:
                 blocked = bool(signals.get("spindle-on")) and not enable
