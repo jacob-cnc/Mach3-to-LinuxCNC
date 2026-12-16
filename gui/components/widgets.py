@@ -263,9 +263,8 @@ class LengthEntry(QWidget):
             self.edit.setModified(False)
 
     def _render(self) -> None:
-        d = 3 if self._units.is_metric else 4
         text = ("" if self._value_in is None
-                else f"{self._units.to_display(self._value_in):.{d}f}")
+                else self._units.length(self._value_in, sign=False))
         self.edit.setText(text)
         self.edit.setModified(False)
         self.suffix.setText(self._units.suffix)
