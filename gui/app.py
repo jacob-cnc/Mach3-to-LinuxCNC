@@ -13,7 +13,7 @@ import logging
 import sys
 
 
-def parse_args(argv=None):
+def parse_args(argv=None, *, desktop=False):
     p = argparse.ArgumentParser(prog="industry-mill-gui", allow_abbrev=False)
     p.add_argument("--mode", action="append", choices=["offline", "sim", "live"],
                    help="offline = Python mock; sim = LinuxCNC simulation profile; "
@@ -32,6 +32,8 @@ def parse_args(argv=None):
         if len(args.mode) != 1:
             p.error("supply --mode only once")
         args.mode = args.mode[0]
+    if (desktop or getattr(sys, "frozen", False)) and args.mode == "live":
+        p.error("Live mode is not available in the desktop bundle")
     if args.confirm_live and args.mode != "live":
         p.error("--confirm-live requires --mode live")
     if not args.mode and not args.choose_mode:
@@ -41,8 +43,8 @@ def parse_args(argv=None):
     return args
 
 
-def main(argv=None) -> int:
-    args = parse_args(argv)
+def main(argv=None, *, desktop=False) -> int:
+    args = parse_args(argv, desktop=desktop)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     if args.mode == "live" and not args.confirm_live:
         print("Refusing LIVE mode without --confirm-live. LIVE commands real axes.",

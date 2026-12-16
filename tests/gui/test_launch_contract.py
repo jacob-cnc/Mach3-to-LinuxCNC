@@ -27,3 +27,20 @@ def test_explicit_mode_preserved(mode):
     args = parse_args(argv)
     assert args.mode == mode
     assert args.confirm_live == (mode == "live")
+
+
+
+@pytest.mark.parametrize("argv", [["--mode", "live"], ["--mode=live"]])
+@pytest.mark.parametrize("frozen", [True, False])
+def test_desktop_rejects_live_before_backend(monkeypatch, argv, frozen):
+    monkeypatch.setattr("sys.frozen", frozen, raising=False)
+    monkeypatch.setattr("sys.stderr", None)
+    with pytest.raises(SystemExit) as error:
+        parse_args(argv + ["--confirm-live"], desktop=not frozen)
+    assert error.value.code == 2
+
+
+def test_desktop_retains_offline_and_picker(monkeypatch):
+    monkeypatch.setattr("sys.frozen", True, raising=False)
+    assert parse_args(["--mode=offline"]).mode == "offline"
+    assert parse_args(["--choose-mode"]).choose_mode
