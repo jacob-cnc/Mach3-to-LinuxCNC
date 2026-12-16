@@ -32,7 +32,7 @@ limits = pins("lathe-constraints.txt")
 gui = pins("requirements-mill.txt")
 dev = pins("requirements-test.txt")
 check(len(limits) == 46, "unexpected lathe constraint count")
-check(set(gui) == {"numpy", "pyqtgraph"} and "pytest" in dev, "missing required pins")
+check(set(gui) == {"numpy", "pyqtgraph"} and set(dev) == {"pytest", "pytest-qt"}, "missing required pins")
 for name, version in {**gui, **dev}.items():
     check((limits | {"pytest-qt": "4.5.0"}).get(name) == version, name + " differs from lathe")
 if not args.files_only:
