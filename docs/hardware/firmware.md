@@ -15,12 +15,31 @@ Both files are under 7i95t/configs/hostmot2/. The supplied pin report supports t
 | Resource | Pin report | Use |
 | --- | --- | --- |
 | StepGen 0–2 | TB3 2–5, 8–11, 14–17 | Proposed XYZ |
+| MuxedQCount 0–2 | TB1, shared FPGA I/O 18/19 and 21/22 for A/B, selector 27 | [E04B XYZ scales](linear-scales.md). Channels 3–5 remain spare on TB2. |
 | StepGen 3–4 | TB3 20–23 and TB4 2–5 | Two spare routed channels |
 | PWM0 / direction | TB4 8/9 and 10/11 | SPINX1A. Enable still needs separate O00 |
 | SSerial module 0, channel 0 | TB4 14/15 RX, 16/17 TX | Proposed 7I73 |
 | Same module, channel 1 | TB4 20/21 RX, 22/23 TX | Unallocated |
 
 ## Offline routing comparison
+
+The E04B check compares all 12 proposed DE9 paths with the [manual-based TB1 schedule](linear-scales.md) and checks the assigned A/B groups and mux selector in the candidate report. X and Y share the first multiplexer group. Z shares the second with the first spare on TB2. The group number is not the LinuxCNC channel number. Power assignments come from the manual. No index is assigned.
+
+### P2.3 · XYZ demand with position correction
+
+The [review INI at 6440b13](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/6440b13/config/live/industry-mill-live.ini) requests three step generators, three encoder channels and one PWM generator. These figures use the unverified example of 8,128 pulses/in and the 1 ms servo period. Compare the generator ceiling as well as commanded feed because feedback correction can request extra speed.
+
+| Axis | Planned speed (in/s) | Pulses/s at planned speed | Pulses/s at generator cap | Counts/s at planned speed, 5,080 or 20,320 counts/in |
+| --- | ---: | ---: | ---: | ---: |
+| X | 0.65 | 5,283.2 | 6,502.4 | 3,302 or 13,208 |
+| Y | 0.65 | 5,283.2 | 6,502.4 | 3,302 or 13,208 |
+| Z | 0.40 | 3,251.2 | 6,502.4 | 2,032 or 8,128 |
+
+Each generator has a draft cap of 0.80 in/s. The difference from planned speed is 0.15 in/s on X and Y and 0.40 in/s on Z. At that cap, equivalent scale travel gives 4,064 or 16,256 counts/s per moving axis, averaging 4.064 or 16.256 counts per servo period. The counters accumulate between reads. A GUI sample cannot establish servo timing.
+
+The [2.9.6 step generator](https://github.com/LinuxCNC/linuxcnc/blob/v2.9.6/src/hal/drivers/mesa-hostmot2/stepgen.c#L245-L290) limits velocity using pulse timing and step scale. The draft 5,000 ns high plus 5,000 ns low gives an ideal 100,000 pulses/s per channel. Compare per channel rather than summing three independent generators. The installed drive input ceiling, timing quantization, direction changes, loaded servo latency and permitted PID output remain unverified. Recalculate with [F03/F04 and F09](survey.md) before choosing limits. Neither the spare speed nor the timing ratio establishes available motor torque or tracking performance.
+
+### Saved report comparison
 
 Run `python -B tools/firmware_review.py` from the repository root. It checks the supplied candidate pin and binary SHA-256 digests and derives 14 routes for comparison with the [I/O register](io-register.md). These cover M01–M06, S01–S02 and O00–O05, including both unused outputs. The pin report lists six StepGen instances. Only five have complete external step and direction pairs. Three are assigned, leaving two routed spares.
 

@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P2.2 and P2.3 scale routing and correction demand
+
+- **Changes** - Firmware review now covers all 12 E04B paths, assigned mux groups and selector. Added per-axis demand at planned and generator-limited speeds in docs/hardware/firmware.md.
+- **Verified** - Five focused tests passed including detection of a swapped phase and wrong Z terminal. The draft cap implies 6,502.4 pulses/s per channel using the example step scale.
+- **Open questions** - No installed readback, drive ceiling, measured timing or PID output limit. F03/F04 and F09 remain open.
+- **Next step** - Reconcile the available panel channels with the MVP profile and the 7I73 wiring schedule.
+
 ### 2026-12-15 - F09 operator scale readout
 
 - **Changes** - Proposal 57 6440b13 adds read-only XYZ raw counts and the Mesa link trip in LIVE Diagnostics. SIM keeps its original pin set.

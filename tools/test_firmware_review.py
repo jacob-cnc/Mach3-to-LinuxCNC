@@ -1,6 +1,6 @@
 import unittest
 
-from firmware_review import REF, REGISTER, candidate, check_register, compare
+from firmware_review import REF, REGISTER, candidate, check_register, check_scales, compare
 
 
 class FirmwareReview(unittest.TestCase):
@@ -11,6 +11,14 @@ class FirmwareReview(unittest.TestCase):
     def test_reference(self):
         check_register(self.report, self.register)
         compare(self.report, self.report.replace("\n", "\r\n"))
+
+    def test_feedback_routes(self):
+        paths = (REGISTER.parent / "schematics/paths.csv").read_text(encoding="utf8")
+        check_scales(self.report, paths)
+        with self.assertRaisesRegex(ValueError, "E04B"):
+            check_scales(self.report, paths.replace("TB1.17 QA2", "TB1.18 QA2"))
+        with self.assertRaisesRegex(ValueError, "mux I/O 18"):
+            check_scales(self.report.replace("MuxQ-A", "MuxQ-B", 1), paths)
 
     def test_alternate_routes(self):
         with self.assertRaisesRegex(ValueError, "I/O 10 .*StepGen 5"):

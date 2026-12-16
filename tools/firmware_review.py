@@ -1,5 +1,6 @@
 """P2.2 offline comparison of saved 7I95 pin reports. No device access."""
 import argparse
+import csv
 from hashlib import sha256
 from pathlib import Path
 import re
@@ -105,6 +106,33 @@ def check_register(report, register):
         raise ValueError(f"Missing register rows {sorted(expected.keys() - found)}")
 
 
+def check_scales(report, paths):
+    modules, pins = parse(report)
+    if (modules.get("MuxedQCount"), modules.get("MuxedQCountSel")) != (6, 1):
+        raise ValueError("Expected six multiplexed counters and one selector")
+    if pins[27] != ("Internal-EncMux", "MuxedQCountSel", "0", "MuxSel0", "(Out)"):
+        raise ValueError("Check encoder multiplex selector")
+    # The first mux pair shares X/Y, the second spans TB1 and TB2.
+    for io, terminals, group, phase in (
+        (18, "TB1-1,2,9,10", "0", "A"), (19, "TB1-4,5,12,13", "0", "B"),
+        (21, "TB1-17,18TB2-1,2", "1", "A"), (22, "TB1-20,21TB2-4,5", "1", "B"),
+    ):
+        if pins[io] != (terminals, "MuxedQCount", group, "MuxQ-" + phase, "(In)"):
+            raise ValueError(f"Check encoder mux I/O {io}")
+    # Power and positive terminal selection come from the manual, not firmware.
+    expected = []
+    for n, axis in enumerate("XYZ"):
+        for de, (signal, offset, label) in enumerate((
+            ("+5V", 6, "+5V"), ("0V", 3, "GND"), ("A", 1, f"QA{n}"), ("B", 4, f"QB{n}")
+        ), 1):
+            expected.append([f"LS{axis}.{de}", f"LS{axis} DE9.{de} {signal}",
+                             f"{axis} scale / ENC{n} / {signal}",
+                             f"A1 TB1.{8*n + offset} {label}", "Proposed"])
+    actual = [row[1:] for row in csv.reader(paths.splitlines()) if row and row[0] == "E04B"]
+    if sorted(actual) != sorted(expected):
+        raise ValueError("Check E04B DE9 and TB1 assignments against the scale review")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path, help="saved report in the supplied .pin layout")
@@ -112,6 +140,8 @@ if __name__ == "__main__":
     try:
         reference = candidate()
         check_register(reference, REGISTER.read_text(encoding="utf8"))
+        check_scales(reference, (REGISTER.parent / "schematics/paths.csv").read_text(encoding="utf8"))
+        print("E04B matched 12 scale paths and encoder mux routing for TB1.")
         print("Candidate hashes and 14 register routes matched. StepGen 0-2 assigned, 3-4 spare.")
         if args.report:
             compare(reference, args.report.read_text(encoding="utf8"))
