@@ -23,7 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Optional
 
 import pyqtgraph as pg
-from PyQt5.QtCore import Qt, QTimer, pyqtSignal
+from PyQt5.QtCore import Qt, QSettings, QTimer, pyqtSignal
 from PyQt5.QtGui import QTextCursor
 from PyQt5.QtWidgets import (
     QComboBox, QFileDialog, QHBoxLayout, QLabel, QShortcut, QSizePolicy,
@@ -266,7 +266,20 @@ class EditTab(QWidget):
         split.addWidget(left)
         self.preview = PreviewPlot(self.units)
         split.addWidget(self.preview)
-        split.setSizes([520, 480])
+        # Save only the relative width. Never restore a file, units or a check.
+        self.split = split
+        split.setChildrenCollapsible(False)
+        self._layout_settings = QSettings(QSettings.IniFormat, QSettings.UserScope,
+                                          "Industry Mill 3040", "Layout", self)
+        self._layout_settings.setFallbacksEnabled(False)
+        try:
+            share = int(self._layout_settings.value("editorPercent", 52))
+        except (TypeError, ValueError, OverflowError):
+            share = 52
+        if not 20 <= share <= 80:
+            share = 52
+        split.setSizes([10 * share, 10 * (100 - share)])
+        split.splitterMoved.connect(self._remember_split)
         lay.addWidget(split, 1)
 
         b = self.buttons
@@ -287,6 +300,12 @@ class EditTab(QWidget):
         QShortcut(Qt.CTRL + Qt.Key_O, self).activated.connect(self._open_dialog)
         self.editor.textChanged.connect(self._on_text_changed)
         self._refresh()
+
+    def _remember_split(self, _position: int, _index: int) -> None:
+        left, right = self.split.sizes()
+        if left and right:
+            share = round(100 * left / (left + right))
+            self._layout_settings.setValue("editorPercent", min(80, max(20, share)))
 
     # ------------------------------------------------------------ file ops
     def text(self) -> str:
