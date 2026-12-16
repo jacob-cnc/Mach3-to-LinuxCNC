@@ -274,7 +274,13 @@ def arc_points(start, end, i, j, cw: bool, seg_deg: float = 10.0) -> list:
 
 def read_program(text: str, start=(0.0, 0.0, 0.0), units: str = "G20") -> list[Block]:
     rd = Reader(start, units)
-    return [rd.read_line(n, line) for n, line in enumerate(text.splitlines(), 1)]
+    blocks = []
+    for n, line in enumerate(text.splitlines(), 1):
+        block = rd.read_line(n, line)
+        blocks.append(block)
+        if block.end_program:
+            break
+    return blocks
 
 
 def path_polyline(blocks: list[Block]) -> list[tuple[str, list]]:
