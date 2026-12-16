@@ -1,5 +1,10 @@
 # Handoff notes
 
+### 2026-12-16 - F09 scale log coverage 140
+
+The [F09 importer](../tools/import_scale_log.py) now reports missing labels and CSV lines for repeats and unlabeled intervals. Two synthetic nine-row logs yielded 9/9 and 7/9 with all intervals intact and travel blank. Four scale review tests passed. No machine readings or motion. GUI proposals 135 through 139 still pending at 2963636.
+
+
 ### 2026-12-16 - Calibration reference changes 139
 
 [Review 015b9d8](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/015b9d834ceb1fb11af951b0bcdaa738e2bc642c) follows 138. A change to the relevant ring diameter or plane height invalidates the calibration on refresh. Apply independently checks the reference before writing. An active pass can finish, with no subsequent automatic pass or proposal from the discarded request.

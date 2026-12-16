@@ -44,6 +44,23 @@ def intervals(raw):
     return result
 
 
+def coverage(rows):
+    """Report label coverage without choosing between observations or inferring travel."""
+    lines = {(a, p): [] for a in "XYZ" for p in ("rest", "positive", "negative")}
+    unlabeled = []
+    for number, row in enumerate(rows, 2):  # first CSV line is the header
+        lines.get(tuple(row[:2]), unlabeled).append(number)
+    missing = [f"{a} {p}" for (a, p), hits in lines.items() if not hits]
+    yield f"F09 labels present {len(lines) - len(missing)}/{len(lines)}"
+    if missing:
+        yield "Missing labels: " + ", ".join(missing)
+    for (axis, phase), hits in lines.items():
+        if len(hits) > 1:
+            yield f"Repeated {axis} {phase} at CSV lines " + ", ".join(map(str, hits))
+    if unlabeled:
+        yield "Unlabeled CSV lines " + ", ".join(map(str, unlabeled))
+
+
 if __name__ == "__main__":
     from scale_review import RAW_FIELDS
 
@@ -59,4 +76,6 @@ if __name__ == "__main__":
             writer.writerows(rows)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         parser.error(str(exc))
+    for message in coverage(rows):
+        print(message)
     print(f"{len(rows)} intervals. Check labels and supply missing fields from independent notes before review.")

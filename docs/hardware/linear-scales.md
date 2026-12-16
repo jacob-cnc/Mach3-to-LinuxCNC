@@ -186,6 +186,9 @@ Missing or invalid values show `--`. Stale data or a live Mesa trip clears the r
 
 For a previously saved private log, run `python -B tools/import_scale_log.py LOG.json NEW.csv`. Each row contains XYZ before and after counts and the log SHA-256 with its one-based row number. Keep the original log. Select the nine reviewed intervals, then fill any missing labels and signed travel from independent notes. Never infer those fields from channel order. Run `python -B tools/scale_review.py NEW.csv --log LOG.json --count-tolerance N` with the original export and the independently chosen uncertainty N. Keep its bytes unchanged. Do not combine readings across restarts.
 
+The importer reports coverage of the nine axis and phase labels. For example, nine intervals with X rest repeated and one unlabeled row can cover only seven labels. Use the printed CSV line numbers to find repeated or unlabeled observations in the original export worksheet. Line 1 is the header. The evidence ID points to the original JSON log row, which may differ from the CSV line. Even 9/9 establishes label coverage only. The importer preserves every interval and leaves travel blank.
+
+
 The reviewer checks each imported ID against the export digest and row number, requires six identical integer readings and rejects repeated intervals. A matched log confirms agreement with the supplied file only. It cannot authenticate the sensor, validate handwritten travel or establish that the declared axis moved. For each phase compare active_channels and raw_deltas in ENC0, ENC1, ENC2 order with the physical observation. A swapped channel stays on hold. The tool never remaps wiring. Manual sheets retain log_endpoints_matched false.
 
 Offline reproduction uses `python -B tools/check_scale_capture.py GUI_EXPORT` in the Windows mock environment. Nine synthetic pairs yielded 5080, −5080 and 20320 counts/inch. These are test inputs only.
