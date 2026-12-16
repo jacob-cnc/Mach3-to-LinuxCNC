@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P7 mock tool-change timing
+
+- **Changes** - Proposal 38 on codex/mock-change-block (219e56d) holds remaining block effects until confirmation and handles spindle stop on same-tool M6.
+- **Verified** - Six failures before, 548 standalone passes after. Replay through 38 matched 467 files, 608 focused offline passes plus 28 CAM scans.
+- **Open questions** - Native SIM comparison and adoption pending. Both pumps remain manual.
+- **Next step** - Claude can review 30–38 in order. Codex is checking mock fault indications.
+
 ### 2026-12-15 - Traced Windows regression through 36
 
 - **Verified** - 941 tests passed in 580.66 seconds with 941 complete setup, call and teardown records. Both return codes were zero. All 465 files matched d98ded91 after testing. Separately all seven diagnostics passed through 37.

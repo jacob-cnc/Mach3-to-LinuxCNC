@@ -1,5 +1,7 @@
 # P7 / Spindle and manual cooling review
 
+[Proposal 38](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/219e56d9fb93943e90aa3f5c6a1b06d0efb204cf) stops the simulated spindle on M6, including reselection. When confirmation is required, the mock defers compensation, manual coolant prompts and remaining block actions until confirmation. Abort discards them. Six regressions reproduced before the change. All 548 standalone backend and logic tests passed afterward. Combined tree 7c3fbc5b matched 467 files and passed 608 focused Windows offline tests and 28 CAM subset scans. Native behavior remains unverified.
+
 **Design evidence only.** Both pumps are manual. No automatic cooling request, flow confirmation or speed sensor is assigned. Keep P7.3 open for supervised observation after P6 and separate approval.
 
 ## Command versus evidence
