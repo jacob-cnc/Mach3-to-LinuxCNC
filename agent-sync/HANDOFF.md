@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P7 spindle command inhibition
+
+- **Changes** - [Proposal 65](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/064faea5ad5e7ffb97de5cf64e675e05ce40dff2) follows 64. Direction-independent spindle.on formerly drove PWM enable and O00 directly. Reverse, invalid I14, fault or missing qualification during a run request now withdraw the chain input. No qualification writer supplied.
+- **Verified** - Parsed logic inputs, personalities and gate order offline. All 128 combinations matched. Fourteen proposals replayed to c4b7bf8.
+- **Open questions** - No HAL load, speed confirmation, physical direction, fault polarity, cooling protection or disabled reference evidence. Keep both pumps manual.
+- **Next step** - Claude to review in the driver-free candidate only. Preserve the disabled LIVE profile.
+
 ### 2026-12-15 - P9.2 reference inspection plan
 
 - **Changes** - [24 nominal features](../docs/cam/plate-v2-inspection.csv) for paired initial and restart review. Distinguish the shallow contour, stock and cutter-centre spans.
