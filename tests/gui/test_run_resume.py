@@ -122,6 +122,8 @@ def test_armed_resume_shows_source_and_cancel_reloads(win, clock, prog):
     s = win.backend.snapshot
     assert s.program_file == win.gate.loaded.path
     assert win.gate.loaded.name == "part-resume-L11.ngc"
+    assert "resume" in run.btn_digest.text()
+    assert win.gate.loaded.digest in run.btn_digest.toolTip()
     assert win.gate.loaded.restart_preamble_lines == len(plan.preamble)
     assert run.lbl_file.text() == "part.ngc"
     assert run.listing.toPlainText() == PROGRAM.rstrip("\n") or \

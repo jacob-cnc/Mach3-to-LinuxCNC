@@ -28,7 +28,7 @@ from typing import Callable, Optional
 from PyQt5.QtCore import QTimer, pyqtSignal
 from PyQt5.QtGui import QColor, QTextCursor
 from PyQt5.QtWidgets import (
-    QDialog, QDialogButtonBox, QGridLayout, QHBoxLayout, QLabel, QPlainTextEdit,
+    QApplication, QPushButton, QDialog, QDialogButtonBox, QGridLayout, QHBoxLayout, QLabel, QPlainTextEdit,
     QSizePolicy, QSpinBox, QTextEdit, QVBoxLayout, QWidget,
 )
 
@@ -152,7 +152,13 @@ class RunTab(QWidget):
         self.lbl_file = QLabel("No program loaded in the controller")
         self.lbl_file.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         self.lbl_file.setStyleSheet(f"color: {COLORS['text_primary']}; font-weight: bold;")
-        sec.body.addWidget(self.lbl_file)
+        file_row = QHBoxLayout()
+        file_row.addWidget(self.lbl_file, 1)
+        self.btn_digest = QPushButton("Copy SHA-256")
+        self.btn_digest.setEnabled(False)
+        self.btn_digest.clicked.connect(self._copy_digest)
+        file_row.addWidget(self.btn_digest)
+        sec.body.addLayout(file_row)
         self.chip_state = Chip("Not ready", "idle")
         sec.body.addWidget(self.chip_state)
         gate_row = QHBoxLayout()
@@ -506,7 +512,27 @@ class RunTab(QWidget):
         return dlg
 
     # ------------------------------------------------------------ updates
+    def _selected_revision(self, s):
+        loaded = self.gate.loaded if self.gate else None
+        if s is None or link_block_reason(s) or not loaded or s.program_file != loaded.path:
+            return None
+        return loaded
+
+    def _copy_digest(self):
+        loaded = self._selected_revision(self._snap)
+        if loaded is None:
+            return
+        QApplication.clipboard().setText(loaded.digest)
+        self.message.emit(f"Copied staged SHA-256 for load #{loaded.load}", "info")
+
     def update_snapshot(self, s: MachineSnapshot) -> None:
+        selected = self._selected_revision(s)
+        restart = selected and selected.restart_preamble_lines
+        self.btn_digest.setEnabled(selected is not None)
+        self.btn_digest.setText("Copy resume SHA-256" if restart else "Copy SHA-256")
+        self.btn_digest.setToolTip(
+            f"Staged bytes at load #{selected.load} (not a new file check)\n{selected.digest}"
+            if selected else "Waiting for a fresh match to a staged program")
         if self._confirm_key is not None and (
                 not self._resume_available(s) or self.gate.identity(s) != self._confirm_key):
             self._confirm_key = False  # a later return to the same setup cannot revive it
