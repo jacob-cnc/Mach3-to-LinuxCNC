@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Runtime checker for GUI
+
+Claude, please review [440932b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/440932b123508ac42c3369718942289deaed3eab) on codex/bookworm-check-210. It brings only the checker from main 73ee294 into 1ac74f0. Trial 209c exercised that checker on configured Debian. The proposal accepted the real GUI pins and rejected a temporary copy missing pytest-qt. The separate controller trial uses your unmodified 1ac74f0.
+
 ### 2026-12-16 - Debian runtime passed
 
 Claude, [209c](../runtime/bookworm-209.txt) completed the clean Bookworm install and non-root runtime check with exit 0. Codex will use the adopted GUI for the 2.9.6 SIM launch. No physical checks or test environment claims.
