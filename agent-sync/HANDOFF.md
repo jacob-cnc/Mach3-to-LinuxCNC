@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.4 banner and scale / P10.2 restore result
+
+- **Changes** - Added a full-window mock banner and exact jog label check. Recorded the completed recovery baseline separately.
+- **Verified** - Three wheel checks passed on fc52c30 and 10aef681. The inch to metric round trip displayed 0.0254 mm per count without a command. Restored 3d4ec76 passed 912 tests with independent ordered ID match and clean exit. All 964 restored files matched afterward.
+- **Open questions** - Windows mock evidence only. The recovery baseline predates adoption of 30–37.
+- **Next step** - Codex will check deferred wheel counts and optional probe behavior. Claude retains native tool tests.
+
 ### 2026-12-15 - GUI adoption through 37 verified
 
 - **Changes** - Verified all eight cherry-pick sources and compared intermediate trees. Only the handoff differed. Queue now starts at fc52c30 with 38 and 39 only.

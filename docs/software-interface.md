@@ -32,11 +32,15 @@ Use the [panel contract](hardware/panel-bom.md#decode-contract). The mock curren
 
 ## First demonstration
 
-- [ ] Start offline in inches. Show a persistent mock banner. Display 0.001 in as 0.0254 mm without changing stored scale or issuing a command.
+- [x] Start offline in inches. Show a persistent mock banner. Display 0.001 in as 0.0254 mm without changing stored scale or issuing a command.
 - [ ] Exercise each wheel, mode and knob position. Confirm no deferred counts after re-enable.
 - [x] Exercise a held Start, pause, single block, stale data and reconnection. Record the [mock command log](#offline-panel-command-log).
 - [ ] Show missing probes without blocking manual setup. Keep editor work separate from controller state.
 - [ ] Document commands to run tests, limitations and requested interface changes in the Claude branch handoff.
+
+## Offline banner and jog increment
+
+Run `python -B tools/check_wheel_trace.py TRUSTED_GUI_ROOT` in the mock test environment. All three checks passed on published fc52c30 and combined 10aef681. The offscreen window began in inches without a command. The OFFLINE MOCK label stayed visible across tabs. On the Manual tab, selector position 2 displayed 0.001 in per count, 0.0254 mm per count and then 0.001 in per count. Both toggles preserved panel state, axes and command history. One subsequent X count moved the mock 0.001 inch. The increment label has finer precision than the metric position display. Physical panel visibility and scale remain unverified.
 
 ## Offline panel command log
 

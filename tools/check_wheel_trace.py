@@ -10,6 +10,47 @@ SCALE = {"incremental": (.0001, .001, .01, .1), "velocity": (.0005, .002, .01, .
 
 
 class WheelTrace(unittest.TestCase):
+    def test_offline_banner_and_increment(self):
+        clock = FakeClock()
+        backend = MockBackend(clock=clock)
+        win = MainWindow(backend, start_timer=False)
+        try:
+            win.show()
+            app.processEvents()
+            self.assertTrue(win.ribbon.btn_in.isChecked())
+            self.assertFalse(backend.command_log)
+            for index in range(win.tabs.count()):
+                win.tabs.setCurrentIndex(index)
+                app.processEvents()
+                self.assertTrue(win.ribbon.banner.isVisible())
+                self.assertIn("OFFLINE MOCK", win.ribbon.banner.text())
+            win.tabs.setCurrentWidget(win.manual)
+            ready(backend, clock)
+            self.assertTrue(backend.set_jog_mode(JogMode.INCREMENTAL).ok)
+            backend.panel_set_knob(2)
+            run(backend, clock, .3)
+            win.tick()
+            before = backend.snapshot
+            log = list(backend.command_log)
+            label = win.manual.lbl_per_count
+            self.assertTrue(label.isVisible())
+            self.assertEqual(label.text(), "0.001 in per count")
+            for button, expected in ((win.ribbon.btn_mm, "0.0254 mm per count"),
+                                     (win.ribbon.btn_in, "0.001 in per count")):
+                button.click()
+                win.tick()
+                self.assertEqual(label.text(), expected)
+                self.assertEqual(backend.snapshot.panel, before.panel)
+                self.assertEqual(backend.snapshot.axes, before.axes)
+                self.assertEqual(list(backend.command_log), log)
+            backend.panel_turn(0, 1)
+            after = run(backend, clock, .3)
+            self.assertAlmostEqual(after.axes[0].machine_in - before.axes[0].machine_in, .001)
+        finally:
+            win.close()
+            win.deleteLater()
+            app.processEvents()
+
     def trace(self, axis, mode, position, switch, clipped=None):
         clock = FakeClock()
         b = MockBackend(clock=clock)

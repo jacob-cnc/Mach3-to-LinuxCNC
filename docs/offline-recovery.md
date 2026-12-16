@@ -88,6 +88,12 @@ Before any later target release, the maintainer must separately reconcile privat
 
 ## Windows rehearsal evidence
 
+### Published GUI through proposal 29
+
+Windows CPython 3.11.9 restored main aeaea1f and GUI 3d4ec76 to a new folder. Two locally generated inventories matched SHA-256 `f4a398854cf1e180b51b14f33ee5abf8d96ba897414403d86aa85c741e53554f`. This tests reproducibility. A real recovery still requires an independently retained digest. The isolated environment installed the locked wheels from cache and passed pip check.
+
+Main passed 134 tests with one skip. Seven diagnostics tests passed and the static shared-limit profile check matched 25 GUI declarations and 221 unique net pins. The traced offline GUI suite passed 912 tests in 554.38 seconds with a clean exit. All phases passed in the order of a separate collection of 912 IDs. The post-run verification matched all 503 main and 461 GUI files. This baseline predates proposals 30–39 and excludes native SIM, Linux permissions and private machine data.
+
 **Offline only.** The older fixtures below predate [interpreter isolation](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d69de5b). Never run their interpreter checks alongside LinuxCNC. They can truncate the controller's shared tool mapping.
 
 ### Recovery of 29 pending proposals
