@@ -36,17 +36,28 @@ def viewer(svg):
     return TEMPLATE.replace("@REGISTRY@", registry).replace("@SVG@", svg)
 
 
-TEMPLATE = """<!doctype html><meta charset=utf-8><title>3040 | Overhead wiring</title>
+TEMPLATE = """<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>3040 | Overhead wiring</title>
 <style>
-body{margin:0;font:15px Arial;background:#eef3f6}header{padding:12px 20px;background:#142f46;color:white;position:sticky;top:0;left:0;width:100vw;box-sizing:border-box;z-index:2}
-button,select{padding:7px;margin:0 3px;border:none;border-radius:3px}button{cursor:pointer}small{display:block;margin-top:8px;color:#b5e9da}
+html,body{margin:0;height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;font:15px Arial;background:#eef3f6}
+header{flex:none;padding:10px 16px;background:#142f46;color:white;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header b{white-space:nowrap}
+nav{display:flex;gap:6px;margin-left:auto;align-items:center}
+button,select{padding:8px;border:none;border-radius:4px;min-width:0}
+select{flex:1 1 130px;max-width:320px}
+button{cursor:pointer;font-weight:bold;min-width:36px}
+button:hover{background:#b5e9da}
+output{min-width:56px;text-align:center;font-variant-numeric:tabular-nums}
+small{flex:1 0 100%;color:#b5e9da;overflow:auto;max-height:12vh;overflow-wrap:anywhere}
+main{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;direction:ltr}
+@media(max-width:760px){header{padding:6px;gap:5px}header b{display:none}nav{order:-1;margin:0;flex-basis:100%;justify-content:center}select{flex-basis:40%;max-width:none}}
 svg{width:100%;height:auto;display:block}g{cursor:pointer}g:hover polyline:last-of-type{stroke-width:.55}
 .dim{opacity:.09}.lit polyline:last-of-type,.lit path{stroke-width:.49}
 </style>
 <header><b>3040 &nbsp; OVERHEAD</b> <select id="signal" aria-label="Diagnostics"><option value="">Diagnostics ID</option></select> <select id="pick" aria-label="Wire"><option value="">All routes</option></select>
-<button id="less">-</button><button id="more">+</button><button id="reset">Fit all</button>
+<nav aria-label="Map zoom"><button id="less" aria-label="Zoom out">−</button><output id="level">100%</output><button id="more" aria-label="Zoom in">+</button><button id="reset">Fit all</button></nav>
 <small id="msg">Select a wire or click a trace. Orange dashes are unresolved. Review only.</small></header>
-<main>@SVG@</main>
+<main tabindex="0" aria-label="Scrollable panel drawing">@SVG@</main>
 <script>
 const pick=document.getElementById('pick'), msg=document.getElementById('msg'),main=document.querySelector('main');
 const gs=Array.from(document.querySelectorAll('g[data-path]')).sort((a,b)=>a.id.localeCompare(b.id,'en',{numeric:true}));
@@ -55,7 +66,14 @@ const signal=document.getElementById('signal');
 for(const [id,entry] of Object.entries(registry))signal.add(new Option(id+' / '+entry.role,id));
 const desc=g=>g.querySelector('title').textContent;
 for(let g of gs){pick.add(new Option(desc(g).split('   /   ').slice(0,2).join('   /   '),g.id));g.onclick=()=>{pick.value=g.id;focusWire()}}
-function zoom(z){main.style.width=Math.max(innerWidth,Math.min(16000,z))+'px'}
+const map=main.querySelector('svg'),level=document.getElementById('level');
+function updateLevel(){level.textContent=Math.round(100*map.clientWidth/main.clientWidth)+'%'}
+function zoom(z){
+ map.style.width=z<=main.clientWidth?'100%':Math.min(16000,z)+'px';
+ updateLevel()
+}
+function resetView(){map.style.width='100%';main.scrollTo(0,0);updateLevel()}
+window.addEventListener('resize',updateLevel);
 function focusWire(){
 if(location.hash)setHash("");
 signal.value="";
@@ -82,11 +100,11 @@ for(let h of gs){
  if(show){let r=h.getBBox();x=Math.min(x,r.x);y=Math.min(y,r.y);u=Math.max(u,r.x+r.width);v=Math.max(v,r.y+r.height)}
 }
 msg.textContent=note;
-if(!active.length){main.style.width='100%';scrollTo(0,0);return}
-zoom(Math.min(innerWidth/(u-x+32),(innerHeight-120)/(v-y+20))*420);
-const k=main.offsetWidth/420;scrollTo((x+u)*k/2-innerWidth/2,(y+v)*k/2-innerHeight/2+60)
+if(!active.length){resetView();return}
+zoom(Math.min(main.clientWidth/(u-x+32),main.clientHeight/(v-y+20))*420);
+const k=map.clientWidth/420;main.scrollTo((x+u)*k/2-main.clientWidth/2,(y+v)*k/2-main.clientHeight/2)
 }
-function fit(){signal.value='';pick.value='';for(let g of gs)g.classList.remove('dim','lit');main.style.width='100%';msg.textContent='Select a wire or click a trace. Orange dashes are unresolved. Review only.';scrollTo(0,0)}
+function fit(){signal.value='';pick.value='';for(let g of gs)g.classList.remove('dim','lit');msg.textContent='Select a wire or click a trace. Orange dashes are unresolved. Review only.';resetView()}
 function openHash(){
  const id=new URLSearchParams(location.hash.slice(1)).get('signal');
  if(!id){fit();return}
@@ -99,7 +117,12 @@ signal.onchange=()=>{setHash(signal.value);focusSignal()};
 window.addEventListener('hashchange',openHash);
 openHash();
 pick.onchange=focusWire;document.getElementById('reset').onclick=()=>{if(location.hash)setHash("");fit()};
-for(let [id,n] of [['more',1.5],['less',1/1.5]])document.getElementById(id).onclick=()=>{let w=main.offsetWidth;zoom(w*n);let k=main.offsetWidth/w;scrollTo((scrollX+innerWidth/2)*k-innerWidth/2,(scrollY+innerHeight/2)*k-innerHeight/2)};
+for(let [id,n] of [['more',1.5],['less',1/1.5]])document.getElementById(id).onclick=()=>{
+ const w=map.clientWidth;
+ const cx=(main.scrollLeft+main.clientWidth/2)/w,cy=(main.scrollTop+main.clientHeight/2)/w;
+ zoom(w*n);
+ main.scrollTo(cx*map.clientWidth-main.clientWidth/2,cy*map.clientWidth-main.clientHeight/2)
+};
 </script>"""
 
 

@@ -2,6 +2,8 @@
 
 Open the [28-page PDF](3040-Overhead.pdf) for printing, download the [interactive map](3040-Overhead.html) for local use, or edit the [SVG](3040-Overhead.svg) in Inkscape. The [original PDF](../3040-Panel.pdf) remains available for terminal-face orientation. The [legend](../legend.md) has device notes and wire colors where known.
 
+The toolbar stays above the drawing as you pan. Use + and - to zoom around the center of the visible area. The percentage is relative to the available map width. Fit all resets the selection, zoom and scroll position.
+
 ## From a Diagnostics ID
 
 Select a Diagnostics ID in the HTML or append `#signal=M01` to its local URL. M01 highlights the X step lead and all four X scale wires. I10 includes both sides of Cycle Start and the pair return. A shared return or ribbon can still be present when the associated field position is open. Read the HOLD and No field wire lists before interpreting the highlighted paths. Select an individual wire to narrow the view.
