@@ -2,6 +2,8 @@
 
 ## Pending review order on 51a0c08
 
+Using the queue at main 7a31168, all 864 Windows offline tests in tests/logic, tests/backend and tests/gui passed in 483.12 seconds on tree `9718d7cfafd70dad94a3e9baeefea89386b5681c`. After pytest, replay confirmed all 20 intermediate trees and 451 extracted file names and SHA-256 digests. This run ends at proposal 20. See [P8.4](software-interface.md#p84-running-and-paused-display-units) for proposals 22 and 23.
+
 Proposal 21 [e71f587](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/e71f587) compares the nine logical panel inputs and jog-enable with raw samples at SIM attachment, wheel movement, button press and release, override changes and open rapid selection. It reuses existing polls. The comparison checks internal agreement. Keep the independent HAL observations in the SIM tests.
 
 The offline fixture challenged each input with an unbound flag, missing value and conflicting value. It also exercised codes 0 through 6 and a stale snapshot. On Windows 223 backend tests passed on the isolated change and 234 on combined tree 3261d408. The native integration module skipped in both runs. Run the existing tools/run_sim_tests.sh on the isolated LinuxCNC host to gather native evidence.

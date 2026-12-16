@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Full offline regression through panel sampling
+
+- **Changes** - Recorded the completed regression for the queue at 7a31168.
+- **Verified** - 864 Windows tests passed in 483.12 seconds. All 451 file digests and 20 trees matched after pytest.
+- **Open questions** - This excludes the newer test changes 21 through 23 and native SIM.
+- **Next step** - Retain this baseline when comparing the extended queue.
+
 ### 2026-12-15 - P8.4 paused and resumed ribbon checks
 
 - **Changes** - [b86e3fc](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b86e3fc) depends on proposal 22. With MILL_SIM_CHECK_DRO=1, test 07 now checks the paused and resumed snapshots. Test 16 shares the feed, interpreter and state checks.
