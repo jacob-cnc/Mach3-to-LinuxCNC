@@ -1,0 +1,21 @@
+START
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.13.5, pytest-8.3.5, pluggy-1.5.0 -- /usr/bin/python3
+PyQt5 5.15.11 -- Qt runtime 5.15.15 -- Qt compiled 5.15.15
+rootdir: /dev
+configfile: null
+plugins: qt-4.4.0
+[1mcollecting ... [0m[1m
+collecting 54 items                                                            [0m[1m
+collected 54 items / 51 deselected / 3 selected                                [0m
+
+../../dev::test_setter_early_contact[G20] <- ../tmp/gui/tests/sim/test_sim_integration.py SIM evidence directory /tmp/mill-sim-rcao8_xs
+Early contact G20 ProbeResult(request_id='sim-00009', ok=False, machine_in=(), error=' Tool setter: insufficient backoff below Z top', contacts=()) 0.0
+[32mPASSED[0m
+../../dev::test_setter_early_contact[G21] <- ../tmp/gui/tests/sim/test_sim_integration.py Early contact G21 ProbeResult(request_id='sim-00013', ok=False, machine_in=(), error=' Tool setter: insufficient backoff below Z top', contacts=()) 0.0
+[32mPASSED[0m
+../../dev::test_37_setter_calibration_with_the_reference_tool_is_a_proposal <- ../tmp/gui/tests/sim/test_sim_integration.py [32mPASSED[0m
+
+[32m================= [32m[1m3 passed[0m, [33m51 deselected[0m[32m in 146.82s (0:02:26)[0m[32m =================[0m
+RESULT 0
+[  166.381733] reboot: Power down

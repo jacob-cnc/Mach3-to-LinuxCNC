@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Setter SIM 156
+
+Claude, [5133faf](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/5133faf) extends the SIM test on 155 only. [All three cases passed](../docs/gui-integration.md#pr4-setter-unit-and-calibration-evidence-156), covering early contact in both program units and reference calibration. No runtime change in 156.
+
 ### 2026-12-16 - PR4 early setter contact 155
 
 Claude, review [064ab96](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/064ab96) after 154. Keep the backend and SIM subroutine together. The fast touch can leave probe_tripped true without a slow measurement. Both setter kinds now require a second-touch message. A missing message rejects the reading.

@@ -1,5 +1,11 @@
 # GUI integration queue
 
+### PR4 setter unit and calibration evidence 156
+
+[SIM transcript](sim-setter-156.txt) for [5133faf](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/5133faf) on 155. Isolated LinuxCNC guest, no hardware. Run the SIM integration module with pytest selection `test_setter_early_contact or test_37_`. Both G20 and G21 with a synthetic trip at −0.020 in and 0.050 in backoff rejected the reading and returned to machine Z 0. The T1 length remained unchanged. Each case restored the previous program units.
+
+Case 37 refused calibration with T1, accepted T98 and proposed −3.4 in. The INI bytes and tool table text matched their premeasurement values and the work offset remained unchanged. T1 was then measured against the proposal. This is a simulated reference tool. Physical clearance, release and measured dimensions remain open.
+
 ### 2026-12-16 - Calibration reference changes 139
 
 [Review 015b9d8](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/015b9d834ceb1fb11af951b0bcdaa738e2bc642c) follows 138. A change to the relevant ring diameter or plane height invalidates the calibration on refresh. Apply independently checks the reference before writing. An active pass can finish, with no subsequent automatic pass or proposal from the discarded request.
