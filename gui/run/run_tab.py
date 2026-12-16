@@ -178,6 +178,10 @@ class RunTab(QWidget):
         self.lbl_line = value_label("-")
         self.lbl_elapsed = value_label("-")
         self.lbl_units = value_label("-")
+        self.lbl_units.setToolTip("First G20 or G21 declared before motion in the listed program.")
+        self.lbl_controller_units = value_label("--")
+        self.lbl_controller_units.setToolTip(
+            "Interpreter units reported by the controller. Display units are independent.")
         self.lbl_feed = value_label("-")
         self.lbl_rpm = value_label("-")
         self.lbl_rpm.setToolTip("Commanded speed only. Actual spindle speed is not measured.")
@@ -187,10 +191,11 @@ class RunTab(QWidget):
                                     "switched by hand; the controller does not run them "
                                     "and cannot see whether they are on.")
         for i, (cap, lab) in enumerate((("Line", self.lbl_line), ("Run time", self.lbl_elapsed),
-                                        ("Program units", self.lbl_units),
+                                        ("File units", self.lbl_units),
                                         ("Feed", self.lbl_feed), ("Spindle", self.lbl_rpm),
                                         ("Overrides F / S / R", self.lbl_ovr),
-                                        ("Coolant", self.lbl_coolant))):
+                                        ("Coolant", self.lbl_coolant),
+                                        ("Controller units", self.lbl_controller_units))):
             grid.addWidget(caption(cap), i // 2, (i % 2) * 2)
             grid.addWidget(lab, i // 2, (i % 2) * 2 + 1)
         sec.body.addLayout(grid)
@@ -570,6 +575,8 @@ class RunTab(QWidget):
         elif resumed and not self._resume_ran:
             line = self.resume[0].line              # armed: show where it will pick up
         blocked = link_block_reason(s)
+        self.lbl_controller_units.setText(
+            s.program_units if not blocked and s.program_units in ("G20", "G21") else "--")
         if blocked:
             line = None
         if line != self._line:
