@@ -75,6 +75,7 @@ If 24 VDC and the 350 W comparison are confirmed, a 15 A / 360 W unit matches no
 | 5 V | 7I95T without external load | 500 mA | [Mesa electrical specifications](https://www.mesanet.com/pdf/parallel/7i95tman.pdf) |
 | 5 V | 7I73 without external load | 150 mA | [Mesa electrical specifications](https://www.mesanet.com/pdf/parallel/7i73man.pdf) |
 | 5 V | SPINX1A logic | 50 mA | [Mesa electrical specifications](https://www.mesanet.com/pdf/adapter/spinx1aman.pdf) |
+| 5 V | 3 × [linear scales](linear-scales.md) | Ix + Iy + Iz pending | A1 TB1 via F1. Include all three in branch and supply calculations. |
 | 5 V | Board subtotal | **700 mA / 3.5 W** | Excludes every external load. Count the panel board once if powered through the controller. |
 | Panel | Three MPGs, lamps, knobs and cable drop | Unknown | Capture rated current and supply domain for each. Check link protection and voltage at the panel independently. |
 | VFD reference | SPINX1A analog side | 3 mA plus other loads | Separate from logic. Verify available reference current and other consumers. |

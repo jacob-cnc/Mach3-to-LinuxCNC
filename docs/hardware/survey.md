@@ -31,5 +31,6 @@ With hazardous energy isolated and absence of voltage verified by a qualified pe
 | F06 | Conflicting OEM examples | Switch count, endpoint labels, normal contact states, E-stop chain, reset and fault feedback | I00–I17 |
 | F07 | Purchased Mesa pair and allocated spare panel board | Board revisions, existing firmware identification if available, PC/NIC details and panel mounting envelope | P2 and P00–P06 |
 | F08 | Fixed XYZ panel selected | Confirm wheel type, knob spacing, screen size, forward-only spindle policy and representative reference job | Panel prototype and acceptance |
+| F09 | Two existing scales and one TOAUTO order, nominal 5 µm | Per axis record model, stroke, DE9 key and pins, output levels, current, jumper positions, signed count change over measured travel and shield termination | [E04B and joint feedback](linear-scales.md) |
 
 For each axis record motor → connector → drive → switch bank → controller. Preserve original dimensions with units. For each field cable record both endpoints, core IDs and any shared common in the [register](io-register.md). Do not infer signal identity from wire color.

@@ -1,6 +1,6 @@
 # E07 | Connection schedule
 
-Revision G. Review only. Each row is a proposed path. HOLD rows reserve interfaces only. Repeated rail names identify distribution nodes. Contact and inline fuse paths use suffix a before and b after the contact. Pin numbers on field devices require inspection.
+Revision H. Review only. Each row is a proposed path. HOLD rows reserve interfaces only. Repeated rail names identify distribution nodes. Contact and inline fuse paths use suffix a before and b after the contact. Pin numbers on field devices require inspection.
 
 ## E01 / 120 VAC  /  filtered distribution
 
@@ -211,3 +211,20 @@ Revision G. Review only. Each row is a proposed path. HOLD rows reserve interfac
 | P04.1 | RV2   CCW | XT2.2 / C3 / Spindle   /   low | A3  P2.2   GND | Proposed |
 | P04.2 | RV2   Wiper | XT2.4 / C3 / Spindle   /   demand | A3  P2.4   IN1 | Proposed |
 | P04.3 | RV2   CW | XT2.12 / C3 / Spindle   /   high | A3  P2.12   AVDD | Proposed |
+
+## E04B / XYZ linear scales
+
+| Path | Endpoint A | Function or contact | Endpoint B | State |
+|---|---|---|---|---|
+| LSX.1 | LSX DE9.1 +5V | X scale / ENC0 / +5V | A1 TB1.6 +5V | Proposed |
+| LSX.2 | LSX DE9.2 0V | X scale / ENC0 / 0V | A1 TB1.3 GND | Proposed |
+| LSX.3 | LSX DE9.3 A | X scale / ENC0 / A | A1 TB1.1 QA0 | Proposed |
+| LSX.4 | LSX DE9.4 B | X scale / ENC0 / B | A1 TB1.4 QB0 | Proposed |
+| LSY.1 | LSY DE9.1 +5V | Y scale / ENC1 / +5V | A1 TB1.14 +5V | Proposed |
+| LSY.2 | LSY DE9.2 0V | Y scale / ENC1 / 0V | A1 TB1.11 GND | Proposed |
+| LSY.3 | LSY DE9.3 A | Y scale / ENC1 / A | A1 TB1.9 QA1 | Proposed |
+| LSY.4 | LSY DE9.4 B | Y scale / ENC1 / B | A1 TB1.12 QB1 | Proposed |
+| LSZ.1 | LSZ DE9.1 +5V | Z scale / ENC2 / +5V | A1 TB1.22 +5V | Proposed |
+| LSZ.2 | LSZ DE9.2 0V | Z scale / ENC2 / 0V | A1 TB1.19 GND | Proposed |
+| LSZ.3 | LSZ DE9.3 A | Z scale / ENC2 / A | A1 TB1.17 QA2 | Proposed |
+| LSZ.4 | LSZ DE9.4 B | Z scale / ENC2 / B | A1 TB1.20 QB2 | Proposed |

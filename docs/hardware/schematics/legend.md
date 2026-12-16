@@ -1,12 +1,12 @@
-# 3040 wiring legend · Review G
+# 3040 wiring legend · Review H
 
-140 scheduled paths · [QElectroTech](qet/3040.qet) · [E07 schedule](connections.md) · [Conductor worksheet](conductors.csv) · [BOM](../panel-selections.md)
+152 scheduled paths · [QElectroTech](qet/3040.qet) · [E07 schedule](connections.md) · [Conductor worksheet](conductors.csv) · [BOM](../panel-selections.md)
 
 Search a terminal such as **TB6.16** or follow a device link. Match the sheet and path at both ends. A contact or inline fuse splits a path into **a** before and **b** after the contact. The opposite endpoint can be beyond a switch, fuse or interface. A row does not imply a direct jumper.
 
 **HOLD** means unresolved or intentionally unused. Proposed routes are unverified. Trace only with hazardous energy isolated. Unlisted pins have no documented assignment here. See the [power map](power.md). Bus numbers are placeholders. 00 is the feed. P and R are positive and return.
 
-[F1 Inline control fuse](#f1) · [F2 Inline control fuse](#f2) · [F3 Inline control fuse](#f3) · [F4A Inline control fuse](#f4a) · [F4B Inline control fuse](#f4b) · [QF0 DIN breaker provision](#qf0) · [QF1 DIN breaker provision](#qf1) · [QF2 DIN breaker provision](#qf2) · [QF3 DIN breaker provision](#qf3) · [QF4 DIN breaker provision](#qf4) · [A1 Mesa 7I95T](#a1) · [A2 Mesa SPINX1A](#a2) · [A3 Mesa 7I73](#a3) · [XT1 40-pin breakout · C2](#xt1) · [XT2 34-pin breakout · C3](#xt2) · [SB1 Cycle Start · green](#sb1) · [SB2 Cycle Pause · red](#sb2) · [PS1 5 V logic supply](#ps1) · [X5 5 V auxiliary bus](#x5) · [PS2 24 V field supply](#ps2) · [X24A Limits and homes](#x24a) · [X24B Field contacts and status](#x24b) · [PS3 Drive supply candidate](#ps3) · [XDRV Drive bus](#xdrv) · [EMI1 Inlet filter](#emi1) · [XAC 120 VAC distribution](#xac) · [XPE Protective earth](#xpe) · [HW1 X handwheel](#hw1) · [HW2 Y handwheel](#hw2) · [HW3 Z handwheel](#hw3) · [SW1 Rapid selector](#sw1) · [SW2 Jog selector](#sw2) · [RV1 Feed override](#rv1) · [RV2 Spindle override](#rv2) · [D1 X drive](#d1) · [D2 Y drive](#d2) · [D3 Z drive](#d3) · [VFD Spindle drive](#vfd) · [K1 Spindle run interface](#k1) · [PUMPS Manual pumps](#pumps) · [FIELD Field contacts and probes](#field) · [POWER Power and bonding](#power) · [STOP Stop and reset](#stop)
+[LSX X linear scale](#lsx) · [LSY Y linear scale](#lsy) · [LSZ Z linear scale](#lsz) · [F1 Inline control fuse](#f1) · [F2 Inline control fuse](#f2) · [F3 Inline control fuse](#f3) · [F4A Inline control fuse](#f4a) · [F4B Inline control fuse](#f4b) · [QF0 DIN breaker provision](#qf0) · [QF1 DIN breaker provision](#qf1) · [QF2 DIN breaker provision](#qf2) · [QF3 DIN breaker provision](#qf3) · [QF4 DIN breaker provision](#qf4) · [A1 Mesa 7I95T](#a1) · [A2 Mesa SPINX1A](#a2) · [A3 Mesa 7I73](#a3) · [XT1 40-pin breakout · C2](#xt1) · [XT2 34-pin breakout · C3](#xt2) · [SB1 Cycle Start · green](#sb1) · [SB2 Cycle Pause · red](#sb2) · [PS1 5 V logic supply](#ps1) · [X5 5 V auxiliary bus](#x5) · [PS2 24 V field supply](#ps2) · [X24A Limits and homes](#x24a) · [X24B Field contacts and status](#x24b) · [PS3 Drive supply candidate](#ps3) · [XDRV Drive bus](#xdrv) · [EMI1 Inlet filter](#emi1) · [XAC 120 VAC distribution](#xac) · [XPE Protective earth](#xpe) · [HW1 X handwheel](#hw1) · [HW2 Y handwheel](#hw2) · [HW3 Z handwheel](#hw3) · [SW1 Rapid selector](#sw1) · [SW2 Jog selector](#sw2) · [RV1 Feed override](#rv1) · [RV2 Spindle override](#rv2) · [D1 X drive](#d1) · [D2 Y drive](#d2) · [D3 Z drive](#d3) · [VFD Spindle drive](#vfd) · [K1 Spindle run interface](#k1) · [PUMPS Manual pumps](#pumps) · [FIELD Field contacts and probes](#field) · [POWER Power and bonding](#power) · [STOP Stop and reset](#stop)
 
 [Axis switch evidence](../io-register.md#axis-switch-evidence) · F06 is open. Two limits per axis are documented. The shared input model is for SIM. I06–I08 reserve space only. No dedicated home contacts are documented.
 
@@ -55,6 +55,45 @@ Look up the GUI ID in the [register](../io-register.md). The sheet here is the a
 | P04 | SPINDLE OVERRIDE | spindle-override | 7I73 analog B | E06F P04.1<br>E06F P04.2<br>E06F P04.3 | — |
 | P05 | RAPID SELECT | rapid-select | 7I73 selector A | E06E P05.0<br>E06E P05.1<br>E06E P05.2<br>E06E P05.3<br>E06E P05.4<br>E06E P05.5 HOLD<br>E06E P05.6 HOLD | — |
 | P06 | JOG SELECT | jog-select | 7I73 selector B | E06E P06.0<br>E06E P06.1<br>E06E P06.2<br>E06E P06.3<br>E06E P06.4<br>E06E P06.5 HOLD<br>E06E P06.6 HOLD | — |
+
+## LSX
+
+**X linear scale**
+
+DE9 pins 5–9 open. Verify each scale independently. See [feedback design](../linear-scales.md).
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| LSX DE9.1 +5V | A1 TB1.6 +5V | X scale / ENC0 / +5V | E04B | LSX.1 | Proposed |
+| LSX DE9.2 0V | A1 TB1.3 GND | X scale / ENC0 / 0V | E04B | LSX.2 | Proposed |
+| LSX DE9.3 A | A1 TB1.1 QA0 | X scale / ENC0 / A | E04B | LSX.3 | Proposed |
+| LSX DE9.4 B | A1 TB1.4 QB0 | X scale / ENC0 / B | E04B | LSX.4 | Proposed |
+
+## LSY
+
+**Y linear scale**
+
+DE9 pins 5–9 open. Verify each scale independently. See [feedback design](../linear-scales.md).
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| LSY DE9.1 +5V | A1 TB1.14 +5V | Y scale / ENC1 / +5V | E04B | LSY.1 | Proposed |
+| LSY DE9.2 0V | A1 TB1.11 GND | Y scale / ENC1 / 0V | E04B | LSY.2 | Proposed |
+| LSY DE9.3 A | A1 TB1.9 QA1 | Y scale / ENC1 / A | E04B | LSY.3 | Proposed |
+| LSY DE9.4 B | A1 TB1.12 QB1 | Y scale / ENC1 / B | E04B | LSY.4 | Proposed |
+
+## LSZ
+
+**Z linear scale**
+
+DE9 pins 5–9 open. Verify each scale independently. See [feedback design](../linear-scales.md).
+
+| Local pin or point | Other endpoint | Via or function | Sheet | Path | State |
+|---|---|---|---|---|---|
+| LSZ DE9.1 +5V | A1 TB1.22 +5V | Z scale / ENC2 / +5V | E04B | LSZ.1 | Proposed |
+| LSZ DE9.2 0V | A1 TB1.19 GND | Z scale / ENC2 / 0V | E04B | LSZ.2 | Proposed |
+| LSZ DE9.3 A | A1 TB1.17 QA2 | Z scale / ENC2 / A | E04B | LSZ.3 | Proposed |
+| LSZ DE9.4 B | A1 TB1.20 QB2 | Z scale / ENC2 / B | E04B | LSZ.4 | Proposed |
 
 ## F1
 
@@ -156,6 +195,18 @@ L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a
 |---|---|---|---|---|---|
 | A1 P3.1 +5 V | F1 output | F1 inline fuse / 7I95T | E02 | L01b | Proposed |
 | A1 P3.2 GND | PS1 1 0L | Dedicated logic return | E02 | L02 | Proposed |
+| A1 TB1.1 QA0 | LSX DE9.3 A | X scale / ENC0 / A | E04B | LSX.3 | Proposed |
+| A1 TB1.3 GND | LSX DE9.2 0V | X scale / ENC0 / 0V | E04B | LSX.2 | Proposed |
+| A1 TB1.4 QB0 | LSX DE9.4 B | X scale / ENC0 / B | E04B | LSX.4 | Proposed |
+| A1 TB1.6 +5V | LSX DE9.1 +5V | X scale / ENC0 / +5V | E04B | LSX.1 | Proposed |
+| A1 TB1.9 QA1 | LSY DE9.3 A | Y scale / ENC1 / A | E04B | LSY.3 | Proposed |
+| A1 TB1.11 GND | LSY DE9.2 0V | Y scale / ENC1 / 0V | E04B | LSY.2 | Proposed |
+| A1 TB1.12 QB1 | LSY DE9.4 B | Y scale / ENC1 / B | E04B | LSY.4 | Proposed |
+| A1 TB1.14 +5V | LSY DE9.1 +5V | Y scale / ENC1 / +5V | E04B | LSY.1 | Proposed |
+| A1 TB1.17 QA2 | LSZ DE9.3 A | Z scale / ENC2 / A | E04B | LSZ.3 | Proposed |
+| A1 TB1.19 GND | LSZ DE9.2 0V | Z scale / ENC2 / 0V | E04B | LSZ.2 | Proposed |
+| A1 TB1.20 QB2 | LSZ DE9.4 B | Z scale / ENC2 / B | E04B | LSZ.4 | Proposed |
+| A1 TB1.22 +5V | LSZ DE9.1 +5V | Z scale / ENC2 / +5V | E04B | LSZ.1 | Proposed |
 | A1 TB3.2 STEP0- | D1 PUL- | X / step | E04 | M01 | Proposed |
 | A1 TB3.4 DIR0- | D1 DIR- | X / direction | E04 | M02 | Proposed |
 | A1 TB3.6 5VP | D1 +5 common | X / protected +5 V | E04 | VX | Proposed |

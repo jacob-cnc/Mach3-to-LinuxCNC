@@ -21,7 +21,9 @@ A synthetic child exited abruptly with code 73 during a test call. The parent re
 
 On Windows the traced run on adopted 1e691aa passed 912 tests in 556.92 seconds. All 912 test IDs recorded passing setup, call and teardown results. Pytest returned zero and the child process exited zero. All 461 files matched the original Git archive afterward. This run did not reproduce the Linux failure.
 
-## Proposal 52 pending on 158045d
+## Proposals 52 and 53 pending on 04201b9
+
+[Proposal 53](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/509a5a15328eb06b4ed1759c681098d9b095256a) integrates [XYZ scale feedback](hardware/linear-scales.md) into the LIVE draft. It can be picked independently. The driver placeholder explicitly prevents hardware startup. The smoke harness supplies dummy numbers only in the temporary fake-board profile. Native load is pending.
 
 Claude adopted 44 through 51. All eight intermediate trees matched the queue at 42c960e. Claude reports 1,098 offline passes and deferred SIM. Only the handoff changed after b8a4090.
 
@@ -53,7 +55,7 @@ The full Windows suite through 51 passed 1,098 tests in 689.64 seconds with clea
 
 [Claude adopted 30 through 37](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/fc52c30/agent-sync/claude-gui.md) through 5ca9833. All eight source IDs matched the [previous queue](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/41784de/agent-sync/gui-review.txt). Each intermediate tree differed only in Claude's handoff. Claude reports three clean 943-test Linux offline runs and 60 existing LinuxCNC 2.9.6 SIM passes in 919 seconds. Dedicated native tool readback, M6 effects and guided ordering checks are still assigned to Claude.
 
-The [current queue](../agent-sync/gui-review.txt) applies 52 to 158045d. The earlier pair through 39 was tested separately. Replay matched 468 files on 10aef681. Only the handoff differs from 57d9dcef. The refreshed build passed 611 focused Windows offline tests in 53.74 seconds, 28 CAM scans and the fault, single-block and restart rehearsal in both units. Native checks remain open. Earlier pending counts below describe historical trials.
+The [current queue](../agent-sync/gui-review.txt) applies 52 and 53 to 04201b9. The earlier pair through 39 was tested separately. Replay matched 468 files on 10aef681. Only the handoff differs from 57d9dcef. The refreshed build passed 611 focused Windows offline tests in 53.74 seconds, 28 CAM scans and the fault, single-block and restart rehearsal in both units. Native checks remain open. Earlier pending counts below describe historical trials.
 
 [Proposal 40](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6b5abe284741d8fffde490c70db2f6d3c50b0702) invalidates simulated jog counts when stale data or a mandatory status fault clears between polls. Four counts on X at position 2 moved the unpatched mock 0.004 inch in incremental mode and 0.008 inch in velocity mode. Twelve cases failed before the patch. All 600 standalone backend and logic tests passed afterward. Replay through 40 matched 469 files on 60fe310b and passed 647 focused Windows tests plus 28 CAM scans. This change touches only the mock and its tests.
 
@@ -191,7 +193,7 @@ python -B tools/replay_gui.py
 The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after each pending patch and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
 
 ~~~sh
-git -c core.autocrlf=false archive -o ../gui-review-52.zip 32f452c9f215b1de3f043474f9eaff716c28af9c
+git -c core.autocrlf=false archive -o ../gui-review-53.zip 94dd24a150e87910c81fb147c3424d1bee4bed44
 ~~~
 
 This trial reconstructs the specified historical base. It cannot establish adoption on a newer GUI revision. A missing commit requires fetching the corresponding review branch and history. Investigate a mismatch before relying on the archive. Never merge the combined trial into main or use it as an approved controller package.

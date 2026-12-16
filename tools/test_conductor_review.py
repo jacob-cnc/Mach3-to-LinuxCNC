@@ -24,7 +24,7 @@ class Conductors(unittest.TestCase):
 
     def test_review_g(self):
         self.assertEqual(self.path.read_bytes(), (ROOT / "conductors.csv").read_bytes())
-        self.assertEqual(audit(self.path, self.rows)["?"], 97)
+        self.assertEqual(audit(self.path, self.rows)["?"], 109)
         self.assertNotIn("AC6", self.rows)
         self.assertNotIn("P05.5", self.rows)
         self.assertIn("F1 inline fuse", self.rows["L01a"][-1])
@@ -34,7 +34,7 @@ class Conductors(unittest.TestCase):
 
     def test_reordered_and_incomplete(self):
         self.data.reverse()
-        self.assertEqual(self.check()["?"], 97)
+        self.assertEqual(self.check()["?"], 109)
         row = self.data.pop()
         with self.assertRaisesRegex(ValueError, "Missing"):
             self.check()
@@ -59,7 +59,7 @@ class Conductors(unittest.TestCase):
         self.assertEqual(self.check()["difference"], 1)
         for i, row in enumerate(self.data):
             row[len(FIXED):] = ["Cable", str(i), "A", "B", "none", "match", "test", "?"]
-        self.assertEqual(self.check()["match"], 97)
+        self.assertEqual(self.check()["match"], 109)
         self.data[-1][len(FIXED):len(FIXED)+2] = [" cable ", "0"]
         with self.assertRaisesRegex(ValueError, "Same cable core"):
             self.check()

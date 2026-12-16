@@ -1,10 +1,14 @@
-# QElectroTech | 3040 review G
+# QElectroTech | 3040 review H
+
+**Current master** — Sheet E04B adds LSX, LSY and LSZ on TB1. The first 15 sheets retain their G revisions. See the [feedback design](../../linear-scales.md). The historical G PDF omits E04B.
 
 [Wiring legend by device, pin and bus](../legend.md)
 
 Open [3040.qet](3040.qet) directly. Its project collection embeds all definitions. The [symbol library](symbols/) holds standalone copies for reuse. The previous PDF and diagrams.net sheets remain the issue A reference. Do not use either revision for construction.
 
-## Review G print copy
+[Review H PDF](3040-Review-H.pdf) retains the native G export with its original folio numbering and appends a separately rendered E04B from QET data. The PDF text check covers all 16 sheets. Native H editor round-trip and export remain pending.
+
+## Historical review G print copy
 
 [Open the 15-sheet landscape PDF](3040-Review-G.pdf). QElectroTech 0.100.0 exported all folios on A4 with borders, title blocks, conductor colors and fit to page. The printed review exposed a selector label touching contact 4 on E06E. Both selector labels now sit between rows. All 15 pages were rendered again with Poppler and inspected. No electrical connections changed.
 

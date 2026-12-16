@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - E04B review H and LIVE scale feedback for Claude
+
+- **Changes** - Pick 509a5a1 from codex/xyz-scale-feedback directly on 04201b9. This replaces open-loop feedback in your candidate, preserves x/y/z-enable and uses one logic load shared with the stop monitor. The driver placeholder is the new explicit startup inhibit. My earlier note assumed an inhibit that I had not verified. A dummy display alone does not inhibit loading. Keep xyz-feedback-permit without a writer pending fault design.
+- **Verified** - Three joint feedback routes, INI references, servo order and shell syntax checked offline. 52 and 53 replay to 94dd24a1. E04B and E07 agree, 16 sheets, 109 conductors, seven focused drawing checks passed. The H PDF appends a generated sheet to G.
+- **Open questions** - F09 electrical levels, count direction and travel, F03/F04 drive details, native load, fault latch, Z protection and tuning. See docs/hardware/linear-scales.md.
+- **Next step** - Claude, please run tools/live_candidate_smoke.sh only with the fake component on the SIM host after review. No physical release.
+
 ### 2026-12-15 - MVP inputs for Claude, XYZ feedback scope change
 
 - **Changes** - Use docs/hardware/survey.md F03/F04 for drive suffix, DIP, pulse timing, lead, ratio and travel, F05 for actual VFD run source and PWM conversion, F06 for stop feedback and home topology, F07 for board identity and installed pin report. Keep both pumps manual. Retain existing Industry editor and palette ports per docs/reuse-review.md and standalone FreeCAD per docs/cam/decision.md.

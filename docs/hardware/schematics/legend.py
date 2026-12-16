@@ -9,6 +9,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parent
 NAMES = {
+    **{"LS" + axis: axis + " linear scale" for axis in "XYZ"},
     **{tag: "Inline control fuse" for tag in power.FUSES.values()},
     **{tag: "DIN breaker provision" for tag in power.BREAKERS.values()},
     "A1": "Mesa 7I95T", "A2": "Mesa SPINX1A", "A3": "Mesa 7I73",
@@ -199,7 +200,7 @@ def build():
             if term not in used:
                 data[f"XT{h}"].append((term, f"C{h+1} → A3 P{h}.{n} {signal}",
                                       "Leave field side open", "—", "—", "Unused"))
-    rev = ET.parse(ROOT / "qet/3040.qet").find("diagram").get("indexrev")
+    rev = ET.parse(ROOT / "qet/3040.qet").findall("diagram")[-1].get("indexrev")
     lines = [f"# 3040 wiring legend · Review {rev}", "",
              f"{len(rows)} scheduled paths · [QElectroTech](qet/3040.qet) · [E07 schedule](connections.md) · [Conductor worksheet](conductors.csv) · [BOM](../panel-selections.md)", "",
              "Search a terminal such as **TB6.16** or follow a device link. Match the sheet and path at both ends. A contact or inline fuse splits a path into **a** before and **b** after the contact. The opposite endpoint can be beyond a switch, fuse or interface. A row does not imply a direct jumper.", "",
@@ -208,6 +209,7 @@ def build():
     lines += ["[Axis switch evidence](../io-register.md#axis-switch-evidence) · F06 is open. Two limits per axis are documented. The shared input model is for SIM. I06–I08 reserve space only. No dedicated home contacts are documented.", ""]
     lines += diagnostic_index(rows, (ROOT.parent / "io-register.md").read_text(encoding="utf8"))
     notes = {
+        **{"LS" + axis: "DE9 pins 5–9 open. Verify each scale independently. See [feedback design](../linear-scales.md)." for axis in "XYZ"},
         "X5": "F3 auxiliary branch. P01/R01 serve A2, 02–04 serve the wheels and R05 returns the enable switch. A1 has its own supply pair.",
         "A1": "L07 summarizes C1.7 and C1.8. Repeated references to TB4.13 and TB4.18 require a reviewed breakout. O04, O05 and I15 are spare.",
         "X24A": "Same PS2 source as X24B. P and R are separate rails.",

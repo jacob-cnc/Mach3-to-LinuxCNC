@@ -20,7 +20,7 @@ class NativeCopy(unittest.TestCase):
             label.set("text", "<html><head><style>test</style></head><body>" +
                       label.get("text") + "</body></html>")
             tree.write(copy)
-            self.assertEqual(compare(MASTER, copy), Counter(folio=15, element=279, wire=97, label=218))
+            self.assertEqual(compare(MASTER, copy), Counter(folio=16, element=303, wire=109, label=234))
             for path, key in (("diagram", "title"), ("diagram/inputs/input", "text"),
                               ("diagram/elements/element", "x"),
                               ("diagram/conductors/conductor", "terminal2"),

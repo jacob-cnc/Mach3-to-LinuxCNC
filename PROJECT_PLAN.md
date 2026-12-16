@@ -155,9 +155,9 @@ Revision A is in the [master I/O register](docs/hardware/io-register.md). Use it
 | Auxiliary controls | Both pumps manual. O04, O05 and I15 are spare | Confirm load interfaces, sequencing, manual overrides and available output count before assigning optional functions. |
 | Fixed panel | Reserve one compatible Smart Serial channel for the 7I73, three MPG channels and knob inputs. Prefer two isolated 7I95T inputs for Start and Pause. | Verify firmware support, cable power budget, mode, encoder levels, count rate and simultaneous analog availability. Verify panel loss cannot generate motion. |
 | Probe and setter | Two separate field input reservations | Confirm voltage, polarity, shielding and fault detection for each selected device. |
-| Future functions | Reserve future axis feedback and rotary-axis capacity | Show remaining compatible resources by type after mandatory allocations. Reserve cabinet space and supply capacity too. |
+| Future functions | Use TB1 for XYZ scales and reserve TB2 for future feedback | Show remaining compatible resources by type after mandatory allocations. Reserve cabinet space and supply capacity too. |
 
-**Feedback staging.** Start on existing step/direction drives without added axis feedback. Establish a cutting baseline before encoder work. Provision up to three motor and three linear feedback channels on the 7I95T. Using all six leaves no onboard encoder for a spindle. Review that tradeoff before adding hardware. Observe feedback first, then evaluate single or dual loops against measured errors.
+**Feedback staging.** [XYZ linear scale feedback](docs/hardware/linear-scales.md) is part of the MVP. Verify each scale independently before closing a LinuxCNC position loop around each velocity-mode step generator. Keep corrected motion inhibited until direction, travel, stop behavior and following-error protection qualify. No baseline cut before feedback acceptance.
 
 The pin register should contain one row per signal with **function ID, device terminal, cable/core, cabinet terminal, Mesa connector/pin, firmware function, electrical domain, direction, active state, safe state, HAL net, test ID and verification status**. Record unavailable signals explicitly. Reconcile reserved, assigned and spare counts for every resource class.
 

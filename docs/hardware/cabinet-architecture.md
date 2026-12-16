@@ -1,4 +1,6 @@
-# Control cabinet architecture · revision A
+# Control cabinet architecture · review H
+
+[XYZ closed-loop design and HAL](linear-scales.md)
 
 **Concept for review.** This is a functional block diagram. It does not specify conductor sizes, protective devices, voltages, pin polarity or approved wiring. The [master register](io-register.md) owns proposed signal IDs. The [roadmap](../../PROJECT_PLAN.md#control-cabinet-drawing-set) owns acceptance criteria.
 
@@ -20,7 +22,10 @@ flowchart LR
   Buttons["Start and Pause"] -->|I10 and I11| MC
   Sensors["Limits, reserved homes and optional metrology"] -->|I00–I08 and I12–I13| MC
   MC -->|M01–M06| Drives["XYZ drives"]
-  Drives --> Motors["XYZ motors"]
+  Drives --> Motors["XYZ motors"] --> Travel["Actual axis travel"]
+  Travel --> Scales["LSX / LSY / LSZ"]
+  MC -->|TB1 5 V and return| Scales
+  Scales -->|TB1 quadrature 0 to 2| MC
   MC -->|S01–S02 and O00| Spin["SPINX1A"]
   Spin -->|Reference and run interface| VFD["Existing VFD"]
   VFD --> Spindle["Spindle"]

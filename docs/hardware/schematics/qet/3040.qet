@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<project version="0.100.0" title="3040 | Control cabinet | G - REVIEW ONLY">
+<project version="0.100.0" title="3040 | Control cabinet | H - REVIEW ONLY">
   <diagram version="0.100.0" order="1" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E00 Distribution overview / conceptual" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="G" date="null">
     <elements>
       <element type="embed://import/power_overview.elmt" uuid="{2d72cb1b-d48a-5cda-a2e1-27891854971d}" orientation="0" x="50" y="40" z="10">
@@ -2148,6 +2148,186 @@
       <input x="52" y="786" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Verify P2 versus J2 manual naming and AVDD before connection. Analog range 0-3.3 V. Never apply 5 V or 24 V.&lt;/p&gt;" />
       <input x="52" y="812" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Calibrate low, 100% center and high separately. Test noise, deadband, open wiper and lost reference before enabling overrides.&lt;/p&gt;" />
       <input x="52" y="838" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Combined nominal reference load 0.66 mA at 3.3 V. Do not assume a floating input will indicate a fault.&lt;/p&gt;" />
+    </inputs>
+  </diagram>
+  <diagram version="0.100.0" order="16" cols="21" colsize="60" rows="11" rowsize="80" height="900" displayrows="true" displaycols="true" title="E04B XYZ linear scales / actual position" author="3040 / REVIEW ONLY" folio="%id/%total" indexrev="H" date="null">
+    <elements>
+      <element type="embed://import/LSX_1_1.elmt" uuid="{6e60bb9b-9735-58c6-a7ca-3eb4c23e2f45}" orientation="0" x="60" y="120" z="10">
+        <terminals>
+          <terminal x="230" y="0" orientation="1" id="0" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/LSX_1_2.elmt" uuid="{9531650f-5e7b-5c50-ba04-271c1965a60d}" orientation="0" x="1180" y="120" z="10">
+        <terminals>
+          <terminal x="-230" y="0" orientation="3" id="1" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/LSX_2_1.elmt" uuid="{806a5f4e-e491-537a-bc46-8cb1908270e8}" orientation="0" x="60" y="166" z="10">
+        <terminals>
+          <terminal x="230" y="0" orientation="1" id="2" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/LSX_2_2.elmt" uuid="{ea7340c7-0ff9-5de0-8468-716ef559912c}" orientation="0" x="1180" y="166" z="10">
+        <terminals>
+          <terminal x="-230" y="0" orientation="3" id="3" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/LSX_3_1.elmt" uuid="{3829ed78-e6df-5220-a818-7f3a45ff08c8}" orientation="0" x="60" y="212" z="10">
+        <terminals>
+          <terminal x="230" y="0" orientation="1" id="4" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/LSX_3_2.elmt" uuid="{7129799b-db59-5f81-9cf7-22cd21531ae2}" orientation="0" x="1180" y="212" z="10">
+        <terminals>
+          <terminal x="-230" y="0" orientation="3" id="5" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/LSX_4_1.elmt" uuid="{9d402119-f693-5c4a-a7bf-8f0d530d6838}" orientation="0" x="60" y="258" z="10">
+        <terminals>
+          <terminal x="230" y="0" orientation="1" id="6" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/LSX_4_2.elmt" uuid="{4efbe186-3b8d-5069-9630-cf79d4e4d547}" orientation="0" x="1180" y="258" z="10">
+        <terminals>
+          <terminal x="-230" y="0" orientation="3" id="7" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/LSY_1_1.elmt" uuid="{c6cef4ec-cd0d-5f12-a81f-fa76cccffcef}" orientation="0" x="60" y="340" z="10">
+        <terminals>
+          <terminal x="230" y="0" orientation="1" id="8" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/LSY_1_2.elmt" uuid="{0dacce4e-79d4-5d3e-b927-f4e894b770bf}" orientation="0" x="1180" y="340" z="10">
+        <terminals>
+          <terminal x="-230" y="0" orientation="3" id="9" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/LSY_2_1.elmt" uuid="{3ce8796c-36e2-5a52-9fdb-4147104715d8}" orientation="0" x="60" y="386" z="10">
+        <terminals>
+          <terminal x="230" y="0" orientation="1" id="10" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/LSY_2_2.elmt" uuid="{06414eaf-b383-555d-9911-6a65ce45682c}" orientation="0" x="1180" y="386" z="10">
+        <terminals>
+          <terminal x="-230" y="0" orientation="3" id="11" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/LSY_3_1.elmt" uuid="{cc64be1a-c380-5e20-9a9a-0c1d62141e43}" orientation="0" x="60" y="432" z="10">
+        <terminals>
+          <terminal x="230" y="0" orientation="1" id="12" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/LSY_3_2.elmt" uuid="{bbfa190e-cf64-5f05-bf0a-41177039d32e}" orientation="0" x="1180" y="432" z="10">
+        <terminals>
+          <terminal x="-230" y="0" orientation="3" id="13" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/LSY_4_1.elmt" uuid="{4a67e77b-5cbb-5ecf-9604-d49e13c11cd8}" orientation="0" x="60" y="478" z="10">
+        <terminals>
+          <terminal x="230" y="0" orientation="1" id="14" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/LSY_4_2.elmt" uuid="{bf669e35-3363-5f65-a160-eef2654af36f}" orientation="0" x="1180" y="478" z="10">
+        <terminals>
+          <terminal x="-230" y="0" orientation="3" id="15" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/LSZ_1_1.elmt" uuid="{f48889d4-70d3-5d90-9aff-4af9a146443a}" orientation="0" x="60" y="560" z="10">
+        <terminals>
+          <terminal x="230" y="0" orientation="1" id="16" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/LSZ_1_2.elmt" uuid="{06d6c8de-8f78-5c78-9f5c-a4e346b19eef}" orientation="0" x="1180" y="560" z="10">
+        <terminals>
+          <terminal x="-230" y="0" orientation="3" id="17" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/LSZ_2_1.elmt" uuid="{cdf9066d-08f9-5c31-ba2f-b1b677a0e5df}" orientation="0" x="60" y="606" z="10">
+        <terminals>
+          <terminal x="230" y="0" orientation="1" id="18" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/LSZ_2_2.elmt" uuid="{1a32402c-3e31-55c6-b76d-2d9aa0b05278}" orientation="0" x="1180" y="606" z="10">
+        <terminals>
+          <terminal x="-230" y="0" orientation="3" id="19" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/LSZ_3_1.elmt" uuid="{ce6ab3ea-658c-555a-83cd-cf276c13a5f5}" orientation="0" x="60" y="652" z="10">
+        <terminals>
+          <terminal x="230" y="0" orientation="1" id="20" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/LSZ_3_2.elmt" uuid="{5569d182-dc03-5c1d-b22d-0426d464df7a}" orientation="0" x="1180" y="652" z="10">
+        <terminals>
+          <terminal x="-230" y="0" orientation="3" id="21" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/LSZ_4_1.elmt" uuid="{a8de2536-4f8e-5836-aa19-75334a38da90}" orientation="0" x="60" y="698" z="10">
+        <terminals>
+          <terminal x="230" y="0" orientation="1" id="22" />
+        </terminals>
+        <inputs />
+      </element>
+      <element type="embed://import/LSZ_4_2.elmt" uuid="{be79b1f1-8381-50fe-bb00-86d97897d6c2}" orientation="0" x="1180" y="698" z="10">
+        <terminals>
+          <terminal x="-230" y="0" orientation="3" id="23" />
+        </terminals>
+        <inputs />
+      </element>
+    </elements>
+    <conductors>
+      <conductor element1="{6e60bb9b-9735-58c6-a7ca-3eb4c23e2f45}" terminal1="{c1b855cd-9340-5bd2-bfcb-0e8cacfa965e}" element2="{9531650f-5e7b-5c50-ba04-271c1965a60d}" terminal2="{3b06c598-6d9e-5b72-be9e-06b875e7dcbb}" type="multi" num="LSX.1" formula="LSX.1" numsize="8" displaytext="1" onetextperfolio="0" color="#b12126" text_color="#b12126" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+      <conductor element1="{806a5f4e-e491-537a-bc46-8cb1908270e8}" terminal1="{7a7f189b-8ced-5c80-b9a0-4ff3b12e3a4b}" element2="{ea7340c7-0ff9-5de0-8468-716ef559912c}" terminal2="{3f8579e9-8245-5967-b017-43681cbb56d7}" type="multi" num="LSX.2" formula="LSX.2" numsize="8" displaytext="1" onetextperfolio="0" color="#263342" text_color="#263342" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+      <conductor element1="{3829ed78-e6df-5220-a818-7f3a45ff08c8}" terminal1="{96881f37-13b0-50ad-9aef-5265e8c6756c}" element2="{7129799b-db59-5f81-9cf7-22cd21531ae2}" terminal2="{6df3a0ff-adcd-535f-8e20-46380a22c267}" type="multi" num="LSX.3" formula="LSX.3" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+      <conductor element1="{9d402119-f693-5c4a-a7bf-8f0d530d6838}" terminal1="{f25d9e22-63cd-561d-896c-39d790b3e938}" element2="{4efbe186-3b8d-5069-9630-cf79d4e4d547}" terminal2="{5699a312-97d9-526c-90a1-dd680d7fe719}" type="multi" num="LSX.4" formula="LSX.4" numsize="8" displaytext="1" onetextperfolio="0" color="#154e92" text_color="#154e92" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+      <conductor element1="{c6cef4ec-cd0d-5f12-a81f-fa76cccffcef}" terminal1="{4b8d36e1-6bb0-59a3-94f2-d5d622ae4a8c}" element2="{0dacce4e-79d4-5d3e-b927-f4e894b770bf}" terminal2="{244f5780-21ad-5850-90f2-4330205212b7}" type="multi" num="LSY.1" formula="LSY.1" numsize="8" displaytext="1" onetextperfolio="0" color="#b12126" text_color="#b12126" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+      <conductor element1="{3ce8796c-36e2-5a52-9fdb-4147104715d8}" terminal1="{676a63fc-467d-5bb3-9a6b-90ed75a6a3b6}" element2="{06414eaf-b383-555d-9911-6a65ce45682c}" terminal2="{e755fefb-f5b8-5ede-a1da-9c9c8bc16d63}" type="multi" num="LSY.2" formula="LSY.2" numsize="8" displaytext="1" onetextperfolio="0" color="#263342" text_color="#263342" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+      <conductor element1="{cc64be1a-c380-5e20-9a9a-0c1d62141e43}" terminal1="{e86d63f9-5c01-561d-ac80-ab89c032b796}" element2="{bbfa190e-cf64-5f05-bf0a-41177039d32e}" terminal2="{bea4f455-6557-5410-b969-bdb01c9710d5}" type="multi" num="LSY.3" formula="LSY.3" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+      <conductor element1="{4a67e77b-5cbb-5ecf-9604-d49e13c11cd8}" terminal1="{0d8d6c02-ff78-50b3-93e7-3e14fb1ddbad}" element2="{bf669e35-3363-5f65-a160-eef2654af36f}" terminal2="{234dd69a-1b03-5d03-8553-ccc391e9af77}" type="multi" num="LSY.4" formula="LSY.4" numsize="8" displaytext="1" onetextperfolio="0" color="#154e92" text_color="#154e92" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+      <conductor element1="{f48889d4-70d3-5d90-9aff-4af9a146443a}" terminal1="{7486eb02-2033-5ccd-9f01-8484c3af8315}" element2="{06d6c8de-8f78-5c78-9f5c-a4e346b19eef}" terminal2="{164957da-88a3-558e-b0c4-da3b784b7e9e}" type="multi" num="LSZ.1" formula="LSZ.1" numsize="8" displaytext="1" onetextperfolio="0" color="#b12126" text_color="#b12126" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+      <conductor element1="{cdf9066d-08f9-5c31-ba2f-b1b677a0e5df}" terminal1="{a17d9ce5-49e3-5a04-abaf-6b1f58854276}" element2="{1a32402c-3e31-55c6-b76d-2d9aa0b05278}" terminal2="{dbf7ff2b-0bb8-5f8a-82a0-39e64350d07a}" type="multi" num="LSZ.2" formula="LSZ.2" numsize="8" displaytext="1" onetextperfolio="0" color="#263342" text_color="#263342" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+      <conductor element1="{ce6ab3ea-658c-555a-83cd-cf276c13a5f5}" terminal1="{6c23a90f-99e4-56ff-91b0-03dd83e4bea7}" element2="{5569d182-dc03-5c1d-b22d-0426d464df7a}" terminal2="{501d64c9-3428-5e2c-ba15-46b9ab0b76d8}" type="multi" num="LSZ.3" formula="LSZ.3" numsize="8" displaytext="1" onetextperfolio="0" color="#00645f" text_color="#00645f" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+      <conductor element1="{a8de2536-4f8e-5836-aa19-75334a38da90}" terminal1="{4660a068-2646-5602-b953-d5144a7d877d}" element2="{be79b1f1-8381-50fe-bb00-86d97897d6c2}" terminal2="{9c11dcf7-bf11-5e39-8d32-eda19951b688}" type="multi" num="LSZ.4" formula="LSZ.4" numsize="8" displaytext="1" onetextperfolio="0" color="#154e92" text_color="#154e92" condsize="1" horizrotatetext="0" vertirotatetext="270" />
+    </conductors>
+    <inputs>
+      <input x="55" y="35" rotation="0" font="Arial,15,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:15pt;color:#183750&quot;&gt;E04B XYZ linear scales / actual position&lt;/p&gt;" />
+      <input x="915" y="38" rotation="0" font="Arial,12,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:12pt;color:#a13d00&quot;&gt;H   /   NOT FOR WIRING&lt;/p&gt;" />
+      <input x="345" y="91" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;X scale / ENC0 / +5V&lt;/p&gt;" />
+      <input x="345" y="137" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;X scale / ENC0 / 0V&lt;/p&gt;" />
+      <input x="345" y="183" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;X scale / ENC0 / A&lt;/p&gt;" />
+      <input x="345" y="229" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;X scale / ENC0 / B&lt;/p&gt;" />
+      <input x="345" y="311" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Y scale / ENC1 / +5V&lt;/p&gt;" />
+      <input x="345" y="357" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Y scale / ENC1 / 0V&lt;/p&gt;" />
+      <input x="345" y="403" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Y scale / ENC1 / A&lt;/p&gt;" />
+      <input x="345" y="449" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Y scale / ENC1 / B&lt;/p&gt;" />
+      <input x="345" y="531" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Z scale / ENC2 / +5V&lt;/p&gt;" />
+      <input x="345" y="577" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Z scale / ENC2 / 0V&lt;/p&gt;" />
+      <input x="345" y="623" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Z scale / ENC2 / A&lt;/p&gt;" />
+      <input x="345" y="669" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Z scale / ENC2 / B&lt;/p&gt;" />
+      <input x="60" y="765" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;DE9 pins 5-9 open. No index. Leave complementary and index inputs open. Confirm pin numbering on each connector.&lt;/p&gt;" />
+      <input x="60" y="795" rotation="0" font="Arial,9,-1,5,50,0,0,0,0,0" text="&lt;p style=&quot;font-size:9pt;color:#183750&quot;&gt;Single-ended A/B proposed. Verify levels, 5 V current and count direction before release. See linear-scales.md.&lt;/p&gt;" />
     </inputs>
   </diagram>
   <collection>
@@ -6554,6 +6734,414 @@
             <line x1="-14" y1="0" x2="14" y2="-10" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
             <terminal x="-40" y="0" orientation="w" type="Generic" name="" uuid="{958d9b7c-572d-5f44-afe2-f53a6666ea6d}" />
             <terminal x="40" y="0" orientation="e" type="Generic" name="" uuid="{fdd7d00c-8e8e-5c31-969d-b2af6eeae421}" />
+          </description>
+        </definition>
+      </element>
+      <element name="LSX_1_1.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="10" hotspot_y="20">
+          <uuid uuid="{982fd6f5-cdfe-5336-8ec1-56ec2be57c3b}" />
+          <names>
+            <name lang="en">LSX DE9.1 +5V</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>Review H / proposed terminal</informations>
+          <description>
+            <rect x="0" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="220" y1="0" x2="230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="8" y="5" text="LSX DE9.1 +5V" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="230" y="0" orientation="e" type="Generic" name="" uuid="{c1b855cd-9340-5bd2-bfcb-0e8cacfa965e}" />
+          </description>
+        </definition>
+      </element>
+      <element name="LSX_1_2.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="240" hotspot_y="20">
+          <uuid uuid="{99244e71-8b6c-5820-b141-5f37b55e0815}" />
+          <names>
+            <name lang="en">A1 TB1.6 +5V</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>Review H / proposed terminal</informations>
+          <description>
+            <rect x="-220" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="-220" y1="0" x2="-230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="-210" y="5" text="A1 TB1.6 +5V" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{3b06c598-6d9e-5b72-be9e-06b875e7dcbb}" />
+          </description>
+        </definition>
+      </element>
+      <element name="LSX_2_1.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="10" hotspot_y="20">
+          <uuid uuid="{b5f50e91-129d-5ac3-ada7-be75a9acdfa6}" />
+          <names>
+            <name lang="en">LSX DE9.2 0V</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>Review H / proposed terminal</informations>
+          <description>
+            <rect x="0" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="220" y1="0" x2="230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="8" y="5" text="LSX DE9.2 0V" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="230" y="0" orientation="e" type="Generic" name="" uuid="{7a7f189b-8ced-5c80-b9a0-4ff3b12e3a4b}" />
+          </description>
+        </definition>
+      </element>
+      <element name="LSX_2_2.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="240" hotspot_y="20">
+          <uuid uuid="{89c78313-3feb-5e82-8b16-8a9341d55952}" />
+          <names>
+            <name lang="en">A1 TB1.3 GND</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>Review H / proposed terminal</informations>
+          <description>
+            <rect x="-220" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="-220" y1="0" x2="-230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="-210" y="5" text="A1 TB1.3 GND" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{3f8579e9-8245-5967-b017-43681cbb56d7}" />
+          </description>
+        </definition>
+      </element>
+      <element name="LSX_3_1.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="10" hotspot_y="20">
+          <uuid uuid="{68330d05-e73b-50ca-bef8-d53679a3a103}" />
+          <names>
+            <name lang="en">LSX DE9.3 A</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>Review H / proposed terminal</informations>
+          <description>
+            <rect x="0" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="220" y1="0" x2="230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="8" y="5" text="LSX DE9.3 A" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="230" y="0" orientation="e" type="Generic" name="" uuid="{96881f37-13b0-50ad-9aef-5265e8c6756c}" />
+          </description>
+        </definition>
+      </element>
+      <element name="LSX_3_2.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="240" hotspot_y="20">
+          <uuid uuid="{643ef3a5-ab14-5b91-8ea9-981d9660d06e}" />
+          <names>
+            <name lang="en">A1 TB1.1 QA0</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>Review H / proposed terminal</informations>
+          <description>
+            <rect x="-220" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="-220" y1="0" x2="-230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="-210" y="5" text="A1 TB1.1 QA0" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{6df3a0ff-adcd-535f-8e20-46380a22c267}" />
+          </description>
+        </definition>
+      </element>
+      <element name="LSX_4_1.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="10" hotspot_y="20">
+          <uuid uuid="{7796f94f-9cb0-59e9-b96b-fb6f04e7dfaf}" />
+          <names>
+            <name lang="en">LSX DE9.4 B</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>Review H / proposed terminal</informations>
+          <description>
+            <rect x="0" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="220" y1="0" x2="230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="8" y="5" text="LSX DE9.4 B" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="230" y="0" orientation="e" type="Generic" name="" uuid="{f25d9e22-63cd-561d-896c-39d790b3e938}" />
+          </description>
+        </definition>
+      </element>
+      <element name="LSX_4_2.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="240" hotspot_y="20">
+          <uuid uuid="{9a23145f-8c13-55a5-9087-7f2f59c1565e}" />
+          <names>
+            <name lang="en">A1 TB1.4 QB0</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>Review H / proposed terminal</informations>
+          <description>
+            <rect x="-220" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="-220" y1="0" x2="-230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="-210" y="5" text="A1 TB1.4 QB0" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{5699a312-97d9-526c-90a1-dd680d7fe719}" />
+          </description>
+        </definition>
+      </element>
+      <element name="LSY_1_1.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="10" hotspot_y="20">
+          <uuid uuid="{be4af6d6-172f-50ee-88ac-b0b88a27a628}" />
+          <names>
+            <name lang="en">LSY DE9.1 +5V</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>Review H / proposed terminal</informations>
+          <description>
+            <rect x="0" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="220" y1="0" x2="230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="8" y="5" text="LSY DE9.1 +5V" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="230" y="0" orientation="e" type="Generic" name="" uuid="{4b8d36e1-6bb0-59a3-94f2-d5d622ae4a8c}" />
+          </description>
+        </definition>
+      </element>
+      <element name="LSY_1_2.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="240" hotspot_y="20">
+          <uuid uuid="{3d662cc7-ff60-5280-9f3e-b62e36af6120}" />
+          <names>
+            <name lang="en">A1 TB1.14 +5V</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>Review H / proposed terminal</informations>
+          <description>
+            <rect x="-220" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="-220" y1="0" x2="-230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="-210" y="5" text="A1 TB1.14 +5V" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{244f5780-21ad-5850-90f2-4330205212b7}" />
+          </description>
+        </definition>
+      </element>
+      <element name="LSY_2_1.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="10" hotspot_y="20">
+          <uuid uuid="{c6b6e6cd-8678-5617-942b-0ac7e1297cdf}" />
+          <names>
+            <name lang="en">LSY DE9.2 0V</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>Review H / proposed terminal</informations>
+          <description>
+            <rect x="0" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="220" y1="0" x2="230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="8" y="5" text="LSY DE9.2 0V" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="230" y="0" orientation="e" type="Generic" name="" uuid="{676a63fc-467d-5bb3-9a6b-90ed75a6a3b6}" />
+          </description>
+        </definition>
+      </element>
+      <element name="LSY_2_2.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="240" hotspot_y="20">
+          <uuid uuid="{dc8167d6-d984-5587-9923-85d15ece0fe8}" />
+          <names>
+            <name lang="en">A1 TB1.11 GND</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>Review H / proposed terminal</informations>
+          <description>
+            <rect x="-220" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="-220" y1="0" x2="-230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="-210" y="5" text="A1 TB1.11 GND" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{e755fefb-f5b8-5ede-a1da-9c9c8bc16d63}" />
+          </description>
+        </definition>
+      </element>
+      <element name="LSY_3_1.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="10" hotspot_y="20">
+          <uuid uuid="{2b27e7c4-75f8-52f3-8ee0-511222dec751}" />
+          <names>
+            <name lang="en">LSY DE9.3 A</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>Review H / proposed terminal</informations>
+          <description>
+            <rect x="0" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="220" y1="0" x2="230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="8" y="5" text="LSY DE9.3 A" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="230" y="0" orientation="e" type="Generic" name="" uuid="{e86d63f9-5c01-561d-ac80-ab89c032b796}" />
+          </description>
+        </definition>
+      </element>
+      <element name="LSY_3_2.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="240" hotspot_y="20">
+          <uuid uuid="{00df446f-6824-535a-aeec-2623defd7749}" />
+          <names>
+            <name lang="en">A1 TB1.9 QA1</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>Review H / proposed terminal</informations>
+          <description>
+            <rect x="-220" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="-220" y1="0" x2="-230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="-210" y="5" text="A1 TB1.9 QA1" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{bea4f455-6557-5410-b969-bdb01c9710d5}" />
+          </description>
+        </definition>
+      </element>
+      <element name="LSY_4_1.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="10" hotspot_y="20">
+          <uuid uuid="{3fd2dcfb-fced-536d-a5f2-faa9286a2b98}" />
+          <names>
+            <name lang="en">LSY DE9.4 B</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>Review H / proposed terminal</informations>
+          <description>
+            <rect x="0" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="220" y1="0" x2="230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="8" y="5" text="LSY DE9.4 B" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="230" y="0" orientation="e" type="Generic" name="" uuid="{0d8d6c02-ff78-50b3-93e7-3e14fb1ddbad}" />
+          </description>
+        </definition>
+      </element>
+      <element name="LSY_4_2.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="240" hotspot_y="20">
+          <uuid uuid="{91073626-a81a-55a2-a172-43def4b0b97d}" />
+          <names>
+            <name lang="en">A1 TB1.12 QB1</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>Review H / proposed terminal</informations>
+          <description>
+            <rect x="-220" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="-220" y1="0" x2="-230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="-210" y="5" text="A1 TB1.12 QB1" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{234dd69a-1b03-5d03-8553-ccc391e9af77}" />
+          </description>
+        </definition>
+      </element>
+      <element name="LSZ_1_1.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="10" hotspot_y="20">
+          <uuid uuid="{8bb66f19-5af0-596b-97ef-7ce6f5801d31}" />
+          <names>
+            <name lang="en">LSZ DE9.1 +5V</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>Review H / proposed terminal</informations>
+          <description>
+            <rect x="0" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="220" y1="0" x2="230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="8" y="5" text="LSZ DE9.1 +5V" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="230" y="0" orientation="e" type="Generic" name="" uuid="{7486eb02-2033-5ccd-9f01-8484c3af8315}" />
+          </description>
+        </definition>
+      </element>
+      <element name="LSZ_1_2.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="240" hotspot_y="20">
+          <uuid uuid="{5523a25e-b47c-55de-8da5-643e5ce44717}" />
+          <names>
+            <name lang="en">A1 TB1.22 +5V</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>Review H / proposed terminal</informations>
+          <description>
+            <rect x="-220" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="-220" y1="0" x2="-230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="-210" y="5" text="A1 TB1.22 +5V" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{164957da-88a3-558e-b0c4-da3b784b7e9e}" />
+          </description>
+        </definition>
+      </element>
+      <element name="LSZ_2_1.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="10" hotspot_y="20">
+          <uuid uuid="{ff81cba7-24df-585c-b714-38e56dcdc9d8}" />
+          <names>
+            <name lang="en">LSZ DE9.2 0V</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>Review H / proposed terminal</informations>
+          <description>
+            <rect x="0" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="220" y1="0" x2="230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="8" y="5" text="LSZ DE9.2 0V" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="230" y="0" orientation="e" type="Generic" name="" uuid="{a17d9ce5-49e3-5a04-abaf-6b1f58854276}" />
+          </description>
+        </definition>
+      </element>
+      <element name="LSZ_2_2.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="240" hotspot_y="20">
+          <uuid uuid="{1bf9dd9a-0eb4-5ebb-8c85-cb5dac56fd3d}" />
+          <names>
+            <name lang="en">A1 TB1.19 GND</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>Review H / proposed terminal</informations>
+          <description>
+            <rect x="-220" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="-220" y1="0" x2="-230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="-210" y="5" text="A1 TB1.19 GND" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{dbf7ff2b-0bb8-5f8a-82a0-39e64350d07a}" />
+          </description>
+        </definition>
+      </element>
+      <element name="LSZ_3_1.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="10" hotspot_y="20">
+          <uuid uuid="{70b27edb-90a0-58e5-a4d8-8bff127c9993}" />
+          <names>
+            <name lang="en">LSZ DE9.3 A</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>Review H / proposed terminal</informations>
+          <description>
+            <rect x="0" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="220" y1="0" x2="230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="8" y="5" text="LSZ DE9.3 A" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="230" y="0" orientation="e" type="Generic" name="" uuid="{6c23a90f-99e4-56ff-91b0-03dd83e4bea7}" />
+          </description>
+        </definition>
+      </element>
+      <element name="LSZ_3_2.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="240" hotspot_y="20">
+          <uuid uuid="{b2e9844e-4272-5d46-9a19-0eb1280f3376}" />
+          <names>
+            <name lang="en">A1 TB1.17 QA2</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>Review H / proposed terminal</informations>
+          <description>
+            <rect x="-220" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="-220" y1="0" x2="-230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="-210" y="5" text="A1 TB1.17 QA2" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{501d64c9-3428-5e2c-ba15-46b9ab0b76d8}" />
+          </description>
+        </definition>
+      </element>
+      <element name="LSZ_4_1.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="10" hotspot_y="20">
+          <uuid uuid="{54a25304-5187-5423-9305-aae73f3500a7}" />
+          <names>
+            <name lang="en">LSZ DE9.4 B</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>Review H / proposed terminal</informations>
+          <description>
+            <rect x="0" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="220" y1="0" x2="230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="8" y="5" text="LSZ DE9.4 B" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="230" y="0" orientation="e" type="Generic" name="" uuid="{4660a068-2646-5602-b953-d5144a7d877d}" />
+          </description>
+        </definition>
+      </element>
+      <element name="LSZ_4_2.elmt">
+        <definition version="0.100.0" type="element" link_type="simple" width="250" height="40" hotspot_x="240" hotspot_y="20">
+          <uuid uuid="{c6cd5b6c-c503-5a76-9932-940ccb51104f}" />
+          <names>
+            <name lang="en">A1 TB1.20 QB2</name>
+          </names>
+          <kindInformations />
+          <elementInformations />
+          <informations>Review H / proposed terminal</informations>
+          <description>
+            <rect x="-220" y="-14" width="220" height="28" style="line-style:normal;line-weight:normal;filling:none;color:black" rx="0" ry="0" antialias="false" />
+            <line x1="-220" y1="0" x2="-230" y2="0" style="line-style:normal;line-weight:normal;filling:none;color:black" end1="none" end2="none" length1="1.5" length2="1.5" antialias="true" />
+            <text x="-210" y="5" text="A1 TB1.20 QB2" font="Arial,9,-1,5,50,0,0,0,0,0" color="#133351" rotation="0" />
+            <terminal x="-230" y="0" orientation="w" type="Generic" name="" uuid="{9c11dcf7-bf11-5e39-8d32-eda19951b688}" />
           </description>
         </definition>
       </element>
