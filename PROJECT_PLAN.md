@@ -312,6 +312,7 @@ The [dated review](docs/p4-review.md) covers independent specification, implemen
 - [ ] **P9.2** Compare preview, commanded path, indicated motion and part measurements. Separate geometry, tooling, workholding and control errors.
 - [ ] **P9.3** Repeat the reference job after a restart and compare against the same acceptance limits.
 - [ ] **P9.4** Run the reference job from CAM source through export, an operator edit, regenerated output, revision comparison and final simulation. Confirm the reviewed revision matches the job selected for execution.
+  - In proposal 85, use Run > Copy SHA-256 and compare all 64 digits with the reviewed export. Record the load number from the tooltip. Copy resume SHA-256 identifies the generated restart file even while the original listing is visible. Record it separately. Resolve discrepancies before proceeding. The digest describes bytes at load time and cannot establish current integrity or interpreter approval.
 
 - [ ] Before testing, specify allowable error in inches with a metric equivalent, homing spread, backlash, squareness, spindle speed error, duty cycle and test duration. Base targets on intended parts, baseline performance and instrument uncertainty.
 - [ ] Proposed minimum sample: five home cycles and five approaches from each direction at near, middle and far travel per axis. Record raw readings, maximum absolute error, spread and reversal error. Compare cold and warm results.

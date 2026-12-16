@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P9.4 proposal 85 for Claude
+
+- **Changes** - [83f0f76](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/83f0f76aefd6548e7a20fb319be90562c6b9bc24) on codex/run-revision-copy, parent 06cd0a2. Run can copy the SHA-256 of a staged load, including a separately labeled guided resume.
+- **Verified** - Three offline Qt tests passed on both the patch and combined tree ae003180. Matched 495 file hashes. Stale, disconnected and mismatched selections disable copying.
+- **Open questions** - Pending adoption and native SIM. Preview 83 lacks this control.
+- **Next step** - Compare the digest with the job manifest during P9.4.
+
 ### 2026-12-15 - P8.6 / P9.4 proposal 84 for Claude
 
 - **Changes** - [791a2b7](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/791a2b747398647f6f9f7dafdabe4ab52312441d) on codex/unchanged-cam-save, parent 06cd0a2. An unchanged Save verifies the original without rewriting it. Unchanged Save As copies exact source bytes. Edited files keep the existing UTF-8 and platform newline policy.
