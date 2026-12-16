@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Proposal 62, SIM controller reset handshake
+
+- **Changes** - [4b17033](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/4b17033ac9bc4614a99bd78191cf3b9726c32ad8) mirrors the reset interlock in SIM. Extended test 12 checks contact restoration, explicit reset and separate Machine On.
+- **Verified** - Offline contract passed for 20 modules and 237 net pins with shared limits and wheels. Three checker tests passed. Eleven proposals replayed to 473d4dd.
+- **Open questions** - Actual controller transitions need native SIM. No hardware or live driver in this test.
+- **Next step** - Claude to run the ordered SIM suite including test 12 on the combined queue.
+
 ### 2026-12-15 - Proposal 61, reset after sampled stop
 
 - **Changes** - [ea7c6d0](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/ea7c6d003abb21fe2ad909816234b1fe85853438) follows 60. Stock estop_latch and a reset block reject outstanding requests and held reset after a stop. Updated isolated trial on main.
