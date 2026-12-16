@@ -81,6 +81,10 @@ class DiagnosticsTab(QWidget):
         self.hal.verticalHeader().setVisible(False)
         self.hal.setEditTriggers(QTableWidget.NoEditTriggers)
         self.hal.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
+        self.scale_note = caption("")
+        self.scale_note.setWordWrap(True)
+        self.scale_note.hide()
+        hal.body.addWidget(self.scale_note)
         hal.body.addWidget(self.hal)
         self.hal_note = caption("No HAL in offline mode: the mock has no pins.")
         self.hal_note.setWordWrap(True)
@@ -131,6 +135,19 @@ class DiagnosticsTab(QWidget):
     def _update_hal(self, pins: tuple, *, stale=False, connected=True,
                     mode=OperatingMode.OFFLINE) -> None:
         prefix = "Stale snapshot. " if stale else ""
+        self.scale_note.setVisible(mode is OperatingMode.LIVE)
+        if mode is OperatingMode.LIVE:
+            data = {p.name: p.value for p in pins if p.bound}
+            trip = data.get("mesa-link-trip")
+            if not connected or stale or trip is None:
+                text = "Scale counts unavailable"
+            elif trip:
+                text = "Mesa link fault latched. Scale counts unavailable"
+            else:
+                text = "Raw scale counts    " + "    ".join(
+                    f"{axis.upper()} {_fmt(data.get(axis + '-scale-counts'))}"
+                    for axis in "xyz")
+            self.scale_note.setText(text)
         if self.hal.rowCount() != len(pins):
             self.hal.setRowCount(len(pins))
             for r in range(len(pins)):
