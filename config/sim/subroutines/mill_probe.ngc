@@ -42,6 +42,7 @@ o<mill_probe> sub
   o130 else
     G0 Z[#<pos> - #2 * #7]
   o130 endif
+  (DEBUG, mill_work_slow_touch_ok)
   M72
 o<mill_probe> endsub
 M2

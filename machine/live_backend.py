@@ -953,7 +953,7 @@ class LiveBackend(MachineBackend):
             return False
         lc, st = self._lc, self._stat
         from machine.interface import ProbeResult  # noqa: PLC0415
-        from machine.probing import TOOL_KINDS, release_fault, selection_fault  # noqa: PLC0415
+        from machine.probing import TOOL_KINDS, cycle_for, release_fault, selection_fault  # noqa: PLC0415
         work, tool = bool(self._get("probe-work", False)), bool(self._get("probe-tool", False))
         fault = selection_fault(int(self._get("probe-select", 0)), work, tool)
         if not fault and run["select"] != self._get("probe-select"):
@@ -985,10 +985,17 @@ class LiveBackend(MachineBackend):
                 and not run["other"]:
             return True                       # not picked up yet (an error ends it)
         tripped = bool(getattr(st, "probe_tripped", False)) and run["started"]
+        # The controller can retain the fast trip after an external abort.
+        # Compound cycles have their own contact reports below.
+        marker = None
         if run["kind"] in TOOL_KINDS:
-            # The first contact alone can leave probe_tripped set even when
-            # backoff was impossible. Require the slow pass confirmation.
-            tripped = tripped and any("mill_second_touch_ok" in m for m in run["other"])
+            marker = "mill_second_touch_ok"
+        elif cycle_for(run["kind"]) is not None:
+            marker = "mill_work_slow_touch_ok"
+        if marker and tripped and not any(marker in m for m in run["other"]):
+            tripped = False
+            if not run["other"]:
+                run["incomplete"] = "Probe interrupted or slow contact unconfirmed"
         if not tripped and not run["errors"]:
             # The operator message can arrive a poll after the interpreter idles.
             run["idle_at"] = run.get("idle_at") or now
@@ -1011,7 +1018,7 @@ class LiveBackend(MachineBackend):
         pos = tuple(st.probed_position[:3]) if tripped else ()
         error = "" if tripped else (run["errors"][-1] if run["errors"] else
                                     run["other"][-1] if run["other"] else
-                                    "probe cycle ended without a contact")
+                                    run.get("incomplete", "probe cycle ended without a contact"))
         stuck = release_fault(run["select"], work, tool) if tripped else ""
         if stuck:
             tripped, pos, contacts, error = False, (), (), stuck

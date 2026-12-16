@@ -960,6 +960,21 @@ def test_31_z_surface_probe_cycle_measures_in_linuxcnc(backend):
         assert res.machine_in[2] == pytest.approx(-1.2345, abs=2e-4)   # slow pass
         assert s.axes[2].machine_in == pytest.approx(res.machine_in[2] + 0.10, abs=2e-3)
         assert s.offsets.wcs[0] == pytest.approx(g54_before)            # nothing written
+        # Controller-side abort after the fast hit, outside the GUI abort path.
+        mdi_wait(backend, "G53 G0 Z-0.5")
+        poll_for(backend, 10, lambda s: s.at_rest)
+        r = backend.probe_cycle("work", ProbeSettings(latch_in=0.2, slow_in_min=0.1))
+        ok(r)
+        hit = poll_for(backend, 20, lambda s: s.axes[2].machine_in < -1.22)
+        assert hit.axes[2].machine_in < -1.22
+        back = poll_for(backend, 10, lambda s: s.axes[2].machine_in > -1.08)
+        assert back.probe_busy and back.axes[2].machine_in > -1.08
+        backend._cmd.abort()
+        s = _probe_settle(backend)
+        res = s.probe_result
+        print("Interrupted slow approach", res, s.axes[2].machine_in)
+        assert res.request_id == r.request_id and not res.ok and not res.machine_in
+        assert s.offsets.wcs[0] == pytest.approx(g54_before)
         # a miss: no part within the 1 in search
         mdi_wait(backend, "G53 G0 Z-0.5")
         poll_for(backend, 10, lambda s: s.at_rest)
