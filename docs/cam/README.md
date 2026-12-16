@@ -1,5 +1,13 @@
 # P4.6 | Common CAM comparison plate
 
+## P9.2 preview and interpreter
+
+**Verify the approach separately.** Run and Edit assume work X0 Y0 Z0. Line 18 of each retained plate commands only Z. The standalone interpreter fixture starts at work X−3 Y−3 inches, so the plot puts this first vertical move at a different XY location. Line 19 reaches the same XY target from different starting points. Review 130 labels this assumption without changing the program or its approval state.
+
+[Canonical motion records](preview-130.txt) came from standalone LinuxCNC 2.9.4 in isolated Debian 13 using GUI 080f7e7, simulated G54 (3, 3, −2) inches and T1/T2 length 1 inch. These records are independent of live machine position. Run `python -B tools/compare_plate_preview.py TRUSTED_GUI_EXPORT` from main to replay against the plotting reader. The reader was identical in ebfb3b7.
+
+After aligning the initial XY position, all 524 source lines with motion across four v2 files matched in order, type and endpoint within half the last printed decimal. Maximum component differences were 0.000050000 inch for G20 and 0.000001890 inch for G21. All 48 XY arcs passed direction and radial consistency checks. A changed X endpoint and reversed arc were separately rejected. Only lines 18 and 19 changed when aligning the plots. Initial Z, continuous interpolation, cutting clearance, actual travel and part dimensions are outside this comparison.
+
 ## LinuxCNC restart and CAM identity
 
 [Trial 129](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/4343af7e91d6e414a330935b6a45213e0b8626a4) on 080f7e7 passed in isolated Debian 13 with LinuxCNC 2.9.4 and offscreen Qt. The [two controller sessions](sim-129.txt) used separate backend processes and one temporary SIM profile. The first stored T1, T2 and G54. The second recovered those values without rewriting them. Both began unhomed with no selected file or pending Start. The tool and parameter files matched byte for byte after the second shutdown.

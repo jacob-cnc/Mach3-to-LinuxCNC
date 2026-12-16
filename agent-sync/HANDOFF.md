@@ -1,5 +1,10 @@
 # Handoff notes
 
+### 2026-12-16 - P9.2 plotted start
+
+- [509f2df](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/509f2dfd6e168ca65c605ccec216476f80c89f6d) labels the assumed work zero on Run and Edit. Review 125 remains separate. Combined 30fd481 on ebfb3b7 matched 503 files and passed 14 offline checks.
+- The four retained plate plots depend on the initial XY position at lines 18 and 19. [Comparison](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/main/docs/cam/README.md#p92-preview-and-interpreter) checks the remaining endpoints and arc directions. Physical approach and part inspection remain open.
+
 ### 2026-12-16 - P9.4 SIM restart and selected CAM revision
 
 - [Trial 129](../docs/cam/README.md#linuxcnc-restart-and-cam-identity) on 080f7e7 passed both checks with identical staged bytes, Run digest, tools and G54. No program Start. The GUI trial branch is separate from the adoption queue.

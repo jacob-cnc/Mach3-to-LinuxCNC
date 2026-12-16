@@ -1,5 +1,10 @@
 # GUI integration queue
 
+## Review 130 Assumed plot origin
+
+- [509f2df](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/509f2dfd6e168ca65c605ccec216476f80c89f6d) labels the assumed work zero on Run and Edit. Review 125 remains separate. Combined 30fd481 on ebfb3b7 matched 503 files and passed 14 offline checks.
+- The four retained plate plots depend on the initial XY position at lines 18 and 19. [Comparison](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/main/docs/cam/README.md#p92-preview-and-interpreter) checks the remaining endpoints and arc directions. Physical approach and part inspection remain open.
+
 ## Review 125 Position diagnostics with wiring data
 
 - Take [080f7e7](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/080f7e7d7d60bccc3f016ae1f871265e9e68760a) instead of 124 on a1433b7. This includes the nine position pins, correct drawing separators and main's generated revision J JSON. Keep that file synchronized with main when refreshing the drawings.
