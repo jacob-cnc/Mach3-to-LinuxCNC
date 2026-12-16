@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - P4.6 FreeCAD revision 152
+
+[Saved job rehearsal](../docs/cam/decision.md#saved-job-revision-152) found an operation-only depth edit lost the second pass. Updating the model and operation, saving, reopening and recalculating reproduced all four 163-line references except path and time. Offscreen only. No controller changes.
+
 ### 2026-12-16 - P4.6 and P9.4 sample identity 151
 
 [CAM decision](../docs/cam/decision.md#before-selection) now reflects the four completed v2 cycles. The preview packager compares sample hashes to the recorded SIM jobs. Restored preview 148 matched all four and a temporary rehashed edit was refused. No new SIM execution. Desktop timing and owner selection remain open.

@@ -75,6 +75,13 @@ def build(unit, version, report):
             raise ValueError(op.Name)
         print(stem, op.Name, len(op.Path.Commands), op.Path.BoundBox, file=report)
     doc.saveAs(str(OUT / (stem + "-job.FCStd")))
+    for code, text in exports(job):
+        (OUT / f"{stem}-{code}.txt").write_bytes(text.encode("utf8"))
+    print(stem, round(time.perf_counter() - start, 3), file=report)
+    App.closeDocument(doc.Name)
+
+
+def exports(job):
     for code, units in (("G21", OutputUnits.METRIC), ("G20", OutputUnits.IMPERIAL)):
         processor = "generic" if PROFILE == "generic" else "linuxcnc"
         post = PostProcessorFactory.get_post_processor(job, processor)
@@ -92,17 +99,16 @@ def build(unit, version, report):
         [(name, text)] = post.export2()
         if code not in text.splitlines():
             raise ValueError("unit mismatch")
-        (OUT / f"{stem}-{code}.txt").write_bytes(text.encode("utf8"))
-    print(stem, round(time.perf_counter() - start, 3), file=report)
-    App.closeDocument(doc.Name)
+        yield code, text
 
 
-with (OUT / "job-report.txt").open("w") as report:
-    try:
-        for source in ("mm", "inch"):
-            for revision in (1, 2):
-                build(source, revision, report)
-        print("PASS", file=report)
-    except Exception:
-        traceback.print_exc(file=report)
-        raise
+if __name__ == "__main__":
+    with (OUT / "job-report.txt").open("w") as report:
+        try:
+            for source in ("mm", "inch"):
+                for revision in (1, 2):
+                    build(source, revision, report)
+            print("PASS", file=report)
+        except Exception:
+            traceback.print_exc(file=report)
+            raise

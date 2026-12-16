@@ -42,6 +42,23 @@ $env:PATH = "$fc/bin;$env:PATH"
 
 The [editor fixtures](freecad/reconciled/README.md) preserve the comment edit and reconciled depth revision for four FreeCAD cases. The [four complete SIM cycles](../program-handoff.md#full-sim-cycles-112) used these exact reconciled v2 bytes.
 
+## Saved job revision 152
+
+**Check the model depth and the generated pocket path together.** In this FreeCAD 26.3 fixture, changing only TrialPocket.FinalDepth from −3.175 to −3.81 mm left the model floor at −3.175 mm. After Save As, reopen and recompute, all four posts had 114 lines. The second pocket pass was missing. Recomputing the operations alone did not restore it.
+
+The [rehearsal](reopen_job.py) builds each v1 job, changes PocketDepth.LengthFwd to 3.81 mm, recomputes the model, updates TrialPocket.FinalDepth, saves a separate v2 job and reopens it. It forces recalculation of the pocket, drill and contour and checks their path minima. Both post units for both models matched all 163 reference lines after substituting only project path and output timestamp. FreeCAD's editor retained the review comment through a separate file and fresh widget. Keep regenerated files separate and check the new digest before use.
+
+Use the bundled Python setup above with a private FreeCAD home. From the repository root choose a new output directory under that home.
+
+~~~powershell
+$env:PLATE_DIR = (Resolve-Path docs/cam).Path
+$env:PLATE_PROFILE = "generic"
+$env:PLATE_OUT = Join-Path $env:FREECAD_USER_HOME "revision-152"
+& "$fc/bin/python.exe" -B docs/cam/reopen_job.py
+~~~
+
+The automated revision took 1.110 seconds for the metric model and 1.101 seconds for the inch model, including two posts and two comment round trips per model. Timing excludes startup and v1 construction. The harness handled disk I/O offscreen. Human desktop timing, native file dialogs and SIM execution of these newly timestamped copies remain unverified.
+
 ## Before selection
 
 1. Time a desktop revision including explicit units, post setup, comment edit, Save As and reopen. If native reopen is unavailable, demonstrate a standalone companion on the programming station and obtain owner acceptance.
