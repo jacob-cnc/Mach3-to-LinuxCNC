@@ -44,6 +44,30 @@ Keep the first six columns unchanged. For each row, supply unit (in or mm), targ
 - Thermal change compares warm minus cold means. Restart change compares restart minus initial means at matched condition, station and approach.
 - The JSON uses exact rational strings. Markdown rounds for readability. The script cannot verify provenance, instrument precision or owner approval. Successful calculation leaves acceptance unassessed.
 
+## Compare a frozen linear plan
+
+The optional [linear comparison](../tools/linear_limits.py) supplies no default tolerances. Before collecting observations, complete one row per axis, retain the reviewed CSV and store its SHA-256 in the separate approval record. Use private, unused output paths. The owner must approve the limits, the uncertainty model and the decision rule before relying on the comparison.
+
+~~~sh
+python -B tools/linear_limits.py template linear-plan.csv
+python -B tools/linear_limits.py compare linear-plan.csv readings.csv linear-review.json --sha256 APPROVED_PLAN_SHA256
+~~~
+
+Use decimal values in the axis row's unit (`in` or `mm`). Enter signed targets for home, near, middle and far. For each metric enter a nonnegative upper limit and a nonnegative uncertainty bound for that **derived metric**. The tool does not propagate instrument uncertainties. This plan assumes one bound per metric and axis across both runs and conditions. If the setup requires different bounds or asymmetric limits, keep this comparison unassessed and record a separate reviewed analysis.
+
+| Metric | Compared quantity | Checks |
+| --- | --- | ---: |
+| position | Largest absolute error among five observations at a travel station | 72 |
+| spread | Range of those five readings | 72 |
+| home_spread | Range of five home readings | 12 |
+| reversal | Magnitude of positive minus negative approach means | 36 |
+| thermal | Magnitude of warm minus cold mean error, including home | 42 |
+| restart | Magnitude of restart minus initial mean error, including home | 42 |
+
+The proposed rule compares the absolute observed value with its limit. **Within** means the value plus uncertainty is at or below the limit. **Outside** means the value minus uncertainty is above it. **Overlap** covers the remaining cases, including when the lower bound just touches the limit. Retain the signed differences for diagnosis. Investigate outside and overlapping results in the exception record. Successful execution only means the comparison was calculated.
+
+The JSON records both file digests, exact values in both units, 276 individual comparisons and counts by result. A changed plan digest or a mismatch against any frozen station target stops calculation. Keep instrument and evidence IDs with the original readings. The digest checks file identity and cannot establish approval, calibration or physical accuracy.
+
 ## Reference job and exceptions
 
 Use [the common plate](cam/README.md) only as a candidate. Confirm the representative production job separately. Link each inspected feature to the reviewed revision and record inspection results independently of the axis worksheet.

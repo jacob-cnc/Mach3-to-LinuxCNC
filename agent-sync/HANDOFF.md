@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P9 paired linear limits
+
+- **Changes** - Added an optional three-axis frozen plan and 276 uncertainty-aware comparisons over both runs. No default limits or release verdict. See docs/measurement-record.md.
+- **Verified** - Six synthetic tests and CLI creation, comparison and overwrite refusal passed. Main ran 145 tests with 144 passing and the POSIX mode check skipped on Windows.
+- **Open questions** - Jacob must approve limits and uncertainty treatment. No physical readings used.
+- **Next step** - Continue both GUI traces and verify source identity after exit.
+
 ### 2026-12-15 - P10 separate collection for offline recovery
 
 - **Changes** - Use --independent on both trace_offline.py and check_offline_trace.py. A separate interpreter collects IDs before the full run. A failed collection stops execution. The checker compares both ordered lists to all completed phases.
