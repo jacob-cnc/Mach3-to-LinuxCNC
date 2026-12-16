@@ -41,6 +41,8 @@ def test_missing_row_clears_previous_reading(tab):
 def test_every_row_unknown_when_disconnected(tab, clock):
     b = MockBackend(clock=clock)
     tab.update_snapshot(b.poll())
+    assert all(cell(tab, sid) == "not fitted" for sid in ("I00", "I02", "I04", "I06", "I07", "I08"))
+    assert all(cell(tab, sid) == "home switch clear" for sid in ("I01", "I03", "I05"))
     assert any(cell(tab, sid) != "--" for sid in tab._row)
     b.disconnect()
     tab.update_snapshot(b.poll())
@@ -91,7 +93,7 @@ def test_scale_counts_and_board_trip(tab, tmp_path):
     from tests.backend.test_hal_connection_result import Component
     from tests.backend.test_live_backend import fake_linuxcnc, write_ini
 
-    mod, _, calls = fake_linuxcnc(write_ini(tmp_path, "live"))
+    mod, st, calls = fake_linuxcnc(write_ini(tmp_path, "live"))
     c = Component()
     hal = SimpleNamespace(
         HAL_BIT=1, HAL_FLOAT=2, HAL_S32=3, HAL_IN=4, HAL_OUT=5,
@@ -100,9 +102,14 @@ def test_scale_counts_and_board_trip(tab, tmp_path):
         connect=lambda pin, signal: False,
     )
     b = LiveBackend(OperatingMode.LIVE, linuxcnc_module=mod, hal_module=hal)
+    st.joint = [dict(velocity=0, min_hard_limit=i == 0, max_hard_limit=i == 1,
+                     override_limits=False) for i in range(3)]
     c.update({"mesa-link-trip": False, "x-scale-counts": 0,
               "y-scale-counts": -1234, "z-scale-counts": 5678})
     tab.update_snapshot(b.poll())
+    assert cell(tab, "I01") == cell(tab, "I05") == "home switch clear"
+    assert cell(tab, "I03") == "home switch tripped"
+    assert cell(tab, "I00") == "not fitted"
     assert tab.scale_note.text().split() == ["Raw", "scale", "counts", "X", "0",
                                             "Y", "-1234", "Z", "5678"]
     c.update({"spindle-on": True, "spindle-run-enable": False,
@@ -127,6 +134,7 @@ def test_scale_counts_and_board_trip(tab, tmp_path):
     assert "Y --" in tab.scale_note.text()
     c["mesa-link-trip"] = True
     tab.update_snapshot(b.poll())
+    assert cell(tab, "I03") == "--"
     assert "fault latched" in tab.scale_note.text()
     assert cell(tab, "S01", 4) == cell(tab, "S02", 4) == ""
     assert cell(tab, "O00", 4) == "" and cell(tab, "O00") == "--"

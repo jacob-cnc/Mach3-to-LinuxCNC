@@ -32,7 +32,7 @@ from machine.panel_decode import (
     FEED_RANGE, SPINDLE_RANGE, PotCalibration, SelectorDecoder, code_contacts,
     fraction_to_norm, override_fraction,
 )
-from machine.signals import MANDATORY_STATUS, OPTIONAL_STATUS
+from machine.signals import MANDATORY_STATUS, OPTIONAL_STATUS, ABSENT_SWITCHES, SHARED_HOME_LIMITS
 
 MAX_DT = 0.2
 
@@ -468,10 +468,10 @@ class MockBackend(MachineBackend):
             "O05": Diagnostic(None, None, "spare"),
             "I15": Diagnostic(None, None, "spare"),
         }
-        for sid in ("I00", "I01", "I02", "I03", "I04", "I05"):
-            diag[sid] = Diagnostic(None, False, "")
-        for sid in ("I06", "I07", "I08"):          # optional separate homes: not fitted
-            diag[sid] = Diagnostic(None, None, "not fitted")
+        for sid in SHARED_HOME_LIMITS:
+            diag[sid] = Diagnostic(measured="home switch clear")
+        for sid in ABSENT_SWITCHES:
+            diag[sid] = Diagnostic(measured="not fitted")
         prog_state = self._program_state()
         feed_now = (self._path_speed * self._applied["feed"] * 60.0
                     if prog_state is ProgramState.RUNNING and not self._path_rapid else 0.0)
