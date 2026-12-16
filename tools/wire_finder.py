@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 from wire_ends import ROOT, build, rows
 
 sys.path.insert(0, str(ROOT))
-from legend import diagnostic_index, scale_index
+from legend import diagnostic_index, feedback_index, scale_index
 
 
 def render():
@@ -44,6 +44,17 @@ def render():
     feedback = {}
     diagnostic_index(paths, (ROOT.parent / "io-register.md").read_text(encoding="utf8"), lookup, traces)
     scale_index(paths, lookup)
+    feedback_index(paths)  # Validate all 15 HAL routes before advertising them.
+    motion = {}
+    for sid, (role, keys) in traces.items():
+        axis, _, command = role.partition("-")
+        if axis in ("x", "y", "z") and command in ("step", "dir"):
+            motion[sid] = (f"Command {axis}-pos-cmd · PID velocity {axis}-pid-out · "
+                           f"Pulse estimate {axis}-pulse-estimate")
+            for key in keys:
+                lookup[key].append(motion[sid])
+    if set(motion) != {f"M{i:02}" for i in range(1, 7)}:
+        raise ValueError("Expected XYZ step and direction pairs")
     for sheet, path, a, function, b, state in paths:
         sheets.add(sheet)
         wires = ends.pop((sheet, path), {})
@@ -81,8 +92,9 @@ def render():
     signals = {}
     for sid, (role, keys) in traces.items():
         parts = [details[key] for key in keys]
-        axis, _, command = role.partition("-")
-        if axis in ("x", "y", "z") and command in ("step", "dir"):
+        if sid in motion:
+            axis = role[0]
+            parts.append(motion[sid])
             # scale_index validates the four E04B endpoints before rendering.
             parts.append(f"E04B feedback · {axis}-scale-counts → {axis}-pos-fb · DE9 5–9 unused")
             parts.extend(feedback[f"LS{axis.upper()}.{pin}"] for pin in range(1, 5))

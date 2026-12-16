@@ -30,7 +30,7 @@ Use the current actual-position GUI path. Never substitute commanded motion for 
 
 ### Reading axis travel in Diagnostics
 
-[GUI review 124](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/913b217fb34e5f41d6d0b43595101fec6dfb8fd7) adds these LIVE HAL table rows. Substitute y or z for the x prefix. Display values remain in inches.
+[GUI review 125](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/080f7e7d7d60bccc3f016ae1f871265e9e68760a) adds these LIVE HAL table rows. Substitute y or z for the x prefix. Display values remain in inches.
 
 | Row | Source | Interpretation |
 | --- | --- | --- |

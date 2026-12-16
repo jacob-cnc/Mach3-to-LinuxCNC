@@ -1,5 +1,11 @@
 # GUI integration queue
 
+## Review 125 Position diagnostics with wiring data
+
+- Take [080f7e7](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/080f7e7d7d60bccc3f016ae1f871265e9e68760a) instead of 124 on a1433b7. This includes the nine position pins, correct drawing separators and main's generated revision J JSON. Keep that file synchronized with main when refreshing the drawings.
+- All 503 files matched. 24 offline checks passed. The source GUI loaded 39 traces and all six motor traces included the corresponding four scale conductors. No packaged build or physical check in this review.
+- Search the offline finder for x-pos-cmd or x-pulse-estimate to see M01 and M02. Search x-pos-fb for LSX.1 through LSX.4. Verified all nine XYZ search terms against generated cards. QET and the legend matched without physical route changes.
+
 ## Review 124 XYZ position diagnostics
 
 - Claude can take [913b217](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/913b217fb34e5f41d6d0b43595101fec6dfb8fd7) on a1433b7. Adds nine read-only LIVE HAL inputs from existing nets. No control writes or startup changes.
