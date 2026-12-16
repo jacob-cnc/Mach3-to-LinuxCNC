@@ -445,8 +445,16 @@ def run_file(backend, tmp_path, name, text):
     s = poll_for(backend, 0.5)
     ok(backend.run_program(s.pending_start_request))
     poll_for(backend, 3, lambda s: s.program_state is ProgramState.RUNNING)
-    return poll_for(backend, 30, lambda s: s.program_state is ProgramState.IDLE
-                    and gets("mode-is-manual") == "TRUE")
+    # A program aborted by a soft limit also ends IDLE in manual: collect the
+    # messages so a failed run is never compared as if it had finished.
+    log = []
+
+    def done(s):
+        log.extend(s.messages)
+        return s.program_state is ProgramState.IDLE and gets("mode-is-manual") == "TRUE"
+    s = poll_for(backend, 30, done)
+    assert not [m for m in log if "limit" in m.lower() or "invalid" in m.lower()], log
+    return s
 
 
 def test_16_inch_and_metric_programs_reach_identical_endpoints(backend, tmp_path_factory, request):
@@ -460,8 +468,13 @@ def test_16_inch_and_metric_programs_reach_identical_endpoints(backend, tmp_path
     ok(backend.mdi("G53 G0 X3 Y3"))
     poll_for(backend, 10, lambda s: abs(s.axes[0].machine_in - 3) < 1e-6
              and gets("mode-is-manual") == "TRUE")
-    s = run_file(backend, tmp, "metric.ngc",
-                 "G21 G90 G54\nG53 G0 Z-12.7\nG53 G0 X25.400 Y12.700\nM2\n")
+    try:
+        s = run_file(backend, tmp, "metric.ngc",
+                     "G21 G90 G54\nG53 G0 Z-12.7\nG53 G0 X25.400 Y12.700\nM2\n")
+    finally:
+        # M2 keeps G21 modal: later tests' MDI moves are written in inches.
+        ok(backend.mdi("G20"))
+        poll_for(backend, 3, lambda s: s.program_units == "G20")
     metric_end = [a.machine_in for a in s.axes]
     assert metric_end == pytest.approx(inch_end, abs=1e-6)
     assert inch_end == pytest.approx([1.0, 0.5, -0.5], abs=1e-6)
@@ -497,6 +510,7 @@ def test_18_guided_resume_program_runs_and_ends_where_the_full_program_does(
     ensure_on_and_homed(backend)
     ensure_tool(backend, 1)
     tmp = tmp_path_factory.mktemp("resume")
+    ok(backend.mdi("G20"))                    # the moves below are in inches
     ok(backend.mdi("G53 G0 X3 Y3 Z-1.2"))
     poll_for(backend, 10, lambda s: abs(s.axes[2].machine_in + 1.2) < 1e-6
              and gets("mode-is-manual") == "TRUE")
