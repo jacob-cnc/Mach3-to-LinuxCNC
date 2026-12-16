@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.7 / P9.1 held Start across a mock program fault
+
+- **Changes** - Added --fault to the offline shift rehearsal. Load a corrected job while holding Start, sample stopped state for six seconds and require a fresh press.
+- **Verified** - Both unit systems failed at 500 RPM on 3d4ec76. Both passed on 57d9dcef through proposal 39, including 300 held samples per unit, stale request refusal and fresh completion. Separate restart checks matched 228 samples per unit.
+- **Open questions** - Mock evidence only. Baseline failures preceded the fresh-press assertion. No native behavior inferred.
+- **Next step** - Claude can repeat with --fault --single-block --restart after adoption. Independent collections found 912 published IDs and all 912 plus 40 additions on the review tree. Compare final journals after exit.
+
 ### 2026-12-15 - P8.5 / P10 offline trace verification
 
 - **Changes** - New journals retain the collected list. tools/check_offline_trace.py checks serial phases, IDs, expected count, pytest return and process exit. Legacy journals lack collection evidence.

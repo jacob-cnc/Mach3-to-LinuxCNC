@@ -165,6 +165,57 @@ class Shift(unittest.TestCase):
         self.assertTrue(backend.machine_off().ok)
         self.assertEqual(tick().power, PowerState.OFF)
 
+    def fault_recovery(self, program, units, x, y, feed):
+        clock = FakeClock()
+        backend = MockBackend(clock=clock)
+        ready(backend, clock)
+        bad = program.with_name("fault.ngc")
+        bad.write_bytes((f"{units} G90\nS500 M3 M8\nG1 X{x} F{feed}\n"
+                         f"G1 Y{y} F0\nS900 M3\nM2\n").encode())
+        self.assertTrue(backend.load_program(str(bad)).ok)
+        backend.panel_buttons(start=True)
+        request = run(backend, clock, .1).pending_start_request
+        self.assertTrue(backend.run_program(request).ok)
+        active = run(backend, clock, .3)
+        self.assertEqual(active.program_state, ProgramState.RUNNING)
+        self.assertTrue(active.spindle_dir and active.flood_requested)
+        messages = []
+        for _ in range(120):
+            snap = run(backend, clock, .02)
+            messages.extend(snap.messages)
+            if snap.program_state == ProgramState.IDLE:
+                break
+        self.assertTrue(any("feed move with F0" in m for m in messages), messages)
+        self.assertTrue(backend.load_program(str(program)).ok)
+
+        def stopped(state):
+            self.assertEqual(state.program_state, ProgramState.IDLE)
+            self.assertEqual(state.pending_start_request, request)
+            self.assertEqual(state.spindle_rpm_cmd, 0)
+            self.assertFalse(state.spindle_dir or state.flood_requested or state.mist_requested)
+            self.assertFalse(any(axis.moving for axis in state.axes))
+            self.assertAlmostEqual(state.axes[0].machine_in, .25)
+            self.assertAlmostEqual(state.axes[1].machine_in, 0)
+
+        stopped(snap)
+        for _ in range(300):
+            held = run(backend, clock, .02)
+            stopped(held)
+            self.assertEqual(held.program_file, str(program))
+        self.assertFalse(backend.run_program(request).ok)
+        backend.panel_buttons(start=False)
+        run(backend, clock, .1)
+        backend.panel_buttons(start=True)
+        fresh = run(backend, clock, .1).pending_start_request
+        self.assertGreater(fresh, request)
+        self.assertTrue(backend.run_program(fresh).ok)
+        backend.panel_buttons(start=False)
+        done = run(backend, clock, 5)
+        self.assertEqual(done.program_state, ProgramState.IDLE)
+        self.assertAlmostEqual(done.axes[1].machine_in, .5)
+        self.assertTrue(backend.machine_off().ok)
+        self.assertEqual(run(backend, clock, .1).power, PowerState.OFF)
+
     def test_repeat(self):
         with tempfile.TemporaryDirectory() as folder:
             reference = None
@@ -178,6 +229,8 @@ class Shift(unittest.TestCase):
                     self.assertEqual(self.rehearse(program, True), baseline)
                     if single_block:
                         self.single_block_recovery(program)
+                    if fault:
+                        self.fault_recovery(program, units, x, y, feed)
                     if restart:
                         trace = self.process_pair(program, digest)
                         if reference is not None:
@@ -213,6 +266,9 @@ if __name__ == "__main__":
     single_block = "--single-block" in sys.argv
     if single_block:
         sys.argv.remove("--single-block")
+    fault = "--fault" in sys.argv
+    if fault:
+        sys.argv.remove("--fault")
     from machine.cycle import ProgramState
     from machine.interface import PowerState
     from machine.mock_backend import MockBackend
