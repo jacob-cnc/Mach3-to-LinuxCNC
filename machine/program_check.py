@@ -33,6 +33,7 @@ import shutil
 import subprocess
 import tempfile
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Optional
 
 from machine.linuxcnc_files import IniFiles, _dimension, parse_var_file, wcs_params
@@ -307,16 +308,23 @@ def live_params(offsets) -> dict:
     return out
 
 
-def _write_var(src: str, dst: str, overrides: dict) -> None:
-    params = {}
-    if src and os.path.exists(src):
-        with open(src, encoding="utf-8", errors="replace") as f:
-            params = parse_var_file(f.read(), strict=True)
+def _parameter_bytes(src: str) -> Optional[bytes]:
+    try:
+        return Path(src).read_bytes() if src else None
+    except FileNotFoundError:
+        # A new SIM session can start before the first parameter save.
+        return None
+
+
+def _write_var(src: str, dst: str, overrides: dict) -> Optional[bytes]:
+    original = _parameter_bytes(src)
+    params = parse_var_file((original or b"").decode("utf-8"), strict=True)
     if any(not math.isfinite(v) for v in overrides.values()):
         raise ValueError("nonfinite parameter override")
     params.update(overrides)
     with open(dst, "w") as f:
         f.writelines(f"{k}\t{_dimension(v)}\n" for k, v in sorted(params.items()))
+    return original
 
 
 def checker_env(private_dir: str) -> dict:
@@ -354,12 +362,13 @@ def check_program(text: str, ini: IniFiles, tool: int = 0, tlo_active: bool = Fa
     with tempfile.TemporaryDirectory(prefix="mill-check-") as tmp:
         tbl = os.path.join(tmp, "tool.tbl")
         var = os.path.join(tmp, "check.var")
-        if ini.tool_table and os.path.exists(ini.tool_table):
-            shutil.copyfile(ini.tool_table, tbl)
-        else:
-            open(tbl, "w").close()
         try:
-            _write_var(ini.parameter_file, var, params or {})
+            tools = Path(ini.tool_table).read_bytes() if ini.tool_table else b""
+            Path(tbl).write_bytes(tools)
+        except OSError as exc:
+            return ProgramCheck(False, error=f"Interpreter tool table copy failed: {exc}")
+        try:
+            original = _write_var(ini.parameter_file, var, params or {})
         except (OSError, ValueError) as exc:
             return ProgramCheck(False, error=f"Interpreter parameter check failed: {exc}")
         prog = os.path.join(tmp, "program.ngc")
@@ -376,6 +385,13 @@ def check_program(text: str, ini: IniFiles, tool: int = 0, tlo_active: bool = Fa
                                       "(endless loop?)")
         except OSError as e:
             return ProgramCheck(False, error=f"Interpreter check could not start: {e}")
+        try:
+            if ini.tool_table and Path(ini.tool_table).read_bytes() != tools:
+                return ProgramCheck(False, error="Tool table changed during check. Check again.")
+            if _parameter_bytes(ini.parameter_file) != original:
+                return ProgramCheck(False, error="Parameter file changed during check. Check again.")
+        except OSError as exc:
+            return ProgramCheck(False, error=f"Cannot verify interpreter source files: {exc}")
     res = parse_canon(out.stdout + out.stderr, ini.limits,
                       None if pose_in is not None else axis_words(text))
     if res.ok and out.returncode != 0 and not res.error:
