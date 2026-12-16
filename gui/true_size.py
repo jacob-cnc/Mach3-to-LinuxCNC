@@ -7,6 +7,12 @@ machine. Here Qt draws the same 1920x1080 layout scaled by
 QT_SCALE_FACTOR = monitor DPI / panel DPI, so it measures the same as the panel
 (same layout, same text wrap; only the drawing scale changes).
 
+Only enlargement is possible. Qt 5 cannot draw below scale 1.0: geometry
+shrinks but text stays full size, so widgets clip their text (the mode picker
+opened tiny with cut-off text, Jacob 2026-12-16). On a monitor less dense than
+the panel the window stays pixel-exact and looks somewhat larger than on the
+machine.
+
 Windows desktop only, never in live mode. Must run before QApplication.
 Set MILL_TRUE_SIZE=0 to keep plain pixels, or QT_SCALE_FACTOR yourself.
 """
@@ -30,7 +36,8 @@ FRAME_ALLOWANCE_PX = (16, 80)            # window frame, title bar and taskbar
 def scale_factor(monitor_px: Tuple[int, int], monitor_mm: Tuple[float, float]) -> Optional[float]:
     """QT_SCALE_FACTOR that makes the panel layout its real size here.
 
-    None when the monitor reports no usable size or already matches (within 5%).
+    None when the monitor reports no usable size, is less dense than the panel
+    (Qt 5 cannot scale below 1.0), or already matches (within 5%).
     Enlargement is capped so the whole window still fits on the monitor.
     """
     (pw, ph), (mw, mh) = monitor_px, monitor_mm
@@ -40,6 +47,8 @@ def scale_factor(monitor_px: Tuple[int, int], monitor_mm: Tuple[float, float]) -
     if not 50 <= dpi <= 400:
         return None
     f = dpi / PANEL_DPI
+    if f < 1.0:                   # Qt 5 shrinks geometry but not text below 1.0
+        return None
     fit = min((pw - FRAME_ALLOWANCE_PX[0]) / PANEL_PX[0],
               (ph - FRAME_ALLOWANCE_PX[1]) / PANEL_PX[1])
     f = min(f, max(fit, 1.0))     # never shrink below pixel-exact just to fit

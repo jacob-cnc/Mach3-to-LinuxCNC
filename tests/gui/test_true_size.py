@@ -10,9 +10,19 @@ def test_panel_itself_needs_no_scaling():
     assert scale_factor((1920, 1080), (344, 194)) is None        # 15.6 in 1080p
 
 
-def test_low_density_monitor_draws_smaller():
-    f = scale_factor((1920, 1080), (531, 299))                    # 24 in 1080p, ~92 dpi
-    assert 0.6 < f < 0.7
+def test_low_density_monitor_keeps_pixels():
+    # Qt 5 below scale 1.0 shrinks widgets but not text, so the mode picker
+    # opened tiny with clipped text (Jacob, 2026-12-16). Never shrink.
+    assert scale_factor((1920, 1080), (531, 299)) is None         # 24 in 1080p, ~92 dpi
+    assert scale_factor((2560, 1440), (597, 336)) is None         # 27 in QHD, ~109 dpi
+
+
+def test_factor_is_never_below_one():
+    for px in ((1366, 768), (1920, 1080), (2560, 1440), (3840, 2160)):
+        for diag_in in range(11, 44):
+            w_mm = diag_in * 25.4 * 16 / (16 ** 2 + 9 ** 2) ** 0.5
+            f = scale_factor(px, (w_mm, w_mm * 9 / 16))
+            assert f is None or f >= 1.0, (px, diag_in, f)
 
 
 def test_dense_monitor_draws_larger_but_still_fits():
@@ -36,7 +46,7 @@ def test_live_and_non_windows_never_scale(monkeypatch):
     monkeypatch.delenv("QT_SCALE_FACTOR", raising=False)
     monkeypatch.setattr(true_size.sys, "platform", "win32")
     monkeypatch.setattr(true_size, "_windows_primary_monitor",
-                        lambda: ((1920, 1080), (531, 299)))
+                        lambda: ((3840, 2160), (597, 336)))
     assert true_size.apply("live") is None
     assert "QT_SCALE_FACTOR" not in os.environ
     assert true_size.apply("sim") is not None

@@ -4,6 +4,18 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - True size never shrinks (mode picker opened tiny)
+
+- Jacob: exe 4a6ef72 opened the mode picker as a tiny window with clipped text.
+- Cause: on a monitor less dense than the 15.6 in panel (~141 dpi), true size set
+  QT_SCALE_FACTOR below 1.0. Qt 5 shrinks geometry but not text there.
+  Reproduced offscreen at 0.65.
+- Fix: gui/true_size.scale_factor returns None below 1.0, so such monitors stay
+  pixel-exact (the window looks a bit larger than on the machine). Enlargement
+  on dense monitors is unchanged (picker checked at 1.4).
+- Tests: tests/gui/test_true_size.py 7 passed (new test_factor_is_never_below_one).
+- Merged claude/sim-testing a401ff3 (tools/sim_draft_conflicts.py).
+
 ### 2026-12-16 - Offsets/Tools readback compare tolerates float noise
 
 - SIM tester: after Set X/Y/Z 0.5/0.25/-0.1 on G54 the Offsets tab showed "G54 changed. Reload"
