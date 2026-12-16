@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - F05 spindle label and drive identification
+
+- **Changes** - Jacob found the GDZ-80-2.2B 110 V 400 Hz marking. Existing photos identify MK100-1S2.2G-DK 2.2 kW. Updated the hardware record, BOM and supply review.
+- **Verified** - Three ledger checks and Review H structural check passed. No electrical changes.
+- **Open questions** - Input appears 100–110 V 20 A. Verify permitted supply range, obscured drive output details, stored settings and motor direction limits.
+- **Next step** - Preserve the current run inhibit and both manual pumps.
+
 ### 2026-12-15 - S01 and S02 spindle requests
 
 - **Changes** - [Proposal 67](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/625abcde828403f2e44f4cf559c5450f5b38ab5f) follows 66. Read-only speed and direction requests alongside O00. No reverse authorization or new output.

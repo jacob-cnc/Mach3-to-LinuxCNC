@@ -1,5 +1,16 @@
 # P7 / Spindle and manual cooling review
 
+## Installed hardware
+
+| Item | Evidence | Remaining uncertainty |
+| --- | --- | --- |
+| Water-cooled spindle | Jacob transcribed “GDZ-80-2. 2B 110V 400Hz” on 2026-12-15. Normalized model GDZ-80-2.2B. | No motor current, speed, pole count or reverse rating supplied. |
+| VFD | [Model](hardware/photos/vfd/model-and-power.jpeg), [angled plate](hardware/photos/vfd/angled-rating-plate.jpeg) and [second view](hardware/photos/vfd/label-behind-drivers.jpeg) identify MK100-1S2.2G-DK, 2.2 kW. Input appears single-phase AC 100–110 V, 20 A, 50/60 Hz. Output marked three-phase. | Partial obstruction across output ratings. Verify the exact variant's permitted mains range and output capability. The input current is not a breaker selection. |
+
+The 400 Hz marking belongs to the spindle. It does not establish a configured maximum speed. The [HY table](https://www.nvcnc.net/wp-content/uploads/2021/06/HY-Spindle-motor.pdf) lists a 220 V version under the same model code. Do not transfer its current or speed to this 110 V unit.
+
+F05 still needs the stored drive settings for command source, frequency scaling, terminal roles, restart and fault behavior. Neither label establishes an M4 command path. E05B R03 and R04 remain unconnected. Keep the proposed 120 V feed on hold pending [supply review](hardware/schematics/power.md).
+
 [Proposal 38](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/219e56d9fb93943e90aa3f5c6a1b06d0efb204cf) stops the simulated spindle on M6, including reselection. When confirmation is required, the mock defers compensation, manual coolant prompts and remaining block actions until confirmation. Abort discards them. Six regressions reproduced before the change. All 548 standalone backend and logic tests passed afterward. Combined tree 7c3fbc5b matched 467 files and passed 608 focused Windows offline tests and 28 CAM subset scans. Native behavior remains unverified.
 
 [Proposal 39](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/87b8c1e947ed0293efdf5ca9227c83b61eab99c9) follows 38. Zero feed and soft-limit faults left the idle mock displaying 500 RPM. A missing tool left the manual flood prompt active. The mock now clears spindle direction, motion and both manual prompts while preserving the fault reason. Three cases failed before the fix. Afterward 551 standalone tests passed. Combined tree 57d9dcef matched 468 files and passed 611 focused Windows offline tests plus 28 CAM scans. No live backend changes.

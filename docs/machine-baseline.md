@@ -7,7 +7,7 @@ Source: MACH3 USB Steel structure 3040 Manual-1.docx (22 pages), supplied by own
 - XHC NcUsbPod Mach3 USB motion controller; manual shows plugin v2.38.8 (pp. 7, 17–18). Supplied archive includes XPOD v2.59.2; installed version unknown.
 - Motor output logical step/direction pins X 2/6, Y 3/7, Z 4/8, port 1, active low in example (p. 10). These are not physical Mesa terminal assignments.
 - Motor tuning example: 320 steps/unit, 1000.2 units/min, 400 units/s², same XYZ (pp. 12–14). Assuming mm, 16.67 mm/s velocity; verify units, actual screw lead and microstepping before use.
-- Spindle PWM control shown (p. 17); the [installed VFD label](hardware/photos/vfd/model-and-power.jpeg) shows an MK100 series drive rated at 2.2 kW. Verify the complete model and configured input mode on the machine.
+- Spindle PWM control shown (p. 17). [Installed hardware](spindle-review.md#installed-hardware) includes an MK100-1S2.2G-DK drive rated 2.2 kW and a water-cooled GDZ-80-2.2B spindle marked 110 V, 400 Hz. Drive configuration remains open.
 - Two limit switches per axis according to p. 21. Conflicting home/limit examples on pp. 11, 14–15 and 20; trace wiring rather than copying logical port/pin numbers.
 - Vendor recommends VFD grounding and input filtering (p. 19).
 

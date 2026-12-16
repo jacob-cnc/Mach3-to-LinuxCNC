@@ -8,7 +8,7 @@ Quantities are planning counts. No purchase is authorized by this table. Cross-r
 | --- | ---: | --- | --- |
 | 7I95T / SPINX1A / 7I73 | 1 each | Purchased / purchased / spare allocated | F07, firmware and cable power |
 | Axis drives and motors | 3 pairs | Retain provisionally | F03–04, exact pulse and current ratings |
-| VFD and spindle | 1 pair | Retain provisionally | F05, VFD variant, settings and independent spindle documentation if available |
+| MK100-1S2.2G-DK and GDZ-80-2.2B | 1 pair | Retain provisionally | [F05](../spindle-review.md#installed-hardware), supply compatibility and drive settings |
 | Spindle pump and tool coolant pump | 1 each | Both independently manual | F05, individual load and switching ratings |
 | PC, dedicated NIC, Ethernet and panel link | 1 set | Inventory first | F07, real-time test and physical route |
 | Start / Pause buttons, MPG wheels | 2 / 3 | Specify after mockup | F08, contact and encoder compatibility |
@@ -84,7 +84,7 @@ If 24 VDC and the 350 W comparison are confirmed, a 15 A / 360 W unit matches no
 | VFD reference | SPINX1A analog side | 3 mA plus other loads | Separate from logic. Verify available reference current and other consumers. |
 | Field DC | Contacts, sensors, interface coils, feedback | Unknown | Check which rail exists, simultaneous load and transients. |
 | Drive DC | XYZ drives | Unknown | Document existing supply and duty before changing it. |
-| AC | VFD, pumps, PC and supply inputs | Unknown | Use actual input plates and startup requirements. Do not size from spindle output power. |
+| AC | VFD, pumps, PC and supply inputs | VFD input appears 20 A, total unknown | Use actual input plates and startup requirements. Do not size from spindle output power. |
 
 For each rail record continuous total, peak duration, simultaneous peak, usable capacity after derating, cable loss and residual margin. Unknown values block selection. Do not add currents across unlike voltages.
 
