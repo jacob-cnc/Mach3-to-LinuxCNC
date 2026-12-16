@@ -141,6 +141,12 @@ class DiagnosticsTab(QWidget):
                     or not 0 <= s.timestamp - previous[1] <= 0.5 or (pending and not s.at_rest)):
                 self._endpoint = None
                 self._log_row("-", "F09", "discarded", "Interrupted interval or invalid endpoint")
+            elif self._endpoint is not None and any(
+                    abs(now - start) >= 2**31
+                    for now, start in zip(counts, self._endpoint[1:])):
+                # Match the F09 importer even if a later poll returns to range.
+                self._endpoint = None
+                self._log_row("-", "F09", "discarded", "Possible counter reset or wrap")
             elif pending:
                 sample = [s.sequence, *counts]
                 if self._endpoint is None:
@@ -225,6 +231,10 @@ class DiagnosticsTab(QWidget):
                 text = "Raw scale counts    " + "    ".join(
                     f"{axis.upper()} {_fmt(data.get(axis + '-scale-counts'))}"
                     for axis in "xyz")
+                if self._endpoint is not None:
+                    text += "\nSince start (counts): " + "  ".join(
+                        f"{axis.upper()} {data[axis + '-scale-counts'] - start:+d}"
+                        for axis, start in zip("xyz", self._endpoint[1:]))
             self.scale_note.setText(text)
         if self.hal.rowCount() != len(pins):
             self.hal.setRowCount(len(pins))
