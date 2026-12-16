@@ -810,3 +810,32 @@ def test_pending_surface_does_not_hide_offset_change(win, clock):
     assert p.measurement is None
     assert not p.btn_apply.isEnabled()
     assert p.apply() is None
+
+@pytest.mark.parametrize("stage", ["work", "setter", "boss"])
+def test_unfinished_entry_blocks_probe_click_before_poll(win, clock, monkeypatch, stage):
+    if stage == "boss":
+        p, _ = _outside_ready(win, clock, "boss", 5.0, 4.3)
+        p.out_size.set_value_in(2.0)
+        step(win, clock, 0.05)
+        field = p.out_clear_z
+    else:
+        p = (ready_setter if stage == "setter" else ready_probe)(win, clock)
+        field = next(iter(p.entries.values()))
+    button = p.btn_measure_tool if stage == "setter" else p.btn_probe
+    assert button.isEnabled()
+    field.edit.setText("-")
+    field.edit.setModified(True)
+    # A keyboard activation can precede the next snapshot/UI refresh.
+    calls = []
+    original = win.backend.probe_cycle
+
+    def record(*args):
+        calls.append(args)
+        return original(*args)
+
+    monkeypatch.setattr(win.backend, "probe_cycle", record)
+    button.click()
+    assert not calls
+    assert field.edit.isModified() and field.edit.text() == "-"
+    chip = p.chip_tool_result if stage == "setter" else p.chip_result
+    assert "Finish" in chip.text()
