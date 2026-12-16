@@ -92,6 +92,10 @@ class BoreMeasurement:
         return tuple(self.fit.centre_work[i] + self.g5x[i] - value_in for i in (0, 1))
 
 
+_TABLE_CHANGED = "Tool table length changed: measure again"
+_OFFSET_CHANGED = "Work offset changed: probe again"
+
+
 class ProbingTab(QWidget):
     message = pyqtSignal(str, str)
 
@@ -259,6 +263,9 @@ class ProbingTab(QWidget):
             return "no link"
         if s.tool != m[0]:
             return f"T{m[0]} is no longer in the spindle: measure again"
+        current = next((t.z_offset_in for t in s.tools if t.number == m[0]), None)
+        if current != m[2]:
+            return _TABLE_CHANGED
         if s.probe_busy or not s.at_rest:
             return "wait for the machine to stop"
         return ""
@@ -325,7 +332,11 @@ class ProbingTab(QWidget):
         self.chip_tool_ready.set("Ready to measure" if not why else why,
                                  "ok" if not why else ("info" if busy else "idle"))
         self.btn_measure_tool.setEnabled(not why)
-        self.btn_apply_tool.setEnabled(not self.apply_tool_block_reason(s))
+        apply_reason = self.apply_tool_block_reason(s)
+        self.btn_apply_tool.setEnabled(not apply_reason)
+        if self.tool_measurement is not None and apply_reason == _TABLE_CHANGED:
+            self.tool_measurement = None
+            self.chip_tool_result.set(apply_reason, "error")
         m = self.tool_measurement
         u = self.units
         c = self.calibration
@@ -562,6 +573,10 @@ class ProbingTab(QWidget):
             return "no measurement"
         if s is None or not s.connected:
             return "no link"
+        offsets = s.offsets.wcs[s.offsets.active_index]
+        current = tuple(offsets[:2]) if isinstance(m, BoreMeasurement) else offsets[m.axis]
+        if current != m.g5x:
+            return _OFFSET_CHANGED
         if not m.same_setup(s, self._tip_d(s)):
             return "tool, tool length, tip size, work system or G92 changed: probe again"
         if s.probe_busy or not s.at_rest:
@@ -657,6 +672,8 @@ class ProbingTab(QWidget):
         apply_why = self.apply_block_reason(s)
         self.btn_apply.setEnabled(not apply_why)
         if self.measurement is not None and apply_why and "changed" in apply_why:
+            if apply_why == _OFFSET_CHANGED:
+                self.measurement = None
             self.chip_result.set(apply_why, "error")
         self._render_result()
         self._update_setter(s)
