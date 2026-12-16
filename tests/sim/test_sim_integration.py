@@ -149,6 +149,7 @@ def test_01_binds_every_gui_pin_without_disturbing_signals(backend):
 
 
 def test_02_estop_reset_power_and_home(backend):
+    poll_for(backend, 0.3)          # commands need a polled snapshot first
     ok(backend.estop_reset())
     ok(backend.machine_on())
     assert poll_for(backend, 1, lambda s: s.power is PowerState.ON).power is PowerState.ON
@@ -299,6 +300,7 @@ def test_11_estop_locks_motion(backend):
 
 
 def test_12_open_estop_chain_forces_estop_and_blocks_reset(backend):
+    poll_for(backend, 0.3)          # commands need a polled snapshot first
     ok(backend.estop_reset())
     ok(backend.machine_on())
     assert poll_for(backend, 1, lambda s: s.power is PowerState.ON).power is PowerState.ON
@@ -409,7 +411,9 @@ def test_14_tool_change_applies_length(backend):
     s = poll_for(backend, 5, lambda s: s.tool == 1 and gets("mode-is-manual") == "TRUE")
     assert s.tool == 1 and s.tool_change_request is None
     assert gets("tool-changed") == "FALSE"             # handshake released
-    assert s.offsets.tool_length_in == pytest.approx(1.1)
+    # 1.1 after test_13's edit, 1.0 from the clean table when run alone.
+    length = next(t.z_offset_in for t in s.tools if t.number == 1)
+    assert s.offsets.tool_length_in == pytest.approx(length)
     assert backend.delete_tool(1).status is CommandStatus.REJECTED
 
 
