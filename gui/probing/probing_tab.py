@@ -595,6 +595,17 @@ class ProbingTab(QWidget):
         self._expire_obstruction(s)
         cfg = self.backend.probe_config()
         unavailable = link_block_reason(s)
+        # A returned link cannot establish what happened during the gap.
+        # Forget local request IDs before consuming any delayed completion.
+        if unavailable:
+            if self._request or self.measurement is not None:
+                self._request = ""
+                self.measurement = None
+                self.chip_result.set(f"{unavailable}: probe again", "error")
+            if self._tool_request or self.tool_measurement is not None or self.calibration is not None:
+                self._tool_request = ""
+                self.tool_measurement = self.calibration = None
+                self.chip_tool_result.set(f"{unavailable}: measure again", "error")
         for sid, chip in self.device_chips.items():
             if unavailable:
                 chip.set("unavailable", "warn")
