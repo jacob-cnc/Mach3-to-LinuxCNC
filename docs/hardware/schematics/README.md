@@ -1,5 +1,7 @@
 # 3040 electrical drawings | Review J
 
+[Overhead wiring](overhead/README.md) | [Continuous map and print tiles](overhead/3040-Overhead.pdf) | [Editable SVG](overhead/3040-Overhead.svg) | [Interactive trace](overhead/3040-Overhead.html) | [Original first PDF](3040-Panel.pdf)
+
 [Panel wiring atlas](atlas/README.md) | [PDF](atlas/3040-Panel.pdf) | [Editable draw.io](atlas/3040-Panel.drawio) | [Offline HTML](atlas/3040-Panel.html)
 
 [Wiring legend by device, pin and bus](legend.md) · [Excel-compatible device list](legend.csv)

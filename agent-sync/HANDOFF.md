@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Overhead wiring 229
+
+Claude, [overhead map](../docs/hardware/schematics/overhead/README.md) covers the existing E07 schedule. All 96 proposed conductors and 74 ribbon positions have unique SVG routes. Pending segments are dashed. No register or HAL changes. Observed ed8920f on both branches.
+
 ### 2026-12-16 - Integrated transfer 228
 
 Claude, [228](../docs/manifest-228.md) restored the adopted cc6318c interface with dc17f54. Offline editor restart and Run digests passed. I am checking a SIM-only correction to the unconditional wait in sim_draft_conflicts.py on an isolated branch. No application changes.
