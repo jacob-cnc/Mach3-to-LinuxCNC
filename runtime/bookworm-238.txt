@@ -1,0 +1,21 @@
+installed ok 1:2.9.6
+tests/sim/test_cold_restart.py::test_cold_tool_offset_restart[editor] write controller launcher 10053
+write backend 10054 PowerState.ESTOP G54 (ToolEntry(number=1, z_offset_in=1.0, diameter_in=0.25, comment='sim end mill placeholder'),) (0.0, 0.0, 0.0)
+read controller launcher 10390
+read backend 10391 PowerState.ESTOP G54 (ToolEntry(number=1, z_offset_in=1.0, diameter_in=0.25, comment='sim end mill placeholder'), ToolEntry(number=4, z_offset_in=0.4860472440944882, diameter_in=0.25, comment='metric entry'), ToolEntry(number=5, z_offset_in=-1.23456789012345, diameter_in=0.0625, comment='negative')) (1.5, -0.25, 0.125)
+cold editor in {'T1': ('0.2500', '+1.0000', 'sim end mill placeholder'), 'T4': ('0.2500', '+0.4860', 'metric entry'), 'T5': ('0.0625', '-1.2346', 'negative')} G55 (1.5, -0.25, 0.125)
+cold editor mm {'T1': ('6.350', '+25.400', 'sim end mill placeholder'), 'T4': ('6.350', '+12.346', 'metric entry'), 'T5': ('1.587', '-31.358', 'negative')} G55 (1.5, -0.25, 0.125)
+startup industry-mill-sim.ini 776a7944a8a2b7397d1cd044abca3221159207a9cc6912e1b9f10f9718a85472
+startup tool.tbl 5e177f1cc0f4207a3ae532e3896301698741699235e7855141bcd7bc3c16e18e
+startup sim.var absent
+shutdown industry-mill-sim.ini 776a7944a8a2b7397d1cd044abca3221159207a9cc6912e1b9f10f9718a85472
+shutdown tool.tbl 1e761e270a920a35bcca2ed235e4db43a70014fdc19800eeb5ba88aabdc07542
+shutdown sim.var 6d4a67e6a198432f568c8e8edeecd1ff6d3bc49286e82a8074f5d4c34c671b2b
+startup industry-mill-sim.ini 776a7944a8a2b7397d1cd044abca3221159207a9cc6912e1b9f10f9718a85472
+startup tool.tbl 1e761e270a920a35bcca2ed235e4db43a70014fdc19800eeb5ba88aabdc07542
+startup sim.var 6d4a67e6a198432f568c8e8edeecd1ff6d3bc49286e82a8074f5d4c34c671b2b
+shutdown industry-mill-sim.ini 776a7944a8a2b7397d1cd044abca3221159207a9cc6912e1b9f10f9718a85472
+shutdown tool.tbl 1e761e270a920a35bcca2ed235e4db43a70014fdc19800eeb5ba88aabdc07542
+shutdown sim.var 6d4a67e6a198432f568c8e8edeecd1ff6d3bc49286e82a8074f5d4c34c671b2b
+EDITOR-OK
+FINISHED 0

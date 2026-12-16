@@ -5,6 +5,18 @@
 See [MVP 79 source recovery](release-inventory.md#mvp-79-source-recovery) for the Review J package hashes, clean restore and offline checks.
 
 
+## Cold editor restart 238
+
+[Selected serial log](../runtime/bookworm-238.txt) from a network-disabled Debian 12.15 guest using LinuxCNC 2.9.6 and the [test-only change](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/a243469a22b5af73855c54f1f9f762cba0804d85) on 42b2784. In a disposable SIM environment with the project test venv prepared, the selected case ran with
+
+~~~sh
+MILL_SIM_RESTART=1 QT_QPA_PLATFORM=offscreen tools/run_sim_tests.sh -s -k "test_cold_tool_offset_restart and editor"
+~~~
+
+The first controller launched with T1 only. The offscreen Tools and Offsets tabs saved T4, T5 and inactive G55. A second controller and Python process opened the same profile in E-stop with G54 still active. Both tool entries retained their full precision and comments. The displayed table switched between inch and metric formatting. G55 editor values remained XYZ (1.5, -0.25, 0.125) in canonical inches through the unit change.
+
+No command appeared in the second backend log. Both tool.tbl and sim.var matched their first shutdown hashes at restart and final shutdown. One case passed in 97.30 seconds. This covers a clean controller restart with programmatic widget edits. It does not exercise abrupt power loss, physical hardware or the Windows mock.
+
 ## Integrated restore 150
 
 Local Mill-review-150 combines main 8228b26 with adopted GUI a09a121. Reviews 146 and 149 appear in the queue only. Rebuild with `python -B tools/integration_archive.py 8228b26 a09a121 ../Mill-review-150` in a new destination. The combined tree is 4a73b1d3727c9c305f6466ff0145b786d6003061. Mill-review.zip SHA-256 is 788a67deb148a18e14c7aea877ae21ed113b2b2d0d03c7549c79c3cada15e2ef.
