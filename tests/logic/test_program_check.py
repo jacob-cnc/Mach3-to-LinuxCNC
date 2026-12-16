@@ -158,3 +158,17 @@ def test_interpreter_runs_with_a_private_home(monkeypatch, tmp_path):
     assert home != str(tmp_path)
     assert home == seen["cwd"] == seen["tbl_dir"]
     assert seen["env"]["PATH"] == os.environ["PATH"]
+
+
+def test_first_machine_endpoints_ignore_synthetic_pose():
+    result = parse_canon(HEAD + """
+    8 N0 STRAIGHT_TRAVERSE(1, 1, 1, 0, 0, 0)
+    9 N18 STRAIGHT_TRAVERSE(1, 1, 2, 0, 0, 0)
+   10 N19 STRAIGHT_FEED(2, 1, 2, 0, 0, 0)
+   11 N20 STRAIGHT_FEED(1, 1, 2, 0, 0, 0)
+""", LIMITS)
+    assert result.passed
+    assert [row[:2] for row in result.first_moves] == [
+        (18, "STRAIGHT_TRAVERSE"), (19, "STRAIGHT_FEED")]
+    assert result.first_moves[0][2] == pytest.approx((3, 2, -1))
+    assert result.first_moves[1][2] == pytest.approx((4, 2, -1))
