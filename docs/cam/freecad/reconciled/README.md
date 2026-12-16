@@ -60,3 +60,15 @@ The Windows offline editor suite passed all seven tests on adopted GUI 1e691aa (
 Run `python -B tools/check_cam_resume.py TRUSTED_GUI_ROOT` from main against the combined review through proposal 44. The fixture uses the four retained LF v2 files and synthetic tool entries. For each file it selects twelve source lines immediately after arcs, checks the generated text against the restart subset and compares every remaining parsed move and source-line number with the original.
 
 Through proposal 43 all 48 plans failed the subset check because a standalone arc had no center. Correcting that alone left 24 path mismatches. Four-decimal formatting shifted some starting coordinates by up to 0.00005 inch. Combined tree a8794e2c passed all 48 comparisons. This is an offline comparison using the same reader for both paths. It does not check native interpretation, clearance, physical motion or operator approval.
+
+### Independent decimal comparison
+
+The same command checks every explicit motion line in eight LF FreeCAD revisions and four controlled PureCutCNC exports. It verifies file hashes against SHA256SUMS and the [PureCutCNC report](../../purecut/controlled.json). For these specific absolute-coordinate posts, the test derives the preceding XYZ and feed values from the literal source words using decimal arithmetic independently of the GUI reader. It checks tool and length register, units, spindle command, approach order and height, exact return coordinates and feed, unchanged remaining source lines and restart subset acceptance.
+
+| Retained exports | Matched plans | Expected refusals |
+| --- | ---: | ---: |
+| FreeCAD v1 and v2 | 804 | 48 |
+| PureCutCNC v1 and v2 | 594 | 20 |
+| Total | 1,398 | 68 |
+
+All 1,466 motion lines on a8794e2c produced the expected result. Refusals required missing absolute coordinates or an unset feed. The earlier four-decimal formatter failed the independent comparison on all twelve files, including a feed of 3.93701 rounded to 3.937. The approach comparison checks the programmed arithmetic only. These results do not establish clearance, controller behavior or suitability for a real restart.

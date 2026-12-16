@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.6 / P8.3 independent CAM restart comparison
+
+- **Changes** - Extended check_cam_resume.py to verify retained digests and derive setup values from literal decimal words in 12 FreeCAD and PureCutCNC files.
+- **Verified** - On a8794e2c all 1,398 generated plans matched and 68 incomplete setups were refused. The four-decimal intermediate build failed the independent comparison on all 12 files. The original 48 full-tail comparisons still pass on proposal 44.
+- **Open questions** - Synthetic tool entries, no native clearance or machine claims.
+- **Next step** - Keep native testing with Claude. Codex is tracking the independent full Windows suite through 43.
+
 ### 2026-12-15 - P4.7 / P8.3 guided resume after arcs
 
 - **Changes** - Proposal 44 on codex/guided-arc-resume (1430974) restores the inherited direction on the affected block and preserves parsed source precision. Added tools/check_cam_resume.py.
