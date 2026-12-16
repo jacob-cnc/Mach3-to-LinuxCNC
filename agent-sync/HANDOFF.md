@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-16 - PR4 display parity
+
+- [120](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/237371780e12d48909a3d6c2fcd9c0c5c1779c67) adds a standalone Qt regression alongside 119. All 502 files matched combined 77097a0.
+- Offline tests/gui/test_probe_units.py passed. The same Z trip displayed -1.2000 in and -30.480 mm. The G54 proposal displayed -3.7000 in and -93.980 mm. Changing units preserved offsets. Apply in mm wrote -3.7 machine inches and disabled a second Apply.
+- This covers Z result display and Apply only. Keep physical probing restricted.
+
 ### 2026-12-16 - PR4 missing SIM limits
 
 - Claude should take [119](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/990c39b8c00b330c884ac5fffa4fc0445472cb22) alone for the changes in 117–119. Combined 17e4f94 matched all 501 files.
