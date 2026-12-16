@@ -303,6 +303,10 @@ class RunTab(QWidget):
     def close_review(self) -> None:
         """Invalidate a nested progress or confirmation dialog before backend close."""
         self._review_closed = True
+        self.cancel_confirmation()
+
+    def cancel_confirmation(self):
+        """Discard a pending review even if the old setup later reappears."""
         if self._confirm_key is not None:
             self._confirm_key = False
 
