@@ -28,11 +28,29 @@ Show the names of operations sharing a feature inline. Editing a hole center sha
 | Delete referenced geometry | Identify affected operations before proceeding |
 | Mirror or array | Create independent geometry or a self-contained pattern |
 
-## Next discussion - job coordinates and setup
+## Job coordinates and repeated blanks
 
-Proposal for a single setup: keep all dimensions in one job frame. Choose the zero point of imported geometry once. Store the intended work coordinate system with the setup, defaulting to G54. Changing G54 to G55 keeps job coordinates unchanged. Leave physical offsets to the Offsets tab. Never silently inherit a different active system on reopen.
+Define one program origin. Default to absolute coordinates including bottom Z. A recessed surface at Z -2 mm with bottom Z -8 mm has 6 mm depth. Show the destination directly. In absolute mode, editing the surface alone leaves the bottom at -8.
 
-Desk exercise: a bracket has a 2 mm deep recess. Drill 6 mm below its floor with job Z0 at the top surface. Compare entering a start plane of -2 and a positive depth of 6 with entering an absolute bottom of -8. Both should resolve to the same bottom without a stock model or a link to the recess operation. Decide which entry mode opens by default and which value stays fixed if the start plane changes.
+**Open Z question.** Avoid ambiguous "Z start". Candidate geometry labels are Surface Z and Bottom Z. Separately identify where rapid ends and feeding begins, and the clearance used between locations. A surface value alone confers no approach clearance. No approach rule, clearance value or UI placement is approved.
+
+**Multiple offsets are in scope.** Author the part once. Apply an ordered selection of work offsets to identical blanks. Changing placements leaves part coordinates intact. Leave physical offsets to the Offsets tab. The [GUI interface](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/fc8bdaf/machine/interface.py#L163) lists G54 through G59.3. End-to-end repeated jobs remain unverified.
+
+### Four-blank sequencing exercise
+
+G54, G55, G56 and G57 each receive A and B with T1, then C with T2. Each mode must schedule exactly 12 unique operation/offset pairs.
+
+| Required mode | Order |
+| --- | --- |
+| By blank | A B C at G54, then A B C at G55, G56 and G57 in turn |
+| By operation | A at all four offsets, then B at all four, then C at all four |
+| By tool | A B at each offset in turn, then C at each offset in turn |
+
+### Proposal for review
+
+Expose offset selection and sequencing in a compact output panel. Default to one explicit offset. Save both choices with the job and freeze them in the generated revision. Resolve the schedule before posting so review, preview and output share one order. Include transitions between blanks in review. Track simulated stock separately per blank when enabled.
+
+If another T1 operation D follows C, combining D with A and B could change the part sequence. Proposed default is to group consecutive tool uses only, preserving A B C D on each blank. Show the second T1 visit. Leave any reorder to the operator.
 
 ## Operator requirements
 
