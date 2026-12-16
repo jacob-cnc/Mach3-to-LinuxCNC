@@ -247,7 +247,10 @@ declare G20 or G21 before their first move, or Start is refused.</p>
 They stay in counts when you switch between inches and millimetres. They are
 neither work coordinates nor handwheel requests. OFFLINE and SIM do not report
 physical scale readings.</p>
-<p>For the F09 survey, preserve the whole X, Y, Z row at both ends of each
+<p>F09 start and end record the next available sample at each endpoint in Diagnostics.
+A complete pair appears as an interval in Save log. Discard interrupted observations.
+The controls require fresh counts and machine off or E-stop status. This display cannot
+verify physical isolation. For the F09 survey, preserve the whole X, Y, Z row at both ends of each
 recorded interval. Use independently measured travel. A missing value is
 unknown. Never enter zero in its place.</p>
 <p><b>Scale counts unavailable</b> means the readings cannot be used.

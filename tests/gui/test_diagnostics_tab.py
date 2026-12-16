@@ -112,6 +112,21 @@ def test_scale_counts_and_board_trip(tab, tmp_path):
     assert cell(tab, "I00") == "not fitted"
     assert tab.scale_note.text().split() == ["Raw", "scale", "counts", "X", "0",
                                             "Y", "-1234", "Z", "5678"]
+    assert tab.capture.isEnabled()
+    tab.capture.click()
+    tab.update_snapshot(b.poll())
+    assert tab.capture.text() == "Record F09 end"
+    c["x-scale-counts"] = -5080
+    tab.capture.click()
+    tab.update_snapshot(b.poll())
+    import json
+    pair = json.loads(tab.log.item(tab.log.rowCount()-1, 4).text())
+    assert [v[1:] for v in pair] == [[0, -1234, 5678], [-5080, -1234, 5678]]
+    tab.capture.click()
+    tab.update_snapshot(b.poll())
+    tab.update_snapshot(dataclasses.replace(b.poll(), freshness=Freshness.STALE))
+    assert not tab.capture.isEnabled() and tab.capture.text() == "Record F09 start"
+    assert tab.log.item(tab.log.rowCount()-1, 3).text() == "discarded"
     c.update({"spindle-on": True, "spindle-run-enable": False,
               "spindle-speed": 7500.5, "spindle-forward": False, "spindle-reverse": True})
     tab.update_snapshot(b.poll())
@@ -132,6 +147,7 @@ def test_scale_counts_and_board_trip(tab, tmp_path):
     b._bound.remove("y-scale-counts")
     tab.update_snapshot(b.poll())
     assert "Y --" in tab.scale_note.text()
+    assert not tab.capture.isEnabled()
     c["mesa-link-trip"] = True
     tab.update_snapshot(b.poll())
     assert cell(tab, "I03") == "--"
