@@ -29,7 +29,7 @@ from gui.components.widgets import (
 from gui.unit_state import UnitState
 from machine.cycle import ProgramState
 from machine.interface import (
-    AXIS_LETTERS, CommandResult, CommandStatus, MachineBackend, MachineSnapshot,
+    AXIS_LETTERS, CommandResult, CommandStatus, MachineBackend, MachineSnapshot, OperatingMode,
     absent_panel_limit_reason, home_block_reason, link_block_reason, manual_block_reason, override_limits_block_reason,
     mdi_block_reason, touch_off_block_reason,
 )
@@ -46,7 +46,7 @@ class ManualTab(QWidget):
         self.backend = backend
         self.units = units
         self._snap: Optional[MachineSnapshot] = None
-        self._wheel_origin: Optional[tuple] = None
+        self._wheel_origin = [None] * 3
 
         root = QHBoxLayout(self)
         root.setContentsMargins(8, 8, 8, 8)
@@ -387,29 +387,46 @@ class ManualTab(QWidget):
                 self.lbl_per_count.setText(f"{u.increment(travel)} per count")
             else:
                 self.lbl_per_count.setText(f"{u.increment(travel)} per count, stops with wheel")
-        # Wheels: counts since the panel became eligible.
-        eligible = not block and travel is not None
-        if not eligible or self._wheel_origin is None:
-            self._wheel_origin = p.wheel_counts
-        for i in range(3):
-            if unavailable or absent:
+        # Count only between observed eligible samples, independently per wheel.
+        why = (unavailable or block or ("7I73 not fitted" if absent else "")
+               or ("panel disconnected" if not p.connected else "")
+               or p.jog_block_reason or ("invalid selector" if travel is None else ""))
+        pins = {pin.name for pin in s.hal_pins if pin.bound and pin.value is not None}
+        enable_unknown = (s.mode is not OperatingMode.OFFLINE and not absent
+                          and not unavailable and "jog-enable" not in pins)
+        missing = []
+        for i, axis in enumerate("xyz"):
+            unknown = s.mode is not OperatingMode.OFFLINE and "mpg-" + axis not in pins
+            if unavailable or absent or not p.connected or enable_unknown or unknown:
+                self._wheel_origin[i] = None
                 self.wheel_counts[i].setText("--")
                 self.wheel_vel[i].setText("--")
-                self.wheel_state[i].set("locked", "idle")
+                if enable_unknown or (unknown and not why):
+                    missing.append(axis.upper())
+                    self.wheel_state[i].set("unknown", "warn")
+                else:
+                    self.wheel_state[i].set("locked", "idle")
                 continue
-            n = p.wheel_counts[i] - self._wheel_origin[i]
+            if why or self._wheel_origin[i] is None:
+                self._wheel_origin[i] = None if why else p.wheel_counts[i]
+            n = 0 if why else p.wheel_counts[i] - self._wheel_origin[i]
             self.wheel_counts[i].setText(f"{n:+d}")
             ax = s.axes[i]
             self.wheel_vel[i].setText(f"{u.feed(abs(ax.velocity_in_s) * 60)}")
-            if not eligible:
+            if why:
                 self.wheel_state[i].set("locked", "idle")
             elif ax.moving:
                 self.wheel_state[i].set("moving", "ok")
             else:
                 self.wheel_state[i].set("ready", "info")
-        why = block or p.jog_block_reason
-        self.lbl_jog_block.setText(f"Wheels locked: {why}" if why else
-                                   "Wheels active. Counts turned while locked are discarded.")
+        if enable_unknown:
+            self.lbl_jog_block.setText("Wheel enable unknown: HAL jog-enable unavailable")
+        elif why:
+            self.lbl_jog_block.setText(f"Wheels locked: {why}")
+        elif missing:
+            self.lbl_jog_block.setText(f"Wheel counts unavailable: {', '.join(missing)}")
+        else:
+            self.lbl_jog_block.setText("Wheels active. Counts turned while locked are discarded.")
         # Overrides.
         for key, ch in (("feed", p.feed), ("spindle", p.spindle), ("rapid", p.rapid)):
             req, app, chip = self.ovr[key]
