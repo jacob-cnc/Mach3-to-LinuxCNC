@@ -4,6 +4,7 @@ import dataclasses
 from math import isnan
 
 import pytest
+import pyqtgraph as pg
 
 from gui.components.position_view import PositionView, travel_limits_in
 from gui.main_window import MainWindow
@@ -160,3 +161,36 @@ def test_view_refits_on_resize_until_operator_zooms(qtbot):
     assert not view.auto_fit
     view.btn_fit.click()
     assert view.auto_fit
+
+
+def _hover_at(plot, x, y):
+    vb = plot.getViewBox()
+    scene = vb.mapViewToScene(pg.Point(x, y))
+    plot.hover.on_moved(scene)
+    return plot.hover
+
+
+def test_every_graph_shows_hover_coordinates(win, clock):
+    import pyqtgraph  # noqa: F401
+    win.resize(1920, 1080)
+    win.show()
+    step(win, clock, 0.2)
+    view = win.manual.position_view
+    view.fit()
+    h = _hover_at(view.plot, 3.0, 2.0)
+    assert h.label.isVisible() and h.label.text().startswith("X 3.0000  Y 2.0000 in")
+    win.units.set_units(DisplayUnits.MM)
+    h = _hover_at(view.plot, 76.2, 50.8)
+    assert h.label.text() == "X 76.200  Y 50.800 mm"
+    win.units.set_units(DisplayUnits.INCH)
+    preview = win.edit.preview if hasattr(win.edit, "preview") else win.run.preview
+    for plot in (win.run.preview.plot, win.diagnostics.waveforms.err_plot,
+                 win.diagnostics.waveforms.pos_plot, preview.plot):
+        assert hasattr(plot, "hover"), plot
+    plot = win.run.preview.plot
+    plot.getViewBox().setRange(xRange=(0, 2), yRange=(0, 2), padding=0)
+    win.run.preview.redraw()                 # clear() drops items: crosshair comes back
+    h = _hover_at(plot, 1.0, 0.5)
+    assert h.vline.scene() is not None and "work" in h.label.text()
+    h.hide()
+    assert not h.label.isVisible()

@@ -24,6 +24,7 @@ from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import QComboBox, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from gui.colors import COLORS, FONTS
+from gui.components.hover_readout import attach_hover
 from gui.unit_state import UnitState
 from machine.interface import Freshness, MachineSnapshot
 
@@ -77,6 +78,7 @@ class PositionView(QWidget):
         self.plot.setMenuEnabled(False)
         self.plot.hideButtons()
         self.plot.scene().sigMouseClicked.connect(self._on_click)
+        attach_hover(self.plot, self._hover_text)
         # Keep the envelope framed as the section resizes, until the operator
         # pans or zooms by hand; Fit envelope (or double-click) re-arms it.
         self.auto_fit = True
@@ -183,6 +185,11 @@ class PositionView(QWidget):
             vb.setRange(xRange=(self._pos[a] * k - span, self._pos[a] * k + span),
                         yRange=(self._pos[b] * k - span, self._pos[b] * k + span))
             self._fitted = True
+
+    def _hover_text(self, x: float, y: float) -> str:
+        a, b = self._axes()
+        n = 3 if self.units.is_metric else 4
+        return f"{'XYZ'[a]} {x:.{n}f}  {'XYZ'[b]} {y:.{n}f} {self.units.suffix}"
 
     def _manual_range(self, *_args) -> None:
         self.auto_fit = False
