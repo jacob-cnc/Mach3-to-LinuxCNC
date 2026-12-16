@@ -87,6 +87,7 @@ def setup_revision(s: MachineSnapshot, ini) -> str:
         "ini": [getattr(ini, "ini_path", ""), list(getattr(ini, "limits", ()) or ()),
                 getattr(ini, "linear_units", "")],
         "tools": [(t.number, t.z_offset_in, t.diameter_in) for t in s.tools],
+        "tool_source_warning": s.tool_source_warning,
         "program_units": s.program_units,
         "spindle_tool": s.tool,
         "tlo": o.tool_length_in,
@@ -216,6 +217,8 @@ class ProgramGate:
             return "the controller has another program loaded"
         if s.program_state in ACTIVE:
             return "program active"
+        if s.tool_source_warning:
+            return s.tool_source_warning
         if not s.at_rest:
             return "axes moving: check when they have stopped"
         return ""
@@ -260,6 +263,8 @@ class ProgramGate:
         """Start a check of the loaded snapshot; '' or the reason it cannot."""
         why = self.check_block_reason(s)
         if why:
+            if s is not None and s.tool_source_warning and self.enforced:
+                self.invalidate()
             return why
         self.invalidate()                         # an older result never survives
         why = self._snapshot_problem(capture=True)
@@ -342,6 +347,9 @@ class ProgramGate:
     # ----------------------------------------------------------- start
     def start_block_reason(self, s: MachineSnapshot) -> str:
         why = self._start_state_reason(s)
+        if (self.enforced and s.tool_source_warning and s.program_state not in ACTIVE
+                and (self.checking or self.passed is not None)):
+            self.invalidate()
         if why or not self.enforced:
             return why
         why = self._snapshot_problem()
@@ -357,6 +365,8 @@ class ProgramGate:
             return "LIVE program starts are not released (P4.7)"
         if s.freshness is not Freshness.FRESH:
             return f"machine data {s.freshness.value}"
+        if s.program_state not in ACTIVE and s.tool_source_warning:
+            return s.tool_source_warning
         if s.program_state not in ACTIVE and not s.at_rest:
             return "axes moving"
         ident = self.identity(s)
