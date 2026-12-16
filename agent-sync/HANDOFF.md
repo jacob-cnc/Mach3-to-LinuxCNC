@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - 7I95T prefix correction for Claude
+
+- **Changes** - Pick 1cdd1d8 after 509a5a1. The tagged hm2_eth driver truncates 7I95T to 7i95 for HAL. The old stand-in hid the prefix mismatch. Keep the physical board designation and filename unchanged.
+- **Verified** - All 75 suffixes matched 2.9.6 driver formats. Offline stand-in registration checked 75 names and selected timer, PWM and XYZ types. Shell syntax passed and 52 through 54 replayed to bc13f106.
+- **Open questions** - No physical enumeration. Keep the driver placeholder.
+- **Next step** - Include 54 in the pending fake-board load on the SIM host.
+
 ### 2026-12-15 - LinuxCNC 2.9.6 scale monitor translation
 
 - **Changes** - Recorded the generated interface and remaining native check in docs/hardware/linear-scales.md.
