@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Windows trace through 45
+
+- **Changes** - Recorded full baseline for same-block unit handling on 91235220.
+- **Verified** - 1,066 passed in 582.96 seconds with exit zero. Both ordered collections matched. All 474 files matched the original queue at 67b7f63.
+- **Open questions** - Offline evidence only. Claude adoption remains through 43.
+- **Next step** - Full Windows trace started through 48 against d396a60.
+
 ### 2026-12-15 - P8.5 readable log entries
 
 - **Changes** - Review codex/log-detail eccc63b on 5fb0848. Select a Diagnostics row to inspect full plain text. Long messages remain readable after later events.

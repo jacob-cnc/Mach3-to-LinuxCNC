@@ -55,6 +55,8 @@ The Windows offline run through 44 passed 1,060 tests in 572.63 seconds with cle
 
 [Proposal 45](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/f4ae2ec033678db890ff66e932c83cc409f9011b) resolves units before converting mock and preview lengths. Previously `G1 X25.4 F254 G21` produced 25.4 inches at 254 in/min. It now produces one inch at 10 in/min. Six regressions compare both unit transitions on lines and arcs, including center offsets and the next block. Standalone logic and backend passed 570 tests. Combined tree 91235220 passed 734 focused tests in 71.01 seconds and 28 CAM scans. No native behavior changed.
 
+The Windows offline suite through 45 passed 1,066 tests in 582.96 seconds with clean exit. Both ordered collections matched the journal. Post-test replay against 67b7f63 matched all 474 files on 91235220.
+
 [Proposal 46](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/3230fc9b1bfe3f46d4abdff99ec1121cef2103bb) adds offline P8.7 GUI tests with both sensors absent. In inch and metric displays the operator saves T2, confirms T1, activates G55, touches off XYZ and confirms T2. Probe and setter controls stay disabled at the final check. Machine coordinates and the work offset table remain fixed across the second change while work Z rises 0.375 inch. Run `python -m pytest tests/gui/test_absent_setup.py tests/backend/test_manual_setup.py tests/gui/test_tools_offsets_tabs.py` offscreen. All 16 passed on fc52c30 plus this test and on combined 5c801961. Native SIM and hardware remain open.
 
 The six-patch build through 35 passed all 939 Windows offline tests in 550.17 seconds. Post-run replay of the queue at 727b9c9 reproduced df22c0e3 and matched all 464 extracted files.
