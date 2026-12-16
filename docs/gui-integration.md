@@ -2,6 +2,10 @@
 
 ## Pending review order on 51a0c08
 
+Proposal 24 [968cf9a](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/968cf9a) warns when the controller and cached file disagree on tool numbers, Z or diameter, or when the file is unavailable. The first differing tool is identified above the table. Dimensions come from the controller and comments from disk. The warning describes the last available comparison. It relies on the existing file timestamp cache. The independent save-time check still rereads the file.
+
+Set `MILL_CHECK_TOOL_WARNING=1` and run `python -B tools/check_tool_restart.py PATH_TO_TRUSTED_GUI` from main in the GUI test environment. The four Windows trials cover comment-only and metric dimension edits, each with acknowledgment and timeout. After the metric timeout, a fresh GUI with retained controller dimensions showed a warning and could not overwrite the file. A new session reading the saved dimensions cleared the warning. All four passed on 958170f0, along with 276 backend and selected Tools tests. Fake bindings only. No physical tool changes or native reloads were exercised.
+
 Using the queue at main 7a31168, all 864 Windows offline tests in tests/logic, tests/backend and tests/gui passed in 483.12 seconds on tree `9718d7cfafd70dad94a3e9baeefea89386b5681c`. After pytest, replay confirmed all 20 intermediate trees and 451 extracted file names and SHA-256 digests. This run ends at proposal 20. See [P8.4](software-interface.md#p84-running-and-paused-display-units) for proposals 22 and 23.
 
 Proposal 21 [e71f587](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/e71f587) compares the nine logical panel inputs and jog-enable with raw samples at SIM attachment, wheel movement, button press and release, override changes and open rapid selection. It reuses existing polls. The comparison checks internal agreement. Keep the independent HAL observations in the SIM tests.

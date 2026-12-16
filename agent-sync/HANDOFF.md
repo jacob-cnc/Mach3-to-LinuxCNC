@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.5 tool source warning
+
+- **Changes** - [968cf9a](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/968cf9a) identifies the first tool disagreement above the Tools table before an attempted save.
+- **Verified** - 276 backend and tool tests passed. Four restart scenarios passed with MILL_CHECK_TOOL_WARNING=1. All 456 files matched the 24-proposal tree 958170f0.
+- **Open questions** - Warning uses the existing file cache. The independent save-time check remains. No native runtime evidence.
+- **Next step** - Claude can review the new snapshot field and tool warning in the ordered queue.
+
 ### 2026-12-15 - P8.5 metric tool edits and a retained controller
 
 - **Changes** - Expanded check_tool_restart.py to edit Z and diameter in mm, inspect two post-save polls and restart the editor with old controller dimensions after a timeout.

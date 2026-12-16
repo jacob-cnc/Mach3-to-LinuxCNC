@@ -56,6 +56,11 @@ def session(gui, root, phase, edit):
     try:
         tab.update_snapshot(backend.poll())
         assert not calls and not backend.command_log
+        if os.environ.get("MILL_CHECK_TOOL_WARNING") == "1":
+            assert tab.source_warning.isHidden() == (phase != "retained")
+            if phase == "retained":
+                assert "T1" in tab.source_warning.text()
+                assert "controller" in tab.source_warning.text() and "file" in tab.source_warning.text()
         if phase == "retained":
             # Restarting the display alone need not reload the controller.
             before = path.read_bytes()
