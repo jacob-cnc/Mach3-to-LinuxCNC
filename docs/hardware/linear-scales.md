@@ -28,6 +28,18 @@ Reuse the raw-scale path from [Industry CAM ff97050](https://github.com/jacob-cn
 
 Use the current actual-position GUI path. Never substitute commanded motion for a missing scale. Monitor encoder raw counts, measured travel, joint following error and pulse estimate separately. Compare changes from a common origin because a step accumulator and an incremental scale may start at different positions.
 
+### Reading axis travel in Diagnostics
+
+[GUI review 124](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/913b217fb34e5f41d6d0b43595101fec6dfb8fd7) adds these LIVE HAL table rows. Substitute y or z for the x prefix. Display values remain in inches.
+
+| Row | Source | Interpretation |
+| --- | --- | --- |
+| x-pos-cmd | joint.0.motor-pos-cmd | Requested motor position |
+| x-pos-fb | Encoder 00 position | Scaled table feedback, dependent on the configured sign and scale |
+| x-pulse-estimate | Stepgen 00 position feedback | Estimated travel from generated pulses, independent of actual table motion |
+
+Compare each row's change between the same two settled observations. Different starting origins can make absolute pulse and scale positions disagree. A dash is unavailable. Missing feedback never falls back to a pulse estimate. GUI polls cannot resolve servo timing. Retain raw counts and independent travel measurements for F09.
+
 ### Merge with the candidate LIVE profile
 
 The [integrated review patch](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/509a5a15328eb06b4ed1759c681098d9b095256a) already performs the merge on 04201b9. Do not load a second copy. Its placeholder driver name deliberately blocks startup. Existing pulse and following-error examples are unapproved.

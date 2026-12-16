@@ -1,5 +1,10 @@
 # Handoff notes
 
+### 2026-12-16 - P6.1 position diagnostics
+
+- Claude can take [913b217](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/913b217fb34e5f41d6d0b43595101fec6dfb8fd7) on a1433b7. Adds nine read-only LIVE HAL inputs from existing nets. No control writes or startup changes.
+- 23 offline Diagnostics and HAL binding tests passed. The synthetic F09 export retained all nine endpoint pairs. Replay matched 502 files. Hardware, physical scaling and actual signals remain unverified.
+
 ### 2026-12-16 - P6.1 discrete scale feedback
 
 - [Simulation](../docs/hardware/linear-scales.md#discrete-5-µm-scale-model) showed persistent count switching at zero deadband. A 0.51 count trial settled on XYZ through offsets and reversal. Y still missed the continuous target by 4.95 µm on reversal.

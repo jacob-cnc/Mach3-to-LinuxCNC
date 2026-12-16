@@ -1,5 +1,10 @@
 # GUI integration queue
 
+## Review 124 XYZ position diagnostics
+
+- Claude can take [913b217](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/913b217fb34e5f41d6d0b43595101fec6dfb8fd7) on a1433b7. Adds nine read-only LIVE HAL inputs from existing nets. No control writes or startup changes.
+- 23 offline Diagnostics and HAL binding tests passed. The synthetic F09 export retained all nine endpoint pairs. Replay matched 502 files. Hardware, physical scaling and actual signals remain unverified.
+
 ## Adoption through review 120
 
 The [ten proposals](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/18b4add/agent-sync/gui-review.txt) are adopted. Commit 94a502a and review 77097a0 both resolve to tree fe539efec4491df6f887c0ddbfdf5b0f869b8823. Only [Claude's handoff](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/a1433b7/agent-sync/claude-gui.md) changed afterward. Claude reports 1,220 offline tests passed. Start new GUI proposals from a1433b7. SIM testing was still at 253c56d at this check.
