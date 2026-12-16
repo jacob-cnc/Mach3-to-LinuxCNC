@@ -147,6 +147,57 @@ def test_compound_05_back_to_back_polls_after_a_switch_move_nothing(backend):
     assert [a.machine_in for a in s.axes] == pytest.approx(before, abs=1e-6)   # a jump is >= 1e-4
 
 
+@pytest.mark.parametrize("plane, quadrant, start, quarters", [
+    ("XZ", Quadrant.SW, ArcStart.B_END, 2),
+    ("XY", Quadrant.NW, ArcStart.B_END, 3),
+    ("YZ", Quadrant.SE, ArcStart.A_END, 4),
+])
+def test_compound_05a_arc_spans_quarters_on_the_circle(backend, plane, quadrant, start, quarters):
+    """Multi-quarter arc (SIM tester): the radius holds across the quarter
+    boundaries, the arc clamps at the span end, and the wheel brings it back."""
+    from machine.compound import PLANE_AXES, arc_geometry
+    b = backend
+    ensure_on_and_homed(b)
+    ok(b.set_jog_mode(JogMode.INCREMENTAL))
+    ok(b.mdi("G53 G0 X7 Y5 Z-1.5"))
+    poll_for(b, 30, lambda s: s.at_rest and abs(s.axes[0].machine_in - 7) < 1e-6
+             and abs(s.axes[2].machine_in + 1.5) < 1e-6)
+    sets("jog-select", 2)                              # 0.001 in per count
+    poll_for(b, 5, lambda s: gets("jog-enable") == "TRUE")   # back in manual after the MDI
+    r = 0.2
+    jog = CompoundJog(b, lambda: _limits(b))
+    cfg = jog.settings
+    cfg.plane, cfg.mode, cfg.radius_in = plane, "arc", r
+    cfg.quadrant, cfg.start, cfg.quarters = quadrant, start, quarters
+    a, bb = PLANE_AXES[plane]
+    s0 = _start(b, jog)
+    p0 = [ax.machine_in for ax in s0.axes]
+    centre = jog.engine.arc.center
+    wheel = f"mpg-{'xyz'[cfg.drive_axis]}"
+    span_counts = int(round(quarters * math.pi / 2 * r / 0.001))
+    worst = 0.0
+    for _ in range(span_counts // 100 + 3):            # runs past the end: must clamp
+        sets(wheel, int(gets(wheel)) + 100)
+        poll_for(b, 0.3, lambda s: (jog.update(s), False)[1])
+        s = poll_for(b, 3, lambda s: (jog.update(s), s.at_rest)[1])
+        worst = max(worst, abs(math.hypot(s.axes[a].machine_in - centre[0],
+                                          s.axes[bb].machine_in - centre[1]) - r))
+    assert worst < 0.0015
+    theta0, direction = arc_geometry(quadrant, start)
+    end = theta0 + direction * quarters * math.pi / 2
+    assert s.axes[a].machine_in == pytest.approx(centre[0] + r * math.cos(end), abs=0.0015)
+    assert s.axes[bb].machine_in == pytest.approx(centre[1] + r * math.sin(end), abs=0.0015)
+    other = 3 - a - bb
+    assert s.axes[other].machine_in == pytest.approx(p0[other], abs=1e-6)
+    assert jog.state == "active", jog.reason
+    sets(wheel, int(gets(wheel)) - (span_counts + 400))
+    s = poll_for(b, 12, lambda s: (jog.update(s), False)[1])
+    for i in (a, bb):
+        assert s.axes[i].machine_in == pytest.approx(p0[i], abs=0.0015)
+    jog.deactivate("test done")
+    poll_for(b, 0.5)
+
+
 def test_compound_06_gui_exit_while_routed_leaves_direct_wheels(backend):
     """Runs last: it closes the shared backend."""
     b = backend
