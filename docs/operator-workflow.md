@@ -2,6 +2,10 @@
 
 **Offline review only.** The Windows rehearsal used the [queue at a406da5](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/a406da5/agent-sync/gui-review.txt) through proposal 50, tree `7a34071524be76c2a86f84fcf919e90d559f776f`. The [reuse comparison](reuse-review.md) passed again on Claude's 5fb0848 against Industry CAM ff97050. Neither the palette nor the four adapted editor classes changed in the queue.
 
+## MVP 79 setup rehearsal
+
+Follow the [offline setup card](offline-setup.md) with the [restored preview](release-inventory.md#mvp-79-source-recovery). Two GUI cases cover inch and metric setup without sensors. The backend cancellation case independently verifies wrong and late confirmation refusal, Abort and a fresh T2 request. These are separate automated observations. A complete manual walkthrough and native SIM rehearsal remain open.
+
 ## Operator sequence and results
 
 | Plan | Rehearsal and observed result | Evidence |

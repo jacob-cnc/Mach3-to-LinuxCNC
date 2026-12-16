@@ -6,6 +6,18 @@ The [29-proposal rehearsal](offline-recovery.md#recovery-of-29-pending-proposals
 
 ## Reproduce the inventory
 
+### MVP 79 source recovery
+
+Use main `f255d4ee34d3475044aa39882ae85e3f530a16b5` and GUI `913a49bb458a7985e118e2aebb30c648882f5a89` in the archive procedure below. GUI includes proposals 77–79 pending adoption. The review inventory links file digests to these two revisions. See the [evidence index](#evidence-index) for the physical release gaps. No installed firmware or approved parameters are included.
+
+| Local file | SHA-256 |
+| --- | --- |
+| Mill-MVP79-Recovery.zip | `c9b76137cf4d5c8ebc2804e052c7a09dee7f8107c44c72868e264722232f3fc8` |
+| inventory.json | `0af982a1e01818b9479875d3a322f37f0dadee429552810313f7344ca17c84dc` |
+| Mill-Offline-79 / Industry Mill 3040 / Industry Mill 3040.exe | `0b8689d23b633da811e82fd7b1732a2431a12a43c35fc7289a8c19560fd622c4` |
+
+Verify the ZIP digest independently, extract into a new short path and use Restore.cmd with Python 3.11. The Windows rehearsal used the equivalent Python command. All 565 main and 491 GUI files matched before and after testing. Static SIM checks covered 20 modules, 228 endpoints, 25 GUI pins, shared limits and 21 wheel entries. Ten offline tests passed across test_absent_setup, test_manual_setup, test_manual_states and test_window_recovery. PyInstaller built the desktop preview from the restored GUI. The packaged executable exited successfully with `--mode offline --demo --screenshot demo.png`. The executable digest covers only that file. Keep the entire preview directory together. The [setup card](offline-setup.md) was added beside the preview after archiving.
+
 ### MVP 75 source recovery
 
 Use main `23519a064386d2973c07310e70dc64a654d2a061` for Review J and GUI `6881a1f5aa3c5864bb4e8fb302a823db2935d279` for proposals through 75. These are review sources. The GUI includes unadopted changes. Preserve the two directories separately.

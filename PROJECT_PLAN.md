@@ -292,7 +292,7 @@ The [dated review](docs/p4-review.md) covers independent specification, implemen
 **Requires** P4 for offline work and P7 for full workflow tests. **Deliverable** [reviewed reuse manifest](docs/reuse-review.md), [operator workflow report](docs/operator-workflow.md) and [independent diagnostic procedure](docs/operator-workflow.md#independent-diagnostic-procedure).
 
 - [x] **P8.1** Review [existing Manual tab behavior](docs/manual-states.md) and reusable tests. Specify enabled controls for offline, unhomed, ready, running, paused and faulted states.
-- [ ] **P8.2** Build the operator sequence around homing, work origin, tool table, length compensation, manual tool changes and safe cancellation.
+- [x] **P8.2** Build the operator sequence around homing, work origin, tool table, length compensation, manual tool changes and safe cancellation. [Guide](docs/offline-setup.md)
 - [ ] **P8.3** Qualify file loading, modal state, coordinate overlays, preview extents, current line, overrides and program completion.
 - [ ] **P8.4** Run the same inch and metric fixture in both display units through simulation and live operation. Check that toggles preserve offsets, jog intent and machine state.
 - [ ] **P8.5** Validate persistent settings, readable fault messages, event logs and recovery after display failure.
@@ -322,8 +322,8 @@ The [dated review](docs/p4-review.md) covers independent specification, implemen
 **Requires** P9. **Deliverable** [release inventory](docs/release-inventory.md), [recovery guide](docs/offline-recovery.md) and [operator and maintenance checklist](docs/maintenance-guide.md).
 
 - [ ] **P10.1** Build a release manifest linking drawings, pin table, firmware, software revision, approved parameters, tests and known limitations.
-- [ ] **P10.2** Prepare operator and maintenance guides covering normal operation, escalation, service access, backups and recovery.
-- [ ] **P10.3** Record change ownership and a retest matrix for firmware, electrical, motion, UI and tooling changes.
+- [x] **P10.2** Prepare operator and maintenance guides covering normal operation, escalation, service access, backups and recovery. [Guide](docs/maintenance-guide.md)
+- [x] **P10.3** Record change ownership and a retest matrix for firmware, electrical, motion, UI and tooling changes. [Guide](docs/release-inventory.md#p103-change-ownership-and-retest)
 
 - [ ] Archive the reviewed configuration, firmware identification, dependency versions, wiring revision, calibration, tool data, fault tests and known limitations. Separate private machine backups from public documentation.
 - [ ] Demonstrate recovery on a spare or isolated installation. Record startup, shutdown, emergency response, inspection intervals and when recalibration is required.

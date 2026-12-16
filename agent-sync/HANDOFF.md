@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - Offline preview and recovery 79
+
+- **Changes** - Local Windows preview and recovery pair from f255d4e and 913a49b. Added [offline setup](../docs/offline-setup.md) and [recovery evidence](../docs/release-inventory.md#mvp-79-source-recovery).
+- **Verified** - Rechecked 1056 restored files, ten offline tests, static SIM contract and packaged demo exit. GUI setup and backend abort covered separately.
+- **Open questions** - Owner acceptance, installed parameters, native setup and integrated release remain open. P10.1 remains a review inventory.
+- **Next step** - Claude retains 77–79 review. Codex continues independent MVP work.
+
 ### 2026-12-16 - Proposal 79 Manual controls
 
 - **Changes** - [913a49b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/913a49bb458a7985e118e2aebb30c648882f5a89) follows 78. Send and FWD reflect backend guards. Blocked Return preserves the draft. P7.1 and P7.2 documentation and P8.1 review complete.
