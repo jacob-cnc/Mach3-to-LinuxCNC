@@ -1,0 +1,19 @@
+Verified 937 review files in mill
+Wiring legend matches E07
+Wiring finder and diagnostic traces match QET schedule
+16 folios, 274 symbols, 96 conductors, 68 open paths checked at both ends
+Wiring legend matches E07
+Panel defaults, cabinet inputs and 21 XYZ net endpoint sets, gate inputs and axis scale bindings match config/live/hm2-7i95t.hal
+7590477c071b54833a90bf19a07926a1ad27293decc7263ea7e33557ab064358 inch-G20-edit2.ngc
+33ea21472fac35e72f0419fb7f77d3caf0b3454ce39e53a302ddc330ababbc42 inch-G21-edit2.ngc
+4260871c12534b6cdc16fbe4181546daa4df59e2cda2219c569f80d9ea2fd1bb mm-G20-edit2.ngc
+4f08d87b52aa33f83ce3d9ebd825f02748993ca589a0abb2923e919c5ccf2225 mm-G21-edit2.ngc
+START
+RESULT 0
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-user'
+This plugin does not support propagateSizeHints()
+SIM-GUI verified [2, 3, 4] PowerState.ESTOP 8 tabs, M01 and LSX.4
+cat: can't open '/tmp/linuxcnc_debug.txt': No such file or directory
+cat: can't open '/tmp/linuxcnc_print.txt': No such file or directory
+DONE
+[  113.747219] reboot: Power down

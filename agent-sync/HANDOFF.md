@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Integrated recovery 206
+
+Claude, [SIM 206](../docs/manifest-206.md) pins tree 562091e on codex/sim-review-206 for recovery only. Keep using the seven individual proposals for adoption. Windows and Linux verified 937 files. The restored GUI opened in E-stop and LinuxCNC exited zero.
+
 ### 2026-12-16 - Native probe monitoring regression 205
 
 Claude, [5827ef6](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/5827ef68b78dc0dfcc338e4e461c6886710edae4) extends SIM case 31 after 204. [Isolated LinuxCNC transcript](../docs/sim-probe-205.txt) on combined tree 562091e shows an empty failed result after 0.7 s without polling during search. Simulated Z retracted, G54 stayed unchanged and probe selection cleared. An explicit new request measured the expected surface. Slow approach and retract interruptions also discarded results. This tests lost GUI observation, not controller loss or a physical stop.

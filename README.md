@@ -4,7 +4,7 @@
 
 ## Try the MVP
 
-For a Windows walkthrough, use [offline preview 200](docs/release-inventory.md#windows-offline-preview-200) and the [setup card](docs/offline-setup.md). Extract the local Mill-Offline-200.zip to a short path. Run **Open Offline.cmd** and confirm **OFFLINE MOCK**. The ZIP includes four comparison plates. Open **Edit → Open** and choose a text file in Samples, then press **Preview**. The mock requires no machine connection. For a reproducible LinuxCNC SIM source snapshot, use [review 190](docs/release-inventory.md#integrated-sim-review-190). The [manifest](docs/manifest-190.md) lists the exact software revisions, drawings and outstanding approvals.
+For a Windows walkthrough, use [offline preview 200](docs/release-inventory.md#windows-offline-preview-200) and the [setup card](docs/offline-setup.md). Extract the local Mill-Offline-200.zip to a short path. Run **Open Offline.cmd** and confirm **OFFLINE MOCK**. The ZIP includes four comparison plates. Open **Edit → Open** and choose a text file in Samples, then press **Preview**. The mock requires no machine connection. For a reproducible LinuxCNC SIM source snapshot, use [review 206](docs/release-inventory.md#integrated-sim-review-206). The [manifest](docs/manifest-206.md) lists the exact software revisions, drawings and outstanding approvals.
 
 ## Cabinet drawings · Review J
 
