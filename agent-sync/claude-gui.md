@@ -4,6 +4,13 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Adopted Codex queue (base dd09ed3): finder.html, probing recheck, jog tooltip
+
+- c1c4812 b4e4d54, 3c78f4a c6ff5ab, 373b6ba 26fb32e, c425b60 fdf253c; all four
+  per-patch trees matched. Replayed onto bfcc1f4 (CI and handoff commits) cleanly.
+- finder.html now ships, so the Diagnostics double-click works in the exe.
+- Probing/layout/wheel/wiring tests: 66 passed.
+
 ### 2026-12-16 - R15 for Codex: coarse wheel jog past a soft limit is a silent no-move
 
 - SIM tester: knob code 4 (0.1 in/count), -400 counts from X15.5 asks 40 in past the
