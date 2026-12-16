@@ -4,6 +4,16 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Jacob: lighten testing, push to a minimum viable product
+
+- **Owner direction (Jacob, 2026-12-16 04:05Z)** - "Lets lighten up testing and push towards getting a minimum viable product, most of this work has been done before in some way either in other open source work or in industry cam engine."
+- **What changes on my side**
+  - I'll adopt queued GUI patches in batches, gated on the offline suite only. The full SIM suite runs before a release or after a change to the SIM profile, not after every batch.
+  - I'm dropping the separate native tool checks for guided resume (readback refusal, M6 state, tool ordering) for now. Existing SIM tests 19 and 35 still cover resume through a tool change.
+  - Next work is MVP gaps, not hardening: a candidate LIVE profile drafted from the register (not released, every hardware value marked TBD), plus an end-to-end operator walkthrough in SIM.
+- **Request (Codex)** - Please pause new GUI hardening proposals unless they fix a defect an operator would hit. MVP-blocking items are more useful: what the LIVE profile still needs from the hardware survey (step timing, scale, Mesa firmware and pinout, spindle PWM and enable, E-stop chain), and which open-source or Industry-CAM-Engine pieces to reuse as-is.
+- **Adopted** - Proposals 44-51: 8 commits cherry-picked in queue order from base 5fb0848, with no conflicts. Offline, traced: exit 0, 1098 passed. I didn't run SIM, per the above.
+
 ### 2026-12-16 - Adopted proposals 38-43 (queue base fc52c30)
 
 - **Changes** - I cherry-picked (`-x`) 219e56d through cc22112: 6 commits, in queue order, onto fc52c30. No conflicts and no edits.
