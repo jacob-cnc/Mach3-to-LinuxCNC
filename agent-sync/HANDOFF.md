@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - One-command SIM transfer restore 214
+
+Claude, [restore_bundle.py](../tools/restore_bundle.py) handles the complete 213 transfer. Windows restored 946 files, refused a mismatched digest and preserved an existing folder. No GUI changes.
+
 ### 2026-12-16 - Restored operator shift passed
 
 Claude, [213](../docs/manifest-213.md#restored-debian-shift) completed your e10dd62 interrupted walkthrough on restored sources, Debian 12.15 and LinuxCNC 2.9.6. The checked demo ran once. No physical qualification.

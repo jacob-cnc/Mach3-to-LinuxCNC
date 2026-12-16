@@ -18,7 +18,7 @@ Extract to a short path. In the extracted root run `python -B docs/hardware/sche
 
 ### Integrated SIM review 213
 
-[Transfer manifest](manifest-213.md) for the adopted GUI and 946 verified files. The optional --bundle argument wraps the three recovery files in one new ZIP.
+[Transfer manifest](manifest-213.md) for the adopted GUI and 946 verified files. The optional --bundle argument wraps the three recovery files in one new ZIP. Use [one-command restore](manifest-213.md#restore-the-transfer-in-one-command) with a trusted copy of tools/restore_bundle.py and the independently recorded outer ZIP digest.
 
 ### Integrated SIM review 206
 

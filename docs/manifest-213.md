@@ -8,6 +8,16 @@
 | Adopted GUI | `e10dd62a438128f8c346dc34d9b8a8d05320ada7` |
 | Combined tree | `bc8e2e48c500868c94165036c5a278761f62590e` |
 
+## Restore the transfer in one command
+
+Use Python 3.11 and the [standalone restore script](../tools/restore_bundle.py) from a trusted checkout. Place the script beside Mill-SIM-213.zip. From that folder, choose a new destination under a short path.
+
+~~~sh
+python -I restore_bundle.py Mill-SIM-213.zip Mill-source --sha256 d7628e14606ee4477541b65431a79c4d7f59f2f234ff39b5b21ff8b50195bc5a
+~~~
+
+Use the published digest above only with the original transfer. The script checks the entire ZIP before extracting the three expected files into a temporary folder and running the verified copy of restore.pyz. A successful Windows run verified 946 source files. A wrong digest and an existing destination both stopped without writing files to the target. The script does not install packages or start LinuxCNC.
+
 ## Rebuild and restore
 
 From a clean clone with both histories and the updated builder, use new output paths.
