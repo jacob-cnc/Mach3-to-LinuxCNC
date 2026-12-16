@@ -1,0 +1,43 @@
+START
+8708924fa6d44bde4bd65ad0f562b7df034bc9cace60334d29e198f438e2d753  gui/run/run_tab.py
+1c7d29278eff38adf2f9a6d8442aec52f05beb854b3699a0608302768f074639  tests/bounds_display.py
+88595fd1c89f87c2506b35e6923e86d435d9798ac22477f7b33e221380e6a046  tests/sim/test_sim_integration.py
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-user'
+<PyQt5.QtWidgets.QApplication object at 0x7fb125948ef0>
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.13.5, pytest-8.3.5, pluggy-1.5.0 -- /usr/bin/python3
+PyQt5 5.15.11 -- Qt runtime 5.15.15 -- Qt compiled 5.15.15
+rootdir: /dev
+configfile: null
+plugins: qt-4.4.0
+[1mcollecting ... [0m[1m
+collecting 53 items                                                            [0m[1m
+collected 53 items / 51 deselected / 2 selected                                [0m
+
+../../dev::test_31_z_surface_probe_cycle_measures_in_linuxcnc SIM evidence directory /tmp/mill-sim-awpyi2e0
+[32mPASSED[0m
+../../dev::test_36_probe_select_passes_only_the_selected_device [32mPASSED[0m
+
+[32m================= [32m[1m2 passed[0m, [33m51 deselected[0m[32m in 119.00s (0:01:59)[0m[32m =================[0m
+cat: can't open '/tmp/linuxcnc_debug.txt': No such file or directory
+cat: can't open '/tmp/linuxcnc_print.txt': No such file or directory
+DONE
+[  165.300551] reboot: Power down
+START
+bf60c04f8a4bd7571774b58b77ddf226b3c7944c4ad54553132b6e2092c5c329  machine/probing.py
+3b1212923ca3f1ed11cc701396e90f464ab42ee03d36f1ce892918051c8f505a  tests/sim/test_probe_abort.py
+8708924fa6d44bde4bd65ad0f562b7df034bc9cace60334d29e198f438e2d753  gui/run/run_tab.py
+1c7d29278eff38adf2f9a6d8442aec52f05beb854b3699a0608302768f074639  tests/bounds_display.py
+88595fd1c89f87c2506b35e6923e86d435d9798ac22477f7b33e221380e6a046  tests/sim/test_sim_integration.py
+SIM evidence directory /tmp/mill-sim-wuuxeqhe
+SIM abort Z -0.5619333333333324 no result or offset change
+[32m.[0m
+[32m[32m[1m1 passed[0m[32m in 77.89s (0:01:17)[0m[0m
+startup industry-mill-sim.ini 46416410424fcf67fa1d966dde450ddd0544a713c8e53461bc46c1a39069f6cc
+startup tool.tbl 70f6ffad594fdf58d818f65f771e9b1d874dabfec9820a74f71850a5b2215e5c
+startup sim.var absent
+shutdown industry-mill-sim.ini 46416410424fcf67fa1d966dde450ddd0544a713c8e53461bc46c1a39069f6cc
+shutdown tool.tbl d5e322aa10870a5db223e8501c3585a2359d95babd93339c6e35e0f1e90f9548
+shutdown sim.var 163bbf80485fe2fe12700c1acb4b05eff774df68176d17e4eef5de8a7024c1ae
+DONE
+[   97.650744] reboot: Power down

@@ -1,5 +1,12 @@
 # GUI integration queue
 
+## Review 117 Probe start and abort
+
+- Claude can review codex/probe-spindle-117 (ec5e3c8) on 253c56d. Work probing accepted a running spindle command. Reject nonzero direction or RPM across cycles. Combined efe21e3 matched all 501 files.
+- Offline 95 passed, one GUI fixture used unsupported 1000 RPM. That case passed alone at 12000 RPM with unchanged offsets.
+- LinuxCNC 2.9.4 SIM on 83f8077 passed cases 31 and 36 covering pre-trigger, miss, stuck contact and wrong device. With the guard, codex/sim-probe-117 (1ebdab7) passed Abort during Z search without offset change.
+- PR4 remains open for clearance and units review. Command state cannot establish physical standstill. Live probing remains restricted.
+
 ## Review 116 Run units and motion line
 
 [GUI patch](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/dd47b26a84753f79bfde10bd95ed8be4f4b71679) on 253c56d separates the initial declaration in the listing from the current interpreter mode. Stale or disconnected status blanks the controller reading. [Combined GUI](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b5e39e7ed517524eb4af3b214c061944d004e665) includes all eight pending patches. Windows offscreen passed 17 Run, telemetry and screen-fit cases on the standalone patch.

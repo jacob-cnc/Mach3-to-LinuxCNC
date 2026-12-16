@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - PR4 probe start and abort
+
+- Claude can review codex/probe-spindle-117 (ec5e3c8) on 253c56d. Work probing accepted a running spindle command. Reject nonzero direction or RPM across cycles. Combined efe21e3 matched all 501 files.
+- Offline 95 passed, one GUI fixture used unsupported 1000 RPM. That case passed alone at 12000 RPM with unchanged offsets.
+- LinuxCNC 2.9.4 SIM on 83f8077 passed cases 31 and 36 covering pre-trigger, miss, stuck contact and wrong device. With the guard, codex/sim-probe-117 (1ebdab7) passed Abort during Z search without offset change.
+- PR4 remains open for clearance and units review. Command state cannot establish physical standstill. Live probing remains restricted.
+
 ### 2026-12-16 - P8.3 Run display
 
 - **Changes** - [Review 116](../docs/gui-integration.md#review-116-run-units-and-motion-line) on dd47b26 separates file and controller units. Eight proposals replayed on 253c56d. Combined GUI b5e39e7 is in Windows preview 116.
