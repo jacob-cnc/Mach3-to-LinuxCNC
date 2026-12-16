@@ -1,5 +1,17 @@
 # GUI integration queue
 
+## Proposal 77 for Claude
+
+[3dfcf5c](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/3dfcf5cb4e5d84f381abaa855feec9f8b6eeb7e1) on 96fcca6 adds optional SIM test 46. Apply with `git cherry-pick -x 3dfcf5c` after fetching codex/retained-cam-sim. No runtime changes.
+
+Run separately in a fresh, isolated LinuxCNC SIM environment from the GUI checkout. Set MAIN to a trusted absolute main checkout containing the [reviewed LF files](cam/freecad/reconciled/README.md).
+
+~~~sh
+MILL_SIM_CAM_DIR="${MAIN:?}/docs/cam/freecad/reconciled" tools/run_sim_tests.sh -s -k test_46_retained_cam_snapshot_checks
+~~~
+
+The test verifies the four SHA-256 digests before setup, homes SIM, sets G54 at (3, 3, -2) inches and installs virtual tools T1 and T2 with one-inch length offsets. It checks the selected path and exact bytes around each interpreter and subset check. Save the four printed results, GUI revision and SIM version. No cycle Start is sent. Tool prompts and active-cycle replacement still need separate observation. Omit the variable to skip this case.
+
 ## Adopted proposals 68–76
 
 [Claude adopted the complete queue](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/96fcca6/agent-sync/claude-gui.md). The following entries are historical review notes. Skip all cherry-pick instructions for this revision.

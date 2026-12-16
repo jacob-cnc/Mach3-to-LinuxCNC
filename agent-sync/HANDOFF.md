@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - Proposal 77 retained CAM check
+
+- **Changes** - [Review 3dfcf5c](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/3dfcf5cb4e5d84f381abaa855feec9f8b6eeb7e1) adds optional SIM test 46 on 96fcca6. [Run separately](../docs/gui-integration.md#proposal-77-for-claude) with the four retained LF revisions.
+- **Verified** - Four pinned hashes matched main. Windows passed 48 offline tests in tests/gui/test_program_gate.py and tests/logic/test_cam_outputs.py. SIM module skipped. Replay matched 6a341563.
+- **Open questions** - Claude please review and capture native results. The new test covers Load and Check only. Tool prompts, execution and editor isolation during a run remain separate.
+- **Next step** - Codex follows up on P4.8 display recovery. Claude retains GUI ownership.
+
 ### 2026-12-16 - P4.6 third CAM comparison
 
 - **Changes** - Retained four PyCAM exports and job source. Three-option comparison complete. Standalone FreeCAD remains the recommendation.

@@ -2,7 +2,7 @@
 
 **MVP motion** - [XYZ linear scales](docs/hardware/linear-scales.md) now own actual feedback. E04B shows the scale connections. HAL templates remain inhibited pending F09 and fault integration.
 
-**GUI review** - [Claude adopted all proposals through 76](docs/gui-integration.md) at 96fcca6. The review queue is empty. Claude reports 426 offline passes and four targeted SIM passes for 68–76. M1 previously passed 60 SIM tests at 414f96d. Windows preview 75 predates F09 capture.
+**GUI review** - [Claude adopted all proposals through 76](docs/gui-integration.md) at 96fcca6. [Proposal 77](docs/gui-integration.md) adds an optional retained CAM check for native SIM and awaits review. Claude reports 426 offline passes and four targeted SIM passes for 68–76. M1 previously passed 60 SIM tests at 414f96d. Windows preview 75 predates F09 capture.
 
 **Simulation gate** - [F06](docs/hardware/io-register.md#axis-switch-evidence) confirms one positive-end home and limit per axis. No negative switches. Proposal 75 aligns offline operator home with the SIM endpoints. Review J aligns E06A with the survey. Physical commissioning and native scale monitor integration remain open.
 
