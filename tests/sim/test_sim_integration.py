@@ -199,6 +199,44 @@ def test_04_invalid_knob_disables_wheels(backend):
     assert backend.poll().axes[0].machine_in == pytest.approx(x0, abs=1e-9)
 
 
+def test_stale_poll_does_not_defer_mdi(backend):
+    '''A stalled GUI cannot queue a unit change for the next fresh poll.'''
+    from machine.interface import Freshness
+    from machine.live_backend import STALE_AFTER_S
+
+    ensure_on_and_homed(backend)
+    poll_for(backend, 10, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
+    before = backend.poll()
+    original = before.program_units
+    assert original in ("G20", "G21") and before.freshness is Freshness.FRESH
+    target = "G21" if original == "G20" else "G20"
+    try:
+        time.sleep(STALE_AFTER_S + 0.2)
+        refusal = backend.mdi(target)
+        print("Delayed GUI", original, target, refusal)
+        assert not refusal.ok and "machine data stale" in refusal.reason.lower()
+        assert backend.command_log[-1][1] == refusal
+        assert gets("mode-is-manual") == "TRUE"
+        until = time.monotonic() + 1
+        while True:
+            current = backend.poll()
+            assert current.freshness is Freshness.FRESH
+            assert current.program_units == original and current.at_rest
+            if time.monotonic() >= until:
+                break
+            time.sleep(0.02)
+        assert gets("mode-is-manual") == "TRUE"
+        print("Recovered without replay", current.program_units)
+        backend.poll()
+        mdi_wait(backend, target)
+        assert backend.poll().program_units == target
+        print("Explicit retry", target)
+    finally:
+        if backend.poll().program_units != original:
+            mdi_wait(backend, original)
+    assert backend.poll().program_units == original
+
+
 def test_05_mdi_returns_to_manual_so_wheels_work(backend):
     ensure_on_and_homed(backend)
     ok(backend.mdi("G53 G0 X2 Y2 Z-1"))
@@ -1108,7 +1146,8 @@ def test_32_x_and_y_edges_measure_contact_plus_tip_radius(backend):
 
 
 @pytest.mark.parametrize("units", ["G20", "G21"])
-def test_setter_early_contact(backend, units):
+@pytest.mark.parametrize("fault", ["early", "stuck", "retrip"])
+def test_setter_contact_fault(backend, units, fault):
     from machine.probing import ProbeSettings
     ensure_on_and_homed(backend)
     poll_for(backend, 10, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
@@ -1125,17 +1164,52 @@ def test_setter_early_contact(backend, units):
     try:
         mdi_wait(backend, units)
         poll_for(backend, 5, lambda s: s.program_units == units and s.at_rest)
-        halcmd("setp", "sim-tool-setter.in1", "-0.02")
+        before = tuple(backend.poll().offsets.wcs[0])
+        halcmd("setp", "sim-tool-setter.in1", "-0.02" if fault == "early" else "-2.25")
         poll_for(backend, 5, lambda s: not s.probes["I13"].active)
         request = backend.probe_cycle("tool", ProbeSettings())
         ok(request)
+        if fault == "stuck":
+            # Latch the signal on the slow pass and keep it through the retract.
+            poll_for(backend, 60, lambda s: s.axes[2].machine_in < -2.23)
+            last = backend.poll().axes[2].machine_in
+            rising = False
+            end = time.monotonic() + 15
+            while time.monotonic() < end:
+                z = backend.poll().axes[2].machine_in
+                if z > last + 1e-4:
+                    rising = True
+                elif rising and z < last - 1e-5:
+                    break
+                last = z
+                time.sleep(0.02)
+            else:
+                pytest.fail("Slow approach was not observed")
+            halcmd("setp", "sim-tool-setter.in1", "10")
+        elif fault == "retrip":
+            # Wait beyond the short backoff so only the final return is affected.
+            hit = poll_for(backend, 60, lambda s: s.axes[2].machine_in < -2.23)
+            assert hit.axes[2].machine_in < -2.23
+            leaving = poll_for(backend, 15, lambda s: s.axes[2].machine_in > -2.0)
+            assert leaving.probe_busy and leaving.axes[2].machine_in < -0.5
+            halcmd("setp", "sim-tool-setter.in1", "10")
         s = _probe_settle(backend, 90)
         result = s.probe_result
         assert s.program_units == units
-        print("Early contact", units, result, s.axes[2].machine_in)
+        print("Setter", fault, units, result, s.axes[2].machine_in)
         assert result.request_id == request.request_id and not result.ok
-        assert "insufficient backoff" in result.error.lower()
-        assert s.axes[2].machine_in == pytest.approx(0.0, abs=1e-6)
+        assert not result.machine_in
+        assert s.offsets.wcs[0] == pytest.approx(before)
+        if fault == "retrip":
+            assert "non-probe move" in result.error.lower()
+            assert -2.0 < s.axes[2].machine_in < 0.0
+        else:
+            error = "did not release" if fault == "stuck" else "insufficient backoff"
+            assert error in result.error.lower()
+            assert s.axes[2].machine_in == pytest.approx(0.0, abs=1e-6)
+        if fault != "early":
+            assert s.probes["I13"].active
+            assert not backend.probe_cycle("tool", ProbeSettings()).ok
         assert next(t.z_offset_in for t in s.tools if t.number == 1) == pytest.approx(table)
     finally:
         halcmd("setp", "sim-tool-setter.in1", "-100")
@@ -2080,3 +2154,38 @@ def test_wheel_recovery_stream(backend):
     data = "".join(f"1 {80+i//10} {-90-i//10} {70+i//10} 0\n" for i in range(201))
     x, y, z = stream(data)
     assert x > origin[0] and y < origin[1] and z > origin[2]
+
+
+def test_spindle_direction_screen(backend):
+    """P7. A rejected reverse request must also leave a forward request intact."""
+    ensure_on_and_homed(backend)
+    poll_for(backend, 10, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
+
+    def observe(direction):
+        s = backend.poll()
+        pins = tuple(getp("spindle.0." + pin) for pin in ("on", "forward", "reverse"))
+        print("Direction", s.spindle_dir, "HAL", pins, "interpreter", backend._stat.interp_state)
+        assert s.spindle_dir == direction
+        assert pins == (("TRUE", "TRUE", "FALSE") if direction else ("FALSE",) * 3)
+        assert backend._stat.interp_state == backend._lc.INTERP_IDLE
+        assert gets("mode-is-manual") == "TRUE"
+
+    try:
+        for direction in (0, 1):
+            if direction:
+                backend.poll()
+                ok(backend.spindle(1, 1200))
+                poll_for(backend, 5, lambda s: s.spindle_dir == 1)
+            observe(direction)
+            for text in (None, "S1200 M04", "M 0 4"):
+                backend.poll()
+                r = backend.mdi(text) if text else backend.spindle(-1, 1200)
+                print("Refusal", text, r)
+                assert not r.ok and "forward spindle only" in r.reason.lower()
+                assert backend.command_log[-1][1] == r
+                observe(direction)
+    finally:
+        backend.poll()
+        ok(backend.spindle(0, 0))
+        poll_for(backend, 5, lambda s: s.spindle_dir == 0)
+    observe(0)

@@ -79,3 +79,38 @@ def test_editor_only_completion_discarded_after_undo(sim, clock, checker, staged
     assert not ed.check_current()
     assert ed.last_check is None
     assert sim.gate.start_block_reason(sim.backend.snapshot)
+
+
+def test_packaged_samples_open_without_loading(win, tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from gui.edit import edit_tab
+    from machine.interface import OperatingMode
+
+    samples = tmp_path / "Samples"
+    samples.mkdir()
+    source = samples / "plate-mm-v2-G21.txt"
+    source.write_bytes(PROGRAM)
+    runtime = SimpleNamespace(frozen=True, executable=str(tmp_path / "app" / "mill.exe"))
+    monkeypatch.setattr(edit_tab, "sys", runtime)
+    calls = []
+
+    def choose(parent, title, folder, filters):
+        calls.append((folder, filters.split(";;")[0]))
+        return (str(source) if folder else "", "")
+
+    monkeypatch.setattr(edit_tab.QFileDialog, "getOpenFileName", choose)
+    win.edit._open_dialog()
+    assert calls[-1][0] == ""
+    (samples / "SHA256SUMS").touch()
+    win.edit._open_dialog()
+    assert calls[-1][0] == str(samples)
+    assert "plate-*.txt" in calls[-1][1]
+    assert win.edit.path == str(source)
+    assert win.gate.loaded is None
+    win.edit.build_preview()
+    assert win.edit.preview_current()
+    for mode in (OperatingMode.SIM, OperatingMode.LIVE):
+        win.backend.mode = mode
+        win.edit._open_dialog()
+        assert calls[-1][0] == "" and ".txt" not in calls[-1][1]
+    win.backend.mode = OperatingMode.OFFLINE
