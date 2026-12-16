@@ -33,10 +33,12 @@ net mpg-z => axis.z.jog-counts
 loadrt mux_generic config="ff7,ff7,bb7,ff7,bb7"
 # The register carries jog-select as a signed logical code; the mux wants u32.
 loadrt conv_s32_u32 names=jog-select-u,rapid-select-raw-u,rapid-select-u
-addf jog-select-u servo-thread
-addf mux-gen.00 servo-thread
-addf mux-gen.01 servo-thread
-addf mux-gen.02 servo-thread
+# SIM slots 2-10 follow motion-command-handler and precede motion-controller.
+# Evaluate selector and enables in the same tick as the wheel input.
+addf jog-select-u servo-thread 2
+addf mux-gen.00 servo-thread 3
+addf mux-gen.01 servo-thread 4
+addf mux-gen.02 servo-thread 5
 setp mux-gen.00.in-float-00 0.0
 setp mux-gen.00.in-float-01 0.0001
 setp mux-gen.00.in-float-02 0.001
@@ -62,7 +64,7 @@ net jog-select => jog-select-u.in
 net jog-select-code jog-select-u.out => mux-gen.00.sel-int mux-gen.01.sel-int mux-gen.02.sel-int
 
 loadrt mux2 names=jog-scale-mux
-addf jog-scale-mux servo-thread
+addf jog-scale-mux servo-thread 6
 net jog-scale-incr mux-gen.00.out-float => jog-scale-mux.in0
 net jog-scale-vel  mux-gen.01.out-float => jog-scale-mux.in1
 net mill-jog-vel-mode => jog-scale-mux.sel axis.x.jog-vel-mode axis.y.jog-vel-mode axis.z.jog-vel-mode
@@ -75,10 +77,10 @@ addf probe-work-sel servo-thread
 addf probe-tool-sel servo-thread
 addf probe-wrong-a servo-thread
 addf probe-wrong-b servo-thread
-addf jog-ok-a servo-thread
-addf jog-ok-b servo-thread
-addf jog-ok-c servo-thread
-addf jog-ok-d servo-thread
+addf jog-ok-a servo-thread 7
+addf jog-ok-b servo-thread 8
+addf jog-ok-c servo-thread 9
+addf jog-ok-d servo-thread 10
 net machine-is-on halui.machine.is-on => jog-ok-a.in0
 net mode-is-manual halui.mode.is-manual => jog-ok-a.in1
 net jog-ok-1 jog-ok-a.out => jog-ok-b.in0
