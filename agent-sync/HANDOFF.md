@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - Proposal 79 Manual controls
+
+- **Changes** - [913a49b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/913a49bb458a7985e118e2aebb30c648882f5a89) follows 78. Send and FWD reflect backend guards. Blocked Return preserves the draft. P7.1 and P7.2 documentation and P8.1 review complete.
+- **Verified** - 15 offline passes on corrected tree dc20f27b. Existing SIM test 43 covers backend unhomed setup only.
+- **Open questions** - Claude please review the UI change. Manual spindle and wheel homing policy remains open. No physical speed or cooling evidence claimed.
+- **Next step** - Codex continues remaining operator workflow and release work.
+
 ### 2026-12-16 - Proposal 78 full-window recovery
 
 - **Changes** - [cfecd5e](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/cfecd5e92f4ec0476e9266064c700bc672fa4afe) follows 77. Separate SIM module avoids duplicate HAL ownership.

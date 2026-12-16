@@ -279,8 +279,8 @@ The [dated review](docs/p4-review.md) covers independent specification, implemen
 
 **Requires** P6 and approved spindle test procedure. **Deliverable** command/voltage/RPM table and interlock report.
 
-- [ ] **P7.1** Document the [command chain](docs/spindle-review.md) from requested RPM through PWM and analog reference to actual spindle response. Record whether speed is measured or inferred.
-- [ ] **P7.2** Create a state table for spindle start, stop, program pause, cooling loss, VFD trip and restart. Confirm tool coolant remains a separate function.
+- [x] **P7.1** Document the [command chain](docs/spindle-review.md) from requested RPM through PWM and analog reference to actual spindle response. Record whether speed is measured or inferred.
+- [x] **P7.2** Create a [state table](docs/spindle-review.md#expected-state-review) for spindle start, stop, program pause, cooling loss, VFD trip and restart. Confirm tool coolant remains a separate function.
 - [ ] **P7.3** Verify the complete spindle and coolant sequence through the custom controls against HAL status and observed machine response.
 
 - [ ] Confirm VFD command source, allowed range, direction policy and cooling requirements. Verify SPINX1A scaling and disabled output independently before permitting rotation. Keep reverse unavailable unless explicitly approved.
@@ -291,7 +291,7 @@ The [dated review](docs/p4-review.md) covers independent specification, implemen
 
 **Requires** P4 for offline work and P7 for full workflow tests. **Deliverable** [reviewed reuse manifest](docs/reuse-review.md), [operator workflow report](docs/operator-workflow.md) and [independent diagnostic procedure](docs/operator-workflow.md#independent-diagnostic-procedure).
 
-- [ ] **P8.1** Review existing Manual tab behavior and reusable tests. Specify enabled controls for offline, unhomed, ready, running, paused and faulted states.
+- [x] **P8.1** Review [existing Manual tab behavior](docs/manual-states.md) and reusable tests. Specify enabled controls for offline, unhomed, ready, running, paused and faulted states.
 - [ ] **P8.2** Build the operator sequence around homing, work origin, tool table, length compensation, manual tool changes and safe cancellation.
 - [ ] **P8.3** Qualify file loading, modal state, coordinate overlays, preview extents, current line, overrides and program completion.
 - [ ] **P8.4** Run the same inch and metric fixture in both display units through simulation and live operation. Check that toggles preserve offsets, jog intent and machine state.

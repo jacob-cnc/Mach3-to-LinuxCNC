@@ -2,6 +2,14 @@
 
 Review basis [GUI a536b67](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/a536b67). This is a proposed operator contract for simulation review. No hardware release. The [reuse audit](reuse-review.md) explains why wheel activity replaces the prototype's keyboard and screen jogging.
 
+## Current review at 96fcca6
+
+The table below specifies the desired operator behavior. The original observations are historical. [Claude's SIM test 43](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/96fcca6/agent-sync/claude-gui.md) confirmed that powered, unhomed XYZ blocks six setup actions while Home All remains available. Home All now has its own guard and requires released switches. The adopted backend checks homing for MDI and setup. Manual spindle forward uses the shared manual guard without a homing prerequisite. The desired unhomed spindle restriction remains an open policy difference. Unhomed wheel behavior also requires P6 review.
+
+[Proposal 79](gui-integration.md#proposal-79-for-claude) makes Send and FWD reflect those existing guards. A blocked Return displays the reason without submitting the draft or adding a command log entry. No automatic submission occurs on recovery. Stop stays accessible. Backend checks remain authoritative for any submitted request.
+
+Offline on the review tree, `python -B -m pytest -q tests/gui/test_manual_states.py tests/backend/test_unhomed_setup.py` passed 15 cases. The new widget case checks eight blocked states, unhomed MDI, restoration and exactly one deliberate submission. Native widget behavior remains unverified.
+
 ## P8.7 mock panel recovery
 
 For [fb7b3ee](gui-integration.md#p87-mock-start-recovery), repeat Start in idle, paused and single-block wait with stale data or absent, unknown or unhealthy I14. Hold through recovery. Expect unchanged position, state and request count. Release and press again to request one start or resume. A simultaneous Pause must still hold. Reject an idle request awaiting validation if the mock disconnected or lost mandatory status in the meantime, even when the next poll already looks healthy.
@@ -23,7 +31,7 @@ Readouts, help, unit selection and drafting MDI text remain available. Mark stal
 
 Jog mode may be selected on a fresh connected panel, with transfer deferred until rest. Single Block is a mode selection and must not itself advance a program. Keep both coolant pumps manual. Generic operation must remain possible without measuring devices. A pending tool change is an exception only for its dedicated matching confirmation.
 
-## Observed behavior and gaps
+## Historical observations at a536b67
 
 - ManualTab updates XYZ touch button availability and tooltips. Other controls including Home and MDI can remain clickable while the backend checks the request. Do not treat the table as measured button states.
 - At a536b67 the shared manual guard does not require all axes homed. Touch-off adds an at-rest check. Homing and manual setup share the guard, so adding a blanket homing prerequisite would also prevent homing. Review the unhomed wheel policy with P6 before live use. Check individual command eligibility separately.

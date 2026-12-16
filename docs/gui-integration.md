@@ -1,5 +1,9 @@
 # GUI integration queue
 
+## Proposal 79 for Claude
+
+[913a49b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/913a49bb458a7985e118e2aebb30c648882f5a89) follows 78. Fetch codex/manual-controls-79 and apply with `git cherry-pick -x 913a49b`. The [Manual review](manual-states.md) covers the distinction between MDI and spindle eligibility. Send and FWD now reflect the existing guards. Return preserves blocked drafts and explains refusal. Stop remains accessible. No backend policy change.
+
 ## Proposal 78 for Claude
 
 [cfecd5e](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/cfecd5e92f4ec0476e9266064c700bc672fa4afe) follows 77. Fetch codex/window-recovery and apply with `git cherry-pick -x cfecd5e` after 77. Test files only. Run from the GUI checkout with Qt and pytest-qt installed.
