@@ -1,0 +1,53 @@
+5133faf with regression case only
+START
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.13.5, pytest-8.3.5, pluggy-1.5.0 -- /usr/bin/python3
+PyQt5 5.15.11 -- Qt runtime 5.15.15 -- Qt compiled 5.15.15
+rootdir: /dev
+configfile: null
+plugins: qt-4.4.0
+[1mcollecting ... [0m[1m
+collecting 54 items                                                            [0m[1m
+collected 54 items / 53 deselected / 1 selected                                [0m
+
+../../dev::test_31_z_surface_probe_cycle_measures_in_linuxcnc <- ../tmp/gui/tests/sim/test_sim_integration.py SIM evidence directory /tmp/mill-sim-zwfw64oo
+Interrupted slow approach ProbeResult(request_id='sim-00013', ok=True, machine_in=(0.0, 0.0, -1.235054999999952), error='', contacts=()) -1.0381666666666185
+[31mFAILED[0m
+
+=================================== FAILURES ===================================
+[31m[1m______________ test_31_z_surface_probe_cycle_measures_in_linuxcnc ______________[0m
+[1m[31mtests/sim/test_sim_integration.py[0m:976: in test_31_z_surface_probe_cycle_measures_in_linuxcnc
+    [0m[94massert[39;49;00m res.request_id == r.request_id [95mand[39;49;00m [95mnot[39;49;00m res.ok [95mand[39;49;00m [95mnot[39;49;00m res.machine_in[90m[39;49;00m
+[1m[31mE   AssertionError: assert ('sim-00013' == 'sim-00013'[0m
+[1m[31mE     [0m
+[1m[31mE       sim-00013 and not True)[0m
+[1m[31mE    +  where True = ProbeResult(request_id='sim-00013', ok=True, machine_in=(0.0, 0.0, -1.235054999999952), error='', contacts=()).ok[0m
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m ../../dev::[1mtest_31_z_surface_probe_cycle_measures_in_linuxcnc[0m - AssertionError: assert ('sim-00013' == 'sim-00013'
+
+    sim-00013 and not True)
+ +  where True = ProbeResult(request_id='sim-00013', ok=True, machine_in=(0.0, 0.0, -1.235054999999952), error='', contacts=()).ok
+[31m================= [31m[1m1 failed[0m, [33m53 deselected[0m[31m in 101.26s (0:01:41)[0m[31m =================[0m
+RESULT 1
+[  120.249136] reboot: Power down
+bd03c23 with slow-touch confirmation
+START
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.13.5, pytest-8.3.5, pluggy-1.5.0 -- /usr/bin/python3
+PyQt5 5.15.11 -- Qt runtime 5.15.15 -- Qt compiled 5.15.15
+rootdir: /dev
+configfile: null
+plugins: qt-4.4.0
+[1mcollecting ... [0m[1m
+collecting 54 items                                                            [0m[1m
+collected 54 items / 51 deselected / 3 selected                                [0m
+
+../../dev::test_31_z_surface_probe_cycle_measures_in_linuxcnc <- ../tmp/gui/tests/sim/test_sim_integration.py SIM evidence directory /tmp/mill-sim-c08x0imv
+Interrupted slow approach ProbeResult(request_id='sim-00013', ok=False, machine_in=(), error='Probe interrupted or slow contact unconfirmed', contacts=()) -1.0381666666666185
+[32mPASSED[0m
+../../dev::test_32_x_and_y_edges_measure_contact_plus_tip_radius <- ../tmp/gui/tests/sim/test_sim_integration.py [32mPASSED[0m
+../../dev::test_34_bore_centre_from_four_contacts <- ../tmp/gui/tests/sim/test_sim_integration.py [32mPASSED[0m
+
+[32m================= [32m[1m3 passed[0m, [33m51 deselected[0m[32m in 240.26s (0:04:00)[0m[32m =================[0m
+RESULT 0
+[  259.630193] reboot: Power down
