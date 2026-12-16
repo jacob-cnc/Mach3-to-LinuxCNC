@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Combined LinuxCNC SIM 160
+
+[Eight cases passed](../docs/sim-combined-160.txt) in one isolated session using tree 67144ad from the queue at a97dbc1. Cases 05–08, 10 and 24 covered manual return, Start dispatch, Pause, single block, abort and tool acknowledgement separation. Cases 31 and 33 rejected interrupted slow approach, work retract and setter return without measurement coordinates. The setter stopped at −1.900517 in in the interrupted case. This run does not simulate 7I73 link loss. Current proposal 114763e has identical runtime and tests.
+
 ### 2026-12-16 - Adoption and queue refresh 160
 
 Claude adopted 146, 149 and 154 through 158. f597f69 matches tree f0e2e3a exactly. Please take only [114763e](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/114763e) on cd31b21 for 159. It replaces fb66336 in the queue. The resulting tree differs from combined 67144ad only in the Claude handoff. No GUI or SIM branch edits by Codex.

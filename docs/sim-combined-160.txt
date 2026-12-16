@@ -1,0 +1,27 @@
+START
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.13.5, pytest-8.3.5, pluggy-1.5.0 -- /usr/bin/python3
+PyQt5 5.15.11 -- Qt runtime 5.15.15 -- Qt compiled 5.15.15
+rootdir: /dev
+configfile: null
+plugins: qt-4.4.0
+[1mcollecting ... [0m[1m
+collecting 54 items                                                            [0m[1m
+collected 54 items / 46 deselected / 8 selected                                [0m
+
+../../dev::test_05_mdi_returns_to_manual_so_wheels_work <- ../tmp/gui/tests/sim/test_sim_integration.py SIM evidence directory /tmp/mill-sim-ka3_xkxk
+[32mPASSED[0m
+../../dev::test_06_start_is_a_request_the_gui_dispatches <- ../tmp/gui/tests/sim/test_sim_integration.py [32mPASSED[0m
+../../dev::test_07_pause_holds_and_start_resumes <- ../tmp/gui/tests/sim/test_sim_integration.py [32mPASSED[0m
+../../dev::test_08_single_block_steps_one_line_per_press <- ../tmp/gui/tests/sim/test_sim_integration.py [32mPASSED[0m
+../../dev::test_10_abort_then_idle_in_manual <- ../tmp/gui/tests/sim/test_sim_integration.py [32mPASSED[0m
+../../dev::test_24_start_and_pause_never_acknowledge <- ../tmp/gui/tests/sim/test_sim_integration.py [32mPASSED[0m
+../../dev::test_31_z_surface_probe_cycle_measures_in_linuxcnc <- ../tmp/gui/tests/sim/test_sim_integration.py Interrupted slow approach ProbeResult(request_id='sim-00024', ok=False, machine_in=(), error='Probe interrupted or slow contact unconfirmed', contacts=()) -1.038166666666618
+Interrupted retract ProbeResult(request_id='sim-00026', ok=False, machine_in=(), error='Probe interrupted or slow contact unconfirmed', contacts=()) -1.064233333333284
+[32mPASSED[0m
+../../dev::test_33_tool_setter_measures_length_from_the_top <- ../tmp/gui/tests/sim/test_sim_integration.py Interrupted setter return ProbeResult(request_id='sim-00035', ok=False, machine_in=(), error='Probe interrupted or slow contact unconfirmed', contacts=()) -1.9005166666667803
+[32mPASSED[0m
+
+[32m================= [32m[1m8 passed[0m, [33m46 deselected[0m[32m in 238.91s (0:03:58)[0m[32m =================[0m
+RESULT 0
+[  258.092123] reboot: Power down
