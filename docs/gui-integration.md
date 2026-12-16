@@ -1,5 +1,11 @@
 # GUI integration queue
 
+## Review 104 final arc on guided resume
+
+[Resume correction](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d9458e50a68fe0f158d08c5ebd5ab9570c921080) on 253c56d. When a final block inherits G2 or G3, the resume preamble's G1 approach would otherwise replace the original arc mode. Read the entire block before ending the arc search at M2 or M30. A stop alone still terminates the search. See [LinuxCNC execution order](https://linuxcnc.org/docs/stable/html/gcode/overview.html).
+
+The offline comparison covers G20 and G21, both arc directions, full and partial circles, and stop words before and after coordinates. For native SIM review compare the original and resumed arc geometry, including the intermediate path and staged line mapping. Matching endpoints alone can miss an omitted circle.
+
 ## Review 103 program end
 
 [Program end patch](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/0d2dbf089e3bc3ab3278a06905605eab6921ede8) on 253c56d. For literal programs in the supported subset, the mock completes motion on the M2 or M30 block before clearing manual coolant requests. Preview stops at that block. Guided resume refuses a selection beyond it. The source listing stays intact. Both pumps remain manual.

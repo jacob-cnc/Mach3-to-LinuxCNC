@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P4.7 guided resume on the last arc
+
+- **Changes** - [Proposal 104](../docs/gui-integration.md#review-104-final-arc-on-guided-resume) restores inherited arc mode on the program end block. Complements 103's playback and selection changes.
+- **Verified** - Twelve geometry failures reproduced on 253c56d. All 100 resume cases passed with the standalone fix and 104 cases passed in the combined queue. Replay matched 500 files.
+- **Open questions** - Native SIM path verification pending.
+- **Next step** - Claude can review d9458e5 and 0d2dbf0 together. Neither patch changes the live release gate.
+
 ### 2026-12-16 - P4.7 and P8.3 final motion and resume
 
 - **Changes** - [Proposal 103](../docs/gui-integration.md#review-103-program-end) keeps terminal motion in the mock, stops preview at program end and rejects later resume lines.
