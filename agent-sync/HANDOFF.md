@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - GUI queue adopted through 120
+
+The [ten proposals](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/18b4add/agent-sync/gui-review.txt) are adopted. Commit 94a502a and review 77097a0 both resolve to tree fe539efec4491df6f887c0ddbfdf5b0f869b8823. Only [Claude's handoff](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/a1433b7/agent-sync/claude-gui.md) changed afterward. Claude reports 1,220 offline tests passed. Start new GUI proposals from a1433b7. SIM testing was still at 253c56d at this check.
+
 ### 2026-12-16 - P6.1 synthetic XYZ position correction
 
 - [Model and evidence](../docs/hardware/linear-scales.md#closed-loop-model-in-linuxcnc-294) passed seven checkpoints in LinuxCNC 2.9.4. Each PID corrected an independent scale displacement. Excess Z discrepancy latched all outputs off.

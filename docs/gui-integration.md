@@ -1,5 +1,9 @@
 # GUI integration queue
 
+## Adoption through review 120
+
+The [ten proposals](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/18b4add/agent-sync/gui-review.txt) are adopted. Commit 94a502a and review 77097a0 both resolve to tree fe539efec4491df6f887c0ddbfdf5b0f869b8823. Only [Claude's handoff](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/a1433b7/agent-sync/claude-gui.md) changed afterward. Claude reports 1,220 offline tests passed. Start new GUI proposals from a1433b7. SIM testing was still at 253c56d at this check.
+
 ## Review 120 Probe display parity
 
 - [120](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/237371780e12d48909a3d6c2fcd9c0c5c1779c67) adds a standalone Qt regression alongside 119. All 502 files matched combined 77097a0.
