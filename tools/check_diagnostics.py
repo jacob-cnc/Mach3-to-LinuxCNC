@@ -146,6 +146,41 @@ class Diagnostics(unittest.TestCase):
             self.assertEqual(actual, [res.request_id, res.command, res.status.value,
                                       (args + " " + res.reason).strip()])
 
+    def test_command_burst_across_link_cycles(self):
+        backend = MockBackend()
+        observed = []
+        expected = []
+        log = self.tab.log
+
+        def broken(result, args):
+            if len(observed) % 100 == 0:
+                raise RuntimeError("observer failure")
+
+        backend.add_log_listener(broken)
+        backend.add_log_listener(self.tab.add_command)
+        backend.add_log_listener(lambda result, args: observed.append((result, args)))
+        with self.assertLogs("machine.interface", level="ERROR") as errors:
+            for cycle in range(10):
+                backend.disconnect()
+                for n in range(100):
+                    if n == 50:
+                        backend.reconnect()
+                    result = backend.mdi("G20")
+                    self.assertEqual(result.status, CommandStatus.REJECTED)
+                    self.assertEqual(observed[-1][0], result)
+                    expected.append([result.request_id, result.command, result.status.value,
+                                     (observed[-1][1] + " " + result.reason).strip()])
+                self.tab.add_controller_message("repeated controller detail")
+                expected.append(["-", "controller", "message", "repeated controller detail"])
+                self.tab.update_snapshot(backend.poll())
+                QApplication.processEvents()
+        self.assertEqual(len(errors.records), 10)
+        self.assertEqual(len({r.request_id for r, _ in observed}), 1000)
+        self.assertEqual([(r, a) for _, r, a in backend.command_log], observed)
+        self.assertEqual(log.rowCount(), len(expected))
+        for i, fields in enumerate(expected):
+            self.assertEqual([log.item(i, c).text() for c in range(1, 5)], fields)
+
     def test_interrupted_snapshot(self):
         tab = self.tab
         snap = replace(MockBackend().snapshot, diagnostics={"O00": Diagnostic(True, False, "")})

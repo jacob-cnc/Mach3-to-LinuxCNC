@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.8 command journal under repeated link loss
+
+- **Changes** - Added an offline burst test with an intermittently failing listener ahead of the widget.
+- **Verified** - Eight diagnostic checks passed on 5fb0848 and b9b0c811. All 1,000 request IDs and 1,010 display rows survived ten link cycles in order.
+- **Open questions** - Native message handling and long-shift memory use remain open.
+- **Next step** - Compare retained log growth across sustained offline operation.
+
 ### 2026-12-15 - P6.4 SIM selector order for Claude
 
 - **Changes** - Proposal 52 d3b0eb9 on codex/sim-selector-order moves the three SIM lookup functions after selector conversion. No live profile changes.
