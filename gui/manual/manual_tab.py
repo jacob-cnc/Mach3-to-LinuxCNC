@@ -85,12 +85,13 @@ class ManualTab(QWidget):
         self.sec_position, self.position_view = position_section(units, backend)
         centre.addWidget(self.sec_position, 1)
         right = QVBoxLayout()
-        right.addWidget(self._build_homing())        # M26 swapped to the right column
-        right.addWidget(self._build_mdi())
+        # Jacob: compound jog M63 and Homing M26 swapped; M63 expanded by default.
         self.sec_compound = CompoundSection(backend, units, lambda: travel_limits_in(backend),
                                             self.position_view.set_overlay)
         self.sec_compound.message.connect(self.message)
         right.addWidget(self.sec_compound)
+        right.addWidget(self._build_mdi())
+        right.addWidget(self._build_homing())
         right.addStretch(1)
         for c, stretch in ((left, 0), (centre, 5), (right, 3)):   # left at its natural width
             w = QWidget()
@@ -287,7 +288,7 @@ class ManualTab(QWidget):
         sec = self.sec_mdi = Section("MDI", collapsible=True)
         self.mdi_history = QListWidget()
         self.mdi_history.itemDoubleClicked.connect(lambda it: self.mdi_line.setText(it.text()))
-        self.mdi_history.setFixedHeight(220)        # Jacob: M27 compact; M61 is the focus
+        self.mdi_history.setFixedHeight(140)        # compact so expanded Homing fits below
         sec.body.addWidget(self.mdi_history)
         row = QHBoxLayout()
         self.mdi_line = QLineEdit()

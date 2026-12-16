@@ -241,8 +241,7 @@ class CompoundSection(Section):
         units.changed.connect(lambda _u: self._sync_units())
         self._quadrant = Quadrant.NE
         self._sync_units()
-        self._relabel()
-        self.set_collapsed(True)
+        self._relabel()                     # expanded by default (Jacob, 2026-12-16)
 
     # ----------------------------------------------------------- settings
     def _sync_units(self) -> None:
