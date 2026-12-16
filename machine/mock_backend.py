@@ -592,12 +592,14 @@ class MockBackend(MachineBackend):
                 return why
             self._maybe_timeout()
             rd = Reader(tuple(a.pos - o for a, o in zip(self._axes, self._offset)),
-                        self._units, self._offset, self._apply_modal)
+                        self._units, self._offset, lambda block: self._apply_modal(block, commit=False))
             blk = rd.read_line(0, command)
             if blk.unsupported:
                 return f"not simulated by mock: {', '.join(blk.unsupported)}"
             if blk.tool_change is not None:
                 return "M6 from MDI is not simulated by mock: use the Tools tab"
+            if blk.wcs_index is not None or blk.tlo_tool is not None:
+                self._apply_modal(blk)
             if blk.units:
                 self._units = blk.units
             if blk.spindle is not None:
@@ -619,21 +621,26 @@ class MockBackend(MachineBackend):
     def _coolant_off(self) -> None:
         self._coolant = self._mist = False
 
-    def _apply_modal(self, blk) -> list:
-        """Reader hook: G54..G59.3 and G43 H/G49 take effect before motion."""
-        if blk.wcs_index is not None:
-            self._wcs_index = blk.wcs_index
+    def _apply_modal(self, blk, *, commit=True) -> list:
+        """Resolve the motion frame. MDI must validate the entire block before commit."""
+        index = self._wcs_index if blk.wcs_index is None else blk.wcs_index
+        length = self._tlo
         if blk.tlo_tool is not None:
             n = self._tool if blk.tlo_tool == -1 else blk.tlo_tool
-            if n and n not in self._tools:
+            if commit and n and n not in self._tools:
                 self._msg(f"Line {blk.line}: H{n} not in the tool table: length 0")
-            self._tlo = self._tools[n].z_offset_in if n in self._tools else 0.0
-        self._recompute_offset()
-        return list(self._offset)
+            length = self._tools[n].z_offset_in if n in self._tools else 0.0
+        offset = self._effective_offset(index, length)
+        if commit:
+            self._wcs_index, self._tlo, self._offset = index, length, offset
+        return list(offset)
+
+    def _effective_offset(self, index, length) -> list:
+        w = self._wcs[index]
+        return [w[i] + self._g92[i] + (length if i == 2 else 0.0) for i in range(3)]
 
     def _recompute_offset(self) -> None:
-        w = self._wcs[self._wcs_index]
-        self._offset = [w[i] + self._g92[i] + (self._tlo if i == 2 else 0.0) for i in range(3)]
+        self._offset = self._effective_offset(self._wcs_index, self._tlo)
 
     def touch_off(self, axis: int, value_in: float) -> CommandResult:
         def act():
