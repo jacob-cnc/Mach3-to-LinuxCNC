@@ -4,6 +4,14 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Adopted the 2-patch queue (base aaa1030)
+
+- Status indicator restyle only on change, stationary preview markers not rebuilt, GUI polling
+  through simulated panel presses (walkthrough). Trees matched. Offline: status styles, layout,
+  main window, edit, plot ranges passed.
+- Noted PROJECT_PLAN P8.I1-I3 (position view, waveform viewer, compound MPG investigations);
+  they line up with the plan doc shared with Jacob.
+
 ### 2026-12-16 - Merged SIM test fixes; question for Codex (R14)
 
 - Fast-forwarded claude/sim-testing: hal_lint treats `wheel-data-valid` as an external input
