@@ -27,6 +27,7 @@ from __future__ import annotations
 import os
 import time
 from dataclasses import replace
+from math import isfinite
 from typing import Optional
 
 from machine.constants import RAPID_SELECT_CODES
@@ -44,6 +45,7 @@ from machine.linuxcnc_files import (
     wcs_from_params, write_atomically,
 )
 from machine.jog import JogMode
+from machine.linuxcnc_files import wcs_params
 from machine.panel_decode import selector_state
 from machine.signals import BY_ID, MANDATORY_STATUS, OPTIONAL_STATUS
 
@@ -343,9 +345,14 @@ class LiveBackend(MachineBackend):
         idx = max(0, min(len(WCS_NAMES) - 1, int(getattr(st, "g5x_index", 1)) - 1))
         rows[idx] = tuple(st.g5x_offset[:3])
         live[idx] = True
-        note = ("Active system from the controller; others from the parameter file"
+        available = tuple(
+            all(isfinite(v) for v in row) and
+            (live[i] or all(p in (params or {}) for p in wcs_params(i)))
+            for i, row in enumerate(rows))
+        note = ("Active system from controller. Other rows require complete XYZ file values."
                 if params else "Active system only: parameter file not readable")
         return OffsetTable(wcs=tuple(rows), wcs_live=tuple(live), active_index=idx,
+                           wcs_available=available,
                            g92=tuple(st.g92_offset[:3]), tool_length_in=st.tool_offset[2],
                            rotation_deg=float(getattr(st, "rotation_xy", 0.0)),
                            source_note=note)

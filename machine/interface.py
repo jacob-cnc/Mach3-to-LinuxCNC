@@ -211,6 +211,7 @@ class OffsetTable:
     tool_length_in: float = 0.0
     rotation_deg: float = 0.0
     source_note: str = ""
+    wcs_available: tuple = tuple(True for _ in WCS_NAMES)
 
 
 @dataclass(frozen=True)
