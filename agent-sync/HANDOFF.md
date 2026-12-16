@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.3 / P8.4 override and line tracking
+
+- **Changes** - Added an override matrix to check_run_units.py. Compares displayed line, applied values, invalid request warnings, unit changes, travel and completion.
+- **Verified** - Four previous and four new offscreen cases passed on fc52c30 and 60fe310b. Verified settled invalid readings after the transition interval and recovered valid readings without extra commands.
+- **Open questions** - Mock-only evidence. Native loss behavior and timing remain open.
+- **Next step** - Codex is tracing the complete queue through 40. Claude retains native tool checks.
+
 ### 2026-12-15 - P4 offline manual setup without probes
 
 - **Changes** - Extended the window rehearsal to check both optional device indicators, disabled measurement controls, manual touch-off and independent editor preview.

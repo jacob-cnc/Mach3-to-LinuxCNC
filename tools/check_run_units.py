@@ -7,6 +7,108 @@ import unittest
 
 
 class RunUnits(unittest.TestCase):
+    def test_override_matrix(self):
+        for code, distance, feed in (("G20", "1", "12"), ("G21", "25.4", "304.8")):
+            for metric in (False, True):
+                with self.subTest(code=code, metric=metric), tempfile.TemporaryDirectory() as tmp:
+                    path = Path(tmp) / "override.ngc"
+                    path.write_bytes((f"{code} G90\nS1000 M3\nG1 X{distance} F{feed}\n"
+                                      f"G0 Y{distance}\nM5\nM2\n").encode())
+                    self.overrides(path, metric)
+
+    def overrides(self, path, metric):
+        clock = FakeClock()
+        backend = MockBackend(clock=clock)
+        win = MainWindow(backend, start_timer=False)
+
+        def tick(n=1):
+            for _ in range(n):
+                clock.advance(.05)
+                win.tick()
+            return backend.snapshot
+
+        try:
+            ready(backend, clock)
+            win.tick()
+            if metric:
+                win.ribbon.btn_mm.click()
+            self.assertTrue(win.edit.open_file(str(path)))
+            win.edit.build_preview()
+            self.assertTrue(win.edit.load_to_controller().ok)
+            tick()
+            backend.panel_buttons(start=True)
+            tick(4)
+            backend.panel_buttons(start=False)
+            self.assertEqual(tick(3).program_line, 3)
+            log = list(backend.command_log)
+            for feed, spindle in ((0, 50), (50, 100), (100, 120), (150, 100)):
+                backend.panel_set_override("feed", feed / 100)
+                backend.panel_set_override("spindle", spindle / 100)
+                backend.panel_set_rapid(2)
+                before = tick(6)
+                win.units.toggle()
+                after = tick(4)
+                self.assertEqual(win.run.lbl_line.text(), "3 of 6")
+                self.assertEqual(win.run.lbl_ovr.text(), f"{feed}% / {spindle}% / 25%")
+                for key in ("feed", "spindle", "rapid"):
+                    self.assertEqual(win.manual.ovr[key][2].text(), "ok")
+                self.assertEqual(win.run.lbl_rpm.text(), f"{10 * spindle} rpm cmd")
+                self.assertAlmostEqual(after.current_feed_in_min, 12 * feed / 100)
+                ipm = 12 * feed / 100
+                label = f"{ipm * 25.4:.0f} mm/min" if win.units.is_metric else f"{ipm:.1f} in/min"
+                self.assertEqual(win.ribbon.lbl_feed.text(), "F  " + label)
+                self.assertAlmostEqual(after.axes[0].machine_in - before.axes[0].machine_in,
+                                       .2 * (12 / 60) * feed / 100)
+                self.assertEqual(after.axes[1].machine_in, 0)
+                if feed == 100:
+                    backend.panel_set_feed(None)
+                    backend.panel_set_spindle(None)
+                    backend.panel_set_rapid(None)
+                    settling = tick()
+                    self.assertEqual(settling.panel.rapid_state, "settling")
+                    self.assertEqual(win.manual.ovr["rapid"][2].text(), "settling: holding last")
+                    self.assertEqual(settling.panel.rapid.applied, .25)
+                    # Allow more than 250 ms from the first observed contact change.
+                    missing = tick(7)
+                    self.assertEqual(missing.panel.rapid_state, "invalid")
+                    for key, applied in (("feed", 1), ("spindle", 1.2), ("rapid", .25)):
+                        channel = getattr(missing.panel, key)
+                        self.assertFalse(channel.valid, channel)
+                        self.assertIsNone(channel.requested)
+                        self.assertAlmostEqual(channel.applied, applied)
+                        request, actual, status = win.manual.ovr[key]
+                        self.assertEqual(request.text(), "--")
+                        self.assertEqual(actual.text().strip(), f"{applied * 100:.0f} %")
+                        self.assertEqual(status.text(), "invalid: holding last")
+                    self.assertEqual(win.run.lbl_ovr.text(), "100% / 120% / 25%")
+                    self.assertAlmostEqual(missing.axes[0].machine_in - after.axes[0].machine_in, .08)
+            for _ in range(100):
+                if tick().program_line == 4:
+                    break
+            self.assertEqual(backend.snapshot.program_line, 4)
+            backend.panel_set_override("feed", 0)
+            for detent, percent in enumerate((5, 25, 50, 100), 1):
+                backend.panel_set_rapid(detent)
+                before = tick(8)
+                self.assertEqual(before.panel.rapid_state, "ok")
+                win.units.toggle()
+                after = tick(4)
+                self.assertEqual(win.run.lbl_line.text(), "4 of 6")
+                self.assertEqual(win.run.lbl_ovr.text(), f"0% / 100% / {percent}%")
+                self.assertAlmostEqual(after.axes[0].machine_in, 1)
+                self.assertAlmostEqual(after.axes[1].machine_in - before.axes[1].machine_in,
+                                       .2 * .40 * percent / 100)
+            done = tick(60)
+            self.assertEqual(done.program_state, ProgramState.IDLE)
+            self.assertAlmostEqual(done.axes[1].machine_in, 1)
+            self.assertEqual(done.spindle_rpm_cmd, 0)
+            self.assertEqual(win.run.lbl_line.text(), "- of 6")
+            self.assertEqual(list(backend.command_log), log)
+        finally:
+            win.close()
+            win.deleteLater()
+            app.processEvents()
+
     def exercise(self, path, code, metric):
         clock = FakeClock()
         backend = MockBackend(clock=clock)
@@ -109,7 +211,7 @@ if __name__ == "__main__":
     from gui.main_window import MainWindow
     from machine.cycle import ProgramState
     from machine.mock_backend import MockBackend
-    from tests.conftest import FakeClock
+    from tests.conftest import FakeClock, ready
 
     app = QApplication([])
     with tempfile.TemporaryDirectory() as staging:

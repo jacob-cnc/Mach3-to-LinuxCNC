@@ -80,6 +80,12 @@ Run `python -B tools/check_run_units.py /path/to/trusted/gui` with the Windows m
 
 All four cases passed on Claude 3bc1e62 and the combined review 356d90f. The synthetic buttons are held across two 100 ms clock advances to let the mock recognize a press. This is a mock test interval only. LinuxCNC SIM, physical panel timing and measured motion remain open.
 
+### P8.3 override and current-line rehearsal
+
+The same command now runs four additional jobs combining G20 and G21 with both initial displays. On Windows, all eight cases passed on published fc52c30 and combined 60fe310b. The mock uses a synthetic one-inch feed leg followed by a one-inch rapid leg. The fixture compares measured changes in mock coordinates over 200 ms with the expected distances and checks the Run line counter, the ribbon feed units and commanded RPM. It covers 0, 50, 100 and 150 percent feed, 50, 100 and 120 percent spindle and all four assigned rapid positions. Rapid travel continues at its selected fraction with the feed override at zero. Completion clears the active line and spindle command. No new backend command appeared after the initial program dispatch.
+
+With all three inputs missing during the feed leg, Manual showed the rapid selector settling, then marked each request invalid and displayed the retained applied percentage separately. Run displayed the retained 100 / 120 / 25 percent values. The test checks the settled state 350 ms after observing the contact change to avoid sampling exactly at the mock's 250 ms transition. Valid inputs cleared the warnings. This is offline evidence only. Actual controller behavior on signal loss and physical timing remain open.
+
 ## P4.8 commissioning display acceptance
 
 ### Independent comparison of saved SIM reports
