@@ -33,7 +33,7 @@ net mpg-z => axis.z.jog-counts
 loadrt mux_generic config="ff7,ff7,bb7,ff7,bb7"
 # The register carries jog-select as a signed logical code; the mux wants u32.
 loadrt conv_s32_u32 names=jog-select-u,rapid-select-raw-u,rapid-select-u
-# SIM slots 2-10 follow motion-command-handler and precede motion-controller.
+# SIM slots 2-12 follow motion-command-handler and precede motion-controller.
 # Evaluate selector and enables in the same tick as the wheel input.
 addf jog-select-u servo-thread 2
 addf mux-gen.00 servo-thread 3
@@ -72,7 +72,7 @@ net jog-scale jog-scale-mux.out => axis.x.jog-scale axis.y.jog-scale axis.z.jog-
 
 # Wheels enabled only: machine on, manual mode, program idle, knob valid,
 # E-stop chain OK. Disabled counts are discarded by motion (no replay).
-loadrt and2 names=jog-ok-a,jog-ok-b,jog-ok-c,jog-ok-d,start-idle,start-resume-a,start-resume-b,start-step-a,start-step-b,pause-hold,probe-work-sel,probe-tool-sel,probe-wrong-a,probe-wrong-b,start-link,start-ready,start-release,start-qualified
+loadrt and2 names=jog-ok-a,jog-ok-b,jog-ok-c,jog-ok-d,wheel-ready,start-idle,start-resume-a,start-resume-b,start-step-a,start-step-b,pause-hold,probe-work-sel,probe-tool-sel,probe-wrong-a,probe-wrong-b,start-link,start-ready,start-release,start-qualified
 addf probe-work-sel servo-thread
 addf probe-tool-sel servo-thread
 addf probe-wrong-a servo-thread
@@ -81,6 +81,16 @@ addf jog-ok-a servo-thread 7
 addf jog-ok-b servo-thread 8
 addf jog-ok-c servo-thread 9
 addf jog-ok-d servo-thread 10
+# The panel writer must publish validity with the counts before this chain.
+# SIM uses a 1 ms servo period. Hold off through the first restored frame
+# so motion observes the new count baseline while jogging is still off.
+loadrt timedelay names=start-release-delay,wheel-recovery
+setp wheel-recovery.on-delay 0.003
+setp wheel-recovery.off-delay 0
+addf wheel-recovery servo-thread 11
+addf wheel-ready servo-thread 12
+net wheel-data-valid => wheel-recovery.in
+net wheel-data-stable wheel-recovery.out => wheel-ready.in1
 net machine-is-on halui.machine.is-on => jog-ok-a.in0
 net mode-is-manual halui.mode.is-manual => jog-ok-a.in1
 net jog-ok-1 jog-ok-a.out => jog-ok-b.in0
@@ -89,7 +99,8 @@ net jog-ok-2 jog-ok-b.out => jog-ok-c.in0
 net jog-select-valid mux-gen.02.out-bit => jog-ok-c.in1
 net jog-ok-3 jog-ok-c.out => jog-ok-d.in0
 net estop-ok => jog-ok-d.in1
-net jog-enable jog-ok-d.out => axis.x.jog-enable axis.y.jog-enable axis.z.jog-enable
+net wheel-permitted jog-ok-d.out => wheel-ready.in0
+net jog-enable wheel-ready.out => axis.x.jog-enable axis.y.jog-enable axis.z.jog-enable
 
 # ---- I10 / I11 lathe-style cycle buttons -----------------------------------
 loadrt debounce cfg=2
@@ -124,7 +135,6 @@ net not-single-block single-block-n.out
 # button after machine enable or cabinet status recovery. A held level must
 # never become a new Start edge. Pause remains independent.
 loadrt flipflop names=tc-ack-latch,start-armed
-loadrt timedelay names=start-release-delay
 setp start-release-delay.on-delay 0.030
 setp start-release-delay.off-delay 0
 addf start-link servo-thread

@@ -8,3 +8,5 @@ sets jog-select 2
 sets feed-override 1.0
 sets spindle-override 1.0
 sets rapid-select 4
+
+sets wheel-data-valid 1
