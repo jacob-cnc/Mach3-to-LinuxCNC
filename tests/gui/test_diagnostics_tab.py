@@ -83,3 +83,38 @@ def test_controller_messages_join_the_command_log_once(tab, clock):
     assert [row[1:4] for row in rows] == [[r.request_id, "machine_on", "rejected"],
                                           ["-", "controller", "message"]]
     assert rows[1][4] == "controller says no"
+
+
+def test_scale_counts_and_board_trip(tab, tmp_path):
+    from types import SimpleNamespace
+    from machine.live_backend import LiveBackend, GUI_PINS, SCALE_PINS
+    from tests.backend.test_hal_connection_result import Component
+    from tests.backend.test_live_backend import fake_linuxcnc, write_ini
+
+    mod, _, calls = fake_linuxcnc(write_ini(tmp_path, "live"))
+    c = Component()
+    hal = SimpleNamespace(
+        HAL_BIT=1, HAL_FLOAT=2, HAL_S32=3, HAL_IN=4, HAL_OUT=5,
+        component=lambda name: c,
+        get_info_signals=lambda: [{"NAME": n} for n, _, _ in GUI_PINS + SCALE_PINS],
+        connect=lambda pin, signal: False,
+    )
+    b = LiveBackend(OperatingMode.LIVE, linuxcnc_module=mod, hal_module=hal)
+    c.update({"mesa-link-trip": False, "x-scale-counts": 0,
+              "y-scale-counts": -1234, "z-scale-counts": 5678})
+    tab.update_snapshot(b.poll())
+    assert tab.scale_note.text().split() == ["Raw", "scale", "counts", "X", "0",
+                                            "Y", "-1234", "Z", "5678"]
+    b._bound.remove("y-scale-counts")
+    tab.update_snapshot(b.poll())
+    assert "Y --" in tab.scale_note.text()
+    c["mesa-link-trip"] = True
+    tab.update_snapshot(b.poll())
+    assert "fault latched" in tab.scale_note.text()
+    for row in range(tab.hal.rowCount()):
+        if tab.hal.item(row, 0).text().endswith("-scale-counts"):
+            assert tab.hal.item(row, 4).text() == "--"
+    b._bound.remove("mesa-link-trip")
+    tab.update_snapshot(b.poll())
+    assert tab.scale_note.text() == "Scale counts unavailable"
+    assert not calls

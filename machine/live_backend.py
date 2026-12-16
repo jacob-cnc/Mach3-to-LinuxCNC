@@ -84,6 +84,13 @@ GUI_PINS = (
 )
 
 
+# E04B survey readings. SIM has no linear scales or Mesa trip signal.
+SCALE_PINS = (
+    ("x-scale-counts", "S32", "IN"), ("y-scale-counts", "S32", "IN"),
+    ("z-scale-counts", "S32", "IN"), ("mesa-link-trip", "BIT", "IN"),
+)
+
+
 TOOL_CHANGE_PINS = frozenset({"tool-change-request", "tool-change-number", "tool-changed",
                               "tool-change-acked"})
 
@@ -106,6 +113,7 @@ class LiveBackend(MachineBackend):
         if mode is OperatingMode.OFFLINE:
             raise ValueError("LiveBackend serves SIM or LIVE only")
         super().__init__(mode)
+        self._gui_pins = GUI_PINS + (SCALE_PINS if mode is OperatingMode.LIVE else ())
         self._clock = clock
         self._lc = linuxcnc_module
         self._hal = hal_module
@@ -165,7 +173,7 @@ class LiveBackend(MachineBackend):
                 return None
         h = self._hal
         comp = h.component(HAL_COMPONENT)
-        for name, typ, direction in GUI_PINS:
+        for name, typ, direction in self._gui_pins:
             comp.newpin(name, getattr(h, f"HAL_{typ}"), getattr(h, f"HAL_{direction}"))
         comp.ready()
         try:
@@ -173,7 +181,7 @@ class LiveBackend(MachineBackend):
         except Exception:  # noqa: BLE001
             signals = set()
         self._bound = set()
-        for name, _typ, _dir in GUI_PINS:
+        for name, _typ, _dir in self._gui_pins:
             # LinuxCNC v2.9.6 src/hal/halmodule.cc returns bool(hal_link != 0).
             # Signal existence alone does not establish a successful link.
             if name in signals and h.connect(f"{HAL_COMPONENT}.{name}", name) is False:
@@ -361,12 +369,17 @@ class LiveBackend(MachineBackend):
         if self._comp is None:
             return ()
         out = []
-        for name, typ, direction in GUI_PINS:
+        for name, typ, direction in self._gui_pins:
             try:
                 value = self._comp[name]
             except Exception:  # noqa: BLE001
                 value = None
             out.append(HalPin(name, typ, direction, name in self._bound, value))
+        trip = next((p.value for p in out if p.name == "mesa-link-trip" and p.bound), None)
+        if self.mode is OperatingMode.LIVE and trip != 0:
+            # A latched board loss can leave old raw counts in otherwise fresh polls.
+            out = [HalPin(p.name, p.type, p.direction, p.bound, None)
+                   if p.name.endswith("-scale-counts") else p for p in out]
         return tuple(out)
 
     def _tool_change_handshake(self) -> Optional[int]:
