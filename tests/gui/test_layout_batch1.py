@@ -124,3 +124,16 @@ def test_jog_refresh_keeps_help_without_restyling(qtbot, mock, monkeypatch):
     assert not calls
     tab._show_jog_mode(JogMode.INCREMENTAL, JogMode.VELOCITY)
     assert len(calls) == 1 and "dashed" in calls[0]
+
+
+def test_collapsed_section_shrinks_to_its_title(qtbot, mock):
+    # Jacob 2026-12-16: the whole bubble collapses, even a stretched one (M27).
+    tab = ManualTab(mock, UnitState(), None)
+    qtbot.addWidget(tab)
+    tab.resize(1900, 900)
+    tab.show()
+    tab.sec_mdi.set_collapsed(True)
+    assert tab.sec_mdi.maximumHeight() == Section.COLLAPSED_PX
+    tab.sec_mdi.set_collapsed(False)
+    assert tab.sec_mdi.maximumHeight() > 10000
+    assert tab.mdi_history.height() == 300

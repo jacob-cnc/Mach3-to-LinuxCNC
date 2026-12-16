@@ -68,7 +68,8 @@ class ManualTab(QWidget):
         col2.addWidget(self._build_homing())
         col2.addStretch(1)
         col3 = QVBoxLayout()
-        col3.addWidget(self._build_mdi(), 1)
+        col3.addWidget(self._build_mdi())
+        col3.addStretch(1)
         for c, stretch in ((col1, 0), (col2, 3), (col3, 4)):   # col1 at its natural width
             w = QWidget()
             w.setLayout(c)
@@ -261,7 +262,8 @@ class ManualTab(QWidget):
         sec = self.sec_mdi = Section("MDI", collapsible=True)
         self.mdi_history = QListWidget()
         self.mdi_history.itemDoubleClicked.connect(lambda it: self.mdi_line.setText(it.text()))
-        sec.body.addWidget(self.mdi_history, 1)
+        self.mdi_history.setFixedHeight(300)        # Jacob: M27 half its old height
+        sec.body.addWidget(self.mdi_history)
         row = QHBoxLayout()
         self.mdi_line = QLineEdit()
         self.mdi_line.setPlaceholderText("e.g. G0 X1 Y1   (literal, sent unchanged)")

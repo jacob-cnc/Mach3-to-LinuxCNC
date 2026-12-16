@@ -22,12 +22,13 @@ class Section(QGroupBox):
     """Titled panel used to group controls (lathe ribbon look).
 
     ``collapsible=True`` puts an arrow before the title; clicking the title
-    row hides or shows the contents. Collapsing only hides widgets; it never
+    row hides or shows the contents and shrinks the box to its title row. Collapsing only hides widgets; it never
     changes what they do or what the machine does.
     """
 
     toggled_collapsed = pyqtSignal(bool)
     TITLE_ROW_PX = 26
+    COLLAPSED_PX = 34
 
     def __init__(self, title: str, parent: Optional[QWidget] = None,
                  collapsible: bool = False) -> None:
@@ -60,7 +61,11 @@ class Section(QGroupBox):
                 if not w.isHidden()]
             for w in self._hidden_by_collapse:
                 w.hide()
+            # Shrink the whole box to its title row, even where the layout
+            # would stretch it (Jacob 2026-12-16: the bubble fully collapses).
+            self.setMaximumHeight(self.COLLAPSED_PX)
         else:
+            self.setMaximumHeight(16777215)          # QWIDGETSIZE_MAX
             for w in self._hidden_by_collapse:
                 w.show()
             self._hidden_by_collapse = []

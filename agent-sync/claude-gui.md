@@ -4,6 +4,13 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - M27 MDI half height; collapsed sections shrink to the title row
+
+- Jacob: MDI at least 50% smaller; collapsing should collapse the whole box.
+- MDI history fixed 300 px (section 858 -> 440 px), col3 stretch below it.
+- widgets.Section.set_collapsed now caps the box at COLLAPSED_PX (34) and restores
+  on expand, so stretched sections collapse too. New test in test_layout_batch1.py.
+
 ### 2026-12-16 - M31: knob P06 lamps stacked vertically
 
 - Jacob: knob numbers in a vertical column with the subtitle above, dead space removed.
