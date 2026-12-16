@@ -8,6 +8,25 @@ Run `python -B -m pytest -q tests/backend/test_coordinated_hold.py` from the rev
 
 All 230 backend tests passed on the isolated proposal and on the eighteen-patch tree cb70844b. From main, check_run_units.py and check_mock_shift.py with --single-block passed on that combined tree. P6.3 remains open. Preserve synchronized command and feedback traces, identify simulated or inferred feedback, record peak following errors by joint, and compare independent endpoint readings against approved limits after the individual axes qualify.
 
+### Review one synchronized segment
+
+Use [coordination_review.py](../../tools/coordination_review.py) on a private CSV for one straight XY or XYZ segment, including the stationary start and settled endpoint. Preserve the original capture, acquisition settings and mapping alongside the normalized file. Use one Cartesian frame and one unit for all six channels, the planned start and target, and any independent endpoint. Pair simultaneous readings by timestamp. Never substitute a command for a missing feedback channel. This synthetic example deliberately misses the X target by one inch.
+
+```csv
+ns,cmd_x,cmd_y,cmd_z,fb_x,fb_y,fb_z
+0,0,0,0,0,0,0
+10,10,5,-1,10,5,-1
+21,25.4,10,-2,25.4,10,-2
+```
+
+```text
+python -B tools/coordination_review.py ../private/example.csv --unit mm --source synthetic --start 0 0 0 --target 50.8 10 -2 --max-gap-ns 10
+```
+
+The example's timestamps and gap limit are parser fixtures. Use a predeclared maximum sampling interval in nanoseconds for actual records. Select synthetic, sim-loopback, step-estimate or encoder according to the capture. The [f40797b SIM HAL](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/f40797b/config/sim/industry-mill-sim.hal) loops each motor command back to its feedback pin. Zero difference on that connection gives no evidence of physical position. For an independently measured endpoint supply both `--measured X Y Z` and `--instrument ID`. Preserve uncertainty and calibration records separately.
+
+The JSON reports observed minus planned endpoints, the largest absolute command minus feedback difference per axis with its sign and first timestamp, and gaps. Lengths are exact fractions in inches and mm. The example produces zero command minus feedback, X endpoint error −1 in and one gap. Exit 1 flags gaps, exit 2 indicates invalid input, and exit 0 indicates processing without detected gaps. Review all deviations against the approved limits independently. Sampled peaks may miss events between readings. This calculation cannot verify timestamp alignment, acquisition completeness, original sensor identity or machine acceptance.
+
 ## P6.4 Offline wheel traces
 
 Run `python -B tools/check_wheel_trace.py TRUSTED_GUI_ROOT` from main with the GUI test dependencies. The offscreen Qt window uses a fake clock and the offline mock. On 15 December 2026, both f40797b and the proposed 6b4dbc15 tree passed 76 comparisons each.

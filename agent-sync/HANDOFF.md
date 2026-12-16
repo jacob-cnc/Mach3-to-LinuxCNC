@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P6.3 synchronized segment evidence
+
+- **Changes** - Added tools/coordination_review.py for separate command, feedback and independent endpoint errors, signed peak differences and sample gaps.
+- **Verified** - 98 main tests passed with one platform skip. CLI example reported a one-inch endpoint miss despite zero command minus feedback. Checked exit codes 0, 1 and 2.
+- **Open questions** - No physical or native capture claimed. The current SIM profile uses direct command loopback.
+- **Next step** - Preserve sampling provenance and separate instrument evidence when recording coordinated moves.
+
 ### 2026-12-15 - P6.3 coordinated mock feed hold
 
 - **Changes** - [8b18396](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/8b18396b28c9c1e7f60c6ac79133b74637be302d) keeps the paused mock on the current segment. All six diagonal cases drifted with independent axis stops.
