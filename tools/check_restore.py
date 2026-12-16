@@ -1,4 +1,4 @@
-"""Compare clean extracted main and GUI directories with a trusted inventory."""
+"""Compare a restored integrated review or paired main and GUI folders with their inventory."""
 import argparse
 import hashlib
 import json
@@ -55,10 +55,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inventory", type=Path)
     parser.add_argument("main", type=Path)
-    parser.add_argument("gui", type=Path)
+    parser.add_argument("gui", type=Path, nargs="?", help="Omit for an integrated review")
+    parser.add_argument("--sha256", help="Trusted inventory digest, required for integrated reviews")
     args = parser.parse_args()
     try:
-        report = json.loads(args.inventory.read_text(encoding="utf8"))
+        raw = args.inventory.read_bytes()
+        if args.sha256 is not None and hashlib.sha256(raw).hexdigest() != args.sha256.lower():
+            raise ValueError("Inventory digest mismatch")
+        report = json.loads(raw)
+        if args.gui is None:
+            if args.sha256 is None or not isinstance(report, dict) or report.get("physical_release") is not False:
+                raise ValueError("Provide an engineering review inventory and --sha256 or both folders")
+            count = verify(args.main, report["files"])
+            print("review", report["tree"], count, "restored files match")
+            return
         if report["schema"] != 1:
             raise ValueError("Unsupported inventory version")
         for role in ("main", "gui"):

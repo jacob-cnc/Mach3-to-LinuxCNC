@@ -1,7 +1,10 @@
 import hashlib
+import json
 import os
 from pathlib import Path
 import tempfile
+import subprocess
+import sys
 import unittest
 
 from check_restore import check_mode, verify
@@ -52,6 +55,24 @@ class Restore(unittest.TestCase):
         self.path.chmod(0o755)
         with self.assertRaisesRegex(ValueError, "POSIX mode"):
             verify(self.root, self.expected)
+
+    def test_integrated_recheck(self):
+        with tempfile.TemporaryDirectory() as folder:
+            inventory = Path(folder) / "review.json"
+            data = json.dumps(dict(tree="fixture", physical_release=False, files=self.expected)).encode()
+            inventory.write_bytes(data)
+            cmd = [sys.executable, "-B", str(Path(__file__).with_name("check_restore.py")),
+                   str(inventory), str(self.root)]
+
+            def run(*args):
+                return subprocess.run(cmd + list(args), capture_output=True, text=True)
+
+            key = hashlib.sha256(data).hexdigest()
+            self.assertIn("1 restored files match", run("--sha256", key).stdout)
+            self.assertIn("Provide an engineering", run().stderr)
+            self.assertIn("digest mismatch", run("--sha256", "0" * 64).stderr)
+            self.path.write_bytes(b"xyz")
+            self.assertIn("Changed file sub/model", run("--sha256", key).stderr)
 
     def test_permission_masks(self):
         check_mode("launch", 0o100755, "100755")

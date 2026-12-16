@@ -4,6 +4,27 @@
 
 See [MVP 79 source recovery](release-inventory.md#mvp-79-source-recovery) for the Review J package hashes, clean restore and offline checks.
 
+
+## Integrated restore 134
+
+Local Mill-review-134 combines main f483a4f with adopted GUI 0555ac8. From a trusted current main checkout with the archive folder beside it, verify restore.pyz against SHA-256 b9933c8934ae44a82aeb794a1b31cb4a056dda5bd8e5ebefce3512f117baacfb before executing it. The ZIP digest is 8cf00bf859ee441424a2eb33b5fc36903d62572bdd47c9115a59de97877cd29d. Choose a fresh destination. The last command uses the updated checker in the checkout, since the archived checker predates integrated rechecks.
+
+~~~powershell
+$src = "../Mill-review-134"
+$dst = "../Restored-134"
+$key = "5c7d4457832f1b835b1be01568742374cf02ff4fd2ecd5651c6acec41f6f199e"
+if ((Get-FileHash "$src/restore.pyz").Hash -ne "b9933c8934ae44a82aeb794a1b31cb4a056dda5bd8e5ebefce3512f117baacfb") { throw "Unexpected restore tool" }
+python -B "$src/restore.pyz" "$src/review.json" "$src/Mill-review.zip" $dst --sha256 $key
+if ($LASTEXITCODE) { throw "Restore failed" }
+python -B "$dst/docs/hardware/schematics/qet/check.py"
+if ($LASTEXITCODE) { throw "Drawing mismatch" }
+python -B "$dst/tools/check_mock_shift.py" $dst --restart --fault --single-block
+if ($LASTEXITCODE) { throw "Mock rehearsal failed" }
+python -B tools/check_restore.py "$src/review.json" $dst --sha256 $key
+~~~
+
+Use the Windows mock Python environment. All 888 files matched before and after rehearsal. Each unit mode reproduced 228 samples after restart. The drawing check covered 16 folios, 274 symbols and 96 conductors with 68 open paths. This exercises source recovery only. Firmware, private machine state and target installation remain open.
+
 ## Operator handoff
 
 - At session start, identify the displayed mode, job revision and units. For practice, use only the explicit offline selection. If the mode is unclear, end the session and report it. A preview, simulated position or saved file gives no evidence of machine state.
