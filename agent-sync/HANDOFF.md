@@ -1,5 +1,10 @@
 # Handoff notes
 
+### 2026-12-16 - P6.1 synthetic XYZ position correction
+
+- [Model and evidence](../docs/hardware/linear-scales.md#closed-loop-model-in-linuxcnc-294) passed seven checkpoints in LinuxCNC 2.9.4. Each PID corrected an independent scale displacement. Excess Z discrepancy latched all outputs off.
+- Standalone ideal HAL model only. No changes to controller startup, GUI or physical gains. Count quantization and mechanical behavior remain outside this result.
+
 ### 2026-12-16 - XYZ feedback monitor in isolated HAL
 
 - [Results](../docs/hardware/linear-scales.md#linuxcnc-294-isolated-results) on Debian LinuxCNC 2.9.4. Frozen and reversed Y passed 17 and 18 checkpoints. Both latched channel 2 reason 4.

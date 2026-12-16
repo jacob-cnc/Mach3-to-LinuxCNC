@@ -96,6 +96,21 @@ Proposal 61 uses the previous latch fault output to block reset with any outstan
 
 The unchanged HAL fixture passed all 17 checkpoints. A second boot using the [reversed Y variant](reverse-y.patch) passed 18. To reproduce the variant apply the patch with git apply in a scratch copy containing guard-sim.hal and observe_guard.py. The extra running checkpoint checks that a synthetic pulse change of +0.1875 alone stays within 0.25. A measured change of -0.1875 then gives a discrepancy of 0.375. Both frozen and reversed cases reported reason 4 on channel 2 and held all three axis gates and spindle run false after the inputs returned to zero. These dimensionless test values are unsuitable for machine tuning.
 
+### Closed-loop model in LinuxCNC 2.9.4
+
+The [standalone model](../../config/review/loop-sim.hal) passed [seven checkpoints](loop-sim-122.txt) in a fresh isolated Debian guest with the same millguard build. It uses the LinuxCNC [integrator](https://linuxcnc.org/docs/stable/html/man/man9/integ.9.html) to model pulse position from velocity. Each synthetic scale adds an independent displacement to that estimate. Only the scale returns to PID feedback. No motion controller, Mesa driver, spindle or physical output is loaded.
+
+| Phase | X | Y | Z |
+| --- | ---: | ---: | ---: |
+| Initial target and measured position | 0.5 | -0.25 | 0.125 |
+| Synthetic scale displacement | 0.125 | -0.0625 | 0.03125 |
+| Pulse estimate after correction | 0.375 | -0.1875 | 0.09375 |
+| Measured position after command reversal | -0.5 | 0.25 | -0.125 |
+
+All values are in arbitrary model units. If PID followed the pulse estimate alone, the measured position would stay displaced. Instead each measured position returned to target. Raising the Z displacement to 0.5 exceeded the 0.25 model bound. All PID outputs went to zero and channel 3 reason 4 stayed latched when displacement was removed.
+
+To reproduce in a fresh disposable non-root guest with only the simulation module installed, run `halrun -f loop-sim.hal` from config/review. Never source this standalone fixture into another HAL session. The [observer](../../config/review/observe_loop.py) requires three settled samples at each checkpoint. Each row records permit, fault, reason and channel followed by pulse estimate, measured position, velocity and enable for X, Y and Z. The ideal model omits pulse quantization, 5 µm count resolution, latency, acceleration limits, gravity and backlash. Its gains and tolerances have no machine qualification.
+
 ### Driver-free integration trial
 
 After the standalone trial has exited, use the same disposable, non-root LinuxCNC 2.9.6 SIM image with the reviewed millguard module installed. No hardware access, other controller or shared HAL session. From main set GUI to the absolute path of the trusted 6881a1f GUI export. The [stager](../../tools/stage_guard_trial.py) checks the seven input file digests before creating a new folder. It substitutes the GUI branch fake Mesa component, inserts the monitor before the restart logic, and supplies synthetic scale bounds with zero gains. Qualification remains disconnected. No changes to either source profile.

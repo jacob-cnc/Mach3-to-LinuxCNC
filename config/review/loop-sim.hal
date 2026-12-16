@@ -1,0 +1,74 @@
+# Disposable HAL simulation only. Arbitrary test units, no machine I/O.
+loadrt threads name1=model-thread period1=1000000 fp1=1
+loadrt millguard
+loadrt pid names=pid.x,pid.y,pid.z
+loadrt integ names=pulse-x,pulse-y,pulse-z
+loadrt sum2 names=scale-x,scale-y,scale-z
+loadrt logic names=gate-x,gate-y,gate-z personality=0x102,0x102,0x102
+
+addf pulse-x model-thread
+addf scale-x model-thread
+net x-pulse pulse-x.out => scale-x.in0 millguard.pulse-0
+net x-measured scale-x.out => pid.x.feedback millguard.measured-0
+setp millguard.bound-0 0.25
+net x-request => gate-x.in-00 millguard.active-0
+net x-enabled gate-x.and => pid.x.enable
+net x-velocity pid.x.output => pulse-x.in
+setp pid.x.Pgain 20
+setp pid.x.maxoutput 2
+
+addf pulse-y model-thread
+addf scale-y model-thread
+net y-pulse pulse-y.out => scale-y.in0 millguard.pulse-1
+net y-measured scale-y.out => pid.y.feedback millguard.measured-1
+setp millguard.bound-1 0.25
+net y-request => gate-y.in-00 millguard.active-1
+net y-enabled gate-y.and => pid.y.enable
+net y-velocity pid.y.output => pulse-y.in
+setp pid.y.Pgain 20
+setp pid.y.maxoutput 2
+
+addf pulse-z model-thread
+addf scale-z model-thread
+net z-pulse pulse-z.out => scale-z.in0 millguard.pulse-2
+net z-measured scale-z.out => pid.z.feedback millguard.measured-2
+setp millguard.bound-2 0.25
+net z-request => gate-z.in-00 millguard.active-2
+net z-enabled gate-z.and => pid.z.enable
+net z-velocity pid.z.output => pulse-z.in
+setp pid.z.Pgain 20
+setp pid.z.maxoutput 2
+
+addf millguard model-thread
+net model-permit millguard.permit => gate-x.in-01 gate-y.in-01 gate-z.in-01
+addf gate-x model-thread
+addf pid.x.do-pid-calcs model-thread
+addf gate-y model-thread
+addf pid.y.do-pid-calcs model-thread
+addf gate-z model-thread
+addf pid.z.do-pid-calcs model-thread
+
+start
+loadusr -w python3 observe_loop.py inhibited
+setp millguard.qualified 1
+loadusr -w python3 observe_loop.py qualified
+sets x-request 1
+sets y-request 1
+sets z-request 1
+setp pid.x.command 0.5
+setp pid.y.command -0.25
+setp pid.z.command 0.125
+loadusr -w python3 observe_loop.py tracking
+setp scale-x.in1 0.125
+setp scale-y.in1 -0.0625
+setp scale-z.in1 0.03125
+loadusr -w python3 observe_loop.py corrected
+setp pid.x.command -0.5
+setp pid.y.command 0.25
+setp pid.z.command -0.125
+loadusr -w python3 observe_loop.py reversed
+setp scale-z.in1 0.5
+loadusr -w python3 observe_loop.py tripped
+setp scale-z.in1 0
+loadusr -w python3 observe_loop.py latched
+stop
