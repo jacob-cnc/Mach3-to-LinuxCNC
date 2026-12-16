@@ -235,3 +235,28 @@ def test_spindle_entry_does_not_duplicate_the_loaded_tool(tmp_path):
     st.tool_table = (T(id=1, zoffset=1.1, diameter=0.25), T(id=1, zoffset=1.1, diameter=0.25),
                      T(id=2, zoffset=1.5, diameter=0.125), T(id=-1, zoffset=0.0, diameter=0.0))
     assert [t.number for t in b._tools(st)] == [1, 2]
+
+
+@pytest.mark.parametrize("pin,reason", [
+    ("estop-ok-valid", "I09 stale"), ("vfd-fault-valid", "I14 stale"),
+    ("estop-ok", "I09 fault"), ("vfd-fault", "I14 fault"),
+])
+def test_machine_on_rechecks_inputs_between_polls(tmp_path, pin, reason):
+    mod, st, calls = fake_linuxcnc(write_ini(tmp_path, "sim"))
+    st.task_state = mod.STATE_OFF
+    b = LiveBackend(OperatingMode.SIM, linuxcnc_module=mod)
+    b._comp = {"estop-ok": True, "vfd-fault": False,
+               "estop-ok-valid": True, "vfd-fault-valid": True}
+    b._bound = set(b._comp)
+    assert b.poll().connected
+    b._comp[pin] = not b._comp[pin]
+    assert b.machine_on().reason == reason
+    assert not calls
+    b.poll()
+    b._comp[pin] = not b._comp[pin]
+    assert b.machine_on().reason == reason
+    assert not calls
+    assert b.machine_off().ok
+    b.poll()
+    assert b.machine_on().ok
+    assert calls == [("state", mod.STATE_OFF), ("state", mod.STATE_ON)]

@@ -27,6 +27,10 @@ def test_command_after_timer_gap_without_reading_snapshot(link, tmp_path):
     _assert_refused(b, tmp_path, calls, skip=STOPS)
     assert b.snapshot.freshness is Freshness.STALE
     assert not calls
+    st.task_state = b._lc.STATE_OFF
+    b._comp = {"estop-ok": True, "vfd-fault": False,
+               "estop-ok-valid": True, "vfd-fault-valid": True}
+    b._bound = set(b._comp)
     assert b.poll().freshness is Freshness.FRESH
     assert b.machine_on().ok
 
