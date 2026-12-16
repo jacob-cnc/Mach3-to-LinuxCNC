@@ -1,5 +1,12 @@
 # GUI integration queue
 
+### 2026-12-16 - Probe settings and ring passes 138
+
+[Review 5b4d35e](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/5b4d35e30c6fa81be473f5aefbe6de9bfe239811) follows 137. Readiness polls no longer commit partial search, surface or ring entries. A pending or changed probe setting at pass completion discards the ring series before another automatic pass or a diameter proposal. This does not interrupt a pass already in progress.
+
+Two Windows mock regressions reproduced premature formatting of 1. and a diameter proposal after changing search distance. All six focused cases passed after the patch, including normal ring and plane calibration. No live or LinuxCNC SIM claim.
+
+
 ### 2026-12-16 - PR4 pending geometry edits 137
 
 [Review 536b4c5](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/536b4c5081de9f8766d82f6f325aa9bf72b47f1c) follows 136. During boss or corner entry, a readiness poll accepted partial geometry text. It could bind an unfinished clamp height to a changed work frame. Polling now leaves edits pending and keeps Probe unavailable. An incoming setup change clears unfinished obstruction text against the previous snapshot.
