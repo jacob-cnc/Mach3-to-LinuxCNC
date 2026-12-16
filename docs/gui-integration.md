@@ -14,6 +14,8 @@
 
 [73 — editor layout](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/ceef51973c65e083c54ab1364e6442062ab33cb8) follows 72 on codex/editor-layout. Drag the divider on Edit to store the relative width in the per-user Industry Mill 3040 Layout INI. The only key is editorPercent. Values outside 20–80 or unreadable numbers fall back to 52. Two separate Windows mock editor processes used an isolated settings directory. The first closed with 1000/646 pixels and metric selected. The second opened at 1004/642 pixels in inches with an empty editor and no loaded gate. Neither issued a backend command. This tests a normal editor restart only.
 
+[74 — recovery after a failed display refresh](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/1339cd1be209daf8dad4fce1ccfd017a5255dece) follows 73 on codex/display-refresh-recovery. An exception while applying a snapshot leaves a warning, disables the tabs, discards pending resume confirmation and suppresses GUI Start dispatch. The machine may still be running. Request Abort sends an explicit backend request. Acknowledgment requires a further successful fresh refresh and establishes a new Start counter baseline. Verify actual controller state separately. A frozen process, a failed screen and independent panel or controller actions are outside this recovery path.
+
 ## One checkout for Linux SIM review
 
 [Claude adopted proposals 52–67](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/6cf42d6/agent-sync/claude-gui.md) on top of M1. Use this survey-corrected version for new work. The old combined branch and Windows preview through 64 predate the single positive switch model. The mock still homes at zero. Keep the LIVE candidate disabled.

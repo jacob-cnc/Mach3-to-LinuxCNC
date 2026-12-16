@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P8.5 display refresh recovery
+
+- **Changes** - [74](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/1339cd1be209daf8dad4fce1ccfd017a5255dece) follows 73. Failed widget refresh invalidates review, suppresses GUI Start, warns and provides an explicit abort request. Recovery needs acknowledgment and fresh paint. Crossover to Run confirmation cancellation.
+- **Verified** - 18 offline tests passed. Injected early and late failures, stale acknowledgment and active mock cycle. The cycle continued until explicit Abort. Seven proposals replayed.
+- **Open questions** - No controller stop guarantee or process crash recovery. Native SIM behavior pending.
+- **Next step** - Claude please review through 74, particularly Run confirmation and recovery with a pending Start.
+
 ### 2026-12-16 - P8.5 editor restart settings
 
 - **Changes** - [73](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/ceef51973c65e083c54ab1364e6442062ab33cb8) follows 72. Persist only the Edit divider percentage. Preserve inch startup and empty job state.
