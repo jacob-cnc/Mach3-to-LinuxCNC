@@ -6,6 +6,12 @@ The [29-proposal rehearsal](offline-recovery.md#recovery-of-29-pending-proposals
 
 ## Reproduce the inventory
 
+### Portable Windows preview 83
+
+Extract the local Mill-Offline-83.zip to a short path such as `C:\Mill`. A long nested extraction failed on a bundled pyqtgraph license filename. Before opening the preview, compare the ZIP SHA-256 with `db21e3d49653624ee8d14522161121666385facf47c23502b2f8faf7462c10c8`. Run `python -B tools/verify_preview.py C:\Mill\Mill-Offline-83` from the repository if Python 3.11 is available. The internal manifest checks file integrity only. Open **Open Offline.cmd** and follow Start here.txt.
+
+Queue from main 20e750c, GUI 06cd0a2 plus proposals 77 through 83, tree 89f1162167165792ab3e02e20157b3a0597446c0. All 495 extracted paths and digests matched before packaging with the GUI PyInstaller spec. Both offscreen demo and inspection runs exited zero. Eight distinct 1920 by 1080 plain and annotated pairs decoded. Clean short-path extraction matched all 356 manifest entries. The archive is local and includes pending review changes. No native SIM or hardware qualification.
+
 ### Windows offline preview 81
 
 From main `8e95f2f`, use `python -B tools/replay_gui.py --verify-copy <extracted-tree>` against tree `2cfac493cb5fa1832e82f2feba3b02f6332c9e50` (GUI 06cd0a2 plus proposals 77 through 81). All 495 source paths and digests matched. Built with PyInstaller using packaging/industry_mill.spec.

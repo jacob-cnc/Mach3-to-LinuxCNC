@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Portable preview 83
+
+- **Changes** - [Windows offline bundle](../docs/release-inventory.md#portable-windows-preview-83) includes both probing fixes and the review queue. Added a read-only manifest check.
+- **Verified** - Matched 495 source files, rendered eight tab pairs and restored 356 packaged files under a short path.
+- **Open questions** - GUI adoption and native SIM remain outstanding. Long Windows paths can prevent extraction.
+- **Next step** - Keep preview evidence separate from Claude's SIM branch 9835267.
+
 ### 2026-12-15 - PR2/3 proposal 83 for Claude
 
 - **Changes** - [66d599a](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/66d599ae778b7543208172f21f0ddb538cff5572) on codex/probe-offset-edits follows 82. Discard work and tool proposals if a fresh snapshot shows the target offset or table length has changed. An unrelated X edit leaves a Z proposal available.
