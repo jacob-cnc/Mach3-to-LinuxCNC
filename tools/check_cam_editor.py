@@ -17,6 +17,28 @@ CAM = Path(__file__).resolve().parents[1] / "docs" / "cam"
 
 
 class EditorReview(unittest.TestCase):
+    def check_selection(self, report, backend, ed):
+        snapshot = backend.poll()
+        comparison = compare(report, Path(snapshot.program_file))
+        self.assertTrue(comparison["matches"])
+        if not run_digest:
+            return
+        from unittest.mock import patch
+        from gui.run.run_tab import RunTab
+        tab = RunTab(backend, UnitState(), ed.gate)
+        try:
+            tab.update_snapshot(snapshot)
+            self.assertTrue(tab.btn_digest.isEnabled())
+            # Capture the button output without touching the operator's clipboard.
+            with patch("gui.run.run_tab.QApplication") as application:
+                tab.btn_digest.click()
+                application.clipboard.return_value.setText.assert_called_once_with(
+                    comparison["expected"])
+        finally:
+            tab.close_review()
+            tab.close()
+            tab.deleteLater()
+
     def assert_selected(self, backend, snapshot, digest):
         selected = backend.poll().program_file
         self.assertEqual(selected, snapshot.path)
@@ -310,14 +332,15 @@ class EditorReview(unittest.TestCase):
                         self.assertTrue(ed.load_to_controller().ok)
                         retained = read_report(record)
                         verify_revisions(retained, *revisions)
-                        self.assertTrue(compare(retained, Path(backend.poll().program_file))["matches"])
+                        self.check_selection(retained, backend, ed)
                         self.assertEqual(len(backend.command_log), 1)
                         if playback:
                             initial = self.play_revision(backend, clock, retained)
                             if restart:
                                 output = Path(tmp) / "replay.json"
                                 subprocess.run([sys.executable, "-B", __file__, gui_root,
-                                                "--reopen", record, output, *revisions],
+                                                "--reopen", record, output, *revisions,
+                                                *(["--run-digest"] if run_digest else [])],
                                                check=True, timeout=120)
                                 replay = json.loads(output.read_text(encoding="utf8"))
                                 self.assertEqual(initial, replay)
@@ -368,7 +391,7 @@ class EditorReview(unittest.TestCase):
             self.assertFalse(backend.command_log)
             self.assertTrue(ed.load_to_controller().ok)
             self.assertEqual(len(backend.command_log), 1)
-            self.assertTrue(compare(report, Path(backend.poll().program_file))["matches"])
+            self.check_selection(report, backend, ed)
             result = self.play_revision(backend, clock, report)
             with output.open("x", encoding="utf8") as stream:
                 json.dump(result, stream, allow_nan=False)
@@ -499,6 +522,9 @@ if __name__ == "__main__":
     from machine.cycle import ProgramState
     from machine.mock_backend import MockBackend
     from machine.program_subset import scan
+    run_digest = "--run-digest" in sys.argv
+    if run_digest:
+        sys.argv.remove("--run-digest")
     child = sys.argv[1:2] == ["--reopen"]
     packet_path = None
     if not child and "--packet" in sys.argv:

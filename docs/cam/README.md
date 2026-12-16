@@ -1,5 +1,17 @@
 # P4.6 | Common CAM comparison plate
 
+## P9.4 selected revision after restart
+
+With proposal 85 present, run this from the repository in the offline Qt environment.
+
+```text
+python -B tools/check_cam_editor.py TRUSTED_GUI_ROOT --run-digest --restart EditorReview.test_feed_edit_across_regeneration
+```
+
+The trial edits a plunge feed, reconciles the edit with regenerated output, and checks the selected file against the reconciled manifest. It clicks Run's checksum button with a substitute clipboard and compares all 64 characters with that same manifest. A fresh mock process repeats selection and playback. Omit `--run-digest` for older GUIs that lack the button.
+
+On combined GUI tree `ae00318015105865bde697af332a4ea8e5429516`, all eight selections matched across inch and metric sources, G20 and G21 posts, and both process starts. Each case reproduced its own 6,488 samples after restart. These are offline comparison plate results. The owner reference job and native interpreter run remain open.
+
 See the [workflow recommendation and native editor trial](decision.md).
 
 Use the same synthetic part for FreeCAD CAM, PureCutCNC and PyCAM. The first import trials are recorded below. The drawings contain geometry only, with no machine settings or executable programs.

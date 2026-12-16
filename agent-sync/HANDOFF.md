@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P9.4 Run checksum across CAM regeneration
+
+- **Changes** - [Offline comparison](../docs/cam/README.md#p94-selected-revision-after-restart) now checks the Run button output against the reconciled manifest with --run-digest.
+- **Verified** - Combined ae003180 matched 495 files. All four FreeCAD cases matched on both loads and reproduced 6,488 playback samples each after process restart. No desktop clipboard access.
+- **Open questions** - Native interpreter and owner job evidence remain open.
+- **Next step** - Retain the optional flag until proposal 85 reaches the GUI branch.
+
 ### 2026-12-15 - P9.4 proposal 85 for Claude
 
 - **Changes** - [83f0f76](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/83f0f76aefd6548e7a20fb319be90562c6b9bc24) on codex/run-revision-copy, parent 06cd0a2. Run can copy the SHA-256 of a staged load, including a separately labeled guided resume.
