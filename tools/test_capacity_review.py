@@ -27,9 +27,13 @@ class CapacityReview(unittest.TestCase):
         ini = "[TRAJ]\nLINEAR_UNITS = inch\n[EMCMOT]\nSERVO_PERIOD = 1000000\n"
         for i, (axis, scale) in enumerate(zip("XYZ", (5080, -5080, 20320))):
             ini += f"""[AXIS_{axis}]
+MIN_LIMIT=-0.75
+MAX_LIMIT=0
 MAX_VELOCITY=1
 MAX_ACCELERATION=10
 [JOINT_{i}]
+MIN_LIMIT=-1
+MAX_LIMIT=0
 MAX_VELOCITY=1
 MAX_ACCELERATION=12
 STEPGEN_MAXACCEL=15
@@ -44,6 +48,21 @@ STEPSPACE=2500
         capacity.check_ini(report, ini.encode())
         self.assertEqual(report["holds"], [])
         self.assertEqual(report["axes"]["Z"]["acceleration_ips2"]["margin"], "3")
+        self.assertEqual(report["axes"]["Z"]["travel_in"]["AXIS_Z"]["unused_stroke"], "1/4")
+        for old, new, finding in [
+            ("MIN_LIMIT=-1", "MIN_LIMIT=-1.000001", "exceeds usable stroke"),
+            ("MIN_LIMIT=-0.75", "MIN_LIMIT=0", "limits must increase"),
+            ("MAX_LIMIT=0", "MAX_LIMIT=0.1", "outside joint limits"),
+            ("MAX_LIMIT=0", "MAX_LIMIT=-1", "limits must increase"),
+            ("MAX_LIMIT=0", "MAX_LIMIT=TBD", "expected coordinate"),
+            ("MAX_LIMIT=0", "", "expected one assignment"),
+            ("MAX_LIMIT=0", "MAX_LIMIT=0\nMAX_LIMIT=0", "expected one assignment"),
+        ]:
+            with self.subTest(limit=new):
+                report = trial()
+                capacity.check_ini(report, ini.replace(old, new, 1).encode())
+                self.assertEqual(len(report["holds"]), 1)
+                self.assertIn(finding, report["holds"][0])
         for old, new in [("MAX_ACCELERATION=10", "MAX_ACCELERATION=13"),
                          ("STEPGEN_MAXACCEL=15", "STEPGEN_MAXACCEL=12"),
                          ("STEPGEN_MAXACCEL=15", "STEPGEN_MAXACCEL=0"),

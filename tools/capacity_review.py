@@ -48,7 +48,8 @@ def compare(limits, axes, scales, host, period_ns):
         margins = {k: Fraction(v) + nominal - peak for k, v in motor["headroom_hz"].items()}
         if min(margins.values()) <= 0:
             holds.append(f"{axis} pulse ceiling reached or exceeded")
-        record = dict(pulses_per_inch=str(pitch), steplen_ns=motor["steplen_ns"],
+        record = dict(usable_stroke_in=motor["usable_stroke_in"],
+                      pulses_per_inch=str(pitch), steplen_ns=motor["steplen_ns"],
                       stepspace_ns=motor["stepspace_ns"], evidence=row["evidence_id"], feed_ips=str(feed),
                       pid_limit_ips=str(pid), stepgen_limit_ips=str(step),
                       correction_margin_ips=str(min(pid, step) - feed),
@@ -101,6 +102,8 @@ def check_ini(report, raw):
             ok = literal == expected
         elif not re.fullmatch(r"[+-]?[0-9]+(?:\.[0-9]+)?", literal):
             ok = False
+        elif mode == "coordinate":
+            return Fraction(literal)
         elif mode == "positive":
             if Fraction(literal) > 0:
                 return Fraction(literal)
@@ -131,6 +134,29 @@ def check_ini(report, raw):
         check(joint, "STEPSPACE", data["stepspace_ns"])
         for section in (joint, f"AXIS_{axis}"):
             check(section, "MAX_VELOCITY", data["feed_ips"], "maximum")
+        # Project convention: Cartesian XYZ with one joint per axis, inches.
+        travel = data["travel_in"] = {}
+        stroke = Fraction(data["usable_stroke_in"])
+        ranges = {}
+        for section in (joint, f"AXIS_{axis}"):
+            low, high = (check(section, key, "in inches", "coordinate")
+                         for key in ("MIN_LIMIT", "MAX_LIMIT"))
+            if low is None or high is None:
+                continue
+            span = high - low
+            travel[section] = dict(low=str(low), high=str(high), span=str(span),
+                                   unused_stroke=str(stroke - span))
+            if span <= 0:
+                holds.append(f"[{section}] limits must increase")
+            elif span > stroke:
+                holds.append(f"[{section}] span exceeds usable stroke by {span - stroke} in")
+            else:
+                ranges[section] = (low, high)
+        if len(ranges) == 2:
+            lo, hi = ranges[joint]
+            left, right = ranges[f"AXIS_{axis}"]
+            if not lo <= left < right <= hi:
+                holds.append(f"{axis} axis limits extend outside joint limits")
         planner = check(f"AXIS_{axis}", "MAX_ACCELERATION", "acceleration", "positive")
         motor = check(joint, "MAX_ACCELERATION", "acceleration", "positive")
         step = check(joint, "STEPGEN_MAXACCEL", "finite cap (zero disables it)", "positive")

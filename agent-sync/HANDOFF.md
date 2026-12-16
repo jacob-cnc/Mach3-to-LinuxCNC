@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Axis travel review 196
+
+[Capacity review](../docs/hardware/axis-review.md#p23-closed-loop-capacity) now compares both INI ranges with usable stroke. All 11 focused tests passed. Reading 34df011 against deliberately short synthetic strokes flagged all six ranges. Axis and joint coordinates agree in that draft. Actual stroke, reference placement and homing clearance are open. No machine settings changed.
+
 ### 2026-12-16 - Operator package 195
 
 [Windows preview 195](../docs/release-inventory.md#windows-offline-preview-195) pairs the unchanged offline runtime with the HOLD finder and XYZ enable legend. README and STATUS point to preview 195 and SIM 190. The two queued tests do not change application code. The ZIP stays local.

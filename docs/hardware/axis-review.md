@@ -14,6 +14,7 @@ python -B tools/capacity_review.py capacity.csv axes.csv scale-readings.csv host
 
 Add `--log EXPORT.json` for log-derived F09 observations. Supply the actual servo period, declared response deadline, planned sample count and preselected F09 tolerance. The deadline must fit within the period. Results use exact fractions.
 
+- With `--candidate-ini`, compare each `travel_in` range with measured `usable_stroke_in`. The mill's XYZ mapping uses a common coordinate frame for each axis and its joint. Both ranges must increase, fit the measured stroke and keep the axis inside its joint range. Negative coordinates are valid. The reported unused stroke is a difference of lengths. It cannot establish clearance at either end, origin placement, homing search travel or safe stopping distance. Check those separately against the physical survey.
 - Feed demand comes from the axis sheet. The available velocity above programmed feed is the smaller of PID and stepgen ceilings minus feed. A PID request beyond the stepgen ceiling is flagged separately.
 - With `--candidate-ini`, the `acceleration_ips2` entry compares axis and joint MAX_ACCELERATION with STEPGEN_MAXACCEL. The review flags axis demand above the joint cap. It also flags a missing finite cap or no positive margin above the larger demand. This is a project review criterion for the velocity loop. [HostMot2](https://linuxcnc.org/docs/stable/html/man/man9/hostmot2.9.html) disables acceleration limiting at zero.
 
@@ -154,7 +155,9 @@ Stale data clears the comparison. A sampled change of at least 2^31 counts from 
 
 Append `--candidate-ini path/to/industry-mill-live.ini` to the capacity review command. The report identifies the input by SHA-256. The checker reads a flat inch profile with literal decimal values and rejects includes and continuations. Missing, repeated or unresolved compared assignments hold the review. Repeated unrelated keys such as HALFILE are allowed.
 
-Compare the servo period, step scale magnitude, signed F09 scale, separate pulse and space times, PID output and stepgen velocity caps. Both axis and joint maximum speeds must be positive and within the worksheet feed. The calculation leaves motor polarity, HAL routing and physical qualification open.
+Compare the axis and joint travel ranges, servo period, step scale magnitude, signed F09 scale, separate pulse and space times, PID output and stepgen velocity caps. Both axis and joint maximum speeds must be positive and within the worksheet feed. The calculation leaves motor polarity, HAL routing and physical qualification open.
+
+[Draft 34df011](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/34df011/config/live/industry-mill-live.ini) has matching axis and joint ranges in inches. X runs from 0 to 15.5, Y from 0 to 11.5 and Z from −3 to 0. X spans 393.7 mm. Even if the listed 400 mm scale is assigned to X and has that much usable travel, the nominal difference is only 6.3 mm total. Confirm actual readhead clearance over the full travel including homing before accepting any assignment. These draft values are not measurements.
 
 GUI 06cd0a2 still has TBD for ENCODER_SCALE and MAX_OUTPUT on joints 0 through 2. A synthetic worksheet exercises the comparison only. Its values must never replace those placeholders.
 

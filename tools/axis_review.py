@@ -33,6 +33,8 @@ def calculate(row):
     numbers = {k: positive(k, v) for k, v in row.items() if v and k not in
                ("axis", "joint", "positive_direction", "lead_unit", "feed_unit", "evidence_id")}
     result = dict(axis=row["axis"], joint=row["joint"], missing=missing, comparison="incomplete")
+    if "usable_stroke_in" in numbers:
+        result["usable_stroke_in"] = str(numbers["usable_stroke_in"])
     if not all(row[k] for k in ("full_steps_rev", "microsteps", "motor_rev_per_screw_rev",
                                 "lead", "lead_unit")):
         return result
