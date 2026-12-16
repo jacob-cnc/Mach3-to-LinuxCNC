@@ -311,7 +311,9 @@ def _write_var(src: str, dst: str, overrides: dict) -> None:
     params = {}
     if src and os.path.exists(src):
         with open(src, encoding="utf-8", errors="replace") as f:
-            params = parse_var_file(f.read())
+            params = parse_var_file(f.read(), strict=True)
+    if any(not math.isfinite(v) for v in overrides.values()):
+        raise ValueError("nonfinite parameter override")
     params.update(overrides)
     with open(dst, "w") as f:
         f.writelines(f"{k}\t{_dimension(v)}\n" for k, v in sorted(params.items()))
@@ -356,7 +358,10 @@ def check_program(text: str, ini: IniFiles, tool: int = 0, tlo_active: bool = Fa
             shutil.copyfile(ini.tool_table, tbl)
         else:
             open(tbl, "w").close()
-        _write_var(ini.parameter_file, var, params or {})
+        try:
+            _write_var(ini.parameter_file, var, params or {})
+        except (OSError, ValueError) as exc:
+            return ProgramCheck(False, error=f"Interpreter parameter check failed: {exc}")
         prog = os.path.join(tmp, "program.ngc")
         with open(prog, "w", encoding="utf-8") as f:
             f.write(number_lines(text, preamble))
