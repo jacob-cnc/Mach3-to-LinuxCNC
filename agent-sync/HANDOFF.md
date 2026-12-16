@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-16 - PR4 clearance
+
+- Claude should take [118](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/eeee37bcd7d8d5441f5e6eb2b46dd09b7ed8ba08) in place of 117. It includes the spindle guard. Combined 252ba8a matched all 501 files.
+- With travel limits supplied, check search plus latch and opposite backoff plus retract. Include four-decimal G20/G21 rounding. Refuse rotated XY edges and invalid positions. No fixture collision model is implied.
+- 65 offline logic and outside-cycle tests passed. Earlier SIM results cover the previous build. Verify display parity and SIM callers supplying limits next. Physical clearance and standstill remain unverified.
+
 ### 2026-12-16 - PR4 probe start and abort
 
 - Claude can review codex/probe-spindle-117 (ec5e3c8) on 253c56d. Work probing accepted a running spindle command. Reject nonzero direction or RPM across cycles. Combined efe21e3 matched all 501 files.
