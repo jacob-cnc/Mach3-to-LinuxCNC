@@ -722,3 +722,28 @@ def test_pending_obstruction_stays_uncommitted_and_expires_on_frame_change(win, 
     assert not field.edit.text() and field.value_in() is None
     assert "changed" in p.lbl_obstruction.text()
     assert not p.btn_probe.isEnabled()
+
+
+def test_probe_edits_survive_status_refresh(win, clock):
+    p, b = _in_ring(win, clock)
+    for field in (p.entries["search_in"], p.surface, p.cal.ring_id):
+        before = field.value_in()
+        field.edit.setText("1.")
+        field.edit.setModified(True)
+        step(win, clock, 0.1)
+        assert field.edit.text() == "1." and field.value_in() == before
+        if field is p.cal.ring_id:
+            assert not p.cal.btn_tip.isEnabled()
+        elif field is not p.surface:
+            assert not p.btn_probe.isEnabled() and not p.cal.btn_tip.isEnabled()
+        field.set_value_in(before)
+
+
+def test_changed_search_stops_next_calibration_pass(win, clock):
+    p, b = _in_ring(win, clock)
+    assert p.cal.start_tip().ok
+    search = p.entries["search_in"]
+    search.set_value_in(search.value_in() + 0.01)
+    run_calibration(win, clock)
+    assert p.cal.tip is None
+    assert "settings changed" in p.cal.chip.text()

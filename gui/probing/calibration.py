@@ -45,11 +45,12 @@ class CalibrationPanel(QObject):
     message = pyqtSignal(str, str)
 
     def __init__(self, backend: MachineBackend, units: UnitState,
-                 settings: Callable[[], ProbeSettings]) -> None:
+                 settings: Callable[[], ProbeSettings], settings_pending: Callable[[], bool]) -> None:
         super().__init__()
         self.backend = backend
         self.units = units
         self.settings = settings
+        self.settings_pending = settings_pending
         self._snap: Optional[MachineSnapshot] = None
         self._request = ""
         self._kind = ""                         # "tip" or "length" while running
@@ -105,16 +106,21 @@ class CalibrationPanel(QObject):
             return "no data"
         if self._request:
             return "calibration running"
+        if self.settings_pending():
+            return "Finish editing probe settings"
         ini = self.backend.controller_files()
         limits = getattr(ini, "limits", ()) or None
         return probe_block_reason(s, self.backend.mode, self._cfg(), self.settings(),
                                   limits, kind)
 
     def tip_block_reason(self, s) -> str:
-        self.ring_id.resolve_before_unit_change()
+        if self.ring_id.edit.isModified():
+            return "Finish editing the ring diameter"
         return ring_id_problem(self.ring_id.value_in()) or self._block(s, BORE)
 
     def length_block_reason(self, s) -> str:
+        if self.plane.edit.isModified():
+            return "Finish editing the plane height"
         return self._block(s, "z_down")
 
     def _send(self, kind: str) -> Optional[CommandResult]:
@@ -141,6 +147,7 @@ class CalibrationPanel(QObject):
             return None
         self._discard("Pass 1: centring in the ring...", "info")
         self._kind, self._ring, self._ctx = "tip", self.ring_id.value_in(), CalContext.of(s)
+        self._pass_settings = self.settings()
         return self._send(BORE)
 
     def start_length(self) -> Optional[CommandResult]:
@@ -222,6 +229,9 @@ class CalibrationPanel(QObject):
         if self._kind == "tip":
             if len(res.contacts) != 4:
                 self._discard("Calibration discarded: no bore result")
+                return
+            if self.settings_pending() or self.settings() != self._pass_settings:
+                self._discard("Probe settings changed. Restart ring calibration.")
                 return
             self._passes.append(res.contacts)
             if len(self._passes) < CAL_PASSES:
