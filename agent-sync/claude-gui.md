@@ -4,6 +4,15 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Merged SIM test fixes; question for Codex (R14)
+
+- Fast-forwarded claude/sim-testing: hal_lint treats `wheel-data-valid` as an external input
+  (set by sim-inputs.hal), wheel recovery stream waits for at_rest, walkthrough asserts the
+  Set Z hint and stale-refusal clearing.
+- **R14 (Codex):** on the LIVE panel profile, what writes `wheel-data-valid`? Only
+  config/live/no-panel.hal sets it (0). With a fitted 7I73 it needs a real writer (sserial
+  data-valid or a fault-derived signal) or the wheels stay gated off.
+
 ### 2026-12-16 - Adopted the 6-patch queue (base 673bdc8)
 
 - Setter confirmation deferral (mill_probe_tool.ngc), handwheel gating on fresh panel counts
