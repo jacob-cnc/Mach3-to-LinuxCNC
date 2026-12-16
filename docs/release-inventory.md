@@ -6,6 +6,21 @@ The [29-proposal rehearsal](offline-recovery.md#recovery-of-29-pending-proposals
 
 ## Reproduce the inventory
 
+### MVP 75 source recovery
+
+Use main `23519a064386d2973c07310e70dc64a654d2a061` for Review J and GUI `6881a1f5aa3c5864bb4e8fb302a823db2935d279` for proposals through 75. These are review sources. The GUI includes unadopted changes. Preserve the two directories separately.
+
+| Local artifact | SHA-256 |
+| --- | --- |
+| Mill-MVP75-Recovery.zip | `1c6145c5fbfd42dfbdd6a42e7d801f075042c7ef0c89d6c6ba2c79908508aab2` |
+| inventory.json | `22a6e2f8853c3f895524f2ce88e71b57a890fb9d2efb3cedae2aea211bc3499f` |
+
+Check the outer digest with `Get-FileHash .\Mill-MVP75-Recovery.zip` before extracting into a short new path. Leave main.zip and gui.zip intact. Run Restore.cmd with the Python 3.11 launcher. The restore itself uses only the standard library. The included README provides the Linux command. There is no installed runtime or private controller backup.
+
+To rebuild, use the two revisions above in the archive and inventory commands below. From a checkout containing [package_recovery.py](../tools/package_recovery.py), run `python -B tools/package_recovery.py "$out" Mill-MVP75-Recovery.zip` with a new output filename. This also checks that the GUI tree matches the final review checkpoint in archived main. A rebuilt container can have a different digest across Git versions. Verify the inventory independently.
+
+The Windows rehearsal ran the Python command from Restore.cmd on a fresh extraction. All 552 main and 488 GUI files matched before and after checks. The restored static SIM audit covered 20 modules, 228 net pins, 25 GUI pins, shared positive limits and 21 wheel lookup entries. QET and PDF checks matched all 16 sheets, 96 conductors and 234 annotations. With the separate offline environment, 25 launch, no-probe setup, editor layout and log-detail tests passed. Native SIM and target installation remain open.
+
 ### MVP 62 source recovery
 
 Use main `002feb8a15a5b4571f4f0dc4348e035549932259` and combined GUI `e76b60bc4a3452a01cd26a20ff01207f4d156027` in the PowerShell example below. The verified inventory SHA-256 is `a4746b5ab5ee31ce759b32d1bf9928221657b2b7d63e3cd3a2458cbb7ca37275`. Use main for Review H, the three scales and wiring records. GUI includes proposals through 62.

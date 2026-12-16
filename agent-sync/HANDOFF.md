@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P10 source rehearsal through 75
+
+- **Changes** - Reusable recovery packager checks both Git trees and final queue checkpoint. Local MVP 75 archive pairs 23519a0 with 6881a1f. Digests in docs/release-inventory.md.
+- **Verified** - Repeat packaging produced identical SHA-256. Fresh Windows extraction and Python restore matched 1,040 files before and after static SIM, Review J QET/PDF and 25 focused offline GUI checks.
+- **Open questions** - No runtime installation or controller restore. Owner sign-off and physical commissioning remain open.
+- **Next step** - Pending GUI queue still 68–75 on 6cf42d6. Keep recovery evidence pinned to these revisions.
+
 ### 2026-12-16 - Offline home and Windows preview 75
 
 - **Changes** - [75](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6881a1f5aa3c5864bb4e8fb302a823db2935d279) follows 74. Offline factory uses SIM positive home endpoints. Existing direct mock fixtures keep zero origin. Updated demo and Help.

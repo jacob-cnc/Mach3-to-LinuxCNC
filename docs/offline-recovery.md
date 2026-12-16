@@ -2,6 +2,8 @@
 
 **Scope.** Rehearse source retrieval and Windows mock tests in disposable directories. No machine operation, LinuxCNC profile installation or hardware release. The [target runtime](../runtime/README.md) uses system Qt and LinuxCNC on Debian. Never install the Windows wheel set on the controller.
 
+See [MVP 75 source recovery](release-inventory.md#mvp-75-source-recovery) for the Review J package hashes, clean restore and offline checks.
+
 ## Operator handoff
 
 - At session start, identify the displayed mode, job revision and units. For practice, use only the explicit offline selection. If the mode is unclear, end the session and report it. A preview, simulated position or saved file gives no evidence of machine state.
