@@ -254,6 +254,8 @@ class ToolsTab(QWidget):
         result = self.backend.delete_tool(self.spin_number.value())
         if result.ok:
             self._awaiting_refresh = True
+            # Clear the deleted dimensions while waiting for table readback.
+            self._load_editor(ToolEntry(self.spin_number.value()))
             self._baseline = None
             self._refresh_editor_state()
         return self._send(result)
@@ -271,12 +273,7 @@ class ToolsTab(QWidget):
                 self._load_editor(t)
 
     def _on_number_changed(self, n: int) -> None:
-        self._baseline = None
-        t = self._tool(n)
-        if t:
-            self._load_editor(t)
-        else:
-            self._refresh_editor_state()
+        self._load_editor(self._tool(n) or ToolEntry(n))
 
     # ------------------------------------------------------------ updates
     def _fill_table(self, force: bool = False) -> None:

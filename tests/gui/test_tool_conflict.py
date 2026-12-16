@@ -98,3 +98,23 @@ def test_backend_already_refreshed_before_display(win, clock):
     step(win, clock, 0.05)
     assert tab.edit_comment.text() == "old draft"
     assert not tab.btn_save.isEnabled()
+
+
+@pytest.mark.parametrize("action", ["new", "deleted"])
+def test_unused_number_does_not_inherit_tool_geometry(win, clock, action):
+    tool = ToolEntry(7, 2.125, 0.25, "drill")
+    assert win.backend.set_tool(tool).ok
+    step(win, clock, 0.05)
+    tab = win.tools
+    tab.spin_number.setValue(7)
+    assert tab.editor_entry() == tool
+    if action == "new":
+        tab.spin_number.setValue(8)
+        number = 8
+    else:
+        assert tab.delete_tool().ok
+        step(win, clock, 0.05)
+        number = 7
+    assert "new" in tab.chip_edit.text()
+    assert tab.editor_entry() == ToolEntry(number)
+    assert not any(t.number == number for t in win.backend.snapshot.tools)
