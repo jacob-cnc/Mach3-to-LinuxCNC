@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Operator Help for the MVP
+
+- **Changes** - [Proposal 63](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/1af203f4e174526e892953782fde9e8a07534cf7) corrects the release/reset sequence and Enter in MDI. Adds searchable 7I73 absence and raw scale topics. Apply separately after combined 62.
+- **Verified** - Four Qt Help tests passed offscreen. All twelve review proposals replayed to df752be.
+- **Open questions** - The existing frozen preview and recovery snapshot predate this text. SIM controller confirmation remains pending.
+- **Next step** - Review the revised Help alongside the operator walkthrough.
+
 ### 2026-12-15 - P10 source recovery through 62
 
 - **Changes** - Local Mill-MVP62-Recovery.zip pairs main 002feb8 with combined GUI e76b60b. [Inventory](../docs/release-inventory.md#mvp-62-source-recovery) records both hashes.
