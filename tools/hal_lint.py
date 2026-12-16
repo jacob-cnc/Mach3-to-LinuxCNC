@@ -38,6 +38,7 @@ EXTERNAL_INPUTS = frozenset({
     "cycle-start", "cycle-pause", "estop-ok", "estop-ok-valid", "vfd-fault",
     "vfd-fault-valid", "probe-work", "probe-tool", "mpg-x", "mpg-y", "mpg-z",
     "jog-select", "rapid-select", "feed-override", "spindle-override",
+    "wheel-data-valid",
 })
 MUST_LINK = ("iocontrol.0.emc-enable-in", "iocontrol.0.tool-change",
              "iocontrol.0.tool-changed", "iocontrol.0.tool-prep-number")

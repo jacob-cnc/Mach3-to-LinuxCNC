@@ -652,7 +652,10 @@ def test_20_reserved_and_out_of_range_selector_codes_never_select_maximum(backen
 
 def mdi_wait(backend, text):
     ok(backend.mdi(text))
-    poll_for(backend, 3, lambda s: gets("mode-is-manual") == "TRUE")
+    poll_for(backend, 0.2)                      # let the move start
+    # Wait for the move itself, not only manual mode: a long rapid from the
+    # previous test's end point outlasts a 3 s mode check.
+    poll_for(backend, 60, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
 
 
 def test_21_coolant_pins_are_unmapped_and_requests_are_prompts_only(backend):

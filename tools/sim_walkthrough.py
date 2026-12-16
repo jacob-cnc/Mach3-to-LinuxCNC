@@ -62,11 +62,19 @@ shot("homed")
 step("MDI to work datum")
 win.manual.mdi_line.setText("G53 G0 X3 Y3 Z-1.2"); click(win.manual.btn_send, "MDI Send")
 assert wait(30, lambda s: s.at_rest and abs(s.axes[2].machine_in + 1.2) < 1e-6), [a.machine_in for a in b.snapshot.axes]
+hint = getattr(win.manual, "lbl_touch_hint", None)
+if hint is not None:
+    wait(0.5)
+    print("HINT before tool", hint.isHidden(), repr(hint.text()))
+    assert not hint.isHidden() and "no tool length" in hint.text(), "no Set Z hint with T0"
 step("tool 1 in spindle")
 if b.snapshot.tool != 1:
     b.change_tool(1); wait(3, lambda s: s.tool_change_request == 1)
     shot("tool change prompt")
     b.confirm_tool_change(1); assert wait(5, lambda s: s.tool == 1)
+if hint is not None:
+    wait(0.5)
+    assert hint.isHidden(), "Set Z hint still shown with T1 and its length active"
 step("touch off X Y Z = 0")
 for i in range(3):
     win.manual.touch_entries[i].set_value_in(0.0)
@@ -92,6 +100,8 @@ wait(60, lambda s: "Check passed" in win.run.chip_gate.text() or "failed" in win
 print("GATE", repr(win.run.chip_gate.text()), "start gate:", repr(win.run.lbl_start_gate.text()))
 shot("checked", "Run")
 assert "Check passed" in win.run.chip_gate.text(), win.run.chip_gate.text()
+wait(0.5)
+assert "refused" not in win.run.lbl_start_gate.text(), win.run.lbl_start_gate.text()
 s = b.snapshot
 print("DIAG tool", s.tool, "tlo", s.offsets.tool_length_in, "g54", s.offsets.wcs[0], "machine", [a.machine_in for a in s.axes], "work", [a.work_in for a in s.axes], "units", s.program_units)
 print("TOOLS", s.tools)
