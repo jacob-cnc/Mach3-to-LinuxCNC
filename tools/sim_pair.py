@@ -12,9 +12,10 @@ from zipfile import ZipFile, ZipInfo
 from zipimport import zipimporter
 
 ROOT = Path(__file__).resolve().parents[1]
-GUI = "684b3cdd53bc70e7e4501701e87c6ac29e16cd6b"
+GUI = "f5b1b9f3aa4760b6f2adf4f04eb36444469c5031"
 MAIN = "679f8fde3e32bb35072debe023da09d804b62bb0"
-CASES = ("test_46_retained_cam_snapshot_checks", "test_sim_window_recovery")
+ARC = "test_rs274_terminal_extreme"
+CASES = ("test_46_retained_cam_snapshot_checks", "test_sim_window_recovery", ARC)
 
 
 def payload(name):
@@ -80,13 +81,15 @@ def passed(report, name):
             and not any(root.findall(".//" + tag) for tag in ("failure", "error", "skipped")))
 
 
-def run(folder, python):
+def run(folder, python, *, interpreter_only=False):
     env = {k: v for k, v in os.environ.items()
            if not k.startswith(("MILL_", "PYTEST_"))}
     env.update(MILL_PYTHON=str(python), QT_QPA_PLATFORM="offscreen",
                PYTHONDONTWRITEBYTECODE="1", TMPDIR=str(folder))
-    for name, flag in zip(CASES, ({"MILL_SIM_CAM_DIR": str(folder / "cam")},
-                                  {"MILL_SIM_WINDOW_RECOVERY": "1"})):
+    flags = {CASES[0]: {"MILL_SIM_CAM_DIR": str(folder / "cam")},
+             CASES[1]: {"MILL_SIM_WINDOW_RECOVERY": "1"}, ARC: {}}
+    for name in ((ARC,) if interpreter_only else (ARC, *CASES[:2])):
+        flag = flags[name]
         report = folder / (name + ".xml")
         with (folder / (name + ".log")).open("xb") as log:
             result = subprocess.run(
@@ -105,15 +108,18 @@ if __name__ == "__main__":
         actions.add_argument("--pack", action="store_true",
                              help="Create a portable Python zipapp at destination instead of staging")
     actions.add_argument("--run-isolated-sim", type=Path, metavar="PYTHON")
+    actions.add_argument("--interpreter-only", type=Path, metavar="PYTHON",
+                         help="Run only the standalone rs274 test on the isolated SIM host")
     args = parser.parse_args()
     folder = args.destination.resolve()
     if getattr(args, "pack", False):
         pack(folder)
         raise SystemExit(0)
-    if args.run_isolated_sim:
-        python = args.run_isolated_sim.absolute()
+    runner = args.run_isolated_sim or args.interpreter_only
+    if runner:
+        python = runner.absolute()
         if sys.platform != "linux" or os.geteuid() == 0 or not python.is_file():
             parser.error("Use an isolated Linux SIM host, normal user and existing test Python")
     stage(folder)
-    if args.run_isolated_sim:
-        run(folder, python)
+    if runner:
+        run(folder, python, interpreter_only=bool(args.interpreter_only))

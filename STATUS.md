@@ -4,7 +4,7 @@
 
 **GUI review** - [Claude adopted the full queue through review 96](docs/gui-integration.md#adopted-baseline-253c56d). The application and controller sources match the reviewed build. Claude reports 773 offline GUI and backend tests passed plus the logic suite. [Windows preview 94](docs/release-inventory.md#portable-windows-preview-94) predates the checked machine bounds tooltip. Use the [offline setup card](docs/offline-setup.md).
 
-**Pending native checks** - [Trial 97](docs/gui-integration.md#paired-sim-trial) pairs the retained CAM files and Run bounds display with status loss, log export and window restart checks. Windows staging and mock tests are complete. Native trial results are outstanding.
+**Pending native checks** - [Trial 105](docs/gui-integration.md#paired-sim-trial) checks terminal arcs and pairs the retained CAM files and Run bounds display with status loss, log export and window restart checks. Windows staging and mock tests are complete. Native trial results are outstanding.
 
 **Simulation gate** - [F06](docs/hardware/io-register.md#axis-switch-evidence) confirms one positive-end home and limit per axis. No negative switches. Proposal 75 aligns offline operator home with the SIM endpoints. Review J aligns E06A with the survey. Physical commissioning and native scale monitor integration remain open.
 

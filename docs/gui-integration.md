@@ -48,17 +48,25 @@ For selective review, apply 88 after the GUI base, 89 after 81 and 88, and 94 af
 
 ### Paired SIM trial
 
+[Trial 105](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/f5b1b9f3aa4760b6f2adf4f04eb36444469c5031) combines [GUI review 104](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/cdc84bdcd4cde5a02837f24c72d9afdadb44ecc2) with the six test changes from trial 97. It adds an interpreter comparison for final inherited arcs. The comparison checks the farthest Y position and its source line for original and resumed programs, including full circles. It does not compare every interpolated point.
+
 For a host without Git access, build the portable runner on a trusted checkout with both histories. Transfer only the resulting zipapp to the isolated host and verify its SHA-256 against the builder's output before running it. It includes the pinned source and CAM inputs. LinuxCNC and the test Python environment must already be installed on the destination.
 
 ~~~sh
-python -B tools/sim_pair.py --pack Mill-SIM-97.pyz
+python -B tools/sim_pair.py --pack Mill-SIM-105.pyz
 ~~~
 
-On the destination choose one command. The first only extracts files. The second stages a fresh copy and runs both sessions. Both require a new destination.
+On the destination choose one command. The first only extracts files. The second stages a fresh copy and runs the interpreter check and both sessions. Both require a new destination.
 
 ~~~sh
-python3 -I Mill-SIM-97.pyz "$HOME/mill-inspect-97"
-python3 -I Mill-SIM-97.pyz "$HOME/mill-run-97" --run-isolated-sim /absolute/path/to/.venv-mill-test/bin/python
+python3 -I Mill-SIM-105.pyz "$HOME/mill-inspect-105"
+python3 -I Mill-SIM-105.pyz "$HOME/mill-run-105" --run-isolated-sim /absolute/path/to/.venv-mill-test/bin/python
+~~~
+
+To run just the standalone interpreter comparison on the same isolated LinuxCNC host, use a separate destination. This selects a single pytest case without a controller fixture. Inspect test_rs274_terminal_extreme.log for 16 original and resumed observations. Missing rs274 or a skipped case cannot pass the trial.
+
+~~~sh
+python3 -I Mill-SIM-105.pyz "$HOME/mill-arc-105" --interpreter-only /absolute/path/to/.venv-mill-test/bin/python
 ~~~
 
 Rebuild any older Windows staging copy before transferring it. The runner now disables Git line-ending conversion for the archive so Linux shell scripts retain LF endings.
@@ -67,15 +75,15 @@ Rebuild any older Windows staging copy before transferring it. The runner now di
 
 Trial 97 retains the recovery export checks from trial 95. Find the two `Recovery export` paths in test_sim_window_recovery.log. Run `python3 -B tools/diagnostic_timeline.py --feedback "PATH"` on each before temporary files expire. The injected outage should preserve prior feedback with no current sample. The reopened window should have a different display session and fresh feedback. These are injected status failures within SIM. No physical cable is disconnected.
 
-From main with both Git histories available, `python -B tools/sim_pair.py NEW_DIRECTORY` stages only the pinned checkout, four LF fixtures and inputs.json. Fetch `origin codex/sim-trial-97` if the trial commit is missing. The directory must be new and its parent must exist.
+From main with both Git histories available, `python -B tools/sim_pair.py NEW_DIRECTORY` stages only the pinned checkout, four LF fixtures and inputs.json. Fetch `origin codex/sim-trial-105` if the trial commit is missing. The directory must be new and its parent must exist.
 
 For execution use a dedicated LinuxCNC SIM environment with no hardware attached, no other controller session, a normal user and a prepared GUI test Python with PyQt5 and pytest-qt. Run from main with a fresh, short local path. Replace the example interpreter path with the existing test environment.
 
 ~~~sh
-python3 -B tools/sim_pair.py "$HOME/mill-pair-97" --run-isolated-sim /absolute/path/to/.venv-mill-test/bin/python
+python3 -B tools/sim_pair.py "$HOME/mill-pair-105" --run-isolated-sim /absolute/path/to/.venv-mill-test/bin/python
 ~~~
 
-The runner stages fresh inputs, runs the retained CAM check and then opens a separate session for window recovery. It drops inherited MILL_ and PYTEST_ settings. Inspect each named log and JUnit XML in the destination, plus the private SIM directories identified in the logs. A skip, missing report, extra case, failure or wrong name stops the trial. Keep the logs private. Record LinuxCNC and environment versions separately. Windows staging and synthetic report tests provide no native SIM result.
+The runner stages fresh inputs, runs the terminal arc check followed by the retained CAM check and then opens a separate session for window recovery. It drops inherited MILL_ and PYTEST_ settings. Inspect each named log and JUnit XML in the destination, plus the private SIM directories identified in the logs. A skip, missing report, extra case, failure or wrong name stops the trial. Keep the logs private. Record LinuxCNC and environment versions separately. Windows staging and synthetic report tests provide no native SIM result.
 
 The recovery case compares the current and peak XYZ errors with the same status poll, checks unavailable readings during interruptions and repeats the comparison after client restart. The mock uses synthetic nonzero values. On the staged 94 trial, 11 offline checks passed and the static profile matched 25 GUI pins and 228 net pins. Native execution remains open.
 

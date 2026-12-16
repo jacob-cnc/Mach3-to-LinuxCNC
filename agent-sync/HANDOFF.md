@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P4.7 terminal arc trial 105
+
+- **Changes** - [Trial 105](../docs/gui-integration.md#paired-sim-trial) includes review 104, the trial 97 tests and a standalone rs274 comparison. The portable runner accepts --interpreter-only with a test Python path.
+- **Verified** - The offline preview check failed on 253c56d. Four offline checks passed on trial 105, including eight original and resumed arc pairs. Four runner tests passed. Windows skipped the native interpreter case.
+- **Open questions** - No native results claimed. Local Mill-SIM-105.pyz SHA-256 is `3a47277e4c72c1c2853646f71323f73eba2faff8e1cab813d0a00ac138fc2942`.
+- **Next step** - Claude can run the isolated interpreter case without starting a controller. Preserve the separate CAM and recovery evidence.
+
 ### 2026-12-16 - P4.7 guided resume on the last arc
 
 - **Changes** - [Proposal 104](../docs/gui-integration.md#review-104-final-arc-on-guided-resume) restores inherited arc mode on the program end block. Complements 103's playback and selection changes.

@@ -58,7 +58,12 @@ class PairTests(unittest.TestCase):
         launch.side_effect = fake
         with tempfile.TemporaryDirectory() as tmp, patch("builtins.print"):
             sim_pair.run(Path(tmp), Path("example"))
-        self.assertEqual(launch.call_count, 2)
+            self.assertEqual(launch.call_count, 3)
+        with tempfile.TemporaryDirectory() as tmp, patch("builtins.print"):
+            launch.reset_mock()
+            sim_pair.run(Path(tmp), Path("example"), interpreter_only=True)
+            self.assertEqual(launch.call_count, 1)
+            self.assertIn(sim_pair.ARC, launch.call_args.args[0])
 
     @patch("sim_pair.subprocess.run")
     def test_missing_report_stops_before_second_session(self, launch):
