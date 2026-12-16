@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.7 active length review and P8.2 full regression
+
+- **Changes** - [Proposal 34](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c5ddf1f) follows 29. Check and idle SIM Start require a reproducible nonzero active Z length. Recheck after disagreement.
+- **Verified** - Both focused cases failed on 29 alone and passed with the patch. All 34 replayed to 119f24d7 with 463 files. Separately, all 926 Windows tests passed on 31 combined with 462 files verified afterward.
+- **Open questions** - Zero length cannot identify compensation mode. Native SIM remains open. Broader 34 run in progress.
+- **Next step** - Codex is checking the guided resume entry point.
+
 ### 2026-12-15 - Include proposal 33 with 32
 
 - **Changes** - [b02ff40](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b02ff40) updates the test from 915d2c6 to require both the new planner refusal and the original GUI refusal. Apply after 32.

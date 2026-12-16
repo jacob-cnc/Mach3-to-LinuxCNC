@@ -14,6 +14,8 @@ Proposal 31 [5f148ca](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/5f14
 
 Four cases failed on the base. The isolated patch passed 259 logic tests. Replay matched all 462 files on 6033d86dc86986120ba3fd621f6ce366e5d7121e. Six plans combining either initial spindle with three word order and spacing variants passed the subset check and preserved the first resumed source line. For native SIM, compare the reported selection and spindle separately across the resume boundary, then verify the subsequent tool prompt. No physical change is established.
 
+The full Windows offline run on proposal 31 combined passed 926 tests in 541.39 seconds. Post-run replay of the queue at ed6babc matched all 31 checkpoints and 462 files. Later proposals are excluded.
+
 Proposal 32 [9d4a0fc](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/9d4a0fc) follows 31. The [LinuxCNC M6 contract](https://linuxcnc.org/docs/2.9/html/gcode/m-code.html) leaves length compensation unchanged and stops the spindle in the reviewed profile. Guided resume must not substitute a new register for an old one or carry an earlier spindle start through the change. A new spindle command on the change block still applies. Revisit this behavior for profiles with different tool-change rules.
 
 Six cases failed on 31. Two positive controls passed before and after the patch. All 267 isolated logic tests passed. Combined replay matched 463 files on e5c1e0bed2dc9855e6398ef01405c76a4729022e. The inherited compensation input is still a boolean. This patch detects a change of modeled tool, without independently identifying the active register on entry. Native SIM should compare the planner with reported spindle and compensation state before and after the change.
@@ -21,6 +23,10 @@ Six cases failed on 31. Two positive controls passed before and after the patch.
 Apply [proposal 33](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/b02ff40) with 32 and 915d2c6. This test-only change expects the independent planner refusal for H2 with T1 while retaining all GUI refusal checks. The old test expected the planner to accept the mismatch before the original-source check rejected it. That expectation caused the only failure among 581 focused cases on 32.
 
 Tree a89217bd matched 463 files and passed all 581 logic, backend and focused resume tests in 49.42 seconds. The GUI selection covered resume dialog, Run resume, frame refusal and original subset tests. The 28 CAM subset scans passed. This excludes native SIM.
+
+[Proposal 34](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c5ddf1f) follows 29. The standalone check reconstructs active compensation from the spindle tool's table entry. Block Check and fresh SIM Start for nonfinite active Z length or a nonzero length without a unique matching table entry. The comparison uses the Tools display tolerance of 1e-9 inch and the existing inactive threshold of 1e-12 inch. Require another Check after disagreement. This cannot distinguish a zero-length active register from compensation off, or prove physical tool identity.
+
+Both focused tests failed before the patch and passed afterward. Replay matched all 463 files on 119f24d7. All 28 CAM subset scans passed. Verify readback disagreement and recovery in native SIM before acceptance.
 
 On Windows with the fresh recovery environment, all 912 tests in tests/logic, tests/backend and tests/gui passed in 541.99 seconds on 7469cf96. Post-test replay matched all 29 checkpoints and 461 files. Separate checks passed for seven diagnostics, normal and abrupt display restart, and tool persistence with acknowledgment and timeout for both comment and metric edits. These restarts use fresh mock processes. LinuxCNC reattachment remains open.
 
