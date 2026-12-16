@@ -22,6 +22,7 @@ span:before{content:"A  ";font-weight:700;color:#60788a;white-space:pre}span+spa
 <p>Design review only. Proposed routes are unverified. HOLD paths are unresolved or unused. A and B identify drawing ends, not polarity. Keep hazardous energy isolated during tracing.</p>
 <aside>
 <input type="search" id="query" aria-label="Search all path details" placeholder="Search cycle-start, TB6.16, x-scale-counts or XT1.11">
+<select id="signal" aria-label="Diagnostics signal"><option value="">All Diagnostics IDs</option>@SIGNALS@</select>
 <select id="sheet" aria-label="Drawing sheet"><option value="">All sheets</option>@SHEETS@</select>
 <select id="state" aria-label="Path state"><option value="">All states</option><option>Proposed</option><option>HOLD</option><optgroup label="HOLD by review topic">@GROUPS@</optgroup></select>
 <button id="clear">Reset</button><button onclick="window.print()">Print results</button>
@@ -30,18 +31,19 @@ span:before{content:"A  ";font-weight:700;color:#60788a;white-space:pre}span+spa
 @CARDS@
 </main>
 <script>
-const get=id=>document.getElementById(id),q=get('query'),sheet=get('sheet'),state=get('state');
+const get=id=>document.getElementById(id),q=get('query'),sheet=get('sheet'),state=get('state'),signal=get('signal');
 const cards=Array.from(document.querySelectorAll('article'),card=>[card,card.innerText.toLowerCase()]);
 function update(){
  const terms=q.value.toLowerCase().trim().split(/\s+/);
  let count=0;
  for(const [card,text] of cards){
-  card.hidden=(sheet.value && card.dataset.sheet!==sheet.value)||(state.value && card.dataset.state!==state.value && card.dataset.group!==state.value)||!terms.every(t=>text.includes(t));
+  const matches=!signal.value || (card.dataset.signals || '').split(' ').includes(signal.value);
+  card.hidden=!matches || (sheet.value && card.dataset.sheet!==sheet.value)||(state.value && card.dataset.state!==state.value && card.dataset.group!==state.value)||!terms.every(t=>text.includes(t));
   if(!card.hidden)count++;
  }
- document.querySelector('output').textContent=[count+' of '+cards.length+' paths',sheet.value,state.value,q.value.trim()].filter(Boolean).join(' · ');
+ document.querySelector('output').textContent=[count+' of '+cards.length+' paths',signal.value && signal.selectedOptions[0].text,sheet.value,state.value,q.value.trim()].filter(Boolean).join(' · ');
 }
-for(const control of [q,sheet,state])control.addEventListener('input',update);
-get('clear').onclick=()=>{q.value=sheet.value=state.value='';update();q.focus()};
+for(const control of [q,signal,sheet,state])control.addEventListener('input',update);
+get('clear').onclick=()=>{q.value=signal.value=sheet.value=state.value='';update();q.focus()};
 update();
 </script></html>

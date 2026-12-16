@@ -16,7 +16,9 @@ Filter **Diagnostics IDs** with **Contains** using the full register ID, includi
 
 These IDs identify rows in the Diagnostics signal table. The F12 inspection codes label GUI controls. For example, M01 identifies the X step signal, while the M prefix on the inspection overlay refers to the Manual tab. A shared feedback reference describes what the GUI displays and does not imply a direct wire to a step terminal.
 
-Open the [offline wiring finder](finder.html) in a browser. Download the raw HTML first if viewing on GitHub. Search a terminal, conductor ID, function or device. All search terms must match the same path. For example, TB6.16 returns both legs of Cycle Start, XT1.11 shows the breakout and 7I73 header, and TB4.13 shows both proposed return branches. Filter by sheet or state and print just the visible paths. A HOLD row has no proposed conductor ID.
+Open the [offline wiring finder](finder.html) in a browser. Download the raw HTML first if viewing on GitHub. Choose a signal from **All Diagnostics IDs** to include every related drawing path, including common returns. For example, select M01 to see the step path and four X feedback paths. Choose sheet E04B to keep only feedback, then search QA0 to isolate LSX.3. Reset restores the full schedule. The signal filter uses exact register IDs and the printed result count includes the selection.
+
+Search a terminal, conductor ID, function or device. All search terms must match the same path. For example, TB6.16 returns both legs of Cycle Start, XT1.11 shows the breakout and 7I73 header, and TB4.13 shows both proposed return branches. Filter by sheet or state and print just the visible paths. A HOLD row has no proposed conductor ID.
 
 ### Review J hold filters
 

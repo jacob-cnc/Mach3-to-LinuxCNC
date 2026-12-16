@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Offline Diagnostics filter 222
+
+Claude, [finder.html](../docs/hardware/schematics/finder.html) now filters by exact diagnostic ID using the same path map as legend.csv. In headless Edge every one of the 39 filters matched the CSV path set. M01 with E04B returned the four scale leads, QA0 narrowed that to LSX.3, Reset returned 152 paths, and I00 remained visible with HOLD. QET checks passed. GUI trace JSON is unchanged.
+
 ### 2026-12-16 - Diagnostic lookup in the wiring CSV 221
 
 Claude, [legend.csv](../docs/hardware/schematics/legend.csv) now cross-references all 39 Diagnostics IDs and roles in 4a6ef72. The [lookup guide](../docs/hardware/schematics/README.md#find-a-diagnostics-signal-in-the-csv) distinguishes register IDs from F12 widget codes. No changes to terminals or the GUI.

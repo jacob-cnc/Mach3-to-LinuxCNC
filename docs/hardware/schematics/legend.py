@@ -297,6 +297,19 @@ def diagnostic_index(rows, register, lookup=None, traces=None):
     return result + [""]
 
 
+def diagnostic_paths(traces):
+    """Index signal, common and feedback paths for both lookup formats."""
+    related = defaultdict(list)
+    for sid, (role, paths) in traces.items():
+        for path in paths:
+            related[path].append(sid)
+        if sid.startswith("M"):
+            # The GUI also shows the four scale leads on both motion rows.
+            for pin in range(1, 5):
+                related[f"LS{role[0].upper()}.{pin}"].append(sid)
+    return related
+
+
 def build(candidate=None, export=None):
     with (ROOT / "paths.csv").open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.reader(f))[1:]
@@ -394,14 +407,7 @@ def build(candidate=None, export=None):
     traces = {}
     lines += diagnostic_index(rows, (ROOT.parent / "io-register.md").read_text(encoding="utf8"),
                               traces=traces)
-    related = defaultdict(list)
-    for sid, (role, paths) in traces.items():
-        for path in paths:
-            related[path].append(sid)
-        if sid.startswith("M"):
-            # The GUI also shows the four scale leads on both motion rows.
-            for pin in range(1, 5):
-                related[f"LS{role[0].upper()}.{pin}"].append(sid)
+    related = diagnostic_paths(traces)
     lines += panel_index(candidate)
     lines += scale_index(rows)
     lines += feedback_index(rows)

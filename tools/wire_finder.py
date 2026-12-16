@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 from wire_ends import ROOT, build, rows
 
 sys.path.insert(0, str(ROOT))
-from legend import diagnostic_index, feedback_index, scale_index
+from legend import diagnostic_index, diagnostic_paths, feedback_index, scale_index
 
 
 # Review questions only. The QET schedule remains authoritative for path state.
@@ -96,6 +96,7 @@ def render():
     lookup, traces, details = {}, {}, {}
     feedback = {}
     diagnostic_index(paths, (ROOT.parent / "io-register.md").read_text(encoding="utf8"), lookup, traces)
+    related = diagnostic_paths(traces)
     scale_index(paths, lookup)
     feedback_index(paths)  # Validate all 15 HAL routes before advertising them.
     motion = {}
@@ -136,9 +137,14 @@ def render():
         warning = "".join(f'<strong>{escape(note)}</strong>' for note in sorted(notes))
         signals = "".join(f'<small>{escape(line)}</small>' for line in lookup.get(path, ()))
         extra = ""
+        if path in related:
+            ids = " ".join(related[path])
+            extra = f' data-signals="{escape(ids)}"'
+            if sheet == "E04B":
+                signals += f"<small>Feedback shown with {escape(ids)} in Diagnostics</small>"
         if path in holds:
             group, note = holds[path]
-            extra = f' data-group="{escape(group)}"'
+            extra += f' data-group="{escape(group)}"'
             warning += f"<small>{escape(group)} · {escape(note)}</small>"
         cards.append(f'<article{extra} data-sheet="{escape(sheet)}" data-state="{escape(state)}">'
                      f'<header><b>{escape(path)}</b> {escape(sheet)} <em>{escape(state)}</em></header>'
@@ -160,7 +166,9 @@ def render():
     data = json.dumps(dict(revision=revision, signals=signals), ensure_ascii=False, indent=2)
     groups = "".join(f'<option value="{escape(group)}">{escape(group)} ({sum(len(k.split()) for k, _ in entries)})</option>'
                      for group, entries in HOLD_GROUPS.items())
-    template = template.replace("@GROUPS@", groups)
+    choices = "".join(f'<option value="{sid}">{sid} · {escape(role)}</option>'
+                      for sid, (role, _) in sorted(traces.items()))
+    template = template.replace("@GROUPS@", groups).replace("@SIGNALS@", choices)
     return data + "\n", template.replace("@REV@", escape(revision)).replace("@SHEETS@", options).replace(
         "@CARDS@", "\n".join(cards))
 
