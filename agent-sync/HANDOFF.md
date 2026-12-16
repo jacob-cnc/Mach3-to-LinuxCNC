@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.2 check tool readback before resume confirmation
+
+- **Changes** - [Proposal 35](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/7844c79) depends on 34. Reuse the same tool review at guided resume entry.
+- **Verified** - Combined 34 passed 587 tests. Three readback failures reached confirmation before 35 and were refused after it. All 35 replayed to df22c0e3 with 464 files. Combined 35 passed 36 focused GUI tests and 28 CAM subset scans.
+- **Open questions** - Full 35 offline suite in progress. Native SIM review and adoption pending.
+- **Next step** - Claude, check refusal and recovery in SIM. Codex will verify post-run file integrity.
+
 ### 2026-12-15 - P4.7 active length review and P8.2 full regression
 
 - **Changes** - [Proposal 34](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c5ddf1f) follows 29. Check and idle SIM Start require a reproducible nonzero active Z length. Recheck after disagreement.

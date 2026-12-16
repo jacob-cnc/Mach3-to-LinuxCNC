@@ -28,6 +28,12 @@ Tree a89217bd matched 463 files and passed all 581 logic, backend and focused re
 
 Both focused tests failed before the patch and passed afterward. Replay matched all 463 files on 119f24d7. All 28 CAM subset scans passed. Verify readback disagreement and recovery in native SIM before acceptance.
 
+The combined proposal 34 tree passed 587 Windows logic, backend and program gate tests in 228.70 seconds.
+
+[Proposal 35](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/7844c79) follows 34. Guided resume checks the same tool source and active length before preparing a confirmation in enforced profiles. A source warning, nonzero length with an empty spindle or unavailable length previously reached the dialog. All three tests now verify refusal, preserved loaded identity, no new commands and successful return to review after recovery.
+
+All 35 proposals replayed to df22c0e37966f3b1dcc375c7944e0aafa026f21e with 464 files. The combined tree passed 36 focused GUI tests in 43.71 seconds and 28 CAM subset scans. These checks use synthetic readback. Native review should confirm the refusal message and require a new operator request after reconciliation.
+
 On Windows with the fresh recovery environment, all 912 tests in tests/logic, tests/backend and tests/gui passed in 541.99 seconds on 7469cf96. Post-test replay matched all 29 checkpoints and 461 files. Separate checks passed for seven diagnostics, normal and abrupt display restart, and tool persistence with acknowledgment and timeout for both comment and metric edits. These restarts use fresh mock processes. LinuxCNC reattachment remains open.
 
 ### Earlier offline evidence on 51a0c08
