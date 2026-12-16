@@ -38,6 +38,50 @@ def key(row):
     return re.sub(r"\d+", lambda m: m[0].zfill(5), row[0])
 
 
+def panel_index(candidate):
+    buttons = {"cycle-start": "10", "cycle-pause": "11"}
+    defaults = {"feed-override": "1.0", "spindle-override": "1.0",
+                "rapid-select": "2", "jog-select": "0"}
+    if candidate:
+        def commands(path):
+            for line in path.read_text(encoding="utf8").splitlines():
+                words = line.partition("#")[0].split()
+                if words:
+                    yield words
+
+        folder = candidate.parent
+        files = [line.partition("#")[0].partition("=")[2].strip()
+                 for line in (folder / "industry-mill-live.ini").read_text(encoding="utf8").splitlines()
+                 if line.partition("=")[0].strip() == "HALFILE"]
+        if candidate.name not in files or "no-panel.hal" not in files:
+            raise ValueError("Review live INI panel selection")
+        board = list(commands(candidate))
+        panel = list(commands(folder / "no-panel.hal"))
+        if sorted(panel) != sorted(["sets", k, v] for k, v in defaults.items()):
+            raise ValueError("Review no-panel defaults")
+        for name, pin in buttons.items():
+            if ["net", name, "hm2_7i95.0.inm.00.input-" + pin] not in board:
+                raise ValueError("Review cabinet input " + name)
+        for cmd in board:
+            if cmd[0] in ("net", "sets") and cmd[1] in (*defaults, "mpg-x", "mpg-y", "mpg-z"):
+                raise ValueError("Review panel source " + cmd[1])
+
+    return [
+        "### Cabinet buttons and panel defaults", "",
+        "The [live draft](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/6a02efe/config/live) "
+        "loads no-panel.hal. E06B cabinet contacts remain on the 7I95T. "
+        "E06D-F show the proposed 7I73 installation. SIM inputs can differ.", "",
+        "| Path | Signal | Live draft source or behavior |",
+        "|---|---|---|",
+        *[f"| I{pin} | {name} | 7I95T inm.00.input-{pin} |" for name, pin in buttons.items()],
+        "| P00-P02 | mpg-x / mpg-y / mpg-z | Wheel jogging disabled |",
+        *[f"| P0{i} | {name} | Fixed at {value} ({meaning}) |"
+          for i, ((name, value), meaning) in enumerate(zip(defaults.items(),
+              ["100%", "100%", "25% rapid, equivalent to SW1 position 2", "invalid, no jog increment"]), 3)],
+        "", "When adding the panel, remove each fixed assignment as its hardware writer takes over. "
+        "Keep selector positions 5 and 6 on HOLD.", ""]
+
+
 def feedback_index(rows, candidate=None):
     """Cross-reference E04/E04B against literal nets in one HAL file."""
     source = candidate or ROOT.parents[2] / "config/review/xyz-scales.hal.in"
@@ -291,6 +335,7 @@ def build(candidate=None):
              " · ".join(f"[{tag} {name}](#{tag.lower()})" for tag,name in NAMES.items()), ""]
     lines += ["[F06 survey](../io-register.md#axis-switch-evidence) matches E06A. Only I01, I03 and I05 are fitted as positive limits and homes. Leave I00, I02, I04 and I06–I08 open.", ""]
     lines += diagnostic_index(rows, (ROOT.parent / "io-register.md").read_text(encoding="utf8"))
+    lines += panel_index(candidate)
     lines += scale_index(rows)
     lines += feedback_index(rows)
     if candidate is not None:
@@ -339,4 +384,4 @@ if __name__ == "__main__":
         raise SystemExit("Stale wiring legend. Run legend.py --write")
     print("Wiring legend matches E07")
     if candidate is not None:
-        print(f"15 XYZ net endpoint sets match {candidate}")
+        print(f"Panel defaults, cabinet inputs and 15 XYZ net endpoint sets match {candidate}")

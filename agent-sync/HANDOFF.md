@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P3.2 cabinet inputs and panel defaults
+
+- **Changes** - [Panel trace](../docs/hardware/schematics/legend.md#cabinet-buttons-and-panel-defaults) distinguishes cabinet inputs from planned panel functions and fixed overrides. No machine configuration changes.
+- **Verified** - Offline legend.py --hal against 6a02efe checked live INI references, no-panel assignments, both button sources and 15 XYZ nets. QET check passed all 16 folios.
+- **Open questions** - Panel fit and physical behavior remain unverified.
+- **Next step** - Revisit fixed sources when fitting the 7I73. Preserve independent cabinet buttons.
+
 ### 2026-12-15 - P3.2 closed-loop wiring trace
 
 - **Changes** - [Legend](../docs/hardware/schematics/legend.md#closed-loop-axis-trace) now links each scale, joint command, feedback, PID output, pulse estimate and E04 drive terminals. Optional --hal compares the candidate file. No wiring or HAL settings changed.

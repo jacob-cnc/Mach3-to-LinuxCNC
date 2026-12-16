@@ -56,6 +56,22 @@ Look up the GUI ID in the [register](../io-register.md). The sheet here is the a
 | P05 | RAPID SELECT | rapid-select | 7I73 selector A | E06E P05.0<br>E06E P05.1<br>E06E P05.2<br>E06E P05.3<br>E06E P05.4<br>E06E P05.5 HOLD<br>E06E P05.6 HOLD | — |
 | P06 | JOG SELECT | jog-select | 7I73 selector B | E06E P06.0<br>E06E P06.1<br>E06E P06.2<br>E06E P06.3<br>E06E P06.4<br>E06E P06.5 HOLD<br>E06E P06.6 HOLD | — |
 
+### Cabinet buttons and panel defaults
+
+The [live draft](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/6a02efe/config/live) loads no-panel.hal. E06B cabinet contacts remain on the 7I95T. E06D-F show the proposed 7I73 installation. SIM inputs can differ.
+
+| Path | Signal | Live draft source or behavior |
+|---|---|---|
+| I10 | cycle-start | 7I95T inm.00.input-10 |
+| I11 | cycle-pause | 7I95T inm.00.input-11 |
+| P00-P02 | mpg-x / mpg-y / mpg-z | Wheel jogging disabled |
+| P03 | feed-override | Fixed at 1.0 (100%) |
+| P04 | spindle-override | Fixed at 1.0 (100%) |
+| P05 | rapid-select | Fixed at 2 (25% rapid, equivalent to SW1 position 2) |
+| P06 | jog-select | Fixed at 0 (invalid, no jog increment) |
+
+When adding the panel, remove each fixed assignment as its hardware writer takes over. Keep selector positions 5 and 6 on HOLD.
+
 ### Raw scale counts
 
 The LIVE draft shows these signed counts above the HAL table in Diagnostics. The 7I73 handwheels P00–P02 request jogs. They do not measure table position. Offline and SIM cannot confirm physical feedback.

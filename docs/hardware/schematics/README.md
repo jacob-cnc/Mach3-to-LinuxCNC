@@ -2,7 +2,7 @@
 
 [Wiring legend by device, pin and bus](legend.md)
 
-The [closed-loop trace](legend.md#closed-loop-axis-trace) connects E04B scale references to E04 drive terminals. Run `python -B docs/hardware/schematics/legend.py --hal GUI_ROOT/config/live/hm2-7i95t.hal` from main to compare the 15 literal signal endpoint sets with the review fragment. The check reads one HAL file without loading it. Extra endpoints require review. This does not verify firmware pin assignments, signal polarity, physical wiring or performance.
+The [closed-loop trace](legend.md#closed-loop-axis-trace) connects E04B scale references to E04 drive terminals. Run `python -B docs/hardware/schematics/legend.py --hal GUI_ROOT/config/live/hm2-7i95t.hal` from main to compare the 15 literal signal endpoint sets with the review fragment. The same command checks the [panel defaults](legend.md#cabinet-buttons-and-panel-defaults) against the adjacent industry-mill-live.ini and no-panel.hal and checks both cabinet button inputs. It reads literal assignments without loading HAL. Extra endpoints require review. This does not verify firmware pin assignments, signal polarity, physical wiring or performance.
 
 ## P3.1 migration worksheet
 
