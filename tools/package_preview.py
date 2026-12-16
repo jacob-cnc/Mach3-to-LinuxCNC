@@ -1,5 +1,7 @@
 """Finish a fresh PyInstaller preview after the two offline capture runs."""
 import argparse
+import json
+import re
 from pathlib import Path
 import zipfile
 
@@ -14,6 +16,9 @@ Press F12 to toggle control names. Use the shots folder to compare views.
 Run > Copy SHA-256 identifies the staged bytes. A resume has a separate hash.
 Diagnostics > Save log keeps history in your home folder. Keep it private.
 Diagnostics > Select a signal to see drawing paths and shared returns.
+Open Wiring/finder.html in a browser to search the same proposed routes.
+Try x-pos-cmd for the X drive and x-pos-fb for its four encoder conductors.
+The Wiring folder also contains the review PDF and the conductor worksheet.
 HOLD means the path is unresolved. All traces are unverified design references.
 The offline mock has no physical scale data. Do not use it to assess calibration.
 
@@ -51,7 +56,18 @@ def package(source, bundle, restore):
             raise ValueError(f"Invalid inspection pair for {tab}")
     if {p.name for p in shots.iterdir()} != expected:
         raise ValueError("Unexpected inspection files")
+    revision = json.loads(packaged.read_text(encoding="utf8"))["revision"]
+    if not re.fullmatch(r"[A-Z]+", revision):
+        raise ValueError("Unexpected drawing revision")
+    folder = (ROOT / drawing).parent
+    pdf = folder / "qet" / f"3040-Review-{revision}.pdf"
+    references = (folder / "finder.html", folder / "conductors.csv", pdf)
+    if not all(path.is_file() for path in references):
+        raise ValueError("Missing drawing references")
     restore.mkdir()
+    (bundle / "Wiring").mkdir()
+    for ref in references:
+        (bundle / "Wiring" / ref.name).write_bytes(ref.read_bytes())
     guide = (ROOT / "docs/offline-setup.md").read_text(encoding="utf8")
     (bundle / "Start here.txt").write_text(guide + NOTES + f"\nReview tree {tree}\n", encoding="utf8")
     (bundle / "Open Offline.cmd").write_bytes(LAUNCH.encode("ascii"))

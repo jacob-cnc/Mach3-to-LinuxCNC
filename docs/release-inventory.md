@@ -36,6 +36,12 @@ For the local MVP 98 transfer from main e0352ed and GUI 253c56d, the helper was 
 
 ## Reproduce the inventory
 
+### Portable Windows preview 126
+
+Local Mill-Offline-126.zip (61,336,118 bytes) uses GUI proposal 080f7e7 and the wiring finder from main 86f7a03. SHA-256 is `368c2ca59e294756411ea30a05952c377da3bb5252667b14a30ff34ba3db866e`. Extract to a short path and run **Open Offline.cmd**. Open Wiring/finder.html for terminal lookup or use the included revision J PDF and conductor CSV. Diagnostics M01 through M06 show drive and encoder traces. The mock has no physical position readings.
+
+All 503 source files matched the reviewed tree. The two offline captures exited zero. All 360 files matched before and after launching the extracted executable for a fresh offscreen demo capture. Optional pyqtgraph.opengl imports were unavailable during the build. This Windows package does not verify LinuxCNC operation or hardware.
+
 ### Portable Windows preview 116
 
 Local Mill-Offline-116.zip (61,234,807 bytes) combines b5e39e7 with main drawing data from cff8556. SHA-256 is `d8eeb6aa791bd1085e4c2809a12309bf3675cf571abe9798e357823152066690`. Extract and launch **Open Offline.cmd**. Run now separates file and controller units and identifies start pose in bounds. Both captures exited zero and 357 restored files matched. As in preview 107, optional OpenGL imports were unavailable. This package is an offline mock.

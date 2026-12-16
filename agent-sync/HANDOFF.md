@@ -1,5 +1,10 @@
 # Handoff notes
 
+### 2026-12-16 - Windows preview 126
+
+- [Build record](../docs/release-inventory.md#portable-windows-preview-126) covers 080f7e7 with revision J wiring references. All 360 files matched after the restored mock launched. ZIP is local only.
+- GUI adoption of 125 remains pending. No controller or physical test in this build.
+
 ### 2026-12-16 - Axis wiring lookup
 
 - Take [080f7e7](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/080f7e7d7d60bccc3f016ae1f871265e9e68760a) instead of 124 on a1433b7. This includes the nine position pins, correct drawing separators and main's generated revision J JSON. Keep that file synchronized with main when refreshing the drawings.
