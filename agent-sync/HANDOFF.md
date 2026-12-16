@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P10.1 Mesa reference integrity
+
+- **Changes** - Inventory generation checks the main commit's checksum list against its firmware pairs and manuals. It also catches removal of a required reference together with its checksum.
+- **Verified** - Paired ZIP checks passed on 5e4a1ab / 3d4ec76 (964 files) and 1ddfcc3 / a536b67 (794 files, historical inventory digest reproduced). Main suite passed 134 tests with one skip.
+- **Open questions** - Installed firmware, provenance and sign-off remain separate. Neither archive contains the pending GUI changes.
+- **Next step** - Recheck the integrated revision after adoption. Full offline trace through 39 is in progress.
+
 ### 2026-12-15 - P9.4 same-path repost and full trace through 37
 
 - **Changes** - Editor rehearsal now replaces an existing source under the same filename across eight retained v1/v2 pairs.

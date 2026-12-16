@@ -6,6 +6,10 @@ The [29-proposal rehearsal](offline-recovery.md#recovery-of-29-pending-proposals
 
 ## Reproduce the inventory
 
+The main inventory cross-checks the committed [Mesa checksum list](../reference/mesa/SHA256SUMS) against the Git bytes of both 7i95T firmware and pin-file pairs and all three manuals. Every additional file under reference/mesa also needs one matching checksum. Missing, empty, duplicate or mismatched entries stop report creation. This checks internal consistency only. Vendor provenance, installed firmware and board identity require separate evidence.
+
+On Windows, main 5e4a1ab and GUI 3d4ec76 passed paired archive verification for 503 and 461 files respectively. The resulting inventory SHA-256 was `a48b9b7df25e75726500fb1d3b1d6b842c77a4b183572b371ce8d1c248119a22`. The historical 404/390-file example below also reproduced its original digest with the check enabled. Neither pair includes the ten pending GUI proposals.
+
 The inventory now checks the current GUI script contract before writing a report. The five entry points below must have Git mode 100755, the current `#!/usr/bin/env bash` header, LF line endings and no NUL bytes. Review intentional interpreter changes with the runtime requirements. After [paired extraction](offline-recovery.md#maintainer-rehearsal), run the following from the restored GUI root on the isolated Linux host.
 
 ```bash

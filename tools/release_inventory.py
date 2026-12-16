@@ -7,6 +7,11 @@ import subprocess
 from zipfile import BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
+MESA = "reference/mesa/"
+MESA_LIST = MESA + "SHA256SUMS"
+MESA_REQUIRED = {"7i95t/7i95t_" + variant + ext
+                 for variant in ("1pwmd", "d") for ext in (".bin", ".pin")} | {
+    "manuals/7i73man.pdf", "manuals/7i95tman.pdf", "manuals/spinx1aman.pdf"}
 GUI_SCRIPTS = ("launch_gui.sh", "config/sim/display.sh", "run_tests.sh",
                "tools/run_sim_tests.sh", "tools/setup_mill_venv.sh")
 REQUIRED = {
@@ -20,6 +25,23 @@ REQUIRED = {
             "config/sim/tool.tbl", "tests/sim/test_sim_integration.py",
             "agent-sync/claude-gui.md"),
 }
+
+
+def check_mesa(data, files):
+    """Check reference artifacts against the list from the same main commit."""
+    listed = set()
+    for line in data.decode("ascii").splitlines():
+        digest, sep, name = line.partition("  ")
+        if not sep or not name or name == "SHA256SUMS" or name in listed:
+            raise ValueError(f"Invalid or duplicate Mesa entry {line!r}")
+        entry = files.get(MESA + name)
+        if not entry or not entry["size"] or entry["sha256"] != digest:
+            raise ValueError(f"Missing, empty or mismatched Mesa reference {name}")
+        listed.add(name)
+    expected = MESA_REQUIRED | {path[len(MESA):] for path in files
+                                if path.startswith(MESA) and path != MESA_LIST}
+    if expected - listed:
+        raise ValueError(f"Missing Mesa checksums {sorted(expected - listed)}")
 
 
 def check_script(name, mode, data):
@@ -36,6 +58,7 @@ def inventory(role, revision):
     commit = git("rev-parse", "--verify", "--end-of-options", revision + "^{commit}").decode().strip()
     rows = git("ls-tree", "-rz", commit).split(b"\0")
     files = {}
+    mesa_list = b""
     with subprocess.Popen(["git", "--no-replace-objects", "cat-file", "--batch"],
                           cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
         for row in rows:
@@ -54,6 +77,8 @@ def inventory(role, revision):
                 raise ValueError(f"Invalid Git response for {name}")
             if role == "gui" and name in GUI_SCRIPTS:
                 check_script(name, mode, data)
+            if role == "main" and name == MESA_LIST:
+                mesa_list = data
             files[name] = dict(mode=mode, size=len(data), sha256=hashlib.sha256(data).hexdigest())
         proc.stdin.close()
         if proc.wait():
@@ -63,6 +88,8 @@ def inventory(role, revision):
         missing.update(set(GUI_SCRIPTS) - files.keys())
     if missing:
         raise ValueError(f"{role} missing {sorted(missing)}")
+    if role == "main":
+        check_mesa(mesa_list, files)
     return dict(commit=commit, files=files)
 
 

@@ -5,7 +5,44 @@ import unittest
 import warnings
 from zipfile import ZipFile
 
-from release_inventory import check_script, verify_zip
+from release_inventory import MESA, MESA_REQUIRED, check_mesa, check_script, verify_zip
+
+
+class MesaTest(unittest.TestCase):
+    def setUp(self):
+        self.files = {}
+        self.rows = {}
+        for name in MESA_REQUIRED:
+            digest = hashlib.sha256(name.encode()).hexdigest()
+            self.files[MESA + name] = dict(size=len(name), sha256=digest)
+            self.rows[name] = f"{digest}  {name}\n".encode()
+        self.data = b"".join(self.rows.values())
+
+    def test_complete(self):
+        check_mesa(self.data, self.files)
+
+    def test_missing_pair_member_even_if_list_also_changed(self):
+        name = "7i95t/7i95t_1pwmd.pin"
+        del self.files[MESA + name]
+        with self.assertRaisesRegex(ValueError, "Missing Mesa checksums"):
+            check_mesa(self.data.replace(self.rows[name], b""), self.files)
+
+    def test_reference_bytes(self):
+        for name in self.files:
+            for bad in (None, dict(size=0, sha256=self.files[name]["sha256"]),
+                        dict(size=self.files[name]["size"], sha256="0" * 64)):
+                with self.subTest(name=name, bad=bad), self.assertRaisesRegex(
+                        ValueError, "Mesa reference"):
+                    check_mesa(self.data, {**self.files, name: bad})
+
+    def test_bad_list(self):
+        for extra in (self.data, b"malformed\n", b"abc  SHA256SUMS\n"):
+            with self.assertRaisesRegex(ValueError, "Invalid or duplicate"):
+                check_mesa(self.data + extra, self.files)
+
+    def test_unlisted(self):
+        with self.assertRaisesRegex(ValueError, "Missing Mesa checksums"):
+            check_mesa(self.data, {**self.files, MESA + "new.pin": {}})
 
 
 class LaunchTest(unittest.TestCase):
