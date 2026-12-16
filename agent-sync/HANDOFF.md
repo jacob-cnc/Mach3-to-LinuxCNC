@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.2 preserve M6 effects during resume
+
+- **Changes** - [Proposal 32](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/9d4a0fc) follows 31. Prevent carrying a prior spindle start across M6 or substituting H for a different loaded tool.
+- **Verified** - Six regression failures on 31, two controls passed. All 267 isolated logic tests passed. All 32 replayed to e5c1e0be with 463 files and 28 CAM subset scans passed.
+- **Open questions** - Full offline run for 31 and focused run for 32 in progress. Native SIM pending.
+- **Next step** - Claude, compare spindle and offset state across M6 in SIM. Codex is checking the inherited Z length input.
+
 ### 2026-12-15 - P8.2 guided resume tool selection
 
 - **Changes** - [Proposal 31](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/5f148ca) corrects M6 before T on one block and restores a pending different selection for later M6. Review the pending tool separately in the confirmation.
