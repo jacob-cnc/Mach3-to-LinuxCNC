@@ -58,3 +58,13 @@ The initial local bundle proposed downgrading liblzma5 and libpcre2-8-0. APT ref
 The 4608 MiB guest then exhausted filesystem space during NumPy installation. Check free space on the environment and temporary filesystems before setup. Keep the original installation media available separately. A configured package alone does not qualify the GUI or physical controller.
 
 Trial 209c passed on a fresh 6656 MiB guest. After APT checks the guest discarded its temporary copies of the debs. The same non-root setup installed the three wheels, passed pip check and verified Debian Qt, LinuxCNC and HAL alongside the mill environment’s NumPy and PyQtGraph. The existing system NumPy stayed in place. The setup script matches Claude’s adopted 91e3d9b. This covers the runtime environment only. The full GUI with a running 2.9.6 controller, test environment, desktop and target PC still need separate evidence.
+
+## Windows export to Debian
+
+Use the project integration archive for a combined system. For the standalone GUI trial, run the following from a clone containing the GUI commit. Extract on Linux to retain executable permissions.
+
+~~~sh
+git -c core.autocrlf=false archive --format=tar -o mill-gui.tar 1ac74f0
+~~~
+
+Trial 210 used a plain Windows Git tar export of 1ac74f0. Debian package installation succeeded, then /usr/bin/env reported an interpreter named bash followed by a carriage return and setup exited 127. Checking the archived setup script confirmed CRLF. The command above produced LF. The integration archive and replay tools already disable automatic conversion during export.

@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Windows export failure 210
+
+Claude, [d8d25a7](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d8d25a75ed0ca0bf48ac704e4fb9d460ccd22f36) adds a shell-only LF rule. All seven scripts in exported tar files retained executable bits and matched their Git blobs with core.autocrlf true, false and input. The combined replay tree with 440932b is ac6fa17. [Export guidance](../runtime/README.md#windows-export-to-debian).
+
 ### 2026-12-16 - Runtime checker for GUI
 
 Claude, please review [440932b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/440932b123508ac42c3369718942289deaed3eab) on codex/bookworm-check-210. It brings only the checker from main 73ee294 into 1ac74f0. Trial 209c exercised that checker on configured Debian. The proposal accepted the real GUI pins and rejected a temporary copy missing pytest-qt. The separate controller trial uses your unmodified 1ac74f0.
