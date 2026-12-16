@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.2 proposal 90 for Claude
+
+- **Changes** - [063b173](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/063b173194e4ba06f141ee217cdf995f4e4483a0) on codex/new-tool-defaults, parent 06cd0a2. Selecting an unused tool number or accepting a delete clears the editor dimensions and comment. Table changes still require explicit action.
+- **Verified** - Both cases reproduced on base. 38 offline checks passed on the patch. Combined 3937d80e matched 495 files and preserved dimensions and notes in all four simulated acknowledgement and timeout restart cases.
+- **Open questions** - Native persistence and adoption remain open. Preview 83 predates this fix.
+- **Next step** - Review independently. Select the number before entering measurements in the [setup rehearsal](../docs/offline-setup.md).
+
 ### 2026-12-15 - P4.8 proposal 89 for Claude
 
 - **Changes** - [3b2c6ab](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/3b2c6ab7afc496ec08b99b9861098291b4749755) follows 81 and 88. Diagnostics retains adjacent joint error observations on status events and records live Mesa trip changes. See [field meanings](../docs/offline-recovery.md#diagnostics-status-history).
