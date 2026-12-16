@@ -353,6 +353,13 @@ def ensure_running(b):
                                   ProgramState.STEP_WAIT):
         return
     ensure_on_and_homed(b)
+    # Homed Z sits at its top (Z0 machine): give the demo the same work zero
+    # as test_05 so its Z+0.25 clearance moves stay inside the soft limits.
+    ok(b.mdi("G53 G0 X2 Y2 Z-1"))
+    poll_for(b, 15, lambda s: abs(s.axes[2].machine_in + 1) < 1e-6
+             and gets("mode-is-manual") == "TRUE")
+    ok(b.touch_off(2, 0.0))
+    poll_for(b, 3, lambda s: abs(s.axes[2].work_in) < 1e-6)
     ok(b.load_program(DEMO))
     poll_for(b, 1)
     press("cycle-start", b)
