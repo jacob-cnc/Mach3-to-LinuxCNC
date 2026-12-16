@@ -19,6 +19,14 @@ def check(ok, message):
     if not ok:
         errors.append(message)
 
+def configured_linuxcnc(record):
+    fields = record.split()
+    if len(fields) != 3 or fields[:2] != ["installed", "ok"]:
+        return False
+    version = fields[2].split(":")[-1].split("-")[0].split("+")[0]
+    return version == "2.9.6"
+
+
 def pins(name):
     pairs = {}
     for line in (root / name).read_text(encoding="utf-8-sig").splitlines():
@@ -32,7 +40,7 @@ limits = pins("lathe-constraints.txt")
 gui = pins("requirements-mill.txt")
 dev = pins("requirements-test.txt")
 check(len(limits) == 46, "unexpected lathe constraint count")
-check(set(gui) == {"numpy", "pyqtgraph"} and "pytest" in dev, "missing required pins")
+check(set(gui) == {"numpy", "pyqtgraph"} and set(dev) == {"pytest", "pytest-qt"}, "missing required pins")
 for name, version in {**gui, **dev}.items():
     check((limits | {"pytest-qt": "4.5.0"}).get(name) == version, name + " differs from lathe")
 if not args.files_only:
@@ -60,9 +68,12 @@ if not args.files_only:
         except Exception as exc:
             errors.append(f"{name}: {exc}")
     try:
-        result = subprocess.run(["dpkg-query", "-W", "-f=" + chr(36) + "{Version}", "linuxcnc-uspace"], capture_output=True, text=True)
-        version = result.stdout.split(":")[-1].split("-")[0].split("+")[0]
-        check(result.returncode == 0 and version == "2.9.6", "verify LinuxCNC 2.9.6 package")
+        fields = "-f=" + " ".join(chr(36) + "{" + key + "}" for key in
+                                   ("db:Status-Status", "db:Status-Eflag", "Version"))
+        result = subprocess.run(["dpkg-query", "-W", fields, "linuxcnc-uspace"],
+                                capture_output=True, text=True)
+        check(result.returncode == 0 and configured_linuxcnc(result.stdout),
+              f"expected configured LinuxCNC 2.9.6 package, found {result.stdout.strip()!r}")
     except OSError:
         errors.append("dpkg-query unavailable")
 if errors:
