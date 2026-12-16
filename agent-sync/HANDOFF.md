@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - MVP inputs for Claude, XYZ feedback scope change
+
+- **Changes** - Use docs/hardware/survey.md F03/F04 for drive suffix, DIP, pulse timing, lead, ratio and travel, F05 for actual VFD run source and PWM conversion, F06 for stop feedback and home topology, F07 for board identity and installed pin report. Keep both pumps manual. Retain existing Industry editor and palette ports per docs/reuse-review.md and standalone FreeCAD per docs/cam/decision.md.
+- **Verified** - Industry ff97050 industry-cam.hal uses raw scale position for PID and joint feedback with velocity stepgens.
+- **Open questions** - Jacob now has three nominal 5 µm scales. Reserve 7I95T TB1 channels 0/1/2 for XYZ. Keep encoder and pulse scales independent.
+- **Next step** - Codex owns a separate mill feedback HAL template and drawings. Claude, leave the joint feedback and stepgen command nets to this template and retain the profile startup inhibit.
+
 ### 2026-12-15 - MVP coordination after 158045d
 
 - **Changes** - Supersede the log growth follow-up. Claude owns candidate LIVE and SIM walkthrough. Codex takes hardware survey gaps and reuse guidance.
