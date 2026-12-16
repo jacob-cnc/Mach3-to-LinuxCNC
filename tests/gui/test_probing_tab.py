@@ -249,7 +249,8 @@ def test_tool_change_after_measuring_refuses_apply(win, clock):
     assert p.apply_tool() is None
 
 
-def test_bore_centre_measures_and_applies_both_axes(win, clock):
+@pytest.mark.parametrize("edit_y", [False, True])
+def test_bore_centre_measures_and_applies_both_axes(win, clock, edit_y):
     """Mock bore: tip-centre circle at machine (5.0, 4.3), r 0.9 (bore D 2.0 with
     a 0.2 tip). Start off-centre; the centre and diameter come out exact."""
     p = ready_probe(win, clock, z=-0.5)
@@ -279,6 +280,12 @@ def test_bore_centre_measures_and_applies_both_axes(win, clock):
     assert (s.axes[0].machine_in, s.axes[1].machine_in) == \
         (pytest.approx(5.0), pytest.approx(4.3))                # ends at the centre
     assert "Diameter" in p.result_captions[1].text()
+    if edit_y:
+        assert b.set_work_offset("G54", {1: 0.375}).ok
+        step(win, clock, 0.1)
+        assert p.apply() is None
+        assert b.snapshot.offsets.wcs[0][:2] == (g[0], 0.375)
+        return
     assert p.apply().ok
     step(win, clock, 0.1)
     w = b.snapshot.offsets.wcs[0]
@@ -616,3 +623,31 @@ def test_disconnect_discards_calibration(win, clock):
     p.update_snapshot(replace(b.snapshot, connected=False))
     p.update_snapshot(b.snapshot)
     assert p.cal.length is None
+
+
+def test_work_apply_preserves_newer_offset(win, clock):
+    p = ready_probe(win, clock)
+    assert p.start_probe().ok
+    run_cycle(win, clock)
+    b = win.backend
+    assert b.set_work_offset("G54", {0: 0.125}).ok
+    step(win, clock, 0.1)
+    assert p.btn_apply.isEnabled()  # Z proposal unaffected by X
+    assert b.set_work_offset("G54", {2: 0.25}).ok
+    step(win, clock, 0.1)
+    assert not p.btn_apply.isEnabled()
+    assert p.apply() is None
+    assert b.snapshot.offsets.wcs[0][2] == 0.25
+
+
+def test_tool_apply_preserves_newer_length(win, clock):
+    p = ready_setter(win, clock)
+    assert p.start_tool().ok
+    run_cycle(win, clock, limit=120)
+    assert p.btn_apply_tool.isEnabled()
+    b = win.backend
+    assert b.set_tool(ToolEntry(1, 1.75, 0.125)).ok
+    step(win, clock, 0.1)
+    assert not p.btn_apply_tool.isEnabled()
+    assert p.apply_tool() is None
+    assert next(t.z_offset_in for t in b.snapshot.tools if t.number == 1) == 1.75
