@@ -3,7 +3,7 @@ import subprocess
 import sys
 import time
 
-PINS = ["millguard.permit", "estop-chain.and", "permit-x.and", "permit-y.and",
+PINS = ["millguard.permit", "restart.ok-out", "permit-x.and", "permit-y.and",
         "permit-z.and", "millguard.fault", "millguard.reason", "millguard.channel"]
 EXPECTED = {
     "default": (0, 0, 0, 0, 0, 0, 0, 0),

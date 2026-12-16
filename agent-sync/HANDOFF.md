@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Proposal 61, reset after sampled stop
+
+- **Changes** - [ea7c6d0](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/ea7c6d003abb21fe2ad909816234b1fe85853438) follows 60. Stock estop_latch and a reset block reject outstanding requests and held reset after a stop. Updated isolated trial on main.
+- **Verified** - C replay of 13 synthetic checkpoints passed offline. All ten queued proposals replayed to 64986e6.
+- **Open questions** - Verify user-request-enable timing and distinct Machine On with real iocontrol in SIM. No native or physical evidence.
+- **Next step** - Claude to review the isolated trial and controller interaction. Keep live startup disabled.
+
 ### 2026-12-15 - Isolated feedback monitor trial for Linux SIM
 
 - **Changes** - Driver-free guard-sim.hal and read-only observer exercise proposal 60 gate topology with synthetic inputs. See docs/hardware/linear-scales.md.

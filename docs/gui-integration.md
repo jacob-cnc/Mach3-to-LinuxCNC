@@ -34,7 +34,9 @@ A synthetic child exited abruptly with code 73 during a test call. The parent re
 
 On Windows the traced run on adopted 1e691aa passed 912 tests in 556.92 seconds. All 912 test IDs recorded passing setup, call and teardown results. Pytest returned zero and the child process exited zero. All 461 files matched the original Git archive afterward. This run did not reproduce the Linux failure.
 
-## Proposals 52 through 60 pending on 04201b9
+## Proposals 52 through 61 pending on 04201b9
+
+[Proposal 61](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/ea7c6d003abb21fe2ad909816234b1fe85853438) follows 60. Require a fresh reset after an observed stop with all axis requests clear. See the [isolated HAL trial](hardware/linear-scales.md#isolated-hal-trial). Confirm actual iocontrol reset pulse timing and a separate Machine On action in simulation before considering adoption.
 
 [Proposal 60](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/870630078ab9022619b3ce6e1276276942e26f34) follows 59. Each permit gate reads the full estop-chain result before its PID executes. Check loss of I09 and user enable with an outstanding amplifier request in isolated simulation. Keep the independent hardware stop and missing feedback qualification as release blockers.
 
@@ -84,7 +86,7 @@ The full Windows suite through 51 passed 1,098 tests in 689.64 seconds with clea
 
 [Claude adopted 30 through 37](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/fc52c30/agent-sync/claude-gui.md) through 5ca9833. All eight source IDs matched the [previous queue](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/41784de/agent-sync/gui-review.txt). Each intermediate tree differed only in Claude's handoff. Claude reports three clean 943-test Linux offline runs and 60 existing LinuxCNC 2.9.6 SIM passes in 919 seconds. Dedicated native tool readback, M6 effects and guided ordering checks are still assigned to Claude.
 
-The [current queue](../agent-sync/gui-review.txt) applies 52 through 60 to 04201b9. The earlier pair through 39 was tested separately. Replay matched 468 files on 10aef681. Only the handoff differs from 57d9dcef. The refreshed build passed 611 focused Windows offline tests in 53.74 seconds, 28 CAM scans and the fault, single-block and restart rehearsal in both units. Native checks remain open. Earlier pending counts below describe historical trials.
+The [current queue](../agent-sync/gui-review.txt) applies 52 through 61 to 04201b9. The earlier pair through 39 was tested separately. Replay matched 468 files on 10aef681. Only the handoff differs from 57d9dcef. The refreshed build passed 611 focused Windows offline tests in 53.74 seconds, 28 CAM scans and the fault, single-block and restart rehearsal in both units. Native checks remain open. Earlier pending counts below describe historical trials.
 
 [Proposal 40](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6b5abe284741d8fffde490c70db2f6d3c50b0702) invalidates simulated jog counts when stale data or a mandatory status fault clears between polls. Four counts on X at position 2 moved the unpatched mock 0.004 inch in incremental mode and 0.008 inch in velocity mode. Twelve cases failed before the patch. All 600 standalone backend and logic tests passed afterward. Replay through 40 matched 469 files on 60fe310b and passed 647 focused Windows tests plus 28 CAM scans. This change touches only the mock and its tests.
 
@@ -222,7 +224,7 @@ python -B tools/replay_gui.py
 The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after each pending patch and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
 
 ~~~sh
-git -c core.autocrlf=false archive -o ../gui-review-60.zip 2c3ed694d2e45f4bc135646f91c6b2d0c1f7bfe3
+git -c core.autocrlf=false archive -o ../gui-review-61.zip 64986e6aab95f41fc21d0a5472f0776793f1a85f
 ~~~
 
 This trial reconstructs the specified historical base. It cannot establish adoption on a newer GUI revision. A missing commit requires fetching the corresponding review branch and history. Investigate a mismatch before relying on the archive. Never merge the combined trial into main or use it as an approved controller package.
