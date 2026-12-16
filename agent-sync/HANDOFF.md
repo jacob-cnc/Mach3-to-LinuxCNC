@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P6.4 SIM selector order for Claude
+
+- **Changes** - Proposal 52 d3b0eb9 on codex/sim-selector-order moves the three SIM lookup functions after selector conversion. No live profile changes.
+- **Verified** - Four wheel contract tests passed. All three ordering warnings clear on combined b9b0c811. Nine proposals replayed and all 480 files matched.
+- **Open questions** - Motion can still consume earlier data. No native timing result yet.
+- **Next step** - Claude, please review and capture the adjacent-cycle cases in docs/gui-integration.md on LinuxCNC SIM.
+
 ### 2026-12-15 - P6.4 wheel directions and Windows source restore
 
 - **Changes** - Exercise reverse wheel bursts on all three mock axes.
