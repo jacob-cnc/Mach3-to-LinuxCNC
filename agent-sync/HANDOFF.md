@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P2.2 offline firmware routing evidence
+
+- **Changes** - tools/firmware_review.py checks both reference digests, 14 register routes and optional saved report module counts and 58 I/O assignments. Six StepGen instances yield five complete routed pairs and two spares after XYZ.
+- **Verified** - Alternate 7i95t_d.pin failed on the PWM pair. Main ran 105 tests with one skip. E07 drawing and legend checks passed.
+- **Open questions** - No board readback or native enumeration. Saved report comparison expects the supplied layout.
+- **Next step** - Retain actual board evidence separately when available. No hardware action requested.
+
 ### 2026-12-15 - Full regression through interpreter source copies
 
 - **Changes** - Recorded the queue at f08a157 before adding proposal 29.
