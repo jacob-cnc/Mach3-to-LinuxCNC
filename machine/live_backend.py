@@ -395,7 +395,6 @@ class LiveBackend(MachineBackend):
             self._start_request = int(self._start_counter)
         at_rest = not any(a.moving for a in axes)
         self._apply_pending_jog_mode(at_rest)
-        panel = self._panel(st, pstate)
         single = bool(self._get("mill-single-block", False))
         if single and pstate is ProgramState.PAUSED:
             pstate = ProgramState.STEP_WAIT
@@ -409,6 +408,7 @@ class LiveBackend(MachineBackend):
                 break
             msgs.append(str(e[1]))
         pins = self._hal_pins()
+        panel = self._panel(st, pins)
         return MachineSnapshot(
             mode=self.mode, sequence=self._seq, timestamp=now, connected=True,
             freshness=Freshness.FRESH, power=power, program_state=pstate,
@@ -434,16 +434,19 @@ class LiveBackend(MachineBackend):
             tools=self._tools(st), offsets=offsets, hal_pins=pins, active_wcs=WCS_NAMES[offsets.active_index],
         )
 
-    def _panel(self, st, pstate) -> PanelState:
-        code = self._get("jog-select")
+    def _panel(self, st, pins) -> PanelState:
+        # Decode the exact samples reported in diagnostics. A second read
+        # could observe another count or hide a transient read failure.
+        values = {p.name: p.value for p in pins if p.bound and p.value is not None}
+        code = values.get("jog-select")
         knob = code if code in (1, 2, 3, 4) else None
-        rcode = self._get("rapid-select")
-        feed_req = self._get("feed-override")
-        sp_req = self._get("spindle-override")
+        rcode = values.get("rapid-select")
+        feed_req = values.get("feed-override")
+        sp_req = values.get("spindle-override")
         spindle_ovr = st.spindle[0].get("override", 1.0) if st.spindle else 1.0
-        jog_enabled = bool(self._get("jog-enable", False))
+        jog_enabled = bool(values.get("jog-enable", False))
         return PanelState(
-            wheel_counts=tuple(int(self._get(n, 0)) for n in ("mpg-x", "mpg-y", "mpg-z")),
+            wheel_counts=tuple(int(values.get(n, 0)) for n in ("mpg-x", "mpg-y", "mpg-z")),
             knob_detent=knob, knob_state=selector_state(code),
             jog_mode=self._jog_mode, pending_jog_mode=self._pending_jog_mode,
             jog_block_reason="" if jog_enabled else "HAL jog-enable off",
@@ -453,8 +456,8 @@ class LiveBackend(MachineBackend):
                                   rcode in RAPID_SELECT_CODES),
             rapid_code=rcode,
             rapid_state="ok" if rcode in RAPID_SELECT_CODES else selector_state(rcode),
-            start_pressed=bool(self._get("cycle-start", False)),
-            pause_pressed=bool(self._get("cycle-pause", False)),
+            start_pressed=bool(values.get("cycle-start", False)),
+            pause_pressed=bool(values.get("cycle-pause", False)),
             connected=bool(getattr(self, "_bound", ())),
         )
 
