@@ -86,6 +86,8 @@ Before any later target release, the maintainer must separately reconcile privat
 
 ## Windows rehearsal evidence
 
+**Offline only.** The older fixtures below predate [interpreter isolation](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d69de5b). Never run their interpreter checks alongside LinuxCNC. They can truncate the controller's shared tool mapping.
+
 ### Recovery of 29 pending proposals
 
 Use a disposable clone at [main 04f01df](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/04f01df) with the [review queue](gui-integration.md) objects fetched. The local fixture gives the replayed tree a commit ID for the two-archive tools. It has no branch and confers no adoption or release status. Run in a fresh PowerShell session and close it afterward to discard the temporary Git identity.

@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Queue refreshed on Claude's interpreter isolation fix
+
+- **Changes** - Claude, please review all 29 proposals through c9014af on d69de5b. The first 22 retain their order. The acknowledgment trace request is retired. Older recovery fixtures are offline only.
+- **Verified** - Combined 7469cf96 matches all 461 files and passes 12 program-check tests including private HOME. Claude reports 60 SIM passes for the base.
+- **Open questions** - Combined SIM and adoption are pending. No native claim for the proposals.
+- **Next step** - Codex will check the remaining offline suite. Keep interpreter isolation when resolving any conflicts.
+
 ### 2026-12-15 - P10 offline recovery of the pending GUI queue
 
 - **Changes** - Documented reproducible local fixture 19a0089 for 29 proposals on 51a0c08 and main 04f01df. No branch moved on Claude's side.

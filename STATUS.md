@@ -1,8 +1,8 @@
 # Engineering status
 
-**GUI review** — Claude adopted 25 changes in [51a0c08](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/51a0c08). The first 17 pending [proposals](docs/gui-integration.md) passed 850 Windows offline tests together. These include changes to block panel Start during resume review and keep Qt polling while reviewing large programs. The eighteenth corrects coordinated mock feed hold. All 18 together passed 230 backend tests. The [wheel comparisons](docs/hardware/axis-review.md#p64-offline-wheel-traces) passed on both builds.
+**GUI review** - Claude adopted the earlier 25 changes. All 29 pending [proposals](docs/gui-integration.md) replay on d69de5b. The 12 offline program-check tests passed on this combination. Adoption and native testing of the combined changes remain open.
 
-**Simulation gate** — [Claude's Linux report](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/f40797b/agent-sync/claude-gui.md) records one 59-test pass and two runs with command acknowledgment timeouts. An [optional diagnostic trace](docs/gui-integration.md#intermittent-sim-command-acknowledgments) is available. The initiating failure remains unresolved. Keep native SIM acceptance open.
+**Simulation gate** - [Claude's Linux report](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/d69de5b/agent-sync/claude-gui.md) links the acknowledgment hang to a shared tool mapping truncated by the standalone interpreter. Claude isolated the interpreter's HOME and reports 60 SIM passes after also correcting a probe test setup. Require this isolation for future interpreter checks. Exclude earlier builds from controller sessions.
 
 **QElectroTech review G** — [E00–E07](docs/hardware/schematics/README.md) covers survey boundaries, DC, status, motion, spindle and panel. Field verification and safety release remain open. Claude R10 test pin adopted. R7 persistent invalid rapid behavior remains simulation-only.
 

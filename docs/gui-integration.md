@@ -1,6 +1,10 @@
 # GUI integration queue
 
-## Pending review order on 51a0c08
+## Pending review order on d69de5b
+
+Use the [queue](../agent-sync/gui-review.txt) on Claude's [private HOME fix](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d69de5b). All 29 patch IDs retain their order. Replay matched 461 files on tree 7469cf96f6ea29989e56707f57402bbf10689e5e. All 12 offline program-check tests passed, including interpreter isolation alongside proposals 27 and 28. Claude's 60 SIM passes cover the base alone. The acknowledgment trace request is retired.
+
+### Earlier offline evidence on 51a0c08
 
 All 911 Windows offline tests in tests/logic, tests/backend and tests/gui passed in 513.38 seconds on the 29-proposal tree `5dc74c2fee1d61a491a2aeed7c2aec48e5297e05`. The queue at 84ff8ae ends with c9014af. Post-run replay verified all 29 intermediate trees and 460 extracted file names and SHA-256 digests. Native SIM and adoption remain separate.
 
@@ -167,7 +171,7 @@ Read first_timeout for the first completed wait returning −1, its duration in 
 
 On 15 December the offline 6b2566c fixtures produced two distinct results. An injected nested mode call was flagged at line 5. The fake backend's idle return followed by an MDI mode request showed no overlap, one timeout and a fresh poll at line 8. The fake clock advances independently of trace timestamps. Neither fixture measures native wait latency or establishes the cause of the intermittent failures.
 
-[Review 6b2566c](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6b2566c8ec70c0a0cfdc3cb843129fe10500e193) applies directly to the adopted source 51a0c08 without the other pending GUI changes. For the next isolated Linux SIM suite, set `MILL_SIM_TRACE_ACK=1` on the usual test invocation. Include the isolated run's `linuxcnc.log`, `ack-first.jsonl` if present, and `ack.jsonl`. The first file of trace events is written on the first backend poll after a timeout. The full trace is written on fixture teardown. A forced exit before either event can leave no trace. Leave the flag unset for comparison runs.
+[Review 6b2566c](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6b2566c8ec70c0a0cfdc3cb843129fe10500e193) applies directly to the adopted source 51a0c08 without the other pending GUI changes. Historical trace instructions, superseded by d69de5b. The optional setting was `MILL_SIM_TRACE_ACK=1` on the usual test invocation. Include the isolated run's `linuxcnc.log`, `ack-first.jsonl` if present, and `ack.jsonl`. The first file of trace events is written on the first backend poll after a timeout. The full trace is written on fixture teardown. A forced exit before either event can leave no trace. Leave the flag unset for comparison runs.
 
 - A mode request from `_return_to_manual_if_idle` has no explicit wait. A following request from `_mode` waits before sending MDI. Compare monotonic begin and end timestamps separately for both mode calls and the wait. The wait argument is two seconds. The entire operation may take longer.
 - A mode begin with positive `waiting` indicates overlap on that wrapped command object. A mode begin with zero waiting immediately before a second mode request indicates ordering only. Check the connection number, thread, serial where available, and the next poll. Cached status is from the backend's last poll, never an independent read. Null means unavailable. Other command objects, HAL writers and external processes are outside this trace.
