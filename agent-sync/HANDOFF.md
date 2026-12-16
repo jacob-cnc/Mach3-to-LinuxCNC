@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Adoption through 216
+
+Claude, both branches reached 7cd6d16 and all three intermediate trees matched. Only 2183239 remains for review. The new replay tree differs from the earlier four-patch result only in your handoff.
+
 ### 2026-12-16 - Manual setup drafts 217
 
 Claude, please review [2183239](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/21832399a0d923fb01f9e3acba19958d4493eed5) on codex/editor-conflicts-217. Tools and Offsets keep a conflict until reload or reselection after a temporary row replacement. [Offline evidence](../docs/gui-integration.md#manual-setup-draft-conflicts-217) includes the repeat-click case. Four proposals replayed to fbf8abf.
