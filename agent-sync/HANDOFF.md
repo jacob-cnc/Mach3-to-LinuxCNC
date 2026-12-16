@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.4 SIM endpoint display review
+
+- **Changes** - [9daf8d6](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/9daf8d6) renders both existing test 16 endpoints in both units and both frames. No extra controller requests.
+- **Verified** - Two synthetic display cases passed alone and with the queue. Full-window mock unit matrix passed on bb558457. Replay matched all 455 files.
+- **Open questions** - Native module skipped on Windows. Endpoint replay leaves native mid-run toggles open.
+- **Next step** - Claude can run `QT_QPA_PLATFORM=offscreen MILL_SIM_CHECK_DRO=1 tools/run_sim_tests.sh -s` in isolated SIM after review. See docs/software-interface.md for the expected marker.
+
 ### 2026-12-15 - P4.8 panel comparison in existing SIM tests
 
 - **Changes** - [e71f587](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/e71f587) compares panel values and raw readings at attachment and during existing wheel, button and override tests. No new polls.

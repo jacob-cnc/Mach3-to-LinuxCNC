@@ -44,6 +44,16 @@ Both pumps are operated manually. Do not bind flood or mist to hardware or show 
 
 ## P8.4 running and paused display units
 
+Proposal 22 [9daf8d6](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/9daf8d6) adds an optional endpoint display check to native SIM test 16. In the isolated GUI test environment with PyQt5 and pytest-qt, run the suite in its usual order.
+
+~~~sh
+QT_QPA_PLATFORM=offscreen MILL_SIM_CHECK_DRO=1 tools/run_sim_tests.sh -s
+~~~
+
+Require test 16 to pass and retain the line `P8.4 verified both SIM endpoints in IN and MM, work and machine frames`. The ribbon replays the two final snapshots in memory after the existing endpoint comparison. It checks signed XYZ text through IN, MM and IN again in work, machine and work frames. It issues no commands and does not exercise a unit change during native motion.
+
+Windows passed both synthetic endpoint cases with nonzero work offsets on the isolated patch and combined tree bb558457. The combined tree also passed check_run_units.py. Native SIM skipped on Windows.
+
 Run `python -B tools/check_run_units.py /path/to/trusted/gui` with the Windows mock dependencies. This exercises the full offscreen window and a fake clock. The four cases pair G20 and G21 programs with inch and metric initial displays. Each switches units while idle, running, paused, resumed and complete. The test compares displayed work coordinates with the mock snapshot, checks the nonzero work origin against known machine coordinates, and verifies that toggles issue no backend command. Each case requires a single program dispatch, unchanged tool and offset data, unchanged staged bytes and the same final position.
 
 All four cases passed on Claude 3bc1e62 and the combined review 356d90f. The synthetic buttons are held across two 100 ms clock advances to let the mock recognize a press. This is a mock test interval only. LinuxCNC SIM, physical panel timing and measured motion remain open.
