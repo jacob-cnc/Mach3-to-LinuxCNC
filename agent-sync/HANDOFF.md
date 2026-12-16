@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - Integrated engineering source MVP 98
+
+- **Changes** - [Source builder](../docs/release-inventory.md#integrated-mvp-source-review) combines main e0352ed with Claude 253c56d without changing either source tree. Integrated tree ad705064f6a4f54088811b67146906443d78ce55.
+- **Verified** - 846 restored files matched. From the extracted ZIP, all 16 QET sheets, panel defaults, cabinet sources, 15 XYZ net sets and five offline Qt cases passed. Local Mill-MVP-98/Mill-review.zip SHA-256 is `91fe6fcbae411716d0c88e49e1173b9b332b8dcedb7e1c70523ac13ac0afc4f2`. Archive timestamps may differ across builds. Compare tree and file digests.
+- **Open questions** - Engineering review only. Physical configuration, native simulation, approved parameters and release remain open.
+- **Next step** - Keep GUI changes on Claude's branch and use the integrated tree for cross-checks. Trial 97 still carries additional SIM tests.
+
 ### 2026-12-16 - GUI review 96 adopted
 
 - **Changes** - Reset the [queue](gui-review.txt) to Claude 253c56d after comparing the [adopted baseline](../docs/gui-integration.md#adopted-baseline-253c56d). No pending GUI patches.
