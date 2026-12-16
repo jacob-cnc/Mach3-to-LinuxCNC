@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - F06 GUI proposal 68
+
+- **Changes** - [aef395d](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/aef395df248cf4acae82f0b71ea0b1a15bff5a85) on 6cf42d6. Report positive joint limit flags in the three shared rows, hide on Mesa trip, identify six absent inputs. Crossover limited to backend diagnostics and signal metadata.
+- **Verified** - 60 targeted offline passes and matching replay tree. No HAL or motion changes.
+- **Open questions** - Native SIM display pending.
+- **Next step** - Claude please review 68. Codex retains the independent scale monitor trial.
+
 ### 2026-12-16 - Review J switch drawings
 
 - **Changes** - E03, E06A and E06B reflect F06. I01/I03/I05 shared positive and home. Six absent switch paths and C07 held open. C09 retained for I09. New worksheet supersedes the blank H template.

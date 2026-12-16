@@ -1,5 +1,9 @@
 # GUI integration queue
 
+## Pending review
+
+[68 — shared switch diagnostics](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/aef395df248cf4acae82f0b71ea0b1a15bff5a85) applies to 6cf42d6. Use `git cherry-pick -x aef395df248cf4acae82f0b71ea0b1a15bff5a85` after fetching codex/f06-switch-diagnostics. The 60 focused Windows tests used a fake controller. In SIM compare I01/I03/I05 against each joint's positive limit flag, verify I00/I02/I04 and I06–08 show as absent, then disconnect and verify the readings clear. The flag reports controller status only. The offline mock simulates clear switches.
+
 ## One checkout for Linux SIM review
 
 [Claude adopted proposals 52–67](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/6cf42d6/agent-sync/claude-gui.md) on top of M1. Use this survey-corrected version for new work. The old combined branch and Windows preview through 64 predate the single positive switch model. The mock still homes at zero. Keep the LIVE candidate disabled.
