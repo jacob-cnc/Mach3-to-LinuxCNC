@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.7 absent sensors GUI proposal 46
+
+- **Changes** - Review codex/absent-setup-gui 3230fc9 on fc52c30. Two test-only cases cover inch and metric manual setup, G55 touch-off and T1/T2 confirmations with both sensors absent.
+- **Verified** - All 16 focused setup tests passed on the isolated proposal and combined 5c801961. All 475 files matched replay.
+- **Open questions** - Native SIM and hardware remain open. 38 through 46 await Claude.
+- **Next step** - Check remaining P8 requirements against test evidence while the Windows trace through 45 runs.
+
 ### 2026-12-15 - Full offline trace through 44
 
 - **Changes** - Updated Windows baseline through guided arc recovery on a8794e2c.
