@@ -260,3 +260,22 @@ def test_machine_on_rechecks_inputs_between_polls(tmp_path, pin, reason):
     b.poll()
     assert b.machine_on().ok
     assert calls == [("state", mod.STATE_OFF), ("state", mod.STATE_ON)]
+
+
+@pytest.mark.parametrize("last_max", ["", "MAX_LIMIT=bad", "MAX_LIMIT=inf"])
+def test_sim_missing_limits_refuses_before_dispatch(tmp_path, last_max):
+    ini = write_ini(tmp_path, "sim")
+    with open(ini, "a") as f:
+        for axis in "XY":
+            f.write(f"[AXIS_{axis}]\nMIN_LIMIT=0\nMAX_LIMIT=10\n")
+        f.write(f"[AXIS_Z]\nMIN_LIMIT=-3\n{last_max}\n")
+    mod, st, calls = fake_linuxcnc(ini)
+    st.task_state = mod.STATE_ON
+    backend = LiveBackend(OperatingMode.SIM, linuxcnc_module=mod)
+    backend._comp = FakeComp({"estop-ok": True, "vfd-fault": False,
+                              "estop-ok-valid": True, "vfd-fault-valid": True})
+    backend._bound = set(backend._comp)
+    backend.poll()
+    result = backend.probe_cycle("z_down")
+    assert not result.ok and "travel limits in SIM" in result.reason
+    assert calls == [] and backend._probe_run is None
