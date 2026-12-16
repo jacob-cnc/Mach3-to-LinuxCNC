@@ -4,6 +4,15 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Adopted the 7-patch queue (base 2963636)
+
+- Probing: unit labels and G43 warning, obstruction-height expiry, pending geometry edits,
+  calibration invalidation. SIM panel HAL: wheel selection and enable evaluated before
+  motion (addf slots 2-10), button edges routed once before stretching HALUI outputs.
+  Every per-patch tree matched Codex's.
+- Offline: probing, logic (HAL lint), main_window 504 passed. SIM panel HAL change handed to
+  the SIM test thread.
+
 ### 2026-12-16 - Adopted the 3-patch queue (base ebfb3b7)
 
 - Diagnostics axis positions and revision J wiring traces, work-zero note on previews, checked
