@@ -40,3 +40,23 @@ The [review component](../../config/review/millguard.comp) holds the first fault
 | 5 | Active amplifier request at initial qualification | Verify initial requests independently. This is distinct from later enable edges. |
 
 [Offline monitor evidence](linear-scales.md), [display recovery](../software-interface.md#full-window-status-recovery) and [spindle review](../spindle-review.md) cover parts of this matrix. None establishes the physical response. The [commissioning checklist](../../commissioning/README.md) remains open until independent review and a numbered release.
+
+## P5.4 button routing 145
+
+[Proposal dd974dd](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/dd974dd32d522a09712c4dfa9e12aca7e99e9cf1) follows wheel proposal 142. Both edit config/sim/mill-panel-sim.hal. **The draft live INI imports this file too.** The live no-panel defaults still disable wheels. Review the live thread order separately, including the additional Mesa read function. No live qualification is implied.
+
+[Isolated HAL fixture](../panel-145-fixture.txt) · [Results and controller runs](../panel-145.txt)
+
+The fixture extracted the cycle-button logic from each branch, supplied synthetic program states and removed HALUI consumers. Seven 350-tick cases each held one button from tick 10 through 219 and changed state or single-block selection at tick 75. Each case used the same 1 ms nominal thread and 30-tick debounce setting. Output durations below are ticks on the signal, not counts of controller actions.
+
+| Press and transition | Before | Proposed |
+| --- | --- | --- |
+| Start, idle to paused | One request and 65 resume ticks | One request only |
+| Start, running to paused | 65 resume ticks | None |
+| Start, running to idle | One request | None |
+| Start, paused then select step | 35 resume and 65 step ticks | 100 resume only |
+| Start, step then deselect step | 35 step and 65 resume ticks | 100 step only |
+| Pause, idle to running | 65 hold ticks | None |
+| Pause while running | 100 hold ticks | 100 hold ticks |
+
+The proposal routes the debounced edge once and stretches only the selected HALUI output. It keeps the independent idle request counter. These cases do not establish behavior during loss of panel communication, simultaneous conflicting state flags, or a physical contact fault. The physical panel remains unqualified.

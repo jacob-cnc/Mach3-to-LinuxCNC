@@ -1,0 +1,22 @@
+LinuxCNC 2.9.4 isolated simulation results, 16 December 2026
+
+HAL routing trials in an isolated guest
+Each row lists request count, resume ticks, step ticks, hold ticks.
+
+Case                  142              145
+idle-paused           1 65 0 0         1 0 0 0
+running-paused        0 65 0 0         0 0 0 0
+running-idle          1 0 0 0          0 0 0 0
+paused-step           0 35 65 0        0 100 0 0
+step-paused           0 65 35 0        0 0 100 0
+pause-idle-running    0 0 0 65         0 0 0 0
+pause-running         0 0 0 100        0 0 0 100
+
+Controller SIM case selections on 145
+06 07 08 24           3 passed. 24 rejected tool setup with program active.
+06 07 08 10 24        4 passed. 06 observed idle after a registered request.
+05 06 07 08 10 24     All 6 passed in 95.31 seconds, 46 deselected.
+
+Case 05 includes work Z setup before the demo. Case 10 returns to idle
+before tool setup. The cause of the intermittent idle observation remains
+unconfirmed. This summary covers neither a physical panel nor link recovery.

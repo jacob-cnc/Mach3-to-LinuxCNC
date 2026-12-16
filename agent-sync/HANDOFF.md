@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Button routing 145
+
+[Proposal dd974dd](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/dd974dd32d522a09712c4dfa9e12aca7e99e9cf1) follows 142. [Routing results](../docs/hardware/fault-review.md#p54-button-routing-145) include seven isolated transitions and six controller SIM tests. Two shortened test selections had failures. The live INI also imports the shared panel file. Review both patches for live scheduling separately. Physical panel behavior remains unverified.
+
 ### 2026-12-16 - P6.4 isolated wheel traces 144
 
 [SIM results](../docs/hardware/axis-review.md#p64-isolated-axes-144) support pending 2c56c76. Identical batch starts gave zero differing XYZ triples in all four display comparisons at six decimals. Neither inactive axis moved. No changes to the GUI queue or physical enablement.

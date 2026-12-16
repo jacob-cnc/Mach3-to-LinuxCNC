@@ -1,0 +1,207 @@
+Observer (observe145.py)
+
+from pathlib import Path
+import subprocess
+cases=[
+ ("idle-paused","idle","paused",0,0,0),
+ ("running-paused","running","paused",0,0,0),
+ ("running-idle","running","idle",0,0,0),
+ ("paused-step","paused","paused",0,1,0),
+ ("step-paused","paused","paused",1,0,0),
+ ("pause-idle-running","idle","running",0,0,1),
+ ("pause-running","running","running",0,0,1)]
+seq=[]
+for name,a,b,old,new,pause in cases:
+ for t in range(350):
+    held=10<=t<220
+    state=a if t<75 else b
+    seq.append(' '.join(str(int(x)) for x in (held and not pause,held and pause,state=='idle',state=='paused',state=='running',old if t<75 else new,1)))
+subprocess.run(['halstreamer'],input='\n'.join(seq+['0 0 0 0 0 0 0'])+'\n',text=True,check=True)
+subprocess.run(['halcmd','setp','streamer.0.enable','1'],check=True)
+rows=subprocess.check_output(['halsampler','-t','-n',str(len(seq))],text=True,timeout=15).splitlines()
+assert len(rows)==len(seq)
+prev=0
+for i,(name,*_) in enumerate(cases):
+ part=[list(map(int,r.split())) for r in rows[i*350:(i+1)*350]]
+ assert [r[0] for r in part]==list(range(i*350,(i+1)*350))
+ count=part[-1][1]
+ print(name,'requests',count-prev,'resume step hold ticks',*[sum(r[k] for r in part) for k in [2,3,4]])
+ prev=count
+
+tmp/gui/press142.hal
+
+loadrt threads name1=servo-thread period1=1000000
+loadrt streamer depth=3000 cfg=bbbbbbb
+loadrt sampler depth=3000 cfg=sbbb
+setp streamer.0.enable 0
+addf streamer.0 servo-thread
+loadrt and2 names=jog-ok-a,jog-ok-b,jog-ok-c,jog-ok-d,start-idle,start-resume-a,start-resume-b,start-step-a,start-step-b,pause-hold,probe-work-sel,probe-tool-sel,probe-wrong-a,probe-wrong-b
+net program-is-idle => start-idle.in1
+loadrt debounce cfg=2
+addf debounce.0 servo-thread
+setp debounce.0.delay 30
+net cycle-start => debounce.0.0.in
+net cycle-pause => debounce.0.1.in
+net cycle-start-db debounce.0.0.out
+net cycle-pause-db debounce.0.1.out
+
+loadrt edge names=start-edge,pause-edge,tc-ack-edge
+addf start-edge servo-thread
+addf pause-edge servo-thread
+setp start-edge.in-edge 0
+setp pause-edge.in-edge 0
+# halui is a userspace poller: a one-servo-period pulse can be missed, so the
+# edges are stretched to 100 ms. Every consumer acts on the rising edge only.
+setp start-edge.out-width-ns 100000000
+setp pause-edge.out-width-ns 100000000
+net cycle-start-db => start-edge.in
+net cycle-pause-db => pause-edge.in
+net start-rise start-edge.out
+net pause-rise pause-edge.out
+
+loadrt not names=single-block-n,rapid-invalid,tc-request-n,probe-sel-invalid
+addf probe-sel-invalid servo-thread
+addf single-block-n servo-thread
+net mill-single-block => single-block-n.in
+net not-single-block single-block-n.out
+
+addf start-idle servo-thread
+addf start-resume-a servo-thread
+addf start-resume-b servo-thread
+addf start-step-a servo-thread
+addf start-step-b servo-thread
+addf pause-hold servo-thread
+
+# Idle: count a start REQUEST; the GUI validates it and dispatches the run.
+loadrt updown names=start-requests
+addf start-requests servo-thread
+net start-rise => start-idle.in0
+net start-idle-req start-idle.out => start-requests.countup
+net mill-start-request start-requests.count
+
+# Paused: resume (single block off) or step one block (single block on).
+net program-is-paused => start-resume-a.in1 start-step-a.in1
+net start-rise => start-resume-a.in0 start-step-a.in0
+net start-paused-1 start-resume-a.out => start-resume-b.in0
+net not-single-block => start-resume-b.in1
+net cycle-resume start-resume-b.out
+net start-paused-2 start-step-a.out => start-step-b.in0
+net mill-single-block => start-step-b.in1
+net cycle-step start-step-b.out
+
+# Pause: feed hold while running. Never a toggle.
+net pause-rise => pause-hold.in0
+net program-is-running => pause-hold.in1
+net cycle-hold pause-hold.out
+
+net cycle-start streamer.0.pin.0
+net cycle-pause streamer.0.pin.1
+net program-is-idle streamer.0.pin.2
+net program-is-paused streamer.0.pin.3
+net program-is-running streamer.0.pin.4
+net mill-single-block streamer.0.pin.5
+net capture streamer.0.pin.6
+net capture sampler.0.enable
+net mill-start-request sampler.0.pin.0
+net cycle-resume sampler.0.pin.1
+net cycle-step sampler.0.pin.2
+net cycle-hold sampler.0.pin.3
+addf sampler.0 servo-thread
+start
+loadusr -w python3 -B observe145.py
+stop
+
+tmp/gui/press145.hal
+
+loadrt threads name1=servo-thread period1=1000000
+loadrt streamer depth=3000 cfg=bbbbbbb
+loadrt sampler depth=3000 cfg=sbbb
+setp streamer.0.enable 0
+addf streamer.0 servo-thread
+loadrt and2 names=jog-ok-a,jog-ok-b,jog-ok-c,jog-ok-d,start-idle,start-resume-a,start-resume-b,start-step-a,start-step-b,pause-hold,probe-work-sel,probe-tool-sel,probe-wrong-a,probe-wrong-b
+net program-is-idle => start-idle.in1
+loadrt debounce cfg=2
+addf debounce.0 servo-thread
+setp debounce.0.delay 30
+net cycle-start => debounce.0.0.in
+net cycle-pause => debounce.0.1.in
+net cycle-start-db debounce.0.0.out
+net cycle-pause-db debounce.0.1.out
+
+loadrt edge names=start-edge,pause-edge,tc-ack-edge,resume-out,step-out,hold-out
+addf start-edge servo-thread
+addf pause-edge servo-thread
+setp start-edge.in-edge 0
+setp pause-edge.in-edge 0
+# Decide the action on one servo tick. Stretch only the routed HALUI
+# outputs so a later state or single-block change cannot reuse the press.
+setp start-edge.out-width-ns 0
+setp pause-edge.out-width-ns 0
+net cycle-start-db => start-edge.in
+net cycle-pause-db => pause-edge.in
+net start-rise start-edge.out
+net pause-rise pause-edge.out
+
+loadrt not names=single-block-n,rapid-invalid,tc-request-n,probe-sel-invalid
+addf probe-sel-invalid servo-thread
+addf single-block-n servo-thread
+net mill-single-block => single-block-n.in
+net not-single-block single-block-n.out
+
+addf start-idle servo-thread
+addf start-resume-a servo-thread
+addf start-resume-b servo-thread
+addf start-step-a servo-thread
+addf start-step-b servo-thread
+addf pause-hold servo-thread
+
+# Idle: count a start REQUEST; the GUI validates it and dispatches the run.
+loadrt updown names=start-requests
+addf start-requests servo-thread
+net start-rise => start-idle.in0
+net start-idle-req start-idle.out => start-requests.countup
+net mill-start-request start-requests.count
+
+# Paused: resume (single block off) or step one block (single block on).
+net program-is-paused => start-resume-a.in1 start-step-a.in1
+net start-rise => start-resume-a.in0 start-step-a.in0
+net start-paused-1 start-resume-a.out => start-resume-b.in0
+net not-single-block => start-resume-b.in1
+addf resume-out servo-thread
+setp resume-out.in-edge 0
+setp resume-out.out-width-ns 100000000
+net resume-event start-resume-b.out => resume-out.in
+net cycle-resume resume-out.out
+net start-paused-2 start-step-a.out => start-step-b.in0
+net mill-single-block => start-step-b.in1
+addf step-out servo-thread
+setp step-out.in-edge 0
+setp step-out.out-width-ns 100000000
+net step-event start-step-b.out => step-out.in
+net cycle-step step-out.out
+
+# Pause: feed hold while running. Never a toggle.
+net pause-rise => pause-hold.in0
+net program-is-running => pause-hold.in1
+addf hold-out servo-thread
+setp hold-out.in-edge 0
+setp hold-out.out-width-ns 100000000
+net hold-event pause-hold.out => hold-out.in
+net cycle-hold hold-out.out
+
+net cycle-start streamer.0.pin.0
+net cycle-pause streamer.0.pin.1
+net program-is-idle streamer.0.pin.2
+net program-is-paused streamer.0.pin.3
+net program-is-running streamer.0.pin.4
+net mill-single-block streamer.0.pin.5
+net capture streamer.0.pin.6
+net capture sampler.0.enable
+net mill-start-request sampler.0.pin.0
+net cycle-resume sampler.0.pin.1
+net cycle-step sampler.0.pin.2
+net cycle-hold sampler.0.pin.3
+addf sampler.0 servo-thread
+start
+loadusr -w python3 -B observe145.py
+stop
