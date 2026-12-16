@@ -17,7 +17,7 @@ LAUNCH = ('@echo off\r\ncd /d "%~dp0Industry Mill 3040" || exit /b 1\r\n'
           'start "" ".\\Industry Mill 3040.exe" --mode offline\r\n')
 NOTES = """
 Try the CAM plate in a fresh OFFLINE MOCK session. No power or Start is needed.
-In Edit choose Open, select All files and browse to the Samples folder.
+In Edit choose Open. If needed, select All files and browse to Samples.
 Open plate-mm-v2-G21.txt and press Preview. Compare plate-mm-v2-G20.txt.
 The model stays metric while the posted coordinates change from mm to inches.
 Compare plate-inch-v2-G20.txt for the inch model with the same output units.

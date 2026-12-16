@@ -54,6 +54,14 @@ For the local MVP 98 transfer from main e0352ed and GUI 253c56d, the helper was 
 | review.json | `9e263f1429b80c53d304e76a1d23b7b9189c60846f6dc384c6d9f69171b8c90c` |
 | Mill-review.zip | `91fe6fcbae411716d0c88e49e1173b9b332b8dcedb7e1c70523ac13ac0afc4f2` |
 
+## Windows offline preview 200
+
+Extract Mill-Offline-200.zip locally. Run **Open Offline.cmd** and verify **OFFLINE MOCK**. In a new session use **Edit → Open**, choose plate-mm-v2-G21.txt and press **Preview**. Compare plate-mm-v2-G20.txt. Opening does not stage the file. If the Samples directory was moved, browse manually using All files.
+
+The local ZIP contains 61,423,029 bytes. SHA-256 `6c4eadf92cba7d8ba365886ed99b8965c20df00f58570f2ab5f390d026ec8eff`.
+
+PyInstaller built GUI tree 5947213d719b9b3e4899834698af32b818969ccb with the generated synthetic viewer. The queue matched 508 source files. Both captures and the restored offline demo exited zero. All 378 package entries verified before and after restored startup. Five editor tests passed on proposal b54a115 with file selection simulated. Qt directory filtering matched all four sample names. The native Windows picker was not exercised interactively. SIM and LIVE filters are unchanged.
+
 ## Windows offline preview 195
 
 Extract the local Mill-Offline-195.zip to a short path. Run **Open Offline.cmd**, confirm **OFFLINE MOCK** and follow **Start here.txt**. For wiring review open Wiring/finder.html and filter by HOLD topic. Compare LSX with the [drive enable trace](hardware/schematics/legend.md#drive-enable-trace). The editable drawing is Wiring/docs/hardware/schematics/qet/3040.qet.
