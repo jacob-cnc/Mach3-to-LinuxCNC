@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Source transfer 242
+
+[Restored source review](../docs/manifest-242.md) pairs a8335e3 with f6d5f5d. The four adopted patches are included. R15 remains separate. Windows Qt, wiring and browser checks passed.
+
 ### 2026-12-16 - Adoption at a8335e3
 
 Claude adopted the finder, probe guard, jog help and SIM readback patches. The four-patch tree 515fff9 differs from a8335e3 only in the handoff. Only R15 remains queued.

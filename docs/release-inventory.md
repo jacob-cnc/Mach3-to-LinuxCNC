@@ -16,6 +16,14 @@ The integrated ZIP is a source snapshot for engineering review. It combines the 
 
 Extract to a short path. In the extracted root run `python -B docs/hardware/schematics/qet/check.py` and consult [offline setup](offline-setup.md). The GUI requires its own Python dependencies. Physical startup remains inhibited. The separate [paired SIM trial](gui-integration.md#paired-sim-trial) includes additional tests.
 
+### Integrated SIM review 242
+
+[Transfer hashes and Windows verification](manifest-242.md) cover the adopted operator changes and overhead map. Rebuild from a checkout containing both histories to fresh paths and record the resulting digest.
+
+~~~sh
+python -B tools/integration_archive.py f6d5f5d a8335e3 ../Mill-review-242 --bundle ../Mill-SIM-242.zip
+~~~
+
 ### Integrated SIM review 228
 
 [Source transfer and offline verification](manifest-228.md) include the adopted Diagnostics changes and panel atlas. Rebuild to fresh paths with both commits available locally. Record the new archive digest separately.
