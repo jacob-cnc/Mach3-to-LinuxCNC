@@ -3,6 +3,8 @@ import argparse
 import csv
 from fractions import Fraction
 import json
+import hashlib
+import re
 from pathlib import Path
 
 import axis_review
@@ -46,7 +48,8 @@ def compare(limits, axes, scales, host, period_ns):
         margins = {k: Fraction(v) + nominal - peak for k, v in motor["headroom_hz"].items()}
         if min(margins.values()) <= 0:
             holds.append(f"{axis} pulse ceiling reached or exceeded")
-        record = dict(evidence=row["evidence_id"], feed_ips=str(feed),
+        record = dict(pulses_per_inch=str(pitch), steplen_ns=motor["steplen_ns"],
+                      stepspace_ns=motor["stepspace_ns"], evidence=row["evidence_id"], feed_ips=str(feed),
                       pid_limit_ips=str(pid), stepgen_limit_ips=str(step),
                       correction_margin_ips=str(min(pid, step) - feed),
                       feed_hz=str(nominal), pid_hz=str(pid * pitch), stepgen_hz=str(peak),
@@ -67,6 +70,63 @@ def compare(limits, axes, scales, host, period_ns):
     return dict(servo_period_ns=period_ns, host=host, axes=result, holds=holds)
 
 
+def check_ini(report, raw):
+    """Compare literal values only. Never expand includes or execute a profile."""
+    report["candidate_sha256"] = hashlib.sha256(raw).hexdigest()
+    holds = report["holds"]
+    values = {}
+    section = None
+    for n, line in enumerate(raw.decode("utf-8-sig").splitlines(), 1):
+        line = line.strip()
+        if re.match(r"#\s*include\b", line, re.I) or line.endswith("\\"):
+            raise ValueError(f"Unsupported include or continuation at line {n}")
+        if not line or line.startswith(("#", ";")):
+            continue
+        if re.fullmatch(r"\[\w+\]", line):
+            section = line[1:-1].upper()
+        elif section and "=" in line and not line.startswith("["):
+            key, value = line.split("=", 1)
+            values.setdefault((section, key.strip().upper()), []).append(value.strip())
+        else:
+            raise ValueError(f"Unsupported INI syntax at line {n}")
+
+    def check(section, key, expected, mode="exact"):
+        items = values.get((section, key), [])
+        label = f"[{section}]{key}"
+        if len(items) != 1:
+            holds.append(f"{label} expected one assignment, found {len(items)}")
+            return
+        literal = items[0]
+        if key == "LINEAR_UNITS":
+            ok = literal == expected
+        elif expected is None or not re.fullmatch(r"[+-]?[0-9]+(?:\.[0-9]+)?", literal):
+            ok = False
+        else:
+            actual, target = Fraction(literal), Fraction(expected)
+            if mode == "maximum":
+                ok = 0 < actual <= target
+            elif mode == "magnitude":
+                ok = abs(actual) == target
+            else:
+                ok = actual == target
+        if not ok:
+            holds.append(f"{label} found {literal!r}, expected {mode} {expected}")
+
+    check("TRAJ", "LINEAR_UNITS", "inch")
+    check("EMCMOT", "SERVO_PERIOD", report["servo_period_ns"])
+    for i, axis in enumerate("XYZ"):
+        data = report["axes"][axis]
+        joint = f"JOINT_{i}"
+        check(joint, "STEP_SCALE", data["pulses_per_inch"], "magnitude")
+        check(joint, "ENCODER_SCALE", data.get("signed_counts_per_inch"))
+        check(joint, "MAX_OUTPUT", data["pid_limit_ips"])
+        check(joint, "STEPGEN_MAXVEL", data["stepgen_limit_ips"])
+        check(joint, "STEPLEN", data["steplen_ns"])
+        check(joint, "STEPSPACE", data["stepspace_ns"])
+        for section in (joint, f"AXIS_{axis}"):
+            check(section, "MAX_VELOCITY", data["feed_ips"], "maximum")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("limits", "axes", "scales", "host"):
@@ -74,6 +134,7 @@ if __name__ == "__main__":
     for name in ("period-ns", "deadline-ns", "expected-cycles", "count-tolerance"):
         parser.add_argument("--" + name, type=int, required=True)
     parser.add_argument("--log", type=Path)
+    parser.add_argument("--candidate-ini", type=Path)
     args = parser.parse_args()
     try:
         with args.axes.open(encoding="utf-8-sig", newline="") as f:
@@ -86,6 +147,8 @@ if __name__ == "__main__":
                                       expected_cycles=args.expected_cycles)
         with args.limits.open(encoding="utf-8-sig", newline="") as f:
             report = compare(f, axes, scales, host, args.period_ns)
+        if args.candidate_ini:
+            check_ini(report, args.candidate_ini.read_bytes())
     except (ValueError, OSError, csv.Error, KeyError, TypeError, ZeroDivisionError) as exc:
         parser.error(str(exc))
     print(json.dumps(report, indent=2))

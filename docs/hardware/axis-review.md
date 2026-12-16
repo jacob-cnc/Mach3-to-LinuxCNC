@@ -80,6 +80,14 @@ On a disposable LinuxCNC SIM profile, capture the raw selector, converted code, 
 
 Run `python -B tools/axis_review.py docs/hardware/axes.csv` from the repository root. Output uses exact integers or rational strings. Exit 1 indicates missing data or exhausted headroom. Exit 2 indicates invalid input. Exit 0 only means all fields were supplied and calculated demand was below the three supplied ceilings for each axis. The tool cannot validate the evidence, direction, installed firmware or suitability of a configuration.
 
+## Compare a proposed profile
+
+Append `--candidate-ini path/to/industry-mill-live.ini` to the capacity review command. The report identifies the input by SHA-256. The checker reads a flat inch profile with literal decimal values and rejects includes and continuations. Missing, repeated or unresolved compared assignments hold the review. Repeated unrelated keys such as HALFILE are allowed.
+
+Compare the servo period, step scale magnitude, signed F09 scale, separate pulse and space times, PID output and stepgen velocity caps. Both axis and joint maximum speeds must be positive and within the worksheet feed. The calculation leaves motor polarity, HAL routing and physical qualification open.
+
+GUI 06cd0a2 still has TBD for ENCODER_SCALE and MAX_OUTPUT on joints 0 through 2. A synthetic worksheet exercises the comparison only. Its values must never replace those placeholders.
+
 ## Independent arithmetic
 
 Convert each metric length to inches once by dividing by 25.4. Pulses per inch equal full steps times microsteps times motor turns per screw turn divided by lead in inches. Demand in Hz equals pulses per inch times inches per minute divided by 60. Subtract demand from each ceiling. The ideal pulse timing ceiling is one billion divided by the sum of pulse and space times in nanoseconds. See LinuxCNC's [scale definition](https://linuxcnc.org/docs/stable/html/config/ini-config.html) and [HostMot2 timing parameters](https://linuxcnc.org/docs/stable/html/man/man9/hostmot2.9.html).

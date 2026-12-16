@@ -23,6 +23,34 @@ def trial(step="3", pid="5/2", cps="100000", response=700000, counts=DATA, run="
 
 
 class CapacityReview(unittest.TestCase):
+    def test_candidate(self):
+        ini = "[TRAJ]\nLINEAR_UNITS = inch\n[EMCMOT]\nSERVO_PERIOD = 1000000\n"
+        for i, (axis, scale) in enumerate(zip("XYZ", (5080, -5080, 20320))):
+            ini += f"""[AXIS_{axis}]
+MAX_VELOCITY=1
+[JOINT_{i}]
+MAX_VELOCITY=1
+STEP_SCALE=-20320
+ENCODER_SCALE={scale}
+MAX_OUTPUT=2.50
+STEPGEN_MAXVEL=3
+STEPLEN=2500
+STEPSPACE=2500
+"""
+        report = trial()
+        capacity.check_ini(report, ini.encode())
+        self.assertEqual(report["holds"], [])
+        for old, new in [("inch", "mm"), ("-5080", "5080"), ("2.50", "TBD"),
+                         ("2500", "5000"), ("1000000", "500000"),
+                         ("VELOCITY=1", "VELOCITY=2"), ("-20320", "-8128"),
+                         ("MAXVEL=3", "MAXVEL=3\nSTEPGEN_MAXVEL=3"), ("STEPLEN=2500", "")]:
+            with self.subTest(new=new):
+                report = trial()
+                capacity.check_ini(report, ini.replace(old, new, 1).encode())
+                self.assertEqual(len(report["holds"]), 1)
+        with self.assertRaises(ValueError):
+            capacity.check_ini(trial(), b"#INCLUDE other.ini")
+
     def test_separate_limits(self):
         report = trial()
         self.assertFalse(report["holds"])

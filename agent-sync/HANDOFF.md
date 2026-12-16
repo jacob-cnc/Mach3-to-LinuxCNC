@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P2.3 candidate INI comparison
+
+- **Changes** - Optional --candidate-ini in tools/capacity_review.py links timing and XYZ worksheets to a read-only profile digest.
+- **Verified** - 11 offline axis and capacity tests passed. Exercised the parser on GUI 06cd0a2 with synthetic data. All three ENCODER_SCALE and MAX_OUTPUT pairs remain unresolved.
+- **Open questions** - Real worksheet measurements and limits remain outstanding. No settings changed.
+- **Next step** - Use [the comparison](../docs/hardware/axis-review.md#compare-a-proposed-profile) when the measured worksheet and a candidate are available.
+
 ### 2026-12-15 - Windows preview 81
 
 - **Changes** - Built a local [offline preview](../docs/release-inventory.md#windows-offline-preview-81) with F12, sampled ranges and diagnostic history.

@@ -46,6 +46,7 @@ def calculate(row):
     result["required_hz"] = str(demand)
     caps = {k: numbers[k] for k in ("driver_hz", "board_hz") if k in numbers}
     if row["steplen_ns"] and row["stepspace_ns"]:
+        result.update(steplen_ns=int(numbers["steplen_ns"]), stepspace_ns=int(numbers["stepspace_ns"]))
         caps["timing_hz"] = 10**9 / (numbers["steplen_ns"] + numbers["stepspace_ns"])
     result["headroom_hz"] = {k: str(v - demand) for k, v in caps.items()}
     if any(demand >= cap for cap in caps.values()):
