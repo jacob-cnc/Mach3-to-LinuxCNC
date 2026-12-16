@@ -11,9 +11,10 @@ for line in src.splitlines():
     if m: outs.add(m.group(1))
 for n in names:
     if n in outs:
-        typ = hal.HAL_FLOAT if "position" in n else hal.HAL_BIT
+        typ = (hal.HAL_S32 if n.endswith(".rawcounts") else
+               hal.HAL_FLOAT if "position" in n else hal.HAL_BIT)
         c.newpin(n, typ, hal.HAL_OUT)
-    elif re.search(r'(input|out-\d+|enable)$', n):
+    elif re.search(r'(control-type|counter-mode|filter|input|out-\d+|enable)$', n):
         c.newpin(n, hal.HAL_BIT, hal.HAL_IN)
     elif n.endswith("timer-us"):
         c.newpin(n, hal.HAL_S32, hal.HAL_IN)
