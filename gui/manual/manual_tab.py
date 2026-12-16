@@ -43,6 +43,9 @@ from machine.interface import (
 )
 from machine.jog import KNOB_DETENTS, JogMode, per_count_travel_in
 
+HOMING_BUTTON_PX = 30      # Homing is used once a session: compact (Jacob, 2026-12-16)
+MDI_HISTORY_MIN_PX = 140   # MDI history grows into whatever the right column has left
+
 
 class WheelState:
     """Drive state of one handwheel axis; shown as a dot in the status ribbon."""
@@ -90,9 +93,8 @@ class ManualTab(QWidget):
                                             self.position_view.set_overlay)
         self.sec_compound.message.connect(self.message)
         right.addWidget(self.sec_compound)
-        right.addWidget(self._build_mdi())
+        right.addWidget(self._build_mdi(), 1)       # Jacob: MDI fills the room Homing gave up
         right.addWidget(self._build_homing())
-        right.addStretch(1)
         for c, stretch in ((left, 0), (centre, 5), (right, 3)):   # left at its natural width
             w = QWidget()
             w.setLayout(c)
@@ -207,6 +209,8 @@ class ManualTab(QWidget):
         self.btn_home = big_button("Home All")
         self.btn_home.clicked.connect(lambda: self._send(self.backend.home_all()))
         row.addWidget(self.btn_home)
+        # Jacob: Homing at half height. Compact buttons; the caption shows only
+        # when there is something to act on (limit made, status unavailable).
         self.homed_chips = []
         for letter in AXIS_LETTERS:
             c = Chip(letter, "warn")
@@ -215,9 +219,15 @@ class ManualTab(QWidget):
         self.btn_override = big_button("Override Limits")
         self.btn_override.clicked.connect(lambda: self._send(self.backend.override_limits()))
         row.addWidget(self.btn_override)
+        for b in (self.btn_home, self.btn_override):
+            b.setMinimumHeight(0)
+            b.setFixedHeight(HOMING_BUTTON_PX)
+            b.setStyleSheet(b.styleSheet().replace("padding: 6px 12px;",
+                                                    "padding: 2px 10px; min-height: 0px;"))
         sec.body.addLayout(row)
         self.lbl_limits = caption("")
         self.lbl_limits.setWordWrap(True)
+        self.lbl_limits.hide()
         sec.body.addWidget(self.lbl_limits)
         return sec
 
@@ -288,7 +298,7 @@ class ManualTab(QWidget):
         sec = self.sec_mdi = Section("MDI", collapsible=True)
         self.mdi_history = QListWidget()
         self.mdi_history.itemDoubleClicked.connect(lambda it: self.mdi_line.setText(it.text()))
-        self.mdi_history.setFixedHeight(140)        # compact so expanded Homing fits below
+        self.mdi_history.setMinimumHeight(MDI_HISTORY_MIN_PX)   # grows to fill the column
         sec.body.addWidget(self.mdi_history)
         row = QHBoxLayout()
         self.mdi_line = QLineEdit()
@@ -500,6 +510,9 @@ class ManualTab(QWidget):
         else:
             self.lbl_limits.setText("Homing finds each axis's limit switch (shared "
                                     "home/limit input, OEM manual).")
+        info_only = not unavailable and not made and not absent_panel_limit_reason(s)
+        self.lbl_limits.setVisible(not info_only)
+        self.sec_homing.setToolTip(self.lbl_limits.text() if info_only else "")
         # Measuring devices.
         for sid, chip in self.probe_rows.items():
             pr = s.probes.get(sid)

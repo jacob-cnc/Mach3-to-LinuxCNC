@@ -139,4 +139,4 @@ def test_collapsed_section_shrinks_to_its_title(qtbot, mock):
     assert tab.sec_mdi.maximumHeight() == Section.COLLAPSED_PX
     tab.sec_mdi.set_collapsed(False)
     assert tab.sec_mdi.maximumHeight() > 10000
-    assert tab.mdi_history.height() == 140
+    assert tab.mdi_history.height() >= 140
