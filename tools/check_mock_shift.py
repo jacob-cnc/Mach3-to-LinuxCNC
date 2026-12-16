@@ -1,12 +1,60 @@
 """P9.1 offline shift rehearsal. Uses only a trusted GUI tree's mock and fake clock."""
 import hashlib
+import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
 
 
 class Shift(unittest.TestCase):
+    def trace(self, program):
+        clock = FakeClock()
+        backend = MockBackend(clock=clock)
+        cold = backend.poll()
+        self.assertFalse(cold.all_homed or cold.program_file or cold.pending_start_request)
+        setup = ready(backend, clock)
+        self.assertTrue(setup.all_homed)
+        self.assertTrue(backend.load_program(str(program)).ok)
+        run(backend, clock, 0.1)
+        backend.panel_buttons(start=True)
+        request = run(backend, clock, 0.1).pending_start_request
+        self.assertTrue(request)
+        self.assertTrue(backend.run_program(request).ok)
+        backend.panel_buttons(start=False)
+        samples = []
+        for _ in range(400):
+            snap = run(backend, clock, 0.02)
+            self.assertEqual(snap.program_file, str(program))
+            self.assertEqual(snap.offsets, setup.offsets)
+            self.assertEqual(snap.tools, setup.tools)
+            self.assertIn(snap.program_state, (ProgramState.RUNNING, ProgramState.IDLE))
+            samples.append([snap.program_state.value, *[a.machine_in for a in snap.axes]])
+            if snap.program_state == ProgramState.IDLE:
+                break
+        self.assertEqual(snap.program_state, ProgramState.IDLE)
+        self.assertEqual(snap.program_units, program.read_text().split()[0])
+        self.assertTrue(backend.machine_off().ok)
+        self.assertEqual(run(backend, clock, 0.1).power, PowerState.OFF)
+        return dict(digest=hashlib.sha256(program.read_bytes()).hexdigest(), samples=samples)
+
+    def process_pair(self, program, digest):
+        traces = []
+        for _ in range(2):
+            child = subprocess.run(
+                [sys.executable, "-IB", str(Path(__file__).resolve()), gui,
+                 "--trace", str(program)], cwd=program.parent, capture_output=True,
+                text=True, timeout=60)
+            self.assertEqual(child.returncode, 0, child.stderr)
+            report = json.loads(child.stdout)
+            self.assertEqual(report["digest"], digest.hex())
+            traces.append(report["samples"])
+        self.assertEqual(*traces)
+        check_path(traces[0])
+        print(program.read_text().split()[0], len(traces[0]), "matching restart samples")
+        return traces[0]
+
     def rehearse(self, program, interrupt):
         clock = FakeClock()
         backend = MockBackend(clock=clock)
@@ -119,6 +167,7 @@ class Shift(unittest.TestCase):
 
     def test_repeat(self):
         with tempfile.TemporaryDirectory() as folder:
+            reference = None
             for units, x, y, feed in (("G20", "0.25", "0.5", "10"),
                                       ("G21", "6.35", "12.7", "254")):
                 with self.subTest(units=units):
@@ -129,11 +178,38 @@ class Shift(unittest.TestCase):
                     self.assertEqual(self.rehearse(program, True), baseline)
                     if single_block:
                         self.single_block_recovery(program)
+                    if restart:
+                        trace = self.process_pair(program, digest)
+                        if reference is not None:
+                            for first, second in zip(reference, trace, strict=True):
+                                self.assertEqual(first[0], second[0])
+                                for a, b in zip(first[1:], second[1:], strict=True):
+                                    self.assertAlmostEqual(a, b, places=8)
+                        reference = trace
                     self.assertEqual(hashlib.sha256(program.read_bytes()).digest(), digest)
 
 
+def check_path(samples):
+    """Validate both legs independently of the baseline trace."""
+    last_x = last_y = 0.0
+    interior_x = interior_y = False
+    for _, x, y, z in samples:
+        if not (last_x <= x <= 0.25 + 1e-8 and last_y <= y <= 0.5 + 1e-8
+                and abs(z) <= 1e-8 and (y <= 1e-8 or abs(x - 0.25) <= 1e-8)):
+            raise ValueError(f"unexpected path at {(x, y, z)}")
+        interior_x |= 0.01 < x < 0.24
+        interior_y |= 0.01 < y < 0.49
+        last_x, last_y = x, y
+    if not (interior_x and interior_y and abs(last_y - 0.5) <= 1e-8):
+        raise ValueError("missing leg or incomplete path")
+
+
 if __name__ == "__main__":
-    sys.path.insert(0, str(Path(sys.argv.pop(1)).resolve()))
+    gui = str(Path(sys.argv.pop(1)).resolve())
+    sys.path.insert(0, gui)
+    restart = "--restart" in sys.argv
+    if restart:
+        sys.argv.remove("--restart")
     single_block = "--single-block" in sys.argv
     if single_block:
         sys.argv.remove("--single-block")
@@ -142,4 +218,7 @@ if __name__ == "__main__":
     from machine.mock_backend import MockBackend
     from tests.conftest import FakeClock, ready, run
 
-    unittest.main()
+    if len(sys.argv) == 3 and sys.argv[1] == "--trace":
+        print(json.dumps(Shift().trace(Path(sys.argv[2])), allow_nan=False))
+    else:
+        unittest.main()

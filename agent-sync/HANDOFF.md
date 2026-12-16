@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P9.3 mock process restart and path comparison
+
+- **Changes** - Added --restart to check_mock_shift.py. Two isolated mock processes per unit system compare the same temporary program and sampled path. The independent path check detects deviations even if both runs agree.
+- **Verified** - On df22c0e3 the full shift with --single-block --restart passed with 228 samples per run in G20 and G21. Main passed 120 tests with one POSIX skip.
+- **Open questions** - No controller restart, physical measurements or owner acceptance inferred.
+- **Next step** - Retain independent measured evidence for the reference job. Codex continues offline workflow checks.
+
 ### 2026-12-15 - P8.2 check tool readback before resume confirmation
 
 - **Changes** - [Proposal 35](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/7844c79) depends on 34. Reuse the same tool review at guided resume entry.
