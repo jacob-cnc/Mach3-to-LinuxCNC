@@ -2,6 +2,12 @@
 
 **Proposed SIM acceptance contract.** Applies to a new cycle from the beginning. No live operation is released. The [GUI snapshot](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/e824b69) checks editor text and reports interpreter results. The following requirements go beyond that implementation.
 
+## P8.7 interrupted Start rehearsal
+
+Run `python -B tools/check_resume_prompts.py TRUSTED_GUI_ROOT PromptReview.test_interrupted_start -v` with the GUI test dependencies. All six offline cases passed on 91235220. Arm line 11 and simulate either a disconnect or stale data. Cover a press just before the fault, a press during the fault, and a complete outage between polls with Start already held. Hold through recovery and release. The mock must remain idle with no run command. Cancel must reload the original bytes. Reconfirm and press Start again. Exactly one run must dispatch and finish without a simulated program fault.
+
+The rehearsal exercises the mock panel and offscreen GUI. It leaves native SIM, physical panel timing and comparison with the lathe open.
+
 ## Guided circle restart rehearsal
 
 Run `python -B tools/check_resume_prompts.py TRUSTED_GUI_ROOT --circles -v` with the GUI test dependencies. Use the combined review tree through proposal 44 (a8794e2c). All five manual coolant cases and four circle cases passed offline. Each circle compares uninterrupted playback with a restart on line 6 in G20 or G21, clockwise or counterclockwise. Check the generated N60 block for explicit direction, the sampled radius and full signed revolution, and feed after display unit changes. The previous tree through 43 failed all four explicit direction checks. This comparison covers the mock GUI only. Native interpreter acceptance remains open.

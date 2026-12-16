@@ -8,6 +8,61 @@ import unittest
 
 
 class PromptReview(unittest.TestCase):
+    def test_interrupted_start(self):
+        for fault in ("disconnect", "stale"):
+            for timing in ("before", "during", "between_ticks"):
+                with self.subTest(fault=fault, timing=timing), tempfile.TemporaryDirectory() as tmp:
+                    path = Path(tmp) / "part.ngc"
+                    path.write_text(PROGRAM)
+                    self.check_interruption(path, fault, timing)
+
+    def check_interruption(self, path, fault, timing):
+        clock = FakeClock()
+        b = MockBackend(clock=clock)
+        win = MainWindow(b, start_timer=False)
+        try:
+            ready_with_program(win, clock, str(path))
+            win.run.spin_line.setValue(11)
+            win.run.confirm = lambda plan: True
+            self.assertIsNotNone(win.run.request_resume())
+            step(win, clock, .1)
+            if timing != "during":
+                b.panel_buttons(start=True)
+            if fault == "disconnect":
+                b.disconnect()
+            else:
+                b.inject_stale(True)
+            if timing == "during":
+                b.panel_buttons(start=True)
+            if timing != "between_ticks":
+                step(win, clock, .1)
+            if fault == "disconnect":
+                b.reconnect()
+            else:
+                b.inject_stale(False)
+            for held in (True, True, False, False):
+                b.panel_buttons(start=held)
+                step(win, clock, .1)
+                self.assertIs(b.snapshot.program_state, ProgramState.IDLE)
+                self.assertFalse(any(r.command == "run_program" for _, r, _ in b.command_log))
+            self.assertTrue(win.run.btn_cancel_resume.isEnabled())
+            win.run.cancel_resume()
+            step(win, clock, .1)
+            self.assertIsNone(win.run.resume)
+            self.assertEqual(Path(win.gate.loaded.path).read_bytes(), path.read_bytes())
+            self.assertEqual(b.snapshot.program_file, win.gate.loaded.path)
+            self.assertIsNotNone(win.run.request_resume())
+            step(win, clock, .1)
+            press_start(win, clock)
+            self.assertIsNot(b.snapshot.program_state, ProgramState.IDLE)
+            self.assertEqual(sum(r.command == "run_program" for _, r, _ in b.command_log), 1)
+            run_to_end(win, clock)
+            no_faults(b)
+        finally:
+            win.close()
+            win.deleteLater()
+            app.processEvents()
+
     def test_replay_circles(self):
         if not circles:
             self.skipTest("Pass --circles for proposals 42 through 44")
@@ -169,6 +224,7 @@ if __name__ == "__main__":
     from machine.cycle import ProgramState
     from machine.mock_backend import MockBackend
     from tests.conftest import FakeClock
+    from tests.gui.test_run_resume import run_to_end
     from tests.gui.test_run_resume import PROGRAM, no_faults, press_start, ready_with_program, step
 
     app = QApplication([])

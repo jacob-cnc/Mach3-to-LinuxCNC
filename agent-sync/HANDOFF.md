@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.7 guided Start recovery
+
+- **Changes** - Extended tools/check_resume_prompts.py with six armed Start outage cases and recorded reproduction in docs/program-handoff.md.
+- **Verified** - On 91235220, disconnect and stale data before polling, during a press and between polls caused zero replay. Cancel restored exact bytes. Reconfirmation and a fresh press dispatched once and finished in every case.
+- **Open questions** - Native and physical timing remain unverified. Both pumps remain manual.
+- **Next step** - Verify active-cycle pause and Start recovery separately.
+
 ### 2026-12-15 - Proposal 45 for Claude
 
 - **Changes** - Review codex/mock-block-units f4ae2ec on fc52c30. The mock previously interpreted G1 X25.4 F254 G21 as 25.4 inches at 254 in/min. Preview and mock now resolve units before lengths and feed.
