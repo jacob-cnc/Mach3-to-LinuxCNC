@@ -2,6 +2,8 @@
 
 [Wiring legend by device, pin and bus](legend.md)
 
+The [closed-loop trace](legend.md#closed-loop-axis-trace) connects E04B scale references to E04 drive terminals. Run `python -B docs/hardware/schematics/legend.py --hal GUI_ROOT/config/live/hm2-7i95t.hal` from main to compare the 15 literal signal endpoint sets with the review fragment. The check reads one HAL file without loading it. Extra endpoints require review. This does not verify firmware pin assignments, signal polarity, physical wiring or performance.
+
 ## P3.1 migration worksheet
 
 Use [migration.csv](migration.csv) alongside the [equipment decisions](../exceptions.csv), [survey](../survey.md) and [legend](legend.md). The first six columns reproduce paths.csv, including all 68 HOLD rows. A plan describes intended scope only. HOLD always remains open. A path may represent part of a cable, several segments or a cross-reference. Do not order wire from these counts.

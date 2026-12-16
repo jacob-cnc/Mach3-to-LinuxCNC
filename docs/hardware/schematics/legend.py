@@ -38,6 +38,55 @@ def key(row):
     return re.sub(r"\d+", lambda m: m[0].zfill(5), row[0])
 
 
+def feedback_index(rows, candidate=None):
+    """Cross-reference E04/E04B against literal nets in one HAL file."""
+    source = candidate or ROOT.parents[2] / "config/review/xyz-scales.hal.in"
+    board = "hm2_7i95.0" if candidate else "[MESA](BOARD)"
+    nets = defaultdict(list)
+    for line in source.read_text(encoding="utf8").splitlines():
+        words = line.partition("#")[0].split()
+        if words[:1] == ["net"]:
+            nets[words[1]].extend(w for w in words[2:] if w not in ("=>", "<=", "<=>"))
+    paths = {row[1]: row for row in rows if row[0] == "E04"}
+    result = [
+        "### Closed-loop axis trace", "",
+        "Start with the [DE9 and TB1 pins](#raw-scale-counts) above. "
+        "The proposed loop uses measured position for both joint and PID feedback. "
+        "The step generator reports a pulse estimate, which cannot confirm table movement.", "",
+        "| Axis | Command | Measured feedback | PID output to velocity input | Pulse estimate | E04 step / direction / common |",
+        "|---|---|---|---|---|---|",
+    ]
+    for i, axis in enumerate("xyz"):
+        joint, pid = f"joint.{i}", f"pid.{axis}"
+        enc, step = f"{board}.encoder.{i:02}", f"{board}.stepgen.{i:02}"
+        required = {
+            "scale-counts": [enc + ".rawcounts"],
+            "pos-cmd": [joint + ".motor-pos-cmd", pid + ".command"],
+            "pos-fb": [enc + ".position", pid + ".feedback", joint + ".motor-pos-fb"],
+            "pid-out": [pid + ".output", step + ".velocity-cmd"],
+            "pulse-estimate": [step + ".position-fb"],
+        }
+        for suffix, pins in required.items():
+            name = f"{axis}-{suffix}"
+            if sorted(nets[name]) != sorted(pins):
+                raise ValueError(f"Review {name} in {source.name}: {nets[name]}")
+        letter = axis.upper()
+        ids = [f"M{2*i+1:02}", f"M{2*i+2:02}", "V" + letter]
+        links = []
+        for tag in ids:
+            row = paths[tag]
+            origin, dest = (" ".join(row[n].split()) for n in (2, 4))
+            if row[5] != "Proposed" or not dest.startswith(f"D{i+1} "):
+                raise ValueError(f"Review E04 {tag} drive or status")
+            links.append(f"{tag} {origin} → {dest}")
+        result.append(f"| [LS{letter}](#ls{axis}) | `{axis}-pos-cmd` from {joint} | "
+                      f"`{axis}-pos-fb` from encoder.{i:02} | `{axis}-pid-out` → stepgen.{i:02} | "
+                      f"`{axis}-pulse-estimate` | " + "<br>".join(links) + " |")
+    return result + ["", "The [review HAL fragment](../../../config/review/xyz-scales.hal.in) "
+                     "defines these signals. The optional drive enable paths O01–O03 remain on HOLD. "
+                     "See [scale evidence](../linear-scales.md) for the separate following-error display.", ""]
+
+
 def scale_index(rows):
     paths = {r[1]: r for r in rows if r[0] == "E04B"}
     result = [
@@ -147,7 +196,7 @@ def diagnostic_index(rows, register):
     return result + [""]
 
 
-def build():
+def build(candidate=None):
     with (ROOT / "paths.csv").open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.reader(f))[1:]
     data = defaultdict(list)
@@ -243,6 +292,9 @@ def build():
     lines += ["[F06 survey](../io-register.md#axis-switch-evidence) matches E06A. Only I01, I03 and I05 are fitted as positive limits and homes. Leave I00, I02, I04 and I06–I08 open.", ""]
     lines += diagnostic_index(rows, (ROOT.parent / "io-register.md").read_text(encoding="utf8"))
     lines += scale_index(rows)
+    lines += feedback_index(rows)
+    if candidate is not None:
+        feedback_index(rows, candidate)
     notes = {
         **{"LS" + axis: "DE9 pins 5–9 open. Verify each scale independently. See [feedback design](../linear-scales.md)." for axis in "XYZ"},
         "X5": "F3 auxiliary branch. P01/R01 serve A2, 02–04 serve the wheels and R05 returns the enable switch. A1 has its own supply pair.",
@@ -275,9 +327,16 @@ def build():
 
 if __name__ == "__main__":
     file = ROOT / "legend.md"
-    result = build()
+    candidate = None
+    if len(sys.argv) == 3 and sys.argv[1] == "--hal":
+        candidate = Path(sys.argv[2])
+    elif sys.argv[1:] not in ([], ["--write"]):
+        raise SystemExit("Usage: legend.py [--write | --hal PATH]")
+    result = build(candidate)
     if sys.argv[1:] == ["--write"]:
         file.write_bytes(result.encode("utf8"))
     elif file.read_text(encoding="utf8") != result:
         raise SystemExit("Stale wiring legend. Run legend.py --write")
     print("Wiring legend matches E07")
+    if candidate is not None:
+        print(f"15 XYZ net endpoint sets match {candidate}")

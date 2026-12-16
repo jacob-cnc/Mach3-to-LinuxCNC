@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P3.2 closed-loop wiring trace
+
+- **Changes** - [Legend](../docs/hardware/schematics/legend.md#closed-loop-axis-trace) now links each scale, joint command, feedback, PID output, pulse estimate and E04 drive terminals. Optional --hal compares the candidate file. No wiring or HAL settings changed.
+- **Verified** - 15 signal endpoint sets matched GUI 6a02efe. Synthetic encoder swaps, estimated feedback substitution and crossed velocity commands were rejected. QElectroTech checks passed across 16 folios, 274 symbols, 96 conductors and 68 open paths.
+- **Open questions** - Static comparison only. Physical evidence and firmware mapping remain open.
+- **Next step** - Repeat the legend comparison when the candidate HAL changes.
+
 ### 2026-12-15 - Updated paired SIM trial through 94
 
 - **Changes** - [Review map](../docs/gui-integration.md#review-proposals-77-through-94-together). GUI 6a02efe and SIM 02f75ba include all pending work through 94. The runner now stages 02f75ba with the retained main fixtures. Recovery compares joint feedback with the display before and after interruptions.
