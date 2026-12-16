@@ -1,5 +1,20 @@
 # GUI integration queue
 
+### Review 175 - adopted GUI and partial controller walkthrough
+
+All six successive trees from 673bdc8 through b393d8c match the [171 queue](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/57ee066/agent-sync/gui-review.txt). 56ef768 changes only Claude's handoff.
+
+Isolated QEMU guest, network disabled, fresh headless LinuxCNC SIM profile via tests/sim/test_sim_integration.py sim fixture. The adopted application ran with Qt offscreen. The stock tools/sim_walkthrough.py stopped at T1. Checking both backend results in 173 exposed a stale confirmation after rendering. In 174 the harness waited for a new sample after the tool prompt and rechecked tool_change_confirm_block_reason for T1. It required an empty refusal and idle state after Check. Selected guest output follows.
+
+~~~text
+REFUSED 'Start refused: press Check first: a fresh Start needs a passing check in SIM'
+GATE 'Check passed for demo_pocket_outline.ngc (snapshot 804f92c9, load #1): bytes rechecked at Start' start gate: ''
+DIAG tool 1 tlo 0.9999999999999999 g54 (3.0, 3.0, -2.1999999999999993) machine [3.0, 3.0, -1.2] work [0.0, 0.0, -5.551115123125783e-16] units G20
+STEP panel Cycle Start | tool 1 tlo 1.0 g54z -2.2 workz -0.0
+~~~
+
+The controller refused the first press, then cleared the refusal without starting. The second press failed to produce an observed RUNNING state. No program completion credit. Requiring fresh data after every screenshot in 175 timed out on Edit after load. The second press cause remains unresolved. Retain the freshness limits. Compare request counter, GUI result and command log before and after the second press on the next run. No machine access.
+
 ### PR4 setter unit and calibration evidence 156
 
 [SIM transcript](sim-setter-156.txt) for [5133faf](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/5133faf) on 155. Isolated LinuxCNC guest, no hardware. Run the SIM integration module with pytest selection `test_setter_early_contact or test_37_`. Both G20 and G21 with a synthetic trip at −0.020 in and 0.050 in backoff rejected the reading and returned to machine Z 0. The T1 length remained unchanged. Each case restored the previous program units.
