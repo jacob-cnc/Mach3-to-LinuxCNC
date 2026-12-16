@@ -34,7 +34,8 @@
   "toolchange.lbl_block": 32,
   "ribbon.drive_dots_x": 33,
   "ribbon.drive_dots_y": 34,
-  "ribbon.drive_dots_z": 35
+  "ribbon.drive_dots_z": 35,
+  "ribbon.lbl_wcs_values": 36
  },
  "D": {
   "diag": 1,

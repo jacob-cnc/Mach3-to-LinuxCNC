@@ -73,6 +73,9 @@ def test_ribbon_shows_work_offset_and_spindle(win, clock):
     make_ready(win, clock)
     rb = win.ribbon
     assert rb.chip_wcs.text() == win.backend.snapshot.active_wcs
+    off = win.backend.snapshot.offsets
+    expect = win.units.length(off.wcs[off.active_index][0])
+    assert rb.lbl_wcs_values.text().splitlines()[0] == f"X {expect}"
     assert rb.lbl_spindle.text() == "OFF"
     assert win.backend.spindle(1, 12000).ok
     step(win, clock, 0.2)

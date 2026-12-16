@@ -148,10 +148,21 @@ class StatusRibbon(QWidget):
         # Active work offset and spindle speed, always in view (Jacob, 2026-12-16).
         wcol = QVBoxLayout()
         wcol.addWidget(caption("Work offset"))
-        self.chip_wcs = Chip("--", "info")
-        self.chip_wcs.setMinimumWidth(84)
+        # A plain readout, not a button-like chip, plus the offset itself
+        # (Jacob 2026-12-16: active work offset clearly on the ribbon).
+        wrow = QHBoxLayout()
+        self.chip_wcs = QLabel("--")
+        self.chip_wcs.setObjectName("activeWcs")
         self.chip_wcs.setToolTip("Active work coordinate system (G54-G59.3)")
-        wcol.addWidget(self.chip_wcs)
+        self.chip_wcs.setStyleSheet(f"color: {COLORS['tab_active']}; font-family: {MONO};"
+                                    f" font-size: 20pt; font-weight: bold;")
+        wrow.addWidget(self.chip_wcs)
+        self.lbl_wcs_values = QLabel("")
+        self.lbl_wcs_values.setToolTip("Active work offset from machine zero")
+        self.lbl_wcs_values.setStyleSheet(f"color: {COLORS['text_secondary']}; font-family: {MONO};"
+                                          f" font-size: 9pt;")
+        wrow.addWidget(self.lbl_wcs_values)
+        wcol.addLayout(wrow)
         row.addLayout(wcol)
         scol = QVBoxLayout()
         scol.addWidget(caption("Spindle (commanded)"))
@@ -252,7 +263,13 @@ class StatusRibbon(QWidget):
             self.lbl_feed.setText(f"F  {u.feed(s.current_feed_in_min)}")
             self.lbl_rpm.setText(f"S  {s.spindle_rpm_cmd:5.0f} rpm cmd {d}")
         self.lbl_tool.setText("T  --" if old else f"T  {s.tool}")
-        self.chip_wcs.set("--" if old else s.active_wcs, "warn" if old else "info")
+        self.chip_wcs.setText("--" if old else s.active_wcs)
+        if old:
+            self.lbl_wcs_values.setText("X --\nY --\nZ --")
+        else:
+            off = s.offsets.wcs[s.offsets.active_index]
+            self.lbl_wcs_values.setText("\n".join(
+                f"{a} {u.length(v)}" for a, v in zip(AXIS_LETTERS, off)))
         if old:
             self.lbl_spindle.setText("-- rpm")
         else:
