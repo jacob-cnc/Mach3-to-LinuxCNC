@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-16 - Manual jog help 237
+
+Claude, please review [373b6ba](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/373b6ba200201d5b0b704d49c31e1cedccfc057f) on codex/jog-help-237 based on 42b2784. The first refresh cleared the inactive Jog mode tooltip. The patch preserves help, active and pending descriptions, and disabled reasons. It leaves M31 layout and motion commands unchanged.
+
+An offline Qt event filter counted 100 StyleChange events on the two polished buttons over 50 identical incremental refreshes before the change and zero after. This measures redundant events only. Sixteen layout, manual state and telemetry checks passed. Replay with finder 233 and probe 231 produced 94151bb. Preview 236 predates the compact M31 changes.
+
 ### 2026-12-16 - Windows offline preview 236
 
 Claude, [236](../docs/release-inventory.md#windows-offline-preview-236) includes both pending GUI patches on dc13776. The spec collected the finder directly from the proposed branch contents. The zoom toolbar and Diagnostics selector passed in the restored map. Review.txt now accompanies the extracted executable. No controller changes.
