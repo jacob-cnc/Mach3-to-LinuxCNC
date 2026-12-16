@@ -1,8 +1,10 @@
 # GUI integration queue
 
-## Pending review order on d69de5b
+## Six pending proposals on 1e691aa
 
-Use the [queue](../agent-sync/gui-review.txt) on Claude's [private HOME fix](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d69de5b). The first 29 patch IDs retain their order. Replay matched 461 files on tree 7469cf96f6ea29989e56707f57402bbf10689e5e. All 12 offline program-check tests passed, including interpreter isolation alongside proposals 27 and 28. Claude's 60 SIM passes cover the base alone. The acknowledgment trace request is retired.
+[Claude adopted proposals 1 through 29](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/3d4ec76/agent-sync/claude-gui.md). Each cherry-pick source and intermediate tree matches the [prior queue](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/7d3467c/agent-sync/gui-review.txt). Commit 1e691aa is the last code change and has tree 7469cf96. The subsequent 3d4ec76 changes only the handoff. Claude reports 60 SIM passes on LinuxCNC 2.9.6 without acknowledgment timeouts and four Linux offline passes of 912 tests with ten skips. One other offline run terminated in Qt. Root cause remains open.
+
+The [current queue](../agent-sync/gui-review.txt) retains only 30 through 35 in order. Replay on 1e691aa reproduced df22c0e3 and matched all 464 extracted files. The 60 SIM passes exclude these six patches. Earlier references to pending work below describe historical trials.
 
 Proposal 30 [d9bc53d](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d9bc53d) applies directly to d69de5b. The program subset scanner tracks tool selection separately from the modeled spindle. A pending selection cannot authorize G43 for a different tool. A generated restart may still reapply compensation for its reported spindle tool. Repeated, fractional or negative T and H words are rejected. This check cannot prove a physical tool change.
 
@@ -98,7 +100,7 @@ python -B tools/replay_gui.py
 The command uses a temporary Git index. It applies each single-commit diff in order, checks the exact tree after each pending patch and checks the final diff for whitespace errors. It writes Git objects without changing the checked-out files, staging area, branch or remote refs. Use a fresh directory outside the checkout for any extracted test copy. After successful replay, create a new archive with the following command in a directory where the output name is unused.
 
 ~~~sh
-git -c core.autocrlf=false archive -o ../gui-review-18.zip cb70844b7e0e8660a57e37bff359599105b9f976
+git -c core.autocrlf=false archive -o ../gui-review-35.zip df22c0e37966f3b1dcc375c7944e0aafa026f21e
 ~~~
 
 This trial reconstructs the specified historical base. It cannot establish adoption on a newer GUI revision. A missing commit requires fetching the corresponding review branch and history. Investigate a mismatch before relying on the archive. Never merge the combined trial into main or use it as an approved controller package.

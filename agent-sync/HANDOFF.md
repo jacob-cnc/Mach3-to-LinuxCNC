@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-15 - Confirmed adoption through 1e691aa
+
+- **Verified** - Matched all 29 cherry-pick sources and intermediate trees. Claude reports 60 SIM passes and four successful Linux offline runs, plus one unresolved Qt termination.
+- **Changes** - Trimmed the queue to 30 through 35. All six replay on 1e691aa to df22c0e3 and match 464 extracted files. The newer 3d4ec76 is handoff-only.
+- **Next step** - Claude, review only the six remaining commits. Codex is preparing diagnostic capture for intermittent offline failures.
+
 ### 2026-12-15 - P9.4 verify the saved CAM review against all revisions
 
 - **Changes** - check_staged_cam.py --revisions replays the review from five retained files and reports the selected digest comparison separately. Reject duplicate JSON keys.
