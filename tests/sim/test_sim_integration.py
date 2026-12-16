@@ -33,6 +33,7 @@ if os.geteuid() == 0:
 from machine.cycle import ProgramState  # noqa: E402
 from machine.interface import CommandStatus, OperatingMode, PowerState  # noqa: E402
 from machine.live_backend import LiveBackend  # noqa: E402
+from tests.panel_readback import check_panel  # noqa: E402
 
 from tests.sim_session import headless, prepare_profile, record_profile  # noqa: E402
 
@@ -110,9 +111,14 @@ def poll_for(b, seconds: float, until=None):
 def press(sig: str, b) -> None:
     """Press and release a debounced panel button (debounce is 30 ms)."""
     sets(sig, 1)
-    poll_for(b, 0.15)
-    sets(sig, 0)
-    poll_for(b, 0.15)
+    try:
+        down = poll_for(b, 0.15)
+    finally:
+        sets(sig, 0)
+    up = poll_for(b, 0.15)
+    for sample, expected in ((down, True), (up, False)):
+        check_panel(sample)
+        assert next(p.value for p in sample.hal_pins if p.name == sig) == expected
 
 
 def ok(result) -> None:
@@ -125,6 +131,7 @@ def test_01_binds_every_gui_pin_without_disturbing_signals(backend):
     from machine.live_backend import GUI_PINS
     assert backend._bound == {name for name, _t, _d in GUI_PINS}
     assert all(p.bound for p in s.hal_pins) and len(s.hal_pins) == len(GUI_PINS)
+    check_panel(s)
     # Attaching must not reset signals that only the sim (or panel) writes.
     assert gets("estop-ok-valid") == "TRUE"
     assert s.statuses["I09"].healthy is True
@@ -160,6 +167,7 @@ def test_03_wheel_jogs_by_knob_scale(backend):
     sets("mpg-x", int(gets("mpg-x")) + 100)
     s = poll_for(backend, 2, lambda s: abs(s.axes[0].machine_in - x0 - 0.1) < 1e-6)
     assert s.axes[0].machine_in - x0 == pytest.approx(0.1, abs=1e-6)
+    check_panel(s)
 
 
 def test_04_invalid_knob_disables_wheels(backend):
@@ -226,18 +234,23 @@ def test_08_single_block_steps_one_line_per_press(backend):
 
 
 def test_09_overrides_and_rapid_select_reach_halui(backend):
-    sets("feed-override", 0.5)
-    sets("rapid-select", 2)
-    s = poll_for(backend, 0.3)
-    assert s.panel.rapid.requested == pytest.approx(0.25)
-    assert s.panel.feed.requested == pytest.approx(0.5)
-    assert float(getp("halui.feed-override.value")) == pytest.approx(0.5)
-    assert float(getp("halui.rapid-override.value")) == pytest.approx(0.25)
-    sets("rapid-select", 0)                    # open selector holds last value
-    poll_for(backend, 0.3)
-    assert float(getp("halui.rapid-override.value")) == pytest.approx(0.25)
-    sets("feed-override", 1.0)
-    sets("rapid-select", 4)
+    try:
+        sets("feed-override", 0.5)
+        sets("rapid-select", 2)
+        s = poll_for(backend, 0.3)
+        assert s.panel.rapid.requested == pytest.approx(0.25)
+        assert s.panel.feed.requested == pytest.approx(0.5)
+        check_panel(s)
+        assert float(getp("halui.feed-override.value")) == pytest.approx(0.5)
+        assert float(getp("halui.rapid-override.value")) == pytest.approx(0.25)
+        sets("rapid-select", 0)                    # open selector holds last value
+        s = poll_for(backend, 0.3)
+        check_panel(s)
+        assert s.panel.rapid_code == 0 and not s.panel.rapid.valid
+        assert float(getp("halui.rapid-override.value")) == pytest.approx(0.25)
+    finally:
+        sets("feed-override", 1.0)
+        sets("rapid-select", 4)
 
 
 def test_10_abort_then_idle_in_manual(backend):
