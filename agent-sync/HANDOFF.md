@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Windows offline review through 64
+
+- **Changes** - [Proposal 64](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/ead7e704787bd59a0f4929e3b1dc923c5a74627f) distinguishes the offline simulated buttons from SIM and LIVE. Local Mill-Offline preview includes 52 through 64.
+- **Verified** - Four Qt Help tests passed. All 487 files matched tree aafab5ab. An incremental executable retained older Help, so rebuilt from a fresh archive. Checked five text markers in the bundled module and rendered the offline demo successfully.
+- **Open questions** - No native LinuxCNC evidence. Recovery archive remains at 62.
+- **Next step** - Apply 63 and 64 after combined 62 for operator review. Use a fresh build directory.
+
 ### 2026-12-15 - Operator Help for the MVP
 
 - **Changes** - [Proposal 63](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/1af203f4e174526e892953782fde9e8a07534cf7) corrects the release/reset sequence and Enter in MDI. Adds searchable 7I73 absence and raw scale topics. Apply separately after combined 62.
