@@ -87,3 +87,18 @@ def test_set_z_hint_without_tool_length(qtbot, mock):
     assert "no tool length" in tab.lbl_touch_hint.text()
     tab.update_snapshot(replace(s, tool=1, offsets=replace(s.offsets, tool_length_in=1.0)))
     assert tab.lbl_touch_hint.text() == ""
+
+
+def test_jog_mode_shown_by_button_border_not_a_chip(qtbot, mock):
+    # Jacob 2026-12-16: remove M10, mark the active jog mode on M5/M9 instead.
+    from machine.jog import JogMode
+    tab = ManualTab(mock, UnitState(), None)
+    qtbot.addWidget(tab)
+    assert not hasattr(tab, "chip_pending")
+    tab._show_jog_mode(JogMode.INCREMENTAL, None)
+    assert tab.btn_incr.property("jogState") == "active"
+    assert tab.btn_vel.property("jogState") == ""
+    assert "solid" in tab.btn_incr.styleSheet().split("QPushButton:checked")[0]
+    tab._show_jog_mode(JogMode.INCREMENTAL, JogMode.VELOCITY)
+    assert tab.btn_vel.property("jogState") == "pending"
+    assert "dashed" in tab.btn_vel.styleSheet()

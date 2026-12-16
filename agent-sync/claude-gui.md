@@ -4,6 +4,14 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Manual jog mode shown on the buttons (M10 removed)
+
+- Jacob: remove M10 (jog-mode status chip); mark the active mode on M5/M9.
+- Active mode: checked fill plus a 3px bright border. A switch requested while
+  axes move: 3px dashed warning border on the requested button (tooltip
+  "Pending: applies when all axes stop"). Code M10 stays reserved (append-only).
+- Test: test_jog_mode_shown_by_button_border_not_a_chip. Manual/inspect/layout: 36 passed.
+
 ### 2026-12-16 - Adopted Codex queue (base ba447eb): Diagnostics wiring finder, D20
 
 - ecaf8ef -> a0a11ff (tree 2ad5ab35 matched): Diagnostics row double-click opens the

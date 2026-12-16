@@ -85,6 +85,26 @@ class ManualTab(QWidget):
         units.changed.connect(lambda _u: self._snap and self.update_snapshot(self._snap))
 
     # ------------------------------------------------------------------ UI
+    def _show_jog_mode(self, active, pending) -> None:
+        """Active jog mode: solid bright border. A switch requested while axes
+        move: dashed amber border on the requested mode until they stop."""
+        for mode, b in ((JogMode.INCREMENTAL, self.btn_incr), (JogMode.VELOCITY, self.btn_vel)):
+            if mode is pending:
+                border, tip = f"3px dashed {COLORS['status_warning']}", "Pending: applies when all axes stop"
+            elif mode is active:
+                border, tip = f"3px solid {COLORS['text_primary']}", "Active jog mode"
+            else:
+                border, tip = f"1px solid {COLORS['border_normal']}", ""
+            b.setStyleSheet(
+                f"QPushButton {{ background-color: {COLORS['btn_primary']}; color: {COLORS['text_primary']};"
+                f" border: {border}; border-radius: 4px; padding: 6px 12px; font-weight: bold; }}"
+                f"QPushButton:checked {{ background-color: {COLORS['tab_active']}; }}"
+                f"QPushButton:disabled {{ background-color: {COLORS['bg_surface']};"
+                f" color: {COLORS['text_disabled']}; }}")
+            b.setToolTip(tip if b.isEnabled() else b.toolTip())
+            b.setProperty("jogState", "pending" if mode is pending else
+                          "active" if mode is active else "")
+
     def _build_wheels(self) -> QWidget:
         sec = self.sec_wheels = Section("Handwheels  (P00 X • P01 Y • P02 Z)", collapsible=True)
         mode_row = QHBoxLayout()
@@ -99,9 +119,8 @@ class ManualTab(QWidget):
         self.btn_incr.setChecked(True)
         self.btn_incr.clicked.connect(lambda: self._send(self.backend.set_jog_mode(JogMode.INCREMENTAL)))
         self.btn_vel.clicked.connect(lambda: self._send(self.backend.set_jog_mode(JogMode.VELOCITY)))
-        self.chip_pending = Chip("", "idle")
-        self.chip_pending.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-        mode_row.addWidget(self.chip_pending, 1)
+        mode_row.addStretch(1)
+        self._show_jog_mode(None, None)
         sec.body.addLayout(mode_row)
 
         knob_row = QHBoxLayout()
@@ -341,7 +360,7 @@ class ManualTab(QWidget):
             self.btn_incr.setChecked(False)
             self.btn_vel.setChecked(False)
             group.setExclusive(True)
-            self.chip_pending.set("unavailable", "warn")
+            self._show_jog_mode(None, None)
             for lamp in self.knob_lamps.values():
                 lamp.set(False, "btn_primary")
             self.lbl_per_count.setText("Wheel scale unavailable" if unavailable or selector_unknown else
@@ -349,10 +368,7 @@ class ManualTab(QWidget):
         else:
             self.btn_incr.setChecked(p.jog_mode is JogMode.INCREMENTAL)
             self.btn_vel.setChecked(p.jog_mode is JogMode.VELOCITY)
-            if p.pending_jog_mode is not None:
-                self.chip_pending.set(f"{p.pending_jog_mode.value} pending: axes moving", "warn")
-            else:
-                self.chip_pending.set(f"{p.jog_mode.value} active", "idle")   # a switch waits until axes stop
+            self._show_jog_mode(p.jog_mode, p.pending_jog_mode)
             for did, lamp in self.knob_lamps.items():
                 lamp.set(p.knob_detent == did, "btn_primary")
             travel = per_count_travel_in(p.knob_detent, p.jog_mode)
