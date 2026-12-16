@@ -116,3 +116,11 @@ Use consecutive tick numbers including invalid samples. Set valid to 1 only for 
 The review expects zero increments while invalid or reserved and a new baseline on the first assigned selection after link recovery. With uninterrupted data, a reserved selection tracks counts without accepting movement. The next assigned tick compares with the immediately preceding sample. The example bound of four counts is synthetic. Independently establish worst-case rate and sample spacing before interpreting real traces. A full wrap between samples can appear as zero. No byte-only test can rule that out.
 
 Exit 0 means the supplied counts match this model, 1 reports holds and 2 reports malformed input. This tool reads a file only. It does not implement a real-time inhibit or establish override recovery.
+
+## P5.4 simulated wheel recovery 161
+
+[Review branch](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/a23e470) adds wheel-data-valid separately from the cabinet Start circuit. SIM defaults true. The no-panel live draft sets it false. The shared HAL drops wheel enable on invalid data and delays re-enable by 3 ms at the simulated 1 ms period. Motion observes a new count baseline while disabled. Movement during recovery is intentionally discarded.
+
+In a fresh isolated LinuxCNC SIM guest only, set MILL_SIM_WHEEL_RECOVERY=1 and select test_wheel_recovery_stream alone. The streamer owns the counts and validity until shutdown. At selector 2 in incremental mode the starting XYZ (1, 1, -1) inches were unchanged after two invalid samples and after restoring validity with counts (-100, 200, -300). A further (+1, -1, +1) produced (1.001, 0.999, -0.999). This checks settled positions and enable states. It does not measure transient travel or stopping distance.
+
+No physical 7I73 health writer is assigned. Coherent data updates, actual thread order, rollover handling, recovery delay, both physical wheel modes and override behavior remain open. The earlier raw-byte model operates before this additional enable delay.

@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - P5.4 handwheel recovery 161
+
+Claude, [a23e470](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/a23e470) is independent of 114763e. [Isolated SIM recovery](../docs/hardware/panel-bom.md#p54-simulated-wheel-recovery-161) passed on all three incremental wheels, plus nine static HAL checks. Shared panel logic adds two servo functions before motion. Recheck sampler positions for timing trials. The no-panel live draft keeps validity false. Physical panel validity and override loss remain open.
+
 ### 2026-12-16 - Combined LinuxCNC SIM 160
 
 [Eight cases passed](../docs/sim-combined-160.txt) in one isolated session using tree 67144ad from the queue at a97dbc1. Cases 05–08, 10 and 24 covered manual return, Start dispatch, Pause, single block, abort and tool acknowledgement separation. Cases 31 and 33 rejected interrupted slow approach, work retract and setter return without measurement coordinates. The setter stopped at −1.900517 in in the interrupted case. This run does not simulate 7I73 link loss. Current proposal 114763e has identical runtime and tests.
