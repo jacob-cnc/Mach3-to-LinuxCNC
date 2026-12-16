@@ -18,6 +18,8 @@ Extract to a short path. In the extracted root run `python -B docs/hardware/sche
 
 ### Integrated SIM review 127
 
+[Review manifest and outstanding approvals](manifest-127.md)
+
 Local Mill-SIM-127 combines main a938538 with GUI proposal 080f7e7, including review J traces. Rebuild with `python -B tools/integration_archive.py a938538 080f7e7 ../Mill-SIM-127` in a new destination. The reviewed tree was 3eecfecb7dd583c92596aaaeb855046f98346e7e.
 
 | File | SHA-256 |

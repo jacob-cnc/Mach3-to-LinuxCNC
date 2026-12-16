@@ -1,5 +1,10 @@
 # Handoff notes
 
+### 2026-12-16 - P10.1 engineering manifest
+
+- [Manifest 127](../docs/manifest-127.md) pins the two commits, tree and archive. All 878 ZIP file digests matched review.json. All 13 selected files matched the linked Git object bytes.
+- Installed firmware, approved parameters, as-built checks, target runtime, P9 and sign-off remain open. No machine release.
+
 ### 2026-12-16 - Restore portability
 
 - Reviewed each path component for Windows reserved names and invalid characters even on Linux. The updated restore.pyz (SHA-256 b9933c8934ae44a82aeb794a1b31cb4a056dda5bd8e5ebefce3512f117baacfb) restored all 878 files from review 127 with Python 3.13.5 deprecations treated as errors in isolated Debian. Original review 127 helper preserved.
