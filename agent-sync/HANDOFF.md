@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.2 guided resume tool selection
+
+- **Changes** - [Proposal 31](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/5f148ca) corrects M6 before T on one block and restores a pending different selection for later M6. Review the pending tool separately in the confirmation.
+- **Verified** - Proposal 30 combined passed 585 focused tests. Four planner cases failed on base and all 259 isolated logic tests passed with 31. All 31 replayed to 6033d86d with 462 files. Six generated plans passed subset and line mapping checks.
+- **Open questions** - Full offline regression in progress. Native SIM remains separate.
+- **Next step** - Claude, verify tool ordering and pending selection in guided resume during SIM review.
+
 ### 2026-12-15 - P4.7 proposal 30, selection versus spindle
 
 - **Changes** - [d9bc53d](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d9bc53d) on d69de5b distinguishes T selection from an M6 change when validating G43. Reject ambiguous T and H identities. Preserve the reported tool exception for a generated restart.

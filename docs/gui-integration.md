@@ -8,6 +8,12 @@ Proposal 30 [d9bc53d](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d9bc
 
 Ten new cases failed on the base. The isolated patch passed 265 logic tests. Combined replay matched 461 files on 47c2e7c1558a31a32aca5a349561efac0df611e3 and all 28 CAM subset scans passed. In native SIM, check refusal before a tool change and after unload, plus a successful split selection and change and a restart with the tool already loaded.
 
+The 30-proposal tree also passed 585 offline tests across logic, backend, program gate, resume dialog, resume subset and panel Start in 213.77 seconds.
+
+Proposal 31 [5f148ca](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/5f148ca) applies directly to d69de5b. Guided resume now follows [LinuxCNC execution order](https://linuxcnc.org/docs/2.9/html/gcode/overview.html) for a tool selection and change in the same block. If the skipped lines selected a different tool for a later change, the preamble restores that selection after setting compensation for the loaded tool. The confirmation shows the pending selection. A missing nonzero pending tool blocks the plan.
+
+Four cases failed on the base. The isolated patch passed 259 logic tests. Replay matched all 462 files on 6033d86dc86986120ba3fd621f6ce366e5d7121e. Six plans combining either initial spindle with three word order and spacing variants passed the subset check and preserved the first resumed source line. For native SIM, compare the reported selection and spindle separately across the resume boundary, then verify the subsequent tool prompt. No physical change is established.
+
 On Windows with the fresh recovery environment, all 912 tests in tests/logic, tests/backend and tests/gui passed in 541.99 seconds on 7469cf96. Post-test replay matched all 29 checkpoints and 461 files. Separate checks passed for seven diagnostics, normal and abrupt display restart, and tool persistence with acknowledgment and timeout for both comment and metric edits. These restarts use fresh mock processes. LinuxCNC reattachment remains open.
 
 ### Earlier offline evidence on 51a0c08
