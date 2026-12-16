@@ -16,7 +16,7 @@ from typing import Optional
 
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import (
-    QPushButton,
+    QComboBox, QPushButton,
     QHBoxLayout, QHeaderView, QPlainTextEdit, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
@@ -109,7 +109,18 @@ class DiagnosticsTab(QWidget):
         self._endpoint = None
         self._capture_pending = False
         self._previous_sample = None
-        hal.body.addWidget(self.capture)
+        self.capture_label = QComboBox()
+        self.capture_label.hide()
+        self.capture_label.addItem("F09 label (optional)")
+        for axis in "XYZ":
+            for phase in ("rest", "positive", "negative"):
+                self.capture_label.addItem(f"{axis} {phase}", (axis, phase))
+        self.capture_label.setToolTip("Label the observation only. No motion is commanded.")
+        self._interval_label = None
+        capture_row = QHBoxLayout()
+        capture_row.addWidget(self.capture_label)
+        capture_row.addWidget(self.capture, 1)
+        hal.body.addLayout(capture_row)
         hal.body.addWidget(self.hal)
         self.hal_note = caption("No HAL in offline mode: the mock has no pins.")
         self.hal_note.setWordWrap(True)
@@ -120,6 +131,9 @@ class DiagnosticsTab(QWidget):
         root.addWidget(col, 2)
 
     def _request_capture(self):
+        if self._endpoint is None:
+            self._interval_label = self.capture_label.currentData()
+        self.capture_label.setEnabled(False)
         self._capture_pending = True
         self.capture.setEnabled(False)
 
@@ -127,6 +141,7 @@ class DiagnosticsTab(QWidget):
         # Consume the next poll only. Never poll HAL from a button handler.
         live = s.mode is OperatingMode.LIVE
         self.capture.setVisible(live)
+        self.capture_label.setVisible(live)
         pending, self._capture_pending = self._capture_pending, False
         previous = self._previous_sample
         self._previous_sample = (s.sequence, s.timestamp)
@@ -152,8 +167,14 @@ class DiagnosticsTab(QWidget):
                 if self._endpoint is None:
                     self._endpoint = sample
                 else:
-                    self._log_row("-", "F09", "interval", json.dumps([self._endpoint, sample]))
+                    pair = [self._endpoint, sample]
+                    detail = dict(label=self._interval_label, samples=pair) if self._interval_label else pair
+                    self._log_row("-", "F09", "interval", json.dumps(detail))
                     self._endpoint = None
+            if self._endpoint is None:
+                self._interval_label = None
+                self.capture_label.setCurrentIndex(0)
+        self.capture_label.setEnabled(self._endpoint is None)
         self.capture.setText("Record F09 end" if self._endpoint else "Record F09 start")
         self.capture.setEnabled(valid and s.at_rest)
 
