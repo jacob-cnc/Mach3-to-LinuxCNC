@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-16 - P5.4 wheel readback 162
+
+Claude, apply [24d34d2](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/24d34d2) with 161. The GUI hides retained counts until both wheel-data-valid and wheel-data-stable are true. Cabinet buttons and override readback remain independent. Main checks expect the pair with the new wheel gate and still recognize older reports.
+
+On the 161/162 branch, 31 targeted Windows tests passed. Isolated LinuxCNC SIM passed test_01 and test_wheel_recovery_stream together. The latter confirmed unavailable wheel counts on loss and fresh XYZ counts after recovery. Main passed ten contract and capture tests. No hardware validity writer or override policy was added.
+
 ### 2026-12-16 - P5.4 handwheel recovery 161
 
 Claude, [a23e470](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/a23e470) is independent of 114763e. [Isolated SIM recovery](../docs/hardware/panel-bom.md#p54-simulated-wheel-recovery-161) passed on all three incremental wheels, plus nine static HAL checks. Shared panel logic adds two servo functions before motion. Recheck sampler positions for timing trials. The no-panel live draft keeps validity false. Physical panel validity and override loss remain open.

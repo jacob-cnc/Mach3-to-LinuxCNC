@@ -5,7 +5,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
-from check_sim_contract import GUI_CONTRACT, panel_contract
+from check_sim_contract import panel_contract
 
 
 PREFIX = "mill-gui."
@@ -29,6 +29,9 @@ def audit_capture(pin_text, signal_text):
     peers = {}
     contract = panel_contract(parts[4] for line in pin_text.splitlines()
                               if len(parts := line.split()) >= 5)
+    writers = PEER_WRITERS.copy()
+    if "wheel-data-stable" in contract:
+        writers.update({"wheel-data-stable": "wheel-recovery.out", "jog-enable": "wheel-ready.out"})
     required = {p for _, _, group in contract.values() for p in group.split()}
     for line in pin_text.splitlines():
         fields = line.split()
@@ -41,7 +44,7 @@ def audit_capture(pin_text, signal_text):
                 raise ValueError(f"invalid peer direction: {name}")
             peers[name] = (kind.upper(), signal, arrow)
             continue
-        if (len(fields) >= 7 and fields[6] in GUI_CONTRACT
+        if (len(fields) >= 7 and fields[6] in contract
                 and not fields[4].startswith(PREFIX)):
             raise ValueError(f"unexpected peer on GUI signal: {line}")
         if not fields or (fields[0] != "mill-gui" and PREFIX not in line):
@@ -49,21 +52,21 @@ def audit_capture(pin_text, signal_text):
         if len(fields) != 7:
             raise ValueError(f"unlinked or malformed GUI pin: {line}")
         owner, kind, direction, _, name, arrow, signal = fields
-        if owner != "mill-gui" or name != PREFIX + signal or signal not in GUI_CONTRACT:
+        if owner != "mill-gui" or name != PREFIX + signal or signal not in contract:
             raise ValueError(f"unexpected GUI pin or link: {line}")
         if signal in pins:
             raise ValueError(f"duplicate GUI pin: {name}")
-        typ, expected, _ = GUI_CONTRACT[signal]
+        typ, expected, _ = contract[signal]
         if (kind.upper(), direction, arrow) != (typ, expected, "<==" if expected == "IN" else "==>"):
             raise ValueError(f"GUI pin type or direction mismatch: {name}")
         pins[signal] = name
-    if GUI_CONTRACT.keys() != pins.keys():
-        raise ValueError(f"missing GUI pins: {sorted(GUI_CONTRACT.keys() - pins.keys())}")
+    if contract.keys() != pins.keys():
+        raise ValueError(f"missing GUI pins: {sorted(contract.keys() - pins.keys())}")
 
     seen = set()
     for line in signal_text.splitlines():
         fields = line.split()
-        if len(fields) < 3 or fields[2] not in GUI_CONTRACT:
+        if len(fields) < 3 or fields[2] not in contract:
             if PREFIX in line or required.intersection(fields[3:]):
                 raise ValueError(f"unexpected GUI signal: {line}")
             continue
@@ -87,13 +90,13 @@ def audit_capture(pin_text, signal_text):
             reverse = {"==>": "<==", "<==": "==>", "<=>": "<=>"}[arrows[name]]
             if peers.get(name) != (typ, signal, reverse):
                 raise ValueError(f"missing or inconsistent peer: {name}")
-            expected = "==>" if PEER_WRITERS.get(signal) == name else "<=="
+            expected = "==>" if writers.get(signal) == name else "<=="
             if (signal, name) == ("tool-change-acked", "tc-ack-latch.out"):
                 expected = "<=>"
             if reverse != expected:
                 raise ValueError(f"unexpected peer direction: {name} on {signal}")
-    if seen != GUI_CONTRACT.keys():
-        raise ValueError(f"missing signals: {sorted(GUI_CONTRACT.keys() - seen)}")
+    if seen != contract.keys():
+        raise ValueError(f"missing signals: {sorted(contract.keys() - seen)}")
     return len(seen)
 
 

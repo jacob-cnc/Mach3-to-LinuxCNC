@@ -31,6 +31,15 @@ def reports(contract=GUI_CONTRACT):
 
 
 class CaptureTest(unittest.TestCase):
+    def test_wheel_recovery_endpoints(self):
+        contract = panel_contract(iter(["wheel-ready.out"]))
+        self.assertEqual(audit_capture(*reports(contract)), len(GUI_CONTRACT) + 2)
+        for missing in ("wheel-data-valid", "wheel-data-stable"):
+            partial = dict(contract)
+            del partial[missing]
+            with self.assertRaises(ValueError):
+                audit_capture(*reports(partial))
+
     def test_start_recovery_endpoints(self):
         contract = panel_contract(["start-up.in", "start-link.in0"])
         self.assertEqual(audit_capture(*reports(contract)), len(GUI_CONTRACT))

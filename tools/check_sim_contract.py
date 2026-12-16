@@ -82,13 +82,20 @@ GUI_CONTRACT = {
 
 def panel_contract(peer_names):
     """Both new endpoints must be present together. Keep older captures readable."""
+    peer_names = set(peer_names)
     extra = {"cycle-start": "start-up.in", "estop-ok-valid": "start-link.in0"}
-    if not set(extra.values()).intersection(peer_names):
+    recovery = bool({"wheel-ready.out", "wheel-recovery.in", "wheel-recovery.out"} & peer_names)
+    if not recovery and not set(extra.values()).intersection(peer_names):
         return GUI_CONTRACT
     updated = GUI_CONTRACT.copy()
     for signal, peer in extra.items():
         kind, direction, pins = updated[signal]
         updated[signal] = kind, direction, pins + " " + peer
+    if recovery:
+        kind, direction, pins = updated["jog-enable"]
+        updated["jog-enable"] = kind, direction, pins.replace("jog-ok-d.out", "wheel-ready.out")
+        updated["wheel-data-valid"] = "BIT", "IN", "wheel-recovery.in"
+        updated["wheel-data-stable"] = "BIT", "IN", "wheel-recovery.out wheel-ready.in1"
     return updated
 
 
@@ -103,9 +110,10 @@ def check_gui(source, pins):
         if name in declared:
             raise ValueError(f"duplicate GUI pin {name}")
         declared[name] = (typ, direction)
-    if declared.keys() != GUI_CONTRACT.keys():
-        raise ValueError(f"unexpected or missing GUI pins {sorted(declared.keys() ^ GUI_CONTRACT.keys())}")
-    for name, (typ, direction, endpoints) in panel_contract(pins).items():
+    contract = panel_contract(pins)
+    if declared.keys() != contract.keys():
+        raise ValueError(f"unexpected or missing GUI pins {sorted(declared.keys() ^ contract.keys())}")
+    for name, (typ, direction, endpoints) in contract.items():
         if declared[name] != (typ, direction):
             raise ValueError(f"wrong type or direction for {name}")
         actual = {pin for pin, net in pins.items() if net == name}
@@ -284,5 +292,5 @@ if __name__ == "__main__":
                         shared_limits=args.shared_limits, wheels=args.wheels)
     if args.shared_limits:
         print("Checked shared SIM limit endpoints, evaluation order and home sequence")
-    print(f"Checked {len(GUI_CONTRACT)} GUI pin declarations and SIM endpoint sets")
+    print("Checked GUI pin declarations and SIM endpoint sets")
     print(f"Static SIM profile: {count} modules and {pins} unique net pins")
