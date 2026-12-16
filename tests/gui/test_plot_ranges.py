@@ -25,6 +25,8 @@ def test_plotted_ranges(mock, qtbot, tmp_path, program):
         if units.is_metric != metric:
             units.toggle()
         for plot in (edit.preview, run.preview):
+            assert "assumes work X0 Y0 Z0" in plot.origin_note.text()
+            assert plot._segments[0][1][0] == (0, 0, 0)
             plot.set_tool((55, 66, 77))
             plot.plane.setCurrentIndex(2)
             for axis, lo, hi in (("X", -1, 2), ("Y", 0, .5), ("Z", -.25, 0)):
