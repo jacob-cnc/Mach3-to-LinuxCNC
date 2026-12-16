@@ -34,6 +34,8 @@ def verify(folder, expected):
         name = path.relative_to(folder).as_posix()
         if not stat.S_ISREG(info.st_mode) or name not in expected:
             raise ValueError(f"Unexpected entry {name}")
+        if info.st_nlink > 1:
+            raise ValueError(f"Hard link in restore: {name} has {info.st_nlink} names")
         digest = hashlib.sha256()
         with path.open("rb") as stream:
             for block in iter(lambda: stream.read(1024 * 1024), b""):

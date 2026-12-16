@@ -23,6 +23,15 @@ class Restore(unittest.TestCase):
     def test_clean(self):
         self.assertEqual(verify(self.root, self.expected), 1)
 
+    def test_link_to_backup_with_matching_bytes(self):
+        backup = self.root / "backup"
+        backup.hardlink_to(self.path)
+        expected = {"model": self.expected["sub/model"]}
+        with self.assertRaisesRegex(ValueError, "Hard link"):
+            verify(self.path.parent, expected)
+        backup.unlink()
+        self.assertEqual(verify(self.path.parent, expected), 1)
+
     def test_changed(self):
         self.path.write_bytes(b"abd")
         with self.assertRaisesRegex(ValueError, "Changed"):

@@ -12,6 +12,8 @@
 
 ## Maintainer rehearsal
 
+Use ordinary extracted files. The verifier rejects regular files with multiple hard links, even if their digests match. An edit through one name can change a backup through another. If a check reports a hard link, leave the original untouched and extract into a fresh directory. A clean check cannot establish independent storage media.
+
 Start with trusted full commit IDs, an independently retained [inventory](release-inventory.md) and separate main and GUI archives. Record the original environment and keep both backup copies untouched. Never combine the GUI branch's older documentation with current drawings. Use an unmodified trusted checkout for the verification commands. If a check fails, stop the rehearsal, retain the evidence and investigate before continuing.
 
 On Windows, run from the checkout root with a fresh PowerShell session. Set RESTORE_INPUT to the folder containing inventory.json, main.zip, gui.zip and a wheels directory. Verify the inventory digest against the independently retained value first. For the rehearsal environment, use x64 CPython 3.11.9. Prepare the wheel cache on a connected test workstation if needed.

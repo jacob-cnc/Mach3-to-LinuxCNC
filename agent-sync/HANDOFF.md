@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P10 restore independence
+
+- **Changes** - The restore verifier rejects regular files with additional hard links, including links outside the extracted tree.
+- **Verified** - A temporary NTFS fixture passed incorrectly before the fix. The verifier now rejects the alias and accepts the independent file after the alias is removed. All 956 existing restored files passed again. Main passed 118 tests with one POSIX skip.
+- **Open questions** - Physical backup independence remains unverified.
+- **Next step** - Use the updated verifier for future recovery trials.
+
 ### 2026-12-15 - P10 fresh-environment recovery regression finished
 
 - **Verified** - All 911 restored offline GUI tests passed in 553.79 seconds on local fixture 19a0089. Post-test verification matched 496 main and 460 GUI files. The inventory digest was unchanged.
