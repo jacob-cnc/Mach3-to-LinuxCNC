@@ -15,6 +15,16 @@ python -B tools/capacity_review.py capacity.csv axes.csv scale-readings.csv host
 Add `--log EXPORT.json` for log-derived F09 observations. Supply the actual servo period, declared response deadline, planned sample count and preselected F09 tolerance. The deadline must fit within the period. Results use exact fractions.
 
 - Feed demand comes from the axis sheet. The available velocity above programmed feed is the smaller of PID and stepgen ceilings minus feed. A PID request beyond the stepgen ceiling is flagged separately.
+- With `--candidate-ini`, the `acceleration_ips2` entry compares axis and joint MAX_ACCELERATION with STEPGEN_MAXACCEL. The review flags axis demand above the joint cap. It also flags a missing finite cap or no positive margin above the larger demand. This is a project review criterion for the velocity loop. [HostMot2](https://linuxcnc.org/docs/stable/html/man/man9/hostmot2.9.html) disables acceleration limiting at zero.
+
+The [03a33cf candidate](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/03a33cf/config/live/industry-mill-live.ini) has the following draft limits in inches per second squared. The margin describes configured limits only. Motor torque, achievable acceleration, feedback polarity and PID tuning remain unverified.
+
+| Axis | Planner | Joint | Step generator | Margin |
+| --- | ---: | ---: | ---: | ---: |
+| X | 15 | 15 | 20 | 5 |
+| Y | 15 | 15 | 20 | 5 |
+| Z | 10 | 10 | 20 | 10 |
+
 - The full configured stepgen ceiling is compared against driver, board and step timing limits. Decoded count demand uses the absolute observed pitch candidate at that velocity. Signed pitch remains visible. Counts per period are an average at constant speed, independent of the host response margin.
 - Exit 1 means a review hold, including zero margin, host acquisition issues or unresolved feedback. Exit 2 indicates invalid or incomplete input. Exit 0 means only that the supplied numbers cleared these comparisons. The report cannot verify firmware, shared resource limits, evidence provenance, loop stability, overspeed during faults or measured timing on another host.
 

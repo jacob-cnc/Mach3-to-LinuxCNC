@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - P2.3 closed-loop acceleration review
+
+- **Changes** - [Capacity review](../docs/hardware/axis-review.md#p23-closed-loop-capacity) checks planner, joint and step generator acceleration limits with --candidate-ini. No settings changed.
+- **Verified** - Four offline tests passed. Extracted acceleration fields from 03a33cf using synthetic surrounding worksheet data. Margins are 5, 5 and 10 in/s² for XYZ. No overall capacity pass claimed.
+- **Open questions** - Actual torque, achievable acceleration, correction demand and operating limits remain unknown.
+- **Next step** - Recompute with measured axis, scale and host data when available.
+
 ### 2026-12-16 - Portable SIM trial 97
 
 - **Changes** - [Portable runner](../docs/gui-integration.md#paired-sim-trial) stages without Git on the destination. Both staging paths now preserve Linux script line endings.

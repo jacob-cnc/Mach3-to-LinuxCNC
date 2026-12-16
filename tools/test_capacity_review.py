@@ -28,8 +28,11 @@ class CapacityReview(unittest.TestCase):
         for i, (axis, scale) in enumerate(zip("XYZ", (5080, -5080, 20320))):
             ini += f"""[AXIS_{axis}]
 MAX_VELOCITY=1
+MAX_ACCELERATION=10
 [JOINT_{i}]
 MAX_VELOCITY=1
+MAX_ACCELERATION=12
+STEPGEN_MAXACCEL=15
 STEP_SCALE=-20320
 ENCODER_SCALE={scale}
 MAX_OUTPUT=2.50
@@ -40,6 +43,15 @@ STEPSPACE=2500
         report = trial()
         capacity.check_ini(report, ini.encode())
         self.assertEqual(report["holds"], [])
+        self.assertEqual(report["axes"]["Z"]["acceleration_ips2"]["margin"], "3")
+        for old, new in [("MAX_ACCELERATION=10", "MAX_ACCELERATION=13"),
+                         ("STEPGEN_MAXACCEL=15", "STEPGEN_MAXACCEL=12"),
+                         ("STEPGEN_MAXACCEL=15", "STEPGEN_MAXACCEL=0"),
+                         ("MAX_ACCELERATION=12", "MAX_ACCELERATION=TBD")]:
+            with self.subTest(new=new):
+                report = trial()
+                capacity.check_ini(report, ini.replace(old, new, 1).encode())
+                self.assertEqual(len(report["holds"]), 1)
         for old, new in [("inch", "mm"), ("-5080", "5080"), ("2.50", "TBD"),
                          ("2500", "5000"), ("1000000", "500000"),
                          ("VELOCITY=1", "VELOCITY=2"), ("-20320", "-8128"),

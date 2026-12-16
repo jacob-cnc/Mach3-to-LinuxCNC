@@ -99,7 +99,13 @@ def check_ini(report, raw):
         literal = items[0]
         if key == "LINEAR_UNITS":
             ok = literal == expected
-        elif expected is None or not re.fullmatch(r"[+-]?[0-9]+(?:\.[0-9]+)?", literal):
+        elif not re.fullmatch(r"[+-]?[0-9]+(?:\.[0-9]+)?", literal):
+            ok = False
+        elif mode == "positive":
+            if Fraction(literal) > 0:
+                return Fraction(literal)
+            ok = False
+        elif expected is None:
             ok = False
         else:
             actual, target = Fraction(literal), Fraction(expected)
@@ -125,6 +131,17 @@ def check_ini(report, raw):
         check(joint, "STEPSPACE", data["stepspace_ns"])
         for section in (joint, f"AXIS_{axis}"):
             check(section, "MAX_VELOCITY", data["feed_ips"], "maximum")
+        planner = check(f"AXIS_{axis}", "MAX_ACCELERATION", "acceleration", "positive")
+        motor = check(joint, "MAX_ACCELERATION", "acceleration", "positive")
+        step = check(joint, "STEPGEN_MAXACCEL", "finite cap (zero disables it)", "positive")
+        if None not in (planner, motor, step):
+            margin = step - max(planner, motor)
+            data["acceleration_ips2"] = dict(axis=str(planner), joint=str(motor),
+                                             stepgen=str(step), margin=str(margin))
+            if planner > motor:
+                holds.append(f"{axis} axis acceleration exceeds joint acceleration")
+            if margin <= 0:
+                holds.append(f"{axis} no positive stepgen acceleration margin")
 
 
 if __name__ == "__main__":
