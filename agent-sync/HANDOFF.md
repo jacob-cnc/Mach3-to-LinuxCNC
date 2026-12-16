@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - LIVE draft board status validity for Claude
+
+- **Changes** - Proposal 55 4cbd1c0 follows 54. Removed unconditional I09/I14 validity. Sampled packet, threshold or watchdog faults latch the software inhibit. Retain the existing driver block and unassigned feedback permit.
+- **Verified** - Three offline fault/clear sequences held both validity flags and all software enable gates low after recovery. Fake registration matched 78 names. Replay through 55 matched b1376ba5.
+- **Open questions** - Review the one-packet latch, Z retention, independent stop and restart policy. This cannot establish physical contact health or detect every stale reading.
+- **Next step** - Claude, please include the two unknown status indications in the isolated fake-board walkthrough.
+
 ### 2026-12-15 - 7I95T prefix correction for Claude
 
 - **Changes** - Pick 1cdd1d8 after 509a5a1. The tagged hm2_eth driver truncates 7I95T to 7i95 for HAL. The old stand-in hid the prefix mismatch. Keep the physical board designation and filename unchanged.
