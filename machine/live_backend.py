@@ -1037,17 +1037,17 @@ class LiveBackend(MachineBackend):
         from machine.probing import (  # noqa: PLC0415
             BORE, OUTSIDE_KINDS, parse_bore_message, parse_outside_message)
         contacts = ()
-        if run["kind"] in OUTSIDE_KINDS:
+        if tripped and run["kind"] in OUTSIDE_KINDS:
             found = [c for c in (parse_outside_message(m, run["units"], run["kind"])
                                  for m in run["other"]) if c is not None]
             contacts = found[-1] if found else ()
-            tripped = tripped and bool(contacts)
-        if run["kind"] == BORE:
+            tripped = bool(contacts)
+        if tripped and run["kind"] == BORE:
             # The bore result is the subroutine's DEBUG line, not one probe move.
             found = [c for c in (parse_bore_message(m, run["units"]) for m in run["other"])
                      if c is not None]
             contacts = found[-1] if found else ()
-            tripped = tripped and bool(contacts)
+            tripped = bool(contacts)
         raw = getattr(st, "probed_position", None) if tripped else None
         pos = tuple(raw[:3]) if isinstance(raw, (tuple, list)) else ()
         if tripped and (len(pos) != 3 or not all(

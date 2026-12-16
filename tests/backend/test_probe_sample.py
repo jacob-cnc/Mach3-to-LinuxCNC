@@ -79,3 +79,26 @@ def test_probe_monitoring_gap_invalidates_retained_trip(tmp_path, failure):
     assert not snap.probe_result.ok and not snap.probe_result.machine_in
     assert not snap.probe_result.contacts
     assert backend._comp["probe-select"] == 0
+
+
+@pytest.mark.parametrize("kind,values", [("bore", (6., 4., 5., 3.)),
+                                         ("boss", (6., 4., 5., 3.)),
+                                         ("corner", (6., 4.))])
+@pytest.mark.parametrize("trip", [False, True])
+def test_compound_report_requires_confirmed_trip(tmp_path, kind, values, trip):
+    module, st, _ = fake_linuxcnc(write_ini(tmp_path, "sim"))
+    backend = LiveBackend(OperatingMode.SIM, linuxcnc_module=module)
+    backend._probe_cfg = ProbeConfig(work_probe=True, tool_setter=True)
+    backend._comp = FakeComp({"probe-work": False, "probe-tool": False,
+                              "probe-select": 1, "probe-fault": False})
+    backend._bound = set(backend._comp)
+    report = f"mill_probe_{kind} " + " ".join(map(str, values))
+    backend._probe_run = dict(kind=kind, select=1, started=True, id="compound",
+                              units="G20", other=[report], errors=[] if trip else ["aborted"])
+    st.probe_tripped = trip
+    st.probed_position = (1., 2., -0.6)
+    result = backend.poll().probe_result
+    assert result.ok is trip
+    assert result.machine_in == (st.probed_position if trip else ())
+    assert result.contacts == (values if trip else ())
+    assert result.error == ("" if trip else "aborted")
