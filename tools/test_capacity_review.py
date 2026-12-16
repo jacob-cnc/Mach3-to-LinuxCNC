@@ -32,6 +32,8 @@ MAX_LIMIT=0
 MAX_VELOCITY=1
 MAX_ACCELERATION=10
 [JOINT_{i}]
+HOME=0
+HOME_OFFSET=0
 MIN_LIMIT=-1
 MAX_LIMIT=0
 MAX_VELOCITY=1
@@ -49,7 +51,19 @@ STEPSPACE=2500
         self.assertEqual(report["holds"], [])
         self.assertEqual(report["axes"]["Z"]["acceleration_ips2"]["margin"], "3")
         self.assertEqual(report["axes"]["Z"]["travel_in"]["AXIS_Z"]["unused_stroke"], "1/4")
+        for offset in ("0.05", "-1.05"):
+            report = trial()
+            capacity.check_ini(report, ini.replace("HOME_OFFSET=0", "HOME_OFFSET=" + offset, 1).encode())
+            self.assertEqual(report["axes"]["X"]["travel_in"]["homing"]["remaining_stroke"], "-1/20")
+            self.assertEqual(report["holds"], ["[JOINT_0] homing span exceeds usable stroke by 1/20 in"])
+        report = trial()
+        report["axes"]["X"]["usable_stroke_in"] = "2"
+        capacity.check_ini(report, ini.replace("HOME_OFFSET=0", "HOME_OFFSET=0.05", 1).encode())
+        self.assertEqual(report["holds"], [])
+        self.assertEqual(report["axes"]["X"]["travel_in"]["homing"]["span"], "21/20")
         for old, new, finding in [
+            ("HOME_OFFSET=0", "HOME_OFFSET=TBD", "expected coordinate"),
+            ("HOME=0", "", "expected one assignment"),
             ("MIN_LIMIT=-1", "MIN_LIMIT=-1.000001", "exceeds usable stroke"),
             ("MIN_LIMIT=-0.75", "MIN_LIMIT=0", "limits must increase"),
             ("MAX_LIMIT=0", "MAX_LIMIT=0.1", "outside joint limits"),

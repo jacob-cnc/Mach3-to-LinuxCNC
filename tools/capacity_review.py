@@ -157,6 +157,20 @@ def check_ini(report, raw):
             left, right = ranges[f"AXIS_{axis}"]
             if not lo <= left < right <= hi:
                 holds.append(f"{axis} axis limits extend outside joint limits")
+        home = check(joint, "HOME", "in inches", "coordinate")
+        latch = check(joint, "HOME_OFFSET", "in inches", "coordinate")
+        if joint in ranges and home is not None and latch is not None:
+            lo, hi = ranges[joint]
+            if not lo <= home <= hi:
+                holds.append(f"[{joint}] HOME outside joint limits")
+            # The latch can lie outside soft limits. Include it once, on either end.
+            start, end = min(lo, home, latch), max(hi, home, latch)
+            span = end - start
+            travel["homing"] = dict(home=str(home), latch=str(latch),
+                                    low=str(start), high=str(end), span=str(span),
+                                    remaining_stroke=str(stroke - span))
+            if span > stroke:
+                holds.append(f"[{joint}] homing span exceeds usable stroke by {span - stroke} in")
         planner = check(f"AXIS_{axis}", "MAX_ACCELERATION", "acceleration", "positive")
         motor = check(joint, "MAX_ACCELERATION", "acceleration", "positive")
         step = check(joint, "STEPGEN_MAXACCEL", "finite cap (zero disables it)", "positive")

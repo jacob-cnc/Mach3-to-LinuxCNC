@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Homing travel 197
+
+The offline capacity comparison now includes HOME and HOME_OFFSET. [Draft 34df011 minimum spans](../docs/hardware/axis-review.md#minimum-scale-span-including-homing) are 394.97, 293.37 and 77.47 mm. No installed scale assignment or overshoot allowance is assumed. Synthetic checks covered latch points beyond either limit, unresolved coordinates and adequate stroke. No profile edits.
+
 ### 2026-12-16 - Axis travel review 196
 
 [Capacity review](../docs/hardware/axis-review.md#p23-closed-loop-capacity) now compares both INI ranges with usable stroke. All 11 focused tests passed. Reading 34df011 against deliberately short synthetic strokes flagged all six ranges. Axis and joint coordinates agree in that draft. Actual stroke, reference placement and homing clearance are open. No machine settings changed.

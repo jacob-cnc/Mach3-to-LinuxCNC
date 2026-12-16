@@ -157,7 +157,19 @@ Append `--candidate-ini path/to/industry-mill-live.ini` to the capacity review c
 
 Compare the axis and joint travel ranges, servo period, step scale magnitude, signed F09 scale, separate pulse and space times, PID output and stepgen velocity caps. Both axis and joint maximum speeds must be positive and within the worksheet feed. The calculation leaves motor polarity, HAL routing and physical qualification open.
 
-[Draft 34df011](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/34df011/config/live/industry-mill-live.ini) has matching axis and joint ranges in inches. X runs from 0 to 15.5, Y from 0 to 11.5 and Z from −3 to 0. X spans 393.7 mm. Even if the listed 400 mm scale is assigned to X and has that much usable travel, the nominal difference is only 6.3 mm total. Confirm actual readhead clearance over the full travel including homing before accepting any assignment. These draft values are not measurements.
+[Draft 34df011](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/34df011/config/live/industry-mill-live.ini) has matching axis and joint ranges in inches. X runs from 0 to 15.5, Y from 0 to 11.5 and Z from −3 to 0. These draft values are not measurements.
+
+### Minimum scale span including homing
+
+The [LinuxCNC homing reference](https://linuxcnc.org/docs/2.9/html/config/ini-homing.html) distinguishes the coordinate assigned at the latch (HOME_OFFSET) from the final position (HOME). For this switch-based draft, the capacity report's `travel_in.homing` covers both points and both joint limits. It flags a final home outside the joint range or a combined span longer than the measured usable stroke. It accepts a latch outside the soft limits when the reported stroke covers it.
+
+| Axis | Programmed span (mm) | Latch beyond positive limit (mm) | Minimum span (mm) |
+|---|---:|---:|---:|
+| X | 393.70 | 1.27 | 394.97 |
+| Y | 292.10 | 1.27 | 293.37 |
+| Z | 76.20 | 1.27 | 77.47 |
+
+If the 400 mm listing represents usable travel and that scale is assigned to X, the difference falls from 6.30 mm to **5.03 mm total**. This is a lower bound on required travel, with no allowance for search overshoot, stopping distance or mounting clearance. Record the actual scale and mechanical endpoints in a common frame. A positive remainder alone cannot establish fit.
 
 GUI 06cd0a2 still has TBD for ENCODER_SCALE and MAX_OUTPUT on joints 0 through 2. A synthetic worksheet exercises the comparison only. Its values must never replace those placeholders.
 
