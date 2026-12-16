@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - P9.4 edited plunge feed 183
+
+[Standalone rs274](../docs/cam/README.md#native-feed-edit-review-183) on aaa1030 accepted all four archived feed edits. N20 used the edit, N69 and N129 used the original feed. Separate from retained controller cycles 112 and 132. No motion dispatch.
+
 ### 2026-12-16 - P9.4 retained program selection 181
 
 [Restart comparison](../docs/cam/README.md#retained-sim-selection-181) on aaa1030 matched the staged bytes and Run button SHA-256 for all four retained v2 plate programs to SIM cycles 112 and 132 in both mock processes. The feed edit rehearsal has separate hashes. No new controller run. Owner reference job remains open.

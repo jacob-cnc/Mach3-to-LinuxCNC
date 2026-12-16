@@ -33,6 +33,12 @@ On GUI aaa1030 each of the four staged programs and each Run checksum matched it
 
 This links current offline selection to prior controller runs 112 and 132. It does not exercise a controller restart or establish a production job. Recheck edited files independently, even if only line endings changed.
 
+### Native feed edit review 183
+
+[Standalone rs274 output and program hashes](feed-183.txt) cover the four archived edit2.ngc files in [the review packet](FreeCAD-Mock-Review.zip). The [replay command and synthetic setup](#retained-freecad-mock-jobs) used GUI aaa1030 in an isolated guest. All four passed the interpreter, subset and simulated travel checks with 132 moves each. This was an interpreter run only. The full controller cycles for the comment-only revisions remain separate.
+
+The archive's edited and generated v2 files differ on line 20 after normalizing line endings. In a second replay, a temporary wrapper around machine.program_check.parse_canon retained the interpreter's unit changes and SET_FEED_RATE and STRAIGHT_FEED calls at N20, N69 and N129 before forwarding the original output unchanged. The transcript groups these calls with each hash in replay order. Both inch posts report 3.0000 in/min on N20 and 3.9370 on N69 and N129 at four-decimal output precision. Both metric posts report 76.2000 mm/min then 100.0000. These values are synthetic fixture inputs.
+
 ### Separate feed edit rehearsal
 
 With proposal 85 present, run this from the repository in the offline Qt environment.
