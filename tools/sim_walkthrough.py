@@ -78,10 +78,18 @@ assert win.edit.open_file(DEMO)
 click(win.edit.buttons["load"], "Load to controller")
 assert wait(5, lambda s: s.program_file != ""), "not loaded"
 shot("loaded", "Edit")
+step("Cycle Start before Check is refused")
+req0 = b.snapshot.pending_start_request
+press_panel("cycle-start")
+wait(1.5)
+assert b.snapshot.program_state is not ProgramState.RUNNING, "ran without Check"
+print("REFUSED", repr(win.run.lbl_start_gate.text()))
+assert win.run.lbl_start_gate.text().strip(), "no Start refusal shown on Run"
+shot("start refused", "Run")
 step("Check on Run tab"); shot("run before check", "Run")
 click(win.run.btn_check, "Check")
 wait(60, lambda s: "Check passed" in win.run.chip_gate.text() or "failed" in win.run.chip_gate.text())
-print("GATE", repr(win.run.chip_gate.text()), "start gate:", repr(win.manual.lbl_start_gate.text()))
+print("GATE", repr(win.run.chip_gate.text()), "start gate:", repr(win.run.lbl_start_gate.text()))
 shot("checked", "Run")
 assert "Check passed" in win.run.chip_gate.text(), win.run.chip_gate.text()
 s = b.snapshot
