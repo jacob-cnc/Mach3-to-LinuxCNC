@@ -1,5 +1,13 @@
 # Handoff notes
 
+### 2026-12-15 - P4.8 recovery log export on paired trial 95
+
+- **Changes** - [Test-only SIM branch](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/5b3d252d05148e05d38655e5b0b1132020941b85) adds private exports during loss and on reopening. GUI review remains 94.
+- **Verified** - Offline fake controller through Qt Save log and diagnostic_timeline.py --feedback showed fresh, stale, fresh, missing then fresh in a separate session. No reader warnings.
+- **Open questions** - Native LinuxCNC SIM remains pending.
+- **Next step** - Claude can run [the paired trial](../docs/gui-integration.md#paired-sim-trial) and inspect both JSON files locally. Keep logs private.
+
+
 ### 2026-12-15 - P4.7 compare Run checksum with retained CAM review
 
 - **Changes** - [Selected revision](../docs/cam/README.md#check-the-selected-revision) accepts --run-sha256 as an alternative to supplying the staged path. The result identifies a supplied digest. Use the file path for independent byte evidence.

@@ -2,18 +2,20 @@
 
 ## Review proposals 77 through 94 together
 
-The [GUI review](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6a02efe6283831c8977242a0cbd8e8e6124f7c8b) is on codex/gui-review-94. It extends cb6cf02 with d5a617e (88 through 93) and 6a02efe (94, tests only). The [paired SIM revision](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/02f75bad15ce433bf1d6af2dd7f7b8bc65ca04a7) retains Claude's test preconditions and supersedes 32b9dfd for new trials. The existing checkout and older evidence can stay pinned.
+The [GUI review](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/6a02efe6283831c8977242a0cbd8e8e6124f7c8b) is on codex/gui-review-94. It extends cb6cf02 with d5a617e (88 through 93) and 6a02efe (94, tests only). The [paired SIM revision](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/5b3d252d05148e05d38655e5b0b1132020941b85) retains Claude's test preconditions and supersedes 02f75bad for new trials. The existing checkout and older evidence can stay pinned.
 
 For selective review, apply 88 after the GUI base, 89 after 81 and 88, and 94 after 78, 81, 88 and 89. Proposals 90 through 93 address tool defaults, tool confirmation, work offset activation and manual touch-off. Do not apply the combined commits again after selecting individual patches.
 
 ### Paired SIM trial
 
-From main with both Git histories available, `python -B tools/sim_pair.py NEW_DIRECTORY` stages only the pinned checkout, four LF fixtures and inputs.json. Fetch `origin codex/sim-trial-94` if the trial commit is missing. The directory must be new and its parent must exist.
+Trial 95 adds recovery export checks to GUI review 94. Find the two `Recovery export` paths in test_sim_window_recovery.log. Run `python3 -B tools/diagnostic_timeline.py --feedback "PATH"` on each before temporary files expire. The injected outage should preserve prior feedback with no current sample. The reopened window should have a different display session and fresh feedback. These are injected status failures within SIM. No physical cable is disconnected.
+
+From main with both Git histories available, `python -B tools/sim_pair.py NEW_DIRECTORY` stages only the pinned checkout, four LF fixtures and inputs.json. Fetch `origin codex/sim-trial-95` if the trial commit is missing. The directory must be new and its parent must exist.
 
 For execution use a dedicated LinuxCNC SIM environment with no hardware attached, no other controller session, a normal user and a prepared GUI test Python with PyQt5 and pytest-qt. Run from main with a fresh, short local path. Replace the example interpreter path with the existing test environment.
 
 ~~~sh
-python3 -B tools/sim_pair.py "$HOME/mill-pair-94" --run-isolated-sim /absolute/path/to/.venv-mill-test/bin/python
+python3 -B tools/sim_pair.py "$HOME/mill-pair-95" --run-isolated-sim /absolute/path/to/.venv-mill-test/bin/python
 ~~~
 
 The runner stages fresh inputs, runs the retained CAM check and then opens a separate session for window recovery. It drops inherited MILL_ and PYTEST_ settings. Inspect each named log and JUnit XML in the destination, plus the private SIM directories identified in the logs. A skip, missing report, extra case, failure or wrong name stops the trial. Keep the logs private. Record LinuxCNC and environment versions separately. Windows staging and synthetic report tests provide no native SIM result.
