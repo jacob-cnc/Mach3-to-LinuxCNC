@@ -312,7 +312,7 @@ The [dated review](docs/p4-review.md) covers independent specification, implemen
 
 Coordinate with Claude before implementation. These proposals do not gate the commissioning MVP.
 
-- [ ] **P8.I1** Compare selectable XY, XZ and YZ position views with an isometric view using the same XYZ trace. Label coordinates, units and projection. Check offset and display-unit changes without altering machine state.
+- [x] **P8.I1** Compare selectable XY, XZ and YZ position views with an isometric view using the same XYZ trace. Label coordinates, units and projection. Check offset and display-unit changes without altering machine state. [Offline comparison 168](docs/hardware/linear-scales.md#xyz-path-168).
 - [ ] **P8.I2** Investigate a read-only Diagnostics waveform viewer for the closed-loop steppers. Compare timestamped command, linear feedback, step estimate and following error in one motor coordinate frame. Identify available PID signals, sample rate, dropouts and export format. Keep gain editing out of this investigation. [Recorded model and viewer](docs/hardware/linear-scales.md#p8i2-feedback-viewer-167) available for GUI review.
 - [ ] **P8.I3** Investigate compound MPG as a wishlist item. Define intended axis combinations and selection, count scaling, travel bounds and cancellation on stale data. Keep independent XYZ wheels as the default. No motion bindings without owner agreement and separate simulation.
 

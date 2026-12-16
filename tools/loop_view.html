@@ -19,6 +19,12 @@ input{accent-color:#63e3c6;margin:10px 0}b{font-weight:600}output{font-variant-n
 <svg viewBox="0 0 1000 420" role="img" aria-label="Position, following error and PID velocity against model tick"></svg>
 <input type="range" min="0" max="1199" value="450" aria-label="Model tick" id="tick">
 <section><output id="detail"></output><button id="save">Export axis CSV</button></section></article>
+<article>
+<nav><label>XYZ path <select id="plane"><option>XY</option><option>XZ</option><option>YZ</option><option>Isometric</option></select></label>
+<label>Path origin <select id="zero"><option>Motor</option><option>Scale at tick 449</option></select></label>
+<small>Display only · waveform and CSV stay in motor coordinates</small></nav>
+<svg id="path" style="cursor:default" viewBox="0 0 900 300" role="img" aria-label="Projected command and scale path"></svg>
+<section id="coords"></section></article>
 <p>At tick 450 the model shifts X by +8 counts, Y by −6 and Z by +4. Follow the scale back toward the command while the pulse estimate moves to compensate. Error is command minus scale feedback. PID output is requested velocity.</p>
 <small>Servo ticks represent model time. Source readings are rounded to six decimal places in inches. No physical measurements, tuning controls or connection to the machine.</small>
 <script>
@@ -30,6 +36,39 @@ function read(i){
  const k=el('unit').value==='in'?1:25.4, j=4*el('axis').selectedIndex;
  const [cmd,fb,pulse,out]=data[i].slice(j,j+4).map(v=>v*k);
  return [cmd,fb,pulse,cmd-fb,out];
+}
+function pathView(lo,hi,t,unit,fmt){
+ const mode=el('plane').value, relative=el('zero').selectedIndex;
+ const k=unit==='in'?1:25.4;
+ const xyz=(r,j)=>[0,4,8].map(i=>(r[i+j]-(relative?data[449][i+1]:0))*k);
+ function project([x,y,z]){
+  if(mode==='XY')return [x,-y];
+  if(mode==='XZ')return [x,-z];
+  if(mode==='YZ')return [y,-z];
+  return [(x-y)/Math.sqrt(2),(x+y-2*z)/Math.sqrt(6)];
+ }
+ const paths=[0,1].map(j=>data.slice(lo,hi+1).map(r=>project(xyz(r,j))));
+ const bounds=[0,1].map(i=>{
+  const a=paths.flat().map(p=>p[i]), low=Math.min(...a), high=Math.max(...a);
+  return [(low+high)/2,high-low];
+ });
+ const [[mx,w],[my,h]]=bounds;
+ const zoom=w||h?Math.min(680/w,240/h):1;
+ const screen=([x,y])=>[500+(x-mx)*zoom,150+(y-my)*zoom];
+ let svg='';
+ for(const [i,a] of [...'XYZ'].entries()){
+  const [dx,dy]=project([0,1,2].map(n=>Number(n===i)));
+  if(dx||dy)svg+='<path stroke="#bad0e0" d="M65 150l'+45*dx+' '+45*dy+'"/><text text-anchor="middle" fill="#bad0e0" x="'+(65+62*dx)+'" y="'+(155+62*dy)+'">'+a+'</text>';
+ }
+ const readout=[];
+ for(const j of [1,0]){
+  const pts=paths[j].map(screen), [x,y]=pts[t-lo];
+  svg+='<polyline stroke="'+colors[j]+'" fill="none" stroke-width="2" stroke-dasharray="'+(j?'none':'6 4')+'" points="'+pts.join(' ')+'"/>';
+  svg+='<circle stroke="'+colors[j]+'" stroke-width="3" fill="none" r="'+(j?5:10)+'" cx="'+x+'" cy="'+y+'"/>';
+  readout.unshift('<b style="color:'+colors[j]+'">'+labels[j]+' · '+xyz(data[t],j).map((v,i)=>'XYZ'[i]+' '+fmt(v)).join(' / ')+' '+unit+'</b>');
+ }
+ el('coords').innerHTML=readout.join('');
+ el('path').innerHTML=svg;
 }
 function draw(){
  const zoom=el('span').selectedIndex, lo=zoom?425:0, hi=zoom?650:1199;
@@ -49,10 +88,11 @@ function draw(){
  }
  html+='<path stroke="white" opacity=".65" d="M'+pos(t)+' 12V398"/>';
  for(const n of [lo,450,hi])html+=text(pos(n)-15,416,n);
+ pathView(lo,hi,t,unit,fmt);
  chart.innerHTML=html; el('detail').value='Tick '+t+' · Axis '+el('axis').value+' · '+(t<50?'At rest':t<450?'Tracking':t<800?'Disturbance response':'Reversal');
 }
 slider.oninput=draw;
-for(const id of ['unit','axis','span'])el(id).onchange=()=>{if(id==='span')slider.value=450;draw()};
+for(const id of ['unit','axis','span','plane','zero'])el(id).onchange=()=>{if(id==='span')slider.value=450;draw()};
 for(const b of document.querySelectorAll('[data-t]'))b.onclick=()=>{el('span').selectedIndex=0;slider.min=0;slider.max=1199;slider.value=b.dataset.t;draw()};
 chart.onclick=e=>{const r=chart.getBoundingClientRect();slider.value=Math.round(+slider.min+((e.clientX-r.left)*1000/r.width-98)/884*(slider.max-slider.min));draw()};
 el('save').onclick=()=>{

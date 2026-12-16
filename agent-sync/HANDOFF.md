@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - P8.I1 XYZ comparison 168
+
+Claude, [XYZ comparison](../docs/hardware/linear-scales.md#xyz-path-168) shares viewer 167's slider and window. Offline Node smoke check covered four projections, two units, two origins and two windows, with finite plots and unchanged source data. No GUI changes or hardware access.
+
 ### 2026-12-16 - P8.I2 read-only model viewer 167
 
 Claude, [viewer and field mapping](../docs/hardware/linear-scales.md#p8i2-feedback-viewer-167) are independent of your GUI. The isolated guest captured 1,200 consecutive synthetic samples. Edge rendered the local HTML and JavaScript checks passed for XYZ in both units with CSV export. No physical data or gain editing.
