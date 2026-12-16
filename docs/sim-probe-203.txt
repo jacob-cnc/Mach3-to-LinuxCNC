@@ -1,0 +1,20 @@
+Isolated LinuxCNC SIM f44b94a on 34df011. No physical device.
+START
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.13.5, pytest-8.3.5, pluggy-1.5.0 -- /usr/bin/python3
+PyQt5 5.15.11 -- Qt runtime 5.15.15 -- Qt compiled 5.15.15
+rootdir: /dev
+configfile: null
+plugins: qt-4.4.0
+[1mcollecting ... [0m[1m
+collecting 55 items                                                            [0m[1m
+collected 55 items / 53 deselected / 2 selected                                [0m
+../../dev::test_31_z_surface_probe_cycle_measures_in_linuxcnc <- ../tmp/gui/tests/sim/test_sim_integration.py SIM evidence directory /tmp/mill-sim-0xojmmf8
+Interrupted slow approach ProbeResult(request_id='sim-00013', ok=False, machine_in=(), error='Probe interrupted or slow contact unconfirmed', contacts=()) -1.0381666666666185
+Interrupted retract ProbeResult(request_id='sim-00015', ok=False, machine_in=(), error='Probe interrupted or slow contact unconfirmed', contacts=()) -1.0274333333332837
+[32mPASSED[0m
+../../dev::test_33_tool_setter_measures_length_from_the_top <- ../tmp/gui/tests/sim/test_sim_integration.py Interrupted setter return ProbeResult(request_id='sim-00024', ok=False, machine_in=(), error='Probe interrupted or slow contact unconfirmed', contacts=()) -1.9233166666667818
+[32mPASSED[0m
+[32m================= [32m[1m2 passed[0m, [33m53 deselected[0m[32m in 222.03s (0:03:42)[0m[32m =================[0m
+RESULT 0
+[  241.363645] reboot: Power down

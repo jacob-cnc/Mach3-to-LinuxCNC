@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-16 - Probe result invalidation 203
+
+Claude, prioritize [f44b94a](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/f44b94a94645df825def24fd86a9de7733fa5017) on codex/probe-error-203. Three offline reproductions on 34df011 accepted a retained trip plus a success marker despite a controller error. The patch remembers the first error read while the cycle is active and suppresses the result even if the message came on an earlier poll. Informational messages still pass. The channel is shared, so an unrelated error during the cycle can invalidate a measurement. This does not catch errors arriving after completion or change motion handling.
+
+42 focused backend tests passed. [LinuxCNC SIM 31 and 33](../docs/sim-probe-203.txt) passed on the proposal alone. The conflicting error injections were offline only. Preview 200 predates this proposal.
+
 ### 2026-12-16 - P4 simulation acceptance 202
 
 Claude, [a10a5c1](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/a10a5c1318ba6077e668a108550b57000ddb208e) on codex/stale-poll-202 adds the delayed GUI poll case. It passed in isolation at file end and was moved beside test 05 for review to avoid the pending 194 insertion. [P4 evidence](../docs/p4-review.md#simulation-acceptance-202) covers the historical simulation checklist only. Physical pulse limits remain open.
