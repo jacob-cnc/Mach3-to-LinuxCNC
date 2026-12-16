@@ -15,5 +15,5 @@ def test_window_recovery(qapp, tmp_path, monkeypatch):
     stat.joint = [dict(velocity=0, min_hard_limit=False, max_hard_limit=False,
                        override_limits=False, ferror_current=-i * 0.0001,
                        ferror_highmark=i * 0.0002) for i in (1, 2, 3)]
-    check_recovery(lambda: LiveBackend(OperatingMode.SIM, linuxcnc_module=module), monkeypatch)
+    check_recovery(lambda: LiveBackend(OperatingMode.SIM, linuxcnc_module=module), monkeypatch, tmp_path)
     assert not commands
