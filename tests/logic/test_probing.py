@@ -254,3 +254,11 @@ def test_probe_length_from_a_known_plane():
     assert probe_length_from_plane(-0.25, 0.25, -3.0, 0.0) == pytest.approx(2.5)
     assert probe_length_from_plane(-0.25, 0.25, -3.1, 0.1) == pytest.approx(2.5)
     assert ring_id_problem(1.0) == "" and ring_id_problem(0.1) and ring_id_problem(5)
+
+
+@pytest.mark.parametrize("kind", ["work", "z_down", "x_plus", "bore", "corner", "boss",
+                                  "tool", "setter_cal"])
+def test_probe_requires_stopped_spindle(kind):
+    for direction, rpm in ((1, 0), (-1, 0), (0, 1200), (0, -1200), (0, float("nan"))):
+        assert "spindle is commanded on" in why(
+            snap(spindle_dir=direction, spindle_rpm_cmd=rpm), kind=kind)

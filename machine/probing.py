@@ -168,6 +168,9 @@ def probe_block_reason(s: MachineSnapshot, mode: OperatingMode, cfg: ProbeConfig
         device = s.probes.get(sid)
         if device is not None and device.present and device.active is None:
             return f"{sid} contact reading unavailable"
+    # A selected probe or valid search envelope says nothing about spindle state.
+    if s.spindle_dir != 0 or s.spindle_rpm_cmd != 0:
+        return "spindle is commanded on or status is invalid: stop it before probing"
     if kind == "tool":
         return tool_block_reason(s, mode, cfg, settings, limits)
     if kind == SETTER_CAL:
@@ -294,7 +297,7 @@ def tool_block_reason(s: MachineSnapshot, mode: OperatingMode, cfg: ProbeConfig,
         return "the work probe is in the spindle: measure cutters on the setter"
     if not any(t.number == s.tool for t in s.tools):
         return f"T{s.tool} is not in the tool table"
-    if s.spindle_dir != 0 or s.spindle_rpm_cmd > 0:
+    if s.spindle_dir != 0 or s.spindle_rpm_cmd != 0:
         return "spindle is commanded on: stop it before touching the setter"
     why = settings.problem()
     if why:
@@ -623,7 +626,7 @@ def outside_block_reason(s: MachineSnapshot, mode: OperatingMode, cfg: ProbeConf
     if o.setup_key != clearance_key(s):
         return ("the tool, compensation or work frame changed since the highest "
                 "obstruction was entered: enter it again")
-    if s.spindle_dir != 0 or s.spindle_rpm_cmd > 0:
+    if s.spindle_dir != 0 or s.spindle_rpm_cmd != 0:
         return "spindle is commanded on: stop it before probing"
     if abs(s.offsets.rotation_deg) > 1e-9:
         return "the work system is rotated (G10 R): boss and corner cycles assume none"
