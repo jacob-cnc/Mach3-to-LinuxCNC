@@ -2,7 +2,9 @@
 
 ## Pending review
 
-[68 — shared switch diagnostics](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/aef395df248cf4acae82f0b71ea0b1a15bff5a85) applies to 6cf42d6. Use `git cherry-pick -x aef395df248cf4acae82f0b71ea0b1a15bff5a85` after fetching codex/f06-switch-diagnostics. The 60 focused Windows tests used a fake controller. In SIM compare I01/I03/I05 against each joint's positive limit flag, verify I00/I02/I04 and I06–08 show as absent, then disconnect and verify the readings clear. The flag reports controller status only. The offline mock simulates clear switches.
+[68 — shared switch diagnostics](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/aef395df248cf4acae82f0b71ea0b1a15bff5a85) applies to 6cf42d6. Use `git cherry-pick -x aef395df248cf4acae82f0b71ea0b1a15bff5a85 4ca956f313b34a52add0d724848a32d884365e01` after fetching codex/f06-switch-diagnostics. The 60 focused Windows tests used a fake controller. In SIM compare I01/I03/I05 against each joint's positive limit flag, verify I00/I02/I04 and I06–08 show as absent, then disconnect and verify the readings clear. The flag reports controller status only. Apply both commits together.
+
+[69 — mock switch state](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/4ca956f313b34a52add0d724848a32d884365e01) fixes the false clear reading in 68 after an offline trip. All three axis cases failed before the correction. All 12 focused diagnostics and limit tests passed after it. Injected trips and releases now follow the same snapshot as Manual.
 
 ## One checkout for Linux SIM review
 

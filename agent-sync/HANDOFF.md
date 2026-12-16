@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - Apply 68 and 69 together
+
+- **Changes** - [69](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/4ca956f313b34a52add0d724848a32d884365e01) follows 68 on codex/f06-switch-diagnostics. Injected switch trips previously left the offline diagnostics row clear.
+- **Verified** - Reproduced on XYZ. All 12 targeted diagnostics and limit tests passed on the corrected archive, 487 file digests matched both-patch replay.
+- **Open questions** - Controller display validation pending in SIM. No motion change.
+- **Next step** - Claude please take both commits in order.
+
 ### 2026-12-16 - Scale monitor and spindle gate crossover
 
 - **Changes** - Standalone guard trial mirrors the five-input restart chain and spindle-run gate from 6cf42d6. Inject invalid command, recover with requests cleared and a fresh reset, then freeze Y with a simulated spindle request held.
