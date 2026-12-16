@@ -1,0 +1,147 @@
+"""Manual position viewer and Diagnostics waveform panel (view only)."""
+
+import dataclasses
+from math import isnan
+
+import pytest
+
+from gui.components.position_view import PositionView, travel_limits_in
+from gui.main_window import MainWindow
+from gui.setup.waveforms import (
+    LIVE_CANDIDATE_INI, TraceBuffer, WaveformPanel, ferror_limits, read_joint_gains,
+)
+from gui.unit_state import UnitState
+from machine import constants as C
+from machine.interface import AxisState, Freshness, HalPin, MachineSnapshot, OperatingMode
+from machine.mock_backend import MockBackend
+from machine.units import DisplayUnits
+
+
+@pytest.fixture
+def win(qtbot, clock):
+    w = MainWindow(MockBackend(clock=clock), start_timer=False)
+    qtbot.addWidget(w)
+    return w
+
+
+def step(win, clock, seconds, dt=0.05):
+    for _ in range(int(round(seconds / dt))):
+        clock.advance(dt)
+        win.tick()
+
+
+def snap(seq, pos=(1.0, 2.0, -0.5), mode=OperatingMode.SIM, fresh=True, **axis):
+    axes = tuple(AxisState(machine_in=p, work_in=p - 0.25, homed=True, **axis) for p in pos)
+    return MachineSnapshot(mode=mode, sequence=seq, timestamp=seq * 0.05, connected=True,
+                           freshness=Freshness.FRESH if fresh else Freshness.STALE, axes=axes)
+
+
+def test_offline_envelope_is_the_mock_travel(win):
+    assert travel_limits_in(win.backend) == C.TRAVEL_IN
+    view = win.manual.position_view
+    assert view.envelope() == (C.TRAVEL_IN[0], C.TRAVEL_IN[1])     # XY default
+    view.plane.setCurrentText("YZ")
+    assert view.envelope() == (C.TRAVEL_IN[1], C.TRAVEL_IN[2])
+
+
+def test_metric_ini_draws_no_envelope():
+    class Ini:
+        linear_units, limits = "mm", ((0, 400), (0, 300), (-80, 0))
+
+    class Backend:
+        mode = OperatingMode.LIVE
+
+        def controller_files(self):
+            return Ini()
+    assert travel_limits_in(Backend()) == ()
+
+
+def test_jogging_draws_a_trail_and_dot(win, clock):
+    b = win.backend
+    assert b.estop_reset().ok and b.machine_on().ok and b.home_all().ok
+    step(win, clock, 1.5)
+    view = win.manual.position_view
+    view.clear_trail()
+    assert b.mdi("G0 X2 Y1").ok
+    step(win, clock, 6.0)
+    pts = view.trail_points()
+    assert len(pts) > 2 and pts[-1][:2] == pytest.approx((2.0, 1.0))
+    xs, _ = view._dot_item.getData()
+    assert len(xs) == 1
+
+
+def test_stale_snapshot_hides_dot_and_keeps_units(qtbot):
+    units = UnitState()
+    view = PositionView(units, lambda: C.TRAVEL_IN)
+    qtbot.addWidget(view)
+    view.update_snapshot(snap(1))
+    assert view._dot_item.getData()[0][0] == pytest.approx(1.0)
+    units.set_units(DisplayUnits.MM)
+    assert view._dot_item.getData()[0][0] == pytest.approx(25.4)
+    view.update_snapshot(snap(2, fresh=False))
+    assert len(view._dot_item.getData()[0]) == 0
+    assert "No current position" in view.note.text()
+
+
+def test_trace_buffer_window_peak_and_gap():
+    buf = TraceBuffer(maxlen=100)
+    for i in range(10):
+        buf.add(i * 0.5, {"x-ferr": 0.001 * (i - 5)})
+    ts, vs = buf.window("x-ferr", 2.0)
+    assert ts[0] == pytest.approx(-2.0) and ts[-1] == 0
+    assert buf.peak("x-ferr", 100) == pytest.approx(0.005)
+    buf.gap(5.0)
+    buf.gap(5.5)                     # a second gap adds nothing
+    assert len(buf.t) == 11 and isnan(buf.ch["x-ferr"][-1])
+
+
+def test_live_candidate_gains_keep_tbd_and_parse_ferror():
+    gains = read_joint_gains(LIVE_CANDIDATE_INI)
+    assert set(gains) == {0, 1, 2}
+    assert gains[0]["P"] == "TBD"
+    assert ferror_limits(gains, 0) == (0.05, 0.01)
+    assert read_joint_gains("/nonexistent.ini") == {}
+
+
+def test_waveforms_record_controller_error_and_pins(qtbot):
+    panel = WaveformPanel(UnitState())
+    qtbot.addWidget(panel)
+    panel.show()
+    pins = (HalPin("x-pos-cmd", "FLOAT", "IN", True, 3.0),
+            HalPin("x-pos-fb", "FLOAT", "IN", True, 2.999))
+    for i in range(1, 6):
+        s = dataclasses.replace(snap(i, following_error_in=0.0004 * i,
+                                     following_peak_in=0.003), hal_pins=pins)
+        panel.update_snapshot(s)
+    panel.update_snapshot(snap(5))   # repeated sequence is ignored
+    assert len(panel.buffer.t) == 5
+    assert panel.buffer.peak("x-ferr", 60) == pytest.approx(0.002)
+    assert panel.buffer.ch["x-pos-fb"][-1] == pytest.approx(2.999)
+    assert "controller peak 0.00300" in panel.peaks.text()
+    assert "LinuxCNC joint status" in panel.source_note.text()
+
+
+def test_freeze_holds_the_picture_but_keeps_recording(qtbot):
+    panel = WaveformPanel(UnitState())
+    qtbot.addWidget(panel)
+    panel.show()
+    panel.update_snapshot(snap(1, following_error_in=0.001))
+    panel.btn_freeze.click()
+    drawn = len(panel.err_curves[0].getData()[0])
+    for i in range(2, 6):
+        panel.update_snapshot(snap(i, following_error_in=0.001))
+    assert len(panel.err_curves[0].getData()[0]) == drawn
+    assert len(panel.buffer.t) == 5
+    panel.btn_freeze.click()
+    assert len(panel.err_curves[0].getData()[0]) == 5
+
+
+def test_offline_error_is_labelled_synthetic(win, clock):
+    step(win, clock, 0.5)
+    assert "SYNTHETIC" in win.diagnostics.waveforms.source_note.text()
+    assert win.diagnostics.pages.count() == 2
+
+
+def test_waveform_page_has_no_editable_gain(win):
+    gains = win.diagnostics.waveforms.gains
+    assert gains.editTriggers() == gains.NoEditTriggers

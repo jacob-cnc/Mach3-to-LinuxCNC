@@ -22,10 +22,12 @@ from PyQt5.QtCore import Qt, QUrl
 from PyQt5.QtGui import QDesktopServices
 from PyQt5.QtWidgets import (
     QComboBox, QPushButton,
-    QHBoxLayout, QHeaderView, QPlainTextEdit, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
+    QHBoxLayout, QHeaderView, QPlainTextEdit, QTableWidget, QTableWidgetItem, QTabWidget,
+    QVBoxLayout, QWidget,
 )
 
 from gui.components.widgets import Section, caption
+from gui.setup.waveforms import WaveformPanel
 from machine.interface import CommandResult, Freshness, MachineSnapshot, OperatingMode, PowerState
 from machine.signals import REGISTER_REVISION, SIGNALS, Role
 
@@ -74,9 +76,14 @@ def _fmt(v) -> str:
 
 
 class DiagnosticsTab(QWidget):
-    def __init__(self, parent: Optional[QWidget] = None) -> None:
+    def __init__(self, parent: Optional[QWidget] = None, *, units=None, backend=None) -> None:
         super().__init__(parent)
-        root = QHBoxLayout(self)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        self.pages = QTabWidget()
+        outer.addWidget(self.pages)
+        io_page = QWidget()
+        root = QHBoxLayout(io_page)
         reg = Section(f"I/O register revision {REGISTER_REVISION} (read-only, logical IDs)")
         self.table = QTableWidget(len(SIGNALS), 6)
         self.table.setHorizontalHeaderLabels(
@@ -193,6 +200,9 @@ class DiagnosticsTab(QWidget):
         col = QWidget()
         col.setLayout(right)
         root.addWidget(col, 2)
+        self.pages.addTab(io_page, "I/O register and log")
+        self.waveforms = WaveformPanel(units, backend)
+        self.pages.addTab(self.waveforms, "Following error and PID (view only)")
 
     def _open_recording(self):
         if not REPLAY.is_file() or not QDesktopServices.openUrl(QUrl.fromLocalFile(str(REPLAY))):
@@ -423,6 +433,7 @@ class DiagnosticsTab(QWidget):
         readings are labelled stale except axis position pins, which clear.
         """
         self._log_mode = s.mode.value
+        self.waveforms.update_snapshot(s)
         usable = self._record_status(s)
         self._sample_scales(s)
         have_data = s.connected and s.freshness is not Freshness.MISSING

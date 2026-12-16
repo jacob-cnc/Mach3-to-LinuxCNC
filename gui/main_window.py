@@ -111,7 +111,7 @@ class MainWindow(QMainWindow):
         self.offsets = OffsetsTab(backend, self.units)
         self.probing = ProbingTab(backend, self.units)
         self.help = HelpTab()
-        self.diagnostics = DiagnosticsTab()
+        self.diagnostics = DiagnosticsTab(units=self.units, backend=backend)
         pages = {"Manual": self.manual, "Run": self.run, "Edit": self.edit,
                  "Tools": self.tools, "Offsets": self.offsets, "Probing": self.probing, "Help": self.help, "Diagnostics": self.diagnostics}
         for title in TAB_ORDER:

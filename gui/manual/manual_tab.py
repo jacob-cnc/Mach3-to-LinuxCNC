@@ -32,6 +32,7 @@ from gui.colors import COLORS
 from gui.components.widgets import (
     Chip, Lamp, LengthEntry, Section, StatusDot, big_button, caption, value_label,
 )
+from gui.components.position_view import position_section
 from gui.unit_state import UnitState
 from machine.interface import OperatingMode
 from machine.interface import (
@@ -69,7 +70,9 @@ class ManualTab(QWidget):
         col2.addStretch(1)
         col3 = QVBoxLayout()
         col3.addWidget(self._build_mdi())
-        col3.addStretch(1)
+        self.sec_position, self.position_view = position_section(units, backend)
+        col3.addWidget(self.sec_position, 1)
+        col3.addStretch(0)
         for c, stretch in ((col1, 0), (col2, 3), (col3, 4)):   # col1 at its natural width
             w = QWidget()
             w.setLayout(c)
@@ -329,6 +332,7 @@ class ManualTab(QWidget):
     def update_snapshot(self, s: MachineSnapshot) -> None:
         previous = self._snap
         self._snap = s
+        self.position_view.update_snapshot(s)
         why_touch = touch_off_block_reason(s)
         for axis, b in enumerate(self.touch_buttons):
             if b.isDown() and (why_touch or previous is None or
