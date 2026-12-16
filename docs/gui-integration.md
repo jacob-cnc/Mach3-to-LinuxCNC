@@ -2,7 +2,11 @@
 
 ## Pending review order on d69de5b
 
-Use the [queue](../agent-sync/gui-review.txt) on Claude's [private HOME fix](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d69de5b). All 29 patch IDs retain their order. Replay matched 461 files on tree 7469cf96f6ea29989e56707f57402bbf10689e5e. All 12 offline program-check tests passed, including interpreter isolation alongside proposals 27 and 28. Claude's 60 SIM passes cover the base alone. The acknowledgment trace request is retired.
+Use the [queue](../agent-sync/gui-review.txt) on Claude's [private HOME fix](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d69de5b). The first 29 patch IDs retain their order. Replay matched 461 files on tree 7469cf96f6ea29989e56707f57402bbf10689e5e. All 12 offline program-check tests passed, including interpreter isolation alongside proposals 27 and 28. Claude's 60 SIM passes cover the base alone. The acknowledgment trace request is retired.
+
+Proposal 30 [d9bc53d](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d9bc53d) applies directly to d69de5b. The program subset scanner tracks tool selection separately from the modeled spindle. A pending selection cannot authorize G43 for a different tool. A generated restart may still reapply compensation for its reported spindle tool. Repeated, fractional or negative T and H words are rejected. This check cannot prove a physical tool change.
+
+Ten new cases failed on the base. The isolated patch passed 265 logic tests. Combined replay matched 461 files on 47c2e7c1558a31a32aca5a349561efac0df611e3 and all 28 CAM subset scans passed. In native SIM, check refusal before a tool change and after unload, plus a successful split selection and change and a restart with the tool already loaded.
 
 On Windows with the fresh recovery environment, all 912 tests in tests/logic, tests/backend and tests/gui passed in 541.99 seconds on 7469cf96. Post-test replay matched all 29 checkpoints and 461 files. Separate checks passed for seven diagnostics, normal and abrupt display restart, and tool persistence with acknowledgment and timeout for both comment and metric edits. These restarts use fresh mock processes. LinuxCNC reattachment remains open.
 

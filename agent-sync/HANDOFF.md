@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.7 proposal 30, selection versus spindle
+
+- **Changes** - [d9bc53d](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d9bc53d) on d69de5b distinguishes T selection from an M6 change when validating G43. Reject ambiguous T and H identities. Preserve the reported tool exception for a generated restart.
+- **Verified** - Ten regression cases failed on base. Isolated logic passed 265 tests. The 30-proposal tree 47c2e7c1 matched 461 files and all 28 CAM samples passed subset scans.
+- **Open questions** - No physical verification. Combined regression still in progress.
+- **Next step** - Claude, review split changes, preselection, unload and restart in SIM.
+
 ### 2026-12-15 - All 29 proposals on d69de5b passed offline
 
 - **Verified** - 912 Windows offline tests passed in 541.99 seconds. Post-run replay matched 7469cf96, all 29 checkpoints and 461 files. Seven diagnostic checks, both display restart checks and four tool restart cases passed separately.

@@ -36,7 +36,7 @@ Use [LinuxCNC G-code definitions](https://linuxcnc.org/docs/stable/html/gcode/g-
 | --- | --- | --- |
 | Setup | Explicit G20 or G21, G17, G90, G94 and G54 before motion. G40, G49 and G80 cancellation allowed. | Ambiguous units, mid-job unit changes, coordinate writes, other work systems, incremental motion |
 | Geometry | Literal XYZ G0/G1 with explicit positive feed before feed motion. G2/G3 in XY with G91.1 and I/J, known start and complete swept bounds. | G18/G19 arcs, unknown starting coordinates, radius format, helices, multi-turn arcs, cycles, probing, rotary axes |
-| Tools | T and M6 through the SIM handshake. G43 H with known matching tool data. | Unknown offsets, unsupported tool changes or unverified compensation |
+| Tools | T and M6 through the SIM handshake. G43 H requires matching nonzero selected and loaded tools and known table data. Selection alone does not change the spindle. See [proposal 30](gui-integration.md). | Unknown offsets, unsupported tool changes or unverified compensation |
 | Program | Comments, line numbers, literal values, M3 with positive S in SIM, M5, M2 or M30. M7/M8/M9 are manual prompts only. | Expressions, parameters, control flow, external files, remaps, unrecognized words and arbitrary I/O |
 
 Require both interpreter success and separate subset coverage. Blank or comment-only files fail. A geometry check cannot establish fixture clearance, stock clearance, spindle suitability or tool reach. Keep these as separate review items. Report the first failing source line and the reason. Never describe endpoint-only arc checks as full-path verification.
