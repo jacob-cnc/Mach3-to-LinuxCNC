@@ -1,0 +1,76 @@
+158 work retract test
+START
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.13.5, pytest-8.3.5, pluggy-1.5.0 -- /usr/bin/python3
+PyQt5 5.15.11 -- Qt runtime 5.15.15 -- Qt compiled 5.15.15
+rootdir: /dev
+configfile: null
+plugins: qt-4.4.0
+[1mcollecting ... [0m[1m
+collecting 54 items                                                            [0m[1m
+collected 54 items / 53 deselected / 1 selected                                [0m
+
+../../dev::test_31_z_surface_probe_cycle_measures_in_linuxcnc <- ../tmp/gui/tests/sim/test_sim_integration.py SIM evidence directory /tmp/mill-sim-geckrxxg
+Interrupted slow approach ProbeResult(request_id='sim-00013', ok=False, machine_in=(), error='Probe interrupted or slow contact unconfirmed', contacts=()) -1.0381666666666185
+Interrupted retract ProbeResult(request_id='sim-00015', ok=False, machine_in=(), error='Probe interrupted or slow contact unconfirmed', contacts=()) -1.0450333333332844
+[32mPASSED[0m
+
+[32m================= [32m[1m1 passed[0m, [33m53 deselected[0m[32m in 122.48s (0:02:02)[0m[32m =================[0m
+RESULT 0
+[  141.600328] reboot: Power down
+158 setter return regression
+START
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.13.5, pytest-8.3.5, pluggy-1.5.0 -- /usr/bin/python3
+PyQt5 5.15.11 -- Qt runtime 5.15.15 -- Qt compiled 5.15.15
+rootdir: /dev
+configfile: null
+plugins: qt-4.4.0
+[1mcollecting ... [0m[1m
+collecting 54 items                                                            [0m[1m
+collected 54 items / 53 deselected / 1 selected                                [0m
+
+../../dev::test_33_tool_setter_measures_length_from_the_top <- ../tmp/gui/tests/sim/test_sim_integration.py SIM evidence directory /tmp/mill-sim-qqvldc6a
+Interrupted setter return ProbeResult(request_id='sim-00009', ok=True, machine_in=(14.499999999999998, 10.5, -2.25005500000012), error='', contacts=()) -1.9257166666667818
+[31mFAILED[0m
+
+=================================== FAILURES ===================================
+[31m[1m_______________ test_33_tool_setter_measures_length_from_the_top _______________[0m
+[1m[31mtests/sim/test_sim_integration.py[0m:1153: in test_33_tool_setter_measures_length_from_the_top
+    [0m[94massert[39;49;00m res.request_id == r.request_id [95mand[39;49;00m [95mnot[39;49;00m res.ok [95mand[39;49;00m [95mnot[39;49;00m res.machine_in[90m[39;49;00m
+[1m[31mE   AssertionError: assert ('sim-00009' == 'sim-00009'[0m
+[1m[31mE     [0m
+[1m[31mE       sim-00009 and not True)[0m
+[1m[31mE    +  where True = ProbeResult(request_id='sim-00009', ok=True, machine_in=(14.499999999999998, 10.5, -2.25005500000012), error='', contacts=()).ok[0m
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m ../../dev::[1mtest_33_tool_setter_measures_length_from_the_top[0m - AssertionError: assert ('sim-00009' == 'sim-00009'
+
+    sim-00009 and not True)
+ +  where True = ProbeResult(request_id='sim-00009', ok=True, machine_in=(14.499999999999998, 10.5, -2.25005500000012), error='', contacts=()).ok
+[31m================= [31m[1m1 failed[0m, [33m53 deselected[0m[31m in 151.86s (0:02:31)[0m[31m =================[0m
+RESULT 1
+[  170.649780] reboot: Power down
+159 setter return fix
+START
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.13.5, pytest-8.3.5, pluggy-1.5.0 -- /usr/bin/python3
+PyQt5 5.15.11 -- Qt runtime 5.15.15 -- Qt compiled 5.15.15
+rootdir: /dev
+configfile: null
+plugins: qt-4.4.0
+[1mcollecting ... [0m[1m
+collecting 54 items                                                            [0m[1m
+collected 54 items / 50 deselected / 4 selected                                [0m
+
+../../dev::test_setter_early_contact[G20] <- ../tmp/gui/tests/sim/test_sim_integration.py SIM evidence directory /tmp/mill-sim-jfih4egw
+Early contact G20 ProbeResult(request_id='sim-00009', ok=False, machine_in=(), error=' Tool setter: insufficient backoff below Z top', contacts=()) 0.0
+[32mPASSED[0m
+../../dev::test_setter_early_contact[G21] <- ../tmp/gui/tests/sim/test_sim_integration.py Early contact G21 ProbeResult(request_id='sim-00013', ok=False, machine_in=(), error=' Tool setter: insufficient backoff below Z top', contacts=()) 0.0
+[32mPASSED[0m
+../../dev::test_33_tool_setter_measures_length_from_the_top <- ../tmp/gui/tests/sim/test_sim_integration.py Interrupted setter return ProbeResult(request_id='sim-00017', ok=False, machine_in=(), error='Probe interrupted or slow contact unconfirmed', contacts=()) -1.9065166666667814
+[32mPASSED[0m
+../../dev::test_37_setter_calibration_with_the_reference_tool_is_a_proposal <- ../tmp/gui/tests/sim/test_sim_integration.py [32mPASSED[0m
+
+[32m================= [32m[1m4 passed[0m, [33m50 deselected[0m[32m in 275.29s (0:04:35)[0m[32m =================[0m
+RESULT 0
+[  298.640113] reboot: Power down

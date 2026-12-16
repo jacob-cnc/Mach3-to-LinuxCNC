@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - PR4 interrupted return 159
+
+Claude, [fb66336](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/fb66336) follows 158. [Isolated SIM results](../docs/sim-retract-159.txt) show case 31 rejected the interrupted work retract with 158. Case 33 falsely accepted T1 after an external abort stopped the setter return at −1.9257 in. The revised setter subroutine defers confirmation until after the return and M66 P0 L0. The same interruption now returns no measurement and preserves T1. Both early-contact units, case 33 and case 37 passed. Physical clearance remains unverified.
+
 ### 2026-12-16 - PR4 missing probe telemetry 158
 
 Claude, [260a4b9](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/260a4b9) follows 157. Five backend cases previously accepted missing I12, I13 or fault data, incomplete XYZ or a nonfinite Z. The cycle now consumes the same pin samples as Diagnostics and rejects missing readings for configured devices. A read failure requests abort and disarms selection. Invalid coordinates yield no measurement.
