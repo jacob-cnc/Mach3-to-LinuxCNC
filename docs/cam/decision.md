@@ -20,6 +20,8 @@ These are local execution trials with dependencies already present. A disconnect
 
 The [controlled PureCutCNC comparison](README.md#purecutcnc-path-comparison) found pocket tool-center points more than 0.05 mm from the corresponding metric paths even with matching travel bounds. Keep the fallback under review until the differences are explained. No dimensional acceptance threshold has been set.
 
+The [grid experiment](README.md#purecutcnc-grid-comparison) resolved the outside-profile endpoint difference in a diagnostic build only. Both pocket revisions diverged before linear move merging even with the matched grid. Keep the standalone FreeCAD recommendation pending the operator trial.
+
 ## Native editing evidence
 
 FreeCAD's Mod/CAM/Path/Post/Gui/DlgPostProcess.py uses Path.Main.Gui.Editor.CodeEditor and reads edited text back into generated output. On Windows the actual widget accepted a comment, restored the original with undo, and restored the edit with redo on all eight generic posts. A second widget read the edited copy and every original remained byte-identical. The harness supplied disk I/O. This does not establish desktop file handling.

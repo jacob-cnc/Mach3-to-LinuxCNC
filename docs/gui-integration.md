@@ -145,6 +145,8 @@ The combined tree passed 46 focused offline tests including mouse and keyboard r
 
 ### Test history
 
+The seventeen-patch tree 1af5a481 passed all 850 Windows offline tests in 571.63 seconds. All 448 files matched afterward. This run predates the coordinated mock hold proposal.
+
 The fifteen-patch tree 6e6f2e04 passed 842 Windows offline tests in 636.08 seconds. All 446 extracted files matched afterward. This predates the panel Start guard and worker.
 
 The twelve-patch tree c5f5cebc passed all 817 Windows offline tests in 612.19 seconds. All 442 extracted files matched after testing. This run predates the dialog default and coordinate changes.

@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P4.6 PureCutCNC geometry grid and GUI regression
+
+- **Changes** - Added a disposable grid and round-join cap comparison. The pocket diverges at move 216 before linear merging. Matching the grid removed the profile difference only.
+- **Verified** - Two offline trials matched all 24 records. No endpoint effect from the cap adjustment. GUI tree 1af5a481 passed 850 offline tests and all 448 file checks.
+- **Open questions** - Pocket generation remains unresolved. No production CAM settings changed.
+- **Next step** - Keep FreeCAD as the proposed standalone workflow. Claude can review the first seventeen proposals with the full regression evidence.
+
 ### 2026-12-15 - P6.3 synchronized segment evidence
 
 - **Changes** - Added tools/coordination_review.py for separate command, feedback and independent endpoint errors, signed peak differences and sample gaps.

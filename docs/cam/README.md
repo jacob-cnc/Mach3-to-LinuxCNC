@@ -165,6 +165,19 @@ For a control, keep the inch project and post settings and replace only the move
 
 Bundle [stages.mjs](purecut/stages.mjs) like plate.mjs in the same pinned checkout. Run `node runstages.mjs <absolute-controlled-directory> <empty-temporary-directory>`. It checks all four normal exports ignoring generation date and CRLF, prints the stage report and writes two diagnostic text files without overwriting existing files. From this repository run `python -B tools/compare_purecut.py --scaled <same-temporary-directory>`. It checks the diagnostic hashes and compares against the retained metric posts.
 
+### PureCutCNC grid comparison
+
+The first pocket difference occurs **before the linear move merge**. The [24 comparisons](purecut/grid.json) use the metric-source projects and compare move kind and XYZ start and end coordinates in mm at a 0.000001 mm threshold. Each triple gives the metric count, inch count and first differing move (one-based, null for agreement). The raw and merged stages gave the same counts and first differences in these trials. The ordinary engine calls matched the traced results.
+
+| Inch bundle setting | Pocket v1 | Pocket v2 | Outside, both revisions |
+| --- | --- | --- | --- |
+| Default geometry scale, 10,000 per inch | 693 / 690 / 216 | 1377 / 1373 / 216 | 155 / 155 / 1 |
+| Matched physical grid, 254,000 per inch | 693 / 726 / 216 | 1377 / 1442 / 216 | 155 / 155 / agreement |
+
+The default metric scale is 10,000 per mm. Changing the inch scale also changes derived constants. This isolates a scale dependency in the outside profile without identifying a unique rounding operation. Matching the grid did not resolve the pocket. Independently converting the two round-join caps from 0.01 project units to the inch equivalent of 0.01 mm left every recorded kind and endpoint identical to its default-cap counterpart in all 12 paired comparisons. Drilling agreed throughout. These disposable variants produce no posted programs and are unsuitable as production settings.
+
+For replay, copy [grid.mjs](purecut/grid.mjs) to the same pinned checkout used for stages.mjs. Bundle there with `esbuild grid.mjs --bundle --platform=node --format=esm --outfile=rungrid.mjs`. From main, run `python -B docs/cam/purecut/grid_review.py PATH_TO_TRUSTED_RUNGRID_MJS`. The [reader](purecut/grid_review.py) runs the bundle in Node, modifying constants only in private temporary copies. It checks the ordinary results against stages.json and stops if the expected constants change. Compare the parsed JSON with grid.json. Two Windows runs matched all 24 records.
+
 ## Companion editor trial
 
 On Windows, all eight FreeCAD and four controlled PureCutCNC samples passed the offscreen GUI trial with [editor patch d9b891b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d9b891b). Run `python -B tools/check_cam_editor.py PATH_TO_PATCHED_GUI` from main with PyQt5 installed. Use a separate export of the review branch for the GUI.
