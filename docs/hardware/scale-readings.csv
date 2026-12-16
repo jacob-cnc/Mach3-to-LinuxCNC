@@ -1,0 +1,10 @@
+axis,phase,travel_mm,enc0_start,enc1_start,enc2_start,enc0_end,enc1_end,enc2_end,evidence_id
+X,rest,0,,,,,,,
+X,positive,,,,,,,,
+X,negative,,,,,,,,
+Y,rest,0,,,,,,,
+Y,positive,,,,,,,,
+Y,negative,,,,,,,,
+Z,rest,0,,,,,,,
+Z,positive,,,,,,,,
+Z,negative,,,,,,,,

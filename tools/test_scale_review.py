@@ -17,6 +17,22 @@ Z,negative,-10,0,0,-8000,i
 
 
 class ScaleReview(unittest.TestCase):
+    def test_raw_readings(self):
+        raw = DATA.replace("enc0_delta,enc1_delta,enc2_delta",
+                           "enc0_start,enc1_start,enc2_start,enc0_end,enc1_end,enc2_end")
+        lines = raw.splitlines()
+        for i in range(1, len(lines)):
+            fields = lines[i].split(",")
+            start = [-101, 222, 17]
+            end = [a + int(b) for a, b in zip(start, fields[3:6])]
+            fields[3:6] = map(str, start + end)
+            lines[i] = ",".join(fields)
+        sheet = "\n".join(lines)
+        self.assertEqual(evaluate(StringIO(sheet), 0), evaluate(StringIO(DATA), 0))
+        with self.assertRaisesRegex(ValueError, "wrap"):
+            evaluate(StringIO(sheet.replace("-101", "-2147483648", 1).replace(
+                "17,-101,", "17,42,", 1)), 0)
+
     def test_signed_pitch(self):
         rows = evaluate(StringIO(DATA), 0)
         self.assertEqual([v["candidate_counts_per_inch"] for v in rows.values()],

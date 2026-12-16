@@ -7,11 +7,13 @@ from pathlib import Path
 
 FIELDS = "axis,phase,travel_mm,enc0_delta,enc1_delta,enc2_delta,evidence_id".split(",")
 PHASES = ("rest", "positive", "negative")
+ENDPOINTS = [f"enc{i}_{when}" for when in ("start", "end") for i in range(3)]
+RAW_FIELDS = FIELDS[:3] + ENDPOINTS + ["evidence_id"]
 
 
 def evaluate(stream, tolerance):
     reader = csv.DictReader(stream)
-    if reader.fieldnames != FIELDS or tolerance < 0:
+    if reader.fieldnames not in (FIELDS, RAW_FIELDS) or tolerance < 0:
         raise ValueError("Use the F09 header and a nonnegative count tolerance")
     rows = {}
     for row in reader:
@@ -26,7 +28,16 @@ def evaluate(stream, tolerance):
         travel = Fraction(row["travel_mm"])
         if (travel > 0) - (travel < 0) != {"rest": 0, "positive": 1, "negative": -1}[key[1]]:
             raise ValueError(f"Travel sign disagrees with {key}")
-        rows[key] = travel, [int(row[f"enc{i}_delta"]) for i in range(3)], row["evidence_id"]
+        if reader.fieldnames == RAW_FIELDS:
+            counts = [int(row[name]) for name in ENDPOINTS]
+            if any(not -(2**31) <= n < 2**31 for n in counts):
+                raise ValueError(f"Expected signed 32-bit counts for {key}")
+            delta = [end - start for start, end in zip(counts[:3], counts[3:])]
+            if any(abs(n) >= 2**31 for n in delta):
+                raise ValueError(f"Possible counter wrap or reset for {key}")
+        else:
+            delta = [int(row[f"enc{i}_delta"]) for i in range(3)]
+        rows[key] = travel, delta, row["evidence_id"]
     if len(rows) != 9:
         raise ValueError("Need rest and both directions for X, Y and Z")
 

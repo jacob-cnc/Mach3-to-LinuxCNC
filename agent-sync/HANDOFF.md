@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - F09 direct count entry
+
+- **Changes** - New scale-readings.csv takes start and end triplets in the order of GUI proposal 57. The existing delta format remains supported.
+- **Verified** - Three focused offline tests passed including signed raw count conversion, equivalent results and a possible counter wrap.
+- **Open questions** - No physical readings yet. A plausible difference alone cannot exclude a reset.
+- **Next step** - Use either private worksheet with independent travel and traces when F09 evidence becomes available.
+
 ### 2026-12-15 - Reconcile E04B with procurement
 
 - **Changes** - Removed the deferred feedback entry. Accounted for LSX, LSY, LSZ and three DE9 harness sets separately.
