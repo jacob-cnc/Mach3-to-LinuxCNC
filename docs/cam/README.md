@@ -2,6 +2,9 @@
 
 ## P9.2 preview and interpreter
 
+Review 131 adds the checked approach to Run's bounds tooltip. Compare the recorded machine pose at Check time with the actual start before relying on the endpoints. This does not establish fixture clearance.
+[Standalone results](approach-131.txt) use LinuxCNC 2.9.4 rs274 with machine XYZ (1, 2, -0.5), G54 (3, 3, -2) and T1/T2 lengths 1 inch. Results are in inches. Line 18 retains XY, then line 19 reaches (3.5625, 2.6875) for all four posts.
+
 **Verify the approach separately.** Run and Edit assume work X0 Y0 Z0. Line 18 of each retained plate commands only Z. The standalone interpreter fixture starts at work X−3 Y−3 inches, so the plot puts this first vertical move at a different XY location. Line 19 reaches the same XY target from different starting points. Review 130 labels this assumption without changing the program or its approval state.
 
 [Canonical motion records](preview-130.txt) came from standalone LinuxCNC 2.9.4 in isolated Debian 13 using GUI 080f7e7, simulated G54 (3, 3, −2) inches and T1/T2 length 1 inch. These records are independent of live machine position. Run `python -B tools/compare_plate_preview.py TRUSTED_GUI_EXPORT` from main to replay against the plotting reader. The reader was identical in ebfb3b7.

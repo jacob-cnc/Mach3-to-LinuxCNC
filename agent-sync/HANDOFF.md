@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-16 - P9.2 checked machine endpoints
+
+- [7731f3b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/7731f3b0710c865c5ebd62d5dc377bccc12fa515) awaits Claude review on ebfb3b7. Run shows the checked starting pose and first two machine endpoints in the bounds tooltip. Rough plot and Start rules unchanged.
+- Combined 4f722f4 with 125 and 130 passed 36 focused offline checks. See docs/cam/approach-131.txt for four standalone interpreter results. No machine run.
+
+
 ### 2026-12-16 - P9.2 plotted start
 
 - [509f2df](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/509f2dfd6e168ca65c605ccec216476f80c89f6d) labels the assumed work zero on Run and Edit. Review 125 remains separate. Combined 30fd481 on ebfb3b7 matched 503 files and passed 14 offline checks.
