@@ -212,7 +212,7 @@ def test_05_mdi_returns_to_manual_so_wheels_work(backend):
 
 
 def test_06_start_is_a_request_the_gui_dispatches(backend):
-    ensure_on_and_homed(backend)
+    ensure_demo_datum(backend)
     ok(backend.load_program(DEMO))
     s = poll_for(backend, 1)
     before = s.pending_start_request
@@ -350,18 +350,24 @@ def park_at_origin(b):
 # starts the demo, 14 loads tool 1). These helpers give each test its own
 # preconditions so a changed-area subset (-k) runs the same as the full
 # suite. In the full suite they are no-ops.
-def ensure_running(b):
-    if b.poll().program_state in (ProgramState.RUNNING, ProgramState.PAUSED,
-                                  ProgramState.STEP_WAIT):
-        return
+def ensure_demo_datum(b):
+    """Homed Z sits at its top (Z0 machine): give the demo test_05's Z work
+    zero so its Z+0.25 clearance moves stay inside the soft limits."""
     ensure_on_and_homed(b)
-    # Homed Z sits at its top (Z0 machine): give the demo the same work zero
-    # as test_05 so its Z+0.25 clearance moves stay inside the soft limits.
+    if abs(b.poll().offsets.wcs[0][2]) > 1e-9:
+        return                                  # test_05 (or a caller) set it
     ok(b.mdi("G53 G0 X2 Y2 Z-1"))
     poll_for(b, 15, lambda s: abs(s.axes[2].machine_in + 1) < 1e-6
              and gets("mode-is-manual") == "TRUE")
     ok(b.touch_off(2, 0.0))
     poll_for(b, 3, lambda s: abs(s.axes[2].work_in) < 1e-6)
+
+
+def ensure_running(b):
+    if b.poll().program_state in (ProgramState.RUNNING, ProgramState.PAUSED,
+                                  ProgramState.STEP_WAIT):
+        return
+    ensure_demo_datum(b)
     ok(b.load_program(DEMO))
     poll_for(b, 1)
     press("cycle-start", b)
