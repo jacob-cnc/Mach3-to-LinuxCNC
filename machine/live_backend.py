@@ -545,7 +545,13 @@ class LiveBackend(MachineBackend):
         rcode = values.get("rapid-select")
         feed_req = values.get("feed-override")
         sp_req = values.get("spindle-override")
-        spindle_ovr = st.spindle[0].get("override", 1.0) if st.spindle else 1.0
+        # The requested panel setting is not evidence of the applied scale.
+        def readback(value):
+            return value if type(value) in (int, float) and isfinite(value) and value >= 0 else None
+
+        spindle_ovr = readback(st.spindle[0].get("override")) if st.spindle else None
+        feed_ovr = readback(getattr(st, "feedrate", None))
+        rapid_ovr = readback(getattr(st, "rapidrate", None))
         jog_enabled = bool(values.get("jog-enable", False))
         return PanelState(
             wheel_counts=tuple(int(values.get(n, 0)) for n in ("mpg-x", "mpg-y", "mpg-z")),
@@ -553,9 +559,9 @@ class LiveBackend(MachineBackend):
             knob_state="absent" if self._panel_absent else selector_state(code),
             jog_mode=self._jog_mode, pending_jog_mode=self._pending_jog_mode,
             jog_block_reason="" if jog_enabled else "HAL jog-enable off",
-            feed=OverrideChannel(feed_req, st.feedrate, feed_req is not None),
+            feed=OverrideChannel(feed_req, feed_ovr, feed_req is not None),
             spindle=OverrideChannel(sp_req, spindle_ovr, sp_req is not None),
-            rapid=OverrideChannel(RAPID_SELECT_CODES.get(rcode), st.rapidrate,
+            rapid=OverrideChannel(RAPID_SELECT_CODES.get(rcode), rapid_ovr,
                                   rcode in RAPID_SELECT_CODES),
             rapid_code=rcode,
             rapid_state="ok" if rcode in RAPID_SELECT_CODES else selector_state(rcode),

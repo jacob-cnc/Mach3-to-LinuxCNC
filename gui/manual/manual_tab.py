@@ -419,11 +419,13 @@ class ManualTab(QWidget):
                 chip.set("unavailable", "warn")
                 continue
             req.setText("--" if ch.requested is None else f"{ch.requested * 100:5.0f} %")
-            app.setText(f"{ch.applied * 100:5.0f} %")
+            app.setText("--" if ch.applied is None else f"{ch.applied * 100:5.0f} %")
             if key == "rapid" and p.rapid_state == "settling":
                 chip.set("settling: holding last", "warn")
             elif key == "rapid" and p.rapid_state == "reserved":
                 chip.set("unassigned position: Start blocked", "error")
+            elif ch.applied is None:
+                chip.set("applied unavailable", "warn")
             elif ch.stale:
                 chip.set("stale", "warn")
             elif not ch.valid:
