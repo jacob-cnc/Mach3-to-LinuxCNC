@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.5 metric tool edits and a retained controller
+
+- **Changes** - Expanded check_tool_restart.py to edit Z and diameter in mm, inspect two post-save polls and restart the editor with old controller dimensions after a timeout.
+- **Verified** - All four combinations of comment or dimension edit and acknowledgment or timeout passed on f40797b and 3168e179. Each ran nine isolated Python processes overall. Retained controller disagreement blocked overwrite with no reload. Reopening with the saved file restored exact dimensions.
+- **Open questions** - The retained controller case shows old dimensions with a new disk comment before save. This is offline evidence using fake bindings.
+- **Next step** - Codex will review advance warning for the mixed tool data.
+
 ### 2026-12-15 - Full offline regression through panel sampling
 
 - **Changes** - Recorded the completed regression for the queue at 7a31168.
