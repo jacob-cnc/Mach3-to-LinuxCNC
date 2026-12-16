@@ -5,8 +5,8 @@ Engine): a bright dot for the tool, a trail of recent positions and a dashed
 travel envelope. Mill changes (plan doc "Mill GUI plan", 2026-12-16): no
 diameter or radius handling, a plane selector (XY, XZ, YZ) like the Run tab
 preview, the envelope from the controller INI soft limits, and a marker at
-the active work zero. 2D only for now; an isometric view comes later if
-setups show a need for it.
+the active work zero. Plus a fixed isometric 3D view
+(gui/components/views.py; Jacob, 2026-12-16).
 
 Read-only. It draws snapshots and never sends a command. Positions are
 machine coordinates (inches internally, display units on screen), so the
@@ -25,10 +25,13 @@ from PyQt5.QtWidgets import QComboBox, QHBoxLayout, QLabel, QPushButton, QVBoxLa
 
 from gui.colors import COLORS, FONTS
 from gui.components.hover_readout import attach_hover
+from gui.components.views import (
+    ISO, PLANES, VIEWS, add_triad, bounds, box_corners, box_edges, project, project_all,
+    set_view_axes,
+)
 from gui.unit_state import UnitState
 from machine.interface import Freshness, MachineSnapshot
 
-PLANES = {"XY": (0, 1), "XZ": (0, 2), "YZ": (1, 2)}
 TRAIL_MAX_POINTS = 600            # 30 s of history at the 50 ms poll
 TRAIL_MIN_STEP_IN = 0.0002        # skip points closer than this to the last one
 
@@ -57,8 +60,8 @@ class PositionView(QWidget):
         row = QHBoxLayout()
         row.addWidget(QLabel("Plane"))
         self.plane = QComboBox()
-        self.plane.addItems(list(PLANES))
-        self.plane.setToolTip("Viewing plane. Changes the view only.")
+        self.plane.addItems(list(VIEWS))
+        self.plane.setToolTip("Viewing plane, or a fixed isometric 3D view. Changes the view only.")
         self.plane.currentIndexChanged.connect(lambda _i: self.redraw(refit=True))
         row.addWidget(self.plane)
         self.btn_fit = QPushButton("Fit envelope")
@@ -99,25 +102,36 @@ class PositionView(QWidget):
         self.redraw(refit=True)
 
     # ------------------------------------------------------------ helpers
-    def _axes(self) -> tuple:
-        return PLANES[self.plane.currentText()]
+    def _view(self) -> str:
+        return self.plane.currentText()
 
-    def envelope(self) -> Optional[tuple]:
-        """((amin, amax), (bmin, bmax)) of the current plane in inches."""
+    def _axes(self) -> tuple:
+        """Plane axes; the isometric view has none (XY stands in)."""
+        return PLANES.get(self._view(), (0, 1))
+
+    def limits3(self) -> Optional[tuple]:
+        """((min, max) for X, Y, Z) in inches, or None when unknown or invalid."""
         try:
             lim = tuple(self._limits() or ())
         except Exception:  # noqa: BLE001 - an unreadable INI only hides the box
             lim = ()
         if len(lim) != 3:
             return None
-        a, b = self._axes()
         try:
-            box = tuple((float(lim[i][0]), float(lim[i][1])) for i in (a, b))
-        except (TypeError, ValueError, IndexError):
+            box = tuple((float(lo), float(hi)) for lo, hi in lim)
+        except (TypeError, ValueError):
             return None
         if not all(isfinite(v) for pair in box for v in pair) or any(lo > hi for lo, hi in box):
             return None
         return box
+
+    def envelope(self) -> Optional[tuple]:
+        """((amin, amax), (bmin, bmax)) of the current plane in inches."""
+        box = self.limits3()
+        if box is None:
+            return None
+        a, b = self._axes()
+        return box[a], box[b]
 
     def trail_points(self) -> list:
         return list(self._trail)
@@ -126,24 +140,29 @@ class PositionView(QWidget):
     def redraw(self, refit: bool = False) -> None:
         self.plot.clear()
         self._env_item = self._trail_item = self._dot_item = self._zero_item = None
+        self._triad = []
+        view = self._view()
         a, b = self._axes()
         k = self.units.to_display(1.0)
         u = self.units.suffix
-        self.plot.setLabel("bottom", f"{'XYZ'[a]} machine ({u})")
-        self.plot.setLabel("left", f"{'XYZ'[b]} machine ({u})")
-        box = self.envelope()
+        set_view_axes(self.plot, view, f"{'XYZ'[a]} machine ({u})", f"{'XYZ'[b]} machine ({u})")
+        box = self.limits3()
         if box:
-            (a0, a1), (b0, b1) = box
             self._env_item = self.plot.plot(
-                [a0 * k, a1 * k, a1 * k, a0 * k, a0 * k],
-                [b0 * k, b0 * k, b1 * k, b1 * k, b0 * k],
+                *box_edges(view, box, k), connect="finite",
                 pen=pg.mkPen(COLORS["graph_stock"], width=1, style=Qt.DashLine))
+            if view == ISO:
+                span = max(hi - lo for lo, hi in box) or 1.0
+                self._triad = add_triad(self.plot, tuple(lo for lo, _ in box),
+                                        max(span * 0.12, 0.5), k)
         self._trail_item = self.plot.plot(
             [], [], pen=pg.mkPen(COLORS["graph_feed"], width=2))
         self._zero_item = pg.ScatterPlotItem(
             [], [], size=14, symbol="+", pen=pg.mkPen(COLORS["graph_arc"], width=2),
             brush=None)
         self.plot.addItem(self._zero_item)
+        self._drop_item = self.plot.plot(
+            [], [], pen=pg.mkPen(COLORS["graph_crosshair"], width=1, style=Qt.DotLine))
         self._dot_item = pg.ScatterPlotItem(
             [], [], size=12, brush=pg.mkBrush(COLORS["graph_tool_dot"]),
             pen=pg.mkPen(COLORS["text_primary"]))
@@ -153,43 +172,47 @@ class PositionView(QWidget):
             self.fit()
 
     def _draw_dynamic(self) -> None:
-        a, b = self._axes()
+        view = self._view()
         k = self.units.to_display(1.0)
         if self._trail_item is not None:
             pts = self._trail
-            if len(pts) > 1:
-                self._trail_item.setData([p[a] * k for p in pts], [p[b] * k for p in pts])
-            else:
-                self._trail_item.setData([], [])
+            self._trail_item.setData(*project_all(view, pts, k) if len(pts) > 1 else ([], []))
         if self._dot_item is not None:
-            if self._pos is None:
-                self._dot_item.setData([], [])
-            else:
-                self._dot_item.setData([self._pos[a] * k], [self._pos[b] * k])
+            self._dot_item.setData(*project_all(view, [self._pos] if self._pos else [], k))
         if self._zero_item is not None:
-            if self._work_zero is None:
-                self._zero_item.setData([], [])
+            self._zero_item.setData(
+                *project_all(view, [self._work_zero] if self._work_zero else [], k))
+        if getattr(self, "_drop_item", None) is not None:
+            # Isometric depth cue: a dotted drop line from the spindle to the
+            # table (Z minimum), so height reads at a glance.
+            box = self.limits3()
+            if view == ISO and self._pos is not None and box:
+                floor = (self._pos[0], self._pos[1], box[2][0])
+                self._drop_item.setData(*project_all(view, [self._pos, floor], k))
             else:
-                self._zero_item.setData([self._work_zero[a] * k], [self._work_zero[b] * k])
+                self._drop_item.setData([], [])
 
     def fit(self) -> None:
         """Frame the envelope, or the tool when the travel is unknown."""
         k = self.units.to_display(1.0)
-        box = self.envelope()
+        box = self.limits3()
         vb = self.plot.getViewBox()
+        view = self._view()
         if box:
-            (a0, a1), (b0, b1) = box
-            vb.setRange(xRange=(a0 * k, a1 * k), yRange=(b0 * k, b1 * k), padding=0.04)
+            (u0, u1), (v0, v1) = bounds(view, box_corners(box), k)
+            vb.setRange(xRange=(u0, u1), yRange=(v0, v1), padding=0.04)
             self._fitted = True
             self.auto_fit = True
         elif self._pos is not None:
-            a, b = self._axes()
+            pu, pv = project(view, self._pos)
             span = 1.0 * k
-            vb.setRange(xRange=(self._pos[a] * k - span, self._pos[a] * k + span),
-                        yRange=(self._pos[b] * k - span, self._pos[b] * k + span))
+            vb.setRange(xRange=(pu * k - span, pu * k + span),
+                        yRange=(pv * k - span, pv * k + span))
             self._fitted = True
 
     def _hover_text(self, x: float, y: float) -> str:
+        if self._view() == ISO:
+            return ""          # a screen point is a line in 3D: no single coordinate
         a, b = self._axes()
         n = 3 if self.units.is_metric else 4
         return f"{'XYZ'[a]} {x:.{n}f}  {'XYZ'[b]} {y:.{n}f} {self.units.suffix}"

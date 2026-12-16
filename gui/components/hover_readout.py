@@ -86,6 +86,8 @@ class HoverReadout(QObject):
             text = self.fmt(x, y)
         except Exception:  # noqa: BLE001 - a bad formatter must not break the plot
             text = f"{x:.4f}, {y:.4f}"
+        if not text:
+            return             # this view has no meaningful coordinate pair
         self.label.setText(text)
         self.label.adjustSize()
         local = self._local

@@ -213,3 +213,39 @@ def test_hover_label_waits_two_seconds_still(qtbot):
     qtbot.waitUntil(h.label.isVisible, timeout=3000)
     h.on_moved(vb.mapViewToScene(pg.Point(4.0, 2.0)))     # moving hides it again
     assert not h.label.isVisible() and h.timer.isActive()
+
+
+def test_isometric_projection_directions():
+    from gui.components.views import ISO, box_edges, project
+    assert project(ISO, (0, 0, 0)) == (0, 0)
+    u, v = project(ISO, (1, 0, 0))
+    assert u > 0 and v > 0                    # +X right and up
+    u, v = project(ISO, (0, 1, 0))
+    assert u < 0 and v > 0                    # +Y left and up
+    assert project(ISO, (0, 0, 1)) == (0, 1)  # +Z straight up
+    us, _ = box_edges(ISO, ((0, 1), (0, 1), (0, 1)))
+    assert len(us) == 12 * 3                  # 12 edges, NaN separated
+
+
+def test_isometric_view_in_manual_and_previews(win, clock):
+    from gui.components.views import ISO
+    b = win.backend
+    assert b.estop_reset().ok and b.machine_on().ok and b.home_all().ok
+    step(win, clock, 1.5)
+    view = win.manual.position_view
+    view.plane.setCurrentText(ISO)
+    assert view._env_item is not None and len(view._triad) == 6
+    xs, ys = view._dot_item.getData()
+    assert len(xs) == 1 and len(view._drop_item.getData()[0]) == 2
+    assert not view.plot.getPlotItem().getAxis("bottom").isVisible()
+    assert view._hover_text(1.0, 1.0) == ""      # no single 3D point under the cursor
+    view.plane.setCurrentText("XY")
+    assert view.plot.getPlotItem().getAxis("bottom").isVisible()
+    drop = view._drop_item.getData()[0]
+    assert drop is None or len(drop) == 0
+    for preview in (win.run.preview, win.edit.preview):
+        preview.set_segments([("feed", [(0, 0, 0), (1, 0, -0.1)])])
+        preview.plane.setCurrentText(ISO)
+        assert preview._hover_text(0.5, 0.5) == ""
+        preview.set_tool((0.5, 0.0, 0.0))
+        assert len(preview._tool_item.getData()[0]) == 1

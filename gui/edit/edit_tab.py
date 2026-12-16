@@ -34,6 +34,7 @@ from PyQt5.QtWidgets import (
 
 from gui.colors import COLORS, FONTS
 from gui.components.hover_readout import attach_hover
+from gui.components.views import ISO, PLANES, VIEWS, add_triad, project_all, set_view_axes
 from gui.components.widgets import Chip, big_button
 from gui.edit.editor_widgets import FindReplaceBar, GCodeEditor, GCodeHighlighter
 from gui.start_gate import EditorStatus
@@ -44,7 +45,6 @@ from machine.interface import CommandResult, MachineBackend, MachineSnapshot, Op
 from gui.program_gate import Outcome, ProgramGate, stage_dir
 from machine.program_check import ProgramCheck, check_program, find_rs274, live_params
 
-PLANES = {"XY": (0, 1), "XZ": (0, 2), "YZ": (1, 2)}
 ACTIVE = (ProgramState.RUNNING, ProgramState.PAUSED, ProgramState.STEP_WAIT)
 
 
@@ -82,7 +82,7 @@ class PreviewPlot(QWidget):
         lay.setContentsMargins(0, 0, 0, 0)
         row = QHBoxLayout()
         self.plane = QComboBox()
-        self.plane.addItems(list(PLANES))
+        self.plane.addItems(list(VIEWS))
         self.plane.currentIndexChanged.connect(lambda _i: self.redraw())
         self.chip = Chip("No preview", "idle")
         row.addWidget(QLabel("Plane"))
@@ -112,6 +112,8 @@ class PreviewPlot(QWidget):
         units.changed.connect(lambda _u: self.redraw())
 
     def _hover_text(self, x: float, y: float) -> str:
+        if self.plane.currentText() == ISO:
+            return ""          # a screen point is a line in 3D: no single coordinate
         a, b = PLANES[self.plane.currentText()]
         n = 3 if self.units.is_metric else 4
         return f"{'XYZ'[a]} {x:.{n}f}  {'XYZ'[b]} {y:.{n}f} {self.units.suffix} work"
@@ -158,7 +160,8 @@ class PreviewPlot(QWidget):
     def redraw(self) -> None:
         self.plot.clear()
         self._tool_item = self._hl_items = None
-        a, b = PLANES[self.plane.currentText()]
+        view = self.plane.currentText()
+        a, b = PLANES.get(view, (0, 1))
         k = self.units.to_display(1.0)
         colors = {"rapid": COLORS["graph_rapid"], "feed": COLORS["graph_feed"],
                   "arc": COLORS["graph_arc"]}
@@ -166,7 +169,10 @@ class PreviewPlot(QWidget):
             kind, pts = seg[0], seg[1]
             pen = pg.mkPen(colors[kind], width=2,
                            style=Qt.DashLine if kind == "rapid" else Qt.SolidLine)
-            self.plot.plot([p[a] * k for p in pts], [p[b] * k for p in pts], pen=pen)
+            self.plot.plot(*project_all(view, pts, k), pen=pen)
+        if view == ISO and self._segments:
+            span = max((hi - lo for lo, hi in self._bounds), default=1.0) if self._bounds else 1.0
+            add_triad(self.plot, (0.0, 0.0, 0.0), max(span * 0.15, 0.1), k)   # at work zero
         self._draw_highlight()
         self._draw_tool()
         u = self.units.suffix
@@ -174,8 +180,7 @@ class PreviewPlot(QWidget):
             spans = "    ".join(f"{axis} {self.units.length(lo)} to {self.units.length(hi)}"
                                 for axis, (lo, hi) in zip("XYZ", self._bounds))
             self.ranges.setText(f"Plotted work points ({u})    {spans}")
-        self.plot.setLabel("bottom", f"{'XYZ'[a]} ({u})")
-        self.plot.setLabel("left", f"{'XYZ'[b]} ({u})")
+        set_view_axes(self.plot, view, f"{'XYZ'[a]} ({u})", f"{'XYZ'[b]} ({u})")
 
     def _draw_tool(self) -> None:
         if self._tool_item is not None:
@@ -183,10 +188,9 @@ class PreviewPlot(QWidget):
             self._tool_item = None
         if self._tool is None:
             return
-        a, b = PLANES[self.plane.currentText()]
         k = self.units.to_display(1.0)
         self._tool_item = pg.ScatterPlotItem(
-            [self._tool[a] * k], [self._tool[b] * k], size=12,
+            *project_all(self.plane.currentText(), [self._tool], k), size=12,
             brush=pg.mkBrush(COLORS["graph_tool_dot"]), pen=pg.mkPen(COLORS["text_primary"]))
         self.plot.addItem(self._tool_item)
 
@@ -196,14 +200,14 @@ class PreviewPlot(QWidget):
         self._hl_items = []
         if self._hl_line is None:
             return
-        a, b = PLANES[self.plane.currentText()]
+        view = self.plane.currentText()
         k = self.units.to_display(1.0)
         pen = pg.mkPen(COLORS["graph_crosshair"], width=4)
         for seg in self._segments:
             if len(seg) > 2 and seg[2] == self._hl_line:
                 pts = seg[1]
                 self._hl_items.append(
-                    self.plot.plot([p[a] * k for p in pts], [p[b] * k for p in pts], pen=pen))
+                    self.plot.plot(*project_all(view, pts, k), pen=pen))
 
     def invalidate(self) -> None:
         self._bounds = None
