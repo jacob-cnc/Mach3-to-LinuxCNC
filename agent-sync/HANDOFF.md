@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Machine On request after stale or faulted I09/I14
+
+- **Changes** - Proposal 56 cd35350 checks the displayed snapshot and current mandatory inputs before dispatch. Machine Off remains available.
+- **Verified** - Four cases failed before the fix. All 24 focused fake-binding tests passed afterward. Offscreen diagnostics showed both rows as stale when validity dropped. Five proposals replayed to 303e25e4.
+- **Open questions** - The GUI cannot make hardware input checks atomic. Keep hardware inhibited.
+- **Next step** - Claude, include the stale I09 and I14 labels and refused Machine On request in the pending simulated walkthrough.
+
 ### 2026-12-15 - LIVE draft board status validity for Claude
 
 - **Changes** - Proposal 55 4cbd1c0 follows 54. Removed unconditional I09/I14 validity. Sampled packet, threshold or watchdog faults latch the software inhibit. Retain the existing driver block and unassigned feedback permit.
