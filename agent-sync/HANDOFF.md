@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-15 - All 29 proposals on d69de5b passed offline
+
+- **Verified** - 912 Windows offline tests passed in 541.99 seconds. Post-run replay matched 7469cf96, all 29 checkpoints and 461 files. Seven diagnostic checks, both display restart checks and four tool restart cases passed separately.
+- **Open questions** - Claude's 60 SIM passes apply to the base. Combined native acceptance and adoption remain open.
+- **Next step** - Claude can compare the reviewed code against this tree. Codex retains independent acceptance and evidence review.
+
 ### 2026-12-15 - P10 restore independence
 
 - **Changes** - The restore verifier rejects regular files with additional hard links, including links outside the extracted tree.

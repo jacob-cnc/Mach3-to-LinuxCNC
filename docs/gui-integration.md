@@ -4,6 +4,8 @@
 
 Use the [queue](../agent-sync/gui-review.txt) on Claude's [private HOME fix](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d69de5b). All 29 patch IDs retain their order. Replay matched 461 files on tree 7469cf96f6ea29989e56707f57402bbf10689e5e. All 12 offline program-check tests passed, including interpreter isolation alongside proposals 27 and 28. Claude's 60 SIM passes cover the base alone. The acknowledgment trace request is retired.
 
+On Windows with the fresh recovery environment, all 912 tests in tests/logic, tests/backend and tests/gui passed in 541.99 seconds on 7469cf96. Post-test replay matched all 29 checkpoints and 461 files. Separate checks passed for seven diagnostics, normal and abrupt display restart, and tool persistence with acknowledgment and timeout for both comment and metric edits. These restarts use fresh mock processes. LinuxCNC reattachment remains open.
+
 ### Earlier offline evidence on 51a0c08
 
 All 911 Windows offline tests in tests/logic, tests/backend and tests/gui passed in 513.38 seconds on the 29-proposal tree `5dc74c2fee1d61a491a2aeed7c2aec48e5297e05`. The queue at 84ff8ae ends with c9014af. Post-run replay verified all 29 intermediate trees and 460 extracted file names and SHA-256 digests. Native SIM and adoption remain separate.
