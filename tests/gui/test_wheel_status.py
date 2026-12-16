@@ -68,3 +68,23 @@ def test_drive_state_dots_live_in_the_ribbon(win):
     win.ribbon.set_drive_states(tab.wheel_state)
     dot = win.ribbon.drive_dots["X"]
     assert dot.state == "moving" and "X wheel: moving" in dot.toolTip()
+
+
+def test_wheel_input_without_motion_is_reported(qtbot, mock, monkeypatch):
+    # Codex R15: a coarse spin past a soft limit is dropped silently by LinuxCNC.
+    monkeypatch.setattr("gui.manual.manual_tab.manual_block_reason", lambda s: "")
+    tab = ManualTab(mock, UnitState(), None)
+    qtbot.addWidget(tab)
+    panel = replace(mock.snapshot.panel, connected=True, knob_detent=4,
+                    knob_state="ok", jog_block_reason="", wheel_counts=(0, 0, 0))
+    snap = replace(mock.snapshot, panel=panel, timestamp=10.0)
+    tab.update_snapshot(snap)
+    turned = replace(snap, panel=replace(panel, wheel_counts=(-400, 0, 0)), timestamp=10.1)
+    tab.update_snapshot(turned)
+    assert "no motion" not in tab.lbl_jog_block.text()
+    tab.update_snapshot(replace(turned, timestamp=11.2))
+    assert tab.lbl_jog_block.text() == "Wheel input detected, no motion observed (X)"
+    moving = replace(turned, timestamp=11.3,
+                     axes=(replace(turned.axes[0], moving=True),) + turned.axes[1:])
+    tab.update_snapshot(moving)
+    assert "no motion" not in tab.lbl_jog_block.text()

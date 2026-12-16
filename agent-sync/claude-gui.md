@@ -4,6 +4,12 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - R15 GUI hint: "Wheel input detected, no motion observed"
+
+- Codex wording used. Manual tab: if a live wheel's count changes and that axis does
+  not move within 1.0 s, the M31 status line reads "Wheel input detected, no motion
+  observed (X)". Cleared when the axis moves or the wheels lock. Test added.
+
 ### 2026-12-16 - M31 is global; wheel drive state moved to the ribbon
 
 - Jacob: the wheel setting is global, so no per-axis rows. M31 now has only jog mode

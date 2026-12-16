@@ -69,6 +69,9 @@ class ManualTab(QWidget):
         root.setSpacing(8)
 
         self._all_homed: Optional[bool] = None
+        # R15: wheel counts that change while live but produce no motion.
+        self._wheel_last: list = [None] * 3
+        self._wheel_input_t: list = [None] * 3
         # Position viewer (M61) is the centre and largest element; the operator
         # controls support it on either side (Jacob, 2026-12-16).
         left = QVBoxLayout()
@@ -121,6 +124,21 @@ class ManualTab(QWidget):
                 f"QPushButton:disabled {{ background-color: {COLORS['bg_surface']};"
                 f" color: {COLORS['text_disabled']}; }}")
             b.setProperty("jogState", state)
+
+    NO_MOTION_S = 1.0
+
+    def _track_wheel_input(self, i: int, count: int, moving: bool, locked: bool,
+                           now: float) -> None:
+        last, self._wheel_last[i] = self._wheel_last[i], count
+        if locked or moving:
+            self._wheel_input_t[i] = None
+        elif last is not None and count != last and self._wheel_input_t[i] is None:
+            self._wheel_input_t[i] = now
+
+    def stalled_wheels(self, now: float) -> list:
+        """Axes whose wheel turned while live with no motion for NO_MOTION_S."""
+        return [AXIS_LETTERS[i] for i, t in enumerate(self._wheel_input_t)
+                if t is not None and now - t >= self.NO_MOTION_S]
 
     def _build_wheels(self) -> QWidget:
         sec = self.sec_wheels = Section("Handwheels  (P00 X • P01 Y • P02 Z)", collapsible=True)
@@ -414,6 +432,7 @@ class ManualTab(QWidget):
                     self.wheel_state[i].set("locked", "idle")
                 continue
             ax = s.axes[i]
+            self._track_wheel_input(i, p.wheel_counts[i], ax.moving, bool(why), s.timestamp)
             if why:
                 self.wheel_state[i].set("locked", "idle")
             elif ax.moving:
@@ -435,6 +454,10 @@ class ManualTab(QWidget):
             self.lbl_jog_block.setText(f"Wheels locked: {why}")
         elif missing:
             self.lbl_jog_block.setText(f"Wheel counts unavailable: {', '.join(missing)}")
+        elif self.stalled_wheels(s.timestamp):
+            # Codex R15 wording: counts and enable alone cannot name the cause.
+            self.lbl_jog_block.setText("Wheel input detected, no motion observed ("
+                                       + ", ".join(self.stalled_wheels(s.timestamp)) + ")")
         else:
             self.lbl_jog_block.setText("")          # nothing to explain when wheels are live
         self.btn_abort.setEnabled(s.connected)
