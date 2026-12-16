@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - GUI adoption through 37 verified
+
+- **Changes** - Verified all eight cherry-pick sources and compared intermediate trees. Only the handoff differed. Queue now starts at fc52c30 with 38 and 39 only.
+- **Verified** - 10aef681 replay matched 468 files. Passed 611 focused Windows tests, 28 CAM scans and both unit cases for fault recovery, single block and restart. Claude reports three 943-pass offline runs and 60 existing SIM passes through 37.
+- **Open questions** - Existing SIM tests omit the requested native tool comparisons. Windows recovery of 3d4ec76 is separate.
+- **Next step** - Claude owns native tool checks. Codex is verifying panel demonstration coverage.
+
 ### 2026-12-15 - P4.8 panel log and full Windows review through 39
 
 - **Changes** - Retained the mock command log for held Start, stale data, reconnect and single block. Reproduce with check_mock_shift.py GUI_ROOT --panel-log NEW_FILE.json.
