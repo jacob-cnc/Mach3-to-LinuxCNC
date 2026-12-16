@@ -1,0 +1,44 @@
+START
+8708924fa6d44bde4bd65ad0f562b7df034bc9cace60334d29e198f438e2d753  gui/run/run_tab.py
+1c7d29278eff38adf2f9a6d8442aec52f05beb854b3699a0608302768f074639  tests/bounds_display.py
+53647c36e88833ff0ff3b331dcb24e4bb85ef758009fdd48387f624e14d7756a  tests/sim/test_sim_integration.py
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-user'
+<PyQt5.QtWidgets.QApplication object at 0x7fc1d9cecef0>
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-user'
+SIM evidence directory /tmp/mill-sim-y4pfpvxn
+Checked bounds 0f63fe4a in X  +0.0000 (start pose) to +4.5625 (L158)
+Checked bounds 0f63fe4a in Y  +0.0000 (start pose) to +4.0625 (L156)
+Checked bounds 0f63fe4a in Z  -1.2500 (L130) to +0.0000 (start pose)
+Checked bounds 0f63fe4a mm X  +0.000 (start pose) to +115.887 (L158)
+Checked bounds 0f63fe4a mm Y  +0.000 (start pose) to +103.188 (L156)
+Checked bounds 0f63fe4a mm Z  -31.750 (L130) to +0.000 (start pose)
+SIM CAM Check plate-inch-v2-G20.txt 0f63fe4ab83e313119fdadca3da6f68ea003a6589070ef4ff942351b230800ff /tmp/pytest-of-user/pytest-0/cam0/industry-mill-loaded-user/plate-inch-v2-G20-0f63fe4ab83e.ngc Interpreter OK: 132 moves, all inside the soft limits; inside the accepted SIM subset
+Checked bounds dec08a6b in X  +0.0000 (start pose) to +4.5625 (L158)
+Checked bounds dec08a6b in Y  +0.0000 (start pose) to +4.0625 (L156)
+Checked bounds dec08a6b in Z  -1.2500 (L130) to +0.0000 (start pose)
+Checked bounds dec08a6b mm X  +0.000 (start pose) to +115.887 (L158)
+Checked bounds dec08a6b mm Y  +0.000 (start pose) to +103.188 (L156)
+Checked bounds dec08a6b mm Z  -31.750 (L130) to +0.000 (start pose)
+SIM CAM Check plate-inch-v2-G21.txt dec08a6b39b376446681a5f239c53d8b3b80e7d6fa0445bca4a49a4dfd05b854 /tmp/pytest-of-user/pytest-0/cam0/industry-mill-loaded-user/plate-inch-v2-G21-dec08a6b39b3.ngc Interpreter OK: 132 moves, all inside the soft limits; inside the accepted SIM subset
+Checked bounds b2df25ef in X  +0.0000 (start pose) to +4.5625 (L158)
+Checked bounds b2df25ef in Y  +0.0000 (start pose) to +4.0625 (L156)
+Checked bounds b2df25ef in Z  -1.2500 (L130) to +0.0000 (start pose)
+Checked bounds b2df25ef mm X  +0.000 (start pose) to +115.887 (L158)
+Checked bounds b2df25ef mm Y  +0.000 (start pose) to +103.188 (L156)
+Checked bounds b2df25ef mm Z  -31.750 (L130) to +0.000 (start pose)
+SIM CAM Check plate-mm-v2-G20.txt b2df25ef3343dbe95449cd7e1b03b09356cf98dda36db790a8e28119c1bfbc47 /tmp/pytest-of-user/pytest-0/cam0/industry-mill-loaded-user/plate-mm-v2-G20-b2df25ef3343.ngc Interpreter OK: 132 moves, all inside the soft limits; inside the accepted SIM subset
+Checked bounds 02a2c175 in X  +0.0000 (start pose) to +4.5625 (L158)
+Checked bounds 02a2c175 in Y  +0.0000 (start pose) to +4.0625 (L156)
+Checked bounds 02a2c175 in Z  -1.2500 (L130) to +0.0000 (start pose)
+Checked bounds 02a2c175 mm X  +0.000 (start pose) to +115.887 (L158)
+Checked bounds 02a2c175 mm Y  +0.000 (start pose) to +103.188 (L156)
+Checked bounds 02a2c175 mm Z  -31.750 (L130) to +0.000 (start pose)
+SIM CAM Check plate-mm-v2-G21.txt 02a2c175ec224e5e0dd036e9e092e09a05d4da35549c46d5968c96300542876e /tmp/pytest-of-user/pytest-0/cam0/industry-mill-loaded-user/plate-mm-v2-G21-02a2c175ec22.ngc Interpreter OK: 132 moves, all inside the soft limits; inside the accepted SIM subset
+CAM bounds delta in inch [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+CAM bounds delta in mm [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+[32m.[0m
+[32m[32m[1m1 passed[0m[32m in 297.06s (0:04:57)[0m[0m
+cat: can't open '/tmp/linuxcnc_debug.txt': No such file or directory
+cat: can't open '/tmp/linuxcnc_print.txt': No such file or directory
+DONE
+[  344.103920] reboot: Power down

@@ -66,6 +66,10 @@ For selective review, apply 88 after the GUI base, 89 after 81 and 88, and 94 af
 
 ### Trial 111 portable runner
 
+[Controller SIM transcript](cam/sim-111.txt) from 2026-12-16. All four retained FreeCAD snapshots passed Load and Check. The Run tab showed the expected low and high endpoints and sources for XYZ in both display units. Both post pairs had zero difference across all six bounds with the simulated starting position included. This does not compare intermediate geometry. The checker counted 132 moves including the synthetic starting position versus 131 in the [standalone comparison](program-handoff.md#standalone-linuxcnc-interpreter-run-109).
+
+The isolated Debian guest ran the CAM case directly as an unprivileged user using LinuxCNC 2.9.4 SIM and Qt offscreen. It preloaded gui.run.run_tab before simulator startup. The three file hashes at the top match the staged trial 111 source. The two missing optional debug files were requested after pytest exited. This was a focused controller test. It did not start the CAM cycles or exercise a physical machine.
+
 [Trial 111](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/dd0db0493a0b1dab093f32171eb74fdb7436f17d) adds the start pose fix and a status poll before each test load. [Trial 110](cam/sim-110.txt) verified the first snapshot in both units. The isolated Run tab had no timer during rendering and the backend rejected the stale second load. The freshness threshold stays unchanged. Local Mill-SIM-111.pyz SHA-256 is `6c4f49e3bbd79f9d8a11980e0fd8273e7239f1306b84bd3a38fd720c4e51f377`.
 
 Build the portable runner on a trusted checkout with both histories. Transfer only the resulting zipapp to the isolated host and verify its SHA-256 against the builder's output before running it. LinuxCNC and the test Python environment must already be installed on the destination.
