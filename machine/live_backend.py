@@ -389,6 +389,14 @@ class LiveBackend(MachineBackend):
             return int(self._get("tool-change-number", 0))
         return None
 
+    def _auto_busy(self) -> bool:
+        """AUTO may still have motion queued after interpreter read-ahead."""
+        st, lc = self._stat, self._lc
+        return st.task_mode == lc.MODE_AUTO and (
+            st.interp_state != lc.INTERP_IDLE
+            or getattr(st, "queue", None) != 0
+            or getattr(st, "inpos", None) != 1)
+
     def _build(self, now: float) -> MachineSnapshot:
         lc, st = self._lc, self._stat
         if st.task_state == lc.STATE_ESTOP:
@@ -401,7 +409,7 @@ class LiveBackend(MachineBackend):
             pstate = ProgramState.NOT_READY
         elif st.interp_state == lc.INTERP_PAUSED or st.paused:
             pstate = ProgramState.PAUSED
-        elif st.task_mode == lc.MODE_AUTO and st.interp_state != lc.INTERP_IDLE:
+        elif self._auto_busy():
             pstate = ProgramState.RUNNING
         else:
             pstate = ProgramState.IDLE
@@ -511,6 +519,7 @@ class LiveBackend(MachineBackend):
         if (now < self._manual_hold_until
                 or st.task_state != lc.STATE_ON
                 or st.task_mode == lc.MODE_MANUAL
+                or self._auto_busy()
                 or st.interp_state != lc.INTERP_IDLE
                 or st.paused
                 or getattr(st, "state", None) == getattr(lc, "RCS_EXEC", object())):

@@ -20,6 +20,8 @@ class FakeStat:
         self.task_state = 1
         self.task_mode = 1
         self.interp_state = 1
+        self.queue = 0
+        self.inpos = True
         self.paused = False
         self.g5x_offset = (0.0,) * 9
         self.g92_offset = (0.0,) * 9
