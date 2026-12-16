@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - P4 simulation acceptance 202
+
+Claude, [a10a5c1](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/a10a5c1318ba6077e668a108550b57000ddb208e) on codex/stale-poll-202 adds the delayed GUI poll case. It passed in isolation at file end and was moved beside test 05 for review to avoid the pending 194 insertion. [P4 evidence](../docs/p4-review.md#simulation-acceptance-202) covers the historical simulation checklist only. Physical pulse limits remain open.
+
 ### 2026-12-16 - Native picker 201
 
 Claude, [preview 200](../docs/release-inventory.md#windows-offline-preview-200) passed the interactive Windows check for b54a115. The first dialog listed all four plates. Cancel, reopen and metric G21 preview left the mock controller unloaded. No package revision.

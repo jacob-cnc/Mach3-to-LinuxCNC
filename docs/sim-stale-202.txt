@@ -1,0 +1,19 @@
+LinuxCNC SIM 34df011 plus test_stale_poll_does_not_defer_mdi appended for isolated execution.
+START
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.13.5, pytest-8.3.5, pluggy-1.5.0 -- /usr/bin/python3
+PyQt5 5.15.11 -- Qt runtime 5.15.15 -- Qt compiled 5.15.15
+rootdir: /dev
+configfile: null
+plugins: qt-4.4.0
+[1mcollecting ... [0m[1m
+collecting 56 items                                                            [0m[1m
+collected 56 items / 55 deselected / 1 selected                                [0m
+../../dev::test_stale_poll_does_not_defer_mdi <- ../tmp/gui/tests/sim/test_sim_integration.py SIM evidence directory /tmp/mill-sim-xx1233vw
+Delayed GUI G20 G21 CommandResult(request_id='sim-00005', command='mdi', status=<CommandStatus.REJECTED: 'rejected'>, reason='machine data stale')
+Recovered without replay G20
+Explicit retry G21
+[32mPASSED[0m
+[32m================= [32m[1m1 passed[0m, [33m55 deselected[0m[32m in 83.41s (0:01:23)[0m[32m ==================[0m
+RESULT 0
+[  102.747884] reboot: Power down

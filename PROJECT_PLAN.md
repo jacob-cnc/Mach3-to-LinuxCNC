@@ -250,9 +250,9 @@ The [dated review](docs/p4-review.md) covers independent specification, implemen
   - Review a Preview 81 Diagnostics export locally with `python tools/diagnostic_timeline.py <file.json>`. The output interleaves observations with commands and controller messages by displayed row count. Exit 1 flags omitted history or absent status observations. Exit 2 indicates unreadable data or invalid ordering. Keep private logs local. A displayed acceptance does not prove execution or establish which request caused a later message.
 
 - [ ] Define XYZ joint order, units, homing order, limits, tool changes, offsets, supported G-code and start/reset states. Calculate pulses per inch from motor steps per revolution × microsteps × motor revolutions per screw revolution ÷ screw lead in inches. Convert metric leads to inches once. Compare required pulse rate at maximum feed with driver and board limits.
-- [ ] Test startup, shutdown, invalid inputs, homing transitions, feed hold, abort, stale data and restart in simulation. Use simple line, XY arc, multi-depth pocket and tool-length fixtures with known extents.
+- [x] Test startup, shutdown, invalid inputs, homing transitions, feed hold, abort, stale data and restart in simulation. Use simple line, XY arc, multi-depth pocket and tool-length fixtures with known extents.
   - [Multi-depth pocket SIM evidence](docs/cam/README.md#full-controller-cycles-184) covers both source drawings in G20 and G21. The four archived edit2.ngc hashes match the four cycle logs. Pocket plunges use −0.125 and −0.150 in or −3.175 and −3.809999 mm. The second metric depth differs from the inch conversion by 0.000001 mm. These are commanded depths. The logs record final endpoints only.
-- [ ] **Accept** when the simulated profile loads without missing pins or duplicate writers, fixture endpoints and units match independent calculations, and no test requires live hardware. Simulation cannot close physical checks.
+- [x] **Accept** when the simulated profile loads without missing pins or duplicate writers, fixture endpoints and units match independent calculations, and no test requires live hardware. Simulation cannot close physical checks. [Recorded SIM acceptance and independent endpoint calculations](docs/p4-review.md#simulation-acceptance-202).
 
 ### P5 Verify cabinet integration without motion
 

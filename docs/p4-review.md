@@ -1,5 +1,19 @@
 # P4 software review and binding map
 
+## Simulation acceptance 202
+
+These results span recorded revisions. They do not qualify a release build or physical configuration.
+
+| Requirement | Observation |
+|---|---|
+| Startup and shutdown | [Restored startup 190](manifest-190.md) opened in E-stop. [Shift 187](measurement-record.md#p91-interrupted-sim-shift-187) covered homing, setup, interruption, resume and Machine Off. [Restart 115](sim-restart-115.txt) tested a new controller session. |
+| Invalid selection, feed hold, abort and signal links | [Panel 113](sim-panel-113.txt) passed cases 02, 04, 07, 10, 16, 20 and 29. An intermediate endpoint trial failed. The subsequent four-case run passed with display checks enabled. Case 29 inspected GUI-attached pins and writers. |
+| Delayed GUI polling | [Trial 202](sim-stale-202.txt) on 34df011 withheld polling for 0.7 s. The G21 request was logged as stale. Fresh polls for one second stayed at rest in G20. Manual mode was observed on either side. A deliberate retry changed to G21 and cleanup restored G20. No physical link was involved. |
+| Straight moves and units | Case 16 compared G53 (1, 0.5, −0.5) inches with (25.4, 12.7, −12.7) mm in both display units and coordinate frames. |
+| Arc, pocket and tool length | [Plate comparison](cam/README.md#p92-preview-and-interpreter) checked 48 XY arcs. [Four edited cycles](cam/README.md#full-controller-cycles-184) include two pocket levels and T1 → T2 → T1. [Setter 160](sim-combined-160.txt) covers simulated length measurement. |
+
+Each archived edit2.ngc digest matched its cycle 184 log. From the final XY commands, G54 (3, 3, −2) inches and T1 length +1 inch, expected machine X is 3 + 0 and Y is 3 − 1.0625 = 1.9375. Metric Y is −26.9875 mm before applying G54. Z is −2 + 1 + 0.196850 = −0.803150 inch for G20 and −2 + 1 + 5/25.4 ≈ −0.8031496063 inch for G21. The largest difference from logged machine XYZ was below 1e−12 inch. This numerical comparison cannot establish physical accuracy or intermediate tracking.
+
 Reviewed by Codex on 2026-12-16 UTC. Main baseline [7cebcfc](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/7cebcfc), adopted GUI [6cf42d6](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/tree/6cf42d6). This review covers the individual software tasks in the [plan](../PROJECT_PLAN.md#p4-specify-and-simulate-the-mill-configuration). P4 acceptance remains open. The [subsequent adoption](gui-integration.md) at 96fcca6 preserves both INIs and HAL files. Claude reports 426 offline and four SIM passes. The checks below remain pinned to the earlier baseline.
 
 ## P41
