@@ -2061,3 +2061,38 @@ def test_wheel_recovery_stream(backend):
     data = "".join(f"1 {80+i//10} {-90-i//10} {70+i//10} 0\n" for i in range(201))
     x, y, z = stream(data)
     assert x > origin[0] and y < origin[1] and z > origin[2]
+
+
+def test_spindle_direction_screen(backend):
+    """P7. A rejected reverse request must also leave a forward request intact."""
+    ensure_on_and_homed(backend)
+    poll_for(backend, 10, lambda s: s.at_rest and gets("mode-is-manual") == "TRUE")
+
+    def observe(direction):
+        s = backend.poll()
+        pins = tuple(getp("spindle.0." + pin) for pin in ("on", "forward", "reverse"))
+        print("Direction", s.spindle_dir, "HAL", pins, "interpreter", backend._stat.interp_state)
+        assert s.spindle_dir == direction
+        assert pins == (("TRUE", "TRUE", "FALSE") if direction else ("FALSE",) * 3)
+        assert backend._stat.interp_state == backend._lc.INTERP_IDLE
+        assert gets("mode-is-manual") == "TRUE"
+
+    try:
+        for direction in (0, 1):
+            if direction:
+                backend.poll()
+                ok(backend.spindle(1, 1200))
+                poll_for(backend, 5, lambda s: s.spindle_dir == 1)
+            observe(direction)
+            for text in (None, "S1200 M04", "M 0 4"):
+                backend.poll()
+                r = backend.mdi(text) if text else backend.spindle(-1, 1200)
+                print("Refusal", text, r)
+                assert not r.ok and "forward spindle only" in r.reason.lower()
+                assert backend.command_log[-1][1] == r
+                observe(direction)
+    finally:
+        backend.poll()
+        ok(backend.spindle(0, 0))
+        poll_for(backend, 5, lambda s: s.spindle_dir == 0)
+    observe(0)
