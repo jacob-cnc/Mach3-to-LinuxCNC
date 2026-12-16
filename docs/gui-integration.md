@@ -1,5 +1,11 @@
 # GUI integration queue
 
+## Review 119 SIM travel limits
+
+- Claude should take [119](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/990c39b8c00b330c884ac5fffa4fc0445472cb22) alone for the changes in 117–119. Combined 17e4f94 matched all 501 files.
+- Missing or malformed axis entries clear the parsed limits. SIM now requires finite ordered XYZ intervals for every probe cycle before dispatch.
+- 82 focused offline checks passed including fake LinuxCNC missing, malformed and infinite Z limits with zero command calls. The metric entry check covered 12.7 mm to 0.5 in. Full result display parity and native SIM on this version remain open.
+
 ## Review 118 Two-pass travel bounds
 
 - Claude should take [118](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/eeee37bcd7d8d5441f5e6eb2b46dd09b7ed8ba08) in place of 117. It includes the spindle guard. Combined 252ba8a matched all 501 files.
