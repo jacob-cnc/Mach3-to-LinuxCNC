@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P1 planning inventory and cost coverage
+
+- **Changes** - Added exceptions.csv, aligned the breakout tags with XT1 and XT2 and linked the ledger from the project plan. Seven historical screenshot quotes total $146.51 before tax and shipping for a complete priced subset.
+- **Verified** - All 43 legend headings covered. Pack arithmetic includes one spare of each ribbon. Main ran 112 tests with one skip.
+- **Open questions** - 28 groups remain unpriced. No stock assumption, purchase authorization or full project estimate. Both pumps manual.
+- **Next step** - Reconcile inventory and confirmed quotes against this ledger as owner evidence arrives.
+
 ### 2026-12-15 - P2.1 and P2.3 host report and interval checks
 
 - **Changes** - Linked the host report from PROJECT_PLAN.md and added a blank private-run ledger and offline checker. It compares the planned cycle count with contiguous coverage, peak response with the selected deadline, and retains interval errors.

@@ -13,7 +13,7 @@ Review G uses the [owner candidates](panel-selections.md) first. Schneider and G
 | HW1–3 | 3 | Wired 5 V incremental MPG, 100 tactile detents/rev, single-ended quadrature A/B, one decoded count per detent | Obtain exact datasheet, current and connector drawing. Reject 12/24 V signals and unreviewed differential outputs |
 | RV1–2 | 2 | 10 kΩ linear panel potentiometer with mechanical center detent, matching pointer knobs | Verify actual center resistance, bushing, shaft and reference loading. Use an explicit 100% midpoint calibration |
 | SW1–2 | 2 | Maintained single-pole six-throw rotary, non-shorting, six positive stops, low-level contacts, pointer knobs | Verify common and throw order by continuity. Do not substitute binary-coded switches without revising decode |
-| XP1 / XP2 | 1 each | Keyed 40-way and 34-way IDC breakouts with numbered terminals and matched ribbons | Confirm pitch, pin 1 and orientation against the actual board and breakout |
+| XT1 / XT2 | 1 each | Keyed 40-way and 34-way IDC breakouts with numbered terminals and matched ribbons | Confirm pitch, pin 1 and orientation against the actual board and breakout |
 | J1 link | 1 | Labeled powered Smart Serial harness, twisted pairs and strain relief | Verify pin mapping end to end. Keep separate from Ethernet |
 | Identification | 1 set | X/Y/Z, START, PAUSE, FEED, SPINDLE, RAPID and JOG labels | Use position numbers on jog selector until scales are qualified |
 

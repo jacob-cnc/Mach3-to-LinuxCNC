@@ -1,0 +1,36 @@
+tags,item,decision,qty,pack,pack_usd,source,review
+A1,7I95T,retain,1,,,F07,Board revision and readback
+A2,SPINX1A,retain,1,,,F07,Interface and installed revision
+A3,7I73,retain,1,,,F07,Panel mode and supply
+D1 D2 D3,Axis drives,retain,3,,,F03,Trace drive suffix and axis
+MOTOR-X MOTOR-Y MOTOR-Z,Axis motors,retain,3,,,F04,Match plates to drives and mechanics
+VFD,Spindle controller,retain,1,,,F05,Variant and supply
+SPINDLE,Water cooled spindle,retain,1,,,F05,Original specification unavailable
+PUMPS,Manual pumps,retain,2,,,F05,Independent manual controls
+STOP,Existing stop and reset chain,retain,1,,,F06,Independent review pending
+FIELD,Field contacts and optional probes,investigate,,,,F06,Confirm quantities and interfaces
+POWER,Cabinet wiring and bonding,investigate,,,,F01,Route lengths and fittings
+HOST,PC and dedicated NIC,investigate,1,,,F07,Host qualification
+ETHERNET,Host link,investigate,1,,,F07,Route and inventory
+C1,Powered panel link,adapt,1,,,F07,Panel harness and reach
+SB1 SB2,Start and Pause pair,adapt,2,2,7.99,B07ZV4PW5H,Check contacts and leave LED decision open
+HW1 HW2 HW3,Handwheels,investigate,3,1,20.76,B07G9FVHM8,Verify output and counts
+SW1 SW2,Six position selectors,investigate,2,1,9.99,B07JKQ7YPP,Contact suitability and bias
+RV1 RV2,Override pots and knobs,investigate,2,,,F08,Detent and mechanical fit
+XT1,IDC40 breakout,investigate,1,1,19.99,B0G2RK5YHD,Check terminal numbering
+XT2,IDC34 breakout,investigate,1,1,17.99,B0BML7R8BL,Check terminal numbering
+C2,40 way ribbon,investigate,1,2,9.79,B0DBYZ15PL,Verify reach and continuity
+C3,34 way ribbon,investigate,1,2,8.49,B0817MJL55,Verify reach and continuity
+PS1,Logic supply,investigate,1,,,F02,Capacity and terminals
+PS2,Field supply,investigate,1,,,F02,Load and derating
+PS3,Drive supply,investigate,1,,,F02,Drive voltage and topology
+EMI1,Inlet filter,investigate,1,,,F01,Existing part rating
+XAC,Filtered AC distribution set,investigate,1,,,F01,Five outgoing line and neutral pairs
+XPE,Protective earth block,investigate,1,,,F01,Nine outgoing clamps
+X5,Logic distribution,investigate,1,,,F02,Six outgoing pairs
+X24A X24B,Field distribution,investigate,2,,,F02,Ten outgoing pairs each
+XDRV,Drive distribution,investigate,1,,,F02,Four outgoing pairs provisional
+F1 F2 F3 F4A F4B,Inline holders and fuses,investigate,5,,,F02,Branch ratings pending
+QF0,Main breaker provision,investigate,1,,,F01,Conditional space reservation
+QF1 QF2 QF3 QF4,DIN branch breakers,investigate,4,,,F01,Revisit if spindle circuit changes
+K1,Spindle run interface,investigate,1,,,F05,Confirm interface and isolation

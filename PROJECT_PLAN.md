@@ -196,7 +196,7 @@ Each phase depends on the previous accepted phase unless listed otherwise. Offli
 
 ### P1 Qualify existing hardware
 
-**Requires** P0. **Deliverable** per-axis inventory, retain/adapt/replace decisions and a costed exceptions list.
+**Requires** P0. **Deliverable** per-axis inventory, retain/adapt/replace decisions and a [costed exceptions list](docs/hardware/bom-loads.md#p1-exceptions-and-costs).
 
 - [ ] **P1.1** Assign permanent equipment IDs and classify each item as retain, adapt, replace or investigate.
 - [ ] **P1.2** Build a cable endpoint list and record enclosure dimensions, mounting space, connector access and cooling paths.

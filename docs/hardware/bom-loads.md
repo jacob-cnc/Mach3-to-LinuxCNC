@@ -19,6 +19,25 @@ Quantities are planning counts. No purchase is authorized by this table. Cross-r
 | Work probe / tool setter | 1 each optional | Reserve only | Separate interfaces and mounting clearance |
 | Added axis feedback | 0 initially | Defer | Baseline cutting performance |
 
+## P1 exceptions and costs
+
+The [exceptions ledger](exceptions.csv) maps every [legend](schematics/legend.md) heading to a provisional decision and review item. Additional host, motor and spindle IDs describe planning positions pending physical identification. C1–C3 are cable tags. Quantities count installed pieces or sets. A blank quantity or price is unresolved. Retain decisions still require the [survey](survey.md).
+
+The following USD prices came from the owner's supplied listing screenshots. The source column uses listing IDs for priced candidates and survey IDs for other rows. See [panel selections](panel-selections.md) and [ribbon breakouts](panel-bom.md#ribbon-breakouts) for selection conditions.
+
+| Group | Pack calculation | Reference cost |
+|---|---|---:|
+| Start and Pause | One two-button pack | $7.99 |
+| XYZ handwheels | Three at $20.76 | $62.28 |
+| Six-position selectors | Two at $9.99 | $19.98 |
+| XT1 and XT2 | One each at $19.99 and $17.99 | $37.98 |
+| C2 and C3 | One two-pack each at $9.79 and $8.49 | $18.28 |
+| **Priced subset** | **One spare ribbon of each size** | **$146.51** |
+
+This subtotal assumes sourcing the entire priced subset before tax or shipping. It excludes 28 unpriced groups, including potentially retained parts. Confirm usable stock, current quotes and final selections before estimating remaining spend. The illustrative distribution block has no assigned price because its variant does not establish the required outgoing capacity. Both pumps remain manual.
+
+Run `python -B tools/exception_review.py` to check legend coverage and duplicate tags and calculate pack counts, surplus and subtotal in cents. Update this table when quotes change.
+
 ## Protection hardware
 
 [Selection worksheet](schematics/power.md#protection-schedule). Allow five inline DC fuse holders and four DIN rail AC branch breakers. Reserve space for a possible main breaker separately. Confirm ratings before ordering.
