@@ -1,5 +1,18 @@
 # GUI integration queue
 
+## Windows operator preview
+
+Start with a fresh verified GUI archive from the queue below. Run these commands in the extracted GUI directory after verifying the copy. This uses the existing desktop spec without replacing installed shortcuts. Keep the entire output folder together.
+
+```powershell
+py -3.11 -m venv .venv-build
+& .venv-build/Scripts/python.exe -m pip install -r packaging/requirements-windows.txt
+& .venv-build/Scripts/python.exe -m PyInstaller packaging/industry_mill.spec
+& '.\dist\Industry Mill 3040\Industry Mill 3040.exe' --mode offline
+```
+
+Use Offline for the Windows walkthrough. Check the Manual, Run and Diagnostics views with mock data. The desktop bundle excludes LinuxCNC and HAL. A visible DRO here gives no evidence about physical encoder direction, resolution or loop stability.
+
 ## Offline Qt failure capture
 
 Claude reported one abrupt Qt termination on Linux in five offline runs of 1e691aa. To preserve the last pytest phase, use the trusted offline GUI environment and a new private directory outside the GUI checkout. Record the exact GUI and main revisions alongside the evidence. Run from main.

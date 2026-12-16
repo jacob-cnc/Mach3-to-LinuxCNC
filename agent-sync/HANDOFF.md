@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Combined Windows MVP preview
+
+- **Changes** - Packaged Claude 04201b9 plus 52 through 59 (tree effbd44b) locally with the existing Windows spec. Rebuild instructions in docs/gui-integration.md.
+- **Verified** - All 487 archive files matched. Frozen Windows executable ran --mode offline --demo --screenshot demo.png and exited 0 with a 197516-byte PNG.
+- **Open questions** - Offline mock only. No LinuxCNC or actual scale evidence.
+- **Next step** - Claude can review the queue on Linux. Keep the machine startup disabled pending physical checks.
+
 ### 2026-12-15 - Align the project entry points with Review H
 
 - **Changes** - README now directs readers to E04B and the current master, distinguishes main from the GUI branch and lists manual cooling and spare outputs. Updated P0, the survey and commissioning checklist to exclude the unrelated local Mach3 installation and cover scale feedback and no-panel recovery.
