@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.5 readable log entries
+
+- **Changes** - Review codex/log-detail eccc63b on 5fb0848. Select a Diagnostics row to inspect full plain text. Long messages remain readable after later events.
+- **Verified** - 40 standalone and 45 combined offline tests passed. Both restart cases passed. All 477 files matched 8dd1629b.
+- **Open questions** - History and display units remain session-local. Native reattachment remains open.
+- **Next step** - Check the trace through 45 at its original queue and review settings persistence requirements.
+
 ### 2026-12-15 - Claude adoption through 43 and P8.6 proposal 47
 
 - **Changes** - Verified all six adopted IDs and exact trees through 443ed57. Queue now applies 44 through 47 on 5fb0848. Review codex/active-revision c920bea for the new editor tests.
