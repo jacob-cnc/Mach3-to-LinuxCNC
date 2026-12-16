@@ -283,7 +283,7 @@ def test_09_overrides_and_rapid_select_reach_halui(backend):
 
 
 def test_10_abort_then_idle_in_manual(backend):
-    ensure_on_and_homed(backend)
+    ensure_running(backend)                 # abort needs something to stop
     ok(backend.set_single_block(False))
     ok(backend.abort())
     s = poll_for(backend, 3, lambda s: s.program_state is ProgramState.IDLE
@@ -328,6 +328,14 @@ def test_12_open_estop_chain_forces_estop_and_blocks_reset(backend):
 
 
 def ensure_on_and_homed(b):
+    # A test that left a program running, paused or stepping (06-08) would
+    # make every later command answer "program active".
+    if b.poll().program_state in (ProgramState.RUNNING, ProgramState.PAUSED,
+                                  ProgramState.STEP_WAIT):
+        ok(b.set_single_block(False))
+        ok(b.abort())
+        poll_for(b, 5, lambda s: s.program_state is ProgramState.IDLE
+                 and gets("mode-is-manual") == "TRUE")
     if b.poll().power is not PowerState.ON:
         ok(b.estop_reset())
         ok(b.machine_on())
