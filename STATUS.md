@@ -2,7 +2,7 @@
 
 **MVP motion** - [XYZ linear scales](docs/hardware/linear-scales.md) now own actual feedback. E04B shows the scale connections. HAL templates remain inhibited pending F09 and fault integration.
 
-**GUI review** - [Claude adopted all proposals through 67](docs/gui-integration.md) at 6cf42d6. M1 on 414f96d passed 60 SIM tests per Claude. After adoption Claude reports 10 targeted SIM passes, 326 offline passes and a successful driver-free candidate load. Proposals 68–76 await adoption for switch diagnostics, desktop mode validation, active program protection, log export, editor layout, display recovery, offline homing and F09 count capture. The Windows preview through 75 rendered the offline demo.
+**GUI review** - [Claude adopted all proposals through 76](docs/gui-integration.md) at 96fcca6. The review queue is empty. Claude reports 426 offline passes and four targeted SIM passes for 68–76. M1 previously passed 60 SIM tests at 414f96d. Windows preview 75 predates F09 capture.
 
 **Simulation gate** - [F06](docs/hardware/io-register.md#axis-switch-evidence) confirms one positive-end home and limit per axis. No negative switches. Proposal 75 aligns offline operator home with the SIM endpoints. Review J aligns E06A with the survey. Physical commissioning and native scale monitor integration remain open.
 
@@ -24,14 +24,14 @@ No physical commissioning credited.
 
 ## Software evidence
 
-Checked against [Claude's GUI handoff at f40797b](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/f40797b/agent-sync/claude-gui.md). GUI results refer to that development branch or the named review commits. Main carries the review evidence. No live profile is released.
+See the [P4 review and profile map](docs/p4-review.md) against 6cf42d6. GUI results refer to that development branch or the named review commits. Main carries the review evidence. No live profile is released.
 
 | Plan | Evidence | Remaining review |
 | --- | --- | --- |
 | P4.1 | [Reuse audit](docs/reuse-review.md) and launcher tests | Launcher patch adopted in 1506561. Verify target environment |
 | P4.2–3 | [Interface decisions](docs/software-interface.md) and separate mock and LinuxCNC SIM runs | Reconcile installed bindings after hardware survey |
 | P4.4 | Claude confirmed the display matrix in 6efacc0 and window unit checks in c9ba977. [Four full-window mock cases](docs/software-interface.md#p84-running-and-paused-display-units) passed on 3bc1e62 and 356d90f | Repeat in SIM |
-| P4.5 | Unavailable command checks in cc2b37d. [Unexpected poll exception](docs/gui-integration.md#unexpected-poll-failure) reproduced offline. Poll exception fix adopted as a0c83da. Static shared-limit audit on f40797b covered 19 modules, 221 net pins and all 25 GUI declarations | Verify runtime linkage and resolve the SIM timeouts |
+| P4.5 | Unavailable command checks in cc2b37d. [Unexpected poll exception](docs/gui-integration.md#unexpected-poll-failure) reproduced offline. Poll exception fix adopted as a0c83da. Static audit on 6cf42d6 covered 20 modules, 228 net pins and all 25 GUI declarations | Verify runtime linkage on the integrated candidate |
 | P4.6 | [Three CAM trials](docs/cam/README.md), [28 verified interpreter report rows](docs/cam/README.md#independent-interpreter-review) and 12 mock editor round trips | Review [standalone FreeCAD proposal](docs/cam/decision.md) and confirm [retained revisions](docs/cam/freecad/reconciled/README.md) in SIM |
 | P4.7 | [Program handoff](docs/program-handoff.md), guided resume through tool change in SIM test 19 and setup invalidation in test 35 | Review actual setup and clearance assumptions separately |
 | P4.8 | Panel patch e8340b7 adopted. [Diagnostics matrix](docs/software-interface.md#p48-commissioning-display-acceptance) and offline reconnect checks | Stale reading fix adopted as 367a24d. Verify remaining display changes in SIM. R7 needs owner review |

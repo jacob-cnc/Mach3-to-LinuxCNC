@@ -1,4 +1,4 @@
-# Control cabinet architecture · review H
+# Control cabinet architecture · review J
 
 [XYZ closed-loop design and HAL](linear-scales.md)
 

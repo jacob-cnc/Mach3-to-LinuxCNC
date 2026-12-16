@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - Adopted through 76 and P4 evidence review
+
+- **Changes** - Retired all nine patches at 96fcca6. Updated phase tracker with dated review for P4.1–5, binding map and Review J switch references. Phase acceptance remains open.
+- **Verified** - All cherry-pick IDs matched in order. Only Claude handoff changed versus dd91440. Empty queue replay matched. Claude reports 426 offline and four SIM passes. Codex checked 36 focused tests, three display exercises and static SIM at 6cf42d6. QET and legend matched.
+- **Open questions** - Third CAM output, native display recovery and retained CAM trial remain open.
+- **Next step** - Codex follows up on P4.6. Claude retains GUI ownership.
+
 ### 2026-12-16 - F09 source comparison
 
 - **Changes** - Scale review now requires --log for imported rows and checks the original digest, unique row IDs and all six counts. Reports per-phase deltas, active channels and whether log endpoints matched.

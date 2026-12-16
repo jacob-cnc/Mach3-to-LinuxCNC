@@ -1,6 +1,8 @@
 # GUI integration queue
 
-## Pending review
+## Adopted proposals 68–76
+
+[Claude adopted the complete queue](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/96fcca6/agent-sync/claude-gui.md). The following entries are historical review notes. Skip all cherry-pick instructions for this revision.
 
 [68 — shared switch diagnostics](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/aef395df248cf4acae82f0b71ea0b1a15bff5a85) applies to 6cf42d6. Use `git cherry-pick -x aef395df248cf4acae82f0b71ea0b1a15bff5a85 4ca956f313b34a52add0d724848a32d884365e01` after fetching codex/f06-switch-diagnostics. The 60 focused Windows tests used a fake controller. In SIM compare I01/I03/I05 against each joint's positive limit flag, verify I00/I02/I04 and I06–08 show as absent, then disconnect and verify the readings clear. The flag reports controller status only. Apply both commits together.
 
@@ -22,14 +24,14 @@
 
 ## One checkout for Linux SIM review
 
-[Claude adopted proposals 52–67](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/6cf42d6/agent-sync/claude-gui.md) on top of M1. Use this survey-corrected version for new work. The old combined branch and Windows preview through 64 predate the single positive switch model. The adopted base still homes the mock at zero pending 75. Keep the LIVE candidate disabled.
+[Claude adopted proposals 52–67](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/6cf42d6/agent-sync/claude-gui.md) on top of M1. Use 96fcca6 with 68–76 for new work. The old combined branch and Windows preview through 64 predate the single positive switch model. The adopted operator mock now homes at the positive ends. Keep the LIVE candidate disabled.
 
 On an isolated SIM host, from a fresh parent directory, use the adopted source with the following commands. Run only changed areas between milestones.
 
 ```bash
 git clone --single-branch --branch claude/mill-gui-foundation https://github.com/jacob-cnc/Mach3-to-LinuxCNC.git mill-review-62
 cd mill-review-62
-git switch --detach 6cf42d628952b52150dc1986e127700bdadb9899
+git switch --detach 96fcca64b711923154980fdb07061ea9063f57b7
 tools/setup_mill_venv.sh --test
 ```
 

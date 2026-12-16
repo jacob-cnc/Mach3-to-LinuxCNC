@@ -1,6 +1,6 @@
 # ChinaCNCzone 3040 | Mach3 to LinuxCNC
 
-**Planning only · 14 December 2026 · Next action: capture the working machine and recovery evidence (P0).**
+**Engineering review · 16 December 2026 UTC.** M1 passed in simulation per [Claude’s handoff](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/6cf42d6/agent-sync/claude-gui.md). [Current status](STATUS.md) separates adopted code from pending proposals. Next hardware milestone is M2, filling the inhibited candidate from survey evidence. P0 baseline recovery and physical phase approvals remain open.
 
 The target is a repeatable three-axis mill using the purchased Mesa 7I95T and SPINX1A, with a familiar Industry CAM operator interface. Retain serviceable hardware wherever compatibility and safe operation can be demonstrated. Commission through the custom GUI from the outset. Use the same interface in mock, LinuxCNC simulation and live modes. No stock GUI compatibility requirement.
 
@@ -150,12 +150,12 @@ Revision A is in the [master I/O register](docs/hardware/io-register.md). Use it
 | X / Y / Z | Step generators 0 / 1 / 2 respectively | Match each physical drive, joint, common, pulse edge and timing. Keep 3 and 4 unassigned pending firmware confirmation. |
 | Speed and direction | PWM 0 and associated direction at the former step/dir 5 position | Confirm complementary outputs, logic reference, polarity and defined direction at zero speed. Do not count channel 5 as a spare. |
 | SPINX1A enable | One independently controlled output or reviewed interface | Prove disabled behavior through startup, power sequencing and loss of communication. |
-| Home and travel limits | Budget separate inputs per physical contact before considering sharing | Trace both ends of each axis and identify shared homes, contact type and input commons. |
+| Home and travel limits | I01, I03 and I05 each serve positive limit and home. No negative switches | Verify polarity, commons and trip locations. Resolve [negative travel exposure](docs/hardware/cabinet-architecture.md#negative-travel). |
 | Stop, fault and readiness | Reserve monitored inputs for the independent stop circuit, drive/VFD faults and cooling status where available | Identify actual contacts and missing sensors. Record what software can observe separately from what independently removes a hazard. |
 | Auxiliary controls | Both pumps manual. O04, O05 and I15 are spare | Confirm load interfaces, sequencing, manual overrides and available output count before assigning optional functions. |
 | Fixed panel | Reserve one compatible Smart Serial channel for the 7I73, three MPG channels and knob inputs. Prefer two isolated 7I95T inputs for Start and Pause. | Verify firmware support, cable power budget, mode, encoder levels, count rate and simultaneous analog availability. Verify panel loss cannot generate motion. |
 | Probe and setter | Two separate field input reservations | Confirm voltage, polarity, shielding and fault detection for each selected device. |
-| Future functions | Use TB1 for XYZ scales and reserve TB2 for future feedback | Show remaining compatible resources by type after mandatory allocations. Reserve cabinet space and supply capacity too. |
+| MVP feedback and reserve | Use TB1 for XYZ scales and reserve TB2 for future feedback | Show remaining compatible resources by type after mandatory allocations. Reserve cabinet space and supply capacity too. |
 
 **Feedback staging.** [XYZ linear scale feedback](docs/hardware/linear-scales.md) is part of the MVP. Verify each scale independently before closing a LinuxCNC position loop around each velocity-mode step generator. Keep corrected motion inhibited until direction, travel, stop behavior and following-error protection qualify. No baseline cut before feedback acceptance.
 
@@ -232,13 +232,15 @@ Each phase depends on the previous accepted phase unless listed otherwise. Offli
 
 ### P4 Specify and simulate the mill configuration
 
+The [dated review](docs/p4-review.md) covers independent specification, implementation and offline verification tasks. Phase acceptance still depends on P3, native simulation evidence and the open items below.
+
 **Requires** P3 design. **Deliverable** future commissioning profile, signal dictionary, simulator and regression fixtures.
 
-- [ ] **P4.1** Compare the prototype with Industry CAM. Record which files to adopt, adapt or discard, including launcher behavior and dependencies.
-- [ ] **P4.2** Define the [software boundaries](#codebase-architecture), joint and signal dictionary, backend state model and allowed commands by machine state.
-- [ ] **P4.3** Separate simulator and live hardware bindings. Specify exactly which INI, HAL, tool data and launcher each mode loads.
-- [ ] **P4.4** Implement the [unit contract](#inch-and-metric-behavior) in future fixtures first. Test display conversions independently of interpreter mode.
-- [ ] **P4.5** Define automated checks for duplicate pins, missing signals, conflicting profiles, stale data and GUI attempts to command an unavailable machine.
+- [x] **[P4.1](docs/p4-review.md#p41)** Compare the prototype with Industry CAM. Record which files to adopt, adapt or discard, including launcher behavior and dependencies.
+- [x] **[P4.2](docs/p4-review.md#p42)** Define the [software boundaries](#codebase-architecture), joint and signal dictionary, backend state model and allowed commands by machine state.
+- [x] **[P4.3](docs/p4-review.md#p43)** Separate simulator and live hardware bindings. Specify exactly which INI, HAL, tool data and launcher each mode loads.
+- [x] **[P4.4](docs/p4-review.md#p44)** Implement the [unit contract](#inch-and-metric-behavior) in future fixtures first. Test display conversions independently of interpreter mode.
+- [x] **[P4.5](docs/p4-review.md#p45)** Define automated checks for duplicate pins, missing signals, conflicting profiles, stale data and GUI attempts to command an unavailable machine.
 - [ ] **P4.6** Compare at least three open-source options using the [common pocket, drilled pattern and contour](docs/cam/README.md). Record limitations, editor support and sample output. Recommend standalone or integrated programming in a decision record.
 - [ ] **P4.7** Review the [proposed LinuxCNC program subset and file handoff](docs/program-handoff.md). Test G20/G21, arcs, tool changes, origin, clearance and unsupported commands in simulation.
 - [ ] **P4.8** Deliver the minimum commissioning GUI before P5 with connection state, fault and I/O diagnostics, mode, DRO, jog controls and command lockouts. Keep HAL inspection available independently. Exercise panel events in simulation.
