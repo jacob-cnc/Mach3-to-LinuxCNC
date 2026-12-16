@@ -26,7 +26,8 @@ setp hm2_7i95.0.stepgen.timer-number 1
 
 # ---- E04B linear scales, velocity stepgens and M01-M06 ----
 loadrt pid names=pid.x,pid.y,pid.z
-loadrt logic names=mesa-trip,estop-data,vfd-data,estop-chain,permit-x,permit-y,permit-z personality=0x204,0x1002,0x1002,0x104,0x103,0x103,0x103
+loadrt estop_latch names=restart
+loadrt logic names=mesa-trip,estop-data,vfd-data,estop-chain,permit-x,permit-y,permit-z,amp-any,reset-block personality=0x204,0x1002,0x1002,0x104,0x103,0x103,0x103,0x203,0x102
 
 # Latch even a single reported packet error, plus driver-limit and watchdog
 # faults across subsequent good packets. No automatic reset or re-enable.
@@ -43,6 +44,14 @@ net vfd-fault-valid vfd-data.nor
 
 # Gate each axis on the complete chain in this cycle, even if motion still requests enable.
 addf estop-chain servo-thread
+# Reject reset with outstanding requests. Sample the previous latch state.
+addf amp-any servo-thread
+addf reset-block servo-thread
+addf restart servo-thread
+net amp-pending amp-any.or => reset-block.in-00
+net restart-required restart.fault-out => reset-block.in-01
+net reset-blocked reset-block.and => restart.fault-in
+net chain-ready estop-chain.and => restart.ok-in
 # No permit writer. Keep false pending latched fault handling and F03-F09.
 net xyz-feedback-permit => estop-chain.in-02
 
@@ -68,7 +77,7 @@ setp pid.x.FF1 [JOINT_0]FF1
 setp pid.x.deadband [JOINT_0]DEADBAND
 setp pid.x.maxoutput [JOINT_0]MAX_OUTPUT
 setp pid.x.maxerror [JOINT_0]MAX_ERROR
-net x-amp-request joint.0.amp-enable-out => permit-x.in-00
+net x-amp-request joint.0.amp-enable-out => permit-x.in-00 amp-any.in-00
 net xyz-feedback-permit => permit-x.in-01
 net estop-enable => permit-x.in-02
 net x-enable permit-x.and => pid.x.enable hm2_7i95.0.stepgen.00.enable
@@ -100,7 +109,7 @@ setp pid.y.FF1 [JOINT_1]FF1
 setp pid.y.deadband [JOINT_1]DEADBAND
 setp pid.y.maxoutput [JOINT_1]MAX_OUTPUT
 setp pid.y.maxerror [JOINT_1]MAX_ERROR
-net y-amp-request joint.1.amp-enable-out => permit-y.in-00
+net y-amp-request joint.1.amp-enable-out => permit-y.in-00 amp-any.in-01
 net xyz-feedback-permit => permit-y.in-01
 net estop-enable => permit-y.in-02
 net y-enable permit-y.and => pid.y.enable hm2_7i95.0.stepgen.01.enable
@@ -132,7 +141,7 @@ setp pid.z.FF1 [JOINT_2]FF1
 setp pid.z.deadband [JOINT_2]DEADBAND
 setp pid.z.maxoutput [JOINT_2]MAX_OUTPUT
 setp pid.z.maxerror [JOINT_2]MAX_ERROR
-net z-amp-request joint.2.amp-enable-out => permit-z.in-00
+net z-amp-request joint.2.amp-enable-out => permit-z.in-00 amp-any.in-02
 net xyz-feedback-permit => permit-z.in-01
 net estop-enable => permit-z.in-02
 net z-enable permit-z.and => pid.z.enable hm2_7i95.0.stepgen.02.enable
@@ -166,10 +175,11 @@ net z-limit-max hm2_7i95.0.inm.00.input-05-not => joint.2.pos-lim-sw-in joint.2.
 
 # ---- I09 estop-ok gates LinuxCNC's enable (monitor only) ---------------------
 # The independent stop chain (E03) removes power by itself; this only tells
-# LinuxCNC. A software E-stop latches until reset, as in SIM.
+# LinuxCNC. Require a new reset edge after a sampled stop.
 net estop-ok hm2_7i95.0.inm.00.input-09 => estop-chain.in-00
 net estop-user-enable iocontrol.0.user-enable-out => estop-chain.in-01
-net estop-enable estop-chain.and => iocontrol.0.emc-enable-in
+net reset-request iocontrol.0.user-request-enable => restart.reset
+net estop-enable restart.ok-out => iocontrol.0.emc-enable-in
 
 # ---- I10/I11 cycle buttons, I12/I13 probes, I14 VFD fault --------------------
 # TBD polarity for all of these (normally-open buttons assumed).
