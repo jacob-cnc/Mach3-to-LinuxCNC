@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - Windows offline preview 90
+
+- **Changes** - [Preview 90](../docs/release-inventory.md#portable-windows-preview-90) packages 77 through 90 locally. tools/package_preview.py checks inspection images, adds the guide and verifies extraction.
+- **Verified** - 495 source files matched. Both packaged capture runs exited zero. All eight tab pairs and 356 restored files passed.
+- **Open questions** - Native SIM, adoption and hardware remain separate. The previous paired SIM runner stays pinned to 77 through 87.
+- **Next step** - Use preview 90 for the offline setup rehearsal, including the new tool defaults and Run checksum.
+
 ### 2026-12-15 - P8.2 proposal 90 for Claude
 
 - **Changes** - [063b173](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/063b173194e4ba06f141ee217cdf995f4e4483a0) on codex/new-tool-defaults, parent 06cd0a2. Selecting an unused tool number or accepting a delete clears the editor dimensions and comment. Table changes still require explicit action.

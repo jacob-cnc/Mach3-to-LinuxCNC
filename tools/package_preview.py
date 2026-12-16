@@ -1,0 +1,70 @@
+"""Finish a fresh PyInstaller preview after the two offline capture runs."""
+import argparse
+from pathlib import Path
+import zipfile
+
+from PyQt5.QtGui import QImage
+from replay_gui import ROOT, replay
+from verify_preview import inventory, verify, digest
+
+LAUNCH = ('@echo off\r\ncd /d "%~dp0Industry Mill 3040" || exit /b 1\r\n'
+          'start "" ".\\Industry Mill 3040.exe" --mode offline\r\n')
+NOTES = """
+Press F12 to toggle control names. Use the shots folder to compare views.
+Run > Copy SHA-256 identifies the staged bytes. A resume has a separate hash.
+Diagnostics > Save log keeps history in your home folder. Keep it private.
+The offline mock has no physical scale data. Do not use it to assess calibration.
+
+Optional check before use with Python 3.11 in this folder
+python -B verify_preview.py .
+"""
+
+
+def package(source, bundle, restore):
+    queue = (ROOT / "agent-sync/gui-review.txt").read_text(encoding="ascii")
+    tree = replay(ROOT, queue, source)
+    archive = bundle.with_name(bundle.name + ".zip")
+    if archive.exists() or restore.exists():
+        raise ValueError("Choose new ZIP and restore destinations")
+    if {p.name for p in bundle.iterdir()} != {"Industry Mill 3040", "demo.png", "shots"}:
+        raise ValueError("Expected a fresh build and both offline captures")
+    exe = bundle / "Industry Mill 3040/Industry Mill 3040.exe"
+    if not exe.is_file() or QImage(str(bundle / "demo.png")).isNull():
+        raise ValueError("Missing executable or demo")
+    shots = bundle / "shots"
+    names = (shots / "names.txt").read_text(encoding="utf8")
+    if "OFFLINE MOCK" not in names or "Copy SHA-256" not in names:
+        raise ValueError("Missing offline banner or Run revision control")
+    expected = {"names.txt"}
+    for n, tab in enumerate("manual run edit tools offsets probing diagnostics help".split(), 1):
+        stem = f"{n:02d}-{tab}"
+        pair = [stem + suffix for suffix in (".png", "-plain.png")]
+        expected.update(pair)
+        a, b = (QImage(str(shots / name)) for name in pair)
+        if a.size() != b.size() or a == b or (a.width(), a.height()) != (1920, 1080):
+            raise ValueError(f"Invalid inspection pair for {tab}")
+    if {p.name for p in shots.iterdir()} != expected:
+        raise ValueError("Unexpected inspection files")
+    restore.mkdir()
+    guide = (ROOT / "docs/offline-setup.md").read_text(encoding="utf8")
+    (bundle / "Start here.txt").write_text(guide + NOTES + f"\nReview tree {tree}\n", encoding="utf8")
+    (bundle / "Open Offline.cmd").write_bytes(LAUNCH.encode("ascii"))
+    (bundle / "gui-review.txt").write_bytes(queue.encode("ascii"))
+    (bundle / "verify_preview.py").write_bytes((ROOT / "tools/verify_preview.py").read_bytes())
+    (bundle / "SHA256SUMS").write_bytes(inventory(bundle).encode())
+    with zipfile.ZipFile(archive, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=2) as z:
+        for path in bundle.rglob("*"):
+            if path.is_file():
+                z.write(path, path.relative_to(bundle.parent))
+    with zipfile.ZipFile(archive) as z:
+        z.extractall(restore)
+    verify(restore / bundle.name)
+    print(archive, archive.stat().st_size, digest(archive))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for arg in ("source", "bundle", "restore"):
+        parser.add_argument(arg, type=Path)
+    args = parser.parse_args()
+    package(args.source.resolve(), args.bundle.resolve(), args.restore.resolve())

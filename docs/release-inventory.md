@@ -6,6 +6,18 @@ The [29-proposal rehearsal](offline-recovery.md#recovery-of-29-pending-proposals
 
 ## Reproduce the inventory
 
+### Portable Windows preview 90
+
+Local Mill-Offline-90.zip includes proposals 77 through 90 on GUI 06cd0a2 using the queue from main a1a906b. ZIP SHA-256 is `3dcf81d50853b654d1c5d81eae27037b23df3df3a63e6643c3f4a259375af587`. Extract under a short path such as `C:\Mill`, open **Open Offline.cmd** and follow **Start here.txt**. This is a mock rehearsal. Live scale capture and following error require controller data.
+
+For maintainers, verify the clean source with replay_gui.py before building. Use the GUI PyInstaller spec with external work and distribution paths. In the fresh distribution root run the bundled executable offscreen with `--mode offline --demo --inspect-sheet shots` and then `--mode offline --demo --screenshot demo.png`. Both exited zero. From main with the build environment run the following command.
+
+~~~text
+python -B tools/package_preview.py CLEAN_GUI_EXPORT DISTRIBUTION_ROOT NEW_SHORT_RESTORE_PATH
+~~~
+
+Keep an untouched source export for replay because PyInstaller can add bytecode caches. The 495 non-cache source files matched the clean export for tree 3937d80e113e56620744bf365d85f639ecafc3b9. Eight plain and annotated image pairs decoded at 1920 by 1080. All 356 manifest entries matched on extraction. This does not certify binary reproducibility or native LinuxCNC operation.
+
 ### Portable Windows preview 83
 
 Extract the local Mill-Offline-83.zip to a short path such as `C:\Mill`. A long nested extraction failed on a bundled pyqtgraph license filename. Before opening the preview, compare the ZIP SHA-256 with `db21e3d49653624ee8d14522161121666385facf47c23502b2f8faf7462c10c8`. Run `python -B tools/verify_preview.py C:\Mill\Mill-Offline-83` from the repository if Python 3.11 is available. The internal manifest checks file integrity only. Open **Open Offline.cmd** and follow Start here.txt.
