@@ -22,6 +22,7 @@ from PyQt5.QtWidgets import (
 )
 
 from gui.colors import COLORS, FONTS
+from gui.components.tool_view import ToolView
 from gui.components.widgets import (
     Chip, LengthEntry, Section, big_button, caption, same_readback, value_label,
 )
@@ -98,7 +99,12 @@ class ToolsTab(QWidget):
         self.source_warning.hide()
         table_sec.body.addWidget(self.source_warning)
         table_sec.body.addWidget(self.table, 1)
-        root.addWidget(table_sec, 3)
+        left = QVBoxLayout()
+        left.setSpacing(10)
+        left.addWidget(table_sec, 1)
+        # Tool view (Jacob 2026-12-16 23:45Z) under the table, where there is room.
+        left.addWidget(self._build_view(), 1)
+        root.addLayout(left, 3)
 
         right = QVBoxLayout()
         right.setSpacing(10)
@@ -108,6 +114,10 @@ class ToolsTab(QWidget):
         col = QWidget()
         col.setLayout(right)
         root.addWidget(col, 2)
+        self.entry_dia.committed.connect(lambda _v: self._update_view())
+        self.entry_z.committed.connect(lambda _v: self._update_view())
+        self.edit_comment.textChanged.connect(lambda _t: self._update_view())
+        self._update_view()
 
     def _build_spindle(self) -> Section:
         sec = Section("In the spindle")
@@ -167,6 +177,23 @@ class ToolsTab(QWidget):
         sec.body.addWidget(note)
         return sec
 
+    def _build_view(self) -> Section:
+        sec = Section("Tool view")
+        self.tool_view = ToolView(self.units)
+        sec.body.addWidget(self.tool_view, 1)
+        self.view_hint = caption("Shape comes from the comment: ball, bull R0.03, chamfer 90deg, "
+                                 "spot, drill, face, tap. Anything else is a flat end mill.")
+        self.view_hint.setWordWrap(True)
+        sec.body.addWidget(self.view_hint)
+        return sec
+
+    def _update_view(self) -> None:
+        """Draw the tool as it stands in the editor (what Save would write)."""
+        if not hasattr(self, "tool_view"):
+            return
+        self.tool_view.set_tool(self.spin_number.value(), self.entry_dia.value_in() or 0.0,
+                                self.entry_z.value_in() or 0.0, self.edit_comment.text())
+
     # ------------------------------------------------------------ helpers
     def _tool(self, number: int) -> Optional[ToolEntry]:
         return next((t for t in self._tools if t.number == number), None)
@@ -197,6 +224,7 @@ class ToolsTab(QWidget):
         self._reload_required = False
         self._baseline = self._tool(t.number)
         self._refresh_editor_state()
+        self._update_view()
 
     def _reload_editor(self) -> None:
         n = self.spin_number.value()

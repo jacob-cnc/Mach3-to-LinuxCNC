@@ -323,3 +323,19 @@ def test_compound_flags_the_operator_when_the_knob_is_too_high(win, clock, monke
     b.panel_set_knob(2)                             # turned up mid-session
     step(win, clock, 0.5)
     assert sec.jog.state == "off" and not sec.knob_flag.isHidden()
+
+
+def test_tool_view_follows_the_editor(win, clock):
+    """Jacob 2026-12-16 23:45Z: a tool drawing on the Tools tab."""
+    tt = win.tools
+    step(win, clock, 0.5)
+    view = tt.tool_view
+    assert view.number == tt.spin_number.value()
+    tt.edit_comment.setText("1/8 ball nose")
+    assert view.shape.kind == "ball"
+    tt.entry_dia.set_value_in(0.125)
+    tt.entry_dia.committed.emit(0.125)
+    assert view.shape.diameter_in == pytest.approx(0.125)
+    tt.spin_number.setValue(42)                 # a new tool: no size yet
+    assert view.number == 42 and view.notes()
+    view.grab()                                  # paints without error

@@ -451,6 +451,9 @@
   "tools.lbl_tlo": 19,
   "tools.source_warning": 20,
   "tools.spin_number": 21,
-  "tools.table": 22
+  "tools.table": 22,
+  "tools.box_tool_view": 23,
+  "tools.tool_view": 24,
+  "tools.view_hint": 25
  }
 }
