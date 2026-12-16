@@ -2,6 +2,10 @@
 
 Open the [28-page PDF](3040-Overhead.pdf) for printing, download the [interactive map](3040-Overhead.html) for local use, or edit the [SVG](3040-Overhead.svg) in Inkscape. The [original PDF](../3040-Panel.pdf) remains available for terminal-face orientation. The [legend](../legend.md) has device notes and wire colors where known.
 
+## From a Diagnostics ID
+
+Select a Diagnostics ID in the HTML or append `#signal=M01` to its local URL. M01 highlights the X step lead and all four X scale wires. I10 includes both sides of Cycle Start and the pair return. A shared return or ribbon can still be present when the associated field position is open. Read the HOLD and No field wire lists before interpreting the highlighted paths. Select an individual wire to narrow the view.
+
 ## Tracing a wire
 
 - Page 1 is a continuous vector map. Zoom in, or print pages 2 through 17 on A3 landscape at the same scale. Arrange A1 through A4 across the top, followed by B, C and D. Align green registration marks and overlap the margins. Tile addresses are independent of equipment tags.
@@ -18,4 +22,4 @@ The layout is an expanded top view for tracing, with rotated distribution blocks
 
 ## Maintenance
 
-Run python -B tools/overhead.py from the repository root with Python 3.11 and PyMuPDF. Source data comes from paths.csv, wire-ends.csv, ribbons.csv and power.py. The generator checks route coverage, terminal matches and orthogonal segments. Save hand edits to a separate SVG before regeneration. Wire groups have stable wire IDs. The existing QElectroTech project is maintained separately.
+Run python -B tools/overhead.py from the repository root with Python 3.11 and PyMuPDF. Source data comes from paths.csv, wire-ends.csv, ribbons.csv and power.py. The generator checks route coverage, terminal matches and orthogonal segments. Save hand edits to a separate SVG before regeneration. Wire groups have stable wire IDs. To refresh only the interactive page from the existing SVG, run `python -B tools/overhead_view.py`. The existing QElectroTech project is maintained separately.

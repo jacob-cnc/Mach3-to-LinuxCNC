@@ -42,7 +42,8 @@ For a scale trace, search LSX and compare the DE9 and TB1 terminals with
 the Closed-loop axis trace in the legend. Use Drive enable trace to follow
 the separate SSR assignments. In the finder, select a HOLD topic to print
 only those paths. A HOLD row is an unresolved or reserved drawing path.
-Open Wiring/3040-Overhead.html and select a wire to follow its entire route.
+Open Wiring/3040-Overhead.html and choose a Diagnostics ID or individual wire.
+For M01, compare the X step lead and four feedback leads.
 The adjacent PDF has print tiles and the SVG is editable. Orange dashes mean HOLD.
 Open Wiring/3040-Panel.html to trace a path across sheets, or print the PDF.
 Edit a copy of Wiring/3040-Panel.drawio in diagrams.net.
@@ -90,8 +91,9 @@ def overhead_files(folder):
     mapped = {g.attrib["id"].removeprefix("wire-"): g.attrib["data-path"] for g in groups}
     if len(groups) != len(mapped) or any(mapped.get(k) != v for k, v in expected.items()):
         raise ValueError("Overhead route IDs differ from wire ends or ribbon schedule")
-    if svg not in files[1].read_text(encoding="utf8"):
-        raise ValueError("Interactive overhead drawing differs from SVG")
+    from overhead_view import viewer
+    if viewer(svg) != files[1].read_text(encoding="utf8"):
+        raise ValueError("Interactive overhead drawing or Diagnostics index is stale")
     return files
 
 

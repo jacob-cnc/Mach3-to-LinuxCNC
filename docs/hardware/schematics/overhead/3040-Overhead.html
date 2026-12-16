@@ -5,7 +5,7 @@ button,select{padding:7px;margin:0 3px;border:none;border-radius:3px}button{curs
 svg{width:100%;height:auto;display:block}g{cursor:pointer}g:hover polyline:last-of-type{stroke-width:.55}
 .dim{opacity:.09}.lit polyline:last-of-type,.lit path{stroke-width:.49}
 </style>
-<header><b>3040 &nbsp; OVERHEAD</b> <select id="pick"><option value="">All routes</option></select>
+<header><b>3040 &nbsp; OVERHEAD</b> <select id="signal" aria-label="Diagnostics"><option value="">Diagnostics ID</option></select> <select id="pick" aria-label="Wire"><option value="">All routes</option></select>
 <button id="less">-</button><button id="more">+</button><button id="reset">Fit all</button>
 <small id="msg">Select a wire or click a trace. Orange dashes are unresolved. Review only.</small></header>
 <main><svg xmlns="http://www.w3.org/2000/svg" width="6720" height="5088" viewBox="0 0 420 318" font-family="Arial,Helvetica,sans-serif">
@@ -5348,23 +5348,54 @@ svg{width:100%;height:auto;display:block}g{cursor:pointer}g:hover polyline:last-
 <script>
 const pick=document.getElementById('pick'), msg=document.getElementById('msg'),main=document.querySelector('main');
 const gs=Array.from(document.querySelectorAll('g[data-path]')).sort((a,b)=>a.id.localeCompare(b.id,'en',{numeric:true}));
+const registry={"I00": {"held": ["I00"], "paths": ["I00", "C01"], "role": "x-limit-min", "unwired": ["I00"]}, "I01": {"held": [], "paths": ["C01", "I01"], "role": "x-limit-max", "unwired": []}, "I02": {"held": ["I02"], "paths": ["I02", "C03"], "role": "y-limit-min", "unwired": ["I02"]}, "I03": {"held": [], "paths": ["C03", "I03"], "role": "y-limit-max", "unwired": []}, "I04": {"held": ["I04"], "paths": ["I04", "C05"], "role": "z-limit-min", "unwired": ["I04"]}, "I05": {"held": [], "paths": ["C05", "I05"], "role": "z-limit-max", "unwired": []}, "I06": {"held": ["I06", "C07"], "paths": ["I06", "C07"], "role": "x-home", "unwired": ["I06", "C07"]}, "I07": {"held": ["C07", "I07"], "paths": ["C07", "I07"], "role": "y-home", "unwired": ["C07", "I07"]}, "I08": {"held": ["I08"], "paths": ["I08", "C09"], "role": "z-home", "unwired": ["I08"]}, "I09": {"held": [], "paths": ["C09", "I09"], "role": "estop-ok", "unwired": []}, "I10": {"held": [], "paths": ["I10", "C11"], "role": "cycle-start", "unwired": []}, "I11": {"held": [], "paths": ["C11", "I11"], "role": "cycle-pause", "unwired": []}, "I12": {"held": ["I12", "C13"], "paths": ["I12", "C13"], "role": "probe-work", "unwired": []}, "I13": {"held": ["C13", "I13"], "paths": ["C13", "I13"], "role": "probe-tool", "unwired": []}, "I14": {"held": ["I14"], "paths": ["I14", "C15"], "role": "vfd-fault", "unwired": []}, "I15": {"held": ["I15"], "paths": ["C15", "I15"], "role": "unassigned", "unwired": ["I15"]}, "I16": {"held": ["I16"], "paths": ["I16", "C17"], "role": "drive-fault", "unwired": []}, "I17": {"held": [], "paths": ["C17", "I17"], "role": "machine-ready", "unwired": []}, "M01": {"held": [], "paths": ["M01", "LSX.1", "LSX.2", "LSX.3", "LSX.4"], "role": "x-step", "unwired": []}, "M02": {"held": [], "paths": ["LSX.1", "LSX.2", "LSX.3", "LSX.4", "M02"], "role": "x-dir", "unwired": []}, "M03": {"held": [], "paths": ["M03", "LSY.1", "LSY.2", "LSY.3", "LSY.4"], "role": "y-step", "unwired": []}, "M04": {"held": [], "paths": ["LSY.1", "LSY.2", "LSY.3", "LSY.4", "M04"], "role": "y-dir", "unwired": []}, "M05": {"held": [], "paths": ["M05", "LSZ.1", "LSZ.2", "LSZ.3", "LSZ.4"], "role": "z-step", "unwired": []}, "M06": {"held": [], "paths": ["LSZ.1", "LSZ.2", "LSZ.3", "LSZ.4", "M06"], "role": "z-dir", "unwired": []}, "O00": {"held": [], "paths": ["O00a", "O00b"], "role": "spindle-enable", "unwired": []}, "O01": {"held": ["O01"], "paths": ["O01"], "role": "x-enable", "unwired": []}, "O02": {"held": ["O02"], "paths": ["O02"], "role": "y-enable", "unwired": []}, "O03": {"held": ["O03"], "paths": ["O03"], "role": "z-enable", "unwired": []}, "O04": {"held": ["O04"], "paths": ["O04"], "role": "unassigned", "unwired": ["O04"]}, "O05": {"held": ["O05"], "paths": ["O05"], "role": "unassigned", "unwired": ["O05"]}, "P00": {"held": ["P00.3"], "paths": ["P00.1", "P00.2", "P00.3", "P00.4"], "role": "mpg-x", "unwired": []}, "P01": {"held": ["P01.3"], "paths": ["P01.1", "P01.2", "P01.3", "P01.4"], "role": "mpg-y", "unwired": []}, "P02": {"held": ["P02.3"], "paths": ["P02.1", "P02.2", "P02.3", "P02.4"], "role": "mpg-z", "unwired": []}, "P03": {"held": [], "paths": ["P03.1", "P03.2", "P03.3"], "role": "feed-override", "unwired": []}, "P04": {"held": [], "paths": ["P04.1", "P04.2", "P04.3"], "role": "spindle-override", "unwired": []}, "P05": {"held": ["P05.5", "P05.6"], "paths": ["P05.0", "P05.1", "P05.2", "P05.3", "P05.4", "P05.5", "P05.6"], "role": "rapid-select", "unwired": ["P05.5", "P05.6"]}, "P06": {"held": ["P06.5", "P06.6"], "paths": ["P06.0", "P06.1", "P06.2", "P06.3", "P06.4", "P06.5", "P06.6"], "role": "jog-select", "unwired": ["P06.5", "P06.6"]}, "S01": {"held": [], "paths": ["S01", "S03"], "role": "spindle-pwm", "unwired": []}, "S02": {"held": [], "paths": ["S03", "S02"], "role": "spindle-dir", "unwired": []}};
+const signal=document.getElementById('signal');
+for(const [id,entry] of Object.entries(registry))signal.add(new Option(id+' / '+entry.role,id));
 const desc=g=>g.querySelector('title').textContent;
 for(let g of gs){pick.add(new Option(desc(g).split('   /   ').slice(0,2).join('   /   '),g.id));g.onclick=()=>{pick.value=g.id;focusWire()}}
 function zoom(z){main.style.width=Math.max(innerWidth,Math.min(16000,z))+'px'}
 function focusWire(){
+if(location.hash)setHash("");
+signal.value="";
 const g=document.getElementById(pick.value);
 if(!g){fit();return}
 let active=gs.filter(x=>x.dataset.path===g.dataset.path);
+highlight(active,active.map(desc).join('   |   '));
+}
+function focusSignal(){
+ const id=signal.value;
+ if(!id){fit();return}
+ pick.value='';
+ const {role,paths,held,unwired}=registry[id];
+ const active=gs.filter(g=>paths.includes(g.dataset.path));
+ let note=id+' / '+role+'    •    '+paths.join(', ');
+ if(held.length)note+='    •    HOLD: '+held.join(', ');
+ if(unwired.length)note+='    •    No field wire: '+unwired.join(', ');
+ highlight(active,note);
+}
+function highlight(active,note){
 let x=420,y=318,u=0,v=0;
 for(let h of gs){
  const show=active.includes(h);h.classList.toggle('dim',!show);h.classList.toggle('lit',show);
  if(show){let r=h.getBBox();x=Math.min(x,r.x);y=Math.min(y,r.y);u=Math.max(u,r.x+r.width);v=Math.max(v,r.y+r.height)}
 }
-msg.textContent=active.map(desc).join('   |   ');
+msg.textContent=note;
+if(!active.length){main.style.width='100%';scrollTo(0,0);return}
 zoom(Math.min(innerWidth/(u-x+32),(innerHeight-120)/(v-y+20))*420);
 const k=main.offsetWidth/420;scrollTo((x+u)*k/2-innerWidth/2,(y+v)*k/2-innerHeight/2+60)
 }
-function fit(){pick.value='';for(let g of gs)g.classList.remove('dim','lit');main.style.width='100%';msg.textContent='Select a wire or click a trace. Orange dashes are unresolved. Review only.';scrollTo(0,0)}
-pick.onchange=focusWire;document.getElementById('reset').onclick=fit;
+function fit(){signal.value='';pick.value='';for(let g of gs)g.classList.remove('dim','lit');main.style.width='100%';msg.textContent='Select a wire or click a trace. Orange dashes are unresolved. Review only.';scrollTo(0,0)}
+function openHash(){
+ const id=new URLSearchParams(location.hash.slice(1)).get('signal');
+ if(!id){fit();return}
+ signal.value=id;
+ if(!signal.value){fit();msg.textContent='Unknown Diagnostics ID. Select an ID from the list.';return}
+ focusSignal()
+}
+function setHash(id){try{history.replaceState(null,'',id?'#signal='+encodeURIComponent(id):location.href.split('#')[0])}catch{ /* Local browser policy may disable history updates. */ }}
+signal.onchange=()=>{setHash(signal.value);focusSignal()};
+window.addEventListener('hashchange',openHash);
+openHash();
+pick.onchange=focusWire;document.getElementById('reset').onclick=()=>{if(location.hash)setHash("");fit()};
 for(let [id,n] of [['more',1.5],['less',1/1.5]])document.getElementById(id).onclick=()=>{let w=main.offsetWidth;zoom(w*n);let k=main.offsetWidth/w;scrollTo((scrollX+innerWidth/2)*k-innerWidth/2,(scrollY+innerHeight/2)*k-innerHeight/2)};
 </script>

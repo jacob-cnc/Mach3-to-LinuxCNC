@@ -9,6 +9,7 @@ import pymupdf as pdf
 base = Path(__file__).resolve().parents[1] / 'docs/hardware/schematics'
 sys.path.insert(0, str(base))
 import power
+from overhead_view import viewer
 
 def read(name):
     with (base/(name+'.csv')).open(encoding='utf-8-sig') as f:
@@ -551,38 +552,4 @@ for state,title in [('wire','Proposed conductors'),('ribbon','Ribbon continuity'
 doc.set_toc(toc)
 doc.save(out/'3040-Overhead.pdf',garbage=4,deflate=True,no_new_id=True)
 print(len(doc),'sheets')
-browser="""<!doctype html><meta charset=utf-8><title>3040 | Overhead wiring</title>
-<style>
-body{margin:0;font:15px Arial;background:#eef3f6}header{padding:12px 20px;background:#142f46;color:white;position:sticky;top:0;left:0;width:100vw;box-sizing:border-box;z-index:2}
-button,select{padding:7px;margin:0 3px;border:none;border-radius:3px}button{cursor:pointer}small{display:block;margin-top:8px;color:#b5e9da}
-svg{width:100%;height:auto;display:block}g{cursor:pointer}g:hover polyline:last-of-type{stroke-width:.55}
-.dim{opacity:.09}.lit polyline:last-of-type,.lit path{stroke-width:.49}
-</style>
-<header><b>3040 &nbsp; OVERHEAD</b> <select id="pick"><option value="">All routes</option></select>
-<button id="less">-</button><button id="more">+</button><button id="reset">Fit all</button>
-<small id="msg">Select a wire or click a trace. Orange dashes are unresolved. Review only.</small></header>
-<main>"""+svg+"""</main>
-<script>
-const pick=document.getElementById('pick'), msg=document.getElementById('msg'),main=document.querySelector('main');
-const gs=Array.from(document.querySelectorAll('g[data-path]')).sort((a,b)=>a.id.localeCompare(b.id,'en',{numeric:true}));
-const desc=g=>g.querySelector('title').textContent;
-for(let g of gs){pick.add(new Option(desc(g).split('   /   ').slice(0,2).join('   /   '),g.id));g.onclick=()=>{pick.value=g.id;focusWire()}}
-function zoom(z){main.style.width=Math.max(innerWidth,Math.min(16000,z))+'px'}
-function focusWire(){
-const g=document.getElementById(pick.value);
-if(!g){fit();return}
-let active=gs.filter(x=>x.dataset.path===g.dataset.path);
-let x=420,y=318,u=0,v=0;
-for(let h of gs){
- const show=active.includes(h);h.classList.toggle('dim',!show);h.classList.toggle('lit',show);
- if(show){let r=h.getBBox();x=Math.min(x,r.x);y=Math.min(y,r.y);u=Math.max(u,r.x+r.width);v=Math.max(v,r.y+r.height)}
-}
-msg.textContent=active.map(desc).join('   |   ');
-zoom(Math.min(innerWidth/(u-x+32),(innerHeight-120)/(v-y+20))*420);
-const k=main.offsetWidth/420;scrollTo((x+u)*k/2-innerWidth/2,(y+v)*k/2-innerHeight/2+60)
-}
-function fit(){pick.value='';for(let g of gs)g.classList.remove('dim','lit');main.style.width='100%';msg.textContent='Select a wire or click a trace. Orange dashes are unresolved. Review only.';scrollTo(0,0)}
-pick.onchange=focusWire;document.getElementById('reset').onclick=fit;
-for(let [id,n] of [['more',1.5],['less',1/1.5]])document.getElementById(id).onclick=()=>{let w=main.offsetWidth;zoom(w*n);let k=main.offsetWidth/w;scrollTo((scrollX+innerWidth/2)*k-innerWidth/2,(scrollY+innerHeight/2)*k-innerHeight/2)};
-</script>"""
-(out/'3040-Overhead.html').write_text(browser,encoding='utf8')
+(out/"3040-Overhead.html").write_bytes(viewer(svg).encode())

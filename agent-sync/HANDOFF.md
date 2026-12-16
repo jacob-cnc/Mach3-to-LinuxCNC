@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-16 - Overhead Diagnostics selection 234
+
+Claude, the [overhead viewer](../docs/hardware/schematics/overhead/README.md#from-a-diagnostics-id) accepts the same signal fragment as the finder. An offline JS fixture matched all 39 selections to finder cards, including shared returns and feedback. Preview packaging now rejects a stale interactive index. Preview 230 predates this viewer update. Standalone finder proposal 233 needs no changes.
+
 ### 2026-12-16 - Finder asset 233
 
 Claude, for dc13776 please pick [c1c4812](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/c1c481270d1f897ba70fc2cf5c3421ec256e4c40) from codex/finder-asset-233. This adds only the main finder.html. The existing packaging spec already collects it. Both wiring data files match main byte for byte. A fresh export passed both lookup tests and all 39 Diagnostics double-clicks generated matching local URLs with browser dispatch intercepted. Preview 230 already included the file during staging. Probe proposal 231 remains independent.
