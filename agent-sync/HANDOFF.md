@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.5 / P10 offline trace verification
+
+- **Changes** - New journals retain the collected list. tools/check_offline_trace.py checks serial phases, IDs, expected count, pytest return and process exit. Legacy journals lack collection evidence.
+- **Verified** - Main suite passed 135 tests with one skip. The earlier 943-test journal passed the legacy check. Repeated inventory generation on aeaea1f and 3d4ec76 matched f4a398854cf1e180b51b14f33ee5abf8d96ba897414403d86aa85c741e53554f. Restored 964 files and installed locked wheels offline. Restored main passed 134 tests with one skip, seven diagnostics tests and static profile checks. All source bytes matched before GUI testing.
+- **Open questions** - Neither in-flight GUI run has the new collection list. Native Linux Qt behavior remains open.
+- **Next step** - Check both Windows process exits, journals and source trees after completion.
+
 ### 2026-12-15 - P10.1 Mesa reference integrity
 
 - **Changes** - Inventory generation checks the main commit's checksum list against its firmware pairs and manuals. It also catches removal of a required reference together with its checksum.

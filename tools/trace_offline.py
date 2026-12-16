@@ -16,6 +16,9 @@ def child(folder, expression):
             print(json.dumps(dict(time_ns=time.time_ns(), phase=phase, node=node, **details)),
                   file=stream, flush=True)
 
+        def pytest_collection_finish(self, session):
+            self.record("selected", nodes=[item.nodeid for item in session.items])
+
         @pytest.hookimpl(tryfirst=True)
         def pytest_runtest_setup(self, item):
             self.record("setup", item.nodeid)

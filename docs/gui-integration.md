@@ -6,7 +6,10 @@ Claude reported one abrupt Qt termination on Linux in five offline runs of 1e691
 
 ~~~sh
 python -B tools/trace_offline.py GUI_ROOT PRIVATE/new-run
+python -B tools/check_offline_trace.py PRIVATE/new-run EXPECTED_COUNT
 ~~~
+
+Replace EXPECTED_COUNT with the independently established offline count for the exact revision. For example, the Windows run through proposal 37 had 943 tests. Investigate count changes against the test diff. The checker requires an unfiltered serial run with passing setup, call and teardown for each unique test, a final successful pytest return and a clean process exit. New journals also record the collected test IDs in order. Older journals report a weaker count and phase check. A skipped test, partial journal or filtered reproduction cannot support a full pass. Review collection configuration separately since an omitted suite could also be absent from the recorded list.
 
 The runner launches the logic, backend and GUI suites in an isolated offscreen Python child with fault handling enabled. It clears inherited pytest command options. Add `-k EXPRESSION` for a narrower reproduction. Preserve `pytest.log`, `phases.jsonl` and `exit.json` together. Check the child exit code even if the journal reached return. A crash during interpreter shutdown may follow a successful pytest result. A last setup, call or teardown entry records where execution was observed, not necessarily which test caused the fault. The journal changes timing. Compare against an uninstrumented control. Keep logs private and redact paths or job details before sharing.
 

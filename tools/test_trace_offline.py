@@ -5,6 +5,7 @@ import tempfile
 import unittest
 
 from trace_offline import run
+from check_offline_trace import check
 
 
 class OfflineTrace(unittest.TestCase):
@@ -24,6 +25,34 @@ class OfflineTrace(unittest.TestCase):
         self.out.mkdir()
         with self.assertRaises(FileExistsError):
             run(self.gui, self.out)
+
+    @unittest.skipUnless(importlib.util.find_spec("pytest"), "offline pytest environment")
+    def test_journal_integrity(self):
+        (self.gui / "tests/gui/test_sample.py").write_text(
+            "def test_one(): pass\ndef test_two(): pass\n")
+        self.assertEqual(run(self.gui, self.out), 0)
+        self.assertEqual(check(self.out, 2), "collection matched")
+        with self.assertRaisesRegex(ValueError, "Expected 3"):
+            check(self.out, 3)
+        path = self.out / "phases.jsonl"
+        rows = [json.loads(line) for line in path.read_text().splitlines()]
+        def write(items):
+            path.write_text("".join(json.dumps(row) + "\n" for row in items))
+        write(rows[:1] + rows[2:])
+        self.assertIn("legacy", check(self.out, 2))
+        for bad in (rows[:-1], rows[:-2] + rows[-1:], rows + rows[-1:],
+                    rows[:2] + rows[2:8] * 2 + rows[-1:],
+                    rows[:1] + [dict(rows[1], nodes=[])] + rows[2:],
+                    rows[:5] + [dict(rows[5], outcome="skipped")] + rows[6:]):
+            write(bad)
+            with self.assertRaises(ValueError):
+                check(self.out, 2)
+        write(rows)
+        for code, expression in ((0, "test_one"), (73, "")):
+            (self.out / "exit.json").write_text(json.dumps(
+                dict(returncode=code, expression=expression)))
+            with self.assertRaises(ValueError):
+                check(self.out, 2)
 
     @unittest.skipUnless(importlib.util.find_spec("pytest"), "offline pytest environment")
     def test_abrupt_child(self):
