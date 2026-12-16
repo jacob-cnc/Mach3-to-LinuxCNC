@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - P8.2 proposal 92 for Claude
+
+- **Changes** - [99d6da0](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/99d6da076ed0621f6af7610cfdc99ffac624d70c) on codex/offset-dispatch-review, parent 06cd0a2. Activate requires a reviewed coordinate row. Clear G92 refuses a shift that differs from the displayed value.
+- **Verified** - Both actions accepted unseen edits on the base. 31 offline checks passed on the proposal and again on combined 8e2a14e2, including tool cancellation and retry in both display units. All 495 extracted files matched.
+- **Open questions** - Comparison uses the latest available poll. Native behavior and adoption remain open. Windows preview 90 excludes this fix.
+- **Next step** - Review independently of the tool prompt change. Verify refusal and deliberate retry on a separate SIM session.
+
 ### 2026-12-15 - P8.2 proposal 91 for Claude
 
 - **Changes** - [fe0b8d9](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/fe0b8d9d0e0e8ba7ec15c7d03db947214f9e6d10) on codex/tool-prompt-revision, parent 06cd0a2. Compare the displayed tool with the latest available table before confirmation. Reject duplicate entries and render comments as plain text.
