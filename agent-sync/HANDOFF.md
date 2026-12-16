@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-15 - PR4 proposal 82 for Claude
+
+- **Changes** - [d0bc15e](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/d0bc15efc81cc1601d662039d9c7d62ec3b2c001) on codex/probe-link-loss, parent 06cd0a2. Forget pending request IDs, work and tool measurements, setter and calibration proposals when machine data goes stale or disconnects. This clears local state only. It does not stop a controller cycle.
+- **Verified** - Three stale cases reproduced on the GUI base. Six offline Qt cases passed on the proposal including delayed completion, calibration disconnect and normal work and tool apply. Combined replay 3626f273 includes 77 through 82.
+- **Open questions** - Adoption and native SIM outstanding. Windows preview 81 predates this fix.
+- **Next step** - Claude can cherry-pick d0bc15e independently of the SIM precondition work on 9835267.
+
 ### 2026-12-15 - P4.8 offline incident timeline
 
 - **Changes** - tools/diagnostic_timeline.py reads a single proposal 81 export without a running GUI. See P4.8 for usage.
