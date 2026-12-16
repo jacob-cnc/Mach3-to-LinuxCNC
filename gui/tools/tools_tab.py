@@ -23,7 +23,7 @@ from PyQt5.QtWidgets import (
 
 from gui.colors import COLORS, FONTS
 from gui.components.widgets import (
-    Chip, LengthEntry, Section, big_button, caption, value_label,
+    Chip, LengthEntry, Section, big_button, caption, same_readback, value_label,
 )
 from gui.unit_state import UnitState
 from machine.interface import (
@@ -208,7 +208,7 @@ class ToolsTab(QWidget):
             return "Waiting for the updated tool table"
         if self._before_write is not _NO_WRITE and not self._reload_required:
             return "Waiting for tool readback. Reload to discard the draft."
-        if self._reload_required or self._tool(n) != self._baseline:
+        if self._reload_required or not same_readback(self._tool(n), self._baseline):
             return f"T{n} changed. Reload before continuing."
         return ""
 
@@ -218,9 +218,9 @@ class ToolsTab(QWidget):
         # A later matching row cannot undo an observed replacement.
         observed = self._tool(n)
         if not self._awaiting_refresh:
-            if observed == self._baseline:
+            if same_readback(observed, self._baseline):
                 self._before_write = _NO_WRITE
-            elif self._before_write != observed:
+            elif not same_readback(self._before_write, observed):
                 self._reload_required = True
         conflict = self._conflict()
         if conflict:
@@ -245,7 +245,7 @@ class ToolsTab(QWidget):
         conflict = self._unavailable or self._problem(snapshot) or self._conflict()
         n = self.spin_number.value()
         latest = next((t for t in snapshot.tools if t.number == n), None)
-        if not conflict and latest != self._baseline:
+        if not conflict and not same_readback(latest, self._baseline):
             self._reload_required = True
             self._refresh_editor_state()
             conflict = f"T{n} changed. Wait for the table to refresh."

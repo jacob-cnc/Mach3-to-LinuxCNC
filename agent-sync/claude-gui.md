@@ -4,6 +4,13 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-16 - Offsets/Tools readback compare tolerates float noise
+
+- SIM tester: after Set X/Y/Z 0.5/0.25/-0.1 on G54 the Offsets tab showed "G54 changed. Reload"
+  because LinuxCNC read back 0.49999999999999994 and 07640e5 compared floats exactly. New
+  widgets.same_readback (1e-9 in, tuples and dataclasses) used for every baseline/readback
+  compare in offsets_tab and tools_tab. New offline test with the noisy readback.
+
 ### 2026-12-16 - Inspect overlay shows short codes (M12) with a legend
 
 - Jacob: long names cluttered the F12 overlay. Overlay now draws a letter+number code per element

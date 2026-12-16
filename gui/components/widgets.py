@@ -241,3 +241,26 @@ class LengthEntry(QWidget):
         self.edit.setText(text)
         self.edit.setModified(False)
         self.suffix.setText(self._units.suffix)
+
+
+READBACK_TOL_IN = 1e-9   # LinuxCNC reads 0.5 back as 0.49999999999999994
+
+
+def same_readback(a, b, tol: float = READBACK_TOL_IN) -> bool:
+    """Equal apart from float noise in controller readback.
+
+    Compares numbers, tuples/lists of them, and dataclasses (e.g. ToolEntry)
+    field by field; anything else must be equal.
+    """
+    import dataclasses
+    if isinstance(a, float) or isinstance(b, float):
+        try:
+            return abs(float(a) - float(b)) <= tol
+        except (TypeError, ValueError):
+            return False
+    if isinstance(a, (tuple, list)) and isinstance(b, (tuple, list)):
+        return len(a) == len(b) and all(same_readback(x, y, tol) for x, y in zip(a, b))
+    if dataclasses.is_dataclass(a) and type(a) is type(b):
+        return all(same_readback(getattr(a, f.name), getattr(b, f.name), tol)
+                   for f in dataclasses.fields(a))
+    return a == b

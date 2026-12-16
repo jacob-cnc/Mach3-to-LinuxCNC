@@ -22,7 +22,9 @@ from PyQt5.QtWidgets import (
 )
 
 from gui.colors import COLORS, FONTS
-from gui.components.widgets import Chip, LengthEntry, Section, big_button, caption, value_label
+from gui.components.widgets import (
+    Chip, LengthEntry, Section, big_button, caption, same_readback, value_label,
+)
 from gui.unit_state import UnitState
 from machine.interface import (
     WCS_NAMES, CommandResult, CommandStatus, MachineBackend, MachineSnapshot, OffsetTable,
@@ -159,9 +161,10 @@ class OffsetsTab(QWidget):
     def _conflict(self, s: MachineSnapshot) -> str:
         if not s.offsets.wcs_available[self._selected]:
             return f"{self.selected_name} offsets unavailable. Check the source."
-        changed = self._baseline != s.offsets.wcs[self._selected]
+        changed = not same_readback(self._baseline, s.offsets.wcs[self._selected])
         # A second click can still see the old row before our own readback.
-        if changed and self._rounded is not None and s.offsets.wcs[self._selected] == self._before_write:
+        if (changed and self._rounded is not None
+                and same_readback(s.offsets.wcs[self._selected], self._before_write)):
             return "Waiting for offset readback. Reload to discard the draft."
         if changed:
             self._reload_required = True
@@ -321,9 +324,10 @@ class OffsetsTab(QWidget):
         t = s.offsets
         if self._rounded is not None and t.wcs_available[self._selected]:
             observed = t.wcs[self._selected]
-            if observed == self._rounded:
+            if same_readback(observed, self._rounded):
                 self._baseline = observed
-            if observed == self._baseline or observed != self._before_write:
+            if (same_readback(observed, self._baseline)
+                    or not same_readback(observed, self._before_write)):
                 self._rounded = None
         if transition or t != self._table:
             first = self._table is None

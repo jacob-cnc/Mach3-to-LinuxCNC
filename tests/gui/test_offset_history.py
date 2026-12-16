@@ -166,3 +166,17 @@ def test_unexpected_offset_during_readback_needs_reload(tab, mock):
     tab.update_snapshot(saved)
     assert not tab.btn_set_all.isEnabled()
     assert not tab.set_all().ok
+
+
+def test_float_noise_in_own_readback_is_not_a_conflict(tab, mock):
+    """LinuxCNC SIM read 0.5 back as 0.49999999999999994 (SIM tester, 2026-12-16)."""
+    for a, v in enumerate((0.5, 0.25, -0.1)):
+        tab.entries[a].set_value_in(v)
+    assert tab.set_all().ok
+    snap = mock.poll()
+    noisy = (0.49999999999999994, 0.24999999999999997, -0.1)
+    wcs = (noisy,) + tuple(snap.offsets.wcs[1:])
+    noisy_snap = replace(snap, offsets=replace(snap.offsets, wcs=wcs))
+    tab.update_snapshot(noisy_snap)
+    assert tab.btn_set_all.isEnabled()
+    assert tab._conflict(noisy_snap) == ""
