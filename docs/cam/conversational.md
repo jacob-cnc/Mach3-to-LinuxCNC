@@ -121,9 +121,18 @@ Use one viewport with Geometry, Toolpath and Simulation modes. Geometry updates 
 
 Use the same generation logic for all scopes. Label partial results and their starting assumptions. An isolated operation cannot establish that earlier cuts occurred. Partial previews never create or replace an NGC, change the last full generation record, open in Edit or load the controller. For the complete program, preview the exact posted revision. Retain prior output for comparison and mark affected results stale after geometry, tool or sequence changes. Open in Edit explicitly. Manually edited text requires its own preview and cannot inherit the original simulation as current.
 
-### Next discussion - optional workholding
+### Agreed optional workholding
 
-Proposal: allow simple rectangular or circular fixture outlines with an absolute top Z. Distinguish items repeated relative to each blank from items fixed once across the setup. Consider a four-blank plate with one clamp per blank and a shared stop between stations. Review coverage for local operations and transfers without requiring fixture entry or a complete machine model. Keep missing fixture coverage visible.
+Store optional rectangular blocks, cylinders and simple extruded closed contours in the job JSON with placement, top and bottom Z and scope. Save As carries the definitions into the editable copy. Defer a fixture library, detailed modeling and 3D fixture imports.
+
+- **Local** fixtures use the part origin and repeat at each selected work offset.
+- **Global** fixtures appear once in a shared setup frame. Changing the active offset must not move or duplicate them.
+
+For four blanks with one local clamp and one shared stop, preview four clamps and one stop. Review transfers between blanks as well as individual operations. When relative placements are unknown, label the corresponding interference checks unavailable. Fixture entry remains optional.
+
+### Next discussion - validation and operator approval
+
+Proposal for review: show missing optional coverage without a modal prompt. Require explicit approval for a proposed sequence change. Let the operator inspect a modeled interference in preview while withholding production output until resolved. Save incomplete drafts and allow independent previews. Keep generation decisions separate from [controller Start checks](../program-handoff.md#start-decision).
 
 ### Data model
 
@@ -131,7 +140,7 @@ Use a versioned JSON document with table-like collections and a published JSON S
 
 | Record | Contents |
 | --- | --- |
-| Job | Schema version, explicit units, shared origin and axes, optional stock |
+| Job | Schema version, explicit units, shared origin and axes, optional stock and scoped fixtures |
 | Feature | Stable ID, kind and local parameters located in the job frame, or ordered line and arc loops. Preserve text and font identity for engraving. |
 | Operation | Ordered ID, selected feature IDs, depths, tool number and cutting values with explicit units |
 | Import details | Optional source IDs, layers, transform and approximation tolerance for traceability. Apply the transform once. |
