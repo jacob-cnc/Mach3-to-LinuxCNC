@@ -14,9 +14,12 @@ from tests.sim.test_sim_integration import (
     halcmd, headless, linuxcnc, ok, poll_for, prepare_profile,
 )
 from machine.interface import ToolEntry
+from machine.tool_shape import parse_comment
 
-TOOLS = (ToolEntry(4, 12.3456 / 25.4, 0.25, "metric entry"),
-         ToolEntry(5, -1.23456789012345, 0.0625, "negative"))
+# Comments carry the Tools editor's field tag (1633f1f): a flat end mill with
+# a free-text note, so the editor and backend paths write identical lines.
+TOOLS = (ToolEntry(4, 12.3456 / 25.4, 0.25, "[FLAT] metric entry"),
+         ToolEntry(5, -1.23456789012345, 0.0625, "[FLAT] negative"))
 OFFSET = (1.5, -0.25, 0.125)
 
 
@@ -69,7 +72,7 @@ def session(ini, phase, editor=False):
                     tools.spin_number.setValue(entry.number)
                     tools.entry_z.set_value_in(entry.z_offset_in)
                     tools.entry_dia.set_value_in(entry.diameter_in)
-                    tools.edit_comment.setText(entry.comment)
+                    tools.edit_comment.setText(parse_comment(entry.comment)[1])
                     assert tools.editor_entry() == entry
                     b.poll()
                     ok(tools.save_tool())
@@ -97,14 +100,14 @@ def session(ini, phase, editor=False):
                     assert units.is_metric == metric
                     app.processEvents()
                     rows = {tools.table.item(r, 0).text():
-                            tuple(tools.table.item(r, c).text() for c in (1, 2, 3))
+                            tuple(tools.table.item(r, c).text() for c in (1, 2, 4))
                             for r in range(tools.table.rowCount())}
                     for t in TOOLS:
                         tools.spin_number.setValue(t.number)
                         assert tools.editor_entry() == t
                         assert rows[f"T{t.number}"] == (
                             units.length(t.diameter_in, sign=False),
-                            units.length(t.z_offset_in), t.comment)
+                            units.length(t.z_offset_in), parse_comment(t.comment)[1])
                     assert tuple(offsets.entries[i].value_in() for i in range(3)) == OFFSET
                     print("cold editor", units.suffix, rows, "G55", OFFSET)
                     units.toggle()
