@@ -130,9 +130,30 @@ Store optional rectangular blocks, cylinders and simple extruded closed contours
 
 For four blanks with one local clamp and one shared stop, preview four clamps and one stop. Review transfers between blanks as well as individual operations. When relative placements are unknown, label the corresponding interference checks unavailable. Fixture entry remains optional.
 
-### Next discussion - validation and operator approval
+### Agreed validation and operator approval
 
-Proposal for review: show missing optional coverage without a modal prompt. Require explicit approval for a proposed sequence change. Let the operator inspect a modeled interference in preview while withholding production output until resolved. Save incomplete drafts and allow independent previews. Keep generation decisions separate from [controller Start checks](../program-handoff.md#start-decision).
+| Level | Operator experience |
+| --- | --- |
+| Information | Passive status, such as stock simulation unavailable |
+| Warning | Visible, nonblocking limitation, such as missing holder coverage |
+| Approval required | Describe the consequence and let the operator explicitly accept or revise a questionable but geometrically valid choice |
+| Error | Explain why the calculation cannot produce a valid result. Preserve drafts and unaffected previews |
+
+Allow all five cases below. A questionable but geometrically valid choice always has a way to proceed with explicit operator approval. Avoid repeated prompts for the same unchanged decision. Revisit approval when inputs affecting the finding change. Keep generation decisions separate from [controller Start checks](../program-handoff.md#start-decision).
+
+| Case | Review behavior |
+| --- | --- |
+| Cutter diameter equals slot width | Allow the exact fit where the operation can produce valid motion |
+| Cutter cannot reach a requested internal radius | Flag the mismatch, show requested and achievable boundaries and highlight the material left in each corner before approval. Preserve the original target |
+| Features overlap | Allow intentional overlap |
+| Operation extends beyond defined stock | Allow intentional extension |
+| Previously machined region is cut again | Allow repeat and finish passes |
+
+Without stock, show the difference between the requested region and reachable cutter coverage as **unreachable by this tool**. With stock and prior cuts available, show the material actually predicted to remain in that region. This avoids claiming that already cleared areas contain material. An unreachable corner is distinct from a cutter that cannot enter the feature at all.
+
+### Next discussion - STEP exchange boundary
+
+Consider whether to defer STEP entirely or later allow a separate planar extraction step that delivers native geometry through the same import contract as DXF. Decide import and export independently. A full solid viewer and surfacing remain outside the initial 2.5D scope.
 
 ### Data model
 
@@ -193,9 +214,9 @@ Separate saving a draft, calculating a result, checking it and authorizing execu
 | Feed supplied directly, flute count unknown | Leave chip load unavailable. Ask for flute count if calculating feed from chip load. |
 | Shank, holder or fixture geometry missing | Identify exactly which collision checks are unavailable. Keep partial coverage visible on review. |
 | Required dimension missing or geometry impossible | Preserve the draft and explain which calculation cannot proceed. An acknowledgement cannot supply a value. |
-| Known interference | Show the conflicting objects separately from incomplete checks. Leave override eligibility unresolved. |
+| Known interference | Identify the conflicting objects separately from incomplete checks and intentional workpiece overlap. |
 
-Open questions include whether incomplete coverage needs acknowledgement, what changes invalidate it, and which conflicts require correction. No override or execution policy is approved.
+Apply the [four review levels](#agreed-validation-and-operator-approval). The handling of confirmed fixture collisions remains a separate question from intentional overlap of part features.
 
 ## Operator experience example for discussion
 
