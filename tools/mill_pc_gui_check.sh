@@ -10,6 +10,9 @@ set -uo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 export PYTHONNOUSERSITE=1
+# A RIP (built-from-source) LinuxCNC finds its modules only through PYTHONPATH;
+# keep it for the LinuxCNC steps, clear it for the GUI's own environment.
+LCNC_PYTHONPATH="${PYTHONPATH:-}"
 unset PYTHONPATH QT_PLUGIN_PATH QT_QPA_PLATFORM_PLUGIN_PATH
 PY="${MILL_PYTHON:-.venv-mill/bin/python}"
 TPY="${MILL_TEST_PYTHON:-.venv-mill-test/bin/python}"
@@ -21,7 +24,7 @@ if [[ $EUID -eq 0 ]]; then echo "Run as the normal user, not root (LinuxCNC refu
 echo "Mill GUI check, commit $(git rev-parse --short HEAD 2>/dev/null || echo '?'), logs in $out"
 
 # 1. Runtime: Debian 13, Python 3.13, LinuxCNC 2.9.10 bindings, pinned PyQt5/numpy/pyqtgraph.
-if [[ -x "$PY" ]] && "$PY" -I tools/check_mill_runtime.py > "$out/runtime.txt" 2>&1; then
+if [[ -x "$PY" ]] && PYTHONPATH="$LCNC_PYTHONPATH" "$PY" tools/check_mill_runtime.py > "$out/runtime.txt" 2>&1; then
   step "1 runtime (check_mill_runtime)" PASS
 else
   step "1 runtime (check_mill_runtime)" "FAIL (see $out/runtime.txt)"
@@ -59,17 +62,23 @@ elif ! command -v linuxcnc >/dev/null; then
   step "4 SIM profile in LinuxCNC 2.9.10" "FAIL (linuxcnc not on PATH)"
 else
   export MILL_HEADLESS=1 MILL_HEADLESS_STOP="$out/stop"
-  (cd config/sim && linuxcnc industry-mill-sim.ini > "$out/sim.txt" 2>&1) &
+  probe() { PYTHONPATH="$LCNC_PYTHONPATH" python3 -c \
+      "import linuxcnc;s=linuxcnc.stat();s.poll();print(s.task_state)" 2>/dev/null; }
+  (cd config/sim && PYTHONPATH="$LCNC_PYTHONPATH" linuxcnc industry-mill-sim.ini \
+      > "$out/sim.txt" 2>&1) &
   state=""
   for _ in $(seq 1 40); do
     sleep 1
-    state=$(/usr/bin/python3 -c "import linuxcnc;s=linuxcnc.stat();s.poll();print(s.task_state)" 2>/dev/null) && break
+    state=$(probe) && break
   done
   sleep 2
-  state=$(/usr/bin/python3 -c "import linuxcnc;s=linuxcnc.stat();s.poll();print(s.task_state)" 2>/dev/null || echo none)
+  state=$(probe || echo none)
   touch "$out/stop"; wait || true
+  for f in "$HOME/linuxcnc_print.txt" "$HOME/linuxcnc_debug.txt"; do
+    [[ -f "$f" ]] && cp "$f" "$out/"
+  done
   if [[ "$state" == "1" ]]; then step "4 SIM profile in LinuxCNC 2.9.10" PASS
-  else step "4 SIM profile in LinuxCNC 2.9.10" "FAIL (task_state=$state, see $out/sim.txt)"; fi
+  else step "4 SIM profile in LinuxCNC 2.9.10" "FAIL (task_state=$state, see $out/sim.txt and linuxcnc_*.txt)"; fi
 fi
 
 echo
