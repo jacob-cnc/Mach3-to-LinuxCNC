@@ -341,6 +341,8 @@ On narrow screens switch between parameters and sketch. Show draft, generated re
 
 ## Options researched
 
+See the [operation capability matrix, FreeCAD adaptive source review and workspace comparison](backend-capabilities.md). A separate CAM process launched from Conversational is under consideration. The workspace change and backend choices await Jacob's review.
+
 | Candidate | Useful capability | Decision for this mill |
 | --- | --- | --- |
 | [PB_Conversational](https://github.com/DominicZe-DZ/PB_Conversational) | MIT project with separate Python generators and sketches for pockets, contours and thread milling. [Pocket source](https://github.com/DominicZe-DZ/PB_Conversational/blob/main/pb_conversational/pocket_gen.py) supports both units and imports helpers from other modules. | Best code reuse candidate. Evaluate isolated geometry routines with a pinned revision and retained license. Its centred-pocket assumptions, helical options, optional coolant and machine-coordinate retract require review. Do not install its Probe Basic UI or configuration editor. |
