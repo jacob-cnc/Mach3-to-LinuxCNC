@@ -18,15 +18,15 @@ applies to the mill applies to its controller.
 
 | Item | Why |
 | --- | --- |
-| Debian 12 bookworm netinst, amd64, current point release | The whole project is pinned to bookworm and to `/usr/bin/python3` 3.11.2 |
+| Debian 13 trixie netinst, amd64, current point release | The mill is built on trixie and its `/usr/bin/python3` 3.13 |
 | A second USB stick or a wired network | Firmware and extra packages |
 | This repository, cloned or on a stick | The pinned LinuxCNC packages, tuning files and the checker live here |
 
 Download the installer from
 `https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/`, then verify it
 against the published `SHA256SUMS` and that file's signature before writing it.
-The project's isolated guest trials used Debian 12.15; any current 12.x point
-release is equivalent for this purpose.
+Any current 13.x point release is equivalent for this purpose. Record the point
+release you used. The earlier guest trials used Debian 12 and do not carry over.
 
 Use the plain netinst image rather than a live image, and take the "non-free
 firmware" variant so the installer can load Realtek or Intel network firmware if
@@ -42,7 +42,7 @@ for getting Debian installed at all are the storage mode and the boot mode.
 **Check.** The EliteDesk boots the USB stick in UEFI mode and the installer sees
 the internal disk.
 
-## 3. Install Debian 12
+## 3. Install Debian 13
 
 Guided partitioning onto the whole disk is fine. The lathe uses one 512 MB EFI
 partition, one ext4 root and a 976 MB swap partition, with 27 GB of 477 GB in use.
@@ -62,17 +62,20 @@ you prefer; the lathe's first user is in `sudo`, `dialout`, `audio`, `video` and
 `adm`.
 
 **Check.** The machine boots to the Xfce desktop and `cat /etc/os-release` reports
-bookworm.
+trixie.
 
 ## 4. Base system
 
-Confirm the Debian sources carry all components, matching the lathe:
+Confirm the Debian sources carry all components, matching the lathe. A Debian 13
+install may write them to `/etc/apt/sources.list` or in the newer format to
+`/etc/apt/sources.list.d/debian.sources`, so read both:
 
 ~~~sh
-grep -v '^#' /etc/apt/sources.list
+grep -rhv '^#' /etc/apt/sources.list /etc/apt/sources.list.d/ 2>/dev/null
 ~~~
 
-Each `deb` line should end with `main contrib non-free non-free-firmware`. Then:
+Every Debian entry should carry `main contrib non-free non-free-firmware`
+(`Components:` in the newer format). Then:
 
 ~~~sh
 sudo apt update && sudo apt full-upgrade
@@ -106,8 +109,9 @@ the default GRUB entry:
 uname -a | grep PREEMPT_RT
 ~~~
 
-**Check.** `uname -a` shows `rt-amd64` and `SMP PREEMPT_RT`. The lathe runs
-6.1.0-30-rt-amd64.
+**Check.** `uname -a` shows `rt-amd64` and `SMP PREEMPT_RT`. Record the kernel
+version. Debian 13's is from the 6.12 series; the lathe runs 6.1.0-30-rt-amd64,
+so its latency figures are a reference, not a target the new kernel must match.
 
 ## 6. Boot arguments
 
@@ -125,35 +129,46 @@ Compare the two by eye every time; a `GRUB_CMDLINE_LINUX_DEFAULT` edit that was
 never followed by `update-grub` looks exactly like a working configuration until
 you read `/proc/cmdline`.
 
-## 7. LinuxCNC 2.9.6
+## 7. LinuxCNC 2.9.10
 
-The project is pinned to LinuxCNC 2.9.6 because the lathe's `linuxcnc` and `hal`
-Python modules are built for Debian 12's Python 3.11. The upstream bookworm
-repository has since published 2.9.7 through 2.9.10, so an unpinned
-`apt install linuxcnc-uspace` gets the wrong version. Pin first, then install.
+The mill runs LinuxCNC 2.9.10 from the upstream `trixie` repository. Its
+`linuxcnc` and `hal` Python modules are built for Debian 13's Python 3.13 (the
+package declares `python3 (>= 3.13~), python3 (<< 3.14)`). The repository also
+serves 2.9.5 through 2.9.9, and will serve later releases, so pin first, then
+install.
+
+The `trixie` repository is signed with a newer key than the `bookworm` one. The
+2008 "EMC Archive Signing Key" that the lathe uses **does not verify it**, so apt
+fails with "NO_PUBKEY E43B5A8E78CC2927" if only the old key is installed.
 
 ~~~sh
-sudo install -m 0644 commissioning/pc/files/linuxcnc.gpg.key.binary.gpg \
-    /etc/apt/trusted.gpg.d/linuxcnc.gpg.key.binary.gpg
+sudo install -d -m 0755 /etc/apt/keyrings
+sudo install -m 0644 commissioning/pc/files/linuxcnc-archive-2025.gpg \
+    /etc/apt/keyrings/linuxcnc-archive-2025.gpg
 sudo install -m 0644 commissioning/pc/files/linuxcnc-uspace.list \
     /etc/apt/sources.list.d/linuxcnc-uspace.list
 sudo install -m 0644 commissioning/pc/files/00-linuxcnc-pin.pref \
     /etc/apt/preferences.d/00-linuxcnc-pin.pref
 sudo apt update
-sudo apt install -y linuxcnc-uspace=1:2.9.6 linuxcnc-uspace-dev=1:2.9.6 \
-    linuxcnc-doc-en=1:2.9.6
+sudo apt install -y linuxcnc-uspace=1:2.9.10 linuxcnc-uspace-dev=1:2.9.10 \
+    linuxcnc-doc-en=1:2.9.10
 ~~~
 
 Verify the signing key before trusting it. It should be
-`EEDD 0D29 F81D CAA0 D258  661F 3CB9 FD14 8F37 4FEF`, "EMC Archive Signing Key":
+`0CE3 E444 25B1 1F87 1BBC  C6F5 E43B 5A8E 78CC 2927`, "LinuxCNC Archive Signing
+Key", created 2025-10-16:
 
 ~~~sh
-gpg --show-keys --with-fingerprint /etc/apt/trusted.gpg.d/linuxcnc.gpg.key.binary.gpg
+gpg --show-keys --with-fingerprint /etc/apt/keyrings/linuxcnc-archive-2025.gpg
 ~~~
 
+The copy in this folder was fetched from `keyserver.ubuntu.com`, the source the
+upstream [install script](https://www.linuxcnc.org/linuxcnc-install.sh) uses, and
+checked against the signature on the `trixie` release file on 17 December 2026.
+
 If the network is unavailable, or apt rejects the key, install from the copies held
-in this repository instead — see [linuxcnc-2.9.6/README.md](linuxcnc-2.9.6/README.md).
-Those two files carry the SHA-256 digests published in the upstream index.
+in this repository instead. See [linuxcnc-2.9.10/README.md](linuxcnc-2.9.10/README.md).
+Those two files carry the SHA-256 digests published in the signed upstream index.
 
 Do not add the lathe's extra sources. Its stale `buster` LinuxCNC line, QtPyVCP,
 mesact, Chrome, VS Code and openSUSE EtherLab repositories are not part of this
@@ -163,10 +178,10 @@ build.
 
 ~~~sh
 dpkg-query -W -f='${Status} ${Version}\n' linuxcnc-uspace
-python3 -c 'import linuxcnc, hal; print(linuxcnc.version)'
+/usr/bin/python3 -c 'import linuxcnc, hal; print(linuxcnc.version)'
 ~~~
 
-The first must print `install ok installed 1:2.9.6`; a package that is unpacked,
+The first must print `install ok installed 1:2.9.10`; a package that is unpacked,
 half-configured or awaiting reinstall is not an installation. The second must
 import both modules from `/usr/lib/python3/dist-packages`.
 
@@ -176,7 +191,8 @@ import both modules from `/usr/lib/python3/dist-packages`.
 sudo apt install -y mesaflash
 ~~~
 
-`mesaflash` 3.4.9-1 comes from Debian and is enough to identify and flash the
+`mesaflash` comes from Debian (3.4.9-1 on the lathe; record the Debian 13
+version) and is enough to identify and flash the
 7I95T. `hostmot2-firmware-*` packages carry images for PCI cards and are not
 needed: the 7I95T images this project uses are in
 [reference/mesa/7i95t](../../reference/mesa/7i95t), verified against
@@ -291,8 +307,11 @@ Do not install anything with `pip --user` and do not add Miniforge or Conda. The
 lathe has both, and both are the reason the mill agreement requires virtual
 environments.
 
-**Check.** `check_mill_runtime.py` exits zero, reporting Python 3.11.2, LinuxCNC
-2.9.6 bindings, Debian PyQt5 5.15.9, NumPy 2.4.5 and PyQtGraph 0.14.0. Record its
+**Check.** `check_mill_runtime.py` exits zero, reporting Python 3.13, LinuxCNC
+2.9.10 bindings, Debian's PyQt5 5.15, and the NumPy and PyQtGraph versions pinned in
+[requirements-mill.txt](../../runtime/requirements-mill.txt). The checker and the
+pins are being moved to Debian 13 in the mill software; until that lands, a
+report that still expects Python 3.11 is expected and is not a PC fault. Record its
 exit code separately from the setup script's: a failed check can leave a populated
 environment behind.
 

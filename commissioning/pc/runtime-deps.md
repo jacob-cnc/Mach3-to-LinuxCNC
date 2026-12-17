@@ -1,35 +1,47 @@
 # Runtime dependencies on the mill PC
 
-Every version this repository already pins, where it has to come from, and how to
-prove it is there. The authority is the
-[mill runtime agreement](../../runtime/README.md); this page is the PC-side view of
-it and adds nothing new.
+Every version the mill PC needs, where it has to come from, and how to prove it is
+there. The authority is the [mill runtime agreement](../../runtime/README.md); this
+page is the PC-side view of it.
+
+**Platform change, 17 December 2026.** Jacob moved both controller PCs to Debian 13:
+the mill first, the lathe later from a rollback image. This page describes the
+Debian 13 mill. The runtime agreement, `tools/check_mill_runtime.py` and the pin files
+are being moved to match in the mill software. Until they land, they still describe
+Debian 12 and Python 3.11, and where they disagree with this page, they are the
+ones that are out of date.
 
 ## The four layers
 
 | Layer | Component | Pinned version | Source |
 | --- | --- | --- | --- |
-| OS | Debian | 12 bookworm | Installer |
-| OS | Interpreter `/usr/bin/python3` | 3.11.2 | Debian `python3` 3.11.2-1+b1 |
-| Controller | LinuxCNC, with its `linuxcnc` and `hal` modules | 2.9.6 | [Pinned packages](linuxcnc-2.9.6/README.md) |
-| Display | PyQt5 and system Qt | 5.15.9 | Debian `python3-pyqt5` 5.15.9+dfsg-1 |
-| Display | JetBrains Mono / Inter / DejaVu Core | 2.242+ds-3 / 4.0~beta7+ds-1 / 2.37-6 | Debian font packages |
-| Mill GUI | NumPy | 2.4.5 | `.venv-mill`, from [requirements-mill.txt](../../runtime/requirements-mill.txt) |
-| Mill GUI | PyQtGraph | 0.14.0 | `.venv-mill` |
+| OS | Debian | 13 trixie | Installer |
+| OS | Interpreter `/usr/bin/python3` | 3.13.x | Debian `python3`. Record the exact version |
+| Controller | LinuxCNC, with its `linuxcnc` and `hal` modules | 2.9.10 | [Pinned packages](linuxcnc-2.9.10/README.md) |
+| Display | PyQt5 and system Qt | 5.15.x | Debian `python3-pyqt5` and Qt 5.15.15. Record the exact version |
+| Display | JetBrains Mono / Inter / DejaVu Core | Debian 13 versions | Debian font packages. Record them, because they affect pixel layout |
+| Mill GUI | NumPy | as pinned | `.venv-mill`, from [requirements-mill.txt](../../runtime/requirements-mill.txt) |
+| Mill GUI | PyQtGraph | as pinned | `.venv-mill` |
 | Tests only | pytest | 9.2.0 | `.venv-mill-test`, from [requirements-test.txt](../../runtime/requirements-test.txt) |
 | Tests only | pytest-qt | 4.5.0 | `.venv-mill-test`. Mill-test only; the lathe does not have it |
 
-The interpreter version is not a preference. LinuxCNC 2.9.6's `linuxcnc` and `hal`
-modules are compiled for Debian 12's Python 3.11, and `linuxcnc-uspace` declares
-`python3 (<< 3.12)`. A different interpreter cannot load them.
+The interpreter version is not a preference. LinuxCNC 2.9.10's `linuxcnc` and
+`hal` modules are compiled for Debian 13's Python 3.13, and `linuxcnc-uspace`
+declares `python3 (>= 3.13~), python3 (<< 3.14)`. A different interpreter cannot
+load them.
 
-[lathe-constraints.txt](../../runtime/lathe-constraints.txt) holds all 45 lathe
-pins and PyQt5 as constraints. It is not an install list — it exists so that a
-shared package cannot be resolved to a version the lathe does not run.
+[lathe-constraints.txt](../../runtime/lathe-constraints.txt) records the lathe's
+Debian 12 pins. While the lathe stays on Debian 12, keep mill code importable on
+Python 3.11 as well, so the lathe's later move to Debian 13 does not depend on the mill.
+
+**Check in SIM before relying on it.** On Debian 12, pip's PyQt5 5.15.9 with
+PyQtGraph crashed on Python 3.12. The mill uses Debian's own PyQt5 build, but the
+GUI and its tests must still be run once on the Debian 13 stack before this PC is
+signed off.
 
 ## Procedure
 
-From a clone of this repository on the mill PC, after LinuxCNC 2.9.6 is installed
+From a clone of this repository on the mill PC, after LinuxCNC 2.9.10 is installed
 and configured:
 
 ~~~sh
@@ -62,7 +74,7 @@ it proves nothing about the PC.
    lathe reached its dependency set, and it is why the lathe cannot be rebuilt from
    a repository. The mill's mill-side dependencies live in `.venv-mill` only.
 2. **No Conda or Miniforge.** On the lathe, Miniforge sits ahead of `/usr/bin` on
-   `PATH`, so an interactive `python3` is 3.13 while LinuxCNC runs 3.11. Check with
+   `PATH`, so an interactive `python3` can differ from the one LinuxCNC is built for. Check with
    `which -a python3`; on a correct mill PC the first hit is `/usr/bin/python3`.
 3. **No pip substitutes for Qt or LinuxCNC.** `pip install PyQt5` next to Debian's
    Qt produces two Qt builds and a plugin path fight. The bindings cannot be
@@ -84,9 +96,9 @@ fc-list | grep -ciE 'jetbrainsmono|inter'
 PYTHONNOUSERSITE=1 .venv-mill/bin/python -I -c 'import numpy, pyqtgraph; print(numpy.__version__, pyqtgraph.__version__)'
 ~~~
 
-Expected: `/usr/bin/python3` first on `PATH`; 3.11.2; both bindings under
-`/usr/lib/python3/dist-packages`; PyQt5 5.15.9; both fonts present; NumPy 2.4.5
-and PyQtGraph 0.14.0 from the environment.
+Expected: `/usr/bin/python3` first on `PATH`; 3.13.x; both bindings under
+`/usr/lib/python3/dist-packages`; PyQt5 5.15.x; both fonts present; NumPy and
+PyQtGraph from the environment at the versions in `requirements-mill.txt`.
 
 [files/check-pc-setup.sh](files/check-pc-setup.sh) runs the system-level half of
 this. `tools/check_mill_runtime.py` is the authority for the environment half, and
@@ -94,11 +106,12 @@ it is the one to quote in a release record.
 
 ## A trap worth knowing
 
-Debian's `python3-matplotlib` 3.6.3 is built against NumPy 1. With NumPy 2 visible
-it fails on import. The lathe works around it by shadowing Matplotlib in `~/.local`
-with 3.10.9. The mill must not do that, so if anything in the mill GUI reaches for
-system Matplotlib it will fail in a way that looks unrelated. Review optional
-imports before release, as the runtime agreement requires.
+On Debian 12, `python3-matplotlib` 3.6.3 was built against NumPy 1 and failed on
+import with NumPy 2 visible. The lathe works around it by shadowing Matplotlib in
+`~/.local`. Debian 13 ships newer builds, but the venv's NumPy can still differ from
+the one Debian's packages were built against. Review optional imports on the real
+Debian 13 stack before release, as the runtime agreement requires, and never fix a
+mismatch with `~/.local`.
 
 Disk space is the other recurring one: a guest trial ran out of filesystem space
 part-way through installing NumPy. Check free space on `/` and on the temporary

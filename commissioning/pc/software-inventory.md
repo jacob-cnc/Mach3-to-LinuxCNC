@@ -1,8 +1,10 @@
 # Software inventory for the mill PC
 
-Everything to install, with the version the lathe runs so the two machines can be
-compared. Versions are Debian 12 package versions unless noted; `apt` will install
-exactly these on a current bookworm, because bookworm is frozen.
+Everything to install. The version column is what the lathe runs on Debian 12, kept
+as the as-found reference. The mill runs Debian 13 trixie, so `apt` installs newer
+versions of most of these. Record the mill's versions with `apt-mark showmanual` and
+`dpkg -l` at the end of the build (checklist, close out). If a package is missing
+from Debian 13, note it here with its replacement.
 
 Install in the order of the [installation guide](install-guide.md). Do not install
 the "leave out" list at the end.
@@ -11,9 +13,9 @@ the "leave out" list at the end.
 
 | Package | Lathe version | Notes |
 | --- | --- | --- |
-| `linuxcnc-uspace` | 1:2.9.6 | Pinned. See [linuxcnc-2.9.6](linuxcnc-2.9.6/README.md) |
-| `linuxcnc-uspace-dev` | 1:2.9.6 | Needed to build HAL components with `halcompile` |
-| `linuxcnc-doc-en` | 1:2.9.6 | Offline documentation on a shop machine with no internet |
+| `linuxcnc-uspace` | 1:2.9.6 | Mill: pinned to 1:2.9.10. See [linuxcnc-2.9.10](linuxcnc-2.9.10/README.md) |
+| `linuxcnc-uspace-dev` | 1:2.9.6 | Mill: 1:2.9.10. Needed to build HAL components with `halcompile` |
+| `linuxcnc-doc-en` | 1:2.9.6 | Mill: 1:2.9.10. Offline documentation on a shop machine with no internet |
 | `mesaflash` | 3.4.9-1 | Identifies and flashes the 7I95T |
 
 `linuxcnc-uspace` pulls in about forty dependencies itself, including `python3-tk`,
@@ -99,7 +101,7 @@ After the base install, the real-time kernel and the LinuxCNC pin:
 
 ~~~sh
 sudo apt install -y \
-    linuxcnc-uspace=1:2.9.6 linuxcnc-uspace-dev=1:2.9.6 linuxcnc-doc-en=1:2.9.6 \
+    linuxcnc-uspace=1:2.9.10 linuxcnc-uspace-dev=1:2.9.10 linuxcnc-doc-en=1:2.9.10 \
     mesaflash rt-tests \
     fonts-jetbrains-mono fonts-inter \
     solaar usb-modeswitch usbutils evtest \
@@ -120,7 +122,7 @@ recorded here.
 | Software | Why not |
 | --- | --- |
 | `pip --user` packages | About fifty packages in `~/.local` shadow the Debian ones on the lathe. The [runtime agreement](../../runtime/README.md) requires virtual environments on the mill instead, so the machine can be rebuilt from the repository |
-| Miniforge or Conda | Sits ahead of `/usr/bin` on `PATH`, so `python3` resolves to 3.13 instead of the 3.11 LinuxCNC is built for. A confusing failure mode on a machine controller |
+| Miniforge or Conda | Sits ahead of `/usr/bin` on `PATH`, so `python3` can resolve to a different interpreter from the one LinuxCNC is built for (on the lathe, 3.13 instead of 3.11). A confusing failure mode on a machine controller |
 | `mesact` | Generates LinuxCNC configurations. The mill configuration is written by hand in this repository, and a generator would silently overwrite reviewed work |
 | `hostmot2-firmware-*` | Images for PCI cards. The 7I95T images are in [reference/mesa/7i95t](../../reference/mesa/7i95t) with published hashes |
 | QtPyVCP repository | The mill GUI is this project's own PyQt5 application |

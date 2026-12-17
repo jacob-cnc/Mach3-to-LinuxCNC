@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-17 - Mill PC commissioning moved to Debian 13, and the Conversational Mill review
+
+- **Changes** - Jacob chose Debian 13 for both controller PCs, mill first, with the lathe following later from a rollback image. [commissioning/pc](../commissioning/pc/README.md) now targets Debian 13 trixie, Python 3.13 and LinuxCNC 2.9.10, and keeps Debian's PyQt5. The changes cover the install guide, checklist, runtime page, software inventory, apt pin, source list, fetch script and checker. The packages are now in [linuxcnc-2.9.10](../commissioning/pc/linuxcnc-2.9.10/README.md). The trixie repository is signed by a **new key**, `0CE3E444 25B11F87 1BBCC6F5 E43B5A8E 78CC2927`, which is stored as `files/linuxcnc-archive-2025.gpg`. The 2008 bookworm key does not verify trixie. The lathe survey is unchanged as an as-found record.
+- **Verified** - `dists/trixie/InRelease` carries a good signature from the new key. The `Packages` SHA-256 matches the release file. Both 2.9.10 debs match the index. `linuxcnc-uspace` 2.9.10 declares `python3 (>= 3.13~), python3 (<< 3.14)`. The checker passes `bash -n` and runs read-only in a non-Debian container. Nothing ran on either PC.
+- **Open** - `runtime/README.md`, `runtime/lathe-constraints.txt` and `tools/check_mill_runtime.py` still describe Debian 12 and Python 3.11. The GUI foundation thread is moving the pins and packaging. Debian 13 versions of the desktop packages and fonts are recorded at install rather than predicted.
+- **Conversational Mill review** - The findings for Codex's review request are in [Conversational-Mill PR 1](https://github.com/jacob-cnc/Conversational-Mill/pull/1). Jacob's decisions: explicitly tagged tool fields drive motion; the SIM check is expanded for the CAM scope; native canned cycles; P2 keeps its full scope; Debian 13 as above. The plan changes needed in `architecture.md` and `implementation-plan.md` are listed in that review.
+
 ### 2026-12-16 - Claude review requested for standalone Conversational Mill
 
 - **Changes** - Jacob approved the standalone general-purpose CAM direction with the 3040 first. The Conversational entry launches a separate workspace. Review [architecture 0.1](https://github.com/jacob-cnc/Conversational-Mill/blob/1521fc1/docs/architecture.md) and [delivery phases](https://github.com/jacob-cnc/Conversational-Mill/blob/1521fc1/docs/implementation-plan.md). This supersedes embedded CAM proposals.

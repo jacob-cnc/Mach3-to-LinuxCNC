@@ -28,23 +28,23 @@ governs that.
 
 ## Operating system
 
-- [ ] Debian 12 bookworm installed from a verified image; the image checksum and signature were checked.
+- [ ] Debian 13 trixie installed from a verified image; the image checksum and signature were checked. Point release: _______
 - [ ] Xfce and LightDM, not GNOME.
 - [ ] Hostname set to something that cannot be confused with the lathe.
-- [ ] All four Debian components present on every `deb` line: `main contrib non-free non-free-firmware`.
+- [ ] All four Debian components present on every Debian source, in `sources.list` or `debian.sources`: `main contrib non-free non-free-firmware`.
 - [ ] `apt-get check` clean and `dpkg --audit` silent.
-- [ ] `linux-image-rt-amd64` installed as a metapackage; `uname -a` shows `rt-amd64` and `SMP PREEMPT_RT`.
+- [ ] `linux-image-rt-amd64` installed as a metapackage; `uname -a` shows `rt-amd64` and `SMP PREEMPT_RT`. Kernel version: _______
 - [ ] Kernel update policy decided: tracking or held. If held, `apt-mark hold` applied and the reason written down.
 
 ## LinuxCNC
 
-- [ ] Signing key fingerprint verified as `EEDD 0D29 F81D CAA0 D258 661F 3CB9 FD14 8F37 4FEF`.
-- [ ] Apt pin in place, so 2.9.7 through 2.9.10 cannot be installed by accident.
-- [ ] `dpkg-query` reports `install ok installed 1:2.9.6` for `linuxcnc-uspace`.
-- [ ] `linuxcnc-uspace-dev` 1:2.9.6 installed, and `halcompile` works.
+- [ ] Signing key fingerprint verified as `0CE3 E444 25B1 1F87 1BBC C6F5 E43B 5A8E 78CC 2927` (the 2025 key; the 2008 bookworm key does not verify trixie).
+- [ ] Apt pin on 1:2.9.10 in place, so an older or newer release cannot be installed by accident.
+- [ ] `dpkg-query` reports `install ok installed 1:2.9.10` for `linuxcnc-uspace`.
+- [ ] `linuxcnc-uspace-dev` 1:2.9.10 installed, and `halcompile` works.
 - [ ] `import linuxcnc, hal` succeeds on `/usr/bin/python3` and both come from `/usr/lib/python3/dist-packages`.
-- [ ] Package SHA-256 recorded if it was installed from [the local copies](linuxcnc-2.9.6/README.md).
-- [ ] No extra apt sources beyond Debian and LinuxCNC bookworm.
+- [ ] Package SHA-256 recorded if it was installed from [the local copies](linuxcnc-2.9.10/README.md).
+- [ ] No extra apt sources beyond Debian and LinuxCNC trixie.
 
 ## Real-time
 
@@ -91,7 +91,8 @@ governs that.
 - [ ] `check_mill_runtime.py` exits zero; its report kept. Exit code recorded separately from setup's.
 - [ ] `pip check` clean inside the environment.
 - [ ] `.venv-mill-test` built and checked with `--test`.
-- [ ] NumPy 2.4.5 and PyQtGraph 0.14.0 resolve from the environment; PyQt5 5.15.9 from Debian.
+- [ ] `/usr/bin/python3` is 3.13.x: _______
+- [ ] NumPy and PyQtGraph resolve from the environment at the versions in `runtime/requirements-mill.txt`; PyQt5 5.15.x from Debian: _______
 
 ## Hygiene
 
