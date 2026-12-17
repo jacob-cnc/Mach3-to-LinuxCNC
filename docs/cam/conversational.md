@@ -44,6 +44,16 @@ Feed and RPM each support inheritance, a percentage of the corresponding primary
 
 Copy cutting parameters from another operation once, without a live dependency. For an extracted finish pass, preserve its effective values independently. Proposed detail: copy the original base values into the new operation so percentage overrides remain editable against local values. Later edits to the parent must leave the new operation unchanged.
 
+### Agreed operation management
+
+Show sequence number, editable name, tool, validation status and expandable passes in the operation tree. Support edit, rename, duplicate with shared geometry, make independent, suppress, move up/down, drag to reorder, extract finish pass, preview and delete while retaining geometry. Allow multi-selection for bulk actions. Suppression excludes an operation from generation without deleting its definition.
+
+Groups are optional organizational folders by default. Support collapse, rename, duplicate, suppress, move and export to reusable JSON with referenced geometry. A group can lock its execution sequence. Keep enabled members together in authored order through scheduling. A tool-grouping approval cannot break a lock. Show the lock and its effect in the sequence preview. Require explicit unlocking to split or reorder the group during optimization.
+
+Proposed multi-blank interpretation: treat a locked group as one scheduling unit per placement. For Spot, Drill and Chamfer at G54 and G55, complete all three on G54 before starting the group on G55. Unlocked operations remain eligible for the selected sequencing mode.
+
+Use one project-wide undo/redo history for geometry, parameters, operations, grouping, transformations, imports, deletions and sequencing. Treat each bulk action, array creation or import as one undo step. Undo affects the editable project only. It cannot restore stale approvals or alter the loaded program.
+
 ## Job coordinates and repeated blanks
 
 Define one program origin. Default to absolute coordinates including bottom Z. A recessed surface at Z -2 mm with bottom Z -8 mm has 6 mm depth. Show the destination directly. In absolute mode, editing the surface alone leaves the bottom at -8.
@@ -225,7 +235,8 @@ Use a versioned JSON document with table-like collections and a published JSON S
 | --- | --- |
 | Job | Schema version, explicit units, shared origin and axes, optional retract plane, optional stock and scoped fixtures |
 | Feature | Stable ID, kind and local parameters located in the job frame, or ordered line and arc loops. Preserve text and font identity for engraving. |
-| Operation | Ordered ID, selected feature IDs, enabled passes and their settings, per-toolpath elevations, feed-start and retract modes and values, XY start selection, tool number and cutting values with explicit units |
+| Operation | Stable ID, name, order, suppression, selected feature IDs, enabled passes and their settings, per-toolpath elevations, feed-start and retract modes and values, XY start selection, tool number and cutting values with explicit units |
+| Group | Stable ID, name, ordered members, suppression and execution lock (off by default) |
 | Import details | Optional source IDs, layers, transform and approximation tolerance for traceability. Apply the transform once. |
 | Generated revision | Frozen inputs, tool snapshot and output identity kept separately from the editable draft |
 
