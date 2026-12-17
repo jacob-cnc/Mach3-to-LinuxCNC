@@ -223,8 +223,13 @@ move over the start point and feed down. Check it, then press <b>Arm resume</b>.
 <p>The listing keeps the original line numbers. <b>Cancel resume</b> reloads the full
 program. A resume runs once; load the program again for a full run.</p>
 <p>The GUI refuses lines it cannot resume safely: inside subroutines, after G92/G52 or
-G53 moves, in incremental mode, with cutter compensation or a canned cycle active, with
-no tool selected or no feed set. Restart from an earlier line instead.</p>
+G53 moves, in incremental mode, with cutter compensation or a canned cycle other than
+G73/G81/G82/G83 active, with no tool selected or no feed set. Restart from an earlier
+line instead.</p>
+<p><b>Drilling cycles.</b> Inside a G73, G81, G82 or G83 cycle you can resume at any hole:
+the GUI moves over the previous hole at the cycle's retract height, restores G98 or G99,
+and writes the cycle's G code, Z, R, Q and P onto the first resumed hole line. The
+listing shows the restored words on that line.</p>
 """),
     ("Running", "Coolant", """
 <h2>Coolant</h2>

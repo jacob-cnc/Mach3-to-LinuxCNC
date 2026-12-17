@@ -22,7 +22,8 @@ def test_code_filter_and_mock_column(win):
     visible = [CODES[r][0] for r in range(len(CODES)) if not h.codes.isRowHidden(r)]
     assert visible == ["G73", "G83"]
     assert mock_simulates("G1") and mock_simulates("M6")
-    assert not mock_simulates("G83") and not mock_simulates("G10 L2")
+    assert mock_simulates("G83") and mock_simulates("G81")        # drilling cycles (2026-12-17)
+    assert not mock_simulates("G85") and not mock_simulates("G10 L2")
 
 
 def test_no_lathe_only_codes():

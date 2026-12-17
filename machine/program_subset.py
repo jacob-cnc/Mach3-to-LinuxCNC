@@ -10,12 +10,16 @@ Accepted (summary of the table):
             G40, G49, G80 cancellations
   geometry  literal X/Y/Z G0/G1, positive F before the first feed move;
             G2/G3 in G17 with I/J (G91.1 arc centres), known start
+  drilling  G81, G82 (P dwell), G73 and G83 (Q peck) in G17/G90 after an
+            explicit G98 or G99 (Jacob, 2026-12-17: native cycles). The block
+            that starts a cycle carries X and/or Y, Z, R >= Z and F; later
+            holes are lines of X/Y words only; G80 or G0/G1/G2/G3 ends it
   tools     T and M6; G43 with H matching the selected and loaded tool, tool in table
   program   comments, N numbers, literal values, M3 with positive S, M5,
             M2/M30; M7/M8/M9 (manual prompts only)
 Everything else is excluded: unit changes after motion, coordinate writes,
 other work systems, incremental motion, radius arcs, helices, multi-turn
-arcs, G18/G19, cycles, probing, rotary axes, expressions, parameters,
+arcs, G18/G19, other cycles (boring, tapping, L repeats), probing, rotary axes, expressions, parameters,
 control flow, external files, remaps, unknown words and I/O.
 
 Guided restart files (machine/resume.py) are scanned with ``restart=True``:
@@ -36,7 +40,9 @@ _WORD = re.compile(r"([A-Za-z])\s*([-+]?(?:\d+\.?\d*|\.\d+))")
 _PAREN = re.compile(r"\([^)]*\)")
 
 SETUP_REQUIRED = ("G20|G21", "G17", "G90", "G94", "G54")
-ALLOWED_G = {0, 1, 2, 3, 17, 20, 21, 40, 43, 49, 54, 80, 90, 91.1, 94}
+ALLOWED_G = {0, 1, 2, 3, 17, 20, 21, 40, 43, 49, 54, 73, 80, 81, 82, 83, 90, 91.1, 94,
+             98, 99}
+CYCLES = (73, 81, 82, 83)
 ALLOWED_M = {2, 3, 5, 6, 7, 8, 9, 30}
 RESTART_EXTRA_G = {4, 53}
 
@@ -117,6 +123,46 @@ def forward_problem(text: str, *, checkpoint=None) -> str:
     return ""
 
 
+def _cycle_problems(words, gs, motion, cycle, retract_mode, plane, feed, known, axes) -> list:
+    """Why a block in drilling-cycle mode is outside the subset."""
+    out = []
+    cycle = int(cycle)
+    vals = {w: v for w, v in words}
+    letters = {w for w, _ in words}
+    if motion:                                    # the block that starts the cycle
+        if retract_mode is None:
+            out.append("drilling cycle needs an explicit G98 or G99 first")
+        if plane != "G17":
+            out.append("drilling cycles only in G17")
+        for need in ("Z", "R"):
+            if need not in letters:
+                out.append(f"G{cycle} needs {need} on the block that starts it")
+        if "X" not in axes and "Y" not in axes:
+            out.append(f"G{cycle} needs X or Y on the block that starts it")
+        if "Z" in vals and "R" in vals and vals["R"] < vals["Z"]:
+            out.append("drilling cycle R is below its Z")
+        if cycle in (73, 83) and not vals.get("Q", 0) > 0:
+            out.append(f"G{cycle} needs a positive Q")
+        if cycle in (81, 82) and "Q" in letters:
+            out.append(f"Q word with G{cycle}")
+        if cycle == 82 and not vals.get("P", -1) >= 0:
+            out.append("G82 needs a dwell P of 0 or more")
+        if feed <= 0:
+            out.append("drilling cycle without a positive F")
+        extra = letters - set("GXYZRQPFN")
+        if extra:
+            out.append("drilling cycle block carries " + ", ".join(sorted(extra)))
+        others = [g for g in gs if g not in CYCLES and g not in (98, 99, 17, 90)]
+        if others:
+            out.append("drilling cycle block carries " + ", ".join(f"G{g:g}" for g in others))
+    else:                                         # another hole of the active cycle
+        if gs or letters - set("XYN"):
+            out.append("lines inside a drilling cycle carry only X/Y (end it with G80 first)")
+    if axes and not ((known[0] or "X" in axes) and (known[1] or "Y" in axes)):
+        out.append("drilling cycle position is not known in X and Y")
+    return out
+
+
 def scan(text: str, tools: Optional[set] = None, restart_preamble_lines: int = 0,
          spindle_tool: Optional[int] = None, *, checkpoint=None) -> SubsetResult:
     """``tools``: tool numbers in the controller table (None = not checked).
@@ -142,7 +188,8 @@ def scan(text: str, tools: Optional[set] = None, restart_preamble_lines: int = 0
     loaded_tool = tool_sel
     known = [False, False, False]
     plane = "G17"
-    modal = None                 # last motion mode G0/G1/G2/G3
+    modal = None                 # last motion mode G0/G1/G2/G3 or a cycle
+    retract_mode = None          # G98/G99 once set
     any_code = False
     for n, raw in enumerate(text.splitlines(), 1):
         if checkpoint and n % 128 == 0:
@@ -204,11 +251,14 @@ def scan(text: str, tools: Optional[set] = None, restart_preamble_lines: int = 0
             if w in "ABCUVW":
                 bad(n, f"rotary or extra axis word {w}")
                 line_bad = True
-            elif w in "RKLQ":
-                bad(n, f"{w} word (radius arcs, helices, cycles and loops are excluded)")
+            elif w in "KL":
+                bad(n, f"{w} word (helices, cycle repeats and loops are excluded)")
                 line_bad = True
-            elif w == "P" and not (pre and 4 in gs):
-                bad(n, "P word (multi-turn arcs and dwell are excluded)")
+            elif w in "RQ" and not any(g in CYCLES for g in gs):
+                bad(n, f"{w} word outside a drilling cycle block (radius arcs are excluded)")
+                line_bad = True
+            elif w == "P" and not (pre and 4 in gs) and 82 not in gs:
+                bad(n, "P word (multi-turn arcs and dwell are excluded, except G82)")
                 line_bad = True
             elif w == "D":
                 bad(n, "D word (cutter compensation is excluded)")
@@ -230,6 +280,8 @@ def scan(text: str, tools: Optional[set] = None, restart_preamble_lines: int = 0
                 seen_setup.add(f"G{int(g)}")
             if g in (17, 18, 19):
                 plane = f"G{int(g)}"
+            if g in (98, 99):
+                retract_mode = int(g)
         for w, v in words:
             if w == "F":
                 if v <= 0:
@@ -261,13 +313,26 @@ def scan(text: str, tools: Optional[set] = None, restart_preamble_lines: int = 0
                 bad(n, f"H{h[0]} is not in the tool table")
         elif "H" in letters:
             bad(n, "H word without G43")
-        motion = [g for g in gs if g in (0, 1, 2, 3)]
+        motion = [g for g in gs if g in (0, 1, 2, 3) or g in CYCLES]
         if len(motion) + gs.count(80) > 1:
             bad(n, "conflicting motion words")
         if 80 in gs:
             modal = None
         if motion:
             modal = motion[-1]
+        if modal in CYCLES:
+            for why in _cycle_problems(words, gs, motion, modal, retract_mode, plane,
+                                       feed, known, axes):
+                bad(n, why)
+            if axes:
+                if not moved:
+                    missing = [r for r in SETUP_REQUIRED if r not in seen_setup]
+                    if missing:
+                        bad(n, "before the first move the program must set "
+                               + ", ".join(m.replace("|", " or ") for m in missing))
+                moved = True
+                known[:] = [known[0] or "X" in axes, known[1] or "Y" in axes, True]
+            continue
         centers = [(w, v) for w, v in words if w in ("I", "J")]
         if centers:
             if modal not in (2, 3):

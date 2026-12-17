@@ -2,7 +2,9 @@
 
 This is NOT the LinuxCNC interpreter and must never be used to qualify a
 program. It understands enough to animate the mock and draw a rough preview:
-G0/G1/G2/G3 (arcs drawn as segments), G4 dwell, G20/G21, G90/G91, G53
+G0/G1/G2/G3 (arcs drawn as segments), the drilling cycles G73/G81/G82/G83
+with G98/G99 (expanded into moves as LinuxCNC does, G17 and G90 only),
+G4 dwell, G20/G21, G90/G91, G53
 machine-coordinate moves, G54-G59.3, G43 H/G49, F, S, M3/M4/M5, M8/M9,
 M2/M30, T/M6 and comments. Anything else is reported as unsupported so
 the operator sees the limitation. In SIM mode LinuxCNC's own interpreter is
@@ -23,7 +25,11 @@ _WORD = re.compile(r"([A-Za-z])\s*([-+]?(?:\d+\.?\d*|\.\d+))")
 _PAREN = re.compile(r"\([^)]*\)")
 
 SUPPORTED_G = {0, 1, 2, 3, 4, 17, 20, 21, 40, 43, 49, 53, 54, 55, 56, 57, 58, 59,
-               59.1, 59.2, 59.3, 80, 90, 91, 91.1, 94}
+               59.1, 59.2, 59.3, 73, 80, 81, 82, 83, 90, 91, 91.1, 94, 98, 99}
+CYCLES = (73, 81, 82, 83)
+# LinuxCNC rs274ngc (interp_cycles.cc): G73 backs off this far after each
+# peck; G83 rapids back down to this far above the previous depth.
+CYCLE_DELTA_IN = 0.010
 WCS_CODES = (54, 55, 56, 57, 58, 59, 59.1, 59.2, 59.3)
 SUPPORTED_M = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 30}
 
@@ -50,6 +56,8 @@ class Block:
     end_program: bool = False
     unsupported: list = field(default_factory=list)
     dwell_s: Optional[float] = None
+    cycle: Optional[int] = None       # 73/81/82/83 when this block drills a hole
+    cycle_dwell_s: Optional[float] = None   # G82 dwell at the bottom (not a G4 block dwell)
     wcs_index: Optional[int] = None   # 0..8 when G54..G59.3 selects a system
     tlo_tool: Optional[int] = None    # G43: tool whose length applies; 0 = G49
     tool_change: Optional[int] = None  # M6: the selected T number
@@ -80,6 +88,10 @@ class Reader:
         self.offset = list(offset)
         self.modal_hook = modal_hook
         self.tool_select = 0
+        self.plane = 17
+        self.retract = 98          # G98 back to the start Z (or R), G99 to R
+        # Sticky cycle words (program-unit values converted to inches).
+        self.cyc = {"Z": None, "R": None, "Q": None, "P": None}
 
     def _len(self, v: float) -> float:
         return v / MM_PER_INCH if self.units == "G21" else v
@@ -109,6 +121,7 @@ class Reader:
         dwell = g43 = False
         h_word = None
         p_word = None
+        cycle_words: dict = {}
         # Resolve block units before converting any coordinates, centers or feed.
         for w, v in words:
             if w == "G" and round(v, 1) in (20, 21):
@@ -118,7 +131,7 @@ class Reader:
             if w == "G":
                 g = round(v, 1)
                 gi = int(g) if g == int(g) else g
-                if gi in (0, 1, 2, 3):
+                if gi in (0, 1, 2, 3) or gi in CYCLES:
                     motion_words += 1
                     self.motion = gi
                 elif gi == 80:
@@ -134,6 +147,10 @@ class Reader:
                     g43 = True
                 elif gi == 49:
                     blk.tlo_tool = 0
+                elif gi in (98, 99):
+                    self.retract = gi
+                elif gi in (17, 18, 19):
+                    self.plane = gi
                 elif gi == 90:
                     self.absolute = True
                 elif gi == 91:
@@ -177,8 +194,10 @@ class Reader:
                 h_word = int(v)
             elif w == "P":
                 p_word = v
-            elif w in ("N", "D", "R", "K", "Q", "L"):
-                if w in ("R", "K", "Q", "L"):
+            elif w in ("R", "Q"):
+                cycle_words[w] = self._len(v)
+            elif w in ("N", "D", "K", "L"):
+                if w in ("K", "L"):
                     blk.unsupported.append(w)
         if blk.tool_change is not None:      # T on the same line as M6
             blk.tool_change = self.tool_select
@@ -187,6 +206,10 @@ class Reader:
             blk.tlo_tool = h_word if h_word is not None else -1
         if dwell:
             blk.dwell_s = max(p_word or 0.0, 0.0)
+        if self.motion in CYCLES:
+            return self._cycle(blk, axes, cycle_words, p_word, ij, motion_words, machine, dwell)
+        if cycle_words:
+            blk.unsupported.append("R/Q outside a drilling cycle")
         if (blk.wcs_index is not None or blk.tlo_tool is not None) and self.modal_hook:
             new = list(self.modal_hook(blk))
             self.pos = [p + o - n for p, o, n in zip(self.pos, self.offset, new)]
@@ -233,6 +256,78 @@ class Reader:
                                  cw=self.motion == 2)
                 blk.moves.append(Move("arc", start, end, self.feed, pts))
             self.pos = list(end)
+        return blk
+
+
+    def _cycle(self, blk, axes, words, p_word, ij, motion_words, machine, dwell) -> Block:
+        """One hole of G73/G81/G82/G83, expanded the way LinuxCNC does it (G17,
+        G90): preliminary moves, the drilling, then the retract."""
+        for k in ("R", "Q"):
+            if k in words:
+                self.cyc[k] = words[k]
+        if 2 in axes:
+            self.cyc["Z"] = axes[2]
+        if p_word is not None:
+            self.cyc["P"] = p_word
+        problem = ""
+        if motion_words > 1:
+            problem = "conflicting motion words"
+        elif not self.absolute:
+            problem = "drilling cycle in G91 (incremental) is not drawn"
+        elif self.plane != 17:
+            problem = "drilling cycle outside G17"
+        elif machine or dwell or ij:
+            problem = "G53, G4 or I/J with a drilling cycle"
+        elif self.cyc["Z"] is None or self.cyc["R"] is None:
+            problem = "drilling cycle needs Z and R"
+        elif self.motion in (73, 83) and not (self.cyc["Q"] or 0) > 0:
+            problem = f"G{self.motion} needs a positive Q"
+        elif self.cyc["R"] < self.cyc["Z"]:
+            problem = "drilling cycle R is below its Z"
+        if problem:
+            blk.unsupported.append(problem)
+            return blk
+        if not axes:
+            return blk                    # a cycle needs a position word to drill
+        blk.cycle = self.motion
+        x = axes.get(0, self.pos[0])
+        y = axes.get(1, self.pos[1])
+        z0 = self.pos[2]
+        bottom, r = self.cyc["Z"], self.cyc["R"]
+        clear = r if self.retract == 99 else max(r, z0)
+        feed = self.feed
+        here = list(self.pos)
+
+        def go(kind, end):
+            nonlocal here
+            end = tuple(end)
+            if any(abs(a - b) > 1e-12 for a, b in zip(here, end)):
+                blk.moves.append(Move(kind, tuple(here), end, feed if kind == "feed" else 0.0))
+            here = list(end)
+
+        if here[2] < r:                                   # preliminary: up to R first
+            go("rapid", (here[0], here[1], r))
+        go("rapid", (x, y, here[2]))
+        go("rapid", (x, y, r))
+        delta = CYCLE_DELTA_IN
+        if self.motion in (81, 82):
+            go("feed", (x, y, bottom))
+            if self.motion == 82:
+                blk.cycle_dwell_s = max(self.cyc["P"] or 0.0, 0.0)
+        else:
+            q = self.cyc["Q"]
+            depth = r
+            while depth - q > bottom + 1e-12:
+                depth -= q
+                go("feed", (x, y, depth))
+                if self.motion == 73:
+                    go("rapid", (x, y, depth + delta))
+                else:
+                    go("rapid", (x, y, r))
+                    go("rapid", (x, y, depth + delta))
+            go("feed", (x, y, bottom))
+        go("rapid", (x, y, clear))
+        self.pos = here
         return blk
 
 

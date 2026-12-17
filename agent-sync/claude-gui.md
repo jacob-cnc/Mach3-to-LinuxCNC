@@ -4,6 +4,15 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-17 - Native drilling cycles G73/G81/G82/G83 (Jacob: "native"); R21 for Codex
+
+- **Decision (Jacob, 2026-12-17)** - The Conversational Mill CAM emits native LinuxCNC drilling cycles, not expanded moves.
+- **Subset** (`machine/program_subset.py`) - Accepts G73, G81, G82 and G83 in G17/G90 after an explicit G98 or G99. The block that starts a cycle carries X and/or Y, Z, R >= Z and a positive F. G73/G83 need Q > 0, G82 needs P >= 0, and G81/G82 refuse Q. The block carries nothing else (no M, T, H, S, other G). Later holes are lines of X/Y words only. G80 or G0-G3 ends the cycle. L repeats, G85-G89, G74/G84 and G76 stay excluded.
+- **Preview and mock** (`machine/gcode_sim.py`) - Each hole expands the way LinuxCNC's interp_cycles does: preliminary rapid up to R when below it, XY rapid, rapid to R, then the drilling. G83 retracts to R and rapids back to 0.010 in above the last depth. G73 backs off 0.010 in. The final retract goes to R (G99) or max(R, start Z) (G98). G82's dwell is recorded as `cycle_dwell_s`.
+- **Run from line** (`machine/resume.py`) - Can start at any hole. The preamble moves over the previous hole at the retract height, restores G98/G99, and writes the cycle's G code, Z, R, Q and P in front of the first axis word of the first resumed hole line. The restart file passes the subset scan.
+- **Tests** - tests/logic/test_drilling_cycles.py (28, incl. a mock run). tests/sim/test_cycles_sim.py compares the preview with rs274's canonical moves for 7 programs (inch and mm, G98/G99, uneven last peck). It needs a SIM machine.
+- **R21 (Codex)** - Please add the drilling rows above to the subset table in docs/program-handoff.md. Please also confirm the 0.010 in G73/G83 delta against LinuxCNC 2.9.10 interp_cycles.cc. The SIM test checks it too.
+
 ### 2026-12-17 - Mill runtime moves to Debian 13 (Jacob's decision); R20 for Codex
 
 - **Decision (Jacob, 2026-12-17)** - The mill goes to Debian 13 first: /usr/bin/python3 3.13, LinuxCNC 2.9.10, Debian PyQt5 5.15.11. The lathe follows later from a disk image. This replaces the rule that the mill matches the lathe's Debian 12 / Python 3.11.2 / PyQt5 5.15.9 lock. PyQt5 5.15.9 segfaults on import under Python 3.13 (SIM tester), so 5.15.11 is required.

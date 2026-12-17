@@ -13,11 +13,15 @@ remaining lines run:
 4. spindle speed and direction with a spin-up dwell, manual coolant prompts;
 5. XY rapid to the start point at clearance height, then a feed plunge to
    the start Z at the program's feed;
-6. the program from the target line on.
+6. the program from the target line on. Inside a drilling cycle (G73/G81/
+   G82/G83, Jacob 2026-12-17) the start point is the previous hole at the
+   cycle's retract height, G98/G99 is restored, and the first resumed hole
+   line gets the cycle's G code, Z, R, Q and P written in, so the restart
+   can begin at any hole.
 
 Anything that cannot be restored with confidence is refused, never guessed:
 subroutines, loops and other O-word flow, incremental distance mode, cutter
-compensation, an active canned cycle, G92, inverse-time feed, G52, axis
+compensation, a canned cycle other than G73/G81/G82/G83, G92, inverse-time feed, G52, axis
 positions never set absolutely, or a tool missing from the table.
 
 The plan is shown to the operator for confirmation. It is not a substitute
@@ -38,6 +42,9 @@ from machine.interface import WCS_NAMES
 SPINUP_DWELL_S = 3.0
 PLUNGE_CLEARANCE_IN = 0.100       # rapid to this far above the start Z, then feed
 RETRACT_BELOW_TOP_IN = 0.010      # retract target below the Z max soft limit
+
+
+CYCLE_NAMES = ("G73", "G81", "G82", "G83")
 
 
 class ResumeError(ValueError):
@@ -62,6 +69,8 @@ class Modal:
     length_register: Optional[int] = None  # None inherits the initial spindle tool
     comp: str = "G40"
     motion: str = "G0"
+    retract: Optional[str] = None       # G98/G99 once the program sets it
+    cycle: dict = field(default_factory=dict)   # sticky Z/R/Q/P of the active cycle
     pos: list = field(default_factory=lambda: [None, None, None])   # program units
 
 
@@ -140,6 +149,8 @@ def _scan(lines: list[str], upto: int, checkpoint=None) -> Modal:
                     m.motion = f"G{g:g}"
                 elif g == 80:
                     m.motion = "G80"
+                elif g in (98, 99):
+                    m.retract = f"G{int(g)}"
                 elif f"G{g:g}" in WCS_NAMES:
                     m.wcs = f"G{g:g}"
                 elif g in (92, 92.1, 92.2, 92.3):
@@ -182,7 +193,27 @@ def _scan(lines: list[str], upto: int, checkpoint=None) -> Modal:
         # only after processing the entire block, including a same-block M6.
         if ("G", 43) in words:
             m.length_register = next((int(h) for letter, h in words if letter == "H"), m.tool)
-        if axis_words:
+        cycle_block = m.motion in CYCLE_NAMES
+        if cycle_block:
+            for k, v in words:
+                if k in ("R", "Q", "P"):
+                    m.cycle[k] = v
+            if 2 in axis_words:
+                m.cycle["Z"] = axis_words[2]
+        if axis_words and cycle_block:
+            # A hole: XY as written, Z ends at the retract plane (G99: R;
+            # G98: the higher of R and the Z before the hole).
+            for a in (0, 1):
+                if a in axis_words:
+                    m.pos[a] = axis_words[a] if m.distance == "G90" else None
+            r = m.cycle.get("R")
+            if r is None or m.distance != "G90":
+                m.pos[2] = None
+            elif m.retract == "G99":
+                m.pos[2] = r
+            else:
+                m.pos[2] = None if m.pos[2] is None else max(r, m.pos[2])
+        elif axis_words:
             if any(k == "G" and round(v, 1) == 53 for k, v in words):
                 # Machine-coordinate move: the program position is unknown afterwards.
                 for a in axis_words:
@@ -197,7 +228,9 @@ def _scan(lines: list[str], upto: int, checkpoint=None) -> Modal:
 
 
 def _restore_arc(body, motion, line, checkpoint):
-    """Make only the first inherited arc explicit, keeping source line mapping."""
+    """Make only the first inherited arc or drilling cycle explicit, keeping
+    source line mapping. ``motion`` is the words to write in front of the
+    first axis word (e.g. "G2" or "G81 Z-0.25 R0.1")."""
     for index, raw in enumerate(body):
         if checkpoint and index % 128 == 0:
             checkpoint()
@@ -207,7 +240,7 @@ def _restore_arc(body, motion, line, checkpoint):
         ends_program = False
         for word in _WORD.finditer(code):
             letter = word[1].upper()
-            if letter == "G" and float(word[2]) in (0, 1, 2, 3, 80):
+            if letter == "G" and float(word[2]) in (0, 1, 2, 3, 73, 80, 81, 82, 83):
                 return None
             if letter == "M" and float(word[2]) in (2, 30):
                 # Motion precedes stop even when M2/M30 appears first.
@@ -243,8 +276,11 @@ def plan_resume(text: str, line: int, tools: dict, current_tool: int = 0,
         raise ResumeError("incremental distance mode (G91) is active at that line")
     if m.comp != "G40":
         raise ResumeError(f"cutter compensation ({m.comp}) is active at that line")
-    if m.motion not in ("G0", "G1", "G2", "G3", "G80"):
+    if m.motion not in ("G0", "G1", "G2", "G3", "G80") + CYCLE_NAMES:
         raise ResumeError(f"canned cycle {m.motion} is active at that line")
+    if m.motion in CYCLE_NAMES and (m.retract is None or "Z" not in m.cycle
+                                    or "R" not in m.cycle):
+        raise ResumeError(f"{m.motion} is active without a known G98/G99, Z and R")
     if m.feed_mode != "G94":
         raise ResumeError(f"feed mode {m.feed_mode} cannot be resumed (G94 only)")
     missing = [a for a, p in zip("XYZ", m.pos) if p is None]
@@ -282,7 +318,7 @@ def plan_resume(text: str, line: int, tools: dict, current_tool: int = 0,
     if pending is not None:
         # A later bare M6 must still refer to the original selection.
         pre.append(f"T{pending}")
-    pre.append(f"{m.wcs} {m.plane} {m.units} G90")
+    pre.append(f"{m.wcs} {m.plane} {m.units} G90" + (f" {m.retract}" if m.retract else ""))
     if m.spindle == "M3" and m.rpm:
         pre.append(f"S{_fmt(m.rpm)} {m.spindle}")
         pre.append(f"G4 P{_fmt(SPINUP_DWELL_S)}")
@@ -299,6 +335,11 @@ def plan_resume(text: str, line: int, tools: dict, current_tool: int = 0,
         pre.append(m.motion)
     elif m.motion in ("G2", "G3"):
         arc_line = _restore_arc(body, m.motion, line, checkpoint)
+    elif m.motion in CYCLE_NAMES:
+        words = [m.motion] + [f"{k}{_fmt(m.cycle[k])}" for k in ("Z", "R", "Q", "P")
+                              if k in m.cycle and (k != "Q" or m.motion in ("G73", "G83"))
+                              and (k != "P" or m.motion == "G82")]
+        arc_line = _restore_arc(body, " ".join(words), line, checkpoint)
     u = "mm" if m.units == "G21" else "in"
     summary = (
         f"Resume at line {line}: {lines[line - 1].strip()}",
@@ -317,5 +358,6 @@ def plan_resume(text: str, line: int, tools: dict, current_tool: int = 0,
         "Then the program continues from that line.",
     )
     if arc_line is not None:
-        summary += (f"Restore inherited {m.motion} on source line {arc_line}.",)
+        what = f"{m.motion} drilling cycle" if m.motion in CYCLE_NAMES else m.motion
+        summary += (f"Restore inherited {what} on source line {arc_line}.",)
     return ResumePlan(line, tuple(pre), tuple(body), summary, m)

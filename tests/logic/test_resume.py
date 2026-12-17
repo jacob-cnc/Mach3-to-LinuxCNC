@@ -77,7 +77,8 @@ def test_restores_modal_arc_or_rapid_mode():
 @pytest.mark.parametrize("prog, line, why", [
     ("G20 G91\nT1 M6\nF5\nG0 X1 Y1 Z0\nG1 X1\n", 5, "G91"),
     ("G20 G90\nT1 M6\nF5\nG0 X1 Y1 Z0\nG41 D1\nG1 X1\n", 6, "cutter compensation"),
-    ("G20 G90\nT1 M6\nF5\nG0 X1 Y1 Z0.1\nG81 Z-0.2 R0.1\nX2\n", 6, "canned cycle"),
+    ("G20 G90\nT1 M6\nF5\nG0 X1 Y1 Z0.1\nG81 Z-0.2 R0.1\nX2\n", 6, "without a known G98/G99"),
+    ("G20 G90\nT1 M6\nF5\nG0 X1 Y1 Z0.1\nG98 G85 Z-0.2 R0.1\nX2\n", 6, "canned cycle G85"),
     ("G20 G90\nT1 M6\nF5\nG0 X1 Y1 Z0\nG92 X0\nG1 X1\n", 6, "G92"),
     ("G20 G90\nT1 M6\nF5\nG0 X1 Y1 Z0\no100 sub\nG1 X1\n", 6, "O-word"),
     ("G20 G90\nT1 M6\nF5\nG0 X1 Y1\nG1 X2\n", 5, "Z not set"),
