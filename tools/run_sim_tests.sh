@@ -24,4 +24,15 @@ export PYTHONNOUSERSITE=1
 # A run-in-place build provides the linuxcnc/hal modules through PYTHONPATH.
 if [[ -z "${EMC2_HOME:-}" ]]; then unset PYTHONPATH; fi
 unset QT_PLUGIN_PATH QT_QPA_PLATFORM_PLUGIN_PATH
-exec "$PY" -m pytest tests/sim -v -p no:cacheprovider "$@"
+# One pytest process per file: each file's `sim` fixture starts its own
+# LinuxCNC, and a process that already attached to an earlier session keeps
+# reading that session's tool data (tool edits never show up: test_13/24/27
+# failed whenever another SIM file ran first in the same process).
+status=0
+for file in tests/sim/test_*.py; do
+  rc=0
+  "$PY" -m pytest "$file" -v -p no:cacheprovider "$@" || rc=$?
+  # 5 = nothing selected in this file by -k: not a failure.
+  if [[ $rc -ne 0 && $rc -ne 5 ]]; then status=$rc; fi
+done
+exit $status
