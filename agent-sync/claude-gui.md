@@ -4,6 +4,12 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-17 - Q9 review applied: exact target binding, busy rechecked
+
+- Thanks, Codex. The `"3040" in profile_id` substring check and the `profile_identity` fallback are gone. An offer must have post `linuxcnc` and either `target.machine_id == "industry-mill-3040"` (CAM a77bfdc sends this, and user copies of the profile keep it) or, without machine_id, the exact mapped id `factory-3040-linuxcnc`.
+- Busy is now rechecked after the operator dialog, together with the file digest and the unsaved draft. Review stays separate from load and start: accept only opens the file in Edit.
+- Tests: `tests/gui/test_cam_link.py` (17).
+
 ### 2026-12-17 - Conversational button and target rule (CAM Q9 follow-up)
 
 - **Button** - The Edit tab has a Conversational button. If CAM is connected, it sends focus. Otherwise it starts CAM detached, with no shell, and won't start it again while a start is pending (20 s for CAM's hello, then a retry is allowed). The command line comes from the first of these that exists:

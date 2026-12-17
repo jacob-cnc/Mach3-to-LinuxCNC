@@ -186,15 +186,16 @@ def test_target_match_rules():
     from gui.cam_link import target_matches
     assert target_matches({"profile_id": "factory-3040-linuxcnc", "profile_identity": "",
                            "post": "linuxcnc"})
-    assert target_matches({"profile_id": "profile_9f3a", "profile_identity": "d1",
-                           "post": "linuxcnc"})                 # a user copy
-    assert not target_matches({"profile_id": "profile_9f3a", "profile_identity": "",
-                               "post": "linuxcnc"})
+    # without machine_id only exact factory ids (Codex Q9 review)
+    for pid in ("profile_9f3a", "factory-3040-grbl", "my-3040-copy"):
+        assert not target_matches({"profile_id": pid, "profile_identity": "d1",
+                                   "post": "linuxcnc"})
     assert not target_matches({"profile_id": "factory-3040-linuxcnc", "profile_identity": "d",
                                "post": "grbl"})
     named = {"profile_id": "profile_9f3a", "profile_identity": "d1", "post": "linuxcnc"}
     assert target_matches({**named, "machine_id": "industry-mill-3040"})
     assert not target_matches({**named, "machine_id": "lathe"})
+    assert not target_matches({**named, "machine_id": "industry-mill-3040", "post": "grbl"})
 
 
 def test_conversational_button_starts_cam_once_then_focuses(win, clock, tmp_path, monkeypatch):
@@ -243,3 +244,22 @@ def test_ini_display_key_is_read(tmp_path):
     ini = tmp_path / "mill.ini"
     ini.write_text("[DISPLAY]\nCONVERSATIONAL_CAM = convmill --from-mill\n")
     assert read_ini(str(ini)).cam_command == "convmill --from-mill"
+
+
+def test_busy_is_rechecked_after_the_operator_answers(win, clock, tmp_path, monkeypatch):
+    from dataclasses import replace
+    p = tmp_path / "offer.ngc"
+    p.write_text(GOOD)
+    snap = win.backend.snapshot
+    running = replace(snap, program_state=ProgramState.RUNNING)
+
+    def confirm(body, name):
+        monkeypatch.setattr(type(win.backend), "snapshot", property(lambda self: running))
+        return True
+    link = MillLink(win, confirm=confirm)
+    body = {"request": "r1", "program": {"path": str(p), "digest": hashlib.sha256(
+        GOOD.encode()).hexdigest(), "revision": 1, "units": "inch"},
+        "target": {"profile_id": "x", "profile_identity": "", "post": "linuxcnc",
+                   "machine_id": "industry-mill-3040"}}
+    res = link.review(body)
+    assert res["reason"] == "busy" and win.edit.path != str(p)

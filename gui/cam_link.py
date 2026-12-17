@@ -56,7 +56,7 @@ logger = logging.getLogger(__name__)
 MACHINE_ID = "industry-mill-3040"
 APP_VERSION = "0.1.0"
 POST = "linuxcnc"
-PROFILE_MARK = "3040"          # CAM profile ids for this machine contain it
+FACTORY_PROFILES = ("factory-3040-linuxcnc",)   # exact ids, for offers without machine_id
 _INTERP = {ProgramState.RUNNING: "running", ProgramState.PAUSED: "paused",
            ProgramState.STEP_WAIT: "paused", ProgramState.IDLE: "idle"}
 ACTIVE = (ProgramState.RUNNING, ProgramState.PAUSED, ProgramState.STEP_WAIT)
@@ -74,14 +74,15 @@ def _now() -> str:
 
 
 def target_matches(target: dict) -> bool:
-    """CAM names this mill by the snapshot's machine_id when it sends one
-    (extra key, link v1 minor addition). Otherwise: the LinuxCNC post and a
-    3040 factory profile, or a user copy of a profile (random id, its
-    identity digest given)."""
+    """CAM binds a program to this mill with the snapshot's machine_id (CAM
+    a77bfdc; extra key, link v1 minor addition), which user copies of the
+    profile keep. An offer without it must name an exact mapped factory
+    profile (Codex Q9 review). The post must be LinuxCNC either way."""
+    if target.get("post") != POST:
+        return False
     if "machine_id" in target:
-        return target["machine_id"] == MACHINE_ID and target["post"] == POST
-    return target["post"] == POST and (PROFILE_MARK in target["profile_id"]
-                                       or bool(target.get("profile_identity")))
+        return target["machine_id"] == MACHINE_ID
+    return target.get("profile_id") in FACTORY_PROFILES
 
 
 class MillLink(QObject):
@@ -321,6 +322,9 @@ class MillLink(QObject):
             return no("unreadable", f"Cannot read the program: {e}")
         if not ok:
             return no("declined", "The operator declined the program.")
+        s = getattr(w.backend, "snapshot", None)
+        if s is not None and s.program_state in ACTIVE:
+            return no("busy", "A program started while waiting for the operator.")
         if _sha(again) != digest:
             return no("stale", "The file changed while waiting for the operator. "
                                "Generate it again.")
