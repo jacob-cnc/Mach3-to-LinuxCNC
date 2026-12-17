@@ -1,0 +1,16 @@
+# Logitech Logi Bolt receiver (046d:c548) reset workaround.
+# Install to /etc/udev/rules.d/99-logibolt-reset.rules, then:
+#   sudo udevadm control --reload
+#
+# INSTALL THIS ONLY IF THE SYMPTOM IS REPRODUCED: the receiver enumerates but
+# passes no input until it is unplugged and replugged. Plain solaar first.
+#
+# Differs from the lathe's copy, which reads RUN+="bin/sh -c 'sleep 5 && ...'".
+# udev resolves a relative RUN path against /usr/lib/udev, so that names a
+# program which does not exist and the rule never fires. A sleep inside RUN also
+# blocks the udev event queue. Here the delay is handed to a transient systemd
+# unit so udev returns at once.
+#
+# Neither version has been tested on either machine.
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="046d", ATTR{idProduct}=="c548", \
+  TAG+="systemd", RUN+="/usr/bin/systemd-run --no-block --on-active=5 /usr/sbin/usb_modeswitch -v 046d -p c548 -R"

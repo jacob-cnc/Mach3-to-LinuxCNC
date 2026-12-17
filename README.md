@@ -50,7 +50,7 @@ The [three CAM trials](docs/cam/README.md) support a [standalone FreeCAD CAM rec
 
 ## Quick access
 
-[Local Mesa manuals and firmware](reference/README.md) · [LinuxCNC documentation](https://www.linuxcnc.org/docs/html/) · [Lathe-compatible mill runtime](runtime/README.md)
+[Local Mesa manuals and firmware](reference/README.md) · [LinuxCNC documentation](https://www.linuxcnc.org/docs/html/) · [Lathe-compatible mill runtime](runtime/README.md) · [Controller PC commissioning](commissioning/pc/README.md)
 
 ## Current work
 
