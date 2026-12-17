@@ -2076,6 +2076,65 @@ def test_46_retained_cam_snapshot_checks(backend, tmp_path_factory, monkeypatch)
         print("SIM CAM Check", name, expected[name], s.program_file, gate.outcome.summary())
 
 
+DRILL = """%
+G20 G90 G17 G54 G40 G49 G80 G94
+T1 M6
+G43 H1
+M3 S1000
+G0 X0.5 Y0.5 Z0.5
+G99 G81 X0.5 Y0.5 Z-0.1 R0.1 F10
+X1.0
+G80
+G98 G83 X0.5 Y1.0 Z-0.3 R0.1 Q0.1 F10
+X1.0
+X1.5
+G80
+G0 Z0.5
+M5
+M2
+%
+"""
+
+
+def test_47_drilling_cycles_run_and_resume_at_the_second_g83_hole(backend, tmp_path_factory):
+    """Native G81/G83 in the controller (SIM tester, 0db72a0): the full program
+    runs, and a guided resume at the second G83 hole restates the cycle on its
+    first line, restores G98, and ends where the full program does."""
+    from machine.program_subset import scan
+    from machine.resume import plan_resume
+    ensure_on_and_homed(backend)
+    ensure_tool(backend, 1)
+    tmp = tmp_path_factory.mktemp("drill")
+    ok(backend.mdi("G20"))
+    ok(backend.mdi("G53 G0 X3 Y3 Z-1.2"))
+    poll_for(backend, 10, lambda s: abs(s.axes[2].machine_in + 1.2) < 1e-6
+             and gets("mode-is-manual") == "TRUE")
+    for axis in range(3):
+        ok(backend.touch_off(axis, 0.0))
+    poll_for(backend, 3, lambda s: abs(s.axes[2].work_in) < 1e-6)
+    tools = {t.number: t for t in backend.poll().tools}
+    assert scan(DRILL, tools=set(tools)).ok, scan(DRILL, tools=set(tools)).summary()
+    full, _ = run_file_confirming(backend, tmp, "drill.ngc", DRILL)
+    full_end = [a.machine_in for a in full.axes]
+    ok(backend.mdi("G53 G0 Z0"))
+    poll_for(backend, 10, lambda s: gets("mode-is-manual") == "TRUE" and s.at_rest)
+    lines = DRILL.splitlines()
+    second = lines.index("X1.0", lines.index("G98 G83 X0.5 Y1.0 Z-0.3 R0.1 Q0.1 F10")) + 1
+    s = backend.poll()
+    plan = plan_resume(DRILL, second, tools, current_tool=s.tool,
+                       tlo_active=abs(s.offsets.tool_length_in) > 1e-12)
+    first = plan.body[0].upper().replace(" ", "")
+    assert "G83" in first and "Z-0.3" in first and "R0.1" in first and "Q0.1" in first, plan.body[0]
+    assert any("G98" in line.upper() for line in plan.preamble), plan.preamble
+    sub = scan(plan.text, tools=set(tools), restart_preamble_lines=len(plan.preamble),
+               spindle_tool=s.tool)
+    assert sub.ok, sub.summary()
+    resumed, _ = run_file_confirming(backend, tmp, "drill-resume.ngc", plan.text)
+    assert [a.machine_in for a in resumed.axes] == pytest.approx(full_end, abs=1e-6)
+    ok(backend.mdi("G53 G0 Z0"))
+    poll_for(backend, 10, lambda s: gets("mode-is-manual") == "TRUE" and s.at_rest)
+
+
 @pytest.mark.skipif(os.environ.get("MILL_SIM_WHEEL_RECOVERY") != "1",
                     reason="isolated SIM only, streamer takes over wheel signals")
 def test_wheel_recovery_stream(backend):
