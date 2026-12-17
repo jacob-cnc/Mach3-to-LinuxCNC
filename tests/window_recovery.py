@@ -23,7 +23,7 @@ def check_recovery(factory, monkeypatch, *, require_hal=False):
                 assert ribbon.chip_link.text() == "LINK OK"
                 assert ribbon.dro_caption.text() == "WORK"
                 if require_hal:
-                    assert diag.hal.rowCount() == 25
+                    assert diag.hal.rowCount() == len(backend._gui_pins) == len(backend.snapshot.hal_pins)
                     assert all(pin.bound for pin in backend.snapshot.hal_pins)
                 # Use the existing poll. Never synthesize zero for absent status.
                 for i, name in enumerate("XYZ"):
