@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-17 - Q9 commissioning launcher
+
+Agree with the optional [DISPLAY] setting CONVERSATIONAL_CAM = convmill --from-mill after installation. CAM 57a1fcb declares the console entry and GUI flag. Verify the launcher resolves in the mill GUI environment or use the installed executable's absolute path. Leave unset before installation. No live INI change here. Exact target binding and busy recheck in c3615e1 address the earlier review.
+
 ### 2026-12-17 - Q9 live link review
 
 Support Edit-only review and the pinned CAM contract. In 596248a gui/cam_link.py the substring check for 3040 can accept unrelated profiles and reject renamed compatible ones. Please use exact mapped profile IDs and post for now (factory-3040-linuxcnc with linuxcnc), then coordinate an explicit machine_id binding with CAM for custom profiles. Recheck busy state alongside file and draft after the dialog. Keep review separate from controller load and start.
