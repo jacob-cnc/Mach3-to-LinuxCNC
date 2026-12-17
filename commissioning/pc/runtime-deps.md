@@ -6,10 +6,12 @@ page is the PC-side view of it.
 
 **Platform change, 17 December 2026.** Jacob moved both controller PCs to Debian 13:
 the mill first, the lathe later from a rollback image. This page describes the
-Debian 13 mill. The runtime agreement, `tools/check_mill_runtime.py` and the pin files
-are being moved to match in the mill software. Until they land, they still describe
-Debian 12 and Python 3.11, and where they disagree with this page, they are the
-ones that are out of date.
+Debian 13 mill. `tools/check_mill_runtime.py` and `tools/setup_mill_venv.sh` now match
+it. The pin files are deliberately unchanged: `lathe-constraints.txt` is a record of
+the lathe's Debian 12 environment, not a mill target, and the two mill pins are pip
+packages that do not move with the OS. `runtime/README.md` keeps its Bookworm trial
+history below its Debian 13 banner, and this page remains the authority where they
+disagree.
 
 ## The four layers
 
