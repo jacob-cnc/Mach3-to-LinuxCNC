@@ -17,7 +17,10 @@ import sys
 DEBIAN = "13"
 PYTHON = (3, 13)
 LINUXCNC = "2.9.10"
-# Debian supplies PyQt5; pip supplies the rest inside the isolated mill venv.
+# Debian supplies PyQt5 and its point release can move, so only the series is
+# required there (main's checker, 8545a25, does the same); the exact version is
+# printed as a record line. pip supplies the rest inside the isolated mill venv.
+PYQT5_SERIES = "5.15."
 PINS = {"PyQt5": "5.15.11", "numpy": "2.4.5", "pyqtgraph": "0.14.0"}
 TEST_PINS = {"pytest": "9.2.0", "pytest-qt": "4.5.0"}
 
@@ -62,8 +65,10 @@ def main(argv=None):
     if not args.files_only:
         osr = platform.freedesktop_os_release() if sys.platform == "linux" else {}
         check(osr.get("ID") == "debian" and osr.get("VERSION_ID") == DEBIAN,
-              f"expected Debian {DEBIAN}")
-        check(sys.version_info[:2] == PYTHON, "expected Python %d.%d" % PYTHON)
+              f"expected Debian {DEBIAN}, found "
+              f"{osr.get('ID', sys.platform)} {osr.get('VERSION_ID', '?')}")
+        check(sys.version_info[:2] == PYTHON,
+              "expected Python %d.%d.x, found %s" % (*PYTHON, platform.python_version()))
         check(sys.prefix != sys.base_prefix and not site.ENABLE_USER_SITE,
               "isolate mill venv and disable user site")
         check(Path(site.getusersitepackages()) not in [Path(p) for p in sys.path],
@@ -84,8 +89,14 @@ def main(argv=None):
                 if name in ("PyQt5.QtCore", "linuxcnc", "hal"):
                     check(str(module.__file__).startswith("/usr/lib/python3/dist-packages/"),
                           name + " outside Debian bindings")
+                else:
+                    # System site packages are visible by design, so a pinned
+                    # module could resolve to Debian's copy and still look right.
+                    check(Path(module.__file__).is_relative_to(Path(sys.prefix)),
+                          name + " outside the mill environment")
                 if name == "PyQt5.QtCore":
-                    check(module.PYQT_VERSION_STR == PINS["PyQt5"], "PyQt5 mismatch")
+                    check(module.PYQT_VERSION_STR.startswith(PYQT5_SERIES),
+                          f"expected PyQt5 {PYQT5_SERIES}x, found {module.PYQT_VERSION_STR}")
             except Exception as exc:
                 errors.append(f"{name}: {exc}")
         try:
@@ -97,6 +108,13 @@ def main(argv=None):
                   f"expected configured LinuxCNC {LINUXCNC} package, found {result.stdout.strip()!r}")
         except OSError:
             errors.append("dpkg-query unavailable")
+        # Versions the install checklist records, printed even when checks fail.
+        print("record: python", platform.python_version(), "on", osr.get("PRETTY_NAME", "unknown"))
+        try:
+            from PyQt5 import QtCore
+            print("record: PyQt5", QtCore.PYQT_VERSION_STR, "Qt", QtCore.qVersion())
+        except Exception as exc:
+            print("record: PyQt5 unavailable:", exc)
     if errors:
         sys.exit("\n".join(errors))
 

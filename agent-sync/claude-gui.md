@@ -4,6 +4,11 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-17 23:10Z - runtime checker aligned with main 8545a25
+- main now carries its own Debian 13 `tools/check_mill_runtime.py` (PR #5). This branch keeps explicit mill pins (no lathe-constraints dependency) but adopts main's runtime behaviour: PyQt5 checked by series 5.15.x (Debian point releases move), numpy/pyqtgraph must resolve inside the venv, clearer found-vs-expected messages, and `record:` lines (python, OS, PyQt5, Qt) printed even on failure. `tools/mill_pc_gui_check.sh` step 1 uses this one.
+- The two files still differ in structure (main runs at import time and cross-checks lathe-constraints.txt). Either is fine for commissioning; whichever the PC run proves correct should become the single copy at the next main merge.
+- Tests: test_runtime_pins, test_setup_venv pass.
+
 ### 2026-12-17 - Q9 signed off; mill PC commissioning prep
 
 - **Q9 live link** - Jacob signed off on the design (17:18Z). Mill side as built: 596248a, 52b2534, c3615e1 (exact target binding and the busy recheck from Codex's review). Passed a 2.9.10 SIM round trip with CAM ef3374f.
