@@ -157,9 +157,23 @@ No STEP/STP import, export, solid viewer or CAD kernel dependency in the current
 
 Future option only: a separate FreeCAD tool could extract selected boundaries, holes and elevations into the same versioned conversational JSON used by the GUI. Resolve units, orientation and origin once before export. The resulting draft should open independently of FreeCAD and the source solid. Preserve optional source references for traceability. No FreeCAD-specific project format or add-on is required for the initial release.
 
-### Next discussion - external JSON drafts
+### Agreed external JSON drafts and append options
 
-Should a producer be able to supply geometry alone, geometry with suggested operations, or a fully populated editable job? Consider four equal holes on two different faces. Transfer their locations and face elevations without inferring which ones require drilling, tapping or reaming. Allow incomplete operations to be reviewed before tool assignments exist. External drafts cannot supply trusted approvals or controller state.
+Publish one versioned JSON Schema with documentation and an example for each level. External producers may populate any supported programming field. All sources use the same validation and editing workflow.
+
+| Level | Contents |
+| --- | --- |
+| Geometry only | Native features, positions and elevations without operations |
+| Partially programmed | Geometry and proposed operations with missing inputs such as tool assignments or cutting values |
+| Fully programmed | Complete editable job with operations, tool references and cutting parameters |
+
+Open any level independently or append geometry, operations or both to an existing project. Allow incomplete drafts to be saved and reopened. Resolve tool references against the local LinuxCNC table. Importing cannot modify the table, confer approvals, establish controller state or load a program. Treat any included generation history as reference only.
+
+### Next discussion - placement and references when appending
+
+Proposed defaults: preserve destination setup, stock, fixtures and work offsets. Convert declared units once. Start at the shared origin, with an optional XY placement and a separately visible Z shift defaulting to zero. Preview the resulting absolute elevations. Assign fresh IDs and remap shared references once per import. Append operations in source order as one undoable edit.
+
+Example: Spot and Drill share four centers. Importing both with their geometry creates four new centers shared by both operations. For operations alone, ask the operator to select compatible existing geometry. Never bind by coincident IDs or silently duplicate a pattern. Show unresolved references before committing and allow cancellation without changing the destination.
 
 ### Data model
 
