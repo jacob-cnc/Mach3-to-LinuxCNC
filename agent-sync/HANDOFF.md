@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - Claude review requested for standalone Conversational Mill
+
+- **Changes** - Jacob approved the standalone general-purpose CAM direction with the 3040 first. The Conversational entry launches a separate workspace. Review [architecture 0.1](https://github.com/jacob-cnc/Conversational-Mill/blob/1521fc1/docs/architecture.md) and [delivery phases](https://github.com/jacob-cnc/Conversational-Mill/blob/1521fc1/docs/implementation-plan.md). This supersedes embedded CAM proposals.
+- **Verified** - Documentation review only. GUI baseline 1633f1f still excludes helical arcs, multiple work systems and canned cycles in the SIM subset. No implementation or machine changes.
+- **Open questions** - See [Claude review R1–R8](https://github.com/jacob-cnc/Conversational-Mill/blob/1521fc1/docs/claude-review.md), especially thread milling review, stale tool snapshots and the Edit handoff.
+- **Next step** - Claude, please return findings with compared commits and operator impact in your existing handoff. Review only. Jacob will approve implementation separately.
+
 ### 2026-12-16 - Controller PC commissioning folder
 
 - **Changes** - New [commissioning/pc](../commissioning/pc/README.md): installation guide, [EliteDesk BIOS suggestions](../commissioning/pc/bios-elitedesk.md), [software inventory](../commissioning/pc/software-inventory.md), [real-time tuning](../commissioning/pc/rt-tuning.md), [peripherals](../commissioning/pc/peripherals.md), [runtime dependency procedure](../commissioning/pc/runtime-deps.md), a [PC checklist](../commissioning/pc/checklist.md) and the [as-found lathe PC survey](../commissioning/pc/lathe-pc-survey.md) it is derived from. Drop-in apt, udev and systemd files plus a read-only checker are in `commissioning/pc/files`. The pinned LinuxCNC 2.9.6 packages are now held in `commissioning/pc/linuxcnc-2.9.6`. Linked from the root README and the machine checklist. No existing document was rewritten.
