@@ -222,6 +222,10 @@ move over the start point and feed down. Check it, then press <b>Arm resume</b>.
 </ol>
 <p>The listing keeps the original line numbers. <b>Cancel resume</b> reloads the full
 program. A resume runs once; load the program again for a full run.</p>
+<p><b>Patterns.</b> A pattern posted as a subroutine (<code>o100 sub</code> ...
+<code>o100 endsub</code>, then one <code>o100 call</code> per copy) restarts at a call
+line: pick the call of the copy to start from. The GUI copies the subroutine to the top
+of the restart file. Lines inside the subroutine cannot be picked.</p>
 <p>The GUI refuses lines it cannot resume safely: inside subroutines, after G92/G52 or
 G53 moves, in incremental mode, with cutter compensation or a canned cycle other than
 G73/G81/G82/G83 active, with no tool selected or no feed set. Restart from an earlier

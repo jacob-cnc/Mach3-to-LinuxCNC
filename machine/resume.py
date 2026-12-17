@@ -19,8 +19,12 @@ remaining lines run:
    line gets the cycle's G code, Z, R, Q and P written in, so the restart
    can begin at any hole.
 
+CAM pattern subroutines (machine/subroutines.py) can restart at a call line
+or any top-level line, never inside the subroutine; definitions made before
+the restart line are copied to the top of the resume file.
+
 Anything that cannot be restored with confidence is refused, never guessed:
-subroutines, loops and other O-word flow, incremental distance mode, cutter
+loops and other O-word flow, incremental distance mode, cutter
 compensation, a canned cycle other than G73/G81/G82/G83, G92, inverse-time feed, G52, axis
 positions never set absolutely, or a tool missing from the table.
 
@@ -35,6 +39,7 @@ from decimal import Decimal
 from typing import Optional
 
 from machine.program_subset import forward_problem
+from machine.subroutines import flatten, has_owords, sub_definitions
 from machine.constants import TRAVEL_IN
 from machine.gcode_sim import _PAREN, _WORD, strip_comment
 from machine.interface import WCS_NAMES
@@ -81,14 +86,26 @@ class ResumePlan:
     body: tuple                   # source lines from ``line`` on
     summary: tuple                # operator-facing lines for the confirmation
     modal: Modal
+    # CAM pattern subroutines defined before ``line``, copied verbatim to the
+    # top of the resume file (they run nothing there), and their source lines.
+    defs: tuple = ()
+    def_source: tuple = ()
 
     @property
     def text(self) -> str:
-        return "\n".join(self.preamble + self.body) + "\n"
+        return "\n".join(self.defs + self.preamble + self.body) + "\n"
+
+    @property
+    def header_lines(self) -> int:
+        """Lines before the first source line (definitions and preamble)."""
+        return len(self.defs) + len(self.preamble)
 
     def source_line(self, resume_line: int) -> Optional[int]:
-        """Source line for a 1-based line of the resume program (None in preamble)."""
-        k = resume_line - len(self.preamble)
+        """Source line for a 1-based line of the resume program (None in preamble).
+        A line of a copied subroutine maps to its line in the source."""
+        if 1 <= resume_line <= len(self.defs):
+            return self.def_source[resume_line - 1]
+        k = resume_line - self.header_lines
         return self.line + k - 1 if k >= 1 else None
 
 
@@ -98,10 +115,12 @@ def _fmt(v: float) -> str:
     return fixed.rstrip("0").rstrip(".") if "." in fixed else fixed
 
 
-def _scan(lines: list[str], upto: int, checkpoint=None) -> Modal:
+def _scan(rows: list, stop: int, upto: int, checkpoint=None) -> Modal:
+    """Modal state after ``rows[:stop]`` ((source line, text) in run order);
+    ``upto`` is the resume line, for messages."""
     m = Modal()
-    for n, raw in enumerate(lines[:upto - 1], 1):
-        if checkpoint and n % 128 == 0:
+    for k, (n, raw) in enumerate(rows[:stop], 1):
+        if checkpoint and k % 128 == 0:
             checkpoint()
         code = strip_comment(raw).upper()
         if not code:
@@ -271,7 +290,31 @@ def plan_resume(text: str, line: int, tools: dict, current_tool: int = 0,
     why = forward_problem(text, checkpoint=checkpoint)
     if why:
         raise ResumeError(why)
-    m = _scan(lines, line, checkpoint)
+    defs, def_source = (), ()
+    is_call = False
+    if has_owords(text):
+        # CAM pattern subroutines: restart at a call or a top-level line only.
+        flat = flatten(text)
+        if flat.problems:
+            raise ResumeError("line {}: {}".format(*flat.problems[0]))
+        for num, (a, b) in flat.subs.items():
+            if a <= line <= b:
+                raise ResumeError(f"line {line} is inside pattern subroutine o{num}: "
+                                  "pick one of its call lines instead")
+        is_call = line in flat.calls
+        rows = list(zip(flat.source, flat.lines))
+        stop = flat.first_index(line)
+        if stop is None:
+            raise ResumeError(f"line {line} does not run")
+        for a, block in sub_definitions(text, line):
+            defs += tuple(block)
+            def_source += tuple(range(a, a + len(block)))
+    else:
+        rows, stop = list(enumerate(lines, 1)), line - 1
+    m = _scan(rows, stop, line, checkpoint)
+    if is_call and m.motion not in ("G0", "G1", "G80"):
+        raise ResumeError(f"{m.motion} is still active at pattern call line {line}: "
+                          "restart from an earlier line")
     if m.distance != "G90":
         raise ResumeError("incremental distance mode (G91) is active at that line")
     if m.comp != "G40":
@@ -360,4 +403,7 @@ def plan_resume(text: str, line: int, tools: dict, current_tool: int = 0,
     if arc_line is not None:
         what = f"{m.motion} drilling cycle" if m.motion in CYCLE_NAMES else m.motion
         summary += (f"Restore inherited {what} on source line {arc_line}.",)
-    return ResumePlan(line, tuple(pre), tuple(body), summary, m)
+    if defs:
+        summary += (f"Pattern subroutine definitions (source lines {def_source[0]}-"
+                    f"{def_source[-1]}) are copied to the top of the resume file.",)
+    return ResumePlan(line, tuple(pre), tuple(body), summary, m, defs, def_source)

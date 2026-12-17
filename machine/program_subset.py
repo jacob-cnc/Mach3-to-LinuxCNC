@@ -17,14 +17,17 @@ Accepted (summary of the table):
             that starts a cycle carries X and/or Y, Z, R >= Z and F; later
             holes are lines of X/Y words only; G80 or G0/G1/G2/G3 ends it
   tools     T and M6; G43 with H matching the selected and loaded tool, tool in table
+  patterns  CAM pattern subroutines only: oN sub/endsub (N >= 100) with
+            X[#1+n] / Y[#2+n] inside, oN call [dx] [dy] (Jacob 2026-12-17,
+            CAM Q8; machine/subroutines.py). Scanned as the expanded motion.
   program   comments (incl. (MSG, ...) and ; comments), N numbers, literal
             values, M3 with positive S, M5, M0/M1 stops, M2/M30;
             M7/M8/M9 (manual prompts only)
 The CAM target list is Q3 in Conversational-Mill agent-sync/claude-cam.md
 (2026-12-17, pending Jacob/Codex confirmation).
 Everything else is excluded: unit changes after motion, coordinate writes,
-incremental motion, radius arcs, multi-turn arcs and helices, G18/G19, other cycles (boring, tapping, L repeats), probing, rotary axes, expressions, parameters,
-control flow, external files, remaps, unknown words and I/O.
+incremental motion, radius arcs, multi-turn arcs and helices, G18/G19, other cycles (boring, tapping, L repeats), probing, rotary axes, other expressions and parameters,
+other O-word flow, external files, remaps, unknown words and I/O.
 
 Guided restart files (machine/resume.py) are scanned with ``restart=True``:
 the generated preamble (lines before the first source line) uses the same
@@ -39,6 +42,8 @@ import re
 from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Optional
+
+from machine.subroutines import flatten, has_owords
 
 _WORD = re.compile(r"([A-Za-z])\s*([-+]?(?:\d+\.?\d*|\.\d+))")
 _PAREN = re.compile(r"\([^)]*\)")
@@ -99,8 +104,16 @@ def forward_problem(text: str, *, checkpoint=None) -> str:
 
     This is not a full interpreter or an alternative to the SIM program gate.
     """
-    for n, raw in enumerate(text.splitlines(), 1):
-        if checkpoint and n % 128 == 0:
+    if has_owords(text):
+        flat = flatten(text)
+        if flat.problems:
+            n, why = min(flat.problems, key=lambda p: p[0])
+            return f"line {n}: {why}"
+        rows = zip(flat.source, flat.lines)
+    else:
+        rows = enumerate(text.splitlines(), 1)
+    for k, (n, raw) in enumerate(rows, 1):
+        if checkpoint and k % 128 == 0:
             checkpoint()
         code = "".join(_code(raw).upper().split())
         if not code or code == "%":
@@ -196,8 +209,16 @@ def scan(text: str, tools: Optional[set] = None, restart_preamble_lines: int = 0
     modal = None                 # last motion mode G0/G1/G2/G3 or a cycle
     retract_mode = None          # G98/G99 once set
     any_code = False
-    for n, raw in enumerate(text.splitlines(), 1):
-        if checkpoint and n % 128 == 0:
+    if has_owords(text):
+        # CAM pattern subroutines (machine/subroutines.py): scan the motion
+        # LinuxCNC runs, each line reported at its source line.
+        flat = flatten(text)
+        problems.extend(flat.problems)
+        rows = zip(flat.source, flat.lines, flat.in_call)
+    else:
+        rows = ((n, raw, None) for n, raw in enumerate(text.splitlines(), 1))
+    for k, (n, raw, in_call) in enumerate(rows, 1):
+        if checkpoint and k % 128 == 0:
             checkpoint()
         stripped = raw.strip()
         if stripped == "%":
@@ -209,7 +230,7 @@ def scan(text: str, tools: Optional[set] = None, restart_preamble_lines: int = 0
         if not code:
             continue
         any_code = True
-        pre = n <= restart_preamble_lines
+        pre = n <= restart_preamble_lines and not in_call
         if re.search(r"[#\[\]<>]", code):
             bad(n, "parameters or expressions")
             continue
@@ -378,9 +399,10 @@ def scan(text: str, tools: Optional[set] = None, restart_preamble_lines: int = 0
                 bad(n, "arc start is not known")
         for a in axes:
             known["XYZ".index(a)] = True
-    if not any_code:
+    if not any_code and not problems:
         return SubsetResult(False, None, "blank or comment-only program")
     if not problems:
         return SubsetResult(True)
+    problems.sort(key=lambda p: p[0] or 0)
     line, reason = problems[0]
     return SubsetResult(False, line, reason, problems)

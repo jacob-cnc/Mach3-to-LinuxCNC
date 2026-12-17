@@ -367,10 +367,22 @@ def arc_points(start, end, i, j, cw: bool, seg_deg: float = 10.0) -> list:
     return pts
 
 
+def numbered_lines(text: str) -> list:
+    """(source line, literal line) in run order. CAM pattern subroutines are
+    expanded (machine/subroutines.py); if they break its rules the lines are
+    returned as written, so the reader flags the O-words as unsupported."""
+    from machine.subroutines import flatten, has_owords
+    if has_owords(text):
+        flat = flatten(text)
+        if not flat.problems:
+            return list(zip(flat.source, flat.lines))
+    return list(enumerate(text.splitlines(), 1))
+
+
 def read_program(text: str, start=(0.0, 0.0, 0.0), units: str = "G20") -> list[Block]:
     rd = Reader(start, units)
     blocks = []
-    for n, line in enumerate(text.splitlines(), 1):
+    for n, line in numbered_lines(text):
         block = rd.read_line(n, line)
         blocks.append(block)
         if block.end_program:

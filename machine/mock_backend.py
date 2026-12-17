@@ -19,7 +19,7 @@ from typing import Callable, Optional
 from machine import constants as C
 from machine.program_subset import forward_problem, spindle_problem
 from machine.cycle import CycleAction, CycleLogic, ProgramState
-from machine.gcode_sim import Reader, detect_initial_units
+from machine.gcode_sim import Reader, detect_initial_units, numbered_lines
 from machine.interface import (
     AxisState, CommandResult, Diagnostic, Freshness, MachineBackend,
     MachineSnapshot, OperatingMode, OverrideChannel, PanelState, PowerState,
@@ -162,7 +162,9 @@ class MockBackend(MachineBackend):
         self._units = "G20"
         # program
         self._program_path = ""
-        self._program_text: list[str] = []
+        self._program_text: list[str] = []      # run order (pattern calls expanded)
+        self._program_src: list[int] = []       # source line of each entry
+        self._program_source = ""
         self._prog_state = ProgramState.IDLE
         self._single_block = False
         self._reader: Optional[Reader] = None
@@ -372,7 +374,8 @@ class MockBackend(MachineBackend):
         """Load the next block with motion. Returns False at program end."""
         while self._line_idx < len(self._program_text):
             raw = self._program_text[self._line_idx]
-            blk = self._reader.read_line(self._line_idx + 1, raw, hold_change_from=self._tool)
+            blk = self._reader.read_line(self._program_src[self._line_idx], raw,
+                                         hold_change_from=self._tool)
             self._current_line = blk.line
             if blk.tool_change is not None:
                 self._spindle_dir = 0
@@ -713,7 +716,10 @@ class MockBackend(MachineBackend):
             except OSError as e:
                 return f"cannot read: {e}"
             self._program_path = path
-            self._program_text = text.splitlines()
+            rows = numbered_lines(text)     # CAM pattern calls expanded
+            self._program_text = [raw for _n, raw in rows]
+            self._program_src = [n for n, _raw in rows]
+            self._program_source = text
             if detect_initial_units(text) is None:
                 self._msg("Program does not declare G20/G21 before its first move")
         return self._run("load_program", path, link_block_reason(self._live()), act)
@@ -725,7 +731,7 @@ class MockBackend(MachineBackend):
             self._consumed_request = start_request
             if not self._program_text:
                 return "no program loaded"
-            why = forward_problem("\n".join(self._program_text))
+            why = forward_problem(self._program_source)
             if why:
                 return why
             if not all(a.homed for a in self._axes):

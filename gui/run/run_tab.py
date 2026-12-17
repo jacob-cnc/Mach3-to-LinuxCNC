@@ -461,7 +461,7 @@ class RunTab(QWidget):
         source_path, source_name = self._file, self._source_name()
         r = self._send(self.gate.load(plan.text.encode("utf-8"),
                                       f"{stem}-resume-L{plan.line}.ngc",
-                                      restart_preamble_lines=len(plan.preamble)))
+                                      restart_preamble_lines=plan.header_lines))
         if not r.ok:
             return None
         self._resume_original = data

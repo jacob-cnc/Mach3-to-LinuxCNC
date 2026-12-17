@@ -197,3 +197,60 @@ def test_resume_runs_through_tool_change_and_ends_like_the_full_run(win, clock, 
     assert b.snapshot.tool == 1
     assert b.snapshot.offsets.tool_length_in == pytest.approx(1.0)
     assert "finished" in run.chip_resume.text()
+
+
+PATTERN = """(pattern subroutine, CAM Q8)
+G20 G17 G90 G94
+G54
+T1 M6
+G43 H1
+S12000 M3
+G0 Z0.25
+G0 X0 Y0 F20
+o100 sub
+G0 Z0.25
+X[#1+0.25] Y[#2+0.25]
+G1 Z-0.05
+G1 X[#1+0.75]
+G0 Z0.25
+o100 endsub
+o100 call [0] [0]
+o100 call [1] [0]
+o100 call [1] [0.5]
+M5
+M2
+"""
+
+
+def test_pattern_resume_at_a_call_ends_like_the_full_run(win, clock, tmp_path, monkeypatch):
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    p = tmp_path / "pattern.ngc"
+    p.write_text(PATTERN)
+    ready_with_program(win, clock, str(p))
+    b = win.backend
+    assert win.gate.loaded.name == "pattern.ngc"
+    press_start(win, clock)
+    run_to_end(win, clock)
+    no_faults(b)
+    full_end = tuple(a.machine_in for a in b.snapshot.axes)
+    run = win.run
+    run.confirm = lambda plan: True
+    run.spin_line.setValue(12)                    # inside the subroutine: refused
+    assert run.request_resume() is None and "inside pattern subroutine" in \
+        run.chip_resume.text()
+    run.spin_line.setValue(17)                    # the second copy
+    plan = run.request_resume()
+    assert plan is not None and plan.defs
+    step(win, clock, 0.05)
+    assert win.gate.loaded.restart_preamble_lines == plan.header_lines
+    press_start(win, clock)
+    seen = set()
+    t = 0.0
+    while b.snapshot.program_state is not ProgramState.IDLE and t < 60:
+        step(win, clock, 0.2)
+        t += 0.2
+        if run._line:
+            seen.add(run._line)
+    no_faults(b)
+    assert seen and seen <= set(range(10, 21))    # source lines, never the copy's
+    assert tuple(a.machine_in for a in b.snapshot.axes) == pytest.approx(full_end, abs=1e-6)
