@@ -1,5 +1,7 @@
 # Conversational milling | Proposed extension to D06
 
+**Historical design record.** [Conversational Mill 0.2](https://github.com/jacob-cnc/Conversational-Mill/blob/2167622/docs/review-decisions.md) supersedes earlier tool-tag, runtime, display, cycle and restart proposals below.
+
 **Planning only.** Jacob and Codex are designing the system together. Claude will build and test after Jacob approves the handoff. This replaces the feature-first proposal in 55aa7ba. The standalone [FreeCAD recommendation](decision.md) remains available.
 
 ## Decisions and current checkpoint

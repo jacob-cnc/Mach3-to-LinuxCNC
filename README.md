@@ -1,5 +1,7 @@
 # ChinaCNCzone 3040 mill conversion to LinuxCNC
 
+**Controller target** - Debian 13 (Trixie), PREEMPT_RT, LinuxCNC 2.9.10, system Python 3.13 and PyQt5. See [qualification status](commissioning/pc/runtime-deps.md).
+
 [Overhead wiring map](docs/hardware/schematics/overhead/README.md) | Continuous map, 16 print tiles and a wire index
 
 [Panel wiring atlas](docs/hardware/schematics/atlas/README.md) | 23 editable sheets, printable PDF and offline wire finder

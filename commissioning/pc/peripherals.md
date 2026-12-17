@@ -104,7 +104,7 @@ lathe's situation, caused by kernel 6.1's `i915` not listing the Alder Lake-N GP
 ID `8086:46d4`. An EliteDesk's integrated graphics is supported by that driver, so
 this is not expected here.
 
-Set 1920 × 1080 at 96 DPI. The GUI's pixel layout was checked at that size with
+Use the 15.6-inch 1920 x 1080 panel at 96 logical DPI as the primary layout. Verify first launch, relaunch and return from a larger or scaled display without manually resizing either application. The GUI's pixel layout was checked at that size with
 JetBrains Mono and Inter, and layout comparisons against the lathe are only
 meaningful at the same settings.
 

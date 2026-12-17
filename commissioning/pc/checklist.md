@@ -44,7 +44,8 @@ governs that.
 - [ ] `linuxcnc-uspace-dev` 1:2.9.10 installed, and `halcompile` works.
 - [ ] `import linuxcnc, hal` succeeds on `/usr/bin/python3` and both come from `/usr/lib/python3/dist-packages`.
 - [ ] Package SHA-256 recorded if it was installed from [the local copies](linuxcnc-2.9.10/README.md).
-- [ ] No extra apt sources beyond Debian and LinuxCNC trixie.
+- [ ] No extra apt sources beyond Debian and LinuxCNC trixie, and no Bookworm source, package or preference applied.
+- [ ] Simulated install reviewed: all three LinuxCNC candidates from `trixie`, no unexplained removals or downgrades.
 
 ## Real-time
 
@@ -92,6 +93,8 @@ governs that.
 - [ ] `pip check` clean inside the environment.
 - [ ] `.venv-mill-test` built and checked with `--test`.
 - [ ] `/usr/bin/python3` is 3.13.x: _______
+- [ ] GUI launches and restores on the 15.6-inch 1920 × 1080 screen at 96 logical DPI without manual resizing.
+- [ ] Latency and GUI poll age compared at idle and with CAM loaded, under the intended worker limits: _______
 - [ ] NumPy and PyQtGraph resolve from the environment at the versions in `runtime/requirements-mill.txt`; PyQt5 5.15.x from Debian: _______
 
 ## Hygiene

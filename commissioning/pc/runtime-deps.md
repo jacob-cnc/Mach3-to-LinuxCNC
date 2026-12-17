@@ -39,6 +39,11 @@ PyQtGraph crashed on Python 3.12. The mill uses Debian's own PyQt5 build, but th
 GUI and its tests must still be run once on the Debian 13 stack before this PC is
 signed off.
 
+**Before locking a mill-only package,** record its version, licence, hash and Python
+3.13 wheel availability. The lathe constraints are not a Trixie lock. The
+conversational CAM application runs in its own environment and is qualified
+separately, on Windows and Linux.
+
 ## Procedure
 
 From a clone of this repository on the mill PC, after LinuxCNC 2.9.10 is installed
@@ -94,6 +99,18 @@ which -a python3
 /usr/bin/python3 -c 'from PyQt5.QtCore import QT_VERSION_STR, PYQT_VERSION_STR; print(QT_VERSION_STR, PYQT_VERSION_STR)'
 fc-list | grep -ciE 'jetbrainsmono|inter'
 PYTHONNOUSERSITE=1 .venv-mill/bin/python -I -c 'import numpy, pyqtgraph; print(numpy.__version__, pyqtgraph.__version__)'
+~~~
+
+For a single record of interpreter, bindings and Qt:
+
+~~~sh
+/usr/bin/python3 -I - <<'PY'
+import sys, linuxcnc, hal
+from PyQt5 import QtCore
+print(sys.executable, sys.version)
+print(linuxcnc.__file__, hal.__file__)
+print(QtCore.PYQT_VERSION_STR, QtCore.qVersion(), QtCore.__file__)
+PY
 ~~~
 
 Expected: `/usr/bin/python3` first on `PATH`; 3.13.x; both bindings under

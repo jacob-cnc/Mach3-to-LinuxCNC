@@ -1,6 +1,10 @@
 # Mill runtime agreement
 
-Match the production lathe without changing it. Baseline [Industry CAM Engine ff97050](https://github.com/jacob-cnc/Industry-CAM-Engine/blob/ff97050f57cd532e6461fd790b5679ba55b200d2/requirements-lathe.txt) and [runtime tests](https://github.com/jacob-cnc/Industry-CAM-Engine/blob/ff97050f57cd532e6461fd790b5679ba55b200d2/tests/test_runtime_env.py). These are repository records. A live comparison is pending.
+**Current target** - Debian 13 (Trixie), PREEMPT_RT, LinuxCNC 2.9.10, system Python 3.13 and PyQt5. The [qualification procedure](../commissioning/pc/runtime-deps.md) supersedes the setup commands and version checks below. Existing tools and dependency locks remain historical until ported and qualified. Do not run this older setup on Trixie.
+
+## Archived Bookworm agreement and trials
+
+The previous goal was to match the production lathe without changing it. Baseline [Industry CAM Engine ff97050](https://github.com/jacob-cnc/Industry-CAM-Engine/blob/ff97050f57cd532e6461fd790b5679ba55b200d2/requirements-lathe.txt) and [runtime tests](https://github.com/jacob-cnc/Industry-CAM-Engine/blob/ff97050f57cd532e6461fd790b5679ba55b200d2/tests/test_runtime_env.py). These are repository records. A live comparison is pending.
 
 | Layer | Target |
 | --- | --- |

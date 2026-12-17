@@ -28,7 +28,12 @@ against the published `SHA256SUMS` and that file's signature before writing it.
 Any current 13.x point release is equivalent for this purpose. Record the point
 release you used. The earlier guest trials used Debian 12 and do not carry over.
 
-Use the plain netinst image rather than a live image, and take the "non-free
+The [LinuxCNC Trixie PREEMPT_RT image](https://linuxcnc.org/downloads/) is an
+alternative. It may predate 2.9.10, so check the kernel, the apt sources and the
+installed LinuxCNC version against this guide before adding anything, and skip
+steps the image already satisfies.
+
+Otherwise use the plain netinst image rather than a live image, and take the "non-free
 firmware" variant so the installer can load Realtek or Intel network firmware if
 the EliteDesk needs it.
 
@@ -150,6 +155,16 @@ sudo install -m 0644 commissioning/pc/files/linuxcnc-uspace.list \
 sudo install -m 0644 commissioning/pc/files/00-linuxcnc-pin.pref \
     /etc/apt/preferences.d/00-linuxcnc-pin.pref
 sudo apt update
+apt-cache policy linuxcnc-uspace linuxcnc-uspace-dev linuxcnc-doc-en
+apt-get -s install linuxcnc-uspace=1:2.9.10 linuxcnc-uspace-dev=1:2.9.10 \
+    linuxcnc-doc-en=1:2.9.10
+~~~
+
+Review the simulated transaction first. All three candidates should come from
+`www.linuxcnc.org trixie`, and any removal or downgrade needs an explanation before
+you go on. Then install:
+
+~~~sh
 sudo apt install -y linuxcnc-uspace=1:2.9.10 linuxcnc-uspace-dev=1:2.9.10 \
     linuxcnc-doc-en=1:2.9.10
 ~~~
@@ -307,6 +322,9 @@ Do not install anything with `pip --user` and do not add Miniforge or Conda. The
 lathe has both, and both are the reason the mill agreement requires virtual
 environments.
 
+The conversational CAM application runs in its own environment and does not need
+the LinuxCNC bindings. Qualify it separately.
+
 **Check.** `check_mill_runtime.py` exits zero, reporting Python 3.13, LinuxCNC
 2.9.10 bindings, Debian's PyQt5 5.15, and the NumPy and PyQtGraph versions pinned in
 [requirements-mill.txt](../../runtime/requirements-mill.txt). The checker and the
@@ -325,6 +343,10 @@ It reads the OS release, kernel, boot arguments, LinuxCNC package state and
 version, apt pin, Python interpreter, Qt and font versions, governor, idle states,
 network configuration and free space, and reports each as PASS, WARN or FAIL. It
 changes nothing.
+
+Also record, as the checklist asks, the GUI's first launch and restore on the
+15.6-inch 1920 × 1080 screen at 96 logical DPI, and latency and GUI poll age both
+at idle and while CAM is doing heavy work.
 
 ## 16. Image the finished machine
 
