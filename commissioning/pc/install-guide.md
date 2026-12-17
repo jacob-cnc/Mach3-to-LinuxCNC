@@ -327,9 +327,9 @@ the LinuxCNC bindings. Qualify it separately.
 
 **Check.** `check_mill_runtime.py` exits zero, reporting Python 3.13, LinuxCNC
 2.9.10 bindings, Debian's PyQt5 5.15, and the NumPy and PyQtGraph versions pinned in
-[requirements-mill.txt](../../runtime/requirements-mill.txt). The checker and the
-pins are being moved to Debian 13 in the mill software; until that lands, a
-report that still expects Python 3.11 is expected and is not a PC fault. Record its
+[requirements-mill.txt](../../runtime/requirements-mill.txt). The checker targets
+Debian 13, Python 3.13 and LinuxCNC 2.9.10, and prints the exact interpreter, PyQt5
+and Qt versions the checklist asks you to record, whether or not it passes. Record its
 exit code separately from the setup script's: a failed check can leave a populated
 environment behind.
 

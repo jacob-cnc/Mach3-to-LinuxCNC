@@ -1,6 +1,6 @@
 # Mill runtime agreement
 
-**Current target** - Debian 13 (Trixie), PREEMPT_RT, LinuxCNC 2.9.10, system Python 3.13 and PyQt5. The [qualification procedure](../commissioning/pc/runtime-deps.md) supersedes the setup commands and version checks below. Existing tools and dependency locks remain historical until ported and qualified. Do not run this older setup on Trixie.
+**Current target** - Debian 13 (Trixie), PREEMPT_RT, LinuxCNC 2.9.10, system Python 3.13 and PyQt5. The [qualification procedure](../commissioning/pc/runtime-deps.md) supersedes the setup commands and version checks below. `tools/check_mill_runtime.py` and `tools/setup_mill_venv.sh` target Debian 13. Every trial result recorded below is a Bookworm result and stays tied to its original versions. Do not read the archived targets below as current.
 
 ## Archived Bookworm agreement and trials
 
