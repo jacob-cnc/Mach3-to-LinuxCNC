@@ -5,8 +5,10 @@ SIM/LIVE, the mock's table offline), never a local copy. Edits go through
 the backend, which validates them and refuses while a program is active.
 Lengths are inch-native and shown in the display unit.
 
-Mill-only: number, diameter, length offset (Z) and comment. No lathe
-orientation, X offsets or nose radius (lathe tooling is not imported).
+Mill-only: number, diameter, length offset (Z), the tool type and its
+parameters (explicit fields, Jacob 2026-12-16 23:55Z; stored as a tag at the
+start of the table comment, see machine/tool_shape.py) and a free-text note.
+No lathe orientation, X offsets or nose radius.
 """
 
 from __future__ import annotations
@@ -17,8 +19,8 @@ from typing import Optional
 from PyQt5.QtCore import Qt, pyqtSignal
 from PyQt5.QtGui import QColor
 from PyQt5.QtWidgets import (
-    QAbstractItemView, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
-    QSpinBox, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
+    QAbstractItemView, QComboBox, QDoubleSpinBox, QGridLayout, QHBoxLayout, QHeaderView,
+    QLabel, QLineEdit, QSpinBox, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
 from gui.colors import COLORS, FONTS
@@ -31,9 +33,13 @@ from machine.interface import (
     link_block_reason, mdi_block_reason, table_edit_block_reason, TOOL_NUMBER_MAX,
     CommandResult, MachineBackend, MachineSnapshot, ToolEntry,
 )
+from machine.tool_shape import (
+    ANGLE_KINDS, BULL, DEFAULT_ANGLE, KINDS, LABELS, ToolSpec, format_comment, parse_comment,
+    spec_problem,
+)
 
 _NO_WRITE = object()  # None is a valid prior row when adding a tool.
-COLUMNS = ("Tool", "Diameter", "Length offset (Z)", "Comment", "")
+COLUMNS = ("Tool", "Diameter", "Length offset (Z)", "Type", "Note", "")
 
 
 class ToolsTab(QWidget):
@@ -89,8 +95,8 @@ class ToolsTab(QWidget):
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         hh = self.table.horizontalHeader()
         for col, mode in enumerate((QHeaderView.ResizeToContents, QHeaderView.ResizeToContents,
-                                    QHeaderView.ResizeToContents, QHeaderView.Stretch,
-                                    QHeaderView.ResizeToContents)):
+                                    QHeaderView.ResizeToContents, QHeaderView.ResizeToContents,
+                                    QHeaderView.Stretch, QHeaderView.ResizeToContents)):
             hh.setSectionResizeMode(col, mode)
         self.table.itemSelectionChanged.connect(self._on_select)
         self.source_warning = QLabel()
@@ -117,6 +123,14 @@ class ToolsTab(QWidget):
         self.entry_dia.committed.connect(lambda _v: self._update_view())
         self.entry_z.committed.connect(lambda _v: self._update_view())
         self.edit_comment.textChanged.connect(lambda _t: self._update_view())
+        self.combo_type.currentIndexChanged.connect(self._type_changed)
+        self.entry_dia.committed.connect(self._fields_changed)
+        self.entry_corner.committed.connect(self._fields_changed)
+        self.entry_flute.committed.connect(self._fields_changed)
+        self.entry_flute.cleared.connect(self._fields_changed)
+        self.spin_angle.valueChanged.connect(self._fields_changed)
+        self.spin_flutes.valueChanged.connect(self._fields_changed)
+        self._show_type_fields()
         self._update_view()
 
     def _build_spindle(self) -> Section:
@@ -142,16 +156,45 @@ class ToolsTab(QWidget):
         self.spin_number.valueChanged.connect(self._on_number_changed)
         self.entry_dia = LengthEntry(self.units, 0.0)
         self.entry_z = LengthEntry(self.units, 0.0)
+        # Explicit tool definition (Jacob 2026-12-16 23:55Z)
+        self.combo_type = QComboBox()
+        for kind in KINDS:
+            self.combo_type.addItem(LABELS[kind], kind)
+        self.entry_corner = LengthEntry(self.units, 0.0)
+        self.spin_angle = QDoubleSpinBox()
+        self.spin_angle.setRange(0.0, 179.0)
+        self.spin_angle.setDecimals(1)
+        self.spin_angle.setSuffix(" \u00b0")
+        self.spin_angle.setToolTip("Included point angle (drill 118, spot or chamfer 90)")
+        self.entry_flute = LengthEntry(self.units, None, optional=True)
+        self.entry_flute.edit.setPlaceholderText("auto")
+        self.entry_flute.setToolTip("Cutting length. Leave empty to draw it from the diameter.")
+        self.spin_flutes = QSpinBox()
+        self.spin_flutes.setRange(0, 16)
+        self.spin_flutes.setSpecialValueText("not set")
         self.edit_comment = QLineEdit()
-        self.edit_comment.setPlaceholderText("e.g. 1/8 in 2-flute carbide")
+        self.edit_comment.setPlaceholderText("e.g. 2-flute carbide, Harvey 12345")
         self.edit_comment.setMaxLength(80)
+        self._field_rows = {}
         for r, (cap, w) in enumerate((("Tool number", self.spin_number),
                                       ("Diameter", self.entry_dia),
                                       ("Length offset (Z)", self.entry_z),
-                                      ("Comment", self.edit_comment))):
-            grid.addWidget(caption(cap), r, 0)
+                                      ("Type", self.combo_type),
+                                      ("Corner radius", self.entry_corner),
+                                      ("Point angle", self.spin_angle),
+                                      ("Flute length", self.entry_flute),
+                                      ("Flutes", self.spin_flutes),
+                                      ("Note", self.edit_comment))):
+            lab = caption(cap)
+            grid.addWidget(lab, r, 0)
             grid.addWidget(w, r, 1)
+            self._field_rows[w] = lab
         sec.body.addLayout(grid)
+        self.lbl_guessed = caption("")
+        self.lbl_guessed.setWordWrap(True)
+        self.lbl_guessed.setStyleSheet(f"color: {COLORS['status_warning']};")
+        self.lbl_guessed.hide()
+        sec.body.addWidget(self.lbl_guessed)
         self.chip_edit = Chip("New tool", "idle")
         sec.body.addWidget(self.chip_edit)
         self.btn_reload = big_button("Discard draft and reload tool")
@@ -181,10 +224,6 @@ class ToolsTab(QWidget):
         sec = Section("Tool view")
         self.tool_view = ToolView(self.units)
         sec.body.addWidget(self.tool_view, 1)
-        self.view_hint = caption("Shape comes from the comment: ball, bull R0.03, chamfer 90deg, "
-                                 "spot, drill, face, tap. Anything else is a flat end mill.")
-        self.view_hint.setWordWrap(True)
-        sec.body.addWidget(self.view_hint)
         return sec
 
     def _update_view(self) -> None:
@@ -192,7 +231,7 @@ class ToolsTab(QWidget):
         if not hasattr(self, "tool_view"):
             return
         self.tool_view.set_tool(self.spin_number.value(), self.entry_dia.value_in() or 0.0,
-                                self.entry_z.value_in() or 0.0, self.edit_comment.text())
+                                self.entry_z.value_in() or 0.0, self.editor_spec())
 
     # ------------------------------------------------------------ helpers
     def _tool(self, number: int) -> Optional[ToolEntry]:
@@ -206,11 +245,43 @@ class ToolsTab(QWidget):
                               "error")
         return r
 
+    def editor_spec(self) -> ToolSpec:
+        kind = self.combo_type.currentData()
+        return ToolSpec(kind,
+                        (self.entry_corner.value_in() or 0.0) if kind == BULL else 0.0,
+                        self.spin_angle.value() if kind in ANGLE_KINDS else 0.0,
+                        self.entry_flute.value_in() or 0.0,
+                        self.spin_flutes.value())
+
     def editor_entry(self) -> ToolEntry:
-        for e in (self.entry_dia, self.entry_z):
+        for e in (self.entry_dia, self.entry_z, self.entry_corner, self.entry_flute):
             e.resolve_before_unit_change()            # commit a typed but unfinished value
+        spec, note = self.editor_spec(), self.edit_comment.text()
+        loaded = getattr(self, "_loaded_fields", None)
+        if loaded and (spec, note.strip()) == loaded[:2]:
+            comment = loaded[2]          # untouched: keep the table's text exactly
+        else:
+            comment = format_comment(spec, note)
         return ToolEntry(self.spin_number.value(), self.entry_z.value_in(),
-                         self.entry_dia.value_in(), self.edit_comment.text().strip())
+                         self.entry_dia.value_in(), comment)
+
+    def _show_type_fields(self) -> None:
+        kind = self.combo_type.currentData()
+        for w, show in ((self.entry_corner, kind == BULL),
+                        (self.spin_angle, kind in ANGLE_KINDS)):
+            w.setVisible(show)
+            self._field_rows[w].setVisible(show)
+
+    def _type_changed(self, _i=None) -> None:
+        kind = self.combo_type.currentData()
+        if kind in ANGLE_KINDS and not self.spin_angle.value() > 0:
+            self.spin_angle.setValue(DEFAULT_ANGLE[kind])
+        self._fields_changed()
+
+    def _fields_changed(self, *_a) -> None:
+        self._show_type_fields()
+        self._refresh_editor_state()
+        self._update_view()
 
     def _load_editor(self, t: ToolEntry) -> None:
         self.spin_number.blockSignals(True)
@@ -218,8 +289,25 @@ class ToolsTab(QWidget):
         self.spin_number.blockSignals(False)
         self.entry_dia.set_value_in(t.diameter_in)
         self.entry_z.set_value_in(t.z_offset_in)
-        self.edit_comment.setMaxLength(max(80, len(t.comment.encode("utf-16-le")) // 2))
-        self.edit_comment.setText(t.comment)
+        spec, note, tagged = parse_comment(t.comment)
+        widgets = (self.combo_type, self.spin_angle, self.spin_flutes, self.edit_comment)
+        for w in widgets:
+            w.blockSignals(True)
+        self.combo_type.setCurrentIndex(max(self.combo_type.findData(spec.kind), 0))
+        self.entry_corner.set_value_in(spec.corner_in)
+        self.spin_angle.setValue(spec.angle_deg or DEFAULT_ANGLE.get(spec.kind, 0.0))
+        self.entry_flute.set_value_in(spec.flute_in or None)
+        self.spin_flutes.setValue(spec.flutes)
+        self.edit_comment.setMaxLength(max(80, len(note.encode("utf-16-le")) // 2))
+        self.edit_comment.setText(note)
+        for w in widgets:
+            w.blockSignals(False)
+        self._loaded_fields = (self.editor_spec(), note.strip(), t.comment)
+        exists = self._tool(t.number) is not None
+        self.lbl_guessed.setText("Type guessed from the old comment, not stored yet. "
+                                 "Saving any change to this tool stores the fields.")
+        self.lbl_guessed.setVisible(exists and not tagged)
+        self._show_type_fields()
         self._before_write = _NO_WRITE
         self._reload_required = False
         self._baseline = self._tool(t.number)
@@ -251,8 +339,11 @@ class ToolsTab(QWidget):
             elif not same_readback(self._before_write, observed):
                 self._reload_required = True
         conflict = self._conflict()
+        fields = spec_problem(self.editor_spec(), self.entry_dia.value_in() or 0.0)
         if conflict:
             self.chip_edit.set(conflict, "warn")
+        elif fields:
+            self.chip_edit.set(fields, "warn")
         else:
             self.chip_edit.set(f"Editing T{n}" if exists else f"T{n} is new: Save adds it",
                                "ok" if exists else "idle")
@@ -260,9 +351,9 @@ class ToolsTab(QWidget):
         self.btn_reload.setEnabled(not self._edit_block)
         self.btn_reload.setToolTip(self._edit_block)
         block = self._edit_block or conflict
-        self.btn_save.setEnabled(not block)
+        self.btn_save.setEnabled(not (block or fields))
         self.btn_delete.setEnabled(not block and exists and n != self._in_spindle)
-        self.btn_save.setToolTip(block)
+        self.btn_save.setToolTip(block or fields)
         self.btn_delete.setToolTip(block)
         self.btn_change.setEnabled(exists and not conflict and not self._change_block)
         self.btn_change.setToolTip(self._change_block or conflict)
@@ -327,7 +418,7 @@ class ToolsTab(QWidget):
         selected = self.spin_number.value()
         u = self.units.suffix
         self.table.setHorizontalHeaderLabels(
-            ("Tool", f"Diameter ({u})", f"Length offset Z ({u})", "Comment", ""))
+            ("Tool", f"Diameter ({u})", f"Length offset Z ({u})", "Type", "Note", ""))
         self.table.blockSignals(True)
         if self._unavailable:
             self.table.setRowCount(0)
@@ -335,8 +426,10 @@ class ToolsTab(QWidget):
             return
         self.table.setRowCount(len(self._tools))
         for r, t in enumerate(self._tools):
+            spec, note, tagged = parse_comment(t.comment)
             cells = (f"T{t.number}", self.units.length(t.diameter_in, sign=False),
-                     self.units.length(t.z_offset_in), t.comment,
+                     self.units.length(t.z_offset_in),
+                     LABELS[spec.kind] + ("" if tagged else " ?"), note,
                      "in spindle" if t.number == self._in_spindle else "")
             for c, text in enumerate(cells):
                 item = QTableWidgetItem(text)

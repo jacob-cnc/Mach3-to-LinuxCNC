@@ -1,8 +1,19 @@
-"""Mill tool shape for the Tools tab drawing (no Qt).
+"""Mill tool definition (type and its parameters) and drawing shape. No Qt.
 
-LinuxCNC's mill tool table has no tool-type field, only number, diameter,
-Z length offset and a comment. The shape is read from words in the comment,
-so the operator controls it without a new table column:
+Jacob (2026-12-16 23:55Z): tool definitions are explicit fields, not an
+open-ended comment. LinuxCNC's mill tool table has only number, diameter, Z
+length offset and a comment, so the explicit fields are stored as a fixed
+tag at the start of the comment, written and read only by the editor:
+
+    [BULL CR=0.0300 FL=0.7500 N=4] 3/8 carbide       (inches, degrees)
+
+The table stays valid LinuxCNC, the controller's table stays the single
+source (no sidecar file to fall out of step), and the operator's free text
+after the tag is the "note". Keys: CR corner radius, A point angle,
+FL flute length (absent = drawn from the diameter), N flute count.
+
+A comment WITHOUT a tag (older tools) is read by keywords only to pre-fill
+the Type field; saving writes the tag. The keywords:
 
   ball / ballnose            ball end mill
   bull / corner radius / Rx  bull nose (corner radius from "R0.02" or "CR 0.5mm")
@@ -21,13 +32,83 @@ from __future__ import annotations
 
 import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from typing import Optional
 
 FLAT, BALL, BULL, VBIT, SPOT, DRILL, FACE, TAP = (
     "flat", "ball", "bull", "vbit", "spot", "drill", "face", "tap")
 LABELS = {FLAT: "Flat end mill", BALL: "Ball end mill", BULL: "Bull nose end mill",
           VBIT: "Chamfer / V-bit", SPOT: "Spot drill", DRILL: "Drill",
           FACE: "Face mill", TAP: "Tap"}
+
+KINDS = (FLAT, BALL, BULL, VBIT, SPOT, DRILL, FACE, TAP)
+ANGLE_KINDS = (VBIT, SPOT, DRILL)
+DEFAULT_ANGLE = {VBIT: 90.0, SPOT: 90.0, DRILL: 118.0}
+
+
+@dataclass(frozen=True)
+class ToolSpec:
+    """The explicit fields. 0 means 'not given' for every number."""
+    kind: str = FLAT
+    corner_in: float = 0.0
+    angle_deg: float = 0.0
+    flute_in: float = 0.0
+    flutes: int = 0
+
+
+def spec_problem(spec: ToolSpec, diameter_in: float) -> str:
+    """Why these fields cannot be saved ('' = fine)."""
+    if spec.kind not in KINDS:
+        return f"unknown tool type {spec.kind!r}"
+    for v in (spec.corner_in, spec.angle_deg, spec.flute_in):
+        if not math.isfinite(v) or v < 0:
+            return "tool fields must be positive numbers"
+    if spec.kind == BULL:
+        if not spec.corner_in > 0:
+            return "bull nose needs a corner radius"
+        if diameter_in > 0 and spec.corner_in > diameter_in / 2 + 1e-9:
+            return "corner radius is more than half the diameter"
+    if spec.kind in ANGLE_KINDS and not 0 < spec.angle_deg < 180:
+        return "point angle must be between 0 and 180 degrees"
+    if not 0 <= spec.flutes <= 16:
+        return "flutes must be 0-16"
+    return ""
+
+
+_TAG = re.compile(r"^\[([A-Z]+)((?:\s+[A-Z]+=[0-9.]+)*)\]\s?")
+
+
+def format_comment(spec: ToolSpec, note: str) -> str:
+    """The table comment for these fields and the free-text note."""
+    parts = [spec.kind.upper()]
+    if spec.kind == BULL and spec.corner_in > 0:
+        parts.append(f"CR={spec.corner_in:.4f}")
+    if spec.kind in ANGLE_KINDS and spec.angle_deg > 0:
+        parts.append(f"A={spec.angle_deg:g}")
+    if spec.flute_in > 0:
+        parts.append(f"FL={spec.flute_in:.4f}")
+    if spec.flutes > 0:
+        parts.append(f"N={spec.flutes}")
+    note = note.strip()
+    return f"[{' '.join(parts)}]" + (f" {note}" if note else "")
+
+
+def parse_comment(comment: str) -> tuple:
+    """(spec, note, tagged). Untagged comments are guessed from keywords."""
+    comment = comment or ""
+    m = _TAG.match(comment)
+    if m and m.group(1).lower() in KINDS:
+        kind = m.group(1).lower()
+        vals = dict(kv.split("=") for kv in m.group(2).split())
+        try:
+            spec = ToolSpec(kind, float(vals.get("CR", 0)), float(vals.get("A", 0)),
+                            float(vals.get("FL", 0)), int(float(vals.get("N", 0))))
+        except ValueError:
+            spec = ToolSpec(kind)
+        return spec, comment[m.end():], True
+    kind, angle, corner = classify(comment)
+    return ToolSpec(kind, corner, angle), comment, False
+
 
 NOMINAL_DIAMETER_IN = 0.25       # drawn when the diameter is not set
 NOMINAL_LENGTH_IN = 1.5          # drawn when the length is not measured
@@ -110,8 +191,13 @@ def classify(comment: str) -> tuple:
     return FLAT, 0.0, 0.0
 
 
-def tool_shape(diameter_in: float, length_in: float, comment: str) -> ToolShape:
-    kind, angle, corner = classify(comment or "")
+def tool_shape(diameter_in: float, length_in: float, spec) -> ToolShape:
+    """Drawing shape. ``spec`` is a ToolSpec, or a table comment to parse."""
+    if not isinstance(spec, ToolSpec):
+        spec = parse_comment(spec or "")[0]
+    kind, angle, corner = spec.kind, spec.angle_deg, spec.corner_in
+    if kind in ANGLE_KINDS and not 0 < angle < 180:
+        angle = DEFAULT_ANGLE[kind]
     d_known = diameter_in is not None and math.isfinite(diameter_in) and diameter_in > 0
     l_known = length_in is not None and math.isfinite(length_in) and length_in > 0
     d = float(diameter_in) if d_known else NOMINAL_DIAMETER_IN
@@ -126,8 +212,10 @@ def tool_shape(diameter_in: float, length_in: float, comment: str) -> ToolShape:
         flute = 0.7 * length
     else:
         flute = min(3.0 * d, 0.6 * length)
+    if spec.flute_in > 0:
+        flute = min(spec.flute_in, length)
     shape = ToolShape(kind, d, length, flute, angle, corner, d_known, l_known)
-    if shape.tip_height_in > flute:
+    if shape.tip_height_in > shape.flute_in:
         shape = ToolShape(kind, d, length, min(shape.tip_height_in * 1.2, length),
                           angle, corner, d_known, l_known)
     return shape

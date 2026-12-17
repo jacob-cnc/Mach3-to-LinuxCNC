@@ -331,7 +331,7 @@ def test_tool_view_follows_the_editor(win, clock):
     step(win, clock, 0.5)
     view = tt.tool_view
     assert view.number == tt.spin_number.value()
-    tt.edit_comment.setText("1/8 ball nose")
+    tt.combo_type.setCurrentIndex(tt.combo_type.findData("ball"))
     assert view.shape.kind == "ball"
     tt.entry_dia.set_value_in(0.125)
     tt.entry_dia.committed.emit(0.125)

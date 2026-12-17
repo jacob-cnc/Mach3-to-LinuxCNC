@@ -103,7 +103,10 @@ class ToolChangeBanner(QWidget):
             return
         detail = ""
         if tool:
-            detail = (f"  •  {tool.comment + '  •  ' if tool.comment else ''}"
+            from machine.tool_shape import LABELS, parse_comment  # noqa: PLC0415
+            spec, note, _tagged = parse_comment(tool.comment)
+            what = LABELS[spec.kind] + (f", {note}" if note else "")
+            detail = (f"  •  {what}  •  "
                       f"Ø {self.units.length(tool.diameter_in, sign=False)} {self.units.suffix}"
                       f"  •  length {self.units.length(tool.z_offset_in)} {self.units.suffix}")
         self.lbl.setText(f"TOOL CHANGE: insert T{n}{detail}")

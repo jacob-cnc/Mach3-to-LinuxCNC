@@ -46,4 +46,5 @@ def test_comment_only_save_after_return_preserves_tool(win, clock, qtbot):
     assert tab.save_tool().ok
     step(win, clock, 0.05)
     saved = next(t for t in win.backend.snapshot.tools if t.number == 9)
-    assert saved == ToolEntry(9, original.z_offset_in, original.diameter_in, "revised")
+    assert saved == ToolEntry(9, original.z_offset_in, original.diameter_in,
+                             "[FLAT] revised")   # explicit type tag (Jacob 23:55Z)

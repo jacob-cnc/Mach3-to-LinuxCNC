@@ -36,7 +36,7 @@ def test_add_tool_typed_in_mm_is_stored_in_inches(win, clock):
     tool = [x for x in win.backend.snapshot.tools if x.number == 4][0]
     assert tool.diameter_in == pytest.approx(0.125)
     assert tool.z_offset_in == pytest.approx(1.5)
-    assert tool.comment == "1/8 in flat"
+    assert tool.comment == "[FLAT] 1/8 in flat"      # explicit type tag + note
     assert t.table.rowCount() == 2
     assert "Editing T4" in t.chip_edit.text()
 
@@ -175,3 +175,41 @@ def test_fractional_tool_metric_rounding(win, clock, diameter, text):
     assert t.table.item(1, 2).text() == t.entry_z.edit.text() == "-" + text
     assert t.editor_entry().diameter_in == diameter
     assert t.editor_entry().z_offset_in == -diameter
+
+
+def test_explicit_tool_fields_round_trip(win, clock):
+    """Jacob 2026-12-16 23:55Z: tool definitions are explicit fields."""
+    from machine.interface import ToolEntry
+    from machine.tool_shape import parse_comment
+    t = win.tools
+    t.spin_number.setValue(5)
+    t.entry_dia.set_value_in(0.375)
+    t.entry_dia.committed.emit(0.375)
+    t.combo_type.setCurrentIndex(t.combo_type.findData("bull"))
+    assert not t.entry_corner.isHidden() and t.spin_angle.isHidden()
+    t.entry_corner.set_value_in(0.25)                 # more than D/2: refused
+    t.entry_corner.committed.emit(0.25)
+    assert not t.btn_save.isEnabled() and "half the diameter" in t.chip_edit.text()
+    t.entry_corner.set_value_in(0.03)
+    t.entry_corner.committed.emit(0.03)
+    t.spin_flutes.setValue(4)
+    t.edit_comment.setText("3/8 carbide")
+    assert t.btn_save.isEnabled()
+    assert t.save_tool().ok
+    step(win, clock, 0.05)
+    tool = next(x for x in win.backend.snapshot.tools if x.number == 5)
+    spec, note, tagged = parse_comment(tool.comment)
+    assert tagged and spec.kind == "bull" and spec.corner_in == pytest.approx(0.03)
+    assert spec.flutes == 4 and note == "3/8 carbide"
+    row = next(r for r in range(t.table.rowCount()) if t.table.item(r, 0).text() == "T5")
+    assert t.table.item(row, 3).text() == "Bull nose end mill"
+    assert t.table.item(row, 4).text() == "3/8 carbide"
+    # A drill: the angle field appears with its default
+    t.combo_type.setCurrentIndex(t.combo_type.findData("drill"))
+    assert not t.spin_angle.isHidden() and t.spin_angle.value() == 118.0
+    # A legacy comment is guessed, flagged and kept verbatim until edited
+    assert win.backend.set_tool(ToolEntry(8, 2.0, 0.125, "1/8 ball nose")).ok
+    step(win, clock, 0.05)
+    t.spin_number.setValue(8)
+    assert t.combo_type.currentData() == "ball" and not t.lbl_guessed.isHidden()
+    assert t.editor_entry().comment == "1/8 ball nose"

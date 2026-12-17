@@ -41,9 +41,10 @@ class ToolView(QWidget):
                         "spot, drill, face, tap. Otherwise a flat end mill.")
         units.changed.connect(lambda _u: self.update())
 
-    def set_tool(self, number: int, diameter_in: float, length_in: float, comment: str) -> None:
+    def set_tool(self, number: int, diameter_in: float, length_in: float, spec) -> None:
+        """``spec``: a machine.tool_shape.ToolSpec (or a table comment)."""
         self.number = number
-        self.shape = tool_shape(diameter_in, length_in, comment)
+        self.shape = tool_shape(diameter_in, length_in, spec)
         self.update()
 
     def notes(self) -> list:

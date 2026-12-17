@@ -47,3 +47,29 @@ def test_v_tip_height_follows_the_angle():
     assert sh.tip_height_in == pytest.approx(0.25)
     assert tool_shape(0.5, 2.0, "drill").tip_height_in == pytest.approx(
         0.25 / math.tan(math.radians(59)))
+
+
+def test_tag_round_trips_and_keeps_the_note():
+    from machine.tool_shape import ToolSpec, format_comment, parse_comment
+    for spec, note in ((ToolSpec("bull", 0.03, 0, 0.75, 4), "3/8 carbide"),
+                       (ToolSpec("vbit", 0, 60.0), ""), (ToolSpec("flat"), "Harvey 1234"),
+                       (ToolSpec("drill", 0, 118.0, 1.5), "#7")):
+        c = format_comment(spec, note)
+        assert ";" not in c and len(c) < 80
+        back, n, tagged = parse_comment(c)
+        assert tagged and back == spec and n == note
+
+
+def test_untagged_comment_is_guessed_not_tagged():
+    from machine.tool_shape import parse_comment
+    spec, note, tagged = parse_comment("[not a tag] 1/8 ball")
+    assert not tagged and spec.kind == "ball" and note == "[not a tag] 1/8 ball"
+
+
+def test_spec_problems():
+    from machine.tool_shape import ToolSpec, spec_problem
+    assert spec_problem(ToolSpec("bull"), 0.375) == "bull nose needs a corner radius"
+    assert "half" in spec_problem(ToolSpec("bull", 0.25), 0.375)
+    assert spec_problem(ToolSpec("bull", 0.03), 0.375) == ""
+    assert "angle" in spec_problem(ToolSpec("vbit", 0, 0), 0.5)
+    assert spec_problem(ToolSpec("flat"), 0.0) == ""
