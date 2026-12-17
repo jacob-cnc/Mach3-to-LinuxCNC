@@ -16,8 +16,14 @@ What the mill does on the link, and nothing else:
   and the mill's program subset, asks the operator, and answers exactly
   once. Accepting only opens the file in Edit for review: it never loads,
   checks with the controller or starts anything (A8).
-* **focus** - raise the mill window. ``focus_cam()`` asks CAM to come to the
-  front.
+* **focus** - raise the mill window. The Edit tab's Conversational button
+  calls ``open_cam()``: focus CAM when it is connected, else start it.
+
+Starting CAM: the command line is INI [DISPLAY] CONVERSATIONAL_CAM, else the
+program the operator located once (remembered), else ``convmill --from-mill``
+when that console script is on PATH, else the operator is asked to locate
+"Conversational Mill.exe". It starts detached, without a shell, and is not
+started again while a start is pending (LAUNCH_WAIT_S for CAM's hello).
 
 Callbacks from the link's reader threads are moved to the GUI thread with a
 queued Qt signal.
@@ -29,10 +35,15 @@ import datetime as _dt
 import hashlib
 import logging
 import os
+import shlex
+import shutil
+import subprocess
+import sys
+import time
 from typing import Callable, Optional
 
-from PyQt5.QtCore import QObject, Qt, pyqtSignal
-from PyQt5.QtWidgets import QMessageBox
+from PyQt5.QtCore import QObject, QSettings, Qt, pyqtSignal
+from PyQt5.QtWidgets import QFileDialog, QMessageBox
 
 from convmill.link import transport
 from convmill.link.peer import MillServer
@@ -49,6 +60,9 @@ PROFILE_MARK = "3040"          # CAM profile ids for this machine contain it
 _INTERP = {ProgramState.RUNNING: "running", ProgramState.PAUSED: "paused",
            ProgramState.STEP_WAIT: "paused", ProgramState.IDLE: "idle"}
 ACTIVE = (ProgramState.RUNNING, ProgramState.PAUSED, ProgramState.STEP_WAIT)
+LAUNCH_WAIT_S = 20.0
+CAM_ARG = "--from-mill"
+CONSOLE_SCRIPT = "convmill"
 
 
 def _sha(data: bytes) -> str:
@@ -57,6 +71,17 @@ def _sha(data: bytes) -> str:
 
 def _now() -> str:
     return _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds")
+
+
+def target_matches(target: dict) -> bool:
+    """CAM names this mill by the snapshot's machine_id when it sends one
+    (extra key, link v1 minor addition). Otherwise: the LinuxCNC post and a
+    3040 factory profile, or a user copy of a profile (random id, its
+    identity digest given)."""
+    if "machine_id" in target:
+        return target["machine_id"] == MACHINE_ID and target["post"] == POST
+    return target["post"] == POST and (PROFILE_MARK in target["profile_id"]
+                                       or bool(target.get("profile_identity")))
 
 
 class MillLink(QObject):
@@ -75,6 +100,12 @@ class MillLink(QObject):
         self.state = "off"
         self._last_sent: Optional[dict] = None
         self._reviewing = False
+        self._launch_at: Optional[float] = None
+        self.clock = time.monotonic
+        self.locate = self._locate_dialog        # () -> path or "" (tests replace it)
+        self.popen = subprocess.Popen
+        self.settings = QSettings(QSettings.IniFormat, QSettings.UserScope,
+                                  "Industry Mill 3040", "Conversational", self)
         self.received.connect(self._on_message, Qt.QueuedConnection)
         self.changed.connect(self._on_changed, Qt.QueuedConnection)
 
@@ -120,6 +151,7 @@ class MillLink(QObject):
     def _on_changed(self, state: str) -> None:
         self.state = state
         if state == "connected":
+            self._launch_at = None
             self._last_sent = None          # CAM asks; the next tick also sends
             self.window.show_message("Conversational Mill connected")
         else:
@@ -128,6 +160,54 @@ class MillLink(QObject):
     def focus_cam(self) -> bool:
         """Ask CAM to come to the front (False when it is not connected)."""
         return self._send("focus", {})
+
+    # ------------------------------------------------------------ launch
+    def cam_command(self) -> Optional[list]:
+        ini = getattr(self.window.backend, "_ini", None)
+        line = getattr(ini, "cam_command", "") or ""
+        if line:
+            return shlex.split(line, posix=os.name != "nt")
+        saved = str(self.settings.value("camProgram", "") or "")
+        if saved and os.path.isfile(saved):
+            return [saved, CAM_ARG]
+        if shutil.which(CONSOLE_SCRIPT):
+            return [CONSOLE_SCRIPT, CAM_ARG]
+        return None
+
+    def open_cam(self) -> str:
+        """The Conversational button. Returns what happened, for the message line."""
+        if self.connected:
+            self.focus_cam()
+            return "Conversational Mill brought to the front"
+        now = self.clock()
+        if self._launch_at is not None and now - self._launch_at < LAUNCH_WAIT_S:
+            return "Conversational Mill is starting"
+        args = self.cam_command()
+        if args is None:
+            found = self.locate()
+            if not found:
+                return "Conversational Mill not found: nothing started"
+            self.settings.setValue("camProgram", found)
+            args = [found, CAM_ARG]
+        kw = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL,
+              "stderr": subprocess.DEVNULL, "close_fds": True}
+        if sys.platform.startswith("win"):
+            kw["creationflags"] = (getattr(subprocess, "DETACHED_PROCESS", 0)
+                                   | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
+        else:
+            kw["start_new_session"] = True
+        try:
+            self.popen(args, **kw)
+        except OSError as e:
+            return f"Could not start Conversational Mill: {e}"
+        self._launch_at = now
+        return "Starting Conversational Mill"
+
+    def _locate_dialog(self) -> str:
+        path, _ = QFileDialog.getOpenFileName(
+            self.window, "Locate Conversational Mill", "",
+            "Programs (*.exe);;All files (*)" if os.name == "nt" else "All files (*)")
+        return path
 
     # ------------------------------------------------------------ snapshot
     def snapshot(self) -> dict:
@@ -218,7 +298,7 @@ class MillLink(QObject):
             return no("unsaved_edit", "Edit has unsaved changes. They were kept. Save or "
                                       "discard them, then send again.")
         target = body["target"]
-        if target["post"] != POST or PROFILE_MARK not in target["profile_id"]:
+        if not target_matches(target):
             return no("target_mismatch", f"The program is for {target['profile_id'] or '?'} "
                                          f"({target['post'] or '?'}), not this 3040 "
                                          "LinuxCNC mill.")

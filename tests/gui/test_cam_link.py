@@ -180,3 +180,66 @@ def test_wrong_secret_never_reaches_the_mill(linked, win, clock, tmp_path):
     QApplication.processEvents()
     assert not intruder.msgs and link.connected      # the real CAM is still the peer
     intruder.client.stop()
+
+
+def test_target_match_rules():
+    from gui.cam_link import target_matches
+    assert target_matches({"profile_id": "factory-3040-linuxcnc", "profile_identity": "",
+                           "post": "linuxcnc"})
+    assert target_matches({"profile_id": "profile_9f3a", "profile_identity": "d1",
+                           "post": "linuxcnc"})                 # a user copy
+    assert not target_matches({"profile_id": "profile_9f3a", "profile_identity": "",
+                               "post": "linuxcnc"})
+    assert not target_matches({"profile_id": "factory-3040-linuxcnc", "profile_identity": "d",
+                               "post": "grbl"})
+    named = {"profile_id": "profile_9f3a", "profile_identity": "d1", "post": "linuxcnc"}
+    assert target_matches({**named, "machine_id": "industry-mill-3040"})
+    assert not target_matches({**named, "machine_id": "lathe"})
+
+
+def test_conversational_button_starts_cam_once_then_focuses(win, clock, tmp_path, monkeypatch):
+    link = MillLink(win, endpoint=str(tmp_path / "ep.json"))
+    win.cam_link = link
+    monkeypatch.setattr("gui.cam_link.shutil.which", lambda name: None)
+    link.settings.remove("camProgram")
+    started, now = [], [100.0]
+    link.popen = lambda args, **kw: started.append((args, kw))
+    link.clock = lambda: now[0]
+    link.locate = lambda: ""                                   # operator cancels
+    assert "not found" in link.open_cam() and not started
+    exe = tmp_path / "Conversational Mill.exe"
+    exe.write_text("")
+    link.locate = lambda: str(exe)
+    win.edit.buttons["cam"].click()
+    assert started and started[0][0] == [str(exe), "--from-mill"]
+    assert "shell" not in started[0][1]
+    link.locate = lambda: pytest.fail("remembered")
+    assert link.open_cam() == "Conversational Mill is starting" and len(started) == 1
+    now[0] += 21                                               # no hello: allow a retry
+    assert link.open_cam() == "Starting Conversational Mill" and len(started) == 2
+    assert started[1][0] == [str(exe), "--from-mill"]          # from the saved setting
+    link.settings.remove("camProgram")
+
+
+def test_ini_command_wins_and_connected_cam_is_focused(linked, win, clock, monkeypatch):
+    from machine.linuxcnc_files import IniFiles
+    link, cam, _ = linked
+    assert link.open_cam() == "Conversational Mill brought to the front"
+    pump(lambda: cam.kinds("focus"), win, clock)
+    monkeypatch.setattr(win.backend, "_ini", IniFiles(cam_command="/opt/cam/convmill --from-mill"),
+                        raising=False)
+    assert link.cam_command() == ["/opt/cam/convmill", "--from-mill"]
+
+
+def test_button_without_a_link_says_so(win):
+    msgs = []
+    win.edit.message.connect(lambda t, lvl: msgs.append(t))
+    win.edit.buttons["cam"].click()
+    assert msgs and "link is off" in msgs[-1]
+
+
+def test_ini_display_key_is_read(tmp_path):
+    from machine.linuxcnc_files import read_ini
+    ini = tmp_path / "mill.ini"
+    ini.write_text("[DISPLAY]\nCONVERSATIONAL_CAM = convmill --from-mill\n")
+    assert read_ini(str(ini)).cam_command == "convmill --from-mill"

@@ -179,6 +179,7 @@ class IniFiles:
     ini_path: str = ""
     limits: tuple = ()          # ((min, max) for X, Y, Z) in LINEAR_UNITS, if all given
     panel_absent: bool = False
+    cam_command: str = ""       # [DISPLAY] CONVERSATIONAL_CAM: command line that starts CAM
 
 
 def read_ini(ini_path: str) -> IniFiles:
@@ -210,4 +211,5 @@ def read_ini(ini_path: str) -> IniFiles:
         tool_table=path("EMCIO", "TOOL_TABLE"),
         parameter_file=path("RS274NGC", "PARAMETER_FILE"),
         linear_units=cp.get("TRAJ", "LINEAR_UNITS", fallback="").strip().lower(),
+        cam_command=cp.get("DISPLAY", "CONVERSATIONAL_CAM", fallback="").strip(),
     )

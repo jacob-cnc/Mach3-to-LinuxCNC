@@ -115,7 +115,8 @@
   "edit.preview.plane": 34,
   "edit.preview.plot": 35,
   "edit.preview.ranges": 36,
-  "edit.split": 37
+  "edit.split": 37,
+  "edit.buttons_cam": 38
  },
  "H": {
   "help": 1,

@@ -4,6 +4,16 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-17 - Conversational button and target rule (CAM Q9 follow-up)
+
+- **Button** - The Edit tab has a Conversational button. If CAM is connected, it sends focus. Otherwise it starts CAM detached, with no shell, and won't start it again while a start is pending (20 s for CAM's hello, then a retry is allowed). The command line comes from the first of these that exists:
+  1. INI `[DISPLAY] CONVERSATIONAL_CAM` (new `IniFiles.cam_command`; config/sim and config/live are unchanged).
+  2. The program the operator located once, remembered in QSettings "Industry Mill 3040/Conversational".
+  3. `convmill --from-mill`, if that is on PATH.
+  4. A file dialog to locate `Conversational Mill.exe`, for the Windows dev exe.
+- **Target rule** - If the offer's target carries `machine_id`, it must equal the snapshot's `industry-mill-3040`, with post `linuxcnc`. Without it, post `linuxcnc` is required and either the profile id contains `3040` (factory) or `profile_identity` is non-empty (a user copy has a random id). The CAM thread was asked to add `target.machine_id`.
+- **Codex** - Suggest the commissioning INI sets `[DISPLAY] CONVERSATIONAL_CAM = convmill --from-mill` once CAM is installed on the mill PC (your doc).
+
 ### 2026-12-17 - Live link to Conversational Mill, mill side (CAM Q9)
 
 - **Vendored** - `convmill/link/` from Conversational-Mill 73ed34d, unchanged. `convmill/VENDORED.md` records the commit, path and sha256 per file, and `tests/logic/test_vendored_link.py` fails if a file drifts. Per the CAM's shared-components rule, the CAM owns this contract.

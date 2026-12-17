@@ -264,7 +264,8 @@ class EditTab(QWidget):
                                  ("find", "Find", "btn_primary"),
                                  ("preview", "Preview", "btn_generate"),
                                  ("check", "Check", "btn_generate"),
-                                 ("load", "Load to controller", "tab_active")):
+                                 ("load", "Load to controller", "tab_active"),
+                                 ("cam", "Conversational", "btn_generate")):
             b = big_button(text, color)
             self.buttons[key] = b
             row.addWidget(b)
@@ -347,6 +348,9 @@ class EditTab(QWidget):
         b["preview"].clicked.connect(self.build_preview)
         b["load"].clicked.connect(self.load_to_controller)
         b["check"].clicked.connect(self.start_check)
+        b["cam"].clicked.connect(self._open_cam)
+        b["cam"].setToolTip("Open Conversational Mill (start it, or bring it to the front). "
+                            "Its programs come back here for review; nothing loads by itself.")
         b["check"].setToolTip("Run the program through LinuxCNC's own interpreter: errors with "
                               "their line, and travel against the soft limits")
         QShortcut(Qt.CTRL + Qt.Key_F, self).activated.connect(self.find_bar.show_bar)
@@ -447,6 +451,13 @@ class EditTab(QWidget):
         self._refresh()
         self.message.emit(f"Saved {os.path.basename(path)}", "ok")
         return True
+
+    def _open_cam(self) -> None:
+        link = getattr(self.window(), "cam_link", None)
+        if link is None:
+            self.message.emit("Conversational Mill link is off in this session", "warn")
+            return
+        self.message.emit(link.open_cam(), "info")
 
     def reload(self) -> None:
         if self.path and os.path.isfile(self.path):
