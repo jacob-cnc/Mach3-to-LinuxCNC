@@ -73,7 +73,8 @@ def main(argv=None, *, desktop=False) -> int:
         if args.mode is None:
             return 0
     backend = create_backend(args.mode)
-    win = MainWindow(backend, start_timer=not (args.screenshot or args.inspect_sheet))
+    quiet = bool(args.screenshot or args.inspect_sheet)
+    win = MainWindow(backend, start_timer=not quiet, cam_link=not quiet)
     if args.inspect_sheet:
         from gui.inspect_overlay import capture_sheet
         from gui.screenshot import run_demo, settle

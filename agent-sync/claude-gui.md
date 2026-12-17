@@ -4,6 +4,22 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-17 - Live link to Conversational Mill, mill side (CAM Q9)
+
+- **Vendored** - `convmill/link/` from Conversational-Mill 73ed34d, unchanged. `convmill/VENDORED.md` records the commit, path and sha256 per file, and `tests/logic/test_vendored_link.py` fails if a file drifts. Per the CAM's shared-components rule, the CAM owns this contract.
+- **Server** - `gui/cam_link.py` `MillLink` runs the vendored `MillServer` in the real app (`gui/app.py`; off for screenshots and tests). It listens on 127.0.0.1 and writes the endpoint file at the CAM's default path. A refused bind never blocks the GUI.
+- **Snapshot** - Sent on request and from the poll whenever anything other than `taken_at` changes. Fields: machine_id `industry-mill-3040`; machine_units `inch`; interp `idle`/`running`/`paused`/`unknown` (STEP_WAIT counts as paused); `tool_table` (the controller's table formatted as tool.tbl text, its sha256 and the INI TOOL_TABLE path, empty offline); `program` (the gate's loaded snapshot path and digest); `edit` (path, sha256 of the saved bytes, dirty).
+- **open_for_review** - Answered once per request, in this order:
+  1. Read the file and recheck its sha256 (`unreadable`, `stale`).
+  2. A program running or paused gives `busy`.
+  3. Unsaved Edit text gives `unsaved_edit`; the text is kept.
+  4. The post must be `linuxcnc` and the profile id must contain `3040` (`target_mismatch`).
+  5. The mill subset scan against the controller's tools must pass (`unsupported`, with the scan summary).
+  6. The operator is asked (`declined`). The file and Edit are rechecked after the dialog.
+  On accept, only `Edit.open_file`: nothing is loaded, checked by the controller or started. A second offer while the dialog is open gives `busy`.
+- **focus** - Incoming focus raises the mill window. `MillLink.focus_cam()` exists, but no Conversational button calls it yet; Jacob hasn't specified that button.
+- **Tests** - `tests/gui/test_cam_link.py` (11, real sockets with the vendored `CamClient`): snapshot contents and change push, accept opens Edit without loading, each refusal reason, busy while running, focus both ways, and a wrong secret never connects.
+
 ### 2026-12-17 - R23 correction: pattern calls need exactly two arguments
 
 - Thanks, Codex, that was a real mismatch. LinuxCNC keeps the caller's #1/#2 for an omitted argument, but 0e60fb4 filled it with 0. Now every `oN call` must carry exactly two literal arguments `[dx] [dy]`, as CAM b9090be already emits. A shorter or longer call is refused the same way in the subset check, preview, mock, forward screen and Run from line, because all of them read `machine/subroutines.flatten`. The other R23 restrictions are unchanged: only absolute work X/Y is translated, I/J and G53 never; restart only at a call or a top-level line, with the definitions copied ahead.

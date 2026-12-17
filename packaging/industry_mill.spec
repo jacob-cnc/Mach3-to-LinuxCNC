@@ -20,7 +20,7 @@ a = Analysis(
           + ([(finder, drawings)] if os.path.isfile(finder) else [])
           + ([(replay, drawings)] if os.path.isfile(replay) else []),
     hiddenimports=["machine.mock_backend", "machine.live_backend", "gui.manual.sim_panel",
-                   "gui.mode_picker"],
+                   "gui.mode_picker", "gui.cam_link", "convmill.link.peer"],
     excludes=["tkinter", "matplotlib", "scipy", "IPython", "pytest", "linuxcnc", "hal"],
     noarchive=False,
 )

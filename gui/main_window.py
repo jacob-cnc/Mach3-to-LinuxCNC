@@ -57,7 +57,7 @@ TAB_ORDER = ("Manual", "Run", "Edit", "Tools", "Offsets", "Probing", "Diagnostic
 
 class MainWindow(QMainWindow):
     def __init__(self, backend: MachineBackend, start_timer: bool = True,
-                 parent: Optional[QWidget] = None) -> None:
+                 parent: Optional[QWidget] = None, cam_link: bool = False) -> None:
         super().__init__(parent)
         load_bundled_fonts()                           # same metrics on every platform
         self.backend = backend
@@ -133,6 +133,13 @@ class MainWindow(QMainWindow):
         inspect_overlay.install(self)            # F12; display only
         self.shortcuts = keyboard.install(self)
 
+        # Live link to Conversational Mill (CAM Q9): app.py turns it on.
+        self.cam_link = None
+        if cam_link:
+            from gui.cam_link import MillLink
+            self.cam_link = MillLink(self)
+            self.cam_link.start()
+
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.tick)
         if start_timer:
@@ -191,6 +198,8 @@ class MainWindow(QMainWindow):
     def closeEvent(self, event) -> None:  # noqa: N802 (Qt naming)
         """Stop polling and release the backend (removes the HAL component)."""
         self.timer.stop()
+        if self.cam_link is not None:
+            self.cam_link.stop()
         self.run.close_review()
         self.edit.close_checks()
         self.gate.close()
@@ -232,6 +241,11 @@ class MainWindow(QMainWindow):
             self._lock_display(False)
             self.show_message("Display refreshed. Verify machine state before continuing.")
         self._handle_start_request(s)
+        if self.cam_link is not None:
+            try:
+                self.cam_link.tick()
+            except Exception:  # noqa: BLE001 - the link must never stop the poll
+                logger.exception("CAM link snapshot failed")
 
     def _request_refresh(self):
         self._retry_display = True
