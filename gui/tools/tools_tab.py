@@ -34,8 +34,8 @@ from machine.interface import (
     CommandResult, MachineBackend, MachineSnapshot, ToolEntry,
 )
 from machine.tool_shape import (
-    ANGLE_KINDS, BULL, DEFAULT_ANGLE, KINDS, LABELS, ToolSpec, format_comment, parse_comment,
-    spec_problem, tag_problem,
+    ANGLE_KINDS, BULL, CHAMFER, DEFAULT_ANGLE, KINDS, LABELS, THREAD, ToolSpec, format_comment,
+    parse_comment, spec_problem, tag_problem,
 )
 
 _NO_WRITE = object()  # None is a valid prior row when adding a tool.
@@ -130,6 +130,10 @@ class ToolsTab(QWidget):
         self.entry_flute.cleared.connect(self._fields_changed)
         self.spin_angle.valueChanged.connect(self._fields_changed)
         self.spin_flutes.valueChanged.connect(self._fields_changed)
+        self.spin_rows.valueChanged.connect(self._fields_changed)
+        for e in self._opt_entries.values():
+            e.committed.connect(self._fields_changed)
+            e.cleared.connect(self._fields_changed)
         self._show_type_fields()
         self._update_view()
 
@@ -165,13 +169,37 @@ class ToolsTab(QWidget):
         self.spin_angle.setRange(0.0, 179.0)
         self.spin_angle.setDecimals(1)
         self.spin_angle.setSuffix(" \u00b0")
-        self.spin_angle.setToolTip("Included point angle (drill 118, spot or chamfer 90)")
+        self.spin_angle.setToolTip("Included angle: drill 118, spot or chamfer 90, "
+                                   "thread form 60")
         self.entry_flute = LengthEntry(self.units, None, optional=True)
         self.entry_flute.edit.setPlaceholderText("auto")
         self.entry_flute.setToolTip("Cutting length. Leave empty to draw it from the diameter.")
         self.spin_flutes = QSpinBox()
         self.spin_flutes.setRange(0, 16)
         self.spin_flutes.setSpecialValueText("not set")
+        # Thread and chamfer mill fields (tag format agreed with the CAM, 2026-12-17)
+        self.spin_rows = QSpinBox()
+        self.spin_rows.setRange(0, 50)
+        self.spin_rows.setSpecialValueText("not set")
+        self.spin_rows.setToolTip("Tooth rows: 1 = single-form, more = multi-form (needs pitch)")
+        self._opt_entries = {}
+        for key, tip in (("pitch_in", "Pitch of a multi-form cutter"),
+                         ("pmin_in", "Smallest pitch a single-form cutter can cut (optional)"),
+                         ("pmax_in", "Largest pitch a single-form cutter can cut (optional)"),
+                         ("tooth_in", "Length of the tooth band"),
+                         ("ofs_in", "Tool tip to the lowest tooth"),
+                         ("reach_in", "Usable reach below the holder"),
+                         ("tip_in", "Flat tip diameter of the chamfer cone")):
+            e = LengthEntry(self.units, None, optional=True)
+            e.setToolTip(tip)
+            self._opt_entries[key] = e
+        self.entry_pitch = self._opt_entries["pitch_in"]
+        self.entry_pmin = self._opt_entries["pmin_in"]
+        self.entry_pmax = self._opt_entries["pmax_in"]
+        self.entry_tooth = self._opt_entries["tooth_in"]
+        self.entry_ofs = self._opt_entries["ofs_in"]
+        self.entry_reach = self._opt_entries["reach_in"]
+        self.entry_tip = self._opt_entries["tip_in"]
         self.edit_comment = QLineEdit()
         self.edit_comment.setPlaceholderText("e.g. 2-flute carbide, Harvey 12345")
         self.edit_comment.setMaxLength(80)
@@ -181,7 +209,15 @@ class ToolsTab(QWidget):
                                       ("Length offset (Z)", self.entry_z),
                                       ("Type", self.combo_type),
                                       ("Corner radius", self.entry_corner),
-                                      ("Point angle", self.spin_angle),
+                                      ("Angle", self.spin_angle),
+                                      ("Tooth rows", self.spin_rows),
+                                      ("Pitch", self.entry_pitch),
+                                      ("Pitch min", self.entry_pmin),
+                                      ("Pitch max", self.entry_pmax),
+                                      ("Tooth length", self.entry_tooth),
+                                      ("Tip to lowest tooth", self.entry_ofs),
+                                      ("Tip diameter", self.entry_tip),
+                                      ("Reach", self.entry_reach),
                                       ("Flute length", self.entry_flute),
                                       ("Flutes", self.spin_flutes),
                                       ("Note", self.edit_comment))):
@@ -245,16 +281,26 @@ class ToolsTab(QWidget):
                               "error")
         return r
 
+    _KIND_FIELDS = {THREAD: ("pitch_in", "pmin_in", "pmax_in", "tooth_in", "ofs_in",
+                             "reach_in"),
+                    CHAMFER: ("tip_in", "reach_in")}
+
     def editor_spec(self) -> ToolSpec:
         kind = self.combo_type.currentData()
+        own = self._KIND_FIELDS.get(kind, ())
+        extra = {k: (e.value_in() or 0.0) if k in own else 0.0
+                 for k, e in self._opt_entries.items()}
         return ToolSpec(kind,
                         (self.entry_corner.value_in() or 0.0) if kind == BULL else 0.0,
                         self.spin_angle.value() if kind in ANGLE_KINDS else 0.0,
                         self.entry_flute.value_in() or 0.0,
-                        self.spin_flutes.value())
+                        self.spin_flutes.value(),
+                        rows=self.spin_rows.value() if kind == THREAD else 0,
+                        **extra)
 
     def editor_entry(self) -> ToolEntry:
-        for e in (self.entry_dia, self.entry_z, self.entry_corner, self.entry_flute):
+        for e in (self.entry_dia, self.entry_z, self.entry_corner, self.entry_flute,
+                  *self._opt_entries.values()):
             e.resolve_before_unit_change()            # commit a typed but unfinished value
         spec, note = self.editor_spec(), self.edit_comment.text()
         loaded = getattr(self, "_loaded_fields", None)
@@ -267,8 +313,17 @@ class ToolsTab(QWidget):
 
     def _show_type_fields(self) -> None:
         kind = self.combo_type.currentData()
+        own = self._KIND_FIELDS.get(kind, ())
+        rows = self.spin_rows.value()
         for w, show in ((self.entry_corner, kind == BULL),
-                        (self.spin_angle, kind in ANGLE_KINDS)):
+                        (self.spin_angle, kind in ANGLE_KINDS),
+                        (self.spin_rows, kind == THREAD),
+                        # single form takes a pitch range, multi form a pitch
+                        (self.entry_pitch, "pitch_in" in own and rows != 1),
+                        (self.entry_pmin, "pmin_in" in own and rows <= 1),
+                        (self.entry_pmax, "pmax_in" in own and rows <= 1),
+                        *((self._opt_entries[k], k in own)
+                          for k in ("tooth_in", "ofs_in", "reach_in", "tip_in"))):
             w.setVisible(show)
             self._field_rows[w].setVisible(show)
 
@@ -276,6 +331,8 @@ class ToolsTab(QWidget):
         kind = self.combo_type.currentData()
         if kind in ANGLE_KINDS and not self.spin_angle.value() > 0:
             self.spin_angle.setValue(DEFAULT_ANGLE[kind])
+        if kind == THREAD and self.spin_rows.value() == 0:
+            self.spin_rows.setValue(1)
         self._fields_changed()
 
     def _fields_changed(self, *_a) -> None:
@@ -290,7 +347,8 @@ class ToolsTab(QWidget):
         self.entry_dia.set_value_in(t.diameter_in)
         self.entry_z.set_value_in(t.z_offset_in)
         spec, note, tagged = parse_comment(t.comment)
-        widgets = (self.combo_type, self.spin_angle, self.spin_flutes, self.edit_comment)
+        widgets = (self.combo_type, self.spin_angle, self.spin_flutes, self.spin_rows,
+                   self.edit_comment)
         for w in widgets:
             w.blockSignals(True)
         self.combo_type.setCurrentIndex(max(self.combo_type.findData(spec.kind), 0))
@@ -298,6 +356,9 @@ class ToolsTab(QWidget):
         self.spin_angle.setValue(spec.angle_deg or DEFAULT_ANGLE.get(spec.kind, 0.0))
         self.entry_flute.set_value_in(spec.flute_in or None)
         self.spin_flutes.setValue(spec.flutes)
+        self.spin_rows.setValue(spec.rows)
+        for k, e in self._opt_entries.items():
+            e.set_value_in(getattr(spec, k) or None)
         self.edit_comment.setMaxLength(max(80, len(note.encode("utf-16-le")) // 2))
         self.edit_comment.setText(note)
         for w in widgets:

@@ -4,6 +4,14 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-17 - Tools tab reads and writes the CAM's THREAD and CHAMFER tags
+
+- **Format** - Agreed with the Conversational Mill thread; the mill mirrors `convmill/tools/contract.py`. `[THREAD A=<form angle> ROWS=<1 = single form> P=<pitch, required when ROWS>1> PMIN= PMAX= (optional, single form) TL=<tooth length> OFS=<tip to lowest tooth> RCH=<reach>]` and `[CHAMFER A=<included angle> TD=<tip diameter> RCH=<reach>]`, plus the common FL= and N=. Lengths in inches. There is no V= key.
+- **Parsing now matches the CAM exactly** - Any leading `[...]` is a tag. The kind is case-blind. An unknown kind or key, a duplicate key, a bad number, a missing required field (BULL CR; THREAD A, ROWS, TL; CHAMFER A) or PMIN > PMAX makes the whole tag invalid; it is shown as "(bad fields)" and none of its numbers are used. A comment with no closing bracket is untagged. "[not a tag] 1/8 ball" is now invalid (it used to be guessed as a ball mill).
+- **Editor** - New fields, shown per type: tooth rows, pitch (multi form) or pitch min/max (single form), tooth length, tip to lowest tooth, reach, and the chamfer tip diameter. Thread defaults to 60 degrees and 1 row, chamfer to 90 degrees. The window still fits 1920x1080 with the thread form open.
+- **Drawing** - A thread mill is drawn with the tooth band (OFS + TL) as its cutting length; a chamfer mill as a cone truncated at TD.
+- **Tests** - tests/logic/test_tool_shape.py (40) and tests/gui/test_tools_offsets_tabs.py::test_thread_and_chamfer_mill_fields; tool, viewer, inspect and main-window GUI tests pass on Python 3.13 (142).
+
 ### 2026-12-17 - Subset widened to the CAM's Q3 list (pending Jacob/Codex confirmation)
 
 - **Source** - Q3 in Conversational-Mill `agent-sync/claude-cam.md` (branch claude/project-thread-yn7n9i, PR 2) is the exact list the CAM post emits.

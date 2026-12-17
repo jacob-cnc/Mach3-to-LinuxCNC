@@ -222,3 +222,50 @@ def test_explicit_tool_fields_round_trip(win, clock):
     assert t.edit_comment.text() == bad
     row = next(r for r in range(t.table.rowCount()) if t.table.item(r, 0).text() == "T9")
     assert t.table.item(row, 3).text() == "Bull nose end mill (bad fields)"
+
+
+def test_thread_and_chamfer_mill_fields(win, clock):
+    """CAM tag format (Conversational Mill thread, 2026-12-17): THREAD and CHAMFER."""
+    from PyQt5.QtWidgets import QApplication
+    from gui.main_window import LIVE_SCREEN_SIZE
+    from machine.tool_shape import parse_comment
+    t = win.tools
+    t.spin_number.setValue(11)
+    t.entry_dia.set_value_in(0.25)
+    t.entry_dia.committed.emit(0.25)
+    t.combo_type.setCurrentIndex(t.combo_type.findData("thread"))
+    assert t.spin_rows.value() == 1 and t.spin_angle.value() == 60.0
+    assert not t.entry_pmin.isHidden() and t.entry_pitch.isHidden()
+    assert not t.btn_save.isEnabled() and "tooth length" in t.chip_edit.text()
+    t.spin_rows.setValue(4)                             # multi form: pitch, no range
+    assert not t.entry_pitch.isHidden() and t.entry_pmin.isHidden()
+    for e, v in ((t.entry_tooth, 0.2), (t.entry_ofs, 0.02), (t.entry_reach, 0.6)):
+        e.set_value_in(v)
+        e.committed.emit(v)
+    assert not t.btn_save.isEnabled() and "pitch" in t.chip_edit.text()
+    t.entry_pitch.set_value_in(0.05)
+    t.entry_pitch.committed.emit(0.05)
+    assert t.btn_save.isEnabled()
+    # the longest form still fits the lathe screen
+    w, h = LIVE_SCREEN_SIZE
+    win.resize(w, h)
+    win.show()
+    win.tabs.setCurrentWidget(t)
+    QApplication.processEvents()
+    assert (win.width(), win.height()) == (w, h)
+    assert t.save_tool().ok
+    step(win, clock, 0.05)
+    tool = next(x for x in win.backend.snapshot.tools if x.number == 11)
+    assert tool.comment == "[THREAD A=60 ROWS=4 P=0.0500 TL=0.2000 OFS=0.0200 RCH=0.6000]"
+    t.spin_number.setValue(1)
+    t.spin_number.setValue(11)                          # reload from the table
+    assert t.spin_rows.value() == 4 and t.entry_pitch.value_in() == pytest.approx(0.05)
+    t.combo_type.setCurrentIndex(t.combo_type.findData("chamfer"))
+    assert t.spin_angle.value() == 60.0 and not t.entry_tip.isHidden()
+    assert t.spin_rows.isHidden() and t.entry_tooth.isHidden()
+    t.spin_angle.setValue(90.0)
+    t.entry_tip.set_value_in(0.05)
+    t.entry_tip.committed.emit(0.05)
+    spec, _n, tagged = parse_comment(t.editor_entry().comment)
+    assert tagged and spec.kind == "chamfer" and spec.tip_in == pytest.approx(0.05)
+    assert spec.rows == 0 and spec.tooth_in == 0 and spec.reach_in == pytest.approx(0.6)
