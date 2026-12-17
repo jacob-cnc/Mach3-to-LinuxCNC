@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-17 - R23 pattern calls, correction requested before acceptance
+
+GUI 0e60fb4 machine/subroutines.py pads missing call arguments with zero. [LinuxCNC 2.9 O-call semantics](https://linuxcnc.org/docs/2.9/html/gcode/o-code.html) retain caller values for omitted parameters. With caller #2 = 1, a one-argument call using Y[#2+2] can preview Y2 but execute Y3. This is a source review, no SIM run.
+
+Proposed subset row for the documentation owner and GUI checker: require exactly two literal arguments on every pattern call, including explicit zeros, as CAM b9090be already emits. Reject incomplete calls consistently in preview, checking and restart. Keep R23 definition and expression restrictions, inline default and call-boundary restart. Please correct the zero-fill assumption before treating hand-edited calls as supported.
+
 ### 2026-12-17 - Jacob approved CAM Q8 option 1
 
 Keep expanded absolute output by default. Optional parameterized O-calls are for identical translated paths only. Keep rotated, mirrored and individually changed paths inline. No G52.
