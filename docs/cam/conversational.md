@@ -109,9 +109,21 @@ Before overwriting a manually edited NGC, warn the operator and offer **Save As*
 
 Proposed detection: keep the last generated output digest and target identity inside the JSON. Compare the current file contents before writing. Treat an existing target of unknown origin as a conflict. Check separately for unsaved edits to that target in Edit. Recheck the target after the dialog and update generation metadata only after successful output. The [existing Edit open guard](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/1633f1f/gui/edit/edit_tab.py#L459) protects the editor buffer when opening files. Regeneration needs its own check before writing to disk.
 
-### Next discussion - preview and review
+### Agreed preview and review
 
-Proposal: refresh the geometry drawing as features change. Generate a program preview from the exact output revision on demand. Clearly mark a prior preview when the draft changes. Keep the last generated output available for comparison. Opening in Edit is explicit. Edited text needs its own preview and cannot inherit the original stock simulation as current.
+Use one viewport with Geometry, Toolpath and Simulation modes. Geometry updates as fields change without posting. Show dimensions, selection, origin, axes and optional stock with pan, zoom and fit. Toolpath runs on demand and shows cutting moves, rapids, direction, centerlines, operation highlighting, work offsets and estimated time. Simulation requires stock and supports 3D playback, pause, scrubbing, operation stepping, remaining material and interaction warnings. Without stock, keep path preview available and explain why removal is unavailable.
+
+| Scope | Review content | File behavior |
+| --- | --- | --- |
+| Selected operation | Inspect one operation without completing unrelated operations | In memory only |
+| Through selected operation | Inspect the sequence up to and including the selection | In memory only |
+| Entire program | Review all enabled operations in the resolved work offset sequence | Only explicit full Generate may write the production NGC |
+
+Use the same generation logic for all scopes. Label partial results and their starting assumptions. An isolated operation cannot establish that earlier cuts occurred. Partial previews never create or replace an NGC, change the last full generation record, open in Edit or load the controller. For the complete program, preview the exact posted revision. Retain prior output for comparison and mark affected results stale after geometry, tool or sequence changes. Open in Edit explicitly. Manually edited text requires its own preview and cannot inherit the original simulation as current.
+
+### Next discussion - optional workholding
+
+Proposal: allow simple rectangular or circular fixture outlines with an absolute top Z. Distinguish items repeated relative to each blank from items fixed once across the setup. Consider a four-blank plate with one clamp per blank and a shared stop between stations. Review coverage for local operations and transfers without requiring fixture entry or a complete machine model. Keep missing fixture coverage visible.
 
 ### Data model
 
