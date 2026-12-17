@@ -74,6 +74,8 @@ Proposed copy behavior for discussion: keep setup values and authored stock edit
 
 ## DXF workflow evidence
 
+**Agreed import ownership.** Convert imported features to native editable geometry. Retain original layers and source information. All downstream operations use the same geometry model as forms and drawing. See the [DXF reuse review](dxf-reuse.md) for proposed module boundaries, import checks and round-trip cases.
+
 Reviewed [DXF-Tooling at c779a7f](https://github.com/jacob-cnc/DXF-Tooling/tree/c779a7f) for the ProtoTRAK DPM RMX. Its [cleanup routines](https://github.com/jacob-cnc/DXF-Tooling/blob/c779a7f/README.md) preserve layers and units, split lines at contacts and fit splines to arcs within tolerance. The [join tests](https://github.com/jacob-cnc/DXF-Tooling/blob/c779a7f/tests/test_join_seams.py) retain parent segments and seams. The [point table](https://github.com/jacob-cnc/DXF-Tooling/blob/c779a7f/tests/test_points.py) gives selectable geometry a numeric counterpart. Evaluate those routines separately from the desktop UI. Confirm reuse rights before copying source.
 
 Proposed desk exercise: import a drawing once, confirm units and place its origin once. Hide dimensions, select an irregular perimeter, two interior loops and a set of hole centers for separate operations. Let a click follow an unambiguous chain and ask for a branch only at a fork. Highlight gaps, overlaps and unconverted curves in situ. Preserve original entities, report fit tolerance and retain unresolved items for review. Never silently close a gap or discard a failed curve. An unrelated defect should leave usable selections available. Allow selection by point table or canvas. Changing the perimeter must leave independent hole coordinates alone.
