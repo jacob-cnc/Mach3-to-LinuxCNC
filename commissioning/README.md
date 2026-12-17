@@ -1,5 +1,9 @@
 # Commissioning checklist
 
+The controller PC is commissioned separately. [PC commissioning](pc/README.md)
+covers the operating system, the pinned LinuxCNC version, real-time tuning,
+peripherals and the runtime dependencies, and finishes before any item below.
+
 - [ ] Reconcile [Review J fault records J01–J14](../docs/hardware/fault-review.md) with the independently approved test plan and numbered drawing release.
 
 - [ ] Preserve the [as-found recovery record](../docs/hardware/survey.md) including VFD settings and original wiring. Exclude the unrelated local Mach3 installation.

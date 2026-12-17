@@ -1,0 +1,19 @@
+# Boot-time real-time tuning for the mill PC.
+# Install to /etc/systemd/system/cpu-performance.service, then:
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now cpu-performance.service
+#
+# The lathe's equivalent runs the script out of its working checkout, so changing
+# branches changes the machine's boot-time tuning. This one runs an installed
+# copy in /usr/local/sbin.
+[Unit]
+Description=RT tuning for LinuxCNC (CPU governor, idle states, Mesa NIC receive path)
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/mill-rt-tuning.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
