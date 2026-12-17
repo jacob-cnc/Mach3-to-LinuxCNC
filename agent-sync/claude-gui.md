@@ -4,6 +4,15 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-17 - Subset widened to the CAM's Q3 list (pending Jacob/Codex confirmation)
+
+- **Source** - Q3 in Conversational-Mill `agent-sync/claude-cam.md` (branch claude/project-thread-yn7n9i, PR 2) is the exact list the CAM post emits.
+- **Now accepted** - G55-G59.3 alongside G54. Any work system satisfies the setup rule. Single-turn helices: Z on G2/G3 with I/J; P stays refused on arcs. G4 P (P >= 0, on its own line). G53, only as `G53 G0 Z` (the retract before T M6 / G43 H). M0 and M1, with `(MSG, ...)` comments, which were already allowed. The G73/G81/G82/G83 rules from the entry below are unchanged.
+- **Still refused** - G18/G19, radius arcs, multi-turn arcs, G53 with X/Y, other cycles and L, cutter comp, G91 motion, G92/G52, parameters and O-words.
+- **Tests** - test_program_subset gained test_cam_q3_subset_is_accepted. Changed expectations are in test_program_subset and test_resume_subset (G55/G4/G53/helix moved from refused to accepted).
+- **R22 (Codex)** - Please update the docs/program-handoff.md subset table to match. If Q3 changes when Jacob/Codex confirm it, Claude will follow.
+- **Not done yet** - Q1 proposes THREAD and CHAMFER tool kinds. Waiting on that decision before tool_shape.py changes.
+
 ### 2026-12-17 - Native drilling cycles G73/G81/G82/G83 (Jacob: "native"); R21 for Codex
 
 - **Decision (Jacob, 2026-12-17)** - The Conversational Mill CAM emits native LinuxCNC drilling cycles, not expanded moves.

@@ -6,25 +6,29 @@ narrow and literal: anything outside the table is reported, with the first
 failing source line and the reason.
 
 Accepted (summary of the table):
-  setup     explicit G20/G21, G17, G90, G94 and G54 before the first motion;
-            G40, G49, G80 cancellations
+  setup     explicit G20/G21, G17, G90, G94 and a work system G54-G59.3
+            before the first motion; G40, G49, G80 cancellations
   geometry  literal X/Y/Z G0/G1, positive F before the first feed move;
-            G2/G3 in G17 with I/J (G91.1 arc centres), known start
+            G2/G3 in G17 with I/J (G91.1 arc centres), known start, Z on the
+            arc for a single-turn helix (no P)
+  machine   G53 G0 Z only (the retract before a tool change); G4 P dwell
   drilling  G81, G82 (P dwell), G73 and G83 (Q peck) in G17/G90 after an
             explicit G98 or G99 (Jacob, 2026-12-17: native cycles). The block
             that starts a cycle carries X and/or Y, Z, R >= Z and F; later
             holes are lines of X/Y words only; G80 or G0/G1/G2/G3 ends it
   tools     T and M6; G43 with H matching the selected and loaded tool, tool in table
-  program   comments, N numbers, literal values, M3 with positive S, M5,
-            M2/M30; M7/M8/M9 (manual prompts only)
+  program   comments (incl. (MSG, ...) and ; comments), N numbers, literal
+            values, M3 with positive S, M5, M0/M1 stops, M2/M30;
+            M7/M8/M9 (manual prompts only)
+The CAM target list is Q3 in Conversational-Mill agent-sync/claude-cam.md
+(2026-12-17, pending Jacob/Codex confirmation).
 Everything else is excluded: unit changes after motion, coordinate writes,
-other work systems, incremental motion, radius arcs, helices, multi-turn
-arcs, G18/G19, other cycles (boring, tapping, L repeats), probing, rotary axes, expressions, parameters,
+incremental motion, radius arcs, multi-turn arcs and helices, G18/G19, other cycles (boring, tapping, L repeats), probing, rotary axes, expressions, parameters,
 control flow, external files, remaps, unknown words and I/O.
 
 Guided restart files (machine/resume.py) are scanned with ``restart=True``:
-the generated preamble (lines before the first source line) may also use
-G53 G0 Z, G4 P and G49. That allowance is Claude's proposal for the separate
+the generated preamble (lines before the first source line) uses the same
+rules (G53 G0 Z, G4 P and G49 are now allowed everywhere). That allowance is Claude's proposal for the separate
 restart decision the contract asks for, recorded in the handoff.
 """
 
@@ -39,11 +43,12 @@ from typing import Optional
 _WORD = re.compile(r"([A-Za-z])\s*([-+]?(?:\d+\.?\d*|\.\d+))")
 _PAREN = re.compile(r"\([^)]*\)")
 
-SETUP_REQUIRED = ("G20|G21", "G17", "G90", "G94", "G54")
-ALLOWED_G = {0, 1, 2, 3, 17, 20, 21, 40, 43, 49, 54, 73, 80, 81, 82, 83, 90, 91.1, 94,
-             98, 99}
+WCS_G = (54, 55, 56, 57, 58, 59, 59.1, 59.2, 59.3)
+SETUP_REQUIRED = ("G20|G21", "G17", "G90", "G94", "G54-G59.3")
+ALLOWED_G = {0, 1, 2, 3, 4, 17, 20, 21, 40, 43, 49, 53, 73, 80, 81, 82, 83, 90, 91.1, 94,
+             98, 99} | set(WCS_G)
 CYCLES = (73, 81, 82, 83)
-ALLOWED_M = {2, 3, 5, 6, 7, 8, 9, 30}
+ALLOWED_M = {0, 1, 2, 3, 5, 6, 7, 8, 9, 30}
 RESTART_EXTRA_G = {4, 53}
 
 
@@ -257,8 +262,11 @@ def scan(text: str, tools: Optional[set] = None, restart_preamble_lines: int = 0
             elif w in "RQ" and not any(g in CYCLES for g in gs):
                 bad(n, f"{w} word outside a drilling cycle block (radius arcs are excluded)")
                 line_bad = True
-            elif w == "P" and not (pre and 4 in gs) and 82 not in gs:
-                bad(n, "P word (multi-turn arcs and dwell are excluded, except G82)")
+            elif w == "P" and 4 not in gs and 82 not in gs:
+                bad(n, "P word outside G4 or G82 (multi-turn arcs are excluded)")
+                line_bad = True
+            elif w == "P" and v < 0:
+                bad(n, "negative dwell P")
                 line_bad = True
             elif w == "D":
                 bad(n, "D word (cutter compensation is excluded)")
@@ -276,8 +284,10 @@ def scan(text: str, tools: Optional[set] = None, restart_preamble_lines: int = 0
                     bad(n, "unit change after motion")
                 units = u
                 seen_setup.add("G20|G21")
-            elif g in (17, 90, 94, 54):
+            elif g in (17, 90, 94):
                 seen_setup.add(f"G{int(g)}")
+            elif g in WCS_G:
+                seen_setup.add("G54-G59.3")
             if g in (17, 18, 19):
                 plane = f"G{int(g)}"
             if g in (98, 99):
@@ -341,10 +351,16 @@ def scan(text: str, tools: Optional[set] = None, restart_preamble_lines: int = 0
                 bad(n, "duplicate arc centre word")
             elif not any(v for _, v in centers):
                 bad(n, "arc needs a nonzero centre offset")
+        if 53 in gs and (gs.count(0) != 1 or axes != {"Z"}):
+            bad(n, "G53 only as G53 G0 Z (retract before a tool change)")
+        if 4 in gs and (axes or centers or motion):
+            bad(n, "G4 dwell on its own line")
+        if 4 in gs and "P" not in letters:
+            bad(n, "G4 needs P")
         moving = bool(axes or centers) and modal is not None
-        if axes and modal is None and not (pre and 53 in gs):
+        if axes and modal is None and 53 not in gs:
             bad(n, "axis words before any G0/G1/G2/G3 or motion cancelled by G80")
-        if (motion or axes) and not (pre and 53 in gs):
+        if (motion or axes) and 53 not in gs:
             if not moved:
                 missing = [r for r in SETUP_REQUIRED if r not in seen_setup]
                 if missing:
@@ -358,8 +374,6 @@ def scan(text: str, tools: Optional[set] = None, restart_preamble_lines: int = 0
                 bad(n, "arcs only in G17")
             if "I" not in letters and "J" not in letters:
                 bad(n, "arc needs I/J (radius format is excluded)")
-            if "Z" in axes:
-                bad(n, "helical arc (Z on G2/G3) is excluded")
             if not (known[0] and known[1]):
                 bad(n, "arc start is not known")
         for a in axes:
