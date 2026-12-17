@@ -4,7 +4,7 @@
 
 ## Decisions and current checkpoint
 
-Conversational has its own top-level tab alongside Edit. Plan for LinuxCNC canned cycles where usable and equivalent expanded output elsewhere. Agree on the backend before designing toolpaths. No engine, implementation sequence or library is approved yet.
+The top-level Conversational entry alongside Edit launches or focuses a standalone, general-purpose milling application. The 3040 running LinuxCNC is its first target. CAM development and future planning live in [Conversational-Mill](https://github.com/jacob-cnc/Conversational-Mill). This repository owns the 3040 integration, tool table, controller review and execution. Plan for LinuxCNC canned cycles where usable and equivalent expanded output elsewhere. No implementation handoff yet.
 
 **Architecture agreed with Jacob, 2026-12-16.** Use operation-first forms over independent project geometry (C in the UI, B in storage). The native job format and import principles below are agreed. Exact schema fields, retract policy and implementation handoff remain open.
 
@@ -341,7 +341,7 @@ On narrow screens switch between parameters and sketch. Show draft, generated re
 
 ## Options researched
 
-See the [operation capability matrix, FreeCAD adaptive source review and workspace comparison](backend-capabilities.md). A separate CAM process launched from Conversational is under consideration. The workspace change and backend choices await Jacob's review.
+See the [operation capability matrix, FreeCAD adaptive source review and workspace comparison](backend-capabilities.md). The separate CAM process is agreed. Candidate libraries still need feasibility and distribution review.
 
 | Candidate | Useful capability | Decision for this mill |
 | --- | --- | --- |

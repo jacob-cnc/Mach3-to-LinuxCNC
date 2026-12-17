@@ -4,7 +4,7 @@ Source review, 2026-12-16. Planning only. [Agreed scope](conversational.md) rema
 
 ## Recommendation
 
-Use one full-size CAM workspace in a separate process, launched or raised by the top-level Conversational entry. Offer direct desktop launch for offline programming. Keep the controller GUI the sole machine client. Share data definitions and small read-only interfaces, not live controller objects. This would change how the agreed tab opens and needs Jacob's approval.
+**Agreed workspace.** [Conversational Mill](https://github.com/jacob-cnc/Conversational-Mill) is a standalone general-purpose application with the 3040 as its first supported machine. Launch or focus it from the top-level Conversational entry or open it directly for offline programming. Keep the controller GUI the sole machine client. Share data definitions and read-only machine snapshots.
 
 Use a common job and geometry model with specialized planners. Keep ordered moves, warnings, source IDs and coverage information independent of the generator. One LinuxCNC post and review process handles all planners. A library's native post must not bypass agreed units, independent feed groups, work offsets, group locks, serialization or approval rules.
 
