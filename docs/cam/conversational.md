@@ -72,13 +72,19 @@ Proposed copy behavior for discussion: keep setup values and authored stock edit
 - Plan for multi-feature irregular DXFs, lean 2.5D drawing and text engraving. Leave surfacing to external CAM. Defer STEP face selection pending a separate GUI and dependency review. Keep STEP exchange open.
 - Allow independent XY feed, Z feed, XY spindle RPM and Z spindle RPM per operation. Preserve all four through edits, imports and reopening. Proposed shortcut: start with common values and expose overrides. A ramp or helix needs an explicit policy. Do not infer plunge solely from a nonzero Z change.
 
-## DXF workflow evidence
+## DXF import and contextual selection
+
+Active operations set selection defaults with manual override. Offer a hover chooser for overlapping targets, including a whole circle and its derived arc spans. Support mirror, rotation and origin placement on import. Limit DXF cleanup deviation to 0.002 mm or less regardless of input units. See [selection and tolerance decisions](dxf-reuse.md#agreed-selection-and-import-behavior).
 
 **Agreed import ownership.** Convert imported features to native editable geometry. Retain original layers and source information. All downstream operations use the same geometry model as forms and drawing. See the [DXF reuse review](dxf-reuse.md) for proposed module boundaries, import checks and round-trip cases.
 
 Reviewed [DXF-Tooling at c779a7f](https://github.com/jacob-cnc/DXF-Tooling/tree/c779a7f) for the ProtoTRAK DPM RMX. Its [cleanup routines](https://github.com/jacob-cnc/DXF-Tooling/blob/c779a7f/README.md) preserve layers and units, split lines at contacts and fit splines to arcs within tolerance. The [join tests](https://github.com/jacob-cnc/DXF-Tooling/blob/c779a7f/tests/test_join_seams.py) retain parent segments and seams. The [point table](https://github.com/jacob-cnc/DXF-Tooling/blob/c779a7f/tests/test_points.py) gives selectable geometry a numeric counterpart. Evaluate those routines separately from the desktop UI. Confirm reuse rights before copying source.
 
 Proposed desk exercise: import a drawing once, confirm units and place its origin once. Hide dimensions, select an irregular perimeter, two interior loops and a set of hole centers for separate operations. Let a click follow an unambiguous chain and ask for a branch only at a fork. Highlight gaps, overlaps and unconverted curves in situ. Preserve original entities, report fit tolerance and retain unresolved items for review. Never silently close a gap or discard a failed curve. An unrelated defect should leave usable selections available. Allow selection by point table or canvas. Changing the perimeter must leave independent hole coordinates alone.
+
+## Next discussion - mixed units and precision
+
+The [existing GUI length entry](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/1633f1f/gui/components/widgets.py#L194) stores inches and parses bare numbers in display units. Proposal for Conversational only: allow explicit unit suffixes in dimension fields, preserve unrounded values, and keep output units independent of the display toggle. Example: import a metric plate, enter a 0.25 in diameter while viewing mm, then switch display twice and reopen. The diameter must remain 6.35 mm and the imported geometry must remain unchanged.
 
 ## Agreed project format
 
