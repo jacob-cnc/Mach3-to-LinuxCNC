@@ -97,7 +97,7 @@ The [LinuxCNC 2.9.6 translator source](https://github.com/LinuxCNC/linuxcnc/blob
 
 ### Isolated HAL trial
 
-The object was neither installed nor loaded. Use a disposable LinuxCNC 2.9.6 simulation environment with no hardware access, running controller or shared HAL session. Build the reviewed component in scratch space using [halcompile](https://linuxcnc.org/docs/stable/html/hal/comp.html). The SIM image must have that revision of millguard installed in its module path. Compilation alone does not install it. Never install this fixture on the machine host.
+The object was neither installed nor loaded. For new qualification use a disposable Debian 13 / LinuxCNC 2.9.10 / Python 3.13 simulation environment with no hardware access, running controller or shared HAL session. Build the reviewed component in scratch space using [halcompile](https://linuxcnc.org/docs/stable/html/hal/comp.html). The SIM image must have that revision of millguard installed in its module path. Compilation alone does not install it. Never install this fixture on the machine host.
 
 From config/review in that image run `halrun guard-sim.hal` with [halrun](https://linuxcnc.org/docs/2.9/html/man/man1/halrun.1.html). The [standalone trial](../../config/review/guard-sim.hal) uses threads, millguard, logic and the [2.9.6 estop_latch](https://github.com/LinuxCNC/linuxcnc/blob/v2.9.6/src/hal/components/estop_latch.comp). Its [observer](../../config/review/observe_guard.py) reads settled pin values with halcmd. Save stdout, stderr, module revision and exit status. Require exit zero and 17 matching lines in order.
 
@@ -157,7 +157,7 @@ To reproduce use the same isolated guest procedure as the ideal model. Build sim
 
 ### Driver-free integration trial
 
-After the standalone trial has exited, use the same disposable, non-root LinuxCNC 2.9.6 SIM image with the reviewed millguard module installed. No hardware access, other controller or shared HAL session. From main set GUI to the absolute path of the trusted 6881a1f GUI export. The [stager](../../tools/stage_guard_trial.py) checks the seven input file digests before creating a new folder. It substitutes the GUI branch fake Mesa component, inserts the monitor before the restart logic, and supplies synthetic scale bounds with zero gains. Qualification remains disconnected. No changes to either source profile.
+After the standalone trial has exited, use the same disposable, non-root LinuxCNC 2.9.10 SIM image with the reviewed millguard module installed. No hardware access, other controller or shared HAL session. From main set GUI to the absolute path of the trusted 6881a1f GUI export. The [stager](../../tools/stage_guard_trial.py) checks the seven input file digests before creating a new folder. It substitutes the GUI branch fake Mesa component, inserts the monitor before the restart logic, and supplies synthetic scale bounds with zero gains. Qualification remains disconnected. No changes to either source profile.
 
 ~~~sh
 set -eu

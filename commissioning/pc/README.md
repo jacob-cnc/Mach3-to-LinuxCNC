@@ -12,25 +12,19 @@ as you go, and correct these files from the result.
 
 | Document | What it covers |
 | --- | --- |
-| [Installation guide](install-guide.md) | The ordered procedure: BIOS, Debian 12, real-time kernel, LinuxCNC 2.9.6, network, tuning, mill software |
+| [Installation guide](install-guide.md) | The ordered procedure: BIOS, Debian 13, real-time kernel, LinuxCNC 2.9.10, network, tuning, mill software |
 | [BIOS settings](bios-elitedesk.md) | Suggested firmware settings, why each one matters and which were proven on the lathe |
 | [Software inventory](software-inventory.md) | Packages and utilities to install, with the versions observed on the lathe, and what to leave out |
-| [Runtime dependencies](runtime-deps.md) | The versions this repository already pins, and how to satisfy them without copying the lathe's user packages |
+| [Runtime dependencies](runtime-deps.md) | System Python 3.13, PyQt5, package provenance and qualification gaps |
 | [Real-time tuning](rt-tuning.md) | Boot arguments, governor, idle states, network receive priority and latency acceptance |
 | [Peripherals](peripherals.md) | Logitech Bolt keyboard and mouse, Bluetooth, display and touch input |
-| [LinuxCNC 2.9.6](linuxcnc-2.9.6/README.md) | The pinned packages, held in this repository with published hashes |
+| [LinuxCNC 2.9.6](linuxcnc-2.9.6/README.md) | Archive only for historical Bookworm trials |
 | [PC checklist](checklist.md) | Sign-off list for the PC itself |
 | [Lathe PC survey](lathe-pc-survey.md) | The as-found record this folder is derived from, read on 16 December 2026 |
 
 ## Scripts
 
-Run [files/check-pc-setup.sh](files/check-pc-setup.sh) on the target at any point.
-It only reads: no package, service or file is changed. It reports each target as
-PASS, WARN or FAIL and exits non-zero if anything required is missing.
-
-The remaining files in [files/](files) are drop-in copies of the lathe
-configuration, adjusted for a different machine. Read the header of each one
-before installing it. Nothing installs itself.
+The [Trixie qualification notes](runtime-deps.md) identify legacy scripts and packages. The existing setup checker, package pin and apt source target Bookworm. They cannot qualify the new target.
 
 ## Two rules carried over from the lathe
 

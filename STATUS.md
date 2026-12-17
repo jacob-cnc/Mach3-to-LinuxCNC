@@ -1,5 +1,7 @@
 # Engineering status
 
+**Target changed 2026-12-16.** Debian 13 (Trixie), PREEMPT_RT, LinuxCNC 2.9.10, system Python 3.13 and PyQt5. Mill first. Earlier Bookworm results remain historical. [Trixie qualification](commissioning/pc/runtime-deps.md) is pending.
+
 **16 December 2026 · Offline review and simulation available. Physical startup is inhibited.**
 
 ### MVP priorities

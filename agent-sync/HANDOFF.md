@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-16 - Mill target change and Conversational Mill 0.2
+
+- **Changes** - Jacob selected Debian 13 Trixie, Python 3.13, LinuxCNC 2.9.10 and PyQt5 for the mill first. [Runtime qualification](../commissioning/pc/runtime-deps.md) supersedes the Bookworm installation guidance. Jacob owns the separate lathe migration. [CAM 0.2](https://github.com/jacob-cnc/Conversational-Mill/blob/2167622/docs/review-decisions.md) incorporates the review, including 15.6-inch 1080p first-launch and restore behavior, restart candidates, native cycle coverage and vendoring.
+- **Verified** - Checked the Trixie amd64 index for the three 1:2.9.10 packages. Documentation only. No installation, hardware access or new SIM evidence.
+- **Open questions** - Existing setup helpers, checkers, pins and GUI branch runtime guidance still need Trixie reconciliation before qualification. Historical guest results stay tied to their original versions.
+- **Next step** - Review the [0.2 amendments](https://github.com/jacob-cnc/Conversational-Mill/blob/2167622/docs/claude-review.md) for remaining gaps only. No implementation authorization.
+
 ### 2026-12-16 - Claude review requested for standalone Conversational Mill
 
 - **Changes** - Jacob approved the standalone general-purpose CAM direction with the 3040 first. The Conversational entry launches a separate workspace. Review [architecture 0.1](https://github.com/jacob-cnc/Conversational-Mill/blob/1521fc1/docs/architecture.md) and [delivery phases](https://github.com/jacob-cnc/Conversational-Mill/blob/1521fc1/docs/implementation-plan.md). This supersedes embedded CAM proposals.

@@ -1,105 +1,49 @@
-# Runtime dependencies on the mill PC
+# Mill PC runtime qualification
 
-Every version this repository already pins, where it has to come from, and how to
-prove it is there. The authority is the
-[mill runtime agreement](../../runtime/README.md); this page is the PC-side view of
-it and adds nothing new.
+**Selected target, 2026-12-16.** Debian 13 Trixie amd64, PREEMPT_RT, LinuxCNC 2.9.10, system Python 3.13 and Debian PyQt5. Qualify the mill first. Jacob owns the later production lathe migration and rollback image. No machine migration or Trixie acceptance is recorded here.
 
-## The four layers
+## Package source and version
 
-| Layer | Component | Pinned version | Source |
-| --- | --- | --- | --- |
-| OS | Debian | 12 bookworm | Installer |
-| OS | Interpreter `/usr/bin/python3` | 3.11.2 | Debian `python3` 3.11.2-1+b1 |
-| Controller | LinuxCNC, with its `linuxcnc` and `hal` modules | 2.9.6 | [Pinned packages](linuxcnc-2.9.6/README.md) |
-| Display | PyQt5 and system Qt | 5.15.9 | Debian `python3-pyqt5` 5.15.9+dfsg-1 |
-| Display | JetBrains Mono / Inter / DejaVu Core | 2.242+ds-3 / 4.0~beta7+ds-1 / 2.37-6 | Debian font packages |
-| Mill GUI | NumPy | 2.4.5 | `.venv-mill`, from [requirements-mill.txt](../../runtime/requirements-mill.txt) |
-| Mill GUI | PyQtGraph | 0.14.0 | `.venv-mill` |
-| Tests only | pytest | 9.2.0 | `.venv-mill-test`, from [requirements-test.txt](../../runtime/requirements-test.txt) |
-| Tests only | pytest-qt | 4.5.0 | `.venv-mill-test`. Mill-test only; the lathe does not have it |
+Use the [official Trixie PREEMPT_RT download](https://linuxcnc.org/downloads/) and its signed Trixie 2.9-uspace source. The installer image may predate 2.9.10. Confirm version and origin before relying on the installation. For a plain Debian install follow the [upstream repository instructions](https://linuxcnc.org/docs/html/getting-started/updating-linuxcnc.html) for the matching release. The [Trixie amd64 index](https://www.linuxcnc.org/dists/trixie/2.9-uspace/binary-amd64/Packages.gz) lists all three packages at 1:2.9.10. Index inspection does not prove a working installation.
 
-The interpreter version is not a preference. LinuxCNC 2.9.6's `linuxcnc` and `hal`
-modules are compiled for Debian 12's Python 3.11, and `linuxcnc-uspace` declares
-`python3 (<< 3.12)`. A different interpreter cannot load them.
-
-[lathe-constraints.txt](../../runtime/lathe-constraints.txt) holds all 45 lathe
-pins and PyQt5 as constraints. It is not an install list — it exists so that a
-shared package cannot be resolved to a version the lathe does not run.
-
-## Procedure
-
-From a clone of this repository on the mill PC, after LinuxCNC 2.9.6 is installed
-and configured:
+After refreshing authenticated package metadata, inspect candidates and simulate the transaction on the mill image.
 
 ~~~sh
-sudo apt install -y fonts-jetbrains-mono fonts-inter
-
-tools/setup_mill_venv.sh
-PYTHONNOUSERSITE=1 .venv-mill/bin/python -I tools/check_mill_runtime.py
-PYTHONNOUSERSITE=1 .venv-mill/bin/python -I -m pip check
-
-tools/setup_mill_venv.sh --test
-PYTHONNOUSERSITE=1 .venv-mill-test/bin/python -I tools/check_mill_runtime.py --test
+apt-cache policy linuxcnc-uspace linuxcnc-uspace-dev linuxcnc-doc-en
+apt-get -s install linuxcnc-uspace=1:2.9.10 linuxcnc-uspace-dev=1:2.9.10 linuxcnc-doc-en=1:2.9.10
 ~~~
 
-The environments are built from Debian's `/usr/bin/python3` **with system site
-packages visible**, so Qt and the LinuxCNC bindings stay where Debian put them and
-are never replaced by a pip copy. `PYTHONNOUSERSITE=1` and `-I` keep any stray
-`~/.local` directory and inherited `PYTHONPATH` out of the result.
+Confirm all three versions originate from Trixie and investigate unexpected removals or downgrades. On the new mill image only, install the reviewed versions if needed.
 
-Record the setup script's exit code and the checker's exit code separately. Setup
-can leave a populated environment behind after a failed check, and that
-environment is not a qualified build. Keep the failing report for diagnosis and
-fix the mismatch rather than editing the pins.
-
-`--files-only` validates the pin files alone and needs no LinuxCNC installation;
-it proves nothing about the PC.
-
-## Rules this PC must not break
-
-1. **Nothing with `pip --user`, and no `--break-system-packages`.** That is how the
-   lathe reached its dependency set, and it is why the lathe cannot be rebuilt from
-   a repository. The mill's mill-side dependencies live in `.venv-mill` only.
-2. **No Conda or Miniforge.** On the lathe, Miniforge sits ahead of `/usr/bin` on
-   `PATH`, so an interactive `python3` is 3.13 while LinuxCNC runs 3.11. Check with
-   `which -a python3`; on a correct mill PC the first hit is `/usr/bin/python3`.
-3. **No pip substitutes for Qt or LinuxCNC.** `pip install PyQt5` next to Debian's
-   Qt produces two Qt builds and a plugin path fight. The bindings cannot be
-   installed from pip at all.
-4. **Do not change the lathe to make the mill agree.** If the versions disagree,
-   rebuild the mill environment.
-5. **Check actual import paths, not just version numbers.** System site packages
-   are visible by design, so a module can come from a place you did not intend and
-   still report the expected version.
+~~~sh
+sudo apt-get install linuxcnc-uspace=1:2.9.10 linuxcnc-uspace-dev=1:2.9.10 linuxcnc-doc-en=1:2.9.10
+~~~
 
 ## Verification
 
 ~~~sh
-which -a python3
-/usr/bin/python3 --version
-/usr/bin/python3 -c 'import linuxcnc, hal; print(linuxcnc.__file__, hal.__file__)'
-/usr/bin/python3 -c 'from PyQt5.QtCore import QT_VERSION_STR, PYQT_VERSION_STR; print(QT_VERSION_STR, PYQT_VERSION_STR)'
-fc-list | grep -ciE 'jetbrainsmono|inter'
-PYTHONNOUSERSITE=1 .venv-mill/bin/python -I -c 'import numpy, pyqtgraph; print(numpy.__version__, pyqtgraph.__version__)'
+cat /etc/os-release
+uname -a
+dpkg-query -W -f='${Package} ${Status} ${Version}\n' linuxcnc-uspace linuxcnc-uspace-dev linuxcnc-doc-en python3 python3-pyqt5
+/usr/bin/python3 -I - <<'PY'
+import sys, linuxcnc, hal
+from PyQt5 import QtCore
+print(sys.executable, sys.version)
+print(linuxcnc.__file__, hal.__file__)
+print(QtCore.PYQT_VERSION_STR, QtCore.qVersion(), QtCore.__file__)
+PY
+command -v halcompile
 ~~~
 
-Expected: `/usr/bin/python3` first on `PATH`; 3.11.2; both bindings under
-`/usr/lib/python3/dist-packages`; PyQt5 5.15.9; both fonts present; NumPy 2.4.5
-and PyQtGraph 0.14.0 from the environment.
+Record configured status and exact package versions, RT kernel, [Debian Python 3.13](https://packages.debian.org/trixie/python3), distribution module paths and [PyQt5](https://packages.debian.org/trixie/python3-pyqt5). A matching Python minor version alone cannot establish correct bindings. Verify the environment again after updates.
 
-[files/check-pc-setup.sh](files/check-pc-setup.sh) runs the system-level half of
-this. `tools/check_mill_runtime.py` is the authority for the environment half, and
-it is the one to quote in a release record.
+## GUI and CAM
 
-## A trap worth knowing
+- Keep system Python clean. Use separate mill runtime and test virtual environments built from /usr/bin/python3 with system packages visible. No user-site installs, Conda shadowing, replacement Qt builds or pip substitutes for controller bindings.
+- Record versions, licenses, hashes and wheel availability for mill-only packages before locking. Recheck NumPy, PyQtGraph, pytest-qt, font availability and optional native modules. Run pip check in each environment and record actual import paths. Do not assume the lathe constraints are a Trixie lock.
+- CAM runs independently. Qualify its Windows and Linux packaging separately. Check JetBrains Mono, Inter and DejaVu, window placement and all required controls at 15.6 inches, 1920 x 1080, 96 logical DPI. Return from scaled or larger monitors without manual resizing.
+- Rehearse isolated installation, offline recovery and fresh LinuxCNC SIM checks. Record latency and poll age at idle and under heavy CAM work before sign-off. Real-time core exclusions must match the detected machine. Preserve the existing hardware inhibit.
 
-Debian's `python3-matplotlib` 3.6.3 is built against NumPy 1. With NumPy 2 visible
-it fails on import. The lathe works around it by shadowing Matplotlib in `~/.local`
-with 3.10.9. The mill must not do that, so if anything in the mill GUI reaches for
-system Matplotlib it will fail in a way that looks unrelated. Review optional
-imports before release, as the runtime agreement requires.
+## Legacy assets
 
-Disk space is the other recurring one: a guest trial ran out of filesystem space
-part-way through installing NumPy. Check free space on `/` and on the temporary
-filesystem before building the environments.
+Do not apply files/linuxcnc-uspace.list, files/00-linuxcnc-pin.pref, files/fetch-linuxcnc-2.9.6.sh or the archived Bookworm debs. The PC checker, tools/check_mill_runtime.py and related setup flow still require a Trixie port and independent verification. Do not treat an old pass or an expected version failure as a Trixie result. Historical [guest trials](../../runtime/README.md#bookworm-binding-rehearsal-208) and the [lathe survey](lathe-pc-survey.md) retain their original versions.

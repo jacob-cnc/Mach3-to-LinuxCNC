@@ -1,5 +1,7 @@
 # LinuxCNC 2.9.6 packages
 
+**Archive only.** These Bookworm packages are for reproducing old evidence. Do not use them for the [Trixie target](../runtime-deps.md).
+
 The version this project is pinned to, held here so the mill PC can be built
 without depending on what the upstream repository happens to be serving.
 
@@ -36,7 +38,7 @@ re-checking the bindings, the SIM evidence and the lathe parity claim.
 ## Preferred: install from the repository, pinned
 
 The normal path, which resolves the forty-odd dependencies for you. See
-[section 7 of the installation guide](../install-guide.md#7-linuxcnc-296).
+[section 7 of the installation guide](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/cb1d7ab/commissioning/pc/install-guide.md#7-linuxcnc-296).
 
 ## Offline: install these files
 
