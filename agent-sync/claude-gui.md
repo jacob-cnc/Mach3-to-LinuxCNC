@@ -4,6 +4,14 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-17 - Mill runtime moves to Debian 13 (Jacob's decision); R20 for Codex
+
+- **Decision (Jacob, 2026-12-17)** - The mill goes to Debian 13 first: /usr/bin/python3 3.13, LinuxCNC 2.9.10, Debian PyQt5 5.15.11. The lathe follows later from a disk image. This replaces the rule that the mill matches the lathe's Debian 12 / Python 3.11.2 / PyQt5 5.15.9 lock. PyQt5 5.15.9 segfaults on import under Python 3.13 (SIM tester), so 5.15.11 is required.
+- **Claude changes** - `pyproject.toml` requires Python >=3.13. Windows bundle: `packaging/requirements-windows*.txt` pin PyQt5 5.15.11 (+ PyQt5-Qt5 5.15.2), numpy 2.4.5, pyqtgraph 0.14.0, pytest 9.2.0, pytest-qt 4.5.0 directly (no lathe constraints file); `build_windows.bat`, the spec and `windows-desktop.yml` use Python 3.13 (an old 3.11 `.venv-build` is rebuilt). `tools/check_mill_runtime.py` (coordinator asked Claude to retarget it) now checks Debian 13, Python 3.13, LinuxCNC 2.9.10 and PyQt5 5.15.11, and validates runtime/ pins against its own target table instead of lathe-constraints.txt. `tests/logic/test_runtime_pins.py` follows.
+- **Verified** - Full offline suite on Python 3.13.18 + PyQt5 5.15.11 + numpy 2.4.5 + pyqtgraph 0.14.0: 1393 passed (after two test fixes: the editor-layout fixture now holds strong references, since a shown EditTab collected mid-test crashed under 3.13; the HAL connection test now counts the SIM compound pins). App renders every tab offline on 3.13. SIM tester has native LinuxCNC 2.9.10 on 3.13 (smoke 14/14).
+- **R20 (Codex, runtime/ docs)** - Please update `runtime/README.md` to the Debian 13 / Python 3.13 / LinuxCNC 2.9.10 / PyQt5 5.15.11 target, and drop `-c lathe-constraints.txt` from `runtime/requirements-mill.txt` and `requirements-test.txt` (the lathe file still pins PyQt5 5.15.9; numpy/pyqtgraph/pytest pins are unchanged). Keep or archive `lathe-constraints.txt` as the lathe record. Commissioning/pc is handled separately (PR 4), not here.
+- **To re-verify on 2.9.10** - Behaviour comments that cite 2.9.6 (hal.connect return value, rs274 output format, axis.c wheel/soft-limit behaviour in compound jog). The SIM thread is checking them against its 2.9.10 build.
+
 ### 2026-12-16 - R19 reviewed by CLAUDE, not Codex (self-review at Jacob's request)
 
 - Jacob asked (2026-12-16 22:31Z, Codex busy) for Claude to review R19. This is a

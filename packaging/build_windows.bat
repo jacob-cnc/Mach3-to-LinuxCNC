@@ -1,15 +1,17 @@
 @echo off
 :: Build the Industry Mill 3040 desktop app on the Windows dev PC.
-:: Uses its OWN virtual environment (.venv-build) with Python 3.11 and the
-:: lathe-matched pins. Nothing is installed into the global Python the lathe
-:: project (Industry CAM Engine) uses.
+:: Uses its OWN virtual environment (.venv-build) with Python 3.13 (the mill's
+:: Debian 13 interpreter) and pinned deps. Nothing is installed into the global
+:: Python the lathe project (Industry CAM Engine) uses.
 setlocal
 cd /d "%~dp0.."
 
-where py >nul 2>nul || (echo Python launcher "py" not found. Install Python 3.11 from python.org. & pause & exit /b 1)
-py -3.11 -c "import sys" >nul 2>nul || (echo Python 3.11 not found. Install Python 3.11 ^(same as the lathe^). & pause & exit /b 1)
+where py >nul 2>nul || (echo Python launcher "py" not found. Install Python 3.13 from python.org. & pause & exit /b 1)
+py -3.13 -c "import sys" >nul 2>nul || (echo Python 3.13 not found. Install Python 3.13 ^(same as the mill PC, Debian 13^). & pause & exit /b 1)
 
-if not exist .venv-build\Scripts\python.exe py -3.11 -m venv .venv-build || exit /b 1
+:: A .venv-build left from the Python 3.11 era is rebuilt.
+if exist .venv-build\Scripts\python.exe (.venv-build\Scripts\python -c "import sys; sys.exit(sys.version_info[:2] != (3, 13))" || rmdir /s /q .venv-build)
+if not exist .venv-build\Scripts\python.exe py -3.13 -m venv .venv-build || exit /b 1
 .venv-build\Scripts\python -m pip install --upgrade pip >nul
 .venv-build\Scripts\python -m pip install -r packaging\requirements-windows.txt || (pause & exit /b 1)
 .venv-build\Scripts\python -m PyInstaller --noconfirm --clean --distpath dist --workpath build\pyinstaller packaging\industry_mill.spec || (pause & exit /b 1)

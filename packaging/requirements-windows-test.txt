@@ -1,4 +1,4 @@
-# Windows CI test environment (disposable). Mirrors runtime/requirements-test.txt.
+# Windows CI test environment (disposable).
 -r requirements-windows.txt
--r ../runtime/requirements-test.txt
+pytest==9.2.0
 pytest-qt==4.5.0

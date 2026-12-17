@@ -17,14 +17,22 @@ def layout(qtbot, tmp_path, monkeypatch):
 
     monkeypatch.setattr(edit_tab, "QSettings", LocalSettings)
 
+    # qtbot.addWidget keeps only a weak reference. Hold the tabs here until
+    # teardown: on Python 3.13 a shown tab collected at the end of a test was
+    # painted half-freed and crashed the run (ViewBox/AxisItem deleted).
+    opened = []
+
     def open_editor():
         tab = edit_tab.EditTab(MockBackend(), UnitState())
+        opened.append(tab)
         qtbot.addWidget(tab)
         tab.resize(1650, 800)
         tab.show()
         return tab
 
-    return open_editor, path
+    yield open_editor, path
+    for tab in opened:
+        tab.close()
 
 
 def test_restart_keeps_only_layout(layout):

@@ -4,7 +4,9 @@ from types import SimpleNamespace
 import pytest
 
 from machine.interface import OperatingMode
-from machine.live_backend import GUI_PINS, LiveBackend
+from machine.live_backend import COMPOUND_PINS, GUI_PINS, LiveBackend
+
+SIM_PINS = GUI_PINS + COMPOUND_PINS     # SIM also creates the compound jog pins
 from tests.backend.test_live_backend import fake_linuxcnc, write_ini
 
 
@@ -25,13 +27,13 @@ def test_failed_connection_not_reported_as_bound(tmp_path, failed, error):
     hal = SimpleNamespace(
         HAL_BIT=1, HAL_FLOAT=2, HAL_S32=3, HAL_IN=4, HAL_OUT=5,
         component=lambda name: component,
-        get_info_signals=lambda: [{"NAME": name} for name, _, _ in GUI_PINS],
+        get_info_signals=lambda: [{"NAME": name} for name, _, _ in SIM_PINS],
         connect=lambda pin, signal: error if signal == failed else False,
     )
     b = LiveBackend(OperatingMode.SIM, linuxcnc_module=mod, hal_module=hal)
     s = b.poll()
     pins = {p.name: p for p in s.hal_pins}
-    assert s.connected and len(pins) == len(GUI_PINS)
+    assert s.connected and len(pins) == len(SIM_PINS)
     assert {p.name for p in pins.values() if not p.bound} == {failed}
     assert b._get(failed) is None
     if failed.startswith("estop-ok"):

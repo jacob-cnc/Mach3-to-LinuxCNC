@@ -1,8 +1,11 @@
 # Windows desktop bundle ONLY (dev PC). The machine PC uses runtime/ instead:
-# Debian PyQt5 + LinuxCNC bindings, runtime/requirements-mill.txt in an isolated venv.
-# On Windows there is no Debian PyQt5, so pip supplies the same PyQt5 5.15.9.
--r ../runtime/requirements-mill.txt
--c ../runtime/lathe-constraints.txt
-PyQt5==5.15.9
+# Debian PyQt5 + LinuxCNC bindings, mill requirements in an isolated venv.
+# Target (Jacob, 2026-12-17): Debian 13 "trixie", Python 3.13, LinuxCNC 2.9.10,
+# Debian PyQt5 5.15.11. The mill no longer follows the lathe's Debian 12 /
+# Python 3.11 lock, so these pins stand alone (no lathe constraints file).
+# On Windows there is no Debian PyQt5, so pip supplies the same PyQt5 5.15.11.
+numpy==2.4.5
+pyqtgraph==0.14.0
+PyQt5==5.15.11
 PyQt5-Qt5==5.15.2
 pyinstaller==6.22.3

@@ -1,5 +1,5 @@
 # PyInstaller spec: self-contained one-folder Windows bundle of the mill GUI.
-# Build with packaging/build_windows.bat (isolated .venv, Python 3.11, pinned deps).
+# Build with packaging/build_windows.bat (isolated .venv, Python 3.13, pinned deps).
 # The bundle carries its own Python and Qt, so it cannot disturb the lathe's
 # Python installation or site-packages, and the lathe cannot disturb it.
 import os
