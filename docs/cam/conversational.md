@@ -32,7 +32,7 @@ Show the names of operations sharing a feature inline. Editing a hole center sha
 
 Define one program origin. Default to absolute coordinates including bottom Z. A recessed surface at Z -2 mm with bottom Z -8 mm has 6 mm depth. Show the destination directly. In absolute mode, editing the surface alone leaves the bottom at -8.
 
-**Open Z question.** Avoid ambiguous "Z start". Candidate geometry labels are Surface Z and Bottom Z. Separately identify where rapid ends and feeding begins, and the clearance used between locations. A surface value alone confers no approach clearance. No approach rule, clearance value or UI placement is approved.
+**Agreed Z ownership.** Each toolpath owns its surface, target, feed start and retract settings. The only shared Z setting is an optional job retract plane. Stock is independent and optional. See [toolpath positioning](#toolpath-positioning).
 
 **Multiple offsets are in scope.** Author the part once. Apply an ordered selection of work offsets to identical blanks. Changing placements leaves part coordinates intact. Leave physical offsets to the Offsets tab. The [GUI interface](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/fc8bdaf/machine/interface.py#L163) lists G54 through G59.3. End-to-end repeated jobs remain unverified.
 
@@ -193,9 +193,13 @@ Include prefix, starting number, increment, minimum digits with zero padding and
 
 Proposed repeatability rule: assign numbers in selected placement order before scheduling operations. G54 through G57 retain TW-0001 through TW-0004 whether grouped by blank, operation or tool. Preview and regeneration do not consume numbers. A new batch requires an explicit change of starting number. If placements change, show the revised mapping before generation.
 
-### Next discussion - Z references and approach
+### Toolpath positioning
 
-Separate the workpiece surface and requested bottom from the feed transition and travel clearance. Compare job defaults with per-operation overrides for a recessed feature. Keep effective absolute Z values visible even when a value is derived from a margin. A local surface alone provides no evidence that the space above it is clear.
+- **Surface Z** identifies the first face being machined. **Bottom Z** is the requested absolute feature target where applicable. Ask only for the elevations the toolpath uses. Engraving requires no stock bottom. Editing the stock model must never change toolpath settings.
+- **Feed Start Z** identifies the transition to feed. **Retract Z** identifies a travel plane. Each has its own mode and value. Default to a distance above the toolpath's first surface unless using the optional job retract plane. Allow absolute entry independently for each. Display the effective absolute Z beside each offset. A face edit updates only surface-relative values and highlights changed elevations for review. The reference stays on the first face through successive depths.
+- Example in inches: a pocket from Z0 to Z-0.500 with a +0.050 face offset shows Feed Start Z+0.050. If the surface moves to Z-0.100, the relative setting resolves to Z-0.050 while an absolute Z+0.050 stays fixed. These are examples, not preset clearances. A surface definition alone cannot establish that an approach is clear.
+- The job may specify a common absolute retract plane, such as Z+2.000 in work coordinates. Distinguish retracts within an operation, between operations, between offsets and for tool changes. Do not assume the same work Z has the same physical elevation across placements. Open decision: should a job plane be an overridable default or an enforced minimum for specified transfers?
+- **Start XY** allows an operator-selected location in the shared work frame. A pocket can request (0, 0), (1, 0) or (0.35, 0.25) without changing the origin or pocket geometry. Proposed controls: Auto, coordinate entry or pick in preview. Show the actual start. If the requested entry cannot fit, highlight why and offer alternatives without silently relocating it.
 
 ### Data model
 
@@ -203,9 +207,9 @@ Use a versioned JSON document with table-like collections and a published JSON S
 
 | Record | Contents |
 | --- | --- |
-| Job | Schema version, explicit units, shared origin and axes, optional stock and scoped fixtures |
+| Job | Schema version, explicit units, shared origin and axes, optional retract plane, optional stock and scoped fixtures |
 | Feature | Stable ID, kind and local parameters located in the job frame, or ordered line and arc loops. Preserve text and font identity for engraving. |
-| Operation | Ordered ID, selected feature IDs, depths, tool number and cutting values with explicit units |
+| Operation | Ordered ID, selected feature IDs, per-toolpath elevations, feed-start and retract modes and values, XY start selection, tool number and cutting values with explicit units |
 | Import details | Optional source IDs, layers, transform and approximation tolerance for traceability. Apply the transform once. |
 | Generated revision | Frozen inputs, tool snapshot and output identity kept separately from the editable draft |
 
