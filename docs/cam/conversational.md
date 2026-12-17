@@ -6,7 +6,7 @@
 
 Conversational has its own top-level tab alongside Edit. Plan for LinuxCNC canned cycles where usable and equivalent expanded output elsewhere. Agree on the backend before designing toolpaths. No engine, implementation sequence or library is approved yet.
 
-**Architecture agreed with Jacob, 2026-12-16.** Use operation-first forms over independent project geometry (C in the UI, B in storage). The native job format and import principles below are agreed. Exact schema fields, setup coordinates, combined XY/Z cutting policy and implementation handoff remain open.
+**Architecture agreed with Jacob, 2026-12-16.** Use operation-first forms over independent project geometry (C in the UI, B in storage). The native job format and import principles below are agreed. Exact schema fields, retract policy and implementation handoff remain open.
 
 ## Geometry ownership
 
@@ -36,9 +36,13 @@ Example: separate Floor Finish from Pocket 1. Pocket 1 keeps roughing and wall f
 
 Proposed interaction: insert the new operation immediately after its parent with the pass's current effective settings. Show both rows before any further tool grouping. Make the split one undoable edit. Refresh affected previews and sequence approvals. Check that a split followed by save and reopen leaves exactly one active floor finish per blank and preserves the shared references.
 
-### Next discussion - mixed-axis cutting parameters
+### Agreed cutting parameters
 
-For a pocket with a helical entry and a level cut, decide how the operator chooses feed and spindle speed for the helix. Distinguish a deliberate entry from a cutting pass that also changes Z. Consider a single entry preset for ramps and helices with independent feed and RPM sources. Show resolved values without requiring extra inputs for operations that never use that entry mode.
+Each operation has independent XY cutting and Z plunge feeds and spindle speeds. Show optional overrides for ramp/helical entry, wall finishing and floor finishing only when relevant. The operation identifies each move's purpose. Preview, simulation and output use the same classification and resolved values. A Z change alone does not identify a plunge.
+
+Feed and RPM each support inheritance, a percentage of the corresponding primary value, or an absolute value. Show the source and the actual programmed feed and RPM in the operation summary even when controls are collapsed. Store the mode, local reference and entered value. Recalculate dependent percentages when the base changes. Absolute overrides stay fixed. A missing base displays as unset. Freeze resolved values in the generated revision.
+
+Copy cutting parameters from another operation once, without a live dependency. For an extracted finish pass, preserve its effective values independently. Proposed detail: copy the original base values into the new operation so percentage overrides remain editable against local values. Later edits to the parent must leave the new operation unchanged.
 
 ## Job coordinates and repeated blanks
 
@@ -82,7 +86,7 @@ Proposed copy behavior for discussion: keep setup values and authored stock edit
 - Generate and show the path without stock. Display "No stock defined. Material removal is not simulated." Require stock for material simulation only. Never invent a stock envelope or claim remaining material is known.
 - All features use one shared job origin. Store independent locations. An edge pick can supply a coordinate once. Defer associative offsets, constraints and cross-feature resizing. Copy, duplicate, mirror, arrays and bolt circles are in scope. A pattern can own its parameters without linking to the part outline.
 - Plan for multi-feature irregular DXFs, lean 2.5D drawing and text engraving. Leave surfacing to external CAM. Direct STEP/STP exchange is out of the current release.
-- Allow independent XY feed, Z feed, XY spindle RPM and Z spindle RPM per operation. Preserve all four through edits, imports and reopening. Proposed shortcut: start with common values and expose overrides. A ramp or helix needs an explicit policy. Do not infer plunge solely from a nonzero Z change.
+- Preserve [cutting parameters](#agreed-cutting-parameters), override modes and local references through edits, imports and reopening unless explicitly cleared on import.
 
 ## Tool data and simulation
 
