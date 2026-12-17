@@ -28,6 +28,27 @@ Show the names of operations sharing a feature inline. Editing a hole center sha
 | Delete referenced geometry | Identify affected operations before proceeding |
 | Mirror or array | Create independent geometry or a self-contained pattern |
 
+## Agreed operation catalog and release priorities
+
+Thread milling is required in the first release because this mill cannot tap. Keep it in the release even if advanced clearing needs a later phase. Omit dedicated hole-finishing operations. Use pocketing or drilling where appropriate and retain separate chamfering and hole interpolation.
+
+| First release | Scope |
+| --- | --- |
+| Facing | Rectangular, circular and selected boundaries |
+| Pocketing | Rectangular, circular and irregular contours with islands |
+| Profiling and slots | Inside, outside and open profiles. Straight, angled and curved slots |
+| Drilling | Spot, standard, peck and chip breaking |
+| Hole interpolation | Circular and helical milling |
+| Thread milling | Required. Thread forms, cutter types and input conventions remain to be agreed |
+| Chamfering | Internal, external and selected edges |
+| Engraving | Text, imported geometry and basic serialization |
+| Line and arc events | Enter connected events incrementally without first completing a contour |
+| Manual events | Explicit positioning, pauses and custom G-code blocks. Review and preview rules still need definition |
+
+**High priority, conditional on complexity.** Evaluate rest machining and adaptive clearing separately for the first release. For rest machining, establish whether the available stock representation can reliably identify residual regions for a subsequent operation. For adaptive clearing, evaluate a reusable strategy against the mill's geometry, dependency and preview requirements. If either would delay the core release, move only that strategy to a follow-up phase and record the limiting factor.
+
+**Later or external.** Defer trochoidal slotting and in-program probing. Tapping requires different hardware capability. Leave 3D surfacing to external CAM.
+
 ## Agreed operation structure - Option C
 
 Keep roughing and optional finishing passes in one operation for routine jobs. Allow the operator to separate a wall finish, floor finish or other supported finishing pass into an independent operation. Both operations reference the same geometry IDs. Editing shared dimensions follows the existing shared-edit rules.
