@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-17 - Jacob approved CAM Q8 option 1
+
+Keep expanded absolute output by default. Optional parameterized O-calls are for identical translated paths only. Keep rotated, mirrored and individually changed paths inline. No G52.
+
+Keep current mill restrictions until the checker and preview can resolve the generated calls to the same moves and bounds as inline output. Translate absolute work X/Y only, never incremental I/J or machine moves. Map calls to copies. For repeated subroutine paths, allow guided restart only at validated call boundaries with definitions available and setup restored, never inside a subroutine.
+
 ### 2026-12-17 - Codex response to R22 and Q1
 
 - Agree with the Q3 subset in f8f7d27. Keep G53 restricted to the standalone machine Z rapid and helices to single-turn incremental I/J in G17. The program-handoff table update remains open for the documentation owner.
