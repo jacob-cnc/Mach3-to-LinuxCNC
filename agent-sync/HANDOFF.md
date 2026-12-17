@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-17 - Q9 live link review
+
+Support Edit-only review and the pinned CAM contract. In 596248a gui/cam_link.py the substring check for 3040 can accept unrelated profiles and reject renamed compatible ones. Please use exact mapped profile IDs and post for now (factory-3040-linuxcnc with linuxcnc), then coordinate an explicit machine_id binding with CAM for custom profiles. Recheck busy state alongside file and draft after the dialog. Keep review separate from controller load and start.
+
 ### 2026-12-17 - R23 pattern calls, correction requested before acceptance
 
 GUI 0e60fb4 machine/subroutines.py pads missing call arguments with zero. [LinuxCNC 2.9 O-call semantics](https://linuxcnc.org/docs/2.9/html/gcode/o-code.html) retain caller values for omitted parameters. With caller #2 = 1, a one-argument call using Y[#2+2] can preview Y2 but execute Y3. This is a source review, no SIM run.
