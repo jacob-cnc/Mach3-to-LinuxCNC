@@ -72,6 +72,16 @@ Proposed copy behavior for discussion: keep setup values and authored stock edit
 - Plan for multi-feature irregular DXFs, lean 2.5D drawing and text engraving. Leave surfacing to external CAM. Defer STEP face selection pending a separate GUI and dependency review. Keep STEP exchange open.
 - Allow independent XY feed, Z feed, XY spindle RPM and Z spindle RPM per operation. Preserve all four through edits, imports and reopening. Proposed shortcut: start with common values and expose overrides. A ramp or helix needs an explicit policy. Do not infer plunge solely from a nonzero Z change.
 
+## Tool data and simulation
+
+**Agreed source.** Maintain only the LinuxCNC tool table. Conversational reads it through the existing backend. Jobs reference a tool number. A generated revision records the native values it used for comparison, without creating a second editable library. Tool edits stay in Tools.
+
+The [Tools tab](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/1633f1f/gui/tools/tools_tab.py) stores [shape tags](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/1633f1f/machine/tool_shape.py) in the optional [LinuxCNC comment](https://linuxcnc.org/docs/stable/html/gcode/tool-compensation.html). Older comments can prefill the editor by keyword. Treat type, corner radius, point angle, flute length and flute count as descriptive metadata.
+
+**Proposed boundary.** Permit tagged shapes for labeled visual simulation. Distinguish inferred or default shapes from explicit definitions. Keep comment-derived data out of motion, compensation, feed and RPM selection, cycle selection, generation gates and clearance decisions. Never let a visual estimate influence later motion through remaining-stock queries. If a calculation needs a dimension unavailable from native fields, ask for it in that operation only. Keep other operations available.
+
+Review case: change only the type tag from flat to ball. The illustration may change. With the same native values and operation inputs, the generated motion and eligibility must stay identical. A change to native diameter instead requires review of diameter-dependent operations.
+
 ## DXF import and contextual selection
 
 Active operations set selection defaults with manual override. Offer a hover chooser for overlapping targets, including a whole circle and its derived arc spans. Support mirror, rotation and origin placement on import. Limit DXF cleanup deviation to 0.002 mm or less regardless of input units. See [selection and tolerance decisions](dxf-reuse.md#agreed-selection-and-import-behavior).

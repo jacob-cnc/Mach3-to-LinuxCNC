@@ -31,6 +31,10 @@ Check source rights and packaged dependencies before importing code. No top-leve
 
 Keep the project independent of arrays, polygons or meshes. Record blank definition, placement, input revision, tool geometry, sequence, engine version and tolerance with derived results. Cache changed tiles or replay from periodic checkpoints. Give each blank independent state even if initial storage is shared. Invalidate affected successors on edits or approved reorder. Reconcile planning estimates with the final interpreted output before presenting them as verified. Cross-blank transitions belong to the execution review.
 
+### Tool metadata boundary
+
+Follow the [tool data proposal](conversational.md#tool-data-and-simulation). Mark stock derived from comment-based shapes as illustrative through subsequent snapshots. Exclude it from planning and clearance decisions, including after a cache reload. Changing the comment can refresh the illustration independently of the program.
+
 ## Lightweight comparison before choosing
 
 For a hypothetical 300 x 400 mm rectangle, one float32 height per cell at 0.1 mm pitch uses 48 MB per blank. At 0.05 mm it uses 192 MB. Four dense copies at the finer pitch use 768 MB before history, masks or graphics. These are arithmetic estimates, not timings. Display resolution must never silently determine planning precision.
