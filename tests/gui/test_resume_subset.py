@@ -8,7 +8,7 @@ from tests.gui.test_resume_source import tab  # noqa: F401
 from tests.gui.test_run_resume import PROGRAM
 
 
-@pytest.mark.parametrize("extra", ["G43 H2", "G4 P1", "G55\nG54", "G53 G0 Z0"])
+@pytest.mark.parametrize("extra", ["G43 H2", "G4", "G18\nG17", "G53 G0 X0 Z0"])
 def test_refuse_omitted_source_violation(tab, mock, extra):
     source = PROGRAM.replace("G0 Z0.25", extra + "\nG0 Z0.25", 1)
     assert tab.gate.load(source.encode(), "prefix.ngc").ok
