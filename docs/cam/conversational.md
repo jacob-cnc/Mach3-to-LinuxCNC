@@ -101,6 +101,20 @@ Proposed desk exercise: import a drawing once, confirm units and place its origi
 
 ## Agreed project format
 
+Use a self-contained editable JSON project and a same-name NGC output, for example Bracket OP1.json and Bracket OP1.ngc. Saving a draft updates JSON only. Reopening the project requires neither the source DXF nor an existing NGC. Never reverse-engineer manual G-code edits into the project.
+
+### Regeneration and manual edits
+
+Before overwriting a manually edited NGC, warn the operator and offer **Save As**, **Overwrite** and **Cancel**. Name the affected file. Save As lets the operator write the regenerated program elsewhere while preserving the edited original. Canceling either dialog leaves the existing program and unsaved edits untouched. Explicit overwrite replaces the reviewed target only.
+
+Proposed detection: keep the last generated output digest and target identity inside the JSON. Compare the current file contents before writing. Treat an existing target of unknown origin as a conflict. Check separately for unsaved edits to that target in Edit. Recheck the target after the dialog and update generation metadata only after successful output. The [existing Edit open guard](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/1633f1f/gui/edit/edit_tab.py#L459) protects the editor buffer when opening files. Regeneration needs its own check before writing to disk.
+
+### Next discussion - preview and review
+
+Proposal: refresh the geometry drawing as features change. Generate a program preview from the exact output revision on demand. Clearly mark a prior preview when the draft changes. Keep the last generated output available for comparison. Opening in Edit is explicit. Edited text needs its own preview and cannot inherit the original stock simulation as current.
+
+### Data model
+
 Use a versioned JSON document with table-like collections and a published JSON Schema. Offer CSV templates for repeated rows such as hole centers. Keep a single authoritative value for each dimension. The grid and canvas edit the same data. No database service required.
 
 | Record | Contents |
@@ -189,7 +203,7 @@ On narrow screens switch between parameters and sketch. Show draft, generated re
 - Add a versioned mill-only JSON job with stable operation IDs, optional stock, shared work origin, ordered work offsets, tool number and diameter snapshot and typed operation parameters. Record the GUI units at generation and post version with each generated revision. Tools are read-only here. Flag missing or changed tool data before regeneration. Never write offsets or tooling from CAM.
 - The [current program subset](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/5f9f852/machine/program_subset.py) excludes canned cycles. Treat that as an integration gap. Later, assess each cycle against the target interpreter, preview, validation, simulation and restart behavior. Preserve the operation intent across native and expanded output. If neither representation can preserve intent, explain why and decline generation. Keep both pumps manual.
 - Validate dimensions, cutter fit, entry capability, depth ordering, clearance and finite numeric input. Require explicit setup and cutting data. Distinguish geometry bounds from machine and fixture clearance. Show initial position assumptions. Drawing is optional. Build the final preview from actual posted bytes.
-- Save a new program revision and manifest with source and output SHA-256, tool snapshot, generator version and line map. Compare against the previous revision. Manual G-code edits create a separate branch of the job. Preserve those edits and offer a diff on regeneration. No reverse parsing or silent overwrites.
+- Keep revision metadata inside the JSON pair's project file, including the editable input digest, output SHA-256, tool snapshot, generator version and line map. Hash the input fields separately from generated metadata.
 - Expose the existing dirty-buffer confirmation in [EditTab._request_open](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/blob/5f9f852/gui/edit/edit_tab.py) through a shared public entry point. Avoid direct set_text or open_file calls that bypass confirmation. Invalidate stale checks and label the old loaded file explicitly. Draft edits never replace the controller program. Preserve [the normal review sequence](../program-handoff.md) and independent explicit Load and Start actions.
 
 ## Planning sequence for discussion
