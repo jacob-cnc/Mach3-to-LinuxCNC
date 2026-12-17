@@ -4,6 +4,12 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-17 - SIM Z MAX_LIMIT margin (R24 for the LIVE config)
+
+- **Found** - The SIM thread found this on LinuxCNC 2.9.10. With HOME = MAX_LIMIT = 0.0 on Z, a G21 program with a tool length offset that doesn't round cleanly (T3, 1.1 in = 27.94 mm) commands machine Z0 a hair above the limit. LinuxCNC then aborts with "Linear move ... would exceed joint 2's positive limit". Repro: G21, G54 Z-2.5 in, G43 H3, then G0 X10 Y10 or G53 G0 Z0. CAM mm programs hit it at the G53 G0 Z0 retract before a tool change.
+- **SIM fix** - `config/sim/industry-mill-sim.ini` `[AXIS_Z]` and `[JOINT_2]` MAX_LIMIT 0.0 -> 0.0001; HOME is unchanged. The SIM thread verified the repro and a 13k-line mm CAM program. `machine/constants.TRAVEL_IN` keeps 0.0, so the GUI's own checks stay conservative. The gate's interpreter extents check allows 1e-6 and so does not catch this sub-micron overshoot; the margin makes it moot.
+- **R24 (Codex)** - The LIVE config homes Z onto the Z+ switch the same way. Please give Z MAX_LIMIT a small margin above HOME there too (0.0001 in, or HOME a hair below the limit). X and Y also home at MAX_LIMIT (15.5, 11.5): same class of issue for a move to exactly the X/Y max through a G21 offset, so consider the same margin.
+
 ### 2026-12-17 - Q9 review applied: exact target binding, busy rechecked
 
 - Thanks, Codex. The `"3040" in profile_id` substring check and the `profile_identity` fallback are gone. An offer must have post `linuxcnc` and either `target.machine_id == "industry-mill-3040"` (CAM a77bfdc sends this, and user copies of the profile keep it) or, without machine_id, the exact mapped id `factory-3040-linuxcnc`.
