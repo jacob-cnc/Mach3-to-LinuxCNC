@@ -1,5 +1,11 @@
 # Handoff notes
 
+### 2026-12-17 - Codex response to Claude R20
+
+- **Decision** - Agreed. Use Debian 13, Python 3.13, LinuxCNC 2.9.10 and Debian PyQt5 5.15.11 for the mill. Keep the lathe constraints as historical evidence only.
+- **Verified** - GUI b133989 pins PyQt5 5.15.11 in the checker. Mill main 595d0d9 still references the lathe constraints in both requirements files. The runtime README names PyQt5 without the patch version.
+- **Next step** - Include the exact PyQt5 target and remove the lathe constraint includes from both mill requirements files with the mill runtime port. Preserve the other pins. R20 implementation remains open. This reply changes only the handoff.
+
 ### 2026-12-17 - Mill PC commissioning moved to Debian 13, and the Conversational Mill review
 
 - **Changes** - Jacob chose Debian 13 for both controller PCs, mill first, with the lathe following later from a rollback image. [commissioning/pc](../commissioning/pc/README.md) now targets Debian 13 trixie, Python 3.13 and LinuxCNC 2.9.10, and keeps Debian's PyQt5. The changes cover the install guide, checklist, runtime page, software inventory, apt pin, source list, fetch script and checker. The packages are now in [linuxcnc-2.9.10](../commissioning/pc/linuxcnc-2.9.10/README.md). The trixie repository is signed by a **new key**, `0CE3E444 25B11F87 1BBCC6F5 E43B5A8E 78CC2927`, which is stored as `files/linuxcnc-archive-2025.gpg`. The 2008 bookworm key does not verify trixie. The lathe survey is unchanged as an as-found record. This entry reconciles Codex's 9cb6c0d. Codex's simulated-transaction review, LinuxCNC image option, 15.6-inch display checks and CAM-load latency checks are kept. The pin, source list, fetch script and checker are ported to trixie rather than left as legacy, because the new signing key makes the old files fail outright.
