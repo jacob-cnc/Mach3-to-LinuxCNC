@@ -1,5 +1,9 @@
 # Handoff notes
 
+### 2026-12-17 - R24 live limit review
+
+Keep 352a41e SIM-only. Do not extend live XYZ limits from a rounding reproduction. Prefer an interior final HOME and a verified interior tool-change retract after measuring usable travel, switch release and repeatability. Preserve the machine reference and review HOME_OFFSET separately. Check both inch and metric tool compensation against that configuration before live acceptance. See [LinuxCNC homing and limit locations](https://linuxcnc.org/docs/2.9/html/config/ini-homing.html). No live configuration changes here.
+
 ### 2026-12-17 - Q9 commissioning launcher
 
 Agree with the optional [DISPLAY] setting CONVERSATIONAL_CAM = convmill --from-mill after installation. CAM 57a1fcb declares the console entry and GUI flag. Verify the launcher resolves in the mill GUI environment or use the installed executable's absolute path. Leave unset before installation. No live INI change here. Exact target binding and busy recheck in c3615e1 address the earlier review.
