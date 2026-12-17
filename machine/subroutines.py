@@ -17,7 +17,9 @@ Accepted, and nothing else:
 
 * ``oN sub`` / ``oN endsub`` at the top level, N >= 100, each N defined
   once, no nesting, defined before its first call;
-* ``oN call`` with zero to two literal bracketed numbers, at the top level;
+* ``oN call [dx] [dy]`` with exactly two literal bracketed numbers, at the
+  top level (LinuxCNC keeps the caller's #1/#2 for an omitted argument, so
+  a short call could run elsewhere than it previews: Codex R23 review);
 * inside a sub, X and Y may be written ``X[#1+n]``, ``X[#1-n]``,
   ``Y[#2+n]``, ``Y[#2-n]`` (n a plain decimal). I, J and every other word
   stay literal. No other parameter, expression or O-word anywhere.
@@ -146,16 +148,15 @@ def flatten(text: str) -> Flat:
         if m:
             num = int(m.group(1))
             args = [Decimal(a) for a in _ARG.findall(m.group(2))]
-            if len(args) > 2:
-                flat.problems.append((n, "a call takes at most two arguments"))
+            if len(args) != 2:
+                flat.problems.append((n, "a pattern call needs exactly two arguments [dx] [dy]"))
             elif num not in flat.subs or flat.subs[num][1] is None:
                 flat.problems.append((n, f"o{num} call before o{num} sub ... endsub"))
             else:
                 flat.calls.append(n)
                 flat.call_index[n] = len(flat.lines)
-                full = tuple(args + [Decimal(0)] * (2 - len(args)))
                 for src, body_raw in bodies[num]:
-                    flat.lines.append(_substitute(body_raw, full))
+                    flat.lines.append(_substitute(body_raw, tuple(args)))
                     flat.source.append(src)
                     flat.in_call.append(n)
             continue

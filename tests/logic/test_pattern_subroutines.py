@@ -18,7 +18,7 @@ SUB = ("o100 sub\n"                                  # 7
        "G1 X[#1+2]\n"                                # 12
        "G0 Z0.5\n"                                   # 13
        "o100 endsub\n")                              # 14
-CALLS = "o100 call [0] [0]\no100 call [0.1] [-3]\no100 call [2]\n"   # 15-17
+CALLS = "o100 call [0] [0]\no100 call [0.1] [-3]\no100 call [2] [0]\n"   # 15-17
 TAIL = "M5\nM2\n"                                    # 18-19
 PROG = HEAD + SUB + CALLS + TAIL
 
@@ -53,9 +53,11 @@ def test_pattern_program_is_inside_the_subset():
 
 
 @pytest.mark.parametrize("text,line,why", [
-    ("o99 sub\nG0 Z1\no99 endsub\no99 call\n", 1, "start at o100"),
+    ("o99 sub\nG0 Z1\no99 endsub\no99 call [0] [0]\n", 1, "start at o100"),
+    ("o100 sub\nG0 Z1\no100 endsub\no100 call [1]\n", 4, "exactly two"),
+    ("o100 sub\nG0 Z1\no100 endsub\no100 call\n", 4, "exactly two"),
     ("o100 call [0] [0]\no100 sub\nG0 Z1\no100 endsub\n", 1, "before o100 sub"),
-    ("o100 sub\nG0 Z1\no100 endsub\no100 call [1] [2] [3]\n", 4, "at most two"),
+    ("o100 sub\nG0 Z1\no100 endsub\no100 call [1] [2] [3]\n", 4, "exactly two"),
     ("o100 sub\nG0 X[#2+1]\no100 endsub\n", 2, "X uses #1"),
     ("o100 sub\nG0 Z[#1+1]\no100 endsub\n", 2, "only X[#1+n]"),
     ("o100 sub\nG0 X[#1*2]\no100 endsub\n", 2, "only X[#1+n]"),

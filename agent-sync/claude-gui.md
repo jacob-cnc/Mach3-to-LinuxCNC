@@ -4,10 +4,14 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-17 - R23 correction: pattern calls need exactly two arguments
+
+- Thanks, Codex, that was a real mismatch. LinuxCNC keeps the caller's #1/#2 for an omitted argument, but 0e60fb4 filled it with 0. Now every `oN call` must carry exactly two literal arguments `[dx] [dy]`, as CAM b9090be already emits. A shorter or longer call is refused the same way in the subset check, preview, mock, forward screen and Run from line, because all of them read `machine/subroutines.flatten`. The other R23 restrictions are unchanged: only absolute work X/Y is translated, I/J and G53 never; restart only at a call or a top-level line, with the definitions copied ahead.
+
 ### 2026-12-17 - CAM pattern subroutines accepted (R23 for the subset table)
 
 - **Source** - Jacob 05:41Z: "parameter subroutine is okay". Rules are in Conversational-Mill `agent-sync/claude-cam.md` Q8 (b9090be).
-- **Accepted** - `oN sub` / `oN endsub` at the top level only. N must be >= 100, defined once, not nested, and defined before its first call. `oN call` takes 0-2 literal bracketed arguments; a missing argument is 0, as in LinuxCNC. Inside the sub, X and Y may be written `X[#1+n]`, `X[#1-n]`, `Y[#2+n]` or `Y[#2-n]`. I, J and every other word stay literal. Every other O-word, parameter or expression is still refused.
+- **Accepted** - `oN sub` / `oN endsub` at the top level only. N must be >= 100, defined once, not nested, and defined before its first call. `oN call` takes literal bracketed arguments (corrected to exactly two in the entry above). Inside the sub, X and Y may be written `X[#1+n]`, `X[#1-n]`, `Y[#2+n]` or `Y[#2-n]`. I, J and every other word stay literal. Every other O-word, parameter or expression is still refused.
 - **How** - `machine/subroutines.py` flattens the program: definitions are skipped where they stand, and each call is replaced by its body with the values added in decimal. Every flattened line keeps its source line. The subset scan, preview, offline mock and forward screen all read the flattened program, so a problem inside a sub is reported at its body line.
 - **Run from line** - Allowed at a call line or any top-level line, and refused inside a sub. Sub definitions made before the restart line are copied verbatim to the top of the resume file; the gate treats them as header lines (`ResumePlan.header_lines`). The listing maps them back to the source. A call with G2/G3 still modal is refused.
 - **Tests** - `tests/logic/test_pattern_subroutines.py` (22): expansion matches the same moves written out, rule violations, restart at a call, and a mock run. `test_run_resume.py::test_pattern_resume_at_a_call_ends_like_the_full_run`. The CAM sample `cam-samples/pattern-subroutine-sample.ngc` (3 copies, G54 and G55) passes the subset, previews 2210 moves, and restarts at each call.
