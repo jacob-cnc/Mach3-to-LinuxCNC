@@ -213,3 +213,12 @@ def test_explicit_tool_fields_round_trip(win, clock):
     t.spin_number.setValue(8)
     assert t.combo_type.currentData() == "ball" and not t.lbl_guessed.isHidden()
     assert t.editor_entry().comment == "1/8 ball nose"
+    # A garbled stored number is refused, never read as 0 (Codex, CAM 0.2)
+    bad = "[BULL CR=0.03.0 N=4] 3/8 carbide"
+    assert win.backend.set_tool(ToolEntry(9, 2.0, 0.375, bad)).ok
+    step(win, clock, 0.05)
+    t.spin_number.setValue(9)
+    assert "unreadable" in t.lbl_guessed.text() and not t.lbl_guessed.isHidden()
+    assert t.edit_comment.text() == bad
+    row = next(r for r in range(t.table.rowCount()) if t.table.item(r, 0).text() == "T9")
+    assert t.table.item(row, 3).text() == "Bull nose end mill (bad fields)"

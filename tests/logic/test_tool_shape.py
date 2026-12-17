@@ -73,3 +73,33 @@ def test_spec_problems():
     assert spec_problem(ToolSpec("bull", 0.03), 0.375) == ""
     assert "angle" in spec_problem(ToolSpec("vbit", 0, 0), 0.5)
     assert spec_problem(ToolSpec("flat"), 0.0) == ""
+
+
+@pytest.mark.parametrize("comment", [
+    "[BULL CR=0.03.0 N=4] x",      # garbled number
+    "[BULL CR=. N=4]",             # no digits
+    "[BULL CR=abc]",               # not a number (fails the tag pattern)
+    "[BULL CR=0.03 N=4.7]",        # flute count must be whole
+    "[BULL CR=0.03 CR=0.04]",      # duplicate
+    "[BULL CR=0.03 X=1]",          # unknown key
+    "[FLAT CR=0.03]",              # CR does not belong to a flat mill
+    "[BULL N=4]",                  # bull nose without a corner radius
+    "[VBIT A=200]",                # angle out of range
+    "[bull CR=0.03]",              # lower-case kind is not the written form
+    "[BULL CR=0.03",               # unterminated
+])
+def test_malformed_tag_is_rejected_not_read_as_zero(comment):
+    from machine.tool_shape import ToolTagError, parse_comment, parse_tag, tag_problem
+    with pytest.raises(ToolTagError):
+        parse_tag(comment)
+    assert tag_problem(comment)
+    spec, note, tagged = parse_comment(comment)
+    assert not tagged and note == comment
+    assert spec.corner_in == spec.angle_deg == spec.flute_in == 0 and spec.flutes == 0
+
+
+def test_good_tag_and_plain_comment_have_no_problem():
+    from machine.tool_shape import parse_tag, tag_problem
+    assert tag_problem("[BULL CR=0.0300 FL=0.7500 N=4] 3/8 carbide") == ""
+    assert tag_problem("3/8 bull nose R0.03") == "" and parse_tag("3/8 bull") is None
+    assert tag_problem("[not a tag] 1/8 ball") == ""

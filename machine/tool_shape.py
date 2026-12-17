@@ -76,6 +76,59 @@ def spec_problem(spec: ToolSpec, diameter_in: float) -> str:
 
 
 _TAG = re.compile(r"^\[([A-Z]+)((?:\s+[A-Z]+=[0-9.]+)*)\]\s?")
+# Anything that starts like a tag ("[BULL ...") is held to the strict form.
+_TAG_LIKE = re.compile(r"^\[([A-Za-z]+)(?=[\s\]])")
+_NUMBER = re.compile(r"^(?:\d+(?:\.\d*)?|\.\d+)$")
+_KEYS = {"CR": "corner_in", "A": "angle_deg", "FL": "flute_in", "N": "flutes"}
+
+
+class ToolTagError(ValueError):
+    """A comment that starts like a tool tag but is malformed. Its values are
+    never used: a garbled number must not read as a valid 0 (Codex, CAM 0.2)."""
+
+
+def parse_tag(comment: str) -> Optional[tuple]:
+    """Strict read of the tag: (spec, note), None when the comment has no tag,
+    ToolTagError when it starts like a tag but anything in it is malformed:
+    bad or duplicate key, a key that does not belong to the type, a number
+    that is not plain decimal, a non-integer flute count, or values that
+    spec_problem() refuses."""
+    comment = comment or ""
+    like = _TAG_LIKE.match(comment)
+    if not like or like.group(1).lower() not in KINDS:
+        return None
+    m = _TAG.match(comment)
+    if not m or m.group(1) != like.group(1):
+        raise ToolTagError(f"malformed tool tag {comment.split(']')[0]}]")
+    kind = m.group(1).lower()
+    vals = {}
+    for kv in m.group(2).split():
+        key, _, text = kv.partition("=")
+        if key not in _KEYS:
+            raise ToolTagError(f"unknown tool tag field {key}")
+        if key in vals:
+            raise ToolTagError(f"tool tag field {key} given twice")
+        if not _NUMBER.match(text):
+            raise ToolTagError(f"tool tag {key}={text} is not a number")
+        if key == "N" and not text.isdigit():
+            raise ToolTagError(f"tool tag N={text} is not a whole flute count")
+        if (key == "CR" and kind != BULL) or (key == "A" and kind not in ANGLE_KINDS):
+            raise ToolTagError(f"tool tag {key} does not apply to {kind}")
+        vals[key] = int(text) if key == "N" else float(text)
+    spec = ToolSpec(kind, **{_KEYS[k]: v for k, v in vals.items()})
+    why = spec_problem(spec, 0.0)
+    if why:
+        raise ToolTagError(f"tool tag: {why}")
+    return spec, comment[m.end():]
+
+
+def tag_problem(comment: str) -> str:
+    """Why this comment's tag cannot be used ('' = no tag or a good one)."""
+    try:
+        parse_tag(comment)
+    except ToolTagError as e:
+        return str(e)
+    return ""
 
 
 def format_comment(spec: ToolSpec, note: str) -> str:
@@ -94,18 +147,18 @@ def format_comment(spec: ToolSpec, note: str) -> str:
 
 
 def parse_comment(comment: str) -> tuple:
-    """(spec, note, tagged). Untagged comments are guessed from keywords."""
+    """(spec, note, tagged). Untagged comments are guessed from keywords.
+
+    A malformed tag is NOT tagged and its values are not used: the type
+    alone is kept, every number stays 'not given', and the whole comment is
+    returned as the note so nothing is lost. tag_problem() says why."""
     comment = comment or ""
-    m = _TAG.match(comment)
-    if m and m.group(1).lower() in KINDS:
-        kind = m.group(1).lower()
-        vals = dict(kv.split("=") for kv in m.group(2).split())
-        try:
-            spec = ToolSpec(kind, float(vals.get("CR", 0)), float(vals.get("A", 0)),
-                            float(vals.get("FL", 0)), int(float(vals.get("N", 0))))
-        except ValueError:
-            spec = ToolSpec(kind)
-        return spec, comment[m.end():], True
+    try:
+        tag = parse_tag(comment)
+    except ToolTagError:
+        return ToolSpec(_TAG_LIKE.match(comment).group(1).lower()), comment, False
+    if tag is not None:
+        return tag[0], tag[1], True
     kind, angle, corner = classify(comment)
     return ToolSpec(kind, corner, angle), comment, False
 

@@ -35,7 +35,7 @@ from machine.interface import (
 )
 from machine.tool_shape import (
     ANGLE_KINDS, BULL, DEFAULT_ANGLE, KINDS, LABELS, ToolSpec, format_comment, parse_comment,
-    spec_problem,
+    spec_problem, tag_problem,
 )
 
 _NO_WRITE = object()  # None is a valid prior row when adding a tool.
@@ -304,8 +304,12 @@ class ToolsTab(QWidget):
             w.blockSignals(False)
         self._loaded_fields = (self.editor_spec(), note.strip(), t.comment)
         exists = self._tool(t.number) is not None
-        self.lbl_guessed.setText("Type guessed from the old comment, not stored yet. "
-                                 "Saving any change to this tool stores the fields.")
+        bad_tag = tag_problem(t.comment)
+        self.lbl_guessed.setText(
+            f"Stored fields unreadable ({bad_tag}): none of its numbers are used. "
+            "Re-enter the fields; the old comment is kept in Note." if bad_tag else
+            "Type guessed from the old comment, not stored yet. "
+            "Saving any change to this tool stores the fields.")
         self.lbl_guessed.setVisible(exists and not tagged)
         self._show_type_fields()
         self._before_write = _NO_WRITE
@@ -429,7 +433,9 @@ class ToolsTab(QWidget):
             spec, note, tagged = parse_comment(t.comment)
             cells = (f"T{t.number}", self.units.length(t.diameter_in, sign=False),
                      self.units.length(t.z_offset_in),
-                     LABELS[spec.kind] + ("" if tagged else " ?"), note,
+                     LABELS[spec.kind] + ("" if tagged else
+                                          " (bad fields)" if tag_problem(t.comment) else " ?"),
+                     note,
                      "in spindle" if t.number == self._in_spindle else "")
             for c, text in enumerate(cells):
                 item = QTableWidgetItem(text)
