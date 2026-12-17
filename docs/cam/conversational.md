@@ -54,6 +54,22 @@ Proposed multi-blank interpretation: treat a locked group as one scheduling unit
 
 Use one project-wide undo/redo history for geometry, parameters, operations, grouping, transformations, imports, deletions and sequencing. Treat each bulk action, array creation or import as one undo step. Undo affects the editable project only. It cannot restore stale approvals or alter the loaded program.
 
+### Agreed parameter memory and templates
+
+When creating a new operation, automatically copy applicable settings once from the last operation of the same type in this project. Keep the source visible and the values editable. Include tool assignment, feeds, RPM, override modes, stepover, depth of cut, entry strategy and finishing allowances. Preserve independent operation ownership. Changes to the source do not propagate.
+
+Do not inherit geometry, dimensions, XY location, selected entities or bottom Z. Require a surface definition or explicit reuse where applicable. Keep application preferences for interface and strategy choices separate from project cutting data. Never pull cutting values from an unrelated project automatically. Reuse ordinary JSON files as templates through explicit import.
+
+Allow incomplete operations to survive navigation and save/reopen. Identify missing fields in the tree. Only enabled incomplete operations prevent full generation. Suppressing an incomplete operation leaves its draft intact. Keep independent valid previews available.
+
+### Agreed bulk editing
+
+Provide a table of operations with directly editable cells and Change All for tool assignments, feeds, spindle speeds and other applicable settings. Use the same operation records as the tree and forms. One bulk transaction is one undo step. Changing tool assignments must leave the LinuxCNC tool table intact.
+
+Proposed interaction: filter by tool, type or group. Choose selected rows, filtered results or the entire program explicitly. Show the affected count, skipped fields and suppressed rows before applying. Support fill down, rectangular paste and replacement of a specific value such as T5 with T12. Validate against the local tool table and update affected previews and approvals together.
+
+Editing a base feed recalculates percentage-based overrides and leaves absolute overrides intact. Show resolved before/after values. Replacing the override mode itself requires targeting that field explicitly. Example: change XY feed from 400 to 500 mm/min. A 50% finishing feed changes from 200 to 250 while an absolute 200 stays at 200.
+
 ## Job coordinates and repeated blanks
 
 Define one program origin. Default to absolute coordinates including bottom Z. A recessed surface at Z -2 mm with bottom Z -8 mm has 6 mm depth. Show the destination directly. In absolute mode, editing the surface alone leaves the bottom at -8.
