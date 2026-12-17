@@ -1,4 +1,5 @@
--c lathe-constraints.txt
-# PyQt5, Qt, linuxcnc and hal must already come from Debian / LinuxCNC.
+# Mill target (Jacob 2026-12-17): Debian 13, Python 3.13, LinuxCNC 2.9.10.
+# PyQt5 5.15.11, Qt, linuxcnc and hal must already come from Debian / LinuxCNC.
+# lathe-constraints.txt is kept as historical evidence only (Codex R20 reply).
 numpy==2.4.5
 pyqtgraph==0.14.0
