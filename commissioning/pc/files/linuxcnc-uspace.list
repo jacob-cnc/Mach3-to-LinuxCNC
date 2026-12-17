@@ -1,10 +1,12 @@
-# LinuxCNC 2.9 uspace for Debian 12 bookworm.
+# LinuxCNC 2.9 uspace for Debian 13 trixie.
 # Install to /etc/apt/sources.list.d/linuxcnc-uspace.list
 # Requires the signing key at
-#   /etc/apt/trusted.gpg.d/linuxcnc.gpg.key.binary.gpg
-# Fingerprint: EEDD 0D29 F81D CAA0 D258  661F 3CB9 FD14 8F37 4FEF
-#              EMC Archive Signing Key <emc-board@linuxcnc.org>
-# This repository also publishes 2.9.7 through 2.9.10. Install
+#   /etc/apt/keyrings/linuxcnc-archive-2025.gpg
+# Fingerprint: 0CE3 E444 25B1 1F87 1BBC  C6F5 E43B 5A8E 78CC 2927
+#              LinuxCNC Archive Signing Key <emcboard@linuxcnc.org>
+# The trixie release file is signed with this key only. The 2008 EMC Archive
+# Signing Key (EEDD 0D29 ...) that signs bookworm does not verify it.
+# This repository also publishes 2.9.5 through 2.9.9 for trixie. Install
 # 00-linuxcnc-pin.pref BEFORE apt update, or apt will take the newest.
-deb [arch=amd64,arm64 signed-by=/etc/apt/trusted.gpg.d/linuxcnc.gpg.key.binary.gpg] https://www.linuxcnc.org/ bookworm base 2.9-uspace
-deb-src [arch=amd64,arm64 signed-by=/etc/apt/trusted.gpg.d/linuxcnc.gpg.key.binary.gpg] https://www.linuxcnc.org/ bookworm base 2.9-uspace
+deb [arch=amd64,arm64 signed-by=/etc/apt/keyrings/linuxcnc-archive-2025.gpg] https://www.linuxcnc.org/ trixie base 2.9-uspace
+deb-src [arch=amd64,arm64 signed-by=/etc/apt/keyrings/linuxcnc-archive-2025.gpg] https://www.linuxcnc.org/ trixie base 2.9-uspace

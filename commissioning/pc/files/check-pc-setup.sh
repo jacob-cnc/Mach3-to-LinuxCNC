@@ -2,8 +2,9 @@
 # Read-only check of a LinuxCNC controller PC against this project's targets.
 #
 # Changes nothing: no package, service, file or interface is touched, and root is
-# not required. Safe to run on the lathe as well, where a few items are expected
-# to report WARN because the lathe predates these rules.
+# not required. Targets Debian 13 trixie, Python 3.13 and LinuxCNC 2.9.10. It is
+# safe to run on the lathe, but until the lathe is upgraded it reports FAIL for
+# the platform, LinuxCNC and interpreter items because it still runs Debian 12.
 #
 #   commissioning/pc/files/check-pc-setup.sh
 #   MESA_NIC=enp1s0 commissioning/pc/files/check-pc-setup.sh
@@ -25,10 +26,10 @@ status() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null; }
 
 hdr "Platform"
 . /etc/os-release 2>/dev/null
-if [ "${ID:-}" = debian ] && [ "${VERSION_CODENAME:-}" = bookworm ]; then
-    p "Debian 12 bookworm" "${PRETTY_NAME}"
+if [ "${ID:-}" = debian ] && [ "${VERSION_CODENAME:-}" = trixie ]; then
+    p "Debian 13 trixie" "${PRETTY_NAME} $(cat /etc/debian_version 2>/dev/null)"
 else
-    f "Debian 12 bookworm" "found ${PRETTY_NAME:-unknown}"
+    f "Debian 13 trixie" "found ${PRETTY_NAME:-unknown}"
 fi
 i "hostname" "$(hostname)"
 
@@ -73,19 +74,27 @@ fi
 
 hdr "LinuxCNC"
 st=$(status linuxcnc-uspace); v=$(ver linuxcnc-uspace)
-if [ "$st" = "install ok installed" ] && [ "$v" = "1:2.9.6" ]; then
+LCV=1:2.9.10
+if [ "$st" = "install ok installed" ] && [ "$v" = "$LCV" ]; then
     p "linuxcnc-uspace" "$v, $st"
 elif [ -z "$v" ]; then
     f "linuxcnc-uspace" "not installed"
 else
-    f "linuxcnc-uspace" "want 1:2.9.6 install ok installed, got '$v' '$st'"
+    f "linuxcnc-uspace" "want $LCV install ok installed, got '$v' '$st'"
 fi
 v=$(ver linuxcnc-uspace-dev)
-[ "$v" = "1:2.9.6" ] && p "linuxcnc-uspace-dev" "$v" || w "linuxcnc-uspace-dev" "${v:-absent}, halcompile needs it"
-if grep -rqs 'Pin: version 1:2.9.6' /etc/apt/preferences.d/ 2>/dev/null; then
-    p "apt pin on 2.9.6" "present"
+[ "$v" = "$LCV" ] && p "linuxcnc-uspace-dev" "$v" || w "linuxcnc-uspace-dev" "${v:-absent}, halcompile needs it"
+if grep -rqs "Pin: version $LCV\$" /etc/apt/preferences.d/ 2>/dev/null; then
+    p "apt pin on ${LCV#1:}" "present"
 else
-    w "apt pin on 2.9.6" "absent: apt can install 2.9.7-2.9.10"
+    w "apt pin on ${LCV#1:}" "absent: apt can install another 2.9 release"
+fi
+if ls /etc/apt/keyrings/linuxcnc-archive-2025.gpg >/dev/null 2>&1 &&
+   gpg --show-keys --with-colons /etc/apt/keyrings/linuxcnc-archive-2025.gpg 2>/dev/null |
+       grep -q '^fpr:.*0CE3E44425B11F871BBCC6F5E43B5A8E78CC2927'; then
+    p "LinuxCNC signing key" "0CE3E444...78CC2927 in /etc/apt/keyrings"
+else
+    w "LinuxCNC signing key" "2025 key not found at /etc/apt/keyrings/linuxcnc-archive-2025.gpg"
 fi
 [ -n "$(ver mesaflash)" ] && p "mesaflash" "$(ver mesaflash)" || w "mesaflash" "absent"
 
@@ -94,7 +103,7 @@ first=$(command -v python3)
 [ "$first" = /usr/bin/python3 ] && p "python3 on PATH" "$first" \
     || w "python3 on PATH" "$first resolves first, not /usr/bin/python3"
 pv=$(/usr/bin/python3 -V 2>&1 | awk '{print $2}')
-[ "$pv" = 3.11.2 ] && p "interpreter" "$pv" || f "interpreter" "want 3.11.2, got $pv"
+case "$pv" in 3.13.*) p "interpreter" "$pv" ;; *) f "interpreter" "want 3.13.x, got $pv" ;; esac
 if out=$(/usr/bin/python3 -c 'import linuxcnc,hal;print(linuxcnc.__file__)' 2>&1); then
     case "$out" in
         /usr/lib/python3/dist-packages/*) p "linuxcnc and hal bindings" "$out" ;;
@@ -104,7 +113,7 @@ else
     f "linuxcnc and hal bindings" "import failed"
 fi
 qv=$(ver python3-pyqt5)
-[ "${qv%%+*}" = 5.15.9 ] && p "python3-pyqt5" "$qv" || f "python3-pyqt5" "want 5.15.9, got ${qv:-absent}"
+case "$qv" in 5.15.*) p "python3-pyqt5" "$qv" ;; *) f "python3-pyqt5" "want Debian 5.15.x, got ${qv:-absent}" ;; esac
 for fp in fonts-jetbrains-mono fonts-inter; do
     v=$(ver "$fp"); [ -n "$v" ] && p "$fp" "$v" || f "$fp" "absent: GUI layout depends on it"
 done
@@ -118,10 +127,13 @@ case "$(command -v conda || true)$(ls -d "$HOME"/miniforge3 "$HOME"/miniconda3 "
     "") p "no conda or miniforge" "clean" ;;
     *)  w "no conda or miniforge" "present: it shadows /usr/bin/python3 on PATH" ;;
 esac
+req=runtime/requirements-mill.txt
+want_np=$(sed -n 's/^numpy==//p' "$req" 2>/dev/null)
+want_pg=$(sed -n 's/^pyqtgraph==//p' "$req" 2>/dev/null)
 for venv in .venv-mill .venv-mill-test; do
     if [ -x "$venv/bin/python" ]; then
         out=$(PYTHONNOUSERSITE=1 "$venv/bin/python" -I -c 'import numpy,pyqtgraph;print(numpy.__version__,pyqtgraph.__version__)' 2>&1)
-        [ "$out" = "2.4.5 0.14.0" ] && p "$venv" "numpy/pyqtgraph $out" || w "$venv" "$out"
+        [ -n "$want_np" ] && [ "$out" = "$want_np $want_pg" ] && p "$venv" "numpy/pyqtgraph $out" || w "$venv" "$out, want ${want_np:-?} ${want_pg:-?} from $req"
     else
         i "$venv" "not built here; run tools/setup_mill_venv.sh from the repository root"
     fi

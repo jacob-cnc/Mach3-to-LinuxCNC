@@ -28,20 +28,24 @@ governs that.
 
 ## Operating system
 
-- [ ] Debian 13 Trixie installed from a verified image; the image checksum and signature were checked.
+- [ ] Debian 13 trixie installed from a verified image; the image checksum and signature were checked. Point release: _______
 - [ ] Xfce and LightDM, not GNOME.
 - [ ] Hostname set to something that cannot be confused with the lathe.
-- [ ] Debian sources checked for Trixie and required firmware components.
+- [ ] All four Debian components present on every Debian source, in `sources.list` or `debian.sources`: `main contrib non-free non-free-firmware`.
 - [ ] `apt-get check` clean and `dpkg --audit` silent.
-- [ ] `linux-image-rt-amd64` installed as a metapackage; `uname -a` shows `rt-amd64` and `SMP PREEMPT_RT`.
+- [ ] `linux-image-rt-amd64` installed as a metapackage; `uname -a` shows `rt-amd64` and `SMP PREEMPT_RT`. Kernel version: _______
 - [ ] Kernel update policy decided: tracking or held. If held, `apt-mark hold` applied and the reason written down.
 
 ## LinuxCNC
 
-- [ ] Signed Trixie sources verified. Record the installed versions and package provenance per [runtime dependencies](runtime-deps.md).
-- [ ] linuxcnc-uspace, linuxcnc-uspace-dev and linuxcnc-doc-en configured at 1:2.9.10. Verify halcompile availability.
-- [ ] Debian /usr/bin/python3 is 3.13 and imports the matching linuxcnc and hal modules. Record paths.
-- [ ] Confirm no old Bookworm source, package or preference was applied.
+- [ ] Signing key fingerprint verified as `0CE3 E444 25B1 1F87 1BBC C6F5 E43B 5A8E 78CC 2927` (the 2025 key; the 2008 bookworm key does not verify trixie).
+- [ ] Apt pin on 1:2.9.10 in place, so an older or newer release cannot be installed by accident.
+- [ ] `dpkg-query` reports `install ok installed 1:2.9.10` for `linuxcnc-uspace`.
+- [ ] `linuxcnc-uspace-dev` 1:2.9.10 installed, and `halcompile` works.
+- [ ] `import linuxcnc, hal` succeeds on `/usr/bin/python3` and both come from `/usr/lib/python3/dist-packages`.
+- [ ] Package SHA-256 recorded if it was installed from [the local copies](linuxcnc-2.9.10/README.md).
+- [ ] No extra apt sources beyond Debian and LinuxCNC trixie, and no Bookworm source, package or preference applied.
+- [ ] Simulated install reviewed: all three LinuxCNC candidates from `trixie`, no unexplained removals or downgrades.
 
 ## Real-time
 
@@ -84,10 +88,14 @@ governs that.
 - [ ] Repository cloned on the machine, with the commit recorded.
 - [ ] `which -a python3` puts `/usr/bin/python3` first. No Conda, no Miniforge.
 - [ ] No `~/.local` Python packages and no `--break-system-packages` installs.
-- [ ] Separate runtime and test environments verified on Python 3.13. Record Debian PyQt5 and Qt versions, dependency resolution and pip check results.
-- [ ] Updated Trixie runtime and test checks pass. Preserve logs separately from historical trials.
-- [ ] Verify launch and restore at 15.6 inches, 1920 x 1080 and 96 logical DPI without manual resizing.
-- [ ] Compare idle and CAM-loaded latency and GUI poll age under the intended worker limits.
+- [ ] `.venv-mill` built by `tools/setup_mill_venv.sh`; setup exit code recorded.
+- [ ] `check_mill_runtime.py` exits zero; its report kept. Exit code recorded separately from setup's.
+- [ ] `pip check` clean inside the environment.
+- [ ] `.venv-mill-test` built and checked with `--test`.
+- [ ] `/usr/bin/python3` is 3.13.x: _______
+- [ ] GUI launches and restores on the 15.6-inch 1920 × 1080 screen at 96 logical DPI without manual resizing.
+- [ ] Latency and GUI poll age compared at idle and with CAM loaded, under the intended worker limits: _______
+- [ ] NumPy and PyQtGraph resolve from the environment at the versions in `runtime/requirements-mill.txt`; PyQt5 5.15.x from Debian: _______
 
 ## Hygiene
 
@@ -98,7 +106,7 @@ governs that.
 
 ## Close out
 
-- [ ] `Trixie-qualified PC checker` passes with no FAIL; every WARN explained.
+- [ ] `commissioning/pc/files/check-pc-setup.sh` passes with no FAIL; every WARN explained.
 - [ ] Full disk image taken and stored, with its date and the commit of this folder.
 - [ ] `apt-mark showmanual` saved for comparison.
 - [ ] This folder corrected wherever the EliteDesk disagreed with it.

@@ -18,11 +18,24 @@ applies to the mill applies to its controller.
 
 | Item | Why |
 | --- | --- |
-| Debian 13 Trixie amd64 | Target system Python 3.13 and PREEMPT_RT |
-| Wired network or verified offline media | Trixie packages and firmware |
-| Repository checkout | Checklists and historical evidence |
+| Debian 13 trixie netinst, amd64, current point release | The mill is built on trixie and its `/usr/bin/python3` 3.13 |
+| A second USB stick or a wired network | Firmware and extra packages |
+| This repository, cloned or on a stick | The pinned LinuxCNC packages, tuning files and the checker live here |
 
-Use verified [Debian installation media](https://www.debian.org/releases/trixie/debian-installer/) or the [LinuxCNC Trixie PREEMPT_RT image](https://linuxcnc.org/downloads/). Verify image checksums and signatures where available. Check installed versions independently of the image label. With the LinuxCNC image, verify the existing kernel and sources before adding anything.
+Download the installer from
+`https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/`, then verify it
+against the published `SHA256SUMS` and that file's signature before writing it.
+Any current 13.x point release is equivalent for this purpose. Record the point
+release you used. The earlier guest trials used Debian 12 and do not carry over.
+
+The [LinuxCNC Trixie PREEMPT_RT image](https://linuxcnc.org/downloads/) is an
+alternative. It may predate 2.9.10, so check the kernel, the apt sources and the
+installed LinuxCNC version against this guide before adding anything, and skip
+steps the image already satisfies.
+
+Otherwise use the plain netinst image rather than a live image, and take the "non-free
+firmware" variant so the installer can load Realtek or Intel network firmware if
+the EliteDesk needs it.
 
 ## 2. BIOS
 
@@ -58,7 +71,16 @@ trixie.
 
 ## 4. Base system
 
-Review both .sources and .list entries for Trixie and required firmware components. Check the proposed upgrade against the LinuxCNC target first. Do not mix Debian releases.
+Confirm the Debian sources carry all components, matching the lathe. A Debian 13
+install may write them to `/etc/apt/sources.list` or in the newer format to
+`/etc/apt/sources.list.d/debian.sources`, so read both:
+
+~~~sh
+grep -rhv '^#' /etc/apt/sources.list /etc/apt/sources.list.d/ 2>/dev/null
+~~~
+
+Every Debian entry should carry `main contrib non-free non-free-firmware`
+(`Components:` in the newer format). Then:
 
 ~~~sh
 sudo apt update && sudo apt full-upgrade
@@ -92,8 +114,9 @@ the default GRUB entry:
 uname -a | grep PREEMPT_RT
 ~~~
 
-**Check.** `uname -a` shows `rt-amd64` and `SMP PREEMPT_RT`. The lathe runs
-6.1.0-30-rt-amd64.
+**Check.** `uname -a` shows `rt-amd64` and `SMP PREEMPT_RT`. Record the kernel
+version. Debian 13's is from the 6.12 series; the lathe runs 6.1.0-30-rt-amd64,
+so its latency figures are a reference, not a target the new kernel must match.
 
 ## 6. Boot arguments
 
@@ -113,7 +136,69 @@ you read `/proc/cmdline`.
 
 ## 7. LinuxCNC 2.9.10
 
-Follow the [Trixie qualification procedure](runtime-deps.md). Use the signed LinuxCNC Trixie 2.9-uspace source. Confirm package candidates and review the simulated transaction before installing the selected versions. Skip duplicate setup on an image already at target. Never apply the archived Bookworm pin or source list.
+The mill runs LinuxCNC 2.9.10 from the upstream `trixie` repository. Its
+`linuxcnc` and `hal` Python modules are built for Debian 13's Python 3.13 (the
+package declares `python3 (>= 3.13~), python3 (<< 3.14)`). The repository also
+serves 2.9.5 through 2.9.9, and will serve later releases, so pin first, then
+install.
+
+The `trixie` repository is signed with a newer key than the `bookworm` one. The
+2008 "EMC Archive Signing Key" that the lathe uses **does not verify it**, so apt
+fails with "NO_PUBKEY E43B5A8E78CC2927" if only the old key is installed.
+
+~~~sh
+sudo install -d -m 0755 /etc/apt/keyrings
+sudo install -m 0644 commissioning/pc/files/linuxcnc-archive-2025.gpg \
+    /etc/apt/keyrings/linuxcnc-archive-2025.gpg
+sudo install -m 0644 commissioning/pc/files/linuxcnc-uspace.list \
+    /etc/apt/sources.list.d/linuxcnc-uspace.list
+sudo install -m 0644 commissioning/pc/files/00-linuxcnc-pin.pref \
+    /etc/apt/preferences.d/00-linuxcnc-pin.pref
+sudo apt update
+apt-cache policy linuxcnc-uspace linuxcnc-uspace-dev linuxcnc-doc-en
+apt-get -s install linuxcnc-uspace=1:2.9.10 linuxcnc-uspace-dev=1:2.9.10 \
+    linuxcnc-doc-en=1:2.9.10
+~~~
+
+Review the simulated transaction first. All three candidates should come from
+`www.linuxcnc.org trixie`, and any removal or downgrade needs an explanation before
+you go on. Then install:
+
+~~~sh
+sudo apt install -y linuxcnc-uspace=1:2.9.10 linuxcnc-uspace-dev=1:2.9.10 \
+    linuxcnc-doc-en=1:2.9.10
+~~~
+
+Verify the signing key before trusting it. It should be
+`0CE3 E444 25B1 1F87 1BBC  C6F5 E43B 5A8E 78CC 2927`, "LinuxCNC Archive Signing
+Key", created 2025-10-16:
+
+~~~sh
+gpg --show-keys --with-fingerprint /etc/apt/keyrings/linuxcnc-archive-2025.gpg
+~~~
+
+The copy in this folder was fetched from `keyserver.ubuntu.com`, the source the
+upstream [install script](https://www.linuxcnc.org/linuxcnc-install.sh) uses, and
+checked against the signature on the `trixie` release file on 17 December 2026.
+
+If the network is unavailable, or apt rejects the key, install from the copies held
+in this repository instead. See [linuxcnc-2.9.10/README.md](linuxcnc-2.9.10/README.md).
+Those two files carry the SHA-256 digests published in the signed upstream index.
+
+Do not add the lathe's extra sources. Its stale `buster` LinuxCNC line, QtPyVCP,
+mesact, Chrome, VS Code and openSUSE EtherLab repositories are not part of this
+build.
+
+**Check.**
+
+~~~sh
+dpkg-query -W -f='${Status} ${Version}\n' linuxcnc-uspace
+/usr/bin/python3 -c 'import linuxcnc, hal; print(linuxcnc.version)'
+~~~
+
+The first must print `install ok installed 1:2.9.10`; a package that is unpacked,
+half-configured or awaiting reinstall is not an installation. The second must
+import both modules from `/usr/lib/python3/dist-packages`.
 
 ## 8. Mesa tools
 
@@ -121,7 +206,8 @@ Follow the [Trixie qualification procedure](runtime-deps.md). Use the signed Lin
 sudo apt install -y mesaflash
 ~~~
 
-`mesaflash` 3.4.9-1 comes from Debian and is enough to identify and flash the
+`mesaflash` comes from Debian (3.4.9-1 on the lathe; record the Debian 13
+version) and is enough to identify and flash the
 7I95T. `hostmot2-firmware-*` packages carry images for PCI cards and are not
 needed: the 7I95T images this project uses are in
 [reference/mesa/7i95t](../../reference/mesa/7i95t), verified against
@@ -222,11 +308,45 @@ controller and a desktop.
 
 ## 14. Mill software and runtime dependencies
 
-Follow [runtime-deps.md](runtime-deps.md). Use isolated environments with the Trixie system bindings for the controller GUI. Keep CAM independent.
+Follow [runtime-deps.md](runtime-deps.md). In short, from a clone of this
+repository on the mill PC:
+
+~~~sh
+sudo apt install -y fonts-jetbrains-mono fonts-inter
+tools/setup_mill_venv.sh
+PYTHONNOUSERSITE=1 .venv-mill/bin/python -I tools/check_mill_runtime.py
+PYTHONNOUSERSITE=1 .venv-mill/bin/python -I -m pip check
+~~~
+
+Do not install anything with `pip --user` and do not add Miniforge or Conda. The
+lathe has both, and both are the reason the mill agreement requires virtual
+environments.
+
+The conversational CAM application runs in its own environment and does not need
+the LinuxCNC bindings. Qualify it separately.
+
+**Check.** `check_mill_runtime.py` exits zero, reporting Python 3.13, LinuxCNC
+2.9.10 bindings, Debian's PyQt5 5.15, and the NumPy and PyQtGraph versions pinned in
+[requirements-mill.txt](../../runtime/requirements-mill.txt). The checker and the
+pins are being moved to Debian 13 in the mill software; until that lands, a
+report that still expects Python 3.11 is expected and is not a PC fault. Record its
+exit code separately from the setup script's: a failed check can leave a populated
+environment behind.
 
 ## 15. Verify the whole build
 
-Record [checklist](checklist.md) evidence including package versions, interpreter paths, SIM and latency under CAM load. The repository checkers still target Bookworm. A Trixie sign-off is pending updated checks and fresh evidence.
+~~~sh
+commissioning/pc/files/check-pc-setup.sh
+~~~
+
+It reads the OS release, kernel, boot arguments, LinuxCNC package state and
+version, apt pin, Python interpreter, Qt and font versions, governor, idle states,
+network configuration and free space, and reports each as PASS, WARN or FAIL. It
+changes nothing.
+
+Also record, as the checklist asks, the GUI's first launch and restore on the
+15.6-inch 1920 × 1080 screen at 96 logical DPI, and latency and GUI poll age both
+at idle and while CAM is doing heavy work.
 
 ## 16. Image the finished machine
 

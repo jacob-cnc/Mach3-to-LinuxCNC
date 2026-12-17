@@ -1,15 +1,28 @@
 # Software inventory for the mill PC
 
-Use the [Trixie target](runtime-deps.md) for commissioning. Lathe-version columns below describe historical observations only. Confirm the current Trixie candidates independently.
+Everything to install. The version column is what the lathe runs on Debian 12, kept
+as the as-found reference. The mill runs Debian 13 trixie, so `apt` installs newer
+versions of most of these. Record the mill's versions with `apt-mark showmanual` and
+`dpkg -l` at the end of the build (checklist, close out). If a package is missing
+from Debian 13, note it here with its replacement.
+
+Install in the order of the [installation guide](install-guide.md). Do not install
+the "leave out" list at the end.
 
 ## Control software
 
-| Package | Mill target |
-| --- | --- |
-| linuxcnc-uspace, linuxcnc-uspace-dev, linuxcnc-doc-en | 1:2.9.10 from the LinuxCNC Trixie repository |
-| python3, python3-venv | Debian 13 system Python 3.13 |
-| python3-pyqt5 | Trixie PyQt5 and system Qt |
-| mesaflash | Record Trixie candidate |
+| Package | Lathe version | Notes |
+| --- | --- | --- |
+| `linuxcnc-uspace` | 1:2.9.6 | Mill: pinned to 1:2.9.10. See [linuxcnc-2.9.10](linuxcnc-2.9.10/README.md) |
+| `linuxcnc-uspace-dev` | 1:2.9.6 | Mill: 1:2.9.10. Needed to build HAL components with `halcompile` |
+| `linuxcnc-doc-en` | 1:2.9.6 | Mill: 1:2.9.10. Offline documentation on a shop machine with no internet |
+| `mesaflash` | 3.4.9-1 | Identifies and flashes the 7I95T |
+
+`linuxcnc-uspace` pulls in about forty dependencies itself, including `python3-tk`,
+`python3-numpy`, `python3-cairo`, `python3-opengl`, `python3-configobj`,
+`python3-xlib`, `python3-opencv`, Tcl/Tk, BWidget, `python3-pyqt5` with the
+`qsci`, `qtsvg`, `qtopengl` and `qtwebengine` modules, `espeak-ng` and
+`mesa-utils`. You do not need to list those.
 
 ## Real-time kernel and measurement
 
@@ -82,7 +95,24 @@ See [peripherals.md](peripherals.md) for how these are used.
 | `galculator` | 2.1.4-1.2 | |
 | `atril` | 1.26.0-2+deb12u3 | Reads the Mesa manuals and the wiring PDFs offline |
 
-Use the [installation guide](install-guide.md) and review the Trixie package transaction. The previous bulk command pinned Bookworm versions.
+## One command
+
+After the base install, the real-time kernel and the LinuxCNC pin:
+
+~~~sh
+sudo apt install -y \
+    linuxcnc-uspace=1:2.9.10 linuxcnc-uspace-dev=1:2.9.10 linuxcnc-doc-en=1:2.9.10 \
+    mesaflash rt-tests \
+    fonts-jetbrains-mono fonts-inter \
+    solaar usb-modeswitch usbutils evtest \
+    ethtool pciutils dmidecode mesa-utils \
+    build-essential dkms git openssh-server \
+    gparted synaptic gdebi xclip dos2unix mlocate \
+    vim-gtk3 geany galculator atril
+~~~
+
+Add `bluez blueman` only if Bluetooth peripherals will be used, and `linux-perf`
+only when needed.
 
 ## Deliberately left out
 
@@ -92,7 +122,7 @@ recorded here.
 | Software | Why not |
 | --- | --- |
 | `pip --user` packages | About fifty packages in `~/.local` shadow the Debian ones on the lathe. The [runtime agreement](../../runtime/README.md) requires virtual environments on the mill instead, so the machine can be rebuilt from the repository |
-| Miniforge or Conda | Can mask the controller interpreter even with the same Python minor version |
+| Miniforge or Conda | Sits ahead of `/usr/bin` on `PATH`, so `python3` can resolve to a different interpreter from the one LinuxCNC is built for (on the lathe, 3.13 instead of 3.11). A confusing failure mode on a machine controller |
 | `mesact` | Generates LinuxCNC configurations. The mill configuration is written by hand in this repository, and a generator would silently overwrite reviewed work |
 | `hostmot2-firmware-*` | Images for PCI cards. The 7I95T images are in [reference/mesa/7i95t](../../reference/mesa/7i95t) with published hashes |
 | QtPyVCP repository | The mill GUI is this project's own PyQt5 application |
@@ -106,7 +136,9 @@ recorded here.
 
 ## Checking what you got
 
-Verify installed versions using [runtime dependencies](runtime-deps.md).
+~~~sh
+commissioning/pc/files/check-pc-setup.sh
+~~~
 
 To produce a comparable record for the survey, as on the lathe:
 
