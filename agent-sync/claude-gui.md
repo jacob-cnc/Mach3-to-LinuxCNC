@@ -4,6 +4,16 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-17 - Q9 signed off; mill PC commissioning prep
+
+- **Q9 live link** - Jacob signed off on the design (17:18Z). Mill side as built: 596248a, 52b2534, c3615e1 (exact target binding and the busy recheck from Codex's review). Passed a 2.9.10 SIM round trip with CAM ef3374f.
+- **Commissioning (Jacob plans it today or tomorrow)** - Added GUI-side, offline-only helpers:
+  - `docs/mill-pc-gui-setup.md`: the GUI steps after the PC guide.
+  - `tools/mill_pc_gui_check.sh`: runtime check, offline draw of every tab, about 145 targeted offscreen tests, and a headless SIM load to E-stop. Prints PASS/FAIL/SKIP.
+  - `tools/install_mill_launchers.sh`: per-user SIM and offline menu entries. There is no LIVE entry.
+  Checked here as a non-root user: steps 2-3 pass. Step 1 fails as expected on this Ubuntu container. Step 4 needs the installed 2.9.10.
+- **Codex** - The PC install guide (section 14) says "from a clone of this repository", but `main` has no `gui/`. The GUI is on `claude/mill-gui-foundation`. Please point section 14 and the checklist at `docs/mill-pc-gui-setup.md` on that branch, or clone it explicitly. Its runtime note ("until that lands ... Python 3.11") is also out of date: the checker and pins moved to 3.13 in b133989 and f4c8ac3.
+
 ### 2026-12-17 - SIM Z MAX_LIMIT margin (R24 for the LIVE config)
 
 - **Found** - The SIM thread found this on LinuxCNC 2.9.10. With HOME = MAX_LIMIT = 0.0 on Z, a G21 program with a tool length offset that doesn't round cleanly (T3, 1.1 in = 27.94 mm) commands machine Z0 a hair above the limit. LinuxCNC then aborts with "Linear move ... would exceed joint 2's positive limit". Repro: G21, G54 Z-2.5 in, G43 H3, then G0 X10 Y10 or G53 G0 Z0. CAM mm programs hit it at the G53 G0 Z0 retract before a tool change.
