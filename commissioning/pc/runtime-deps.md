@@ -35,6 +35,9 @@ load them.
 [lathe-constraints.txt](../../runtime/lathe-constraints.txt) records the lathe's
 Debian 12 pins. While the lathe stays on Debian 12, keep mill code importable on
 Python 3.11 as well, so the lathe's later move to Debian 13 does not depend on the mill.
+That move is planned and not started; its lock, its procedure and its blockers are in
+[`docs/migration/` in the Industry CAM Engine repository](https://github.com/jacob-cnc/Industry-CAM-Engine/tree/main/docs/migration), which is where the
+lathe's Trixie package set is recorded — not here.
 
 **Check in SIM before relying on it.** On Debian 12, pip's PyQt5 5.15.9 with
 PyQtGraph crashed on Python 3.12. The mill uses Debian's own PyQt5 build, but the
@@ -78,8 +81,15 @@ it proves nothing about the PC.
 ## Rules this PC must not break
 
 1. **Nothing with `pip --user`, and no `--break-system-packages`.** That is how the
-   lathe reached its dependency set, and it is why the lathe cannot be rebuilt from
-   a repository. The mill's mill-side dependencies live in `.venv-mill` only.
+   lathe reached its dependency set. The mill's mill-side dependencies live in
+   `.venv-mill` only, so this PC can be rebuilt from the repository without guessing
+   which package came from where.
+
+   Correction, 17 December 2026: the lathe *can* now be rebuilt from a repository —
+   it has a committed lock (`requirements-lathe-trixie.txt`), a read-only state
+   capture script and a written procedure. The rule above stands on its own merits
+   for the mill and is unchanged; the lathe is no longer the cautionary example for
+   it.
 2. **No Conda or Miniforge.** On the lathe, Miniforge sits ahead of `/usr/bin` on
    `PATH`, so an interactive `python3` can differ from the one LinuxCNC is built for. Check with
    `which -a python3`; on a correct mill PC the first hit is `/usr/bin/python3`.
