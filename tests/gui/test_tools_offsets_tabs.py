@@ -256,7 +256,7 @@ def test_thread_and_chamfer_mill_fields(win, clock):
     assert t.save_tool().ok
     step(win, clock, 0.05)
     tool = next(x for x in win.backend.snapshot.tools if x.number == 11)
-    assert tool.comment == "[THREAD A=60 ROWS=4 P=0.0500 TL=0.2000 OFS=0.0200 RCH=0.6000]"
+    assert tool.comment == "[THREAD A=60 ROWS=4 P=0.0500 TL=0.2000 OFS=0.0200 RCH=0.6000 V=1]"
     t.spin_number.setValue(1)
     t.spin_number.setValue(11)                          # reload from the table
     assert t.spin_rows.value() == 4 and t.entry_pitch.value_in() == pytest.approx(0.05)

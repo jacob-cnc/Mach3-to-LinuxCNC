@@ -95,7 +95,9 @@ def test_spec_problems():
     "[THREAD A=60 TL=0.5]",        # rows required
     "[THREAD A=60 ROWS=1 TL=0.5 PMIN=0.08 PMAX=0.04]",  # range reversed
     "[CHAMFER TD=0.05]",           # chamfer needs its angle
-    "[CHAMFER A=90 V=1]",          # no V= key in the agreed format
+    "[CHAMFER A=90 V=2]",          # unsupported tag version
+    "[BULL CR=0.03 V=1 V=1]",      # duplicate V
+    "[BULL CR=0.03 V=x]",          # malformed V
 ])
 def test_malformed_tag_is_rejected_not_read_as_zero(comment):
     from machine.tool_shape import ToolTagError, parse_comment, parse_tag, tag_problem
@@ -113,6 +115,8 @@ def test_good_tag_and_plain_comment_have_no_problem():
     assert tag_problem("3/8 bull nose R0.03") == "" and parse_tag("3/8 bull") is None
     assert tag_problem("[bull CR=0.03]") == ""      # kind is case-blind, as in the CAM
     assert tag_problem("[DRILL]") == ""
+    assert tag_problem("[BULL CR=0.03 V=1]") == "" and tag_problem("[DRILL V=1.0]") == ""
+    assert tag_problem("[CHAMFER A=90 V=2]") == "unsupported tag version V=2"
 
 
 def test_thread_and_chamfer_tags_round_trip():
@@ -128,8 +132,9 @@ def test_thread_and_chamfer_tags_round_trip():
         back, note, tagged = parse_comment(c)
         assert tagged and back == spec and note == "note"
         assert spec_problem(spec, 0.25) == ""
-    assert format_comment(multi, "") == "[THREAD A=60 ROWS=5 P=0.0500 TL=0.2500 OFS=0.0200 RCH=0.7500]"
-    assert format_comment(cham, "") == "[CHAMFER A=90 TD=0.0500 RCH=0.5000 N=4]"
+    assert format_comment(multi, "") == \
+        "[THREAD A=60 ROWS=5 P=0.0500 TL=0.2500 OFS=0.0200 RCH=0.7500 V=1]"
+    assert format_comment(cham, "") == "[CHAMFER A=90 TD=0.0500 RCH=0.5000 N=4 V=1]"
     assert "tip" in spec_problem(ToolSpec("chamfer", 0, 90.0, tip_in=0.3), 0.25)
 
 

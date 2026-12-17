@@ -139,6 +139,13 @@ _TAG = re.compile(r"^\[([^\]]*)\]\s?")
 _KV = re.compile(r"^([A-Z]+)=([0-9]+(?:\.[0-9]*)?|\.[0-9]+)$")
 
 
+# Tag format version (CAM contract 0599282): V is optional on every kind and,
+# when present, must be exactly 1; no V reads as version 1. Not a tool field.
+# The editor writes V=1 on new THREAD and CHAMFER tags.
+TAG_VERSION = 1
+VERSIONED_KINDS = (THREAD, CHAMFER)
+
+
 class ToolTagError(ValueError):
     """A comment that starts with a tag that is malformed. Its values are
     never used: a garbled number must not read as a valid 0 (Codex, CAM 0.2)."""
@@ -164,16 +171,23 @@ def parse_tag(comment: str) -> Optional[tuple]:
         if not kv:
             raise ToolTagError(f"malformed tool tag field {tok!r}")
         key, raw = kv.groups()
-        if key not in KEYS[kind] + _COMMON:
+        if key not in KEYS[kind] + _COMMON + ("V",):
             raise ToolTagError(f"{key} is not a {LABELS[kind]} field")
         if key in vals:
             raise ToolTagError(f"tool tag field {key} given twice")
         v = float(raw)
+        if key == "V":
+            vals[key] = v
+            continue
         if key in ("N", "ROWS"):
             if v != int(v):
                 raise ToolTagError(f"tool tag {key}={raw} is not a whole number")
             v = int(v)
         vals[key] = v
+    version = vals.pop("V", TAG_VERSION)
+    if version != TAG_VERSION:
+        shown = int(version) if version == int(version) else version
+        raise ToolTagError(f"unsupported tag version V={shown}")
     spec = ToolSpec(kind, **{_FIELD[k]: v for k, v in vals.items()})
     why = spec_problem(spec, 0.0)
     if why:
@@ -200,6 +214,8 @@ def format_comment(spec: ToolSpec, note: str) -> str:
             parts.append(f"{key}={int(v)}")
         else:
             parts.append(f"{key}={v:.4f}")
+    if spec.kind in VERSIONED_KINDS:
+        parts.append(f"V={TAG_VERSION}")
     note = note.strip()
     return f"[{' '.join(parts)}]" + (f" {note}" if note else "")
 
