@@ -28,6 +28,18 @@ Show the names of operations sharing a feature inline. Editing a hole center sha
 | Delete referenced geometry | Identify affected operations before proceeding |
 | Mirror or array | Create independent geometry or a self-contained pattern |
 
+## Agreed operation structure - Option C
+
+Keep roughing and optional finishing passes in one operation for routine jobs. Allow the operator to separate a wall finish, floor finish or other supported finishing pass into an independent operation. Both operations reference the same geometry IDs. Editing shared dimensions follows the existing shared-edit rules.
+
+Example: separate Floor Finish from Pocket 1. Pocket 1 keeps roughing and wall finishing. Floor Finish gets its own operation ID, tool assignment, cutting parameters, positioning and sequence position. Transfer the pass once and remove it from the parent's active passes. Keep the original geometry and leave roughing allowances intact.
+
+Proposed interaction: insert the new operation immediately after its parent with the pass's current effective settings. Show both rows before any further tool grouping. Make the split one undoable edit. Refresh affected previews and sequence approvals. Check that a split followed by save and reopen leaves exactly one active floor finish per blank and preserves the shared references.
+
+### Next discussion - mixed-axis cutting parameters
+
+For a pocket with a helical entry and a level cut, decide how the operator chooses feed and spindle speed for the helix. Distinguish a deliberate entry from a cutting pass that also changes Z. Consider a single entry preset for ramps and helices with independent feed and RPM sources. Show resolved values without requiring extra inputs for operations that never use that entry mode.
+
 ## Job coordinates and repeated blanks
 
 Define one program origin. Default to absolute coordinates including bottom Z. A recessed surface at Z -2 mm with bottom Z -8 mm has 6 mm depth. Show the destination directly. In absolute mode, editing the surface alone leaves the bottom at -8.
@@ -209,7 +221,7 @@ Use a versioned JSON document with table-like collections and a published JSON S
 | --- | --- |
 | Job | Schema version, explicit units, shared origin and axes, optional retract plane, optional stock and scoped fixtures |
 | Feature | Stable ID, kind and local parameters located in the job frame, or ordered line and arc loops. Preserve text and font identity for engraving. |
-| Operation | Ordered ID, selected feature IDs, per-toolpath elevations, feed-start and retract modes and values, XY start selection, tool number and cutting values with explicit units |
+| Operation | Ordered ID, selected feature IDs, enabled passes and their settings, per-toolpath elevations, feed-start and retract modes and values, XY start selection, tool number and cutting values with explicit units |
 | Import details | Optional source IDs, layers, transform and approximation tolerance for traceability. Apply the transform once. |
 | Generated revision | Frozen inputs, tool snapshot and output identity kept separately from the editable draft |
 
