@@ -169,11 +169,21 @@ Publish one versioned JSON Schema with documentation and an example for each lev
 
 Open any level independently or append geometry, operations or both to an existing project. Allow incomplete drafts to be saved and reopened. Resolve tool references against the local LinuxCNC table. Importing cannot modify the table, confer approvals, establish controller state or load a program. Treat any included generation history as reference only.
 
-### Next discussion - placement and references when appending
+### Agreed placement and references when appending
 
-Proposed defaults: preserve destination setup, stock, fixtures and work offsets. Convert declared units once. Start at the shared origin, with an optional XY placement and a separately visible Z shift defaulting to zero. Preview the resulting absolute elevations. Assign fresh IDs and remap shared references once per import. Append operations in source order as one undoable edit.
+Preserve destination setup, stock, fixtures and work offsets. Convert declared units once. Start at the shared origin. Offer XY offsets, point picking, rotation, X/Y mirroring and a separately visible Z shift defaulting to zero. Preview the placement and resulting absolute elevations before applying the transform once. Assign fresh IDs and remap shared references once per import. Append operations in source order as one undoable edit.
 
 Example: Spot and Drill share four centers. Importing both with their geometry creates four new centers shared by both operations. For operations alone, ask the operator to select compatible existing geometry. Never bind by coincident IDs or silently duplicate a pattern. Show unresolved references before committing and allow cancellation without changing the destination.
+
+### Agreed cutting data import
+
+Keep cutting parameters and tool assignments by default for both import modes that include operations. Offer separate options to clear feeds, spindle speeds and tool assignments on the incoming operations. Clear both XY and Z values for a selected category. Leave other parameters, the source file and existing destination operations unchanged. Geometry-only import needs no cutting-data controls.
+
+For retained tool assignments, compare source numbers and available native diameter snapshots with the local LinuxCNC table. Show missing or conflicting tools for explicit replacement or leave them unassigned. Never silently substitute by diameter or modify the table. If assignments are cleared, skip reconciliation. Missing required values remain unset in a saveable draft until supplied. Never substitute zero.
+
+### Next discussion - portable engraving text
+
+Consider a nameplate edited on one PC and opened at the mill without its original font. Proposed approach: retain editable text and layout settings alongside the resolved curves used for preview. Reuse those curves for unchanged text. If the font is unavailable, request an explicit replacement before rebuilding changed lettering. Decide whether the first release needs both single-stroke lettering and outlined fonts.
 
 ### Data model
 
