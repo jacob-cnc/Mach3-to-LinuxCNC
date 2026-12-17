@@ -181,9 +181,21 @@ Keep cutting parameters and tool assignments by default for both import modes th
 
 For retained tool assignments, compare source numbers and available native diameter snapshots with the local LinuxCNC table. Show missing or conflicting tools for explicit replacement or leave them unassigned. Never silently substitute by diameter or modify the table. If assignments are cleared, skip reconciliation. Missing required values remain unset in a saveable draft until supplied. Never substitute zero.
 
-### Next discussion - portable engraving text
+### Agreed engraving scope
 
-Consider a nameplate edited on one PC and opened at the mill without its original font. Proposed approach: retain editable text and layout settings alongside the resolved curves used for preview. Reuse those curves for unchanged text. If the font is unavailable, request an explicit replacement before rebuilding changed lettering. Decide whether the first release needs both single-stroke lettering and outlined fonts.
+Include single-stroke lettering and TrueType/OpenType outlines in the initial release. Bundle a small set of licensed single-stroke fonts. Support multiline text, height, character spacing, left/center/right alignment, placement, rotation, mirroring and straight or circular baselines. Offer bold where supported and direction reversal. Use DXF geometry for logos. Defer arbitrary curve baselines and CSV-driven variable text. Ordinary CSV geometry import stays in scope.
+
+Keep editable text, font identity and layout alongside the resolved native curves in JSON. Reopen and reproduce unchanged lettering without the installed font. If new lettering needs an unavailable font, require an explicit replacement and preview the changes. Never silently substitute fonts.
+
+### Agreed basic serialization
+
+Include prefix, starting number, increment, minimum digits with zero padding and suffix. Resolve the text per blank at generation. Show the complete work-offset-to-text list for review before running. Keep the resolved strings and curves with the generated revision. No automatic machine-side counter.
+
+Proposed repeatability rule: assign numbers in selected placement order before scheduling operations. G54 through G57 retain TW-0001 through TW-0004 whether grouped by blank, operation or tool. Preview and regeneration do not consume numbers. A new batch requires an explicit change of starting number. If placements change, show the revised mapping before generation.
+
+### Next discussion - Z references and approach
+
+Separate the workpiece surface and requested bottom from the feed transition and travel clearance. Compare job defaults with per-operation overrides for a recessed feature. Keep effective absolute Z values visible even when a value is derived from a margin. A local surface alone provides no evidence that the space above it is clear.
 
 ### Data model
 
