@@ -1,5 +1,13 @@
 # Handoff notes
 
+### 2026-12-18 (reboot check) - Mill PC: RT tuning confirmed clean across a boot
+
+- **The last reboot-gated item is closed.** Jacob rebooted after the late session on 2026-12-18; the machine came up at 09:57 PST on `6.12.122+deb13-rt-amd64 #1 SMP PREEMPT_RT` with `/proc/cmdline` matching `/etc/default/grub` and `/sys/devices/system/cpu/isolated` = `2-3`.
+- **`cpu-performance.service` ran from the boot path, not by hand.** `Result=success`, `NRestarts=0`, started 09:57:45 and finished 09:57:46 - inside the 9.9 s userspace startup (`systemd-analyze`: 3.958 s kernel + 9.937 s userspace). The journal for the boot shows every action applied: governor `performance`, `POLL C1` on cpu0/1 and `POLL` on the isolated cpu2/3, `pfifo_fast` on `eno1`, and **both** `irq/124-eno1` and `napi/eno1-8193` raised to FIFO 70. Checklist item ticked with that evidence.
+- **`check-pc-setup.sh` is 36 PASS / 0 WARN / 0 FAIL again**, byte-identical in outcome to the pre-reboot run, so nothing about the tuning was living only in the running session. No failed units, system or user. Throttle counters sum to 0.
+- **The session-state work also survived**, which was worth checking because it is not systemd-managed: Bluetooth still fully masked (`bluetooth.service`, `blueman-mechanism.service`, `bluetooth.target`) with neither `bluetooth` nor `bnep` loaded, the Solaar daemon autostarted as `solaar --window=hide`, the Bolt receiver (`046d:c548`) enumerated, and the `XTerm.vt100.translations` resource merged from `~/.Xresources`.
+- **Unticked items: 18 -> 17.** Everything left is physical work, a decision for Jacob, or gated on the machine - nothing further is verifiable from this session without hardware. The two open decisions stand unchanged: whether `setup_mill_venv.sh` should tolerate the `pip check` false positive, and how `openssh-server` should be restricted to the shop network. Nothing was done to the 7I95T and no motion is enabled.
+
 ### 2026-12-18 (late) - Mill PC: LinuxCNC 2.9.10 installed, runtime built, real-time tuning applied and measured
 
 - **The reboot happened.** `uname -a` reports `6.12.122+deb13-rt-amd64 #1 SMP PREEMPT_RT`, and `/proc/cmdline` matches `/etc/default/grub` exactly - every configured argument live, nothing missing, nothing extra, `/sys/devices/system/cpu/isolated` = `2-3`. The two items the previous entry left open are closed.
