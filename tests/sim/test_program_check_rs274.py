@@ -53,7 +53,7 @@ def test_work_zero_too_high_is_caught_on_the_retract_line(tmp_path):
     r = check_program(text(TC_DEMO), ini)
     assert r.ok and not r.passed
     axis, line, msg = r.limit_problems[0]
-    assert axis == "Z" and line == 8 and "above 0.0000" in msg      # G0 Z0.25
+    assert axis == "Z" and line == 8 and "above 0.0001" in msg      # G0 Z0.25; SIM MAX_LIMIT 0.0001 (352a41e)
 
 
 def test_spindle_tool_and_length_are_assumed_from_the_controller(tmp_path):

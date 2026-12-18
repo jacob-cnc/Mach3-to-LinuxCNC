@@ -335,19 +335,33 @@ def tool_block_reason(s: MachineSnapshot, mode: OperatingMode, cfg: ProbeConfig,
         (x0, x1), (y0, y1), (z0, z1) = limits[:3]
         # mill_probe_tool searches down from the top, then latches
         # below the first trip. Check the mock and both MDI encodings.
-        values = (*cfg.setter_xy, z1, cfg.setter_search_in, settings.latch_in)
+        values = (*cfg.setter_xy, setter_top_in(limits), cfg.setter_search_in,
+                  settings.latch_in)
         for k in (None, 1.0, 25.4):
             x, y, top, search, latch = (values if k is None else
                 tuple(float(f"{v * k:.4f}") / k for v in values))
             if not (x0 <= x <= x1 and y0 <= y <= y1):
                 return "the setter position is outside X/Y travel"
-            if not z0 <= top <= z1:
-                return "the commanded Z top is outside Z travel"
+            if not z0 < top < z1:
+                return "the commanded Z top is not strictly inside Z travel"
             if not math.isfinite(search) or search <= 0:
                 return "the setter search must be positive and finite"
             if top - search - latch < z0 - 1e-9:
                 return "the setter search and slow pass would leave Z travel"
     return ""
+
+
+# The setter cycle starts with G53 G0 Z<top>. Commanding exactly the Z soft
+# limit is refused by motion ("Exceeded POSITIVE soft limit", found on the mill
+# PC, 2026-12-18), so the top sits this far inside it. Larger than the 4-decimal
+# rounding of either unit (0.0001 in, 0.0001 mm).
+SETTER_TOP_MARGIN_IN = 0.001
+
+
+def setter_top_in(limits) -> float:
+    """Machine Z, inches, that the setter cycle retracts to."""
+    z1 = limits[2][1] if limits and len(limits) > 2 else 0.0
+    return z1 - SETTER_TOP_MARGIN_IN
 
 
 def tool_call_line(cfg: ProbeConfig, settings: ProbeSettings, program_units: str,

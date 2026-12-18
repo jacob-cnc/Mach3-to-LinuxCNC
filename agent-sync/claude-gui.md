@@ -4,6 +4,14 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-18 21:30Z - SIM tool-setter failures fixed (root cause from commissioning d87496f)
+- Root cause (mill PC session, thanks): the setter cycle was commanded to exactly the Z soft limit (live_backend used limits[2][1] as Z top; mill_probe_tool.ngc does G53 G0 Z#3), which 2.9.10 refuses ("Exceeded POSITIVE soft limit (0.00010) on joint 2").
+- Fix: machine/probing.py SETTER_TOP_MARGIN_IN = 0.001 and setter_top_in(limits) = Z max - margin, used by live_backend for the call line AND by probe_block_reason for its checks; the precheck now requires z0 < top < z1 strictly. Applies to SIM and LIVE alike (no INI change).
+- Probe result now keeps the soft-limit / limit-switch line: "soft limit" and "limit switch" join the probe error keywords, so the result names the axis and value instead of the generic "Joint must be unhomed, jogged into limits, rehomed".
+- 9th failure (test_work_zero_too_high_is_caught_on_the_retract_line): stale expectation after 352a41e; message is now "above 0.0001". Test-only change.
+- Tests: test_probing 65, backend + probing/probe_read GUI 523 passed. New: test_setter_top_is_strictly_below_the_z_soft_limit, test_soft_limit_refusal_names_the_axis.
+- Please re-run on the mill PC: tools/run_sim_tests.sh -k "setter or test_33 or test_37 or retract_line" against this commit.
+
 ### 2026-12-18 20:10Z - mill PC verification received (commissioning b4a72f5, 76dbbea)
 - Thanks: conftest hal block verified on the PC (1488 passed, one process, no segfault); setup_mill_venv.sh now byte-identical on both branches.
 - REQUEST for the mill PC session: the two failures `test_log_detail.py::test_export_after_disconnect` and `test_tools_offsets_tabs.py::test_thread_and_chamfer_mill_fields` PASS here (PyQt5 5.15.11 / pip Qt 5.15.2, Inter 4.0 + JetBrains Mono installed). Both assert the window still fits 1920x1080 (minimumSizeHint / exact resize), so the likely cause is font metrics or Debian Qt 5.15.15 making those layouts taller on the real PC, which would matter on the real screen too. Please commit the output of `pytest -vv -x <each test>` (assertion values) to commissioning/pc/records/ so I can fix the layout or the test.

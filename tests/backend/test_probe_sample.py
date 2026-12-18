@@ -102,3 +102,24 @@ def test_compound_report_requires_confirmed_trip(tmp_path, kind, values, trip):
     assert result.machine_in == (st.probed_position if trip else ())
     assert result.contacts == (values if trip else ())
     assert result.error == ("" if trip else "aborted")
+
+
+def test_soft_limit_refusal_names_the_axis(tmp_path):
+    """Mill PC, 2026-12-18: the setter's first move was refused with
+    'Exceeded POSITIVE soft limit (0.00010) on joint 2' followed by the generic
+    'Joint must be unhomed, jogged into limits, rehomed'. The result must keep
+    the line that names the axis and value."""
+    module, st, calls = fake_linuxcnc(write_ini(tmp_path, "sim"))
+    backend = LiveBackend(OperatingMode.SIM, linuxcnc_module=module)
+    backend._probe_cfg = ProbeConfig(work_probe=True, tool_setter=True)
+    backend._comp = FakeComp({"probe-work": False, "probe-tool": False,
+                              "probe-select": 2, "probe-fault": False})
+    backend._bound = set(backend._comp)
+    backend._probe_run = dict(kind="tool", select=2, started=True, id="t", t0=0.0)
+    module.NML_ERROR, module.OPERATOR_ERROR, module.NML_TEXT = 1, 2, 3
+    channel = iter([(1, "Exceeded POSITIVE soft limit (0.00010) on joint 2"),
+                    (1, "Joint must be unhomed, jogged into limits, rehomed")])
+    backend._err.poll = lambda: next(channel, None)
+    snap = backend.poll()
+    assert not snap.probe_busy and not snap.probe_result.ok
+    assert "POSITIVE soft limit (0.00010) on joint 2" in snap.probe_result.error

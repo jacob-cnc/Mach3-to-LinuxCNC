@@ -1031,7 +1031,7 @@ class LiveBackend(MachineBackend):
         from machine.probing import (  # noqa: PLC0415
             BORE, OUTSIDE_KINDS, SELECT_PINS, TOOL_KINDS, ProbeSettings, bore_call_line,
             call_line, outside_call_line, probe_block_reason, select_for, tip_diameter,
-            tool_call_line)
+            setter_top_in, tool_call_line)
         settings = settings or ProbeSettings()
         cfg = self.probe_config()
         block = manual_block_reason(self._snap) or probe_block_reason(
@@ -1042,8 +1042,7 @@ class LiveBackend(MachineBackend):
         if block:
             line = kind
         elif kind in TOOL_KINDS:
-            z_top = self._ini.limits[2][1] if len(self._ini.limits) > 2 else 0.0
-            line = tool_call_line(cfg, settings, units, z_top)
+            line = tool_call_line(cfg, settings, units, setter_top_in(self._ini.limits))
         elif kind == BORE:
             line = bore_call_line(settings, units)
         elif kind in OUTSIDE_KINDS:
@@ -1101,7 +1100,10 @@ class LiveBackend(MachineBackend):
             self._probe_run = None
             msgs.append(fault)
             return False
-        words = ("probe", "setter", "contact", "abort")
+        # "soft limit" / "limit switch": the line that names the axis and value
+        # ("Exceeded POSITIVE soft limit (0.00010) on joint 2") must not be lost
+        # behind the generic "Joint must be unhomed, jogged into limits" after it.
+        words = ("probe", "setter", "contact", "abort", "soft limit", "limit switch")
         run.setdefault("errors", []).extend(
             m for m in msgs if any(w in m.lower() for w in words))
         run.setdefault("other", []).extend(msgs)

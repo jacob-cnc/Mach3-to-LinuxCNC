@@ -300,12 +300,28 @@ def test_setter_reserves_slow_pass_and_checks_both_mdi_encodings():
     def check(cfg=CFG, limits=LIMITS):
         return why(tool_snap(), cfg=cfg, limits=limits, kind="tool")
 
-    assert check(replace(CFG, setter_search_in=2.95)) == ""
-    assert "leave Z travel" in check(replace(CFG, setter_search_in=2.96))
+    # the top sits SETTER_TOP_MARGIN_IN (0.001) below the Z soft limit
+    assert check(replace(CFG, setter_search_in=2.949)) == ""
+    assert "leave Z travel" in check(replace(CFG, setter_search_in=2.95))
     assert "leave Z travel" in check(replace(CFG, setter_search_in=2.94996),
                                     LIMITS[:2] + ((-2.99998, 0.0),))
-    assert "Z top" in check(limits=LIMITS[:2] + ((-3.0, -0.00004),))
+    assert "Z top" in check(limits=LIMITS[:2] + ((-0.0005, 0.0),))
     assert "X/Y travel" in check(replace(CFG, setter_xy=(14.50006, 10.5)),
                                   ((0, 14.50007),) + LIMITS[1:])
     for invalid in (-0.1, 0.00001, float("nan")):
         assert check(replace(CFG, setter_search_in=invalid))
+
+
+def test_setter_top_is_strictly_below_the_z_soft_limit():
+    """Mill PC, 2026-12-18: G53 G0 Z<exactly MAX_LIMIT> is refused by motion
+    ("Exceeded POSITIVE soft limit (0.00010) on joint 2"), so every setter
+    cycle failed before probing. The commanded top keeps a margin in both units."""
+    from machine.probing import SETTER_TOP_MARGIN_IN, setter_top_in, tool_call_line
+    sim = LIMITS[:2] + ((-3.0, 0.0001),)
+    top = setter_top_in(sim)
+    assert top == pytest.approx(0.0001 - SETTER_TOP_MARGIN_IN) and top < 0.0001
+    for units, k in (("G20", 1.0), ("G21", 25.4)):
+        line = tool_call_line(CFG, ProbeSettings(), units, top)
+        sent = float(line.split("[")[3].rstrip("] ")) / k
+        assert sent < 0.0001
+    assert why(tool_snap(), cfg=CFG, limits=sim, kind="tool") == ""
