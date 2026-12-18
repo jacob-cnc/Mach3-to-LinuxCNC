@@ -51,6 +51,15 @@ separately, on Windows and Linux.
 From a clone of this repository on the mill PC, after LinuxCNC 2.9.10 is installed
 and configured:
 
+`python3-pyqt5` is listed as a Debian dependency above but does not appear in the
+commands below, because it does not need to: `linuxcnc-uspace` depends on it, so
+step 7 of the install guide already brought in `python3-pyqt5` 5.15.11+dfsg-2
+together with `qtopengl`, `qtsvg`, `qsci` and `sip`. Confirm rather than install:
+
+~~~sh
+dpkg-query -W -f='${binary:Package} ${Version}\n' 'python3-pyqt5*'
+~~~
+
 ~~~sh
 sudo apt install -y fonts-jetbrains-mono fonts-inter
 
@@ -66,6 +75,29 @@ The environments are built from Debian's `/usr/bin/python3` **with system site
 packages visible**, so Qt and the LinuxCNC bindings stay where Debian put them and
 are never replaced by a pip copy. `PYTHONNOUSERSITE=1` and `-I` keep any stray
 `~/.local` directory and inherited `PYTHONPATH` out of the result.
+
+> **`pip check` cannot be clean on Debian 13, and that makes
+> `setup_mill_venv.sh` exit 1.** On the mill PC both `.venv-mill` and
+> `.venv-mill-test` built correctly and `check_mill_runtime.py` exited 0, but the
+> script still returned 1, because its `pip check` step reports:
+>
+> ~~~
+> apt-listchanges 4.8 requires debconf, which is not installed.
+> ~~~
+>
+> This is a false positive and nothing to do with the mill. `debconf.py` is
+> present at `/usr/lib/python3/dist-packages/debconf.py` and imports fine, but
+> `python3-debconf` ships no `.dist-info`/`.egg-info`, so pip cannot see it as a
+> distribution — while `apt-listchanges` *does* ship metadata declaring
+> `Requires-Dist: debconf`. It reproduces on `/usr/bin/python3 -m pip check` too,
+> so it is neither caused by the virtual environment nor by
+> `--system-site-packages`.
+>
+> It was left failing rather than papered over, because making the check pass by
+> relaxing it would also hide a real dependency break later. **Open decision for
+> Jacob:** either accept exit 1 as expected on Debian 13 and have the checklist
+> say so, or have `setup_mill_venv.sh` filter this one known line and fail on any
+> other. Do not simply drop the `pip check` step.
 
 Record the setup script's exit code and the checker's exit code separately. Setup
 can leave a populated environment behind after a failed check, and that

@@ -6,6 +6,12 @@ the mini PC the lathe runs, and the menu labels change between EliteDesk
 generations and BIOS revisions. Match each item by **function**, not by the exact
 wording below, and skip what the machine does not offer.
 
+> **The mill PC has now been through this page.** What it actually offered, what
+> was set and what does not exist on it is recorded in
+> [as applied on the mill PC](#as-applied-on-the-mill-pc) at the foot of this
+> page. Read that before the tables: four of the suggestions below have no
+> counterpart in this machine's firmware.
+
 Enter setup with **F10** during power-on, or **Esc** for the startup menu. The
 relevant pages are under **Advanced**, with Secure Boot and TPM under **Security**.
 
@@ -101,3 +107,68 @@ checked at that size.
 Re-run `latency-test` for at least 30 minutes under load after each significant
 BIOS change, and keep the results with the date and the settings they belong to.
 A BIOS setting with no measurement attached is an opinion.
+
+## As applied on the mill PC
+
+HP EliteDesk 800 G2 DM 65W, BIOS N21 Ver. 02.63, read and written on 2026-12-18
+and verified by reading the values back after a reboot. The as-found dump is
+[records/bios-asfound-2026-12-18.tsv](records/bios-asfound-2026-12-18.tsv).
+
+This machine exposes its whole BIOS through the `hp-bioscfg` driver at
+`/sys/class/firmware-attributes/hp-bioscfg/attributes`, one directory per
+setting, with no setup password set. Every change below was made by writing
+`current_value` from Linux rather than through the F10 menus, which is why the
+record is a dump rather than photographs. Changes take effect at the next boot,
+so read them back after rebooting and do not trust the write alone.
+
+### Changed
+
+| Setting, as HP names it | From | To |
+| --- | --- | --- |
+| Extended Idle Power States | Enable | **Disable** |
+| Runtime Power Management | Enable | **Disable** |
+| SATA Power Management | Enable | **Disable** |
+| PCI Express Power Management | Enable | **Disable** |
+| Active Management (AMT) | Enable | **Disable** |
+| Fast Boot | Enable | **Disable** |
+| Wake On LAN | Boot to Hard Drive | **Disabled** |
+
+### Deliberately not changed
+
+- **Turbo-boost: left `Enable`.** The suggestion above is "disabled, then test",
+  but that was written from a fanless N150 that throttled continuously. This
+  EliteDesk has a real cooler, so the honest order is to measure with turbo on
+  first and only disable it if the throttle counters or the jitter maximum say
+  to. Decide it from `latency-test`, not from the lathe's result.
+- **`Increase Idle Fan Speed(%)`: left 0.** See below — there is no "fan always
+  on" item to set.
+- **After Power Loss: left `Power Off`.** Jacob's decision, 2026-12-18. The
+  controller does not come back by itself after a shop power cut.
+- **Secure Boot: left enabled** (`Legacy Support Disable and Secure Boot
+  Enable`); `mokutil --sb-state` confirms it is on. Debian's signed real-time
+  kernel is expected to boot with it on, which is the fallback the table above
+  describes. If it ever does not, disable it here and write down that you did.
+- **VT-x, VT-d and TPM 2.0: left enabled**, per "Leave alone".
+
+### Settings this machine does not offer
+
+Four rows of the tables above have **no counterpart** in N21 02.63, so there is
+nothing to skip-and-wonder-about later:
+
+| Suggested setting | Status on this machine |
+| --- | --- |
+| C-State Control / package C-state limit | **Does not exist.** Idle depth is controlled only by `Extended Idle Power States`, plus `intel_idle.max_cstate=2` on the kernel command line. The command-line argument is doing the real work here, not the BIOS |
+| SpeedStep / EIST | **Does not exist** as a separate item. Nothing to leave enabled; the `performance` governor is the only control |
+| Hyper-Threading | **Does not exist**, and the question is moot: the i5-6500 has no hyper-threading at all. `lscpu --extended` shows CPU *n* on CORE *n* for all four, so `isolcpus=2,3` isolates two whole physical cores with no siblings left behind. The "Hyper-threading" section above needs no decision on this machine |
+| Fan always on / fan idle mode | **Does not exist.** The only fan item is `Increase Idle Fan Speed(%)`, a percentage floor, left at 0. The 65W chassis fan runs continuously regardless, so the thermal ramp-and-throttle cycle the lathe suffered is not reproduced by leaving it there. Revisit only if the throttle counters are non-zero |
+| Thunderbolt | Not fitted, no item |
+
+### One more correction
+
+"Update to HP's current BIOS for the model", under *Before changing anything*, was
+already satisfied as found. 02.63 is the newest N21 BIOS HP publishes for this
+model — SoftPaq `sp152286`, effective 2024-05-13, a security fix for
+CVE-2022-37019 and CVE-2022-37020. **No update was applied, and none is
+available.** Note that HP's N21 release notes say a newer BIOS cannot be
+downgraded afterwards, so on this family the update step is a one-way door;
+check the current version before taking it.

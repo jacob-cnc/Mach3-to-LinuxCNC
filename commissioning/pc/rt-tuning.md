@@ -13,7 +13,7 @@ settings exist to work around hardware the EliteDesk does not have.
 | Shallow idle states | Yes | Same reasoning on any Intel part |
 | Fixed clock frequency | Probably not | A thermal workaround for a fanless N150 |
 | `pfifo_fast` on the motion port | Yes | Cheap, and `fq_codel` has no business on a point-to-point link |
-| Threaded NAPI at FIFO 70 | Depends on the driver | Needed for Realtek `r8169`; check before applying |
+| Threaded NAPI at FIFO 70 | Depends on the driver | Needed for Realtek `r8169`; check before applying. The mill's motion port is an Intel I219-LM on `e1000e`, so expect the threaded-IRQ path instead — confirm on the real-time kernel |
 
 ## 1. Boot arguments
 
@@ -28,7 +28,10 @@ For the EliteDesk, keep the shape and choose the core split from
 `lscpu --extended`:
 
 - Reserve two cores for LinuxCNC and leave at least two for the desktop, the GUI
-  and CAM work. On a six-core part, `isolcpus=4,5 irqaffinity=0,1,2,3`.
+  and CAM work. On a six-core part, `isolcpus=4,5 irqaffinity=0,1,2,3`. The mill
+  PC's i5-6500 is four cores with no hyper-threading, so it takes the lathe's
+  `isolcpus=2,3 irqaffinity=0,1` unchanged — two isolated, two for everything
+  else, which is the minimum this rule allows.
 - If hyper-threading is left on, isolate **both siblings** of each isolated
   physical core. `lscpu --extended` lists the sibling pairs. Isolating one thread
   of a pair while the desktop uses the other defeats the purpose.
@@ -95,6 +98,21 @@ An Intel `e1000e` or `igc` port under PREEMPT_RT usually already has a threaded
 IRQ named `irq/NN-INTERFACE`, which the script raises in place. A Realtek port
 usually does not, and gets the threaded NAPI path instead. The script reports
 which thread it found and warns if it found none.
+
+**On the mill PC (`eno1`, `e1000e`) both exist.** The threaded IRQ
+`irq/124-eno1` was already present at the default priority 50 before tuning, and
+`/sys/class/net/eno1/threaded` was writable, so enabling threaded NAPI also
+created `napi/eno1-8193`. The script raises both to FIFO 70 and that is what it
+reported:
+
+~~~
+driver: e1000e
+RT FIFO 70: napi/eno1-8193 (pid 7528)
+RT FIFO 70: irq/124-eno1 (pid 893)
+~~~
+
+So the two paths are not alternatives on an Intel port under this kernel — read
+"which thread it found" as possibly both. Nothing needs skipping.
 
 ## 3. Verification
 
