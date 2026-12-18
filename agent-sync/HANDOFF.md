@@ -1,5 +1,18 @@
 # Handoff notes
 
+### 2026-12-18 (root cause) - SIM tool-setter failures: the cycle is commanded to exactly the Z soft limit
+
+**For the GUI thread.** Full working in `commissioning/pc/records/sim-tool-setter-rootcause-2026-12-18.md`. Investigated on the mill PC against `badd115`, simulation only.
+
+- **One cause behind all eight tool-setter failures.** `machine/live_backend.py:1045` sets `z_top = self._ini.limits[2][1]` - the Z **upper soft limit itself** - and passes it as the setter cycle's "Z top". `mill_probe_tool.ngc` opens with `G53 G0 Z#3`, so the cycle's first move is commanded to exactly the limit, with no margin. Motion refuses it: **`Exceeded POSITIVE soft limit (0.00010) on joint 2`**. The probe never starts, which is why all six `test_setter_contact_fault` variants and `test_33` and `test_37` fail identically, before reaching the behaviour each one tests.
+- **Proved by changing one thing.** Same machine, same cycle, `G53 G0 Z#3` -> `G53 G0 Z[#3 - 0.0005]`: as shipped `ok=False` with the soft-limit error and Z never leaving the top; with 0.0005 in of margin `ok=True`, trip at machine Z **-2.2500550**, both touches, `mill_second_touch_ok`. Simulated setter at -2.25 in both.
+- **The precheck accepts what the controller refuses.** `machine/probing.py:344` tests `z0 <= top <= z1`, so `top == z1` passes and the cycle is ACCEPTED, then fails inside the controller. It even loops `k in (None, 1.0, 25.4)` to model unit rounding - but only for the check, never for the value sent.
+- **The INI already saw this coming.** `config/sim/industry-mill-sim.ini` carries `# 0.0001 above HOME: a move to machine Z0 through a G21 tool offset can round` and sets `MAX_LIMIT = 0.0001`. The margin was raised once to absorb rounding, and the GUI then took the new limit as its commanded top, recreating zero margin at the new boundary.
+- **Suggested fix, your call:** command a top strictly below the limit, with the margin applied at `live_backend.py:1045` so every caller gets it, and tighten `probing.py:344` to reject a top that is not strictly inside travel.
+- **Second, separate defect worth fixing with it.** `ProbeResult.error` carries only `Joint must be unhomed, jogged into limits, rehomed` and **drops `Exceeded POSITIVE soft limit (0.00010) on joint 2`** - the line naming the axis and value - because of `setdefault("controller_error", msgs[-1])` at `live_backend.py:561`. Both lines do reach `MachineSnapshot.messages`, so only the probe result is impoverished. On the machine this sends an operator hunting a homing fault that does not exist.
+- **Two theories tested and discarded**, recorded so nobody repeats them: `SETTER_ZERO_Z = -3.5` sitting below `MIN_LIMIT = -3.0` (it is only used to turn a trip into a length, never a move target), and the `T1` `Z+1.0` tool length offset (cancelling it with `G49` changes nothing - the failure is identical).
+- **Not investigated:** the ninth SIM failure, `test_program_check_rs274.py::test_work_zero_too_high_is_caught_on_the_retract_line`, which is unrelated to probing.
+
 ### 2026-12-18 (pip check, closed) - setup_mill_venv.sh taken verbatim from the GUI branch
 
 - **Done: this branch's `tools/setup_mill_venv.sh` is now byte-identical to `origin/claude/mill-gui-foundation`'s** (sha256 `ce7a47bf…`, executable bit kept). It is the union the GUI thread settled as `03b6c26`: the anchored, version-agnostic pattern from commissioning `9388529` plus that branch's `import debconf` guard. **The merge conflict flagged in the deployment record is gone** - the two branches now hold the same file, so change it in one place and copy it to the other.
