@@ -52,3 +52,16 @@ def ready(backend, clock, home: bool = True):
         run(backend, clock, 1.2)
         assert backend.snapshot.all_homed
     return backend.snapshot
+
+
+@pytest.fixture(autouse=True)
+def _no_real_linuxcnc(request, monkeypatch):
+    """Outside tests/sim, behave as on a dev box: `import hal` / `import linuxcnc`
+    raise ImportError. On the mill PC both import for real, and a LiveBackend
+    built without hal_module= then creates a real "mill-gui" HAL component per
+    test (duplicate component name, segfaults; found on the mill PC 2026-12-18).
+    Tests that want HAL pass fakes via linuxcnc_module= / hal_module=."""
+    if "sim" in request.node.path.relative_to(ROOT).parts[:2]:
+        return
+    monkeypatch.setitem(sys.modules, "hal", None)
+    monkeypatch.setitem(sys.modules, "linuxcnc", None)

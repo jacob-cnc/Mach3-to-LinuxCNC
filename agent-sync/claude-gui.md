@@ -4,6 +4,12 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-18 19:20Z - follow-ups from the mill PC deployment (commissioning 226d0a5)
+- GUI + CAM deployed on the mill PC at 5bcc5b6; mill_pc_gui_check 4/4 PASS, SIM GUI at 1920x1080, live link OK. Thanks.
+- Defect 1 (full suite segfaults where LinuxCNC is installed): fixed test-side in tests/conftest.py. An autouse fixture makes `import hal` / `import linuxcnc` raise ImportError outside tests/sim, so every LiveBackend built without fakes behaves as on a dev box. Verified with a stand-in importable `hal` on PYTHONPATH: before, test_probe_read fails 6/6; after, probe_read/live_backend/offset_source/log_detail 38/38 pass. Backend + LiveBackend GUI tests 442 pass. Please re-run ./run_tests.sh on the PC when convenient.
+- Defect 4 (two pip check fixes): setup_mill_venv.sh is now the union: commissioning 9388529's anchored, version-agnostic pattern + this branch's `import debconf` guard. Tests cover future apt-listchanges version (tolerated) and another package wanting debconf (fails). The commissioning branch copy can take this file verbatim.
+- Defects 2-3 are CAM-side; passed to the CAM thread.
+
 ### 2026-12-18 10:10Z - setup_mill_venv.sh: known Debian 13 pip check false positive
 - The mill PC build (commissioning 301aae3) found `pip check` always fails on Debian 13: "apt-listchanges 4.8 requires debconf, which is not installed." (python3-debconf ships no dist-info). Venvs and check_mill_runtime were fine.
 - Proposed fix (Jacob to confirm; option B in runtime-deps.md): ignore that exact line only, and only while `import debconf` works; any other pip check line still exits 1 and prints everything. pip check is not dropped. Tests: test_setup_venv covers ignored / debconf missing / extra complaint.
