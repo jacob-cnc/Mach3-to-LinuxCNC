@@ -368,6 +368,12 @@ and Qt versions the checklist asks you to record, whether or not it passes. Reco
 exit code separately from the setup script's: a failed check can leave a populated
 environment behind.
 
+`tools/setup_mill_venv.sh` exits zero. The bare `pip check` above exits 1 on Debian
+13, reporting only `apt-listchanges ... requires debconf`, which is a packaging
+artefact of `python3-debconf` and not a mill problem; the setup script filters that
+one line and still fails on anything else. See
+[runtime-deps.md](runtime-deps.md) for why, and do not widen the filter.
+
 ## 15. Verify the whole build
 
 ~~~sh

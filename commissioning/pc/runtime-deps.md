@@ -76,10 +76,7 @@ packages visible**, so Qt and the LinuxCNC bindings stay where Debian put them a
 are never replaced by a pip copy. `PYTHONNOUSERSITE=1` and `-I` keep any stray
 `~/.local` directory and inherited `PYTHONPATH` out of the result.
 
-> **`pip check` cannot be clean on Debian 13, and that makes
-> `setup_mill_venv.sh` exit 1.** On the mill PC both `.venv-mill` and
-> `.venv-mill-test` built correctly and `check_mill_runtime.py` exited 0, but the
-> script still returned 1, because its `pip check` step reports:
+> **`pip check` cannot be clean on Debian 13.** Its sole complaint is:
 >
 > ~~~
 > apt-listchanges 4.8 requires debconf, which is not installed.
@@ -93,11 +90,23 @@ are never replaced by a pip copy. `PYTHONNOUSERSITE=1` and `-I` keep any stray
 > so it is neither caused by the virtual environment nor by
 > `--system-site-packages`.
 >
-> It was left failing rather than papered over, because making the check pass by
-> relaxing it would also hide a real dependency break later. **Open decision for
-> Jacob:** either accept exit 1 as expected on Debian 13 and have the checklist
-> say so, or have `setup_mill_venv.sh` filter this one known line and fail on any
-> other. Do not simply drop the `pip check` step.
+> **Resolved 2026-12-18 (Jacob's decision): `setup_mill_venv.sh` filters that one
+> line and fails on anything else.** The check is not disabled, only made
+> specific. The script matches the line anchored at both ends and without pinning
+> apt-listchanges' version, so a routine upgrade of that package does not
+> resurrect the failure; any additional complaint, including a different package
+> claiming to need `debconf`, still exits 1. Verified against a clean check, the
+> false positive alone, the false positive *alongside* a real breakage, a real
+> breakage alone, and a future apt-listchanges version.
+>
+> Two consequences worth knowing. **`setup_mill_venv.sh` now exits 0**, and
+> because the old failure killed the script under `set -e`, the final
+> `check_mill_runtime.py` step inside it had never actually run before this fix —
+> it had to be invoked by hand. **The bare `pip check` command in the block above
+> still exits 1**, because it is raw pip with no filter. That is expected; read
+> its output rather than its exit code.
+>
+> Do not drop the `pip check` step, and do not widen the filter pattern.
 
 Record the setup script's exit code and the checker's exit code separately. Setup
 can leave a populated environment behind after a failed check, and that

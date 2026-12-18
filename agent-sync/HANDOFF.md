@@ -1,5 +1,15 @@
 # Handoff notes
 
+### 2026-12-18 (pip check) - Mill PC: setup_mill_venv.sh filters the one Debian false positive
+
+- **Jacob's decision, taken: filter the line rather than accept exit 1.** `tools/setup_mill_venv.sh` now tolerates exactly `apt-listchanges <version> requires debconf, which is not installed.` and fails on anything else. The check is narrowed, not disabled.
+- **Premise re-verified before encoding it.** `debconf.py` is present at `/usr/lib/python3/dist-packages/debconf.py` and imports, `dpkg -S` confirms `python3-debconf` owns it, there is no `.dist-info`/`.egg-info` for it anywhere under `dist-packages`, and `apt_listchanges-4.8.dist-info/METADATA` really does declare `Requires-Dist: debconf`. The complaint is a Debian packaging artefact, not a mill dependency break.
+- **Pattern choices that matter if anyone edits this.** It is anchored at both ends (`^...\.$`) and does **not** pin apt-listchanges' version, so a routine upgrade of that package cannot resurrect the failure, while a *different* package claiming to need `debconf` is still a failure. Only the `pip check` non-zero branch inspects lines, so a genuinely clean check (`No broken requirements found.`) is not mistaken for a problem.
+- **Tested against five cases**, with the harness built by extracting the real block out of the shipped script so the test tracks the shipped code rather than a copy: clean check -> 0; false positive alone -> 0; **false positive alongside a real breakage -> 1, with only the real line reported**; real breakage alone -> 1; future apt-listchanges version -> 0. Then both real environments end to end: `.venv-mill` and `.venv-mill-test` each exit 0.
+- **A real bug fell out of this.** Under `set -euo pipefail` the old `pip check` line aborted the script, so the final `tools/check_mill_runtime.py` step *inside* `setup_mill_venv.sh` had never once run - it only ever passed because it was being invoked by hand afterwards. It runs now, and both environments report Python 3.13.5, PyQt5 5.15.11 / Qt 5.15.15, numpy 2.4.5, pyqtgraph 0.14.0.
+- **Note for operators:** a bare `PYTHONNOUSERSITE=1 .venv-mill/bin/python -I -m pip check`, as printed in the guide, **still exits 1**. That is raw pip with no filter and is expected; read its output, not its exit code. Documented in `runtime-deps.md` and `install-guide.md` section 14.
+- **Checklist: 17 -> 16 unticked.** The `pip check` item is ticked, and the two setup-exit-code items corrected from 1 to 0 with the earlier value kept on the record. One open decision remains: how `openssh-server` should be restricted to the shop network. Everything else left is physical or machine-gated.
+
 ### 2026-12-18 (reboot check) - Mill PC: RT tuning confirmed clean across a boot
 
 - **The last reboot-gated item is closed.** Jacob rebooted after the late session on 2026-12-18; the machine came up at 09:57 PST on `6.12.122+deb13-rt-amd64 #1 SMP PREEMPT_RT` with `/proc/cmdline` matching `/etc/default/grub` and `/sys/devices/system/cpu/isolated` = `2-3`.
