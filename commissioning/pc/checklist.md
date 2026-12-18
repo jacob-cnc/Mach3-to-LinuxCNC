@@ -28,7 +28,7 @@ governs that.
 
 ## Operating system
 
-- [ ] Debian 13 trixie installed from a verified image; the image checksum and signature were checked. Point release: _______
+- [ ] Debian 13 trixie installed from a verified image; the image checksum and signature were checked. **Point release: 13.8** (`/etc/debian_version`, read 2026-12-18). The point release is recorded; the **image checksum and signature are not**, and cannot be reconstructed after the fact — Jacob installed the OS before this record began, so only he can confirm whether the image was verified. Left unticked for that half alone.
 - [x] Xfce and LightDM, not GNOME. `lightdm.service` enabled and running.
 - [x] Hostname set to something that cannot be confused with the lathe. `MillingMachine`.
 - [x] All four Debian components present on every Debian source, in `sources.list` or `debian.sources`: `main contrib non-free non-free-firmware`. Corrected on 2026-12-18; as installed, the sources were missing components.
@@ -103,6 +103,7 @@ governs that.
 - [x] `unattended-upgrades` not installed. Confirmed absent — an unattended kernel or LinuxCNC change on a machine controller is exactly what this guards against.
 - [x] SSH reachable on the shop network only. **The earlier entry here was wrong and is corrected: `openssh-server` was installed and listening all along.** It arrived twice — `task-ssh-server` at Debian install time (2026-12-17 23:44, automatic) and again explicitly in the tools batch at 2026-12-18 00:21, which marked it manual. `ssh.service` is enabled and active, `sshd` 10.0p1 listening on `0.0.0.0:22` and `[::]:22`, password authentication on, `permitrootlogin without-password`, no firewall (no nftables rules, no ufw). Verified 2026-12-18 by `ss -tlnp` and by reading the banner off port 22.
 - [x] … and **"shop network only" is moot on this site**, which is why the item kept resisting a method. Jacob has **one flat Wi-Fi LAN** shared by the shop and the house (`wlp1s0`, 192.168.0.185/24, gateway 192.168.0.1) — there is no separate shop network to restrict to. The item as written assumed the lathe's two-network layout. `0.0.0.0` does include the motion port, but `eno1` is a point-to-point link to the 7I95T, which never initiates TCP, so nothing can reach port 22 there; a listening socket also generates no traffic, so the real-time path is unaffected. **The one thing that would change this: do not add a port-22 forward on the router** — that, not the bind address, is what would expose it beyond the LAN. Not verified from here, since it is a router setting.
+- [x] … and **reachability confirmed from a real client**: Jacob logged in from his Windows development machine on 2026-12-18 at 10:35 PST — `Accepted password for jacob from 192.168.0.145 port 52950 ssh2` in the `ssh` journal. Remote access over the flat Wi-Fi LAN is proven end to end, not just listening.
 - [ ] Power-loss behaviour matches what the BIOS was set to. BIOS "After Power Loss" is **Power Off** (Jacob's deliberate decision, 2026-12-18). Verifying it needs an actual power cut, so this is a physical test for Jacob.
 
 ## Close out
