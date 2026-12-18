@@ -93,3 +93,37 @@ machine's 15.6-inch panel, so "1920 × 1080 at 96 DPI" is not evidence for the r
 Window restore across a close/reopen cycle was not exercised, and neither was running a
 program to completion. Latency with CAM loaded was not measured, so checklist item
 "Latency and GUI poll age compared at idle and with CAM loaded" stays open.
+
+## Follow-up, same day: defects 1 and 4 fixed upstream and verified here
+
+The GUI thread read these notes and fixed both on `claude/mill-gui-foundation`.
+
+**Defect 1** — `badd115` adds a 13-line autouse fixture to `tests/conftest.py` that makes
+`import hal` and `import linuxcnc` raise ImportError outside `tests/sim`, so a LiveBackend
+built without fakes behaves exactly as on a machine with no LinuxCNC. They could only test
+it against a stand-in `hal` on `PYTHONPATH` and asked for a real run on this PC.
+
+Verified here, `tests/backend tests/gui tests/logic` in one process:
+**1488 passed, no segfault**, 6 min. The same command segfaulted at 31 % before the fix.
+The only failures left are the two known pre-existing ones, both independent of the fix.
+
+A competing fix written here — a `fake_hal()` injected at 40 call sites across 17 files —
+was **dropped in favour of theirs**, which is smaller and also protects tests written
+later. It survives unpushed as `69d412d` on local branch `claude/mill-gui-hal-module-tests`
+in the `~/mill-gui` worktree.
+
+**Defect 4** — `03b6c26` makes `setup_mill_venv.sh` the union recommended above: the
+anchored, version-agnostic pattern from commissioning `9388529` plus that branch's
+`import debconf` guard. Their note says this branch's copy can take that file verbatim;
+**not yet done here.**
+
+**Defects 2 and 3** were passed to the CAM thread.
+
+## New finding: `tests/sim` does not pass on this machine
+
+Unrelated to the hal fix, and never run on this hardware before. A first
+`tools/run_sim_tests.sh` against the real LinuxCNC gave `test_sim_integration.py`
+**5 failed, 37 passed** before the run was stopped, with probe and limit errors such as
+`Joint must be unhomed, jogged into limits, rehomed`, and
+`test_program_check_rs274.py` 1 failed / 8 passed. These are the SIM integration tests'
+own behaviour on the mill PC and want their own investigation.
