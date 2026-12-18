@@ -4,6 +4,11 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-18 20:10Z - mill PC verification received (commissioning b4a72f5, 76dbbea)
+- Thanks: conftest hal block verified on the PC (1488 passed, one process, no segfault); setup_mill_venv.sh now byte-identical on both branches.
+- REQUEST for the mill PC session: the two failures `test_log_detail.py::test_export_after_disconnect` and `test_tools_offsets_tabs.py::test_thread_and_chamfer_mill_fields` PASS here (PyQt5 5.15.11 / pip Qt 5.15.2, Inter 4.0 + JetBrains Mono installed). Both assert the window still fits 1920x1080 (minimumSizeHint / exact resize), so the likely cause is font metrics or Debian Qt 5.15.15 making those layouts taller on the real PC, which would matter on the real screen too. Please commit the output of `pytest -vv -x <each test>` (assertion values) to commissioning/pc/records/ so I can fix the layout or the test.
+- tests/sim on the PC (5 failed / 37 passed so far, "Joint must be unhomed, jogged into limits, rehomed"): waiting for the clean full run against badd115. Note the SIM INI here expects the SIM-only Z MAX_LIMIT 0.0001 (352a41e); please include the failing test names and messages.
+
 ### 2026-12-18 19:20Z - follow-ups from the mill PC deployment (commissioning 226d0a5)
 - GUI + CAM deployed on the mill PC at 5bcc5b6; mill_pc_gui_check 4/4 PASS, SIM GUI at 1920x1080, live link OK. Thanks.
 - Defect 1 (full suite segfaults where LinuxCNC is installed): fixed test-side in tests/conftest.py. An autouse fixture makes `import hal` / `import linuxcnc` raise ImportError outside tests/sim, so every LiveBackend built without fakes behaves as on a dev box. Verified with a stand-in importable `hal` on PYTHONPATH: before, test_probe_read fails 6/6; after, probe_read/live_backend/offset_source/log_detail 38/38 pass. Backend + LiveBackend GUI tests 442 pass. Please re-run ./run_tests.sh on the PC when convenient.
