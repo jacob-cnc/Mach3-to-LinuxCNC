@@ -61,3 +61,7 @@ if [[ "$1" == -c ]]; then exit "${DEBCONF_IMPORT:-0}"; fi
             with self.subTest("any other complaint still fails"):
                 self.assertEqual(invoke(pip_out=known + "\nfoo 1.0 requires bar, which is not installed."), 1)
                 self.assertNotIn("check_mill_runtime", calls.read_text())
+            with self.subTest("future apt-listchanges version is still tolerated"):
+                self.assertEqual(invoke(pip_out=known.replace("4.8", "5.0.1")), 0)
+            with self.subTest("another package wanting debconf still fails"):
+                self.assertEqual(invoke(pip_out=known.replace("apt-listchanges", "foo")), 1)
