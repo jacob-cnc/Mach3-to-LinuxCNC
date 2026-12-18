@@ -13,10 +13,10 @@ Photos 04-06 show handwritten axis letters on removable plugs. These provisional
 | Photo and mark | SW1 / 2 / 3 | Chart current | SW4 | SW5 / 6 / 7 / 8 |
 | --- | --- | --- | --- | --- |
 | 04 X | ON OFF ON | 3.5 A | OFF | OFF OFF ON ON |
-| 05 Y | ON OFF ? | 1.5 A if OFF, 3.5 A if ON | OFF | OFF OFF ON ON |
+| 05 Y | ON OFF ON | 3.5 A | OFF | OFF OFF ON ON |
 | 06 Z | OFF OFF ON | 3.0 A | OFF | OFF OFF ON ON |
 
-Y SW3 looks recessed or obscured. The chart associates SW4 OFF with half current and the common SW5-8 pattern with 1,600 pulses/revolution. Peak versus RMS remains unresolved. Axis scale also requires screw lead and transmission ratio.
+Jacob confirmed that Y SW3 is up, matching Y switches 1, 7 and 8. With up interpreted as ON, the Y bank matches X. The chart associates SW4 OFF with half current and the common SW5-8 pattern with 1,600 pulses/revolution. Peak versus RMS remains unresolved. Axis scale also requires screw lead and transmission ratio.
 
 The six power positions appear to read V- black, V+ red, A+ red, A- blue, B+ green and B- black. The signal plug appears to carry red/blue on PUL+/PUL- and green/black on DIR+/DIR-. The enable pair looks empty.
 
@@ -52,7 +52,7 @@ The wiring suggests an analog reference and a discrete command. Confirm the freq
 | [02](02-drive-power.jpg) | Drive supply range and motor plug | 2-Photo-2.jpg |
 | [03](03-motor-terminals.jpg) | Motor phases and pulse table | 3-Photo-3.jpg |
 | [04](04-x-switches.jpg) | X mark, switches and 24 V DC fan | 4-Photo-4.jpg |
-| [05](05-y-switches.jpg) | Y mark and unclear SW3 | 5-Photo-5.jpg |
+| [05](05-y-switches.jpg) | Y mark and switch bank (SW3 confirmed up by owner) | 5-Photo-5.jpg |
 | [06](06-z-switches.jpg) | Z mark and switches | 6-Photo-6.jpg |
 | [07](07-axis-outputs.jpg) | Axis output legends | 7-Photo-7.jpg |
 | [08](08-axis-wires.jpg) | Axis conductor grouping | 8-Photo-8.jpg |

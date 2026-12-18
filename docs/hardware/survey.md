@@ -25,7 +25,7 @@ With hazardous energy isolated and absence of voltage verified by a qualified pe
 | --- | --- | --- | --- |
 | F01 | Close-ups only | Owner handles mechanical layout. Record only electrical cable endpoints, supply locations and bonding interfaces | E00, E07 |
 | F02 | [MS-120-24 plate and filter](photos/mach-cabinet/README.md#supply-and-filter) | Trace 24 V loads and filter path, identify AC2, protection, disconnect and earth | E01, E02 |
-| F03 | [Marked drive banks and charts](photos/mach-cabinet/README.md#drive-settings) | Owner to trace X/Y/Z, check Y SW3, ON orientation, suffix and enable wiring | M01-M06, O01-O03 |
+| F03 | [Marked drive banks and charts](photos/mach-cabinet/README.md#drive-settings) | Owner to trace X/Y/Z, check ON orientation, suffix and enable wiring | M01-M06, O01-O03 |
 | F04 | [One motor](photos/steppers/fy56el300b-8p-nameplate.png) | Remaining plates, screw lead, drive ratio, travel, Z restraint and motor-to-axis identity | P4 scale and P6 |
 | F05 | [Drive and spindle identified](../spindle-review.md#installed-hardware). MK100-1S2.2G-DK and water-cooled GDZ-80-2.2B, 110 V, 400 Hz | Retain parameter backup. Verify supply compatibility, output ratings, motor current, direction limits, cooling, speed and run sources, jumper and fault assignments | S01–S02, O00. Both pumps manual. |
 | F06 | One switch per axis at X+, Y+, Z+, shared with home | Confirm wiring identities, polarity, contact states, overtravel protection, E-stop chain, reset and fault feedback | I01, I03, I05. Minimum and separate home switches absent |

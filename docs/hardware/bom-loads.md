@@ -66,7 +66,7 @@ Keep the drive supply separate pending inventory. Do not apply the field supply 
 
 | Evidence | Decision |
 | --- | --- |
-| [Drive charts and marked banks](photos/mach-cabinet/README.md#drive-settings) show FYDM504T and provisional switch readings. | Check suffix, Y SW3, current convention and signal limits before changes. |
+| [Drive charts and marked banks](photos/mach-cabinet/README.md#drive-settings) show FYDM504T and provisional switch readings. | Check suffix, current convention and signal limits before changes. |
 | [One FOYO FY56EL300B-8P](photos/steppers/fy56el300b-8p-nameplate.png) shows model and lot but no current. | Confirm all motor plates, winding connections and drive peak versus RMS settings. Motor phase amps cannot simply be summed as DC input amps. See [stepper supply principles](https://www.geckodrive.com/support/power-supply-basics/). |
 | E01 AC2 is unresolved. E04 5VP is for signal inputs. PS2 is the field supply. | Keep motor power separate from PS1 and PS2. No extra motor load in the 1.5 A field estimate. |
 
