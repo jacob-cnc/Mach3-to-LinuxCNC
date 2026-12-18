@@ -1,5 +1,14 @@
 # Handoff notes
 
+### 2026-12-18 (SSH) - Mill PC: the "openssh-server not installed" record was WRONG
+
+- **Correction. `openssh-server` has been installed and listening since the machine was built.** The late-session entry below claiming it was "deliberately not installed" is false. It arrived twice: `task-ssh-server` at Debian install time (2026-12-17 23:44, automatic), then again explicitly in the tools batch at 2026-12-18 00:21 (`apt-get install -y ... openssh-server ...`), which is what marked it manual. `ssh.service` enabled and active, `sshd` 10.0p1 on `0.0.0.0:22` and `[::]:22`, password auth on, `permitrootlogin without-password`, no nftables rules and no ufw. Confirmed by `ss -tlnp` and by reading the banner off port 22. **Anyone quoting that earlier line should stop.**
+- **The "shop network only" requirement is moot on this site, which is why it kept resisting a method.** Jacob has **one flat Wi-Fi LAN** shared by shop and house - `wlp1s0`, 192.168.0.185/24 via 192.168.0.1 - and no separate shop network. The checklist item inherited the lathe's two-network assumption. Both items rewritten to say so rather than left open.
+- **Binding to all interfaces is correct here, not a compromise.** `0.0.0.0` does include `eno1`, but that port is a point-to-point link to the 7I95T, which never initiates TCP, so port 22 is unreachable there; and an idle listening socket generates no traffic, so the real-time path is untouched. The thing that would actually expose it is a port-22 forward on the router - flagged in the record as the one thing not to add, and explicitly **not** verified from here because it is a router setting.
+- **Nothing was installed or configured for this.** The simplest system was the one already running. `avahi-daemon` is also already active and `MillingMachine.local` resolves to the Wi-Fi address, so `ssh jacob@MillingMachine.local` works without tracking the DHCP lease - no static address, no router configuration. Optional convenience only, from Jacob's own PC: `ssh-copy-id jacob@MillingMachine.local` (pubkey auth is already enabled machine-side).
+- **Checklist: 16 -> 15 unticked.** Both open decisions are now closed. Everything remaining is physical work or gated on the machine - nothing further is verifiable from a session without hardware.
+- **Lesson for the record:** the earlier session recorded an intention ("not installed, needs a decision") as a verified state without checking `ss`/`systemctl`. Check the listener, not the plan.
+
 ### 2026-12-18 (pip check) - Mill PC: setup_mill_venv.sh filters the one Debian false positive
 
 - **Jacob's decision, taken: filter the line rather than accept exit 1.** `tools/setup_mill_venv.sh` now tolerates exactly `apt-listchanges <version> requires debconf, which is not installed.` and fails on anything else. The check is narrowed, not disabled.

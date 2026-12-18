@@ -337,7 +337,14 @@ controller and a desktop.
 - **No surprise upgrades.** Do not install `unattended-upgrades`. Updates on a
   qualified machine are a deliberate act, followed by a latency re-check.
 - **Remote access.** `openssh-server` is enabled on the lathe and is worth having
-  here for log collection. Keep it on the shop network port only.
+  here for log collection. Keep it on the shop network port only *if the site has a
+  separate shop network*. On a site with one flat LAN there is nothing to restrict
+  to, and the default all-interfaces bind is correct: the motion port is a
+  point-to-point link to the Mesa card, which never initiates TCP, and an idle
+  listening socket costs the real-time path nothing. What matters instead is that
+  the router does not forward port 22 from the internet. Note that selecting
+  `task-ssh-server` during the Debian install already installs and enables it, so
+  check before concluding it is absent.
 - **Power loss.** Decide whether the EliteDesk should power on automatically after
   a power cut, and set it deliberately in the BIOS either way.
 
