@@ -5,7 +5,7 @@
 | Item | Evidence | Remaining uncertainty |
 | --- | --- | --- |
 | Water-cooled spindle | Jacob transcribed “GDZ-80-2. 2B 110V 400Hz” on 2026-12-15. Normalized model GDZ-80-2.2B. | No motor current, speed, pole count or reverse rating supplied. |
-| VFD | [Model](hardware/photos/vfd/model-and-power.jpeg), [angled plate](hardware/photos/vfd/angled-rating-plate.jpeg) and [second view](hardware/photos/vfd/label-behind-drivers.jpeg) identify MK100-1S2.2G-DK, 2.2 kW. Input appears single-phase AC 100–110 V, 20 A, 50/60 Hz. Output marked three-phase. | Partial obstruction across output ratings. Verify the exact variant's permitted mains range and output capability. The input current is not a breaker selection. |
+| VFD | [Full plate](hardware/photos/mach-cabinet/13-vfd-plate.jpg) confirms MK100-1S2.2G-DK, 2.2 kW. Single-phase 100-110 V AC, 20 A, 50/60 Hz input. Three-phase 0-110 V AC, 20 A, 0-600 Hz output. | Verify mains tolerance and [10 A filter routing](hardware/photos/mach-cabinet/README.md#supply-and-filter). Input current alone cannot determine breaker sizing. |
 
 The 400 Hz marking belongs to the spindle. It does not establish a configured maximum speed. The [HY table](https://www.nvcnc.net/wp-content/uploads/2021/06/HY-Spindle-motor.pdf) lists a 220 V version under the same model code. Do not transfer its current or speed to this 110 V unit.
 

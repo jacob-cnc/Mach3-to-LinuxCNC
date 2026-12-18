@@ -15,4 +15,6 @@ These photos document the Mach3 installation before conversion. The switch posit
 | VFD | [Control wiring and power terminal layout](vfd/control-and-power-wiring.jpeg) | IMG_7144.jpeg |
 | VFD | [Lower control row, metal jumper and power terminal markings](vfd/terminal-labels.jpeg) | IMG_7145.jpeg |
 
-GPS metadata was removed from the JPEG copies without recompressing the images. The PNG is unchanged.
+GPS metadata was removed from the JPEG copies above without recompression. The PNG is unchanged.
+
+[18 additional cabinet photos and findings](mach-cabinet/README.md) cover drive settings, controller wiring, the panel contact, supply, filter and complete VFD ratings.

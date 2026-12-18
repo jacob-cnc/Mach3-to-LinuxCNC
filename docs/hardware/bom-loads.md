@@ -66,11 +66,11 @@ Keep the drive supply separate pending inventory. Do not apply the field supply 
 
 | Evidence | Decision |
 | --- | --- |
-| [Three drives](photos/steppers/driver-labels.jpeg) appear to be FYDM504T-YHY. [Switch banks](photos/steppers/driver-dip-switches.jpeg) differ. | No confirmed YHY input limits or current table. Do not substitute a related model's voltage range or change switch positions. |
+| [Drive charts and marked banks](photos/mach-cabinet/README.md#drive-settings) show FYDM504T and provisional switch readings. | Check suffix, Y SW3, current convention and signal limits before changes. |
 | [One FOYO FY56EL300B-8P](photos/steppers/fy56el300b-8p-nameplate.png) shows model and lot but no current. | Confirm all motor plates, winding connections and drive peak versus RMS settings. Motor phase amps cannot simply be summed as DC input amps. See [stepper supply principles](https://www.geckodrive.com/support/power-supply-basics/). |
 | E01 AC2 is unresolved. E04 5VP is for signal inputs. PS2 is the field supply. | Keep motor power separate from PS1 and PS2. No extra motor load in the 1.5 A field estimate. |
 
-F02 first needs the installed drive PSU label showing output voltage, AC/DC, current and wattage, plus identification of its loads. F03/F04 need a readable drive side chart and axis mapping. Check simultaneous acceleration demand, deceleration overvoltage, supply protection behavior, input and temperature derating before replacing the supply.
+F02 needs the [24 V, 5 A supply](photos/mach-cabinet/README.md#supply-and-filter) traced to its loads. Identify any separate drive supply. F03/F04 still require axis tracing. Check simultaneous acceleration demand, deceleration overvoltage, supply protection behavior, input and temperature derating before replacing the supply.
 
 If 24 VDC and the 350 W comparison are confirmed, a 15 A / 360 W unit matches nominal capacity. A [Mean Well NDR-480-24](https://www.meanwell.com/Upload/PDF/NDR-480/NDR-480-SPEC.PDF) is a 20 A DIN rail comparison option with 384 W at the project 80% planning limit before derating. Neither is approved for ordering. Do not infer a 350 W continuous load or increase drive voltage from this comparison.
 
