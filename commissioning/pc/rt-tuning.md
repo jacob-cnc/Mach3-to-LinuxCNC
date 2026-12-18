@@ -13,7 +13,7 @@ settings exist to work around hardware the EliteDesk does not have.
 | Shallow idle states | Yes | Same reasoning on any Intel part |
 | Fixed clock frequency | Probably not | A thermal workaround for a fanless N150 |
 | `pfifo_fast` on the motion port | Yes | Cheap, and `fq_codel` has no business on a point-to-point link |
-| Threaded NAPI at FIFO 70 | Depends on the driver | Needed for Realtek `r8169`; check before applying |
+| Threaded NAPI at FIFO 70 | Depends on the driver | Needed for Realtek `r8169`; check before applying. The mill's motion port is an Intel I219-LM on `e1000e`, so expect the threaded-IRQ path instead — confirm on the real-time kernel |
 
 ## 1. Boot arguments
 
@@ -28,7 +28,10 @@ For the EliteDesk, keep the shape and choose the core split from
 `lscpu --extended`:
 
 - Reserve two cores for LinuxCNC and leave at least two for the desktop, the GUI
-  and CAM work. On a six-core part, `isolcpus=4,5 irqaffinity=0,1,2,3`.
+  and CAM work. On a six-core part, `isolcpus=4,5 irqaffinity=0,1,2,3`. The mill
+  PC's i5-6500 is four cores with no hyper-threading, so it takes the lathe's
+  `isolcpus=2,3 irqaffinity=0,1` unchanged — two isolated, two for everything
+  else, which is the minimum this rule allows.
 - If hyper-threading is left on, isolate **both siblings** of each isolated
   physical core. `lscpu --extended` lists the sibling pairs. Isolating one thread
   of a pair while the desktop uses the other defeats the purpose.
