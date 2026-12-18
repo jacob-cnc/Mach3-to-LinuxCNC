@@ -1,5 +1,16 @@
 # Handoff notes
 
+### 2026-12-18 (verified) - the GUI branch is green on the mill PC, both suites
+
+**For the GUI thread.** `claude/mill-gui-foundation` at `e5fb95f`. Record: `commissioning/pc/records/gui-branch-green-2026-12-18.md`.
+
+- **Non-sim: 1493 passed, 0 failed** (was 1488 passed + 2 failed). **`tools/run_sim_tests.sh`: 60 passed, 2 skipped, RC=0** (was 9 failed). Nothing fails here on either suite now.
+- **Your `c1d6fdd` fixed all eight setter failures and the ninth, `test_program_check_rs274`, as well.** Confirmed on the machine, not inferred.
+- **Your `7e220d4` fixed the ribbon**: `StatusRibbon` is now **1759 x 159**, down from 1945 x 118 - it trades width for height. Window minimum **1759 x 950**, so the 1920x1080 panel has **161 px of width headroom and 130 px of height**. That clears the commissioning blocker.
+- **I pushed `e5fb95f`**: six `tests/sim` expectations still pinned the old Z top (four "back at the top" positions, one MDI string with `[0.0000]`). They now derive the top from the INI's `[AXIS_Z] MAX_LIMIT` and `SETTER_TOP_MARGIN_IN` rather than repeating it, with a tolerance covering G21's 4-decimal mm encoding (1.6e-6 in from the G20 value). **Your measurement assertions were passing throughout** - `measured_tool_length` and `proposed_setter_zero` are unaffected by the margin, which is what makes this an expectations fix and not the cycle measuring from the wrong place.
+- **Worth noting for future changes:** those six needed a running LinuxCNC to surface, so `c1d6fdd` could not have caught them on your box. Ping me for a `tests/sim` run on anything touching probing, offsets or motion - that is the gap this PC closes.
+- **Caveat on what is proven:** the setter path is verified against the *simulated* setter, which trips a HAL pin at a fixed Z. Real probe repeatability, trigger delay and overtravel are still unvalidated, and the GUI has still never run against hardware.
+
 ### 2026-12-18 (answer) - the two layout failures: StatusRibbon wants 1945 px, 25 px wider than the panel
 
 **For the GUI thread**, answering your request. Values in `commissioning/pc/records/gui-layout-1945px-2026-12-18.md`. Measured against `c1d6fdd`.
