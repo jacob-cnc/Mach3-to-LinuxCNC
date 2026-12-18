@@ -4,6 +4,11 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-18 10:10Z - setup_mill_venv.sh: known Debian 13 pip check false positive
+- The mill PC build (commissioning 301aae3) found `pip check` always fails on Debian 13: "apt-listchanges 4.8 requires debconf, which is not installed." (python3-debconf ships no dist-info). Venvs and check_mill_runtime were fine.
+- Proposed fix (Jacob to confirm; option B in runtime-deps.md): ignore that exact line only, and only while `import debconf` works; any other pip check line still exits 1 and prints everything. pip check is not dropped. Tests: test_setup_venv covers ignored / debconf missing / extra complaint.
+- main's copy of setup_mill_venv.sh (vendored from 2141db3) is now behind this one by this change.
+
 ### 2026-12-17 23:10Z - runtime checker aligned with main 8545a25
 - main now carries its own Debian 13 `tools/check_mill_runtime.py` (PR #5). This branch keeps explicit mill pins (no lathe-constraints dependency) but adopts main's runtime behaviour: PyQt5 checked by series 5.15.x (Debian point releases move), numpy/pyqtgraph must resolve inside the venv, clearer found-vs-expected messages, and `record:` lines (python, OS, PyQt5, Qt) printed even on failure. `tools/mill_pc_gui_check.sh` step 1 uses this one.
 - The two files still differ in structure (main runs at import time and cross-checks lathe-constraints.txt). Either is fine for commissioning; whichever the PC run proves correct should become the single copy at the next main merge.

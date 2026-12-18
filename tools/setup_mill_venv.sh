@@ -22,5 +22,18 @@ export PYTHONNOUSERSITE=1
 unset PYTHONPATH QT_PLUGIN_PATH QT_QPA_PLATFORM_PLUGIN_PATH
 [[ -x "$VENV/bin/python" ]] || "$PY" -m venv --system-site-packages "$VENV"
 "$VENV/bin/python" -m pip install -r "$REQ"
-"$VENV/bin/python" -m pip check
+# pip check, minus one known Debian 13 false positive: python3-debconf ships no
+# dist-info, so pip cannot see it, while apt-listchanges declares
+# Requires-Dist: debconf (found on the mill PC, 2026-12-18; reproduces on
+# /usr/bin/python3). That exact line is ignored only while debconf.py really
+# imports; any other pip check complaint still fails the setup.
+KNOWN_FALSE="apt-listchanges 4.8 requires debconf, which is not installed."
+if ! out=$("$VENV/bin/python" -m pip check 2>&1); then
+    rest=$(printf '%s\n' "$out" | grep -vxF "$KNOWN_FALSE" || true)
+    if [[ -n "$rest" ]] || ! "$VENV/bin/python" -c "import debconf" 2>/dev/null; then
+        printf '%s\n' "$out" >&2
+        exit 1
+    fi
+    echo "pip check: ignoring the known Debian 13 debconf metadata false positive"
+fi
 "$VENV/bin/python" tools/check_mill_runtime.py "$@"

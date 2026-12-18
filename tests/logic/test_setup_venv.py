@@ -23,14 +23,19 @@ class SetupContract(unittest.TestCase):
                 py.write_bytes(b'''#!/usr/bin/env bash
 echo "${0##*.venv-mill} $*" >> calls
 if [[ "$1" == tools/check_mill_runtime.py ]]; then exit "$CHECK_RESULT"; fi
+if [[ "$1 $2" == "-m pip" && "$3" == check && -n "$PIP_CHECK_OUT" ]]; then
+    printf '%s\n' "$PIP_CHECK_OUT"; exit 1; fi
+if [[ "$1" == -c ]]; then exit "${DEBCONF_IMPORT:-0}"; fi
 ''')
                 py.chmod(0o755)
             calls = root / "calls"
 
-            def invoke(*args, status=0):
+            def invoke(*args, status=0, pip_out="", debconf=0):
                 calls.write_bytes(b"")
                 return subprocess.run(["bash", "tools/setup_mill_venv.sh", *args], cwd=root,
-                                      env=dict(os.environ, CHECK_RESULT=str(status)),
+                                      env=dict(os.environ, CHECK_RESULT=str(status),
+                                               PIP_CHECK_OUT=pip_out,
+                                               DEBCONF_IMPORT=str(debconf)),
                                       capture_output=True).returncode
 
             for args in [("--typo",), ("--test", "extra"), ("",)]:
@@ -46,3 +51,13 @@ if [[ "$1" == tools/check_mill_runtime.py ]]; then exit "$CHECK_RESULT"; fi
                         py + "-m pip check",
                         py + "tools/check_mill_runtime.py" + (" --test" if args else ""),
                     ])
+
+            known = "apt-listchanges 4.8 requires debconf, which is not installed."
+            with self.subTest("known Debian 13 false positive is ignored"):
+                self.assertEqual(invoke(pip_out=known), 0)
+                self.assertIn("/bin/python tools/check_mill_runtime.py", calls.read_text())
+            with self.subTest("not ignored when debconf does not import"):
+                self.assertEqual(invoke(pip_out=known, debconf=1), 1)
+            with self.subTest("any other complaint still fails"):
+                self.assertEqual(invoke(pip_out=known + "\nfoo 1.0 requires bar, which is not installed."), 1)
+                self.assertNotIn("check_mill_runtime", calls.read_text())
