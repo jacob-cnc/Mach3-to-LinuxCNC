@@ -65,7 +65,11 @@ class StatusRibbon(QWidget):
         bar.setStyleSheet(f"background: {COLORS['bg_status_bar']};")
         row = QHBoxLayout(bar)
         row.setContentsMargins(8, 6, 8, 6)
-        row.setSpacing(8)
+        # Width budget: the ribbon sets the window's minimum width and must fit
+        # 1920 px with worst-case readouts and the mill PC's fonts (Debian Qt
+        # 5.15.15 + Inter 4.1 measured 25 px over, 2026-12-18). Readouts stack
+        # in columns rather than sit side by side; test_ribbon_width guards it.
+        row.setSpacing(6)
         outer.addWidget(bar)
 
         self.btn_estop = big_button("E-STOP", "btn_danger")
@@ -150,20 +154,20 @@ class StatusRibbon(QWidget):
         wcol.addWidget(caption("Work offset"))
         # A plain readout, not a button-like chip, plus the offset itself
         # (Jacob 2026-12-16: active work offset clearly on the ribbon).
-        wrow = QHBoxLayout()
         self.chip_wcs = QLabel("--")
         self.chip_wcs.setObjectName("activeWcs")
         self.chip_wcs.setToolTip("Active work coordinate system (G54-G59.3)")
         self.chip_wcs.setStyleSheet(f"color: {COLORS['tab_active']}; font-family: {MONO};"
                                     f" font-size: 20pt; font-weight: bold;")
-        wrow.addWidget(self.chip_wcs)
+        wcol.addWidget(self.chip_wcs)
         self.lbl_wcs_values = QLabel("")
         self.lbl_wcs_values.setToolTip("Active work offset from machine zero")
         self.lbl_wcs_values.setStyleSheet(f"color: {COLORS['text_secondary']}; font-family: {MONO};"
                                           f" font-size: 9pt;")
-        wrow.addWidget(self.lbl_wcs_values)
-        wcol.addLayout(wrow)
+        wcol.addWidget(self.lbl_wcs_values)
+        wcol.addStretch(1)
         row.addLayout(wcol)
+        row.addSpacing(10)
         scol = QVBoxLayout()
         scol.addWidget(caption("Spindle (commanded)"))
         self.lbl_spindle = QLabel("--")
@@ -175,8 +179,8 @@ class StatusRibbon(QWidget):
         scol.addWidget(self.lbl_spindle)
         row.addLayout(scol)
 
-        # Readouts
-        rcol = QVBoxLayout()
+        # Feed and tool readouts sit under the spindle readout (width budget).
+        rcol = scol
         self.lbl_feed = QLabel()
         self.lbl_rpm = QLabel()
         self.lbl_tool = QLabel()
@@ -184,7 +188,6 @@ class StatusRibbon(QWidget):
             lab.setStyleSheet(f"color: {COLORS['text_primary']}; font-family: {MONO};")
             rcol.addWidget(lab)
         self.lbl_rpm.hide()          # the larger Spindle readout replaces it
-        row.addLayout(rcol)
         row.addStretch(1)
         lcol = QVBoxLayout()
         self.chip_link = Chip("LINK", "idle")

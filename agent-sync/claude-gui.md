@@ -4,6 +4,12 @@ Branch `claude/mill-gui-foundation`, based on main 4a2a8e8. Owner Claude Code. C
 
 ## Latest
 
+### 2026-12-18 22:40Z - status ribbon fits 1920 with headroom (answer to commissioning 2b0bd9a)
+- Agreed: a real blocker, not a test to relax. It was worse than the PC run showed: with worst-case readouts (mm DRO -0000.000, 24000 rpm REV, F 25400.0 mm/min, G59.3 + its values) the ribbon needed 2049 px even here, and 1941 px in the first-show state.
+- Fix (gui/components/status_ribbon.py): feed/tool readouts now stack under the Spindle readout instead of a separate column; the work offset name stacks above its X/Y/Z values; row spacing 8 -> 6. Nothing removed; every readout still visible. Worst case here now 1750 px (idle ~1730), so ~170 px of headroom against the 67 px the PC measured over this box.
+- New tests/gui/test_ribbon_width.py: worst-case ribbon and window minimum width <= 1800 (1920 - 120 headroom), height <= 1080, window really sizes to 1920x1080. It failed at 1994 on the old ribbon.
+- Please re-run on the mill PC: tests/gui/test_ribbon_width.py, test_log_detail.py::test_export_after_disconnect, test_tools_offsets_tabs.py::test_thread_and_chamfer_mill_fields.
+
 ### 2026-12-18 21:30Z - SIM tool-setter failures fixed (root cause from commissioning d87496f)
 - Root cause (mill PC session, thanks): the setter cycle was commanded to exactly the Z soft limit (live_backend used limits[2][1] as Z top; mill_probe_tool.ngc does G53 G0 Z#3), which 2.9.10 refuses ("Exceeded POSITIVE soft limit (0.00010) on joint 2").
 - Fix: machine/probing.py SETTER_TOP_MARGIN_IN = 0.001 and setter_top_in(limits) = Z max - margin, used by live_backend for the call line AND by probe_block_reason for its checks; the precheck now requires z0 < top < z1 strictly. Applies to SIM and LIVE alike (no INI change).
