@@ -92,12 +92,26 @@ are never replaced by a pip copy. `PYTHONNOUSERSITE=1` and `-I` keep any stray
 >
 > **Resolved 2026-12-18 (Jacob's decision): `setup_mill_venv.sh` filters that one
 > line and fails on anything else.** The check is not disabled, only made
-> specific. The script matches the line anchored at both ends and without pinning
-> apt-listchanges' version, so a routine upgrade of that package does not
-> resurrect the failure; any additional complaint, including a different package
-> claiming to need `debconf`, still exits 1. Verified against a clean check, the
-> false positive alone, the false positive *alongside* a real breakage, a real
-> breakage alone, and a future apt-listchanges version.
+> specific. It does two things together:
+>
+> * The line is matched **anchored at both ends and without pinning
+>   apt-listchanges' version**, so a routine upgrade of that package cannot
+>   resurrect the failure, while any other complaint — including a *different*
+>   package claiming to need `debconf` — still exits 1.
+> * The line is tolerated **only while `import debconf` actually works**. If
+>   `debconf` is ever genuinely missing, the script says so and exits 1 rather
+>   than waving through a real dependency break wearing a familiar message.
+>
+> This file is the **union of two independent fixes** written the same day —
+> commissioning `9388529` (the anchored, version-agnostic pattern) and mill GUI
+> `5bcc5b6` (the import guard) — settled on the GUI branch as `03b6c26` and taken
+> here **verbatim**, byte for byte, so the two branches cannot drift. Change it in
+> one place and copy it to the other.
+>
+> Verified on the mill PC against six cases: a clean check, the false positive
+> alone, a future apt-listchanges version, the false positive *alongside* a real
+> breakage, a different package wanting `debconf`, and `debconf` genuinely
+> missing. The first three pass, the last three exit 1.
 >
 > Two consequences worth knowing. **`setup_mill_venv.sh` now exits 0**, and
 > because the old failure killed the script under `set -e`, the final

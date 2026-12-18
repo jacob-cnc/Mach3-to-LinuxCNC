@@ -22,20 +22,14 @@ export PYTHONNOUSERSITE=1
 unset PYTHONPATH QT_PLUGIN_PATH QT_QPA_PLATFORM_PLUGIN_PATH
 [[ -x "$VENV/bin/python" ]] || "$PY" -m venv --system-site-packages "$VENV"
 "$VENV/bin/python" -m pip install -r "$REQ"
-
-# `pip check`, with exactly one Debian 13 false positive tolerated.
-#
-# python3-debconf installs /usr/lib/python3/dist-packages/debconf.py with no
-# .dist-info, so pip cannot see it as a distribution, while apt-listchanges
-# declares `Requires-Dist: debconf`. pip therefore reports a missing dependency
-# that is in fact installed and importable. It reproduces on /usr/bin/python3
-# with no venv at all, so it says nothing about the mill environment.
-#
-# Only that single line is allowed through. Any other complaint still fails the
-# script, which is the point: the check is not disabled, just made specific. The
-# pattern deliberately does not pin apt-listchanges' version, so a routine
-# upgrade does not resurrect the failure, and matching stays anchored to both
-# ends of the line.
+# pip check, with exactly one Debian 13 false positive tolerated.
+# python3-debconf installs debconf.py with no .dist-info, so pip cannot see it,
+# while apt-listchanges declares Requires-Dist: debconf (found on the mill PC,
+# 2026-12-18; reproduces on /usr/bin/python3 with no venv). The pattern is
+# anchored and does not pin apt-listchanges' version, so a routine upgrade does
+# not resurrect the failure. It is tolerated only while debconf really imports.
+# Any other complaint still fails the setup. (Union of commissioning 9388529 and
+# GUI 5bcc5b6.)
 DEBCONF_FALSE_POSITIVE='^apt-listchanges [0-9][0-9.]* requires debconf, which is not installed\.$'
 if pip_check_out="$("$VENV/bin/python" -m pip check 2>&1)"; then
     printf '%s\n' "$pip_check_out"
@@ -43,9 +37,12 @@ else
     printf '%s\n' "$pip_check_out"
     pip_check_rest="$(printf '%s\n' "$pip_check_out" | grep -Ev "$DEBCONF_FALSE_POSITIVE" | grep -v '^$' || true)"
     if [[ -n "$pip_check_rest" ]]; then
-        echo "" >&2
         echo "pip check: real problems beyond the known debconf false positive:" >&2
         printf '%s\n' "$pip_check_rest" >&2
+        exit 1
+    fi
+    if ! "$VENV/bin/python" -c "import debconf" 2>/dev/null; then
+        echo "pip check: debconf is reported missing and really does not import" >&2
         exit 1
     fi
     echo "pip check: only the known Debian debconf false positive (python3-debconf ships no dist-info) - treating as clean." >&2

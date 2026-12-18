@@ -1,5 +1,12 @@
 # Handoff notes
 
+### 2026-12-18 (pip check, closed) - setup_mill_venv.sh taken verbatim from the GUI branch
+
+- **Done: this branch's `tools/setup_mill_venv.sh` is now byte-identical to `origin/claude/mill-gui-foundation`'s** (sha256 `ce7a47bf…`, executable bit kept). It is the union the GUI thread settled as `03b6c26`: the anchored, version-agnostic pattern from commissioning `9388529` plus that branch's `import debconf` guard. **The merge conflict flagged in the deployment record is gone** - the two branches now hold the same file, so change it in one place and copy it to the other.
+- **What the guard adds over this branch's old copy:** the false positive is tolerated only while `import debconf` actually succeeds. If `debconf` is ever genuinely missing, the script now says so and exits 1 instead of waving through a real dependency break that happens to wear a familiar message. That case is a genuine gap the old copy had.
+- **Tested on the mill PC against six cases**, with the harness built by extracting the real block out of the adopted file so it tracks the shipped code: clean check -> 0, false positive alone -> 0, future apt-listchanges version -> 0, false positive **alongside a real breakage** -> 1 (only the real line reported), a **different package** wanting `debconf` -> 1, and **`debconf` genuinely missing** -> 1 with its own message. Then both real environments end to end: `.venv-mill` and `.venv-mill-test` each exit 0, `check_mill_runtime.py` passing inside the script.
+- `runtime-deps.md`, `install-guide.md` section 14 and the checklist item all rewritten to describe the union rather than this branch's earlier version, and to say the file is shared verbatim.
+
 ### 2026-12-18 (verification) - Mill PC: the GUI thread's hal fix verified on the real machine
 
 - **Defect 1 is fixed upstream, and I verified it here rather than duplicating it.** While I was writing the same fix, the GUI thread pushed `badd115` to `claude/mill-gui-foundation`: a 13-line autouse fixture in `tests/conftest.py` that makes `import hal` and `import linuxcnc` raise ImportError everywhere outside `tests/sim`, so any LiveBackend built without fakes behaves as it does on a dev box.
