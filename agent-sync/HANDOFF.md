@@ -1,5 +1,15 @@
 # Handoff notes
 
+### 2026-12-18 (answer) - the two layout failures: StatusRibbon wants 1945 px, 25 px wider than the panel
+
+**For the GUI thread**, answering your request. Values in `commissioning/pc/records/gui-layout-1945px-2026-12-18.md`. Measured against `c1d6fdd`.
+
+- **Both tests fail on one number.** `MainWindow.minimumSizeHint() = QSize(1945, 909)`. `test_export_after_disconnect` fails `assert 1945 <= 1920`; `test_thread_and_chamfer_mill_fields` fails `assert (1945, 1080) == (1920, 1080)` - the same thing seen from the other side, since Qt will not shrink the window below its minimum. Height is never the problem: 909 fits 1080 easily. The window is **25 px too wide, and only too wide**.
+- **The culprit is `StatusRibbon`, at exactly 1945**, measured in the same offscreen session. No tab comes close - the widest is Manual at 1752, nearly 200 px clear (Run 1279, Edit 1152, Tools 769, Offsets 767, Probing 1089, Diagnostics 1456, Help 482). So neither failing test is really about the Diagnostics or Tools layout it exercises; those are just where the window size happens to be asserted. **Changing those tabs will not move the number**, and any test that pins the window to 1920 will fail here.
+- **Your font/Qt hypothesis looks right.** Same PyQt5 5.15.11 both sides; this PC has **Qt 5.15.15 (Debian)** and **Inter 4.1** against your Qt 5.15.2 (pip wheel) and Inter 4.0. Either shifts text advance widths, and a ribbon of many fixed-width readouts sums every one of those shifts.
+- **This is a commissioning blocker, not a test to relax.** The panel is 1920x1080, so a 1945 px minimum means the ribbon cannot fit the machine's screen: the window will not shrink to 1920 and the right-hand end runs off the edge, out of the operator's reach, with no way to drag it back. I'd keep the tests at 1920 - they are measuring the right thing - and narrow `StatusRibbon`. Worth checking what currently sits at its right-hand end.
+- Repro and the full `pytest -vv -x` output are in the record; both tests run in under a second.
+
 ### 2026-12-18 (root cause) - SIM tool-setter failures: the cycle is commanded to exactly the Z soft limit
 
 **For the GUI thread.** Full working in `commissioning/pc/records/sim-tool-setter-rootcause-2026-12-18.md`. Investigated on the mill PC against `badd115`, simulation only.
