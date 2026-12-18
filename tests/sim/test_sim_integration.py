@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
@@ -33,12 +34,24 @@ if os.geteuid() == 0:
 from machine.cycle import ProgramState  # noqa: E402
 from machine.interface import CommandStatus, OperatingMode, PowerState  # noqa: E402
 from machine.live_backend import LiveBackend  # noqa: E402
+from machine.probing import SETTER_TOP_MARGIN_IN  # noqa: E402
 from tests.panel_readback import check_panel  # noqa: E402
 
 from tests.sim_session import headless, prepare_profile, record_profile  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 INI = os.path.join(ROOT, "config", "sim", "industry-mill-sim.ini")
+
+# The setter cycle retracts to SETTER_TOP_MARGIN_IN below the Z soft limit, not to
+# the limit itself: commanding the limit exactly is refused by motion ("Exceeded
+# POSITIVE soft limit", mill PC 2026-12-18). Read the limit from the INI so this
+# follows the config rather than repeating it.
+Z_MAX_IN = float(re.search(r"(?ms)^\[AXIS_Z\].*?^\s*MAX_LIMIT\s*=\s*([-\d.eE+]+)",
+                           Path(INI).read_text(encoding="utf8")).group(1))
+SETTER_TOP_IN = Z_MAX_IN - SETTER_TOP_MARGIN_IN
+# G21 sends the top as 4-decimal mm, so the inch value comes back a little coarser
+# than G20's: 0.0001 mm is 3.9e-6 in. One tolerance covers both encodings.
+SETTER_TOP_TOL = 5e-6
 DEMO = os.path.join(ROOT, "examples", "demo_pocket_outline.ngc")
 TC_DEMO = os.path.join(ROOT, "examples", "demo_tool_change_part.ngc")
 
@@ -1207,7 +1220,7 @@ def test_setter_contact_fault(backend, units, fault):
         else:
             error = "did not release" if fault == "stuck" else "insufficient backoff"
             assert error in result.error.lower()
-            assert s.axes[2].machine_in == pytest.approx(0.0, abs=1e-6)
+            assert s.axes[2].machine_in == pytest.approx(SETTER_TOP_IN, abs=SETTER_TOP_TOL)
         if fault != "early":
             assert s.probes["I13"].active
             assert not backend.probe_cycle("tool", ProbeSettings()).ok
@@ -1240,14 +1253,15 @@ def test_33_tool_setter_measures_length_from_the_top(backend):
         halcmd("setp", "sim-tool-setter.in1", str(-3.5 + 1.25))
         r = backend.probe_cycle("tool", ProbeSettings())
         ok(r)
-        assert "o<mill_probe_tool> call [14.5000] [10.5000] [0.0000] [2.6000]" in \
+        assert (f"o<mill_probe_tool> call [14.5000] [10.5000] "
+                f"[{SETTER_TOP_IN:.4f}] [2.6000]") in \
             [a for _t, c, a in backend.command_log if c.request_id == r.request_id][0]
         s = _probe_settle(backend, 90)
         res = s.probe_result
         assert res.request_id == r.request_id and res.ok, res
         assert measured_tool_length(res.machine_in[2], cfg) == pytest.approx(1.25, abs=2e-4)
         assert s.axes[0].machine_in == pytest.approx(14.5, abs=1e-6)
-        assert s.axes[2].machine_in == pytest.approx(0.0, abs=1e-6)
+        assert s.axes[2].machine_in == pytest.approx(SETTER_TOP_IN, abs=SETTER_TOP_TOL)
         assert next(t.z_offset_in for t in s.tools if t.number == 1) == pytest.approx(table)
         # Interrupt the final return after I13 has already released.
         r = backend.probe_cycle("tool", ProbeSettings())
@@ -1270,7 +1284,7 @@ def test_33_tool_setter_measures_length_from_the_top(backend):
         s = _probe_settle(backend, 90)
         assert not s.probe_result.ok and "tool setter: no contact" in \
             s.probe_result.error.lower(), s.probe_result
-        assert s.axes[2].machine_in == pytest.approx(0.0, abs=1e-6)
+        assert s.axes[2].machine_in == pytest.approx(SETTER_TOP_IN, abs=SETTER_TOP_TOL)
     finally:
         halcmd("setp", "sim-tool-setter.in1", "-100")
         if backend.poll().probe_busy:
@@ -1570,7 +1584,7 @@ def test_37_setter_calibration_with_the_reference_tool_is_a_proposal(sim, backen
         assert res.request_id == r.request_id and res.ok, res
         proposed = proposed_setter_zero(res.machine_in[2], cfg)
         assert proposed == pytest.approx(-3.4, abs=2e-4)
-        assert s.axes[2].machine_in == pytest.approx(0.0, abs=1e-6)   # back at the top
+        assert s.axes[2].machine_in == pytest.approx(SETTER_TOP_IN, abs=SETTER_TOP_TOL)   # back at the top
         assert open(ini_path, "rb").read() == ini_before              # no INI write
         assert backend.probe_config().setter_zero_z == -3.5
         with open(sim.parent / "tool.tbl") as f:
