@@ -20,7 +20,7 @@ governs that.
 - [ ] [Suggested settings](bios-elitedesk.md) reviewed against this machine's menus, item by item.
 - [x] Storage mode AHCI, UEFI boot, Fast Boot off. Fast Boot `Disable`, firmware mode UEFI. The boot disk is NVMe and no SATA device is fitted, so the AHCI item does not apply to it.
 - [x] Extended idle power states disabled, runtime power management disabled. Both read back `Disable` after the 2026-12-18 reboot.
-- [ ] Turbo decision made and recorded, with the latency result that justified it.
+- [x] Turbo decision made and recorded, with the latency result that justified it. **Turbo stays enabled, no frequency pin.** 31 minutes loaded on the tuned rt kernel gave servo tmax 49.7 µs (2.48 % of a 2 ms period), package 67 °C and **zero** throttle events on all four cores. The EliteDesk does not have the lathe's thermal problem, so the lathe's pin is not inherited — [records/latency-loaded-2026-12-18.md](records/latency-loaded-2026-12-18.md).
 - [x] Hyper-threading decision made and recorded, and `isolcpus` chosen to match. **No decision to make**: the i5-6500 has no hyper-threading, and the BIOS offers no such item. `isolcpus=2,3 irqaffinity=0,1` therefore isolates two whole physical cores with no siblings left behind.
 - [x] SATA and PCIe power management disabled, AMT disabled, fan always on. `SATA Power Management`, `PCI Express Power Management` and `Active Management (AMT)` all read back `Disable`. `Increase Idle Fan Speed(%)` left at 0; this BIOS has no "fan always on" item, and the 65W chassis fan runs continuously anyway.
 - [x] "After power loss" behaviour set deliberately. `Power Off` — Jacob's decision on 2026-12-18. The PC does not come back by itself after a shop power cut, so nothing is live until someone presses the button.
@@ -56,12 +56,12 @@ governs that.
 - [ ] Tuning service installed from `/usr/local/sbin`, enabled, and `systemctl status` clean after a reboot. Installed to `/usr/local/sbin/mill-rt-tuning.sh` with `NIC="eno1"`, unit enabled, and `systemctl status` clean now (`active (exited)`, `status=0/SUCCESS`) — **but the machine has not been rebooted since, so the after-a-reboot half is unverified.**
 - [x] Governor `performance` on every core. All four confirmed.
 - [x] Idle states: POLL everywhere, C1 on housekeeping cores only, nothing deeper. cpu0/cpu1 `POLL C1`, cpu2/cpu3 `POLL`.
-- [ ] Frequency pin decision recorded, with the throttle counts that justified it.
+- [x] Frequency pin decision recorded, with the throttle counts that justified it. **No pin** — `CPU_FREQ_KHZ` left empty in `mill-rt-tuning.sh`; the governor does the work alone. Throttle counts after the loaded run: 0 on every one of the 24 counters (core and package, four cores) — [records/throttle-after-loaded-2026-12-18.txt](records/throttle-after-loaded-2026-12-18.txt).
 - [x] `pfifo_fast` on the motion port. `qdisc pfifo_fast 8001: root refcnt 2 bands 3` on `eno1`, replacing Debian's `fq_codel`.
 - [x] Motion-port receive thread found and running at FIFO 70; driver name recorded. Driver **`e1000e`**. **Two** threads found and both raised: the threaded IRQ `irq/124-eno1` that PREEMPT_RT creates for an Intel port, and `napi/eno1-8193` from enabling threaded NAPI. The guide expected the Intel case to use the IRQ thread alone; on this machine both exist and the script raises both, so the Realtek-specific concern does not arise.
-- [ ] Loaded `latency-test`, at least 30 minutes, recorded **after** tuning: _______
-- [ ] Thermal throttle counters after boot: **0 on all four cores, package and core, after the stock-kernel baseline** — [records/throttle-2026-12-18.txt](records/throttle-2026-12-18.txt). Idle, with turbo on. Re-read after the loaded run before calling the turbo decision.
-- [ ] Servo thread typical and tmax recorded once a configuration runs: _______ (lathe: 91 µs / 150 µs at a 2 ms period)
+- [x] Loaded `latency-test`, at least 30 minutes, recorded **after** tuning: **servo tmax 49.7 µs at a 2 ms period (2.48 % of period), 31 min 36 s under load average ~7.8, package 56→67 °C, 0 throttle events.** Max reached at 151 s then flat for 29 minutes. Lathe comparison: 150 µs / 7.5 %. Two gaps recorded in [records/latency-loaded-2026-12-18.md](records/latency-loaded-2026-12-18.md) — no motion-port traffic (card not cabled) and no "typical" figure (`sj` is a cumulative max).
+- [x] Thermal throttle counters after boot: **0 on all four cores, package and core, after the stock-kernel baseline** — [records/throttle-2026-12-18.txt](records/throttle-2026-12-18.txt). Idle, with turbo on. Re-read after the loaded run before calling the turbo decision. **Re-read after the 31-minute loaded run on the tuned rt kernel: still 0 on all 24 counters** — [records/throttle-after-loaded-2026-12-18.txt](records/throttle-after-loaded-2026-12-18.txt). That is what settled the turbo decision.
+- [ ] Servo thread typical and tmax recorded once a configuration runs: **tmax 49.7 µs from `latency-test`; typical not yet captured** (lathe: 91 µs / 150 µs at a 2 ms period). Still open deliberately: this item wants the figures from a running configuration, and `latency-test` is not one. The `sj` signal is a cumulative maximum, so sampling it cannot produce a typical value — use the `latency-test` window or `latency-histogram`.
 
 ## Network
 
@@ -109,5 +109,5 @@ governs that.
 - [x] `commissioning/pc/files/check-pc-setup.sh` passes with no FAIL; every WARN explained. **36 PASS, 0 WARN, 0 FAIL** on 2026-12-18 with `MESA_NIC=eno1`, so there are no WARNs left to explain. It was 19/7/5 at the start of the session.
 - [ ] Full disk image taken and stored, with its date and the commit of this folder.
 - [x] `apt-mark showmanual` saved for comparison. 240 packages in [records/apt-manual-2026-12-18.txt](records/apt-manual-2026-12-18.txt).
-- [ ] This folder corrected wherever the EliteDesk disagreed with it.
-- [ ] Dated entry added to [agent-sync/HANDOFF.md](../../agent-sync/HANDOFF.md) with the latency results and the applied BIOS settings.
+- [x] This folder corrected wherever the EliteDesk disagreed with it. 2026-12-18: one NIC not two, the four-core split, four absent BIOS items, no Bluetooth radio at all, a temporary monitor rather than the 15.6-inch panel, e1000e having both a threaded IRQ and threaded NAPI, NetworkManager's leftover DHCP profile on the motion port, `python3-pyqt5` arriving as a LinuxCNC dependency, and `pip check` being unable to pass on Debian 13.
+- [x] Dated entry added to [agent-sync/HANDOFF.md](../../agent-sync/HANDOFF.md) with the latency results and the applied BIOS settings. Entry `2026-12-18 (late)`.
