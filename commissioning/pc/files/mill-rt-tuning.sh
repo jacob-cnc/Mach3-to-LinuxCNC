@@ -17,7 +17,7 @@ set -u
 
 # ---------------------------------------------------------------- machine values
 # Interface the Mesa card is on. Check with: ip -br link
-NIC="CHANGEME"
+NIC="eno1"
 
 # Cores that run the desktop and interrupts, i.e. everything NOT in isolcpus.
 # These may use C1 to shed heat; isolated cores stay in POLL.

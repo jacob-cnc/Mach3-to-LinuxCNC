@@ -257,6 +257,18 @@ sudo nmcli con add type ethernet ifname INTERFACE con-name "MESA 7I95T" \
     ipv6.method ignore connection.autoconnect yes
 ~~~
 
+Watch for a leftover auto-generated profile on the motion port. On the mill PC,
+NetworkManager had already made a `Wired connection 1` bound to `eno1` with
+`ipv4.method auto` and autoconnect on, which would race the motion profile the
+moment a cable went in. It sits at `connection.autoconnect-priority -999`, below
+the new profile's 0, and it is not persisted to
+`/etc/NetworkManager/system-connections/`, so it loses and does not survive a
+reboot — but check rather than assume:
+
+~~~sh
+nmcli -t -f NAME,DEVICE,AUTOCONNECT,AUTOCONNECT-PRIORITY con show
+~~~
+
 No gateway and no DNS on this profile. IPv6 is ignored. The second port stays on
 DHCP for the shop network. On the mill PC that is `wlp1s0`; with one wired port
 the separation the opening paragraph asks for is between `eno1` and the wireless

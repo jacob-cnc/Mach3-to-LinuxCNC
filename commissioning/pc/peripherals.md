@@ -87,6 +87,25 @@ prefer the Bolt receiver: it reconnects faster after a reboot, works in the BIOS
 and does not depend on a service being up. Install `bluez` and `blueman` only if
 something actually needs them.
 
+> **As built, the mill PC has no Bluetooth radio at all.** The Intel Wireless 8260
+> at `01:00.0` (`8086:24f3`, subsystem `8086:0010`) provides Wi-Fi over PCIe. Its
+> Bluetooth side is a *separate USB function* that would enumerate as `8087:0a2b`,
+> and it never appears: `lsusb` shows no Intel Bluetooth device and `rfkill list`
+> shows only `phy0: Wireless LAN`. This is not a BIOS lockout — `M.2 WLAN!BT` is
+> `Enable`, `Restrict USB Devices` is `Allow all USB Devices`, and every front and
+> rear USB port is enabled. Both 8260 variants ship with Bluetooth 4.2, so the
+> likely cause is that the M.2 E-key slot's USB pins are not wired in this
+> EliteDesk DM chassis. Only warm reboots have been tried; a cold power-off is an
+> untested and free check. If Bluetooth is ever wanted here, a USB dongle is the
+> fix.
+>
+> Jacob's decision, 2026-12-18: **leave it disabled.** `bluez`, `bluez-tools` and
+> `blueman` were installed and then made inert — `bluetooth.service`,
+> `blueman-mechanism.service`, `bluetooth.target` and the user `obex.service` are
+> masked, blueman's applet is suppressed, and the `bluetooth` and `bnep` modules
+> are unloaded. The packages were left installed rather than purged, so
+> re-enabling is an unmask plus removing one autostart override.
+
 ## Display
 
 Confirm the graphics driver bound properly, which is the lathe's one real display
@@ -104,6 +123,13 @@ lathe's situation, caused by kernel 6.1's `i915` not listing the Alder Lake-N GP
 ID `8086:46d4`. An EliteDesk's integrated graphics is supported by that driver, so
 this is not expected here.
 
+> **The panel attached during commissioning on 2026-12-18 was a temporary
+> monitor, not the machine's own screen**: `DP-1`, 1920 x 1080 at 60 Hz, but
+> 409 x 230 mm — about 18.5 inches and ~119 DPI, against ~141 DPI for a 15.6-inch
+> panel of the same resolution. The driver check below passed on it (`card0-DP-1`
+> connected, real mode list, `i915` bound), so that half is settled. The layout
+> checks are **not** settled and must be redone on the real panel.
+
 Use the 15.6-inch 1920 x 1080 panel at 96 logical DPI as the primary layout. Verify first launch, relaunch and return from a larger or scaled display without manually resizing either application. The GUI's pixel layout was checked at that size with
 JetBrains Mono and Inter, and layout comparisons against the lathe are only
 meaningful at the same settings.
@@ -111,6 +137,23 @@ meaningful at the same settings.
 Turn off display power management and the screensaver in the Xfce power manager.
 A controller that blanks part-way through a cycle is a safety problem, not an
 inconvenience.
+
+As found on the mill PC on 2026-12-18 this was live and needed fixing: `xset q`
+reported a 600 s screensaver timeout with DPMS standby at 600 s and off at 900 s,
+and `light-locker` was installed and running. Setting the Xfce power-manager keys
+alone is not enough on this build — `light-locker` autostarts independently and
+the systemd sleep targets stay available. What was actually applied:
+
+~~~sh
+xfconf-query -c xfce4-power-manager -p /xfce4-power-manager/dpms-enabled --create -t bool -s false
+xfconf-query -c xfce4-power-manager -p /xfce4-power-manager/blank-on-ac --create -t int -s 0
+xfconf-query -c xfce4-power-manager -p /xfce4-power-manager/dpms-on-ac-sleep --create -t int -s 0
+xfconf-query -c xfce4-power-manager -p /xfce4-power-manager/dpms-on-ac-off --create -t int -s 0
+xfconf-query -c xfce4-power-manager -p /xfce4-power-manager/inactivity-on-ac --create -t int -s 0
+# light-locker must be stopped from autostarting as well
+cp /etc/xdg/autostart/light-locker.desktop ~/.config/autostart/ && echo 'Hidden=true' >> ~/.config/autostart/light-locker.desktop
+sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target
+~~~
 
 ## Touch input
 

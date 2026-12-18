@@ -99,6 +99,21 @@ IRQ named `irq/NN-INTERFACE`, which the script raises in place. A Realtek port
 usually does not, and gets the threaded NAPI path instead. The script reports
 which thread it found and warns if it found none.
 
+**On the mill PC (`eno1`, `e1000e`) both exist.** The threaded IRQ
+`irq/124-eno1` was already present at the default priority 50 before tuning, and
+`/sys/class/net/eno1/threaded` was writable, so enabling threaded NAPI also
+created `napi/eno1-8193`. The script raises both to FIFO 70 and that is what it
+reported:
+
+~~~
+driver: e1000e
+RT FIFO 70: napi/eno1-8193 (pid 7528)
+RT FIFO 70: irq/124-eno1 (pid 893)
+~~~
+
+So the two paths are not alternatives on an Intel port under this kernel — read
+"which thread it found" as possibly both. Nothing needs skipping.
+
 ## 3. Verification
 
 After tuning, confirm each layer took effect:
