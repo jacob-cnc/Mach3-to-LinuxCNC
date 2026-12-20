@@ -175,7 +175,7 @@ class DryRun:
         s = self._last
         if s is not None and s.program_state in ACTIVE:
             return "program active: offsets are restored when it ends"
-        self.backend.set_dry_run(False)
+        self._drop_inhibit(s)
         problems = []
         with self._muted():
             for name, z in self.originals.items():
@@ -206,11 +206,19 @@ class DryRun:
             return
         if all((live := _z(s, n)) is not None and abs(live - z) <= MATCH_IN
                for n, z in self.originals.items()):
-            if s.dry_run.active:
-                self.backend.set_dry_run(False)
+            if s.dry_run.active and s.spindle_dir != 0:
+                return                      # wait for the spindle command to stop
+            self._drop_inhibit(s)
             self._clear()
         elif s.power is PowerState.ON and not self._restore_sent:
             self.restore()                  # once; the operator can retry by hand
+
+    def _drop_inhibit(self, s: Optional[MachineSnapshot]) -> None:
+        """Dropping the inhibit while M3 is still commanded would bring back
+        the spindle E-stop trip (W1): only once the spindle command is off.
+        ``observe`` retries before it clears the record."""
+        if s is None or s.spindle_dir == 0 or not s.dry_run.active:
+            self.backend.set_dry_run(False)
 
     def discard_unknown(self) -> None:
         """Operator checked every offset by hand after an unreadable record."""

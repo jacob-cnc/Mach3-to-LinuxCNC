@@ -126,3 +126,17 @@ def test_arm_refusals():
     assert "lift" in d.arm_block_reason(b.snap(), ["G54"], 5.0)
     b.state = ProgramState.RUNNING
     assert d.arm_block_reason(b.snap(), ["G54"], 1.0) == "program active"
+
+
+def test_inhibit_dropped_only_after_spindle_command_stops():
+    from dataclasses import replace
+    b = FakeBackend()
+    d = DryRun(b)
+    d.arm(b.snap(), ["G54"], 1.0)
+    d.observe(replace(b.snap(), spindle_dir=1))          # M3 still commanded
+    d.end()                                             # offsets written back
+    assert b.inhibit
+    d.observe(replace(b.snap(), spindle_dir=1))
+    assert d.armed and b.inhibit
+    d.observe(b.snap())
+    assert not d.armed and not b.inhibit
