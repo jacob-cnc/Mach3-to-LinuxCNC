@@ -1,60 +1,63 @@
 """Color system for the mill GUI.
 
-Copied byte-for-byte (apart from this docstring) from Industry CAM Engine
-gui/colors.py at ff97050 so the mill looks and feels like the lathe. Lathe
-graph keys are unused here but kept so future ports stay diff-friendly.
+Palette from Conversational-Mill convmill/gui/style.py (Jacob 2026-12-20:
+the mill CAM palette is the base), layout density from Industry-CAM-Controller
+(compact controls, flat bordered buttons). Keys are the ones the GUI already
+uses; unused lathe graph keys are kept so older ports stay diff-friendly.
 """
 
 COLORS = {
-    # Backgrounds
-    "bg_base": "#263F58",
-    "bg_panel": "#2E4B66",
-    "bg_surface": "#365774",
-    "bg_status_bar": "#1E3548",
+    # Backgrounds (Conversational-Mill convmill/gui/style.py: BG, PANEL, PANEL_ALT)
+    "bg_base": "#1D2024",
+    "bg_panel": "#252A30",
+    "bg_surface": "#2C3239",
+    "bg_status_bar": "#171A1D",
 
-    # Text
-    "text_primary": "#F0F4F8",
-    "text_secondary": "#B7C6D4",
-    "text_disabled": "#7D9AB3",
-    "text_subtle": "#9AAFC2",
+    # Text (TEXT, MUTED)
+    "text_primary": "#E6E9EC",
+    "text_secondary": "#B9C1C9",
+    "text_disabled": "#6C757E",
+    "text_subtle": "#9AA4AE",
+    "text_on_light": "#0E1513",       # dark text on amber or bright teal fills
 
-    # Borders & Structure
-    "border_normal": "#7D9AB3",
-    "border_focused": "#7BB9EE",
-    "border_error": "#B85A6A",
+    # Borders & Structure (LINE, ACCENT)
+    "border_normal": "#3A424C",
+    "border_focused": "#3FB6A8",
+    "border_error": "#E5625C",
 
-    # Actions
-    "btn_primary": "#3373C4",
-    "btn_primary_hover": "#5494DA",
-    "btn_generate": "#7AB5A8",
-    "btn_danger": "#8B2030",
+    # Actions. Plain buttons are neutral like the CAM and the lathe
+    # controller; the one main action of a panel is teal; stop actions red.
+    "btn_primary": "#2C3239",
+    "btn_primary_hover": "#343B43",
+    "btn_generate": "#2A7F76",
+    "btn_danger": "#A9283C",
+    "accent": "#3FB6A8",
 
-    # Status
-    "status_ok": "#5E9E91",
-    "status_warning": "#E56E72",
-    "status_error": "#8B2030",
-    "status_info": "#7BB9EE",
+    # Status (ACCENT_DIM-ish green, WARN, ERROR, path blue)
+    "status_ok": "#2E9C8F",
+    "status_warning": "#E0B84A",
+    "status_error": "#C8413F",
+    "status_info": "#3D86C6",
 
-    # Graph
-    "graph_bg": "#263F58",
-    "graph_grid": "#365774",
-    "graph_axis": "#C8C8C8",
-    "graph_crosshair": "#A0A0A080",
-    "graph_profile": "#F0F4F8",
-    "graph_stock": "#7D9AB3",
-    "graph_centerline": "#9AAFC280",
-    "graph_feed": "#5E9E91",
-    "graph_rapid": "#E56E72",
-    "graph_arc": "#5494DA",
+    # Graph (CAM viewport: BG, GRID, PATH colours)
+    "graph_bg": "#1D2024",
+    "graph_grid": "#2A3036",
+    "graph_axis": "#9AA4AE",
+    "graph_crosshair": "#9AA4AE80",
+    "graph_profile": "#CFD6DD",
+    "graph_stock": "#7F8B96",
+    "graph_centerline": "#9AA4AE80",
+    "graph_feed": "#4CC3FF",
+    "graph_rapid": "#D8574F",
+    "graph_arc": "#4CC3FF",
     "graph_zone_finished": "#6B8EA850",
     "graph_zone_material": "#C0404060",
     "graph_zone_true_face": "#A0353560",
     "graph_zone_allowance": "#D4A84060",
-    "graph_swept_active": "#7AB5A840",
-    "graph_warning_region": "#E56E7233",
-    "graph_roundtrip": "#A8D8CC80",
+    "graph_swept_active": "#3FB6A840",
+    "graph_warning_region": "#E0B84A33",
+    "graph_roundtrip": "#9BE38F80",
     "graph_tool_dot": "#FFFFFF",
-    # Shaded sections after Generate (validation/cut_regions.py; owner: finished = steel)
     "graph_sec_finished": "#8DA4BC70",
     "graph_sec_face": "#9A7FD045",
     "graph_sec_rough": "#4C7FB845",
@@ -65,16 +68,24 @@ COLORS = {
     "graph_threading": "#E5B84C",
 
     # Tabs
-    "tab_active": "#5E9E91",
-    "tab_inactive": "#7D9AB3",
+    "tab_active": "#3FB6A8",
+    "tab_inactive": "#9AA4AE",
 
-    # Purple/Violet Accents
+    # Purple/Violet Accents (CAM APPROVE is #8FA8FF)
     "purple_pale": "#C7AFF7",
     "purple_light": "#A68CEE",
     "purple_mid": "#8569E4",
-    "purple_dark": "#6B39BC",
-    "purple_deep": "#510993",
+    "purple_dark": "#5B4BA8",
+    "purple_deep": "#3E2F7A",
 }
+
+# Text colour that reads on a filled background of the given COLORS key.
+LIGHT_FILLS = frozenset({"status_warning", "accent", "tab_active", "graph_tool_dot"})
+
+
+def text_on(key: str) -> str:
+    return COLORS["text_on_light"] if key in LIGHT_FILLS else COLORS["text_primary"]
+
 
 # Font configuration
 FONTS = {
@@ -88,194 +99,171 @@ FONTS = {
     "small_size": 9,
 }
 
-# Touch target sizes (minimum 44px per WCAG/Apple HIG)
+# Control sizes: compact like the lathe controller (Jacob 2026-12-20)
 TOUCH = {
-    "target_min": 44,       # Minimum touch target (px)
-    "slider_handle": 36,    # Slider thumb diameter (px)
-    "splitter_width": 12,   # Splitter drag handle width (px)
-    "scrollbar_width": 20,  # Scrollbar track width (px)
-    "row_height": 44,       # Table/list row minimum height (px)
-    "button_height": 44,    # Button minimum height (px)
-    "margin_between": 8,    # Minimum gap between touch targets (px)
+    "target_min": 34,       # Minimum control height (px)
+    "slider_handle": 22,    # Slider thumb diameter (px)
+    "splitter_width": 6,    # Splitter drag handle width (px)
+    "scrollbar_width": 12,  # Scrollbar track width (px)
+    "row_height": 32,       # Table/list row minimum height (px)
+    "button_height": 34,    # Button minimum height (px)
+    "margin_between": 6,    # Minimum gap between controls (px)
 }
 
-# Stylesheet template for the application
+
+_C, _F, _T = COLORS, FONTS, TOUCH
+
+# Application style sheet: Conversational-Mill's SHEET with the lathe
+# controller's flat, bordered controls. Widgets that set their own sheet
+# (big_button, Section, Chip) use the same keys.
 STYLESHEET = f"""
 QMainWindow, QWidget {{
-    background-color: {COLORS['bg_base']};
-    color: {COLORS['text_primary']};
-    font-family: {FONTS['ui_family']}, {FONTS['fallback_sans']};
-    font-size: {FONTS['ui_size']}pt;
+    background-color: {_C['bg_base']};
+    color: {_C['text_primary']};
+    font-family: {_F['ui_family']}, {_F['fallback_sans']};
+    font-size: {_F['ui_size']}pt;
 }}
+QMainWindow::separator {{ background: {_C['border_normal']}; width: 1px; height: 1px; }}
 
+QTabWidget::pane {{ border: none; background: {_C['bg_base']}; }}
 QTabBar::tab {{
-    background-color: {COLORS['bg_panel']};
-    color: {COLORS['tab_inactive']};
-    padding: 8px 16px;
+    background-color: {_C['bg_base']};
+    color: {_C['tab_inactive']};
+    padding: 7px 16px;
     min-width: 60px;
-    min-height: 44px;
+    min-height: {_T['target_min'] - 14}px;
     border: none;
+    border-bottom: 2px solid transparent;
 }}
-
+QTabBar::tab:hover {{ color: {_C['text_primary']}; }}
 QTabBar::tab:selected {{
-    background-color: {COLORS['bg_surface']};
-    color: {COLORS['tab_active']};
-    border-bottom: 2px solid {COLORS['tab_active']};
+    background-color: {_C['bg_panel']};
+    color: {_C['text_primary']};
+    border-bottom: 2px solid {_C['tab_active']};
 }}
 
 QPushButton {{
-    background-color: {COLORS['btn_primary']};
-    color: {COLORS['text_primary']};
-    border: none;
+    background-color: {_C['btn_primary']};
+    color: {_C['text_primary']};
+    border: 1px solid {_C['border_normal']};
     border-radius: 4px;
-    padding: 8px 16px;
-    min-height: 44px;
-    font-weight: bold;
+    padding: 5px 12px;
+    min-height: {_T['button_height'] - 12}px;
+    font-weight: 600;
 }}
+QPushButton:hover {{ background-color: {_C['btn_primary_hover']}; border-color: {_C['accent']}; }}
+QPushButton:pressed, QPushButton:checked {{ background-color: {_C['btn_generate']}; }}
+QPushButton:focus {{ border-color: {_C['border_focused']}; }}
+QPushButton:disabled {{ color: {_C['text_disabled']}; background-color: {_C['bg_panel']};
+    border-color: {_C['bg_surface']}; }}
+QPushButton#generateBtn {{ background-color: {_C['btn_generate']}; border-color: {_C['accent']}; }}
+QPushButton#dangerBtn {{ background-color: {_C['btn_danger']}; border-color: #F87985; color: white; }}
 
-QPushButton:hover {{
-    background-color: {COLORS['btn_primary_hover']};
-}}
-
-QPushButton:pressed {{
-    background-color: {COLORS['btn_primary']};
-}}
-
-QPushButton#generateBtn {{
-    background-color: {COLORS['btn_generate']};
-}}
-
-QPushButton#dangerBtn {{
-    background-color: {COLORS['btn_danger']};
-}}
+QToolButton {{ background: transparent; border: 1px solid transparent; border-radius: 4px;
+    padding: 4px 8px; }}
+QToolButton:hover {{ background: {_C['bg_surface']}; border-color: {_C['border_normal']}; }}
+QToolButton:pressed, QToolButton:checked {{ background: {_C['btn_generate']}; }}
 
 QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox {{
-    background-color: {COLORS['bg_panel']};
-    color: {COLORS['text_primary']};
-    border: 1px solid {COLORS['border_normal']};
-    border-radius: 3px;
-    padding: 6px;
-    min-height: 36px;
+    background-color: {_C['bg_base']};
+    color: {_C['text_primary']};
+    border: 1px solid {_C['border_normal']};
+    border-radius: 4px;
+    padding: 3px 6px;
+    min-height: {_T['target_min'] - 10}px;
 }}
-
 QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus {{
-    border-color: {COLORS['border_focused']};
+    border-color: {_C['border_focused']};
 }}
-
-QLabel {{
-    color: {COLORS['text_secondary']};
+QLineEdit:read-only {{ color: {_C['text_subtle']}; }}
+QLineEdit:disabled, QComboBox:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled {{
+    color: {_C['text_disabled']};
 }}
+QComboBox QAbstractItemView {{ background: {_C['bg_panel']};
+    selection-background-color: {_C['btn_generate']}; }}
 
-QTableWidget {{
-    background-color: {COLORS['bg_panel']};
-    color: {COLORS['text_primary']};
-    gridline-color: {COLORS['border_normal']};
-    border: none;
+QLabel {{ color: {_C['text_secondary']}; background: transparent; }}
+
+QGroupBox {{ border: 1px solid {_C['border_normal']}; border-radius: 6px; margin-top: 14px;
+    padding: 8px 6px 6px 6px; background: {_C['bg_panel']}; }}
+QGroupBox::title {{ subcontrol-origin: margin; left: 10px; padding: 0 4px;
+    color: {_C['text_subtle']}; }}
+
+QTableWidget, QTableView, QTreeWidget, QListWidget, QPlainTextEdit, QTextEdit {{
+    background-color: {_C['bg_panel']};
+    color: {_C['text_primary']};
+    alternate-background-color: {_C['bg_surface']};
+    gridline-color: {_C['border_normal']};
+    selection-background-color: {_C['btn_generate']};
+    border: 1px solid {_C['border_normal']};
+    border-radius: 4px;
 }}
-
-QTableWidget::item:selected {{
-    background-color: {COLORS['bg_surface']};
-}}
-
+QTableWidget::item:selected {{ background-color: {_C['btn_generate']}; }}
 QHeaderView::section {{
-    background-color: {COLORS['bg_surface']};
-    color: {COLORS['text_secondary']};
-    padding: 6px;
+    background-color: {_C['bg_surface']};
+    color: {_C['text_subtle']};
+    padding: 4px 6px;
+    min-height: {_T['row_height'] - 8}px;
     border: none;
+    border-bottom: 1px solid {_C['border_normal']};
 }}
 
+QScrollArea {{ border: none; }}
 QScrollBar:vertical, QScrollBar:horizontal {{
-    background-color: {COLORS['bg_panel']};
-    width: 20px;
-    height: 20px;
+    background-color: {_C['bg_panel']};
+    width: {_T['scrollbar_width']}px;
+    height: {_T['scrollbar_width']}px;
 }}
-
 QScrollBar::handle {{
-    background-color: {COLORS['border_normal']};
-    border-radius: 6px;
-    min-height: 44px;
-    min-width: 44px;
+    background-color: {_C['border_normal']};
+    border-radius: 4px;
+    min-height: 30px;
+    min-width: 30px;
     margin: 2px;
 }}
+QScrollBar::handle:hover {{ background-color: {_C['text_disabled']}; }}
+QScrollBar::add-line, QScrollBar::sub-line {{ height: 0px; width: 0px; }}
+QScrollBar::add-page, QScrollBar::sub-page {{ background: none; }}
 
-QScrollBar::handle:hover {{
-    background-color: {COLORS['text_disabled']};
-}}
-
-QScrollBar::add-line, QScrollBar::sub-line {{
-    height: 0px;
-    width: 0px;
-}}
-
-QScrollBar::add-page, QScrollBar::sub-page {{
-    background: none;
-}}
-
-QSplitter::handle {{
-    background-color: {COLORS['border_normal']};
-}}
-
-QSplitter::handle:horizontal {{
-    width: 12px;
-    margin: 0px 2px;
-    border-radius: 3px;
-}}
-
-QSplitter::handle:vertical {{
-    height: 12px;
-    margin: 2px 0px;
-    border-radius: 3px;
-}}
-
-QSplitter::handle:hover {{
-    background-color: {COLORS['text_disabled']};
-}}
+QSplitter::handle {{ background-color: {_C['border_normal']}; }}
+QSplitter::handle:horizontal {{ width: {_T['splitter_width']}px; }}
+QSplitter::handle:vertical {{ height: {_T['splitter_width']}px; }}
+QSplitter::handle:hover {{ background-color: {_C['accent']}; }}
 
 QSlider::groove:horizontal {{
-    border: 1px solid {COLORS['border_normal']};
-    height: 10px;
-    background: {COLORS['bg_panel']};
-    border-radius: 5px;
+    border: 1px solid {_C['border_normal']};
+    height: 6px;
+    background: {_C['bg_base']};
+    border-radius: 3px;
 }}
-
 QSlider::handle:horizontal {{
-    background: {COLORS['btn_primary']};
-    border: 2px solid {COLORS['border_focused']};
-    width: 36px;
-    height: 36px;
-    margin: -14px 0;
-    border-radius: 18px;
+    background: {_C['accent']};
+    border: 1px solid {_C['border_focused']};
+    width: {_T['slider_handle']}px;
+    height: {_T['slider_handle']}px;
+    margin: -9px 0;
+    border-radius: {_T['slider_handle'] // 2}px;
 }}
-
-QSlider::handle:horizontal:hover {{
-    background: {COLORS['btn_primary_hover']};
-}}
-
 QSlider::groove:vertical {{
-    border: 1px solid {COLORS['border_normal']};
-    width: 10px;
-    background: {COLORS['bg_panel']};
-    border-radius: 5px;
+    border: 1px solid {_C['border_normal']};
+    width: 6px;
+    background: {_C['bg_base']};
+    border-radius: 3px;
 }}
-
 QSlider::handle:vertical {{
-    background: {COLORS['btn_primary']};
-    border: 2px solid {COLORS['border_focused']};
-    width: 36px;
-    height: 36px;
-    margin: 0 -14px;
-    border-radius: 18px;
+    background: {_C['accent']};
+    border: 1px solid {_C['border_focused']};
+    width: {_T['slider_handle']}px;
+    height: {_T['slider_handle']}px;
+    margin: 0 -9px;
+    border-radius: {_T['slider_handle'] // 2}px;
 }}
 
-QSlider::handle:vertical:hover {{
-    background: {COLORS['btn_primary_hover']};
-}}
-
-QHeaderView::section {{
-    background-color: {COLORS['bg_surface']};
-    color: {COLORS['text_secondary']};
-    padding: 8px;
-    min-height: 36px;
-    border: none;
-}}
+QCheckBox::indicator {{ width: 16px; height: 16px; }}
+QMenu {{ background: {_C['bg_panel']}; border: 1px solid {_C['border_normal']}; }}
+QMenu::item:selected {{ background: {_C['btn_generate']}; }}
+QToolTip {{ background: {_C['bg_surface']}; color: {_C['text_primary']};
+    border: 1px solid {_C['border_normal']}; }}
+QStatusBar {{ background: {_C['bg_panel']}; color: {_C['text_subtle']};
+    border-top: 1px solid {_C['border_normal']}; }}
 """

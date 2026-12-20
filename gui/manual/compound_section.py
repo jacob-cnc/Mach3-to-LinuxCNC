@@ -192,7 +192,7 @@ class CompoundSection(Section):
         self.knob_flag.setObjectName("compound_knob_flag")
         self.knob_flag.setWordWrap(True)
         self.knob_flag.setStyleSheet(f"QLabel {{ background-color: {COLORS['status_warning']};"
-                                     f" color: white; font-weight: bold; padding: 4px; }}")
+                                     f" color: {COLORS['text_on_light']}; font-weight: bold; padding: 4px; }}")
         self.knob_flag.hide()
         self.body.addWidget(self.knob_flag)
         self._knob_flagged = False

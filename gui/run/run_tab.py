@@ -328,7 +328,7 @@ class RunTab(QWidget):
             block = self.listing.document().findBlockByNumber(line - 1)
             cur = QTextCursor(block)
             sel = QTextEdit.ExtraSelection()
-            color = QColor(COLORS["btn_primary"])
+            color = QColor(COLORS["accent"])
             color.setAlpha(110)
             sel.format.setBackground(color)
             sel.format.setProperty(sel.format.FullWidthSelection, True)

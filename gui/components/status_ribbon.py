@@ -25,7 +25,7 @@ BANNER = {
     OperatingMode.OFFLINE: ("OFFLINE MOCK  •  simulated machine and panel  •  "
                             "no LinuxCNC, no outputs", "purple_dark"),
     OperatingMode.SIM: ("LINUXCNC SIMULATION  •  simulation profile only  •  "
-                        "no Mesa hardware", "btn_primary"),
+                        "no Mesa hardware", "status_info"),
     OperatingMode.LIVE: ("LIVE MACHINE  •  commands move real axes", "status_error"),
 }
 
