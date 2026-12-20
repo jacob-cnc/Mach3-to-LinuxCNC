@@ -31,4 +31,4 @@ jobs:
       - name: Focused tests
         env:
           QT_QPA_PLATFORM: offscreen
-        run: python -m pytest -q -p no:cacheprovider tests/logic tests/backend tests/gui/test_cam_link.py tests/gui/test_program_gate.py tests/gui/test_run_tab.py
+        run: python -m pytest -q -p no:cacheprovider tests/logic tests/backend tests/gui/test_cam_link.py tests/gui/test_program_gate.py tests/gui/test_run_tab.py tests/gui/test_dry_run_flow.py
