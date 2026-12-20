@@ -103,7 +103,7 @@ class JobSetup:
 
     # -- rules ----------------------------------------------------------
     def check_block_reason(self) -> str:
-        return self.dry_run.block_reason()
+        return self.dry_run.check_block_reason()
 
     def start_block_reason(self, s: MachineSnapshot) -> str:
         why = self.dry_run.block_reason()

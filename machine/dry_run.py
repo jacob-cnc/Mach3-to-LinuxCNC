@@ -64,6 +64,7 @@ class DryRun:
         self._was_active = False
         self._was_applied = False
         self._restore_sent = False
+        self._applied_at = 0.0
         self._load()
 
     # -- state ----------------------------------------------------------
@@ -86,6 +87,21 @@ class DryRun:
     def shift(self) -> dict:
         """Ledger key -> lift, so readiness judges the un-lifted values."""
         return {f"{name}.Z": self.lift for name in self.originals} if self.armed else {}
+
+    SETTLE_S = 2.0     # LinuxCNC rewrites the parameter file just after G10
+
+    def check_block_reason(self) -> str:
+        """A Check taken while the lift is still being written would read
+        the old parameter file: the gate then refuses Start ("interpreter
+        setup files changed"). Seen in SIM on LinuxCNC 2.9.4."""
+        why = self.block_reason()
+        if why or not self.armed:
+            return why
+        if not self._was_applied:
+            return "dry run arming: wait for the lifted offsets to read back"
+        if time.monotonic() - self._applied_at < self.SETTLE_S:
+            return "dry run offsets settling: Check again in a moment"
+        return ""
 
     def block_reason(self) -> str:
         """Why setup edits, Check of another program, or a non-dry Start must wait."""
@@ -201,7 +217,10 @@ class DryRun:
                                    or (self._was_applied and not s.dry_run.active)):
             self.restoring = True           # run over, E-stop, or HAL dropped the inhibit
             self._restore_sent = False
-        self._was_applied = self.applied(s)
+        applied = self.applied(s)
+        if applied and not self._was_applied:
+            self._applied_at = time.monotonic()
+        self._was_applied = applied
         if not self.restoring or active or s.freshness is not Freshness.FRESH:
             return
         if all((live := _z(s, n)) is not None and abs(live - z) <= MATCH_IN
