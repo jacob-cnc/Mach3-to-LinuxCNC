@@ -26,8 +26,8 @@ setp hm2_7i95.0.stepgen.timer-number 1
 
 # ---- E04B linear scales, velocity stepgens and M01-M06 ----
 loadrt pid names=pid.x,pid.y,pid.z
-loadrt estop_latch names=restart
-loadrt logic names=mesa-trip,estop-data,vfd-data,estop-chain,permit-x,permit-y,permit-z,amp-any,reset-block,spindle-clear,spindle-ready,spindle-allowed,spindle-run personality=0x204,0x1002,0x1002,0x105,0x103,0x103,0x103,0x203,0x102,0x1002,0x904,0x802,0x103
+loadrt estop_latch names=restart,dry-run-latch
+loadrt logic names=mesa-trip,estop-data,vfd-data,estop-chain,permit-x,permit-y,permit-z,amp-any,reset-block,spindle-clear,spindle-ready,spindle-allowed,spindle-run,dry-run-ok,dry-run-inhibited personality=0x204,0x1002,0x1002,0x105,0x103,0x103,0x103,0x203,0x102,0x1002,0x904,0x803,0x104,0x103,0x1002
 
 # Latch even a single reported packet error, plus driver-limit and watchdog
 # faults across subsequent good packets. No automatic reset or re-enable.
@@ -45,6 +45,9 @@ net vfd-fault-valid vfd-data.nor
 # Gate each axis on the complete chain in this cycle, even if motion still requests enable.
 # Evaluate before the reset latch. An unsupported spindle command must
 # also interrupt feed, including when the program keeps requesting motion.
+# The dry-run latch runs first so the spindle gates see it in the same cycle.
+addf dry-run-ok servo-thread
+addf dry-run-latch servo-thread
 addf spindle-clear servo-thread
 addf spindle-ready servo-thread
 addf spindle-allowed servo-thread
@@ -215,6 +218,29 @@ addf spindle-run servo-thread
 net spindle-ready-ok spindle-ready.and => spindle-run.in-01
 net estop-enable => spindle-run.in-02
 net spindle-run-enable spindle-run.and => hm2_7i95.0.pwmgen.00.enable hm2_7i95.0.ssr.00.out-00
+
+# ---- Dry run (air cut): spindle held off, M3 trip suppressed -----------------
+# docs/dry-run-design.md 6, machine/dry_run_hal.py. The GUI's dry-run-request
+# latches dry-run-active on its rising edge while the machine is on. E-stop,
+# machine off or a dropped request clear it, and it never re-arms by itself.
+# dry-run-inactive (latch fault-out) is ANDed into spindle-run (O00, PWM
+# enable) and into the M3 trip, so the inhibit can only force outputs OFF.
+# Before the latch first runs, fault-out reads 0: spindle held off.
+# With the spindle held off, an unqualified M3 no longer trips the E-stop
+# chain, so the program runs with no spindle. Everything else is unchanged.
+# A GUI crash leaves dry-run-request at its last value (checked in 2.9.4:
+# the dead component stays loaded), so the spindle stays held off until
+# E-stop or machine off. A clean GUI exit drops the request first.
+net dry-run-request => dry-run-ok.in-00 dry-run-latch.reset
+net estop-enable => dry-run-ok.in-01
+net dry-run-machine-on motion.motion-enabled => dry-run-ok.in-02
+net dry-run-ok dry-run-ok.and => dry-run-latch.ok-in
+net dry-run-active dry-run-latch.ok-out
+net dry-run-inactive dry-run-latch.fault-out => spindle-allowed.in-02 spindle-run.in-03 dry-run-inhibited.in-01
+addf dry-run-inhibited servo-thread
+net spindle-run-enable => dry-run-inhibited.in-00
+# Read back by the GUI: active and O00 off.
+net dry-run-spindle-inhibited dry-run-inhibited.nor
 
 # ---- Tool change: manual, confirmed in the GUI (same as SIM) -----------------
 net tool-prep-loop iocontrol.0.tool-prepare iocontrol.0.tool-prepared

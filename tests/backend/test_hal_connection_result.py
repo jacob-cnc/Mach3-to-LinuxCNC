@@ -4,9 +4,10 @@ from types import SimpleNamespace
 import pytest
 
 from machine.interface import OperatingMode
+from machine.dry_run_hal import DRY_RUN_PINS
 from machine.live_backend import COMPOUND_PINS, GUI_PINS, LiveBackend
 
-SIM_PINS = GUI_PINS + COMPOUND_PINS     # SIM also creates the compound jog pins
+SIM_PINS = GUI_PINS + DRY_RUN_PINS + COMPOUND_PINS     # SIM also creates the compound jog pins
 from tests.backend.test_live_backend import fake_linuxcnc, write_ini
 
 

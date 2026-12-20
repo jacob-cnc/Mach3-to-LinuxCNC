@@ -151,8 +151,9 @@ def ok(result) -> None:
 def test_01_binds_every_gui_pin_without_disturbing_signals(backend):
     s = backend.poll()
     assert s.connected
+    from machine.dry_run_hal import DRY_RUN_PINS
     from machine.live_backend import COMPOUND_PINS, GUI_PINS
-    pins = GUI_PINS + COMPOUND_PINS             # SIM also attaches compound jog routing
+    pins = GUI_PINS + DRY_RUN_PINS + COMPOUND_PINS   # SIM also attaches compound jog routing
     assert backend._bound == {name for name, _t, _d in pins}
     assert all(p.bound for p in s.hal_pins) and len(s.hal_pins) == len(pins)
     check_panel(s)
