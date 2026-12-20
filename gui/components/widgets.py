@@ -11,7 +11,7 @@ from PyQt5.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
-from gui.colors import COLORS, FONTS
+from gui.colors import COLORS, FONTS, TOUCH, text_on
 from gui.unit_state import UnitState
 from machine.units import MM_PER_INCH
 
@@ -46,7 +46,7 @@ class Section(QGroupBox):
             f" border: 1px solid {COLORS['border_normal']}; border-radius: 6px;"
             f" margin-top: 14px; padding: 10px 8px 8px 8px; }}"
             f"QGroupBox::title {{ subcontrol-origin: margin; left: 10px;"
-            f" padding: 0 4px; color: {COLORS['tab_active']}; font-weight: bold; }}"
+            f" padding: 0 4px; color: {COLORS['text_subtle']}; font-weight: 600; }}"
             f"QLabel {{ background: transparent; }}")
         self.body = QVBoxLayout(self)
         self.body.setSpacing(6)
@@ -87,9 +87,9 @@ class Chip(QLabel):
 
     LEVELS = {
         "ok": ("status_ok", "text_primary"),
-        "warn": ("status_warning", "text_primary"),
+        "warn": ("status_warning", "text_on_light"),
         "error": ("status_error", "text_primary"),
-        "info": ("btn_primary", "text_primary"),
+        "info": ("status_info", "text_primary"),
         "idle": ("bg_surface", "text_secondary"),
         "purple": ("purple_dark", "text_primary"),
     }
@@ -98,7 +98,7 @@ class Chip(QLabel):
                  parent: Optional[QWidget] = None) -> None:
         super().__init__(text, parent)
         self.setAlignment(Qt.AlignCenter)
-        self.setMinimumHeight(32)
+        self.setMinimumHeight(TOUCH["row_height"] - 6)
         self.set(text, level)
 
     def set(self, text: str, level: str = "idle") -> None:
@@ -124,7 +124,7 @@ class Lamp(QLabel):
     def set(self, on: bool, color: str = "status_ok") -> None:
         self.on = on
         bg = COLORS[color] if on else COLORS["bg_surface"]
-        fg = COLORS["text_primary"] if on else COLORS["text_disabled"]
+        fg = text_on(color) if on else COLORS["text_disabled"]
         style = (f"QLabel {{ background: {bg}; color: {fg};"
                  f" border-radius: 16px; padding: 2px 10px; font-weight: bold; }}")
         if self.styleSheet() != style:
@@ -134,7 +134,7 @@ class Lamp(QLabel):
 class StatusDot(QLabel):
     """Small coloured dot for a state; the state word is in .state and the tooltip."""
 
-    COLORS_BY_KIND = {"ok": "status_ok", "info": "btn_primary", "warn": "status_warning",
+    COLORS_BY_KIND = {"ok": "status_ok", "info": "status_info", "warn": "status_warning",
                       "idle": "text_disabled"}
 
     def __init__(self, parent: Optional[QWidget] = None, size: int = 16) -> None:
@@ -155,17 +155,22 @@ class StatusDot(QLabel):
 
 
 def big_button(text: str, color: str = "btn_primary", checkable: bool = False) -> QPushButton:
+    """Flat bordered button (lathe controller / CAM look) filled with ``color``."""
     b = QPushButton(text)
     b.setCheckable(checkable)
-    b.setMinimumHeight(44)
+    b.setMinimumHeight(TOUCH["button_height"])
+    border = {"btn_primary": COLORS["border_normal"], "btn_danger": "#F87985"}.get(
+        color, COLORS["accent"])
+    hover = COLORS["btn_primary_hover"] if color == "btn_primary" else COLORS[color]
     b.setStyleSheet(
-        f"QPushButton {{ background-color: {COLORS[color]}; color: {COLORS['text_primary']};"
-        f" border: 1px solid {COLORS['border_normal']}; border-radius: 4px;"
-        f" padding: 6px 12px; font-weight: bold; }}"
-        f"QPushButton:checked {{ background-color: {COLORS['tab_active']};"
-        f" border: 2px solid {COLORS['border_focused']}; }}"
-        f"QPushButton:disabled {{ background-color: {COLORS['bg_surface']};"
-        f" color: {COLORS['text_disabled']}; }}")
+        f"QPushButton {{ background-color: {COLORS[color]}; color: {text_on(color)};"
+        f" border: 1px solid {border}; border-radius: 4px;"
+        f" padding: 4px 12px; font-weight: 600; }}"
+        f"QPushButton:hover {{ background-color: {hover}; border-color: {COLORS['accent']}; }}"
+        f"QPushButton:checked {{ background-color: {COLORS['btn_generate']};"
+        f" color: {COLORS['text_primary']}; border: 2px solid {COLORS['border_focused']}; }}"
+        f"QPushButton:disabled {{ background-color: {COLORS['bg_panel']};"
+        f" color: {COLORS['text_disabled']}; border-color: {COLORS['bg_surface']}; }}")
     return b
 
 

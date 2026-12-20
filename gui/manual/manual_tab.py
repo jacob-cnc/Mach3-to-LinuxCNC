@@ -134,7 +134,7 @@ class ManualTab(QWidget):
             b.setStyleSheet(
                 f"QPushButton {{ background-color: {COLORS['btn_primary']}; color: {COLORS['text_primary']};"
                 f" border: {border}; border-radius: 4px; padding: 6px 12px; font-weight: bold; }}"
-                f"QPushButton:checked {{ background-color: {COLORS['tab_active']}; }}"
+                f"QPushButton:checked {{ background-color: {COLORS['btn_generate']}; }}"
                 f"QPushButton:disabled {{ background-color: {COLORS['bg_surface']};"
                 f" color: {COLORS['text_disabled']}; }}")
             b.setProperty("jogState", state)
