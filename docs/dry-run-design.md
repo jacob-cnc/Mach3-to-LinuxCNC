@@ -149,3 +149,9 @@ holds the drawings). Each workstream merges by PR once checks pass.
 - **Q4 Unknown offsets.** Default: block until set or confirmed per load.
 - **Q5 Feed during the air cut.** Default: program feeds, panel feed override as
   wired. Should the first run cap rapids lower via the rapid selector?
+- **Q6 Open or closed loop for the first air cut** (live-config-review A2/A3).
+  Default: open loop, scales on Diagnostics only.
+- **Q7 Positioning without the 7I73 panel.** The live profile has no wheels and the
+  GUI has no screen jog, so touch-off positioning uses the Manual tab MDI line
+  (for example `G91 G1 Z-0.010 F2`). Default: MDI only. A screen step-jog is a
+  small follow-up if wanted.
