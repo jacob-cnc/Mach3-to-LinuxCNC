@@ -137,21 +137,18 @@ run is armed, so the whole flow can be rehearsed in SIM.
 Integration branch: `claude/mill-gui-foundation` (the app's line of history; main
 holds the drawings). Each workstream merges by PR once checks pass.
 
-## 9. Defaults chosen, questions for Jacob
+## 9. Decisions
 
-- **Q1 Repository.** Kept the controller on this branch. A separate
-  `Industry-Mill-Controller` repo would mirror the lathe pair, but this session
-  cannot create repositories. Default: stay here.
-- **Q2 Z lift.** Default 1.000 in above the program, range 0.25 to 2.5 in.
-  Z travel is 3.0 in in the LIVE INI, so deep programs may need a smaller lift.
-- **Q3 Spindle during the air cut.** Default inhibited (SPINX1A direction and
-  F05 evidence are open). Spinning it needs `spindle-qualified` evidence first.
-- **Q4 Unknown offsets.** Default: block until set or confirmed per load.
-- **Q5 Feed during the air cut.** Default: program feeds, panel feed override as
-  wired. Should the first run cap rapids lower via the rapid selector?
-- **Q6 Open or closed loop for the first air cut** (live-config-review A2/A3).
-  Default: open loop, scales on Diagnostics only.
-- **Q7 Positioning without the 7I73 panel.** The live profile has no wheels and the
-  GUI has no screen jog, so touch-off positioning uses the Manual tab MDI line
-  (for example `G91 G1 Z-0.010 F2`). Default: MDI only. A screen step-jog is a
-  small follow-up if wanted.
+Jacob answered these on 2026-12-20:
+
+| Question | Decision |
+| --- | --- |
+| Open or closed loop for the first air cut | Open loop; scales on Diagnostics only |
+| Positioning without the 7I73 panel | On-screen step jog (Manual tab), one `G53 G1` MDI move per press |
+| Default Z lift | 1.000 in (range 0.25 to 2.5 in) |
+| Spindle during the air cut | Held off by HAL |
+| Unrecorded tool lengths and offsets | May be confirmed per load without re-measuring |
+| Rapids | 25 percent (no-panel default) |
+| CAM tool compare tolerance | 0.0005 in and 0.01 degree, advisory only |
+
+Repository: kept on this branch; this session cannot create repositories.

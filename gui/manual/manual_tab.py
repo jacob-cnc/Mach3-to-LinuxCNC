@@ -28,6 +28,7 @@ from PyQt5.QtWidgets import (
     QListWidget, QPushButton, QScrollArea, QSizePolicy, QSpinBox, QVBoxLayout, QWidget,
 )
 
+from gui.manual.step_jog import StepJog
 from gui.colors import COLORS
 from gui.components.widgets import (
     Chip, Lamp, LengthEntry, Section, big_button, caption, value_label,
@@ -82,6 +83,11 @@ class ManualTab(QWidget):
         left.addWidget(self._build_wheels())
         left.addWidget(self._build_spindle())
         left.addWidget(self._build_touch_off())      # Jacob: M30 where Homing was,
+        self.step_jog = StepJog(backend, units)      # Jacob 2026-12-20: until the 7I73
+        self.step_jog.message.connect(self.message)
+        self.step_jog.set_collapsed(True)            # opens itself when the panel is absent
+        self._step_jog_opened = False
+        left.addWidget(self.step_jog)
         left.addWidget(self._build_measuring())      # M28 below it
         left.addStretch(1)
         centre = QVBoxLayout()
@@ -367,6 +373,10 @@ class ManualTab(QWidget):
         self._snap = s
         self.position_view.update_snapshot(s)
         self.sec_compound.update_snapshot(s)
+        self.step_jog.update_snapshot(s)
+        if s.panel.knob_state == "absent" and not self._step_jog_opened:
+            self._step_jog_opened = True
+            self.step_jog.set_collapsed(False)
         why_touch = touch_off_block_reason(s)
         for axis, b in enumerate(self.touch_buttons):
             if b.isDown() and (why_touch or previous is None or
