@@ -38,6 +38,7 @@ from gui.components.widgets import Chip, Section, big_button, caption, value_lab
 from gui.components.cycle_status import CabinetLamps, OverridePanel
 from gui.edit.edit_tab import PreviewPlot, read_text_file
 from gui.edit.editor_widgets import GCodeEditor
+from gui.run.setup_panel import SetupPanel
 from gui.unit_state import UnitState
 from machine.cycle import ProgramState
 from machine.gcode_sim import detect_initial_units, line_segments, read_program
@@ -94,7 +95,7 @@ class RunTab(QWidget):
     message = pyqtSignal(str, str)
 
     def __init__(self, backend: MachineBackend, units: UnitState, gate=None,
-                 parent: Optional[QWidget] = None) -> None:
+                 parent: Optional[QWidget] = None, job=None) -> None:
         super().__init__(parent)
         self.backend = backend
         self.units = units
@@ -102,6 +103,11 @@ class RunTab(QWidget):
             from gui.program_gate import ProgramGate
             gate = ProgramGate(backend)
         self.gate = gate
+        self._own_job = job is None             # standalone tab (tests): observe it here
+        if job is None:
+            from gui.job_setup import JobSetup
+            job = JobSetup(backend, gate, folder="")
+        self.job = job
         self._file: str = ""
         self._line_count = 0
         self._line: Optional[int] = None
@@ -135,6 +141,9 @@ class RunTab(QWidget):
         left = QVBoxLayout()
         left.setSpacing(10)
         left.addWidget(prev, 1)
+        self.setup_panel = SetupPanel(self.job, self.units)
+        self.setup_panel.message.connect(self.message)
+        left.addWidget(self.setup_panel)
         self.overrides = OverridePanel()
         self.ovr = self.overrides.ovr
         left.addWidget(self.overrides)
@@ -560,6 +569,9 @@ class RunTab(QWidget):
         self.message.emit(f"Copied staged SHA-256 for load #{loaded.load}", "info")
 
     def update_snapshot(self, s: MachineSnapshot) -> None:
+        if self._own_job:
+            self.job.observe(s)
+        self.setup_panel.update_snapshot(s)
         selected = self._selected_revision(s)
         restart = selected and selected.restart_preamble_lines
         self.btn_digest.setEnabled(selected is not None)

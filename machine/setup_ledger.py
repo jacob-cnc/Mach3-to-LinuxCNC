@@ -31,6 +31,7 @@ import os
 import re
 import tempfile
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Callable, Optional
 
@@ -118,13 +119,24 @@ class SetupLedger:
         self.records: dict[str, Record] = {}
         self._pending: dict[str, tuple] = {}    # key -> (method, value before, t0)
         self._last: Optional[MachineSnapshot] = None
+        self._muted = 0
         self.load_error = ""
         if path:
             self._load()
 
     # -- inputs ---------------------------------------------------------
+    @contextmanager
+    def muted(self):
+        """Commands sent inside this block are not setup (dry-run lift and
+        restore, machine/dry_run.py)."""
+        self._muted += 1
+        try:
+            yield
+        finally:
+            self._muted -= 1
+
     def on_command(self, result: CommandResult, args: str) -> None:
-        if not result.ok or result.command not in _METHOD:
+        if self._muted or not result.ok or result.command not in _METHOD:
             return
         s = self._last
         for key in keys_for(result.command, args, s):

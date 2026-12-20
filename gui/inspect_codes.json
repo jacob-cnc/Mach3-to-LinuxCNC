@@ -35,7 +35,8 @@
   "ribbon.drive_dots_x": 33,
   "ribbon.drive_dots_y": 34,
   "ribbon.drive_dots_z": 35,
-  "ribbon.lbl_wcs_values": 36
+  "ribbon.lbl_wcs_values": 36,
+  "main.dry_run_band": 37
  },
  "D": {
   "diag": 1,
@@ -384,7 +385,16 @@
   "run.preview.plane.view_unnamed": 34,
   "run.preview.plot": 35,
   "run.preview.ranges": 36,
-  "run.spin_line": 37
+  "run.spin_line": 37,
+  "run.setup_panel": 38,
+  "run.setup_panel.btn_arm": 39,
+  "run.setup_panel.btn_confirm": 40,
+  "run.setup_panel.btn_end": 41,
+  "run.setup_panel.chip": 42,
+  "run.setup_panel.lift": 43,
+  "run.setup_panel.lift.edit": 44,
+  "run.setup_panel.lift.suffix": 45,
+  "run.setup_panel.table": 46
  },
  "S": {
   "panel": 1,

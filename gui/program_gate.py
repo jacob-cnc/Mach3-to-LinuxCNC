@@ -15,7 +15,8 @@ The contract, as implemented here:
   request, or one whose identity no longer matches, is discarded.
 * ``start_block_reason`` is recompared at dispatch. A pass never starts
   motion and never overrides the other start checks. In SIM a fresh Start
-  needs a current pass. LIVE starts are refused outright (not released).
+  needs a current pass. LIVE starts are refused unless the job setup rules
+  (gui/job_setup.py) are attached; they allow a dry run (air cut) only.
   OFFLINE (mock) has no interpreter: the gate is not applied there, and the
   status says so; a mock result can never be promoted to SIM or LIVE.
 * Abort, the end of a run, reconnect and reload invalidate the pass. So does
@@ -184,6 +185,10 @@ class ProgramGate:
         self._pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="gate-check")
         self._snap: Optional[MachineSnapshot] = None
         self.on_result: Optional[Callable[[Outcome], None]] = None
+        # Job setup rules (gui/job_setup.py): readiness and the dry run.
+        # Without them a LIVE Start stays refused.
+        self.setup_start_reason: Optional[Callable[[MachineSnapshot], str]] = None
+        self.setup_check_reason: Optional[Callable[[], str]] = None
 
     # ----------------------------------------------------------- identity
     @property
@@ -251,6 +256,8 @@ class ProgramGate:
             return "not attached to LinuxCNC"
         if self.loaded is None:
             return "load a program first"
+        if self.setup_check_reason and (why := self.setup_check_reason()):
+            return why
         if s is not None and s.freshness is not Freshness.FRESH:
             return f"machine data {s.freshness.value}: wait for a fresh snapshot"
         if self.identity(s) is None:
@@ -405,8 +412,10 @@ class ProgramGate:
     def _start_state_reason(self, s: MachineSnapshot) -> str:
         if not self.enforced:
             return ""
-        if self.backend.mode is OperatingMode.LIVE:
+        if self.backend.mode is OperatingMode.LIVE and self.setup_start_reason is None:
             return "LIVE program starts are not released (P4.7)"
+        if self.setup_start_reason and (why := self.setup_start_reason(s)):
+            return why
         if s.freshness is not Freshness.FRESH:
             return f"machine data {s.freshness.value}"
         if s.program_state not in ACTIVE and (problem := tool_review_problem(s)):

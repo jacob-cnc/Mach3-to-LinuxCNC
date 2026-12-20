@@ -78,7 +78,13 @@ successful touch-off, work-offset write, tool write and probe result as
 var file. Readiness compares each record with the live value: equal within
 1e-6 in means *unchanged*, different means *changed outside the GUI*. Zero is a
 valid value; only the absence of a record is "not recorded". A record never
-moves the machine and never writes LinuxCNC.
+moves the machine and never writes LinuxCNC. While a dry run is armed the
+ledger records nothing: a touch-off then would capture a lifted value, and
+the restore writes the originals back anyway.
+
+The LIVE rule lives in `gui/job_setup.py` and is attached to `ProgramGate`
+as a hook; without it LIVE stays refused. SIM applies the same rule while a dry
+run is armed, so the whole flow can be rehearsed in SIM.
 
 ## 6. Dry run: lift and spindle inhibit
 
@@ -92,10 +98,15 @@ moves the machine and never writes LinuxCNC.
   count as setup. Why not LinuxCNC external offsets: the 2.9 docs say an axis
   carrying an eoffset that reaches a soft limit stops without deceleration, and
   every CAM program retracts with `G53 G0 Z0` to the Z max limit.
-- **Spindle inhibit** (W1, HAL): while `dry-run-active`, `spindle-run` is held
-  false and the `spindle-command-ok` E-stop trip on M3 is suppressed. It only
-  ever forces outputs **off**. E-stop and machine off drop it in HAL. A GUI
-  exit drops the request pin, and the original trip comes back.
+- **Spindle inhibit** (W1, HAL): `set_dry_run(True)` writes a request; HAL
+  latches it on the rising edge while the machine is on and reports
+  `dry-run-active` on the next poll. While active, `spindle-run` is held false and
+  the `spindle-command-ok` E-stop trip on M3 is suppressed. It only ever forces
+  outputs **off**. E-stop and machine off drop it in HAL and it never re-arms
+  itself. Program end and abort do not drop it: the GUI disarms, and only once
+  the spindle command reads off, because disarming with M3 still commanded brings
+  the trip back. If the GUI dies, its HAL component stays loaded and the inhibit
+  stays on (safe) until E-stop or machine off.
 - SIM gets the same nets so the whole flow is rehearsed before the mill.
 
 ## 7. Failure thought experiments
@@ -109,7 +120,7 @@ moves the machine and never writes LinuxCNC.
 | Link drop mid-job | No effect on motion. Link status shows offline; CAM keeps its drafts; reconnect sends a fresh snapshot, no replay |
 | E-stop mid air cut | HAL chain drops enables and the spindle inhibit. Program aborted, Check pass invalidated. The GUI restores the original offsets once the controller accepts MDI again; until then the band reads **offsets still lifted** |
 | Feed hold (panel Pause) and resume | Existing pause path. Dry run stays armed while paused. Offsets are never written while a program is active |
-| GUI crash mid run | LinuxCNC keeps running with the lifted offsets; the dead component's request pin reads false, so the spindle trip returns. On restart the restore record forces the operator to restore offsets before anything else |
+| GUI crash mid run | LinuxCNC keeps running with the lifted offsets and the inhibit stays latched (the dead component's pin keeps its value). Operator uses Pause or E-stop. A GUI cannot reattach to a running LinuxCNC (duplicate `mill-gui` component, existing limitation), so restart LinuxCNC; the restore record then forces the offsets back before anything else |
 | Lift too large for Z travel | The Check on the lifted offsets fails with the bound and the limit |
 | Operator changes lift after Check | Offsets change, so the setup revision changes: Check is stale, Start refused |
 
@@ -138,3 +149,9 @@ holds the drawings). Each workstream merges by PR once checks pass.
 - **Q4 Unknown offsets.** Default: block until set or confirmed per load.
 - **Q5 Feed during the air cut.** Default: program feeds, panel feed override as
   wired. Should the first run cap rapids lower via the rapid selector?
+- **Q6 Open or closed loop for the first air cut** (live-config-review A2/A3).
+  Default: open loop, scales on Diagnostics only.
+- **Q7 Positioning without the 7I73 panel.** The live profile has no wheels and the
+  GUI has no screen jog, so touch-off positioning uses the Manual tab MDI line
+  (for example `G91 G1 Z-0.010 F2`). Default: MDI only. A screen step-jog is a
+  small follow-up if wanted.
