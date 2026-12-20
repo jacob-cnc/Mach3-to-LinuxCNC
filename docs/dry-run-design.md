@@ -105,8 +105,7 @@ run is armed, so the whole flow can be rehearsed in SIM.
   outputs **off**. E-stop and machine off drop it in HAL and it never re-arms
   itself. Program end and abort do not drop it: the GUI disarms, and only once
   the spindle command reads off, because disarming with M3 still commanded brings
-  the trip back. If the GUI dies, its HAL component stays loaded and the inhibit
-  stays on (safe) until E-stop or machine off.
+  the trip back. If the GUI dies, LinuxCNC exits with it (live `display.sh`).
 - SIM gets the same nets so the whole flow is rehearsed before the mill.
 
 ## 7. Failure thought experiments
@@ -120,7 +119,7 @@ run is armed, so the whole flow can be rehearsed in SIM.
 | Link drop mid-job | No effect on motion. Link status shows offline; CAM keeps its drafts; reconnect sends a fresh snapshot, no replay |
 | E-stop mid air cut | HAL chain drops enables and the spindle inhibit. Program aborted, Check pass invalidated. The GUI restores the original offsets once the controller accepts MDI again; until then the band reads **offsets still lifted** |
 | Feed hold (panel Pause) and resume | Existing pause path. Dry run stays armed while paused. Offsets are never written while a program is active |
-| GUI crash mid run | LinuxCNC keeps running with the lifted offsets and the inhibit stays latched (the dead component's pin keeps its value). Operator uses Pause or E-stop. A GUI cannot reattach to a running LinuxCNC (duplicate `mill-gui` component, existing limitation), so restart LinuxCNC; the restore record then forces the offsets back before anything else |
+| GUI crash mid run | The live profile starts the GUI as the LinuxCNC display (`display.sh`), so LinuxCNC shuts down with it: motion stops and the Mesa watchdog drops the outputs. Offsets stay lifted in the var file; on the next start the restore record forces them back before anything else |
 | Lift too large for Z travel | The Check on the lifted offsets fails with the bound and the limit |
 | Operator changes lift after Check | Offsets change, so the setup revision changes: Check is stale, Start refused |
 
