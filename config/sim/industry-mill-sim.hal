@@ -30,10 +30,10 @@ net tool-change-number iocontrol.0.tool-prep-number
 # tests open it with:  halcmd sets estop-ok 0
 # Mirror the LIVE reset latch and outstanding request interlock.
 # SIM has no board freshness or physical feedback qualification.
-loadrt estop_latch names=restart
+loadrt estop_latch names=restart,dry-run-latch
 # sim-block, sim-pocket-nand, sim-pocket and sim-work-any are the probe-sim.hal
 # part models; the logic module can be loaded only once.
-loadrt logic names=estop-chain,sim-block,sim-pocket-nand,sim-pocket,sim-work-any,amp-any,reset-block personality=0x102,0x103,0x802,0x102,0x202,0x203,0x102
+loadrt logic names=estop-chain,sim-block,sim-pocket-nand,sim-pocket,sim-work-any,amp-any,reset-block,dry-run-ok,spindle-run,dry-run-inhibited personality=0x102,0x103,0x802,0x102,0x202,0x203,0x102,0x103,0x103,0x1002
 addf estop-chain servo-thread
 # Reject reset with outstanding requests. Sample the previous latch state.
 addf amp-any servo-thread
@@ -51,3 +51,22 @@ net estop-user-enable iocontrol.0.user-enable-out => estop-chain.in-01
 net reset-request iocontrol.0.user-request-enable => restart.reset
 net estop-enable restart.ok-out => iocontrol.0.emc-enable-in
 sets estop-ok 1
+
+# Dry run (air cut): the same latch as config/live/hm2-7i95t.hal, so the GUI
+# flow is rehearsed here (docs/dry-run-design.md 6, machine/dry_run_hal.py).
+# SIM has no spindle hardware and no M3 E-stop trip (no spindle-qualified
+# gate); spindle-run-enable models O00 so the inhibit can be read back.
+net dry-run-request => dry-run-ok.in-00 dry-run-latch.reset
+net estop-enable => dry-run-ok.in-01
+net dry-run-machine-on motion.motion-enabled => dry-run-ok.in-02
+net dry-run-ok dry-run-ok.and => dry-run-latch.ok-in
+net dry-run-active dry-run-latch.ok-out
+net dry-run-inactive dry-run-latch.fault-out => spindle-run.in-02 dry-run-inhibited.in-01
+net spindle-on spindle.0.on => spindle-run.in-00
+net estop-enable => spindle-run.in-01
+net spindle-run-enable spindle-run.and => dry-run-inhibited.in-00
+net dry-run-spindle-inhibited dry-run-inhibited.nor
+addf dry-run-ok servo-thread
+addf dry-run-latch servo-thread
+addf spindle-run servo-thread
+addf dry-run-inhibited servo-thread

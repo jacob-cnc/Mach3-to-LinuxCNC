@@ -33,8 +33,12 @@ from typing import Optional
 from machine.constants import RAPID_SELECT_CODES
 from machine.program_subset import forward_problem, spindle_problem
 from machine.cycle import ProgramState
+from machine.dry_run_hal import (
+    ACTIVE_PIN, DRY_RUN_NAMES, DRY_RUN_PINS, INHIBITED_PIN, LATCH_GRACE_S, REQUEST_PIN,
+    dry_run_arm_block_reason,
+)
 from machine.interface import (
-    AxisState, CommandResult, CommandStatus, Freshness, MachineBackend, MachineSnapshot,
+    AxisState, CommandResult, CommandStatus, DryRunState, Freshness, MachineBackend, MachineSnapshot,
     OperatingMode, OverrideChannel, PanelState, PowerState, ProbeInput,
     StatusInput, absent_panel_limit_reason, status_block_reason, link_block_reason, manual_block_reason, mdi_block_reason, override_limits_block_reason, home_block_reason, touch_off_block_reason,
     OffsetTable, ToolEntry, WCS_NAMES, table_edit_block_reason, tool_entry_problem,
@@ -139,8 +143,9 @@ class LiveBackend(MachineBackend):
         if mode is OperatingMode.OFFLINE:
             raise ValueError("LiveBackend serves SIM or LIVE only")
         super().__init__(mode)
-        self._gui_pins = GUI_PINS + (SCALE_PINS + SPINDLE_MONITORS if mode is OperatingMode.LIVE
-                                     else COMPOUND_PINS)
+        self._gui_pins = GUI_PINS + DRY_RUN_PINS + (
+            SCALE_PINS + SPINDLE_MONITORS if mode is OperatingMode.LIVE else COMPOUND_PINS)
+        self._dry_run_requested_at: Optional[float] = None
         self._compound_release = False
         self._compound_switch_t = 0.0
         self._panel_absent = False
@@ -244,6 +249,13 @@ class LiveBackend(MachineBackend):
         self._connect_error = "closed"
         self._disarm_probe()
         comp, self._comp = self._comp, None
+        if comp is not None and REQUEST_PIN in self._bound:
+            # Drop the request before the pin goes: a removed pin leaves its
+            # signal at the last value, so exit must not rely on removal.
+            try:
+                comp[REQUEST_PIN] = False
+            except Exception:  # noqa: BLE001 - closing must never raise
+                pass
         if comp is not None and COMPOUND_NAMES <= self._bound:
             try:
                 routed = any(comp[f"compound-{axis}-gain"] for axis in "xyz")
@@ -563,6 +575,7 @@ class LiveBackend(MachineBackend):
             if self._probe_run is not None and e[0] in (
                     self._lc.NML_ERROR, self._lc.OPERATOR_ERROR):
                 self._probe_run.setdefault("controller_error", msgs[-1])
+        dry_run = self._dry_run_state(now)
         pins = self._hal_pins()
         panel = self._panel(st, pins)
         diagnostics = {sid: Diagnostic(measured="not fitted") for sid in ABSENT_SWITCHES}
@@ -617,7 +630,26 @@ class LiveBackend(MachineBackend):
             messages=tuple(m for m in msgs if not any(t in m for t in DATA_TAGS)),
             tools=tools, tool_source_warning=tool_warning, offsets=offsets,
             hal_pins=pins, active_wcs=WCS_NAMES[offsets.active_index],
+            dry_run=dry_run,
         )
+
+    def _dry_run_state(self, now: float) -> DryRunState:
+        """Read the HAL latch back (machine/dry_run_hal.py). A request HAL has
+        not latched within LATCH_GRACE_S, or one HAL has dropped (E-stop,
+        machine off), is released so the GUI output always matches HAL and the
+        next arm is a fresh edge. Never sets the request."""
+        if not DRY_RUN_NAMES <= self._bound:
+            return DryRunState()
+        active = bool(self._get(ACTIVE_PIN, False))
+        inhibited = bool(self._get(INHIBITED_PIN, False))
+        if active:
+            self._dry_run_requested_at = None     # latched: a later drop releases at once
+        elif self._comp[REQUEST_PIN]:
+            since = self._dry_run_requested_at
+            if since is None or now - since > LATCH_GRACE_S:
+                self._comp[REQUEST_PIN] = False
+                self._dry_run_requested_at = None
+        return DryRunState(available=True, active=active, spindle_inhibited=active and inhibited)
 
     def _panel(self, st, pins) -> PanelState:
         # Decode the exact samples reported in diagnostics. A second read
@@ -899,6 +931,34 @@ class LiveBackend(MachineBackend):
                                                  "Probe cycle aborted")
                 self._probe_run = None
         return self._run("abort", "", "" if self._connected else "not connected", act)
+
+    def set_dry_run(self, on: bool) -> CommandResult:
+        """Write the HAL request; HAL decides whether it latches. The applied
+        state is read back into snapshot.dry_run on the next poll. Disarming
+        is accepted in any state, also with stale data (like abort), and in
+        LIVE brings back the M3 E-stop trip if the spindle is still commanded."""
+        def act():
+            if not DRY_RUN_NAMES <= self._bound:
+                return "dry run is not wired in this profile's HAL"
+            if not on:
+                self._comp[REQUEST_PIN] = False
+                self._dry_run_requested_at = None
+                return None
+            if self._comp[REQUEST_PIN] and not self._get(ACTIVE_PIN, False):
+                # Still high from before an E-stop or machine off: no edge
+                # would reach the latch. Release it; the next arm is an edge.
+                self._comp[REQUEST_PIN] = False
+                self._dry_run_requested_at = None
+                return "dry run was dropped by HAL (E-stop or machine off): arm again"
+            self._comp[REQUEST_PIN] = True
+            self._dry_run_requested_at = self._clock()
+            return None
+        if on:
+            block = dry_run_arm_block_reason(self._snap)
+        else:
+            block = "" if self._connected else "not connected"
+        return self._run("set_dry_run", "on" if on else "off", block, act,
+                         spindle_stop=not on)
 
     def set_single_block(self, on: bool) -> CommandResult:
         def act():

@@ -21,12 +21,13 @@ from machine.program_subset import forward_problem, spindle_problem
 from machine.cycle import CycleAction, CycleLogic, ProgramState
 from machine.gcode_sim import Reader, detect_initial_units, numbered_lines
 from machine.interface import (
-    AxisState, CommandResult, Diagnostic, Freshness, MachineBackend,
+    AxisState, CommandResult, Diagnostic, DryRunState, Freshness, MachineBackend,
     MachineSnapshot, OperatingMode, OverrideChannel, PanelState, PowerState,
     ProbeInput, StatusInput, manual_block_reason, mdi_block_reason, override_limits_block_reason, home_block_reason, touch_off_block_reason, motion_block_reason,
     link_block_reason, OffsetTable, ToolEntry, WCS_NAMES, table_edit_block_reason,
     tool_change_confirm_block_reason, tool_entry_problem,
 )
+from machine.dry_run_hal import dry_run_arm_block_reason
 from machine.jog import WHEEL_STOP_TIMEOUT_S, JogController, JogMode
 from machine.panel_decode import (
     FEED_RANGE, SPINDLE_RANGE, PotCalibration, SelectorDecoder, code_contacts,
@@ -94,6 +95,7 @@ class MockBackend(MachineBackend):
         self._wcs_index = 0
         self._g92 = [0.0, 0.0, 0.0]
         self._tlo = 0.0
+        self._dry_run = False                 # HAL dry-run-active model
         self._power = PowerState.ESTOP
         self._fault = ""
         self._homing_until: Optional[float] = None
@@ -480,7 +482,8 @@ class MockBackend(MachineBackend):
             "M05": Diagnostic(round(self._axes[2].pos, 6), None, "in cmd"),
             "S01": Diagnostic(round(rpm_cmd), None, "rpm"),
             "S02": Diagnostic(self._spindle_dir if running_spindle else 0, None, "dir"),
-            "O00": Diagnostic(running_spindle, None, ""),
+            "O00": Diagnostic(running_spindle and not self._dry_run, None,
+                              "(inhibited)" if running_spindle and self._dry_run else ""),
             "O01": Diagnostic(on, None, ""),
             "O02": Diagnostic(on, None, ""),
             "O03": Diagnostic(on, None, ""),
@@ -534,6 +537,8 @@ class MockBackend(MachineBackend):
             diagnostics=diag,
             pending_start_request=self._start_request,
             messages=self._drain() if publish else (),
+            dry_run=DryRunState(available=True, active=self._dry_run,
+                                spindle_inhibited=self._dry_run),
         )
 
     # ======================================================================
@@ -545,6 +550,18 @@ class MockBackend(MachineBackend):
         if self._stale:
             s = replace(s, freshness=Freshness.STALE)
         return s
+
+    # Power changes go through this property so that, as in HAL, leaving ON
+    # (E-stop, machine off, a limit or I09 trip) drops the dry run.
+    @property
+    def _power(self) -> PowerState:
+        return self.__power
+
+    @_power.setter
+    def _power(self, value: PowerState) -> None:
+        self.__power = value
+        if value is not PowerState.ON:
+            self._dry_run = False
 
     def _maybe_timeout(self) -> None:
         if self._timeout_next:
@@ -754,6 +771,21 @@ class MockBackend(MachineBackend):
                 self._msg(f"Tool change to T{self._tc_request} cancelled")
                 self._tc_request = None
         return self._run("abort", "", "" if self._connected else "not connected", act)
+
+    def set_dry_run(self, on: bool) -> CommandResult:
+        """Same rules as the HAL latch (config/*/dry-run): arm only with the
+        machine on and no program active; disarm always; leaving ON drops it."""
+        def act():
+            if not on:
+                self._dry_run = False
+                return None
+            why = dry_run_arm_block_reason(self._live())
+            if why:
+                return why
+            self._dry_run = True
+            return None
+        return self._run("set_dry_run", "on" if on else "off",
+                         "" if not on else link_block_reason(self._live()), act)
 
     def set_single_block(self, on: bool) -> CommandResult:
         def act():
