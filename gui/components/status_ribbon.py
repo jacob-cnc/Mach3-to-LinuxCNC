@@ -61,10 +61,29 @@ class StatusRibbon(QWidget):
         self.banner = ModeBanner(mode)
         outer.addWidget(self.banner)
 
+        # Lathe controller header (Jacob 2026-12-20): name, power and state on
+        # the left, link and the machine buttons (Reset, power, E-STOP) at the
+        # top right; the readouts get their own row below.
+        head = QWidget()
+        head.setObjectName("ribbonHead")
+        head.setStyleSheet(f"QWidget#ribbonHead {{ background: {COLORS['bg_status_bar']}; }}")
+        top = QHBoxLayout(head)
+        top.setContentsMargins(10, 6, 8, 4)
+        top.setSpacing(6)
+        outer.addWidget(head)
+        brand = QLabel("INDUSTRY  /  MILL")
+        brand.setObjectName("ribbonBrand")
+        brand.setStyleSheet(f"color: {COLORS['accent']}; font-weight: bold;"
+                            f" font-size: {FONTS['ui_size'] + 2}pt; letter-spacing: 1px;")
+        top.addWidget(brand)
+        top.addSpacing(12)
+
         bar = QWidget()
-        bar.setStyleSheet(f"background: {COLORS['bg_status_bar']};")
+        bar.setObjectName("ribbonBar")
+        bar.setStyleSheet(f"QWidget#ribbonBar {{ background: {COLORS['bg_status_bar']};"
+                          f" border-bottom: 1px solid {COLORS['border_normal']}; }}")
         row = QHBoxLayout(bar)
-        row.setContentsMargins(8, 6, 8, 6)
+        row.setContentsMargins(10, 2, 8, 6)
         # Width budget: the ribbon sets the window's minimum width and must fit
         # 1920 px with worst-case readouts and the mill PC's fonts (Debian Qt
         # 5.15.15 + Inter 4.1 measured 25 px over, 2026-12-18). Readouts stack
@@ -80,28 +99,23 @@ class StatusRibbon(QWidget):
         self.btn_estop.clicked.connect(self.estop_clicked)
         self.btn_reset.clicked.connect(self.reset_clicked)
         self.btn_power.clicked.connect(lambda on: self.power_clicked.emit(on))
-        for b in (self.btn_estop, self.btn_reset, self.btn_power):
-            row.addWidget(b)
 
-        st = QVBoxLayout()
         self.chip_power = Chip("E-STOP", "error")
         self.chip_state = Chip("NOT READY", "idle")
-        st.addWidget(self.chip_power)
-        st.addWidget(self.chip_state)
-        row.addLayout(st)
+        for chip in (self.chip_power, self.chip_state):
+            chip.setMinimumWidth(96)
+            top.addWidget(chip)
 
         # DRO
         self.dro = {}
         self.drive_dots = {}      # handwheel drive state per axis (from the Manual tab)
         self.dro_caption = caption("WORK")
         self.dro_caption.setAlignment(Qt.AlignCenter)
-        dcol = QVBoxLayout()
-        dcol.addWidget(self.dro_caption)
+        self.dro_caption.setMinimumWidth(70)
+        row.addWidget(self.dro_caption)
+        # Display choice sits in the header, as the lathe's Display button.
         self.btn_coords = big_button("Work / Machine")
-        self.btn_coords.setMinimumHeight(32)
         self.btn_coords.clicked.connect(self._toggle_coords)
-        dcol.addWidget(self.btn_coords)
-        row.addLayout(dcol)
         for letter in AXIS_LETTERS:
             box = QVBoxLayout()
             name = QLabel(letter)
@@ -126,7 +140,6 @@ class StatusRibbon(QWidget):
             row.addLayout(box)
 
         # Units selector (always visible) and program units (separate).
-        ucol = QVBoxLayout()
         urow = QHBoxLayout()
         self.btn_in = big_button("IN", checkable=True)
         self.btn_mm = big_button("MM", checkable=True)
@@ -140,26 +153,30 @@ class StatusRibbon(QWidget):
         self.btn_in.setChecked(True)
         self.btn_in.clicked.connect(lambda: units.set_units(DisplayUnits.INCH))
         self.btn_mm.clicked.connect(lambda: units.set_units(DisplayUnits.MM))
-        ucol.addWidget(caption("Display"))
-        ucol.addLayout(urow)
-        row.addLayout(ucol)
-        pcol = QVBoxLayout()
-        pcol.addWidget(caption("Program"))
+        # Captions sit beside their controls (lathe density, one short row).
+        row.addSpacing(8)
+        row.addWidget(caption("Display"))
+        row.addLayout(urow)
+        row.addSpacing(8)
+        row.addWidget(caption("Program"))
         self.chip_gunits = Chip("G20", "idle")
         self.chip_gunits.setToolTip("Interpreter units (G20/G21). Independent of the display selector.")
-        pcol.addWidget(self.chip_gunits)
-        row.addLayout(pcol)
+        row.addWidget(self.chip_gunits, 0, Qt.AlignVCenter)
+        row.addSpacing(8)
         # Active work offset and spindle speed, always in view (Jacob, 2026-12-16).
         wcol = QVBoxLayout()
-        wcol.addWidget(caption("Work offset"))
+        whead = QHBoxLayout()
+        whead.addWidget(caption("Work offset"))
         # A plain readout, not a button-like chip, plus the offset itself
         # (Jacob 2026-12-16: active work offset clearly on the ribbon).
         self.chip_wcs = QLabel("--")
         self.chip_wcs.setObjectName("activeWcs")
         self.chip_wcs.setToolTip("Active work coordinate system (G54-G59.3)")
         self.chip_wcs.setStyleSheet(f"color: {COLORS['tab_active']}; font-family: {MONO};"
-                                    f" font-size: 20pt; font-weight: bold;")
-        wcol.addWidget(self.chip_wcs)
+                                    f" font-size: 18pt; font-weight: bold;")
+        whead.addWidget(self.chip_wcs)
+        whead.addStretch(1)
+        wcol.addLayout(whead)
         self.lbl_wcs_values = QLabel("")
         self.lbl_wcs_values.setToolTip("Active work offset from machine zero")
         self.lbl_wcs_values.setStyleSheet(f"color: {COLORS['text_secondary']}; font-family: {MONO};"
@@ -169,14 +186,16 @@ class StatusRibbon(QWidget):
         row.addLayout(wcol)
         row.addSpacing(10)
         scol = QVBoxLayout()
-        scol.addWidget(caption("Spindle (commanded)"))
+        shead = QHBoxLayout()
+        shead.addWidget(caption("Spindle (commanded)"))
         self.lbl_spindle = QLabel("--")
         self.lbl_spindle.setMinimumWidth(170)
         self.lbl_spindle.setToolTip("Commanded speed and direction. Actual speed is not "
                                     "measured on this machine.")
         self.lbl_spindle.setStyleSheet(f"color: {COLORS['text_primary']}; font-family: {MONO};"
                                        f" font-size: 16pt; font-weight: bold;")
-        scol.addWidget(self.lbl_spindle)
+        shead.addWidget(self.lbl_spindle)
+        scol.addLayout(shead)
         row.addLayout(scol)
 
         # Feed and tool readouts sit under the spindle readout (width budget).
@@ -189,12 +208,16 @@ class StatusRibbon(QWidget):
             rcol.addWidget(lab)
         self.lbl_rpm.hide()          # the larger Spindle readout replaces it
         row.addStretch(1)
-        lcol = QVBoxLayout()
+        top.addStretch(1)
         self.chip_link = Chip("LINK", "idle")
         self.lbl_seq = caption("seq 0")
-        lcol.addWidget(self.chip_link)
-        lcol.addWidget(self.lbl_seq)
-        row.addLayout(lcol)
+        top.addWidget(self.btn_coords)
+        top.addSpacing(12)
+        top.addWidget(self.lbl_seq)
+        top.addWidget(self.chip_link)
+        top.addSpacing(12)
+        for b in (self.btn_reset, self.btn_power, self.btn_estop):
+            top.addWidget(b)
 
         units.changed.connect(self._on_units)
 
