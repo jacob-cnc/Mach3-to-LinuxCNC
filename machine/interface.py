@@ -223,16 +223,13 @@ DRY_RUN_LIFT_DEFAULT_IN = 1.0
 
 @dataclass(frozen=True)
 class DryRunState:
-    """What HAL reports about the air-cut mode (docs/dry-run-design.md 6).
-
-    Every field is the *applied* state read back from HAL, never the GUI's
-    request. ``available`` is False when the profile has no dry-run wiring.
-    """
+    """What HAL reports about the air-cut spindle inhibit
+    (docs/dry-run-design.md 6). Read back from HAL, never the GUI's request.
+    ``available`` is False when the profile has no dry-run wiring. The Z
+    lift is a work-offset shift managed by machine/dry_run.py, not HAL."""
     available: bool = False
     active: bool = False             # HAL dry-run-active
-    lift_in: float = 0.0             # applied Z external offset, inches
     spindle_inhibited: bool = False  # spindle outputs held off by HAL
-    limited: bool = False            # external offset clamped at a soft limit
 
 
 @dataclass(frozen=True)
@@ -570,14 +567,14 @@ class MachineBackend(ABC):
         from machine.probing import ProbeConfig
         return ProbeConfig()
 
-    def set_dry_run(self, on: bool, lift_in: float = 0.0) -> CommandResult:
-        """Arm (``on``) or disarm the air-cut mode: Z external offset of
-        ``lift_in`` inches and spindle outputs held off, both in HAL. Only
-        while idle; disarming is always allowed. Profiles without the HAL
-        wiring refuse arming."""
+    def set_dry_run(self, on: bool) -> CommandResult:
+        """Arm (``on``) or disarm the air-cut spindle inhibit in HAL: spindle
+        outputs held off and the M3 E-stop trip suppressed while active. Arm
+        only while idle; disarming is always allowed; E-stop and machine off
+        drop it in HAL. Profiles without the wiring refuse arming."""
         if not on:
             return self._finish("set_dry_run", "off", CommandStatus.ACCEPTED, "")
-        return self._finish("set_dry_run", f"{lift_in:.4f}", CommandStatus.REJECTED,
+        return self._finish("set_dry_run", "on", CommandStatus.REJECTED,
                             "dry run is not available in this profile")
 
     # -- tools and offsets ---------------------------------------------------
