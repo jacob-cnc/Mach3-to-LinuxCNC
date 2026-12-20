@@ -231,7 +231,18 @@
   "manual.sec_compound.quarters": 100,
   "manual.sec_compound.quarters.view_unnamed": 101,
   "manual.sec_compound.status": 102,
-  "manual.sec_compound.travel": 103
+  "manual.sec_compound.travel": 103,
+  "manual.step_jog": 104,
+  "manual.step_jog.hidden_by_collapse0": 105,
+  "manual.step_jog.hidden_by_collapse1": 106,
+  "manual.step_jog.hidden_by_collapse2": 107,
+  "manual.step_jog.hidden_by_collapse3": 108,
+  "manual.step_jog.hidden_by_collapse4": 109,
+  "manual.step_jog.hidden_by_collapse5": 110,
+  "manual.step_jog.hidden_by_collapse6": 111,
+  "manual.step_jog.hidden_by_collapse7": 112,
+  "manual.step_jog.hidden_by_collapse8": 113,
+  "manual.step_jog.hidden_by_collapse9": 114
  },
  "O": {
   "offsets": 1,
