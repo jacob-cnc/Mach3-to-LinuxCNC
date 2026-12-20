@@ -216,6 +216,25 @@ class OffsetTable:
     wcs_available: tuple = tuple(True for _ in WCS_NAMES)
 
 
+DRY_RUN_LIFT_MIN_IN = 0.25      # docs/dry-run-design.md Q2
+DRY_RUN_LIFT_MAX_IN = 2.5
+DRY_RUN_LIFT_DEFAULT_IN = 1.0
+
+
+@dataclass(frozen=True)
+class DryRunState:
+    """What HAL reports about the air-cut mode (docs/dry-run-design.md 6).
+
+    Every field is the *applied* state read back from HAL, never the GUI's
+    request. ``available`` is False when the profile has no dry-run wiring.
+    """
+    available: bool = False
+    active: bool = False             # HAL dry-run-active
+    lift_in: float = 0.0             # applied Z external offset, inches
+    spindle_inhibited: bool = False  # spindle outputs held off by HAL
+    limited: bool = False            # external offset clamped at a soft limit
+
+
 @dataclass(frozen=True)
 class MachineSnapshot:
     mode: OperatingMode
@@ -256,6 +275,7 @@ class MachineSnapshot:
     pending_start_request: int = 0      # increments on each idle Start press
     messages: tuple = ()                # operator messages since last poll
     tool_source_warning: str = ""
+    dry_run: DryRunState = field(default_factory=DryRunState)
 
     @property
     def all_homed(self) -> bool:
@@ -549,6 +569,16 @@ class MachineBackend(ABC):
         """The optional measuring devices this controller has (ProbeConfig)."""
         from machine.probing import ProbeConfig
         return ProbeConfig()
+
+    def set_dry_run(self, on: bool, lift_in: float = 0.0) -> CommandResult:
+        """Arm (``on``) or disarm the air-cut mode: Z external offset of
+        ``lift_in`` inches and spindle outputs held off, both in HAL. Only
+        while idle; disarming is always allowed. Profiles without the HAL
+        wiring refuse arming."""
+        if not on:
+            return self._finish("set_dry_run", "off", CommandStatus.ACCEPTED, "")
+        return self._finish("set_dry_run", f"{lift_in:.4f}", CommandStatus.REJECTED,
+                            "dry run is not available in this profile")
 
     # -- tools and offsets ---------------------------------------------------
     @abstractmethod
