@@ -24,7 +24,7 @@ replace anything.
 | Conversational Mill (CAM) | Mill controller (this GUI) | LinuxCNC / HAL |
 | --- | --- | --- |
 | Job, toolpaths, post, NGC with `CAM_TOOL_V1`, (MSG) before M6, M2 | Owns tool table, measured lengths, work offsets, load, check, Start | Executes, enforces limits, E-stop chain, watchdog |
-| Reads the mill's tool table from the snapshot; never writes it | Decides readiness from **executable** words, never from comments | Applies the dry-run Z lift and spindle inhibit in real time |
+| Reads the mill's tool table from the snapshot; never writes it | Decides readiness from **executable** words, never from comments | Holds the spindle off in dry run, in real time |
 | Send to Edit only. Never loads or starts | Edit, Load and Start stay three separate operator actions | Physical Start/Pause on the 7I95T |
 
 `CAM_TOOL_V1` lines are advisory: a diameter or kind difference is shown, never
@@ -37,19 +37,20 @@ blocks (lathe A11 rule). Handwritten NGC works with no CAM annotations at all.
 2. **Review.** Edit preview and bounds. Load copies the bytes to a read-only
    snapshot. Check runs the interpreter on that snapshot. (Exists.)
 3. **Setup panel (new).** Run tab shows the program's **required tools**
-   (`T n M6`, `M61 Q`, `G43 H`) and **work systems** (`G54`..`G59.3`) with a state
-   per row: *set this job*, *set earlier, unchanged*, *changed outside the GUI*,
-   *not recorded*, *missing from table*. CAM tool records appear beside each tool
+   (`T n M6`, `M61 Q`, `G43 H`) and **work systems** (`G54`..`G59.3`, X, Y and Z)
+   with a state per row: *set* (method and time), *confirmed for this load*,
+   *changed outside the GUI*, *not recorded*, *missing from table*. CAM tool records appear beside each tool
    as advisory differences.
 4. **Touch off / set offsets.** Existing Offsets, Tools and Probing tabs. Every
    successful setup command is recorded in the setup ledger (section 5).
 5. **Dry run (new).** Operator arms *Dry run* on the Run tab: Z lift (default
-   1.000 in, see Q2), spindle inhibited. Check reruns with the lift applied to the
-   bounds. Start on the panel runs it. A red **DRY RUN +1.000 Z, SPINDLE OFF** band
+   1.000 in, see Q2), spindle inhibited. The GUI raises Z of every work system the
+   program uses by the lift and the normal Check reruns on the lifted setup. Start on the panel runs it. A red **DRY RUN +1.000 Z, SPINDLE OFF** band
    stays on the ribbon for the whole run.
 6. **Run (cutting).** Not released by this work. LIVE without dry run stays refused.
-7. **Recover.** Pause, Resume, Abort, guided resume (exists). Any E-stop, abort or
-   program end disarms dry run; it never re-arms itself.
+7. **Recover.** Pause, Resume, Abort, guided resume (exists). Program end, abort
+   or E-stop ends the dry run: the GUI restores the original offsets and the
+   spindle inhibit drops. It never re-arms itself.
 
 ## 4. LIVE Start rule
 
@@ -58,14 +59,15 @@ A LIVE Start is dispatched only when **all** of these hold at dispatch time
 
 1. Existing `validate_start` and `ProgramGate` conditions: fresh data, homed,
    idle, loaded through the GUI, current Check pass for this identity.
-2. Dry run armed **and** HAL reports it applied (`dry-run-active` true, lift equal
-   to the requested lift, spindle inhibit true). GUI intent alone never counts.
+2. Dry run armed: HAL reports the spindle inhibit applied (`dry-run-active`), and
+   every work system the program uses reads back at its original Z plus the lift.
+   GUI intent alone never counts.
 3. Readiness has no blocking rows: every required tool is in the table; every
-   required tool and work system is *set this job* or *set earlier, unchanged*, or
-   the operator confirmed it on this load. A confirmation is tied to the load
+   required tool length and work-system axis is *set* and unchanged, or the
+   operator confirmed it on this load. No G92 offset is active. A confirmation is tied to the load
    identity and the value it saw: any change clears it.
-4. Lifted bounds fit inside the soft limits, except standalone `G53 Z` moves to
-   the top, which the external offset clamps (to be verified in SIM, W1).
+4. The Check pass was made on the lifted offsets, so the lifted bounds are
+   inside the soft limits. `G53 Z` retracts are machine moves and are unaffected.
 
 ## 5. Setup ledger (new, `machine/setup_ledger.py`)
 
@@ -78,16 +80,22 @@ var file. Readiness compares each record with the live value: equal within
 valid value; only the absence of a record is "not recorded". A record never
 moves the machine and never writes LinuxCNC.
 
-## 6. Dry run in HAL (W1)
+## 6. Dry run: lift and spindle inhibit
 
-- **Z lift** uses LinuxCNC external offsets on Z (`axis.z.eoffset*`,
-  `[AXIS_Z]OFFSET_AV_RATIO`). It shifts motion without touching the program,
-  the work offsets or the ledger, and HAL clears it on machine off. The GUI writes
-  the requested counts; HAL reports the applied offset back.
-- **Spindle inhibit**: while `dry-run-active`, `spindle-run` is held false and the
-  `spindle-command-ok` E-stop trip on M3 is suppressed. Inhibit only ever forces
-  outputs **off**; a GUI fault or exit drops `dry-run-active` and the original
-  trip comes back.
+- **Z lift** is a temporary work-offset shift (`machine/dry_run.py`). Arming
+  writes Z + lift to each work system the program uses, through the normal
+  `set_work_offset`, and first persists the originals in a restore record
+  beside the setup ledger. Ending the dry run writes the originals back and
+  deletes the record. If the GUI starts and finds a record, it shows
+  **Dry-run offsets still applied** and refuses Check, Start and setup edits until
+  the operator restores them. The ledger ignores these writes, so they never
+  count as setup. Why not LinuxCNC external offsets: the 2.9 docs say an axis
+  carrying an eoffset that reaches a soft limit stops without deceleration, and
+  every CAM program retracts with `G53 G0 Z0` to the Z max limit.
+- **Spindle inhibit** (W1, HAL): while `dry-run-active`, `spindle-run` is held
+  false and the `spindle-command-ok` E-stop trip on M3 is suppressed. It only
+  ever forces outputs **off**. E-stop and machine off drop it in HAL. A GUI
+  exit drops the request pin, and the original trip comes back.
 - SIM gets the same nets so the whole flow is rehearsed before the mill.
 
 ## 7. Failure thought experiments
@@ -99,18 +107,18 @@ moves the machine and never writes LinuxCNC.
 | T3 length edited in the .tbl outside the GUI | Ledger value differs: *changed outside the GUI*, needs re-touch or confirm |
 | Offsets not set: program uses G55, never touched | *Not recorded*: blocks until set or confirmed for this load |
 | Link drop mid-job | No effect on motion. Link status shows offline; CAM keeps its drafts; reconnect sends a fresh snapshot, no replay |
-| E-stop mid air cut | HAL chain drops enables and clears the external offset. Program aborted, dry run disarmed, Check pass invalidated. Recovery: reset, home check, re-arm, guided resume |
-| Feed hold (panel Pause) and resume | Existing pause path. Dry run stays armed while paused; lift is not changed while paused (refused) |
-| GUI crash mid run | LinuxCNC keeps the program and the HAL offset; the inhibit pin from the dead component reads false, so the spindle trip returns. Operator uses Pause or E-stop |
-| Lift too large for Z travel | Check fails with the lifted bound and the limit |
-| Operator changes lift after Check | Identity includes the lift: Check is stale, Start refused |
+| E-stop mid air cut | HAL chain drops enables and the spindle inhibit. Program aborted, Check pass invalidated. The GUI restores the original offsets once the controller accepts MDI again; until then the band reads **offsets still lifted** |
+| Feed hold (panel Pause) and resume | Existing pause path. Dry run stays armed while paused. Offsets are never written while a program is active |
+| GUI crash mid run | LinuxCNC keeps running with the lifted offsets; the dead component's request pin reads false, so the spindle trip returns. On restart the restore record forces the operator to restore offsets before anything else |
+| Lift too large for Z travel | The Check on the lifted offsets fails with the bound and the limit |
+| Operator changes lift after Check | Offsets change, so the setup revision changes: Check is stale, Start refused |
 
 ## 8. Module plan and workstreams
 
 | ID | Owner | Files | Contract |
 | --- | --- | --- | --- |
 | W0 | Lead | `.github/workflows/pr-checks.yml` | Focused offline tests on every PR to `claude/mill-gui-foundation` |
-| W1 | Thread | `config/live/*`, `config/sim/*`, dry-run pins in `machine/live_backend.py`, mock in `machine/mock_backend.py`, SIM tests | `backend.set_dry_run(on, lift_in)`; snapshot `dry_run: DryRunState(active, lift_in, spindle_inhibited, limited)` |
+| W1 | Thread | `config/live/*`, `config/sim/*`, dry-run pins in `machine/live_backend.py`, mock in `machine/mock_backend.py`, SIM tests | `backend.set_dry_run(on)`; snapshot `dry_run: DryRunState(available, active, spindle_inhibited)` |
 | W2 | Thread | `machine/cam_tools.py`, `gui/components/program_tools.py` | `parse_cam_tools(text)`, `compare(cam_tools, table)`; widget fed rows by the Run tab |
 | W3 | Thread | `docs/dry-run-checklist.md`, live INI and HAL review against Review K on main | Checklist and a list of HAL/INI differences, no motion changes beyond W1 |
 | Core | Lead | `machine/readiness.py`, `machine/setup_ledger.py`, `machine/dry_run.py`, `gui/program_gate.py`, Run tab and ribbon | Section 4 rule |
