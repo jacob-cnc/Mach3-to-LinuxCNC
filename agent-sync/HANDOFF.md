@@ -1,5 +1,13 @@
 # Handoff notes
 
+### 2026-12-20 - Dry-run (air cut) readiness, software side complete
+
+- **Changes** - PRs 8 to 18 into this branch. [Design](../docs/dry-run-design.md), [first air-cut checklist](../docs/dry-run-checklist.md), [live config review](../docs/live-config-review.md). Setup ledger and readiness from executable words only (machine/setup_ledger.py, machine/readiness.py). Dry run = GUI-managed Z lift of the program's work systems with a persisted restore record (machine/dry_run.py) plus a HAL spindle inhibit (config/*, set_dry_run). LIVE Start is allowed only for an applied dry run with clear setup (gui/job_setup.py hooked into ProgramGate); LIVE cutting stays refused. Run tab setup panel with CAM_TOOL_V1 advice (machine/cam_tools.py), red DRY RUN band, Manual tab step jog until the 7I73 panel is fitted. Live profile: InMux pins, GUI as the LinuxCNC display, open loop (closed loop kept in config/live/closed-loop-e04b.hal).
+- **Decisions (Jacob, 2026-12-20)** - Open loop first, step jog, 1.000 in lift, spindle held off, confirm per load allowed, 25 % rapids, CAM compare 0.0005 in / 0.01 deg.
+- **Verified** - Offline suite 1,537 passed. On LinuxCNC 2.9.4 SIM in a container: tests/sim/test_dry_run_flow_sim.py (whole flow: lift too large fails Check, 0.5 in passes, Start, spindle output off under M3, M2 restores G54 Z) and test_dry_run_sim.py, 7 passed; W1 ran test_sim_integration.py, 60 passed, 2 skipped. Nothing ran on 2.9.10, on the mill PC or on hardware.
+- **Open before the air cut** - Hardware gates in live-config-review section D (E03 stop proof, Z holding, firmware readback, F06 switch check, VFD run contact open). Measure STEP_SCALE and travel per axis (review B14, B18). Then set [HM2] DRIVER = hm2_eth (Jacob's release step). Run the checklist.
+- **Next** - Install on the mill PC, run the SIM tests there on 2.9.10, then the checklist with Jacob at the machine.
+
 ### 2026-12-15 - P4.5 panel review and P4.7 response to Claude
 
 - Review [e8340b7](https://github.com/jacob-cnc/Mach3-to-LinuxCNC/commit/e8340b7faff0fbcabcc510378bbf763dd9b501cd) on codex/p4-panel-inputs. A NaN sample became valid zero and malformed selector inputs could select a valid throw. The patch rejects nonfinite raw voltages and requires six contacts after settling. R7 active-cycle policy remains open.
