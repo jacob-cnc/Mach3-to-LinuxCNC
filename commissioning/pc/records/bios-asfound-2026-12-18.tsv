@@ -1,0 +1,158 @@
+setting	type	value	possible_values
+Absolute Persistence Module Current State	enumeration	Inactive	Inactive;Active
+Active Management (AMT)	enumeration	Enable	Disable;Enable
+After Power Loss	enumeration	Power Off	Power Off;Power On;Previous State
+Allow PCIe!PCI SERR# Interrupt	enumeration	Enable	Disable;Enable
+Apply Custom Defaults and Exit	enumeration	No	No;Yes
+Apply Factory Defaults and Exit	enumeration	No	No;Yes
+Audio Alerts During Boot	enumeration	Enable	Disable;Enable
+Audio Device	enumeration	Enable	Disable;Enable
+Automatically Check for Updates	enumeration	Monthly	Daily;Weekly;Monthly
+Automatic BIOS Update Setting	enumeration	Disable	Disable;Let user decide whether to install updates;Install all updates automatically;Install only important updates automatically
+BIOS Build Version	string	0000	
+BIOS Data Recovery Policy	enumeration	Automatic	Automatic;Manual
+BIOS Power-On Hour	integer	0	
+BIOS Power-On Minute	integer	0	
+BIOS Rollback Policy	enumeration	Unrestricted Rollback to older BIOS	Unrestricted Rollback to older BIOS;Restricted Rollback to older BIOS
+BIOS Watchdog Timer (min.)	enumeration	5	5;10;15;20;25
+Born On Date	string	00/00/0000	
+CD-ROM Boot	enumeration	Disable	Disable;Enable
+CIRA Timeout (min.)	enumeration	1 min	1 min;2 mins;3 mins;4 mins;Never
+Clear Secure Boot keys	enumeration	Disable	Disable;Enable
+Clear TPM	enumeration	No	No;On next boot
+Configure Legacy Support and Secure Boot	enumeration	Legacy Support Disable and Secure Boot Enable	Legacy Support Enable and Secure Boot Disable;Legacy Support Disable and Secure Boot Enable;Legacy Support Disable and Secure Boot Disable
+Configure Option ROM Launch Policy	enumeration	All UEFI	All Legacy;All UEFI;All UEFI Except Video
+Connected BIOS	enumeration	Enable	Disable;Enable
+Custom Keys Image Verification State	enumeration	No Custom Keys	No Custom Keys;Fail;Success
+Data transfer timeout	integer	30	
+Diagnostics URL	enumeration	Enable	Disable;Enable
+DNS Addresses	string		
+DNS Configuration	enumeration	Automatic	Automatic;Manual
+Dust Filter	enumeration	Disable	Disable;Enable
+Dust Filter Reminder (Days)	enumeration	60	15;30;60;90;120;180
+Dynamic Runtime Scanning of Boot Block	enumeration	Enable	Disable;Enable
+Embedded LAN controller	enumeration	Enable	Disable;Enable
+Enable MS UEFI CA key	enumeration	Yes	No;Yes
+Extended Idle Power States	enumeration	Enable	Disable;Enable
+Fast Boot	enumeration	Enable	Disable;Enable
+Force Check on Reboot	enumeration	Disable	Disable;Enable
+Force HTTP no-cache	enumeration	Disable	Disable;Enable
+Friday	enumeration	Disable	Disable;Enable
+Front USB Port 1	enumeration	Enable	Disable;Enable
+Front USB Port 2	enumeration	Enable	Disable;Enable
+Front USB Port 3	enumeration	Enable	Disable;Enable
+Front USB Ports	enumeration	Enable	Disable;Enable
+Import Custom Secure Boot keys	enumeration	Do Nothing	Do Nothing;On next boot
+Increase Idle Fan Speed(%)	integer	0	
+Integrated Video BIOS Version	string	Intel(R) GOP Driver [9.0.1034]	
+Intel Software Guard Extensions (SGX)	enumeration	Disable	Disable;Enable
+Internal Speakers	enumeration	Enable	Disable;Enable
+Interrupt A	enumeration	Default	Default;IRQ 3;IRQ 4;IRQ 5;IRQ 10
+Interrupt B	enumeration	Default	Default;IRQ 3;IRQ 4;IRQ 5;IRQ 10
+Interrupt C	enumeration	Default	Default;IRQ 3;IRQ 4;IRQ 5;IRQ 10
+Interrupt D	enumeration	Default	Default;IRQ 3;IRQ 4;IRQ 5;IRQ 10
+I!O Address A	enumeration	Default	Default;3F8;2F8;3E8;2E8
+I!O Address B	enumeration	Default	Default;3F8;2F8;3E8;2E8
+I!O Address C	enumeration	Default	Default;3F8;2F8;3E8;2E8
+I!O Address D	enumeration	Default	Default;3F8;2F8;3E8;2E8
+IPv4 Address	string		
+IPv4 Configuration	enumeration	Automatic	Automatic;Manual
+IPv4 Gateway	string		
+IPv4 Subnet Mask	string		
+Legacy Boot Options	enumeration	Enable	Disable;Enable
+Legacy Boot Order	ordered-list		
+Lock BIOS Version	enumeration	Disable	Disable;Enable
+M.2 SSD	enumeration	Enable	Disable;Enable
+M.2 WLAN!BT	enumeration	Enable	Disable;Enable
+Manufacturing Programming Mode	enumeration	Lock	Unlock;Lock
+ME Firmware Version	string	11.0.18.1002	
+Memory Size	string	16384 MB	
+Minimum BIOS Version	string	00.00	
+Monday	enumeration	Disable	Disable;Enable
+Multi-processor	enumeration	Enable	Disable;Enable
+Native OS Firmware Update Service	enumeration	Enable	Disable;Enable
+Network (PXE) Boot	enumeration	Enable	Disable;Enable
+NumLock on at boot	enumeration	Disable	Disable;Enable
+OS Watchdog Timer (min.)	enumeration	5	5;10;15;20;25
+PCI Express Power Management	enumeration	Enable	Disable;Enable
+pending_reboot			
+Permanent Disable Absolute Persistence Module Set Once	enumeration	No	No;Yes
+Physical Presence Interface	enumeration	Enable	Disable;Enable
+POST Prompt for RAID Configuration	enumeration	Enable	Disable;Enable
+Power Button Override	enumeration	4 sec	Disable;4 sec;15 sec
+Power On from Keyboard Ports	enumeration	Disable	Disable;Enable
+Processor 1 Cache Size (L1!L2!L3)	string	256 KB / 1 MB / 6 MB	
+Processor 1 DIMM1	string	8 GB Samsung	
+Processor 1 DIMM3	string	8 GB Samsung	
+Processor 1 MicroCode Revision	string	F0	
+Processor 1 Speed	string	3200 MHz	
+Processor 1 Stepping	string	3	
+Processor 1 Type	string	Intel(R) Core(TM) i5-6500 CPU @ 3.20GHz	
+Product Family	string	103C_53307F G=D	
+Product Name	string	HP EliteDesk 800 G2 DM 65W	
+Prompt on Fixed Storage Change	enumeration	Disabled	Disabled;Enabled
+Prompt on Memory Size Change	enumeration	Enabled	Disabled;Enabled
+Prompt on Network Controller Configuration Change	enumeration	Disable	Disable;Enable
+Proxy Address	string		
+Ready to disable MS UEFI CA Key	enumeration	Ready	Not Ready;Ready
+Rear USB Port 1	enumeration	Enable	Disable;Enable
+Rear USB Port 2	enumeration	Enable	Disable;Enable
+Rear USB Port 3	enumeration	Enable	Disable;Enable
+Rear USB Port 4	enumeration	Enable	Disable;Enable
+Rear USB Ports	enumeration	Enable	Disable;Enable
+Reset Secure Boot keys to factory defaults	enumeration	Disable	Disable;Enable
+Restrict USB Devices	enumeration	Allow all USB Devices	Allow all USB Devices;Allow only keyboard and mouse;Allow all but storage devices and hubs
+Runtime Power Management	enumeration	Enable	Disable;Enable
+S5 Maximum Power Savings	enumeration	Disable	Disable;Enable
+SATA0	enumeration	Device available	Device hidden;Device available
+SATA Power Management	enumeration	Enable	Disable;Enable
+Saturday	enumeration	Disable	Disable;Enable
+Save Custom Defaults	enumeration	Do not Save	Do not Save;Save
+Save!Restore MBR of System Hard Drive	enumeration	Disabled	Disabled;Enabled
+Secure Erase Completion Date	string		
+Secure Erase Completion Status	string		
+Secure Erase Hard Disk Model Number	string		
+Select Keyboard Layout	enumeration	English	English;Deutsch;Espanol;Italiano;Francais;Japanese;Portugues;Dansk;Svenska;Nederlands;Norsk;Suomi;Simplified Chinese;Traditional Chinese
+Select Language	enumeration	English	English;Deutsch;Espanol;Italiano;Francais;Japanese;Portugues;Dansk;Svenska;Nederlands;Norsk;Suomi;Simplified Chinese;Traditional Chinese
+Show Unconfigure ME Confirmation Prompt	enumeration	Enable	Disable;Enable
+SKU Number	string	W7P30UP#ABA	
+SOL Terminal Emulation Mode	enumeration	ANSI	ANSI;VT100
+Startup Menu Delay (sec.)	enumeration	0	0;5;10;15;20;25;30;35;40;45;50;55;60
+Sunday	enumeration	Disable	Disable;Enable
+Super I!O Firmware Version	string	4.13.29	
+Sure_Start			
+SureStart Production Mode	enumeration	Enable	Disable;Enable
+System BIOS Version	string	N21 Ver. 02.63  03/14/2024	
+System Board ID	string	8056	
+System Management Command	enumeration	Enable	Disable;Enable
+TCG event log format	enumeration	SHA-1	SHA-1;SHA-1 and SHA-256
+Thursday	enumeration	Disable	Disable;Enable
+TPM Activation Policy	enumeration	No prompts	F1 to Boot;Allow user to reject;No prompts
+TPM Device	enumeration	Available	Hidden;Available
+TPM Specification Version	string	2.0	
+TPM State	enumeration	Enable	Disable;Enable
+Trusted Execution Technology (TXT)	enumeration	Disable	Disable;Enable
+Tuesday	enumeration	Disable	Disable;Enable
+Turbo-boost	enumeration	Enable	Disable;Enable
+UEFI Boot Options	enumeration	Enable	Disable;Enable
+UEFI Boot Order	ordered-list	HDD:USB:1;HDD:M.2:1;NETWORK IPV4:EMBEDDED:1;NETWORK IPV6:EMBEDDED:1	
+Unconfigure AMT on next boot	enumeration	Do Not Apply	Do Not Apply;Apply
+Unique Sleep State Blink Rates	enumeration	Disable	Disable;Enable
+Update Address	string		
+Update BIOS via Network	enumeration	Enable	Disable;Enable
+Update Source	enumeration	HP	HP;Custom
+USB Charging Ports	enumeration	Enable	Disable;Enable
+USB Key Provisioning Support	enumeration	Disable	Disable;Enable
+USB Redirection Support	enumeration	Enable	Disable;Enable
+USB Storage Boot	enumeration	Enable	Disable;Enable
+USB Type-C Controller Firmware Version	string	00.13	
+Use Proxy	enumeration	Disable	Disable;Enable
+Verbose Boot Messages	enumeration	Disable	Disable;Enable
+Verify Boot Block on every boot	enumeration	Disable	Disable;Enable
+Video Memory Size	enumeration	32 MB	32 MB;64 MB;128 MB;256 MB;512 MB
+Virtualization Technology for Directed I!O (VTd)	enumeration	Enable	Disable;Enable
+Virtualization Technology (VTx)	enumeration	Enable	Disable;Enable
+Wake On LAN	enumeration	Boot to Network	Disabled;Boot to Network;Boot to Hard Drive;Boot to Normal Boot Order
+Watchdog Timer	enumeration	Enable	Disable;Enable
+Wednesday	enumeration	Disable	Disable;Enable
+Wireless Manageability	enumeration	Enable	Disable;Enable

@@ -51,6 +51,15 @@ separately, on Windows and Linux.
 From a clone of this repository on the mill PC, after LinuxCNC 2.9.10 is installed
 and configured:
 
+`python3-pyqt5` is listed as a Debian dependency above but does not appear in the
+commands below, because it does not need to: `linuxcnc-uspace` depends on it, so
+step 7 of the install guide already brought in `python3-pyqt5` 5.15.11+dfsg-2
+together with `qtopengl`, `qtsvg`, `qsci` and `sip`. Confirm rather than install:
+
+~~~sh
+dpkg-query -W -f='${binary:Package} ${Version}\n' 'python3-pyqt5*'
+~~~
+
 ~~~sh
 sudo apt install -y fonts-jetbrains-mono fonts-inter
 
@@ -66,6 +75,52 @@ The environments are built from Debian's `/usr/bin/python3` **with system site
 packages visible**, so Qt and the LinuxCNC bindings stay where Debian put them and
 are never replaced by a pip copy. `PYTHONNOUSERSITE=1` and `-I` keep any stray
 `~/.local` directory and inherited `PYTHONPATH` out of the result.
+
+> **`pip check` cannot be clean on Debian 13.** Its sole complaint is:
+>
+> ~~~
+> apt-listchanges 4.8 requires debconf, which is not installed.
+> ~~~
+>
+> This is a false positive and nothing to do with the mill. `debconf.py` is
+> present at `/usr/lib/python3/dist-packages/debconf.py` and imports fine, but
+> `python3-debconf` ships no `.dist-info`/`.egg-info`, so pip cannot see it as a
+> distribution — while `apt-listchanges` *does* ship metadata declaring
+> `Requires-Dist: debconf`. It reproduces on `/usr/bin/python3 -m pip check` too,
+> so it is neither caused by the virtual environment nor by
+> `--system-site-packages`.
+>
+> **Resolved 2026-12-18 (Jacob's decision): `setup_mill_venv.sh` filters that one
+> line and fails on anything else.** The check is not disabled, only made
+> specific. It does two things together:
+>
+> * The line is matched **anchored at both ends and without pinning
+>   apt-listchanges' version**, so a routine upgrade of that package cannot
+>   resurrect the failure, while any other complaint — including a *different*
+>   package claiming to need `debconf` — still exits 1.
+> * The line is tolerated **only while `import debconf` actually works**. If
+>   `debconf` is ever genuinely missing, the script says so and exits 1 rather
+>   than waving through a real dependency break wearing a familiar message.
+>
+> This file is the **union of two independent fixes** written the same day —
+> commissioning `9388529` (the anchored, version-agnostic pattern) and mill GUI
+> `5bcc5b6` (the import guard) — settled on the GUI branch as `03b6c26` and taken
+> here **verbatim**, byte for byte, so the two branches cannot drift. Change it in
+> one place and copy it to the other.
+>
+> Verified on the mill PC against six cases: a clean check, the false positive
+> alone, a future apt-listchanges version, the false positive *alongside* a real
+> breakage, a different package wanting `debconf`, and `debconf` genuinely
+> missing. The first three pass, the last three exit 1.
+>
+> Two consequences worth knowing. **`setup_mill_venv.sh` now exits 0**, and
+> because the old failure killed the script under `set -e`, the final
+> `check_mill_runtime.py` step inside it had never actually run before this fix —
+> it had to be invoked by hand. **The bare `pip check` command in the block above
+> still exits 1**, because it is raw pip with no filter. That is expected; read
+> its output rather than its exit code.
+>
+> Do not drop the `pip check` step, and do not widen the filter pattern.
 
 Record the setup script's exit code and the checker's exit code separately. Setup
 can leave a populated environment behind after a failed check, and that

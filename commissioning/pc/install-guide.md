@@ -122,7 +122,19 @@ so its latency figures are a reference, not a target the new kernel must match.
 
 See [rt-tuning.md](rt-tuning.md) for how to choose the values for this specific
 CPU — the lathe's `isolcpus=2,3` is correct for a four-core N150 and wrong for a
-six or eight core EliteDesk. Edit `/etc/default/grub`, then:
+six or eight core EliteDesk.
+
+**On the mill PC as built, the lathe's values are correct unchanged.** Its
+i5-6500 is four cores with no hyper-threading, the same shape as the lathe's
+N150, so the arguments applied on 2026-12-18 are:
+
+    quiet isolcpus=2,3 irqaffinity=0,1 intel_idle.max_cstate=2 processor.max_cstate=2
+
+Do not read that as permission to copy the lathe's line onto the next EliteDesk.
+It is right here because `lscpu --extended` was checked and showed four cores,
+four CPUs, CPU *n* on CORE *n*. Check it again on any other machine.
+
+Edit `/etc/default/grub`, then:
 
 ~~~sh
 sudo update-grub && sudo reboot
@@ -222,6 +234,15 @@ out.
 Give the mill the same arrangement as the lathe: one port for the shop network and
 one dedicated to the Mesa card, with no bridge or route between them.
 
+> **The mill PC as built has only one wired port.** The EliteDesk 800 G2 DM has a
+> single on-board NIC — `eno1`, an Intel I219-LM — plus Wi-Fi (`wlp1s0`, Intel
+> Wireless 8260). This section assumes two wired ports and that assumption is
+> wrong on this machine. `eno1` is the **motion port**: it is the one with a
+> driver worth trusting for a 1 kHz deadline, and the shop side is the side that
+> can tolerate Wi-Fi. So either leave the shop network on `wlp1s0`, or add a USB
+> or M.2 Ethernet adapter **for the shop port only** — never for motion. Below,
+> read "the second port" as "the shop interface, wired or not".
+
 Identify the ports first — unplug one and watch which name loses carrier:
 
 ~~~sh
@@ -236,8 +257,22 @@ sudo nmcli con add type ethernet ifname INTERFACE con-name "MESA 7I95T" \
     ipv6.method ignore connection.autoconnect yes
 ~~~
 
+Watch for a leftover auto-generated profile on the motion port. On the mill PC,
+NetworkManager had already made a `Wired connection 1` bound to `eno1` with
+`ipv4.method auto` and autoconnect on, which would race the motion profile the
+moment a cable went in. It sits at `connection.autoconnect-priority -999`, below
+the new profile's 0, and it is not persisted to
+`/etc/NetworkManager/system-connections/`, so it loses and does not survive a
+reboot — but check rather than assume:
+
+~~~sh
+nmcli -t -f NAME,DEVICE,AUTOCONNECT,AUTOCONNECT-PRIORITY con show
+~~~
+
 No gateway and no DNS on this profile. IPv6 is ignored. The second port stays on
-DHCP for the shop network.
+DHCP for the shop network. On the mill PC that is `wlp1s0`; with one wired port
+the separation the opening paragraph asks for is between `eno1` and the wireless
+interface, which still means no bridge and no route between the two.
 
 Per the [7I95T manual](../../reference/mesa/manuals/7i95tman.pdf), jumpers W5 and
 W6 select the address: the fixed default is `192.168.1.121`, while the as-shipped
@@ -302,7 +337,14 @@ controller and a desktop.
 - **No surprise upgrades.** Do not install `unattended-upgrades`. Updates on a
   qualified machine are a deliberate act, followed by a latency re-check.
 - **Remote access.** `openssh-server` is enabled on the lathe and is worth having
-  here for log collection. Keep it on the shop network port only.
+  here for log collection. Keep it on the shop network port only *if the site has a
+  separate shop network*. On a site with one flat LAN there is nothing to restrict
+  to, and the default all-interfaces bind is correct: the motion port is a
+  point-to-point link to the Mesa card, which never initiates TCP, and an idle
+  listening socket costs the real-time path nothing. What matters instead is that
+  the router does not forward port 22 from the internet. Note that selecting
+  `task-ssh-server` during the Debian install already installs and enables it, so
+  check before concluding it is absent.
 - **Power loss.** Decide whether the EliteDesk should power on automatically after
   a power cut, and set it deliberately in the BIOS either way.
 
@@ -332,6 +374,13 @@ Debian 13, Python 3.13 and LinuxCNC 2.9.10, and prints the exact interpreter, Py
 and Qt versions the checklist asks you to record, whether or not it passes. Record its
 exit code separately from the setup script's: a failed check can leave a populated
 environment behind.
+
+`tools/setup_mill_venv.sh` exits zero. The bare `pip check` above exits 1 on Debian
+13, reporting only `apt-listchanges ... requires debconf`, which is a packaging
+artefact of `python3-debconf` and not a mill problem; the setup script filters that
+one line — and only while `debconf` really imports — and still fails on anything
+else. The file is shared verbatim with the mill GUI branch. See
+[runtime-deps.md](runtime-deps.md) for why, and do not widen the filter.
 
 ## 15. Verify the whole build
 
