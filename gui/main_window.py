@@ -27,6 +27,7 @@ from PyQt5.QtWidgets import (
 from gui.fonts import load_bundled_fonts
 from gui import inspect_overlay, keyboard
 from gui.run.run_tab import RunTab
+from gui.job_setup import JobSetup
 from gui.program_gate import ProgramGate
 from gui.help.help_tab import HelpTab
 from gui.components.tool_change_banner import ToolChangeBanner
@@ -84,6 +85,13 @@ class MainWindow(QMainWindow):
         for widget in (self.display_warning, self.display_abort, self.restore_display):
             lay.addWidget(widget)
             widget.hide()
+        self.dry_run_band = QLabel("")
+        self.dry_run_band.setObjectName("dryRunBand")
+        self.dry_run_band.setAlignment(Qt.AlignCenter)
+        self.dry_run_band.setStyleSheet("background: #831d16; color: white; padding: 6px;"
+                                        " font-weight: bold;")
+        self.dry_run_band.hide()
+        lay.addWidget(self.dry_run_band)
         self.tool_change = ToolChangeBanner(backend, self.units)
         lay.addWidget(self.tool_change)
         self.tabs = QTabWidget()
@@ -105,8 +113,13 @@ class MainWindow(QMainWindow):
         self.manual = ManualTab(backend, self.units, sim_panel)
         # P4.7: loads go through snapshots; a fresh Start in SIM needs a pass.
         self.gate = ProgramGate(backend)
+        # Dry-run readiness (docs/dry-run-design.md): setup records, readiness
+        # and the air-cut mode. The only way a LIVE Start is allowed.
+        self.job = JobSetup(backend, self.gate)
+        self.gate.setup_start_reason = self.job.start_block_reason
+        self.gate.setup_check_reason = self.job.check_block_reason
         self.edit = EditTab(backend, self.units, gate=self.gate)
-        self.run = RunTab(backend, self.units, gate=self.gate)
+        self.run = RunTab(backend, self.units, gate=self.gate, job=self.job)
         self.tools = ToolsTab(backend, self.units)
         self.offsets = OffsetsTab(backend, self.units)
         self.probing = ProbingTab(backend, self.units)
@@ -263,6 +276,11 @@ class MainWindow(QMainWindow):
 
     def _paint_snapshot(self, s):
         self.gate.poll(s)
+        self.job.observe(s)
+        band = self.job.dry_run.band(s)
+        if band != self.dry_run_band.text():
+            self.dry_run_band.setText(band)
+        self.dry_run_band.setVisible(bool(band))
         self.ribbon.update_snapshot(s)
         self.manual.update_snapshot(s)
         self.ribbon.set_drive_states(self.manual.wheel_state)

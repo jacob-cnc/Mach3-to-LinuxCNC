@@ -199,10 +199,24 @@ unavailable.</li>
 In SIM, a fresh Start also needs a passing <b>Check</b> of the program as loaded: the
 Run tab shows whether it has one, and has its own Check button. Loading again, a
 touch-off, a tool or offset change, an abort or the end of a run all need a new Check.
-LIVE program starts are not released yet. Offline (mock) Start is not checked.</li>
+In LIVE only a <b>dry run</b> (air cut) may start: see Dry run below. Offline (mock)
+Start is not checked.</li>
 <li>Follow the run on the <b>Run</b> tab: the listing tracks the executing line and the
 preview shows the tool.</li>
 </ol>
+<h3>Dry run (air cut)</h3>
+<p>The Run tab's <b>Job setup and dry run</b> panel lists every tool and work system the
+loaded program executes (comments and CAM tool lists never count). Each row is
+<b>set</b> (touch-off, offset or tool entry made in this GUI and unchanged since),
+<b>not recorded</b>, <b>changed</b> outside the GUI, or <b>missing</b> from the tool
+table. Set the item, or select it and press <b>Confirm selected</b> to accept its
+current value for this load. The CAM record column compares the program's CAM tool
+notes with the tool table; it is advice only.</p>
+<p><b>Arm dry run</b> raises Z of every work system the program uses by the lift and
+holds the spindle off in HAL. A red band shows the lift for as long as it applies.
+Press <b>Check</b>, then Start on the panel. The end of the run, Abort, E-stop or
+<b>End dry run</b> restores the original offsets. If the GUI closed during a dry run,
+it asks you to restore them before anything else.</p>
 <p>Drag the divider between the editor and preview to resize them. The next session
 remembers the split with at least 20% reserved for each pane. It starts in inches.
 Open and check the intended program again.</p>

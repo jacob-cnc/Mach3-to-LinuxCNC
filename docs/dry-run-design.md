@@ -78,7 +78,13 @@ successful touch-off, work-offset write, tool write and probe result as
 var file. Readiness compares each record with the live value: equal within
 1e-6 in means *unchanged*, different means *changed outside the GUI*. Zero is a
 valid value; only the absence of a record is "not recorded". A record never
-moves the machine and never writes LinuxCNC.
+moves the machine and never writes LinuxCNC. While a dry run is armed the
+ledger records nothing: a touch-off then would capture a lifted value, and
+the restore writes the originals back anyway.
+
+The LIVE rule lives in `gui/job_setup.py` and is attached to `ProgramGate`
+as a hook; without it LIVE stays refused. SIM applies the same rule while a dry
+run is armed, so the whole flow can be rehearsed in SIM.
 
 ## 6. Dry run: lift and spindle inhibit
 

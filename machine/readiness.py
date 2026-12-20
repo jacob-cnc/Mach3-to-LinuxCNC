@@ -118,8 +118,11 @@ def requirements(text: str) -> Requirements:
 
 
 def _row(key: str, label: str, line: int, s: MachineSnapshot, ledger: SetupLedger,
-         confirmed: Mapping[str, float], missing_text: str) -> Row:
+         confirmed: Mapping[str, float], missing_text: str,
+         shift: Mapping[str, float]) -> Row:
     value = live_value(s, key)
+    if value is not None:
+        value -= shift.get(key, 0.0)
     if value is None:
         return Row(key, label, line, State.MISSING, None, missing_text)
     if ledger.pending(key):
@@ -138,16 +141,20 @@ def _row(key: str, label: str, line: int, s: MachineSnapshot, ledger: SetupLedge
 
 
 def evaluate(req: Requirements, s: MachineSnapshot, ledger: SetupLedger,
-             confirmed: Optional[Mapping[str, float]] = None) -> Readiness:
+             confirmed: Optional[Mapping[str, float]] = None,
+             shift: Optional[Mapping[str, float]] = None) -> Readiness:
+    """``shift`` (ledger key -> inches) is subtracted from live values first:
+    the dry-run lift, so a lifted G54 Z is judged at its real value."""
     confirmed = confirmed or {}
+    shift = shift or {}
     rows = []
     for number, line in req.tools.items():
         rows.append(_row(tool_key(number), f"T{number} length", line, s, ledger, confirmed,
-                         "is not in the tool table"))
+                         "is not in the tool table", shift))
     for name, line in req.wcs.items():
         for axis in range(3):
             rows.append(_row(wcs_key(name, axis), f"{name} {AXIS_LETTERS[axis]}", line, s,
-                             ledger, confirmed, "is unavailable"))
+                             ledger, confirmed, "is unavailable", shift))
     problems = []
     g92 = s.offsets.g92
     if any(not math.isfinite(v) or abs(v) > MATCH_IN for v in g92):
