@@ -4,6 +4,11 @@ What the lathe does, why, and which parts transfer to the mill PC. The lathe's
 numbers are a target to match, not values to copy blindly: three of its four
 settings exist to work around hardware the EliteDesk does not have.
 
+The reverse is just as true. The lathe keeps its own values through its own move to
+Debian 13 — `isolcpus=2,3` is correct for the N150's four cores and wrong here — and
+its re-validation on the 6.12 realtime kernel is tracked in
+[`docs/migration/`](https://github.com/jacob-cnc/Industry-CAM-Engine/tree/main/docs/migration), not in this folder.
+
 ## What transfers
 
 | Setting | Transfers | Note |

@@ -6,6 +6,12 @@ of this folder. Values are what the lathe does, not what the mill PC must do; th
 mill PC is different hardware and some of these settings exist to work around
 faults specific to the lathe.
 
+> **This is a record, not a plan, and it is a record of the lathe *before* its own
+> migration.** It will be out of date the moment the lathe moves to Debian 13. The
+> lathe's migration — what it keeps, what it rebuilds and what blocks it — lives in
+> [`docs/migration/` in the Industry CAM Engine repository](https://github.com/jacob-cnc/Industry-CAM-Engine/tree/main/docs/migration). If this page and
+> that folder disagree about the lathe, that folder is right.
+
 ## Platform
 
 | Item | Observed |

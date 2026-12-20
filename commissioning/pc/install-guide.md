@@ -9,6 +9,15 @@ Scope: the computer only. No part of this guide connects to the mill, flashes th
 the [machine checklist](../README.md) control all of that, and physical startup
 remains inhibited.
 
+**And only the mill's computer.** This guide is referenced against the lathe
+throughout, because the lathe is the working example every setting was derived
+from. It is **not** the procedure for migrating the lathe PC to Debian 13. That
+has its own plan, its own rollback and its own blockers:
+[`docs/migration/` in the Industry CAM Engine repository](https://github.com/jacob-cnc/Industry-CAM-Engine/tree/main/docs/migration). Do not follow the
+sections below on the lathe; in particular, its boot arguments, BIOS notes, core
+split, network configuration, dependency layout and checklists are specific to
+this machine.
+
 **Before you start, record the as-found state.** Note the EliteDesk model and
 product number, BIOS version and date, CPU, memory, disks and every network
 interface, and photograph the BIOS pages you change. The survey discipline that

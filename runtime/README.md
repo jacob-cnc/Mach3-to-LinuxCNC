@@ -6,6 +6,8 @@
 
 The previous goal was to match the production lathe without changing it. Baseline [Industry CAM Engine ff97050](https://github.com/jacob-cnc/Industry-CAM-Engine/blob/ff97050f57cd532e6461fd790b5679ba55b200d2/requirements-lathe.txt) and [runtime tests](https://github.com/jacob-cnc/Industry-CAM-Engine/blob/ff97050f57cd532e6461fd790b5679ba55b200d2/tests/test_runtime_env.py). These are repository records. A live comparison is pending.
 
+That baseline is the lathe's **Debian 12** set and it is planned to be replaced. The lathe's Debian 13 lock, procedure and blockers are in [`docs/migration/`](https://github.com/jacob-cnc/Industry-CAM-Engine/tree/main/docs/migration); when the lathe moves, this page's baseline links and the constraints file move with it.
+
 | Layer | Target |
 | --- | --- |
 | Machine OS and interpreter | Debian 12, /usr/bin/python3 3.11.2 |
